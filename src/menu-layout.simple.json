@@ -1901,8 +1901,7 @@
 								{
 									"action": "update",
 									"field": "assignee",
-									"label": "Passed to {to} by {actor}",
-									"values": "user"
+									"label": "Passed to {changed.assignee} by {actor}"
 								},
 								{
 									"action": "update",
