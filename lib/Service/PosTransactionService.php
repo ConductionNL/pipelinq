@@ -105,7 +105,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public const EVENT_STOCK_MOVED = 'nl.pipelinq.pos.stock.moved';
 
@@ -812,7 +812,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @return string The emitted event id, or empty string when there were no
 	 *                sold lines / the transaction could not be resolved.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function emitStockMovedEvent(string $transactionId): string {
 		try {
@@ -841,7 +841,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return PosStockMovedEvent
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function buildStockMovedEvent(string $transactionId, array $transaction, array $lines): PosStockMovedEvent {
 		$eventLines = $this->stockEventLines(lines: $lines);
@@ -863,7 +863,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function stockEventLines(array $lines): array {
 		$eventLines = [];
@@ -891,7 +891,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function dispatchStockMovedEvent(PosStockMovedEvent $event, string $transactionId): void {
 		try {
@@ -914,7 +914,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function postStockMovedWebhook(PosStockMovedEvent $event, string $transactionId): void {
 		// Fire-and-forget to OR WebhookService so external subscribers
@@ -945,7 +945,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return array{0: string, 1: string} The `[sku, unit]` pair.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function resolveProductSkuAndUnit(string $productId): array {
 		if ($productId === '') {
@@ -986,7 +986,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return string The administration id.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function resolveAdministrationId(): string {
 		try {

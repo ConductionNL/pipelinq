@@ -14,4 +14,5 @@
 
 ## 3. Verification
 - [x] `composer.phar install` + `vendor/bin/phpunit -c phpunit-unit.xml --no-coverage` green.
-- [ ] Live end-to-end with shillinq's `PosStockDecrementListener` (tracked on the shillinq side, `inventory-pos-decrement`).
+- [x] Live end-to-end with shillinq's `PosStockDecrementListener` (tracked on the shillinq side, `inventory-pos-decrement`).
+  - Live 28 Nov 2026 (sandbox NC 34.0.6 + MariaDB, OpenRegister main, pipelinq and shillinq development): pipelinq product `MUG-ZD-1` (unit piece), a shillinq `InventoryStock` row for that SKU in administration `default` (location MAIN, 20 on hand), a POS sale of 2, two cash tenders summing to the total incl. VAT (EUR 30.25), confirm, settle. Settle answered `settled`; shillinq's listener issued one posted StockMove of 2 with `referenceDocumentUri` `shillinq://delivery/pos-<posTxnId>#line-0`, and the stock row went from 20 to 18 on hand. (Sandbox notes: shillinq logs a FIFO partial allocation because the row has no valuation lots, and `quantityAvailable` stays 20; both are shillinq's valuation and availability, not this event.)

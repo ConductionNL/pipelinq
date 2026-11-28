@@ -9659,7 +9659,7 @@
 				"spec": "openspec/specs/product-stock",
 				"requirement": "openspec/specs/product-stock :: The product page shows the available stock (REQ-PST-001)",
 				"readOn": "2026-10-30",
-				"change": "openspec/changes/pos-stock-moved-event"
+				"change": "openspec/changes/archive/2026-11-28-pos-stock-moved-event"
 			},
 			"evidence": {
 				"hubspot-crm": "not checked: searched the knowledge base URL list for inventory and stock and found no article; https://knowledge.hubspot.com/properties/hubspots-default-product-properties shows no quantity on hand (read 2026-09-26). Note: Was no without a source.",
