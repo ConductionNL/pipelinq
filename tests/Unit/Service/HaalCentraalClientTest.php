@@ -383,7 +383,11 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return HaalCentraalClient
 	 */
-	private function buildClient(?BrpPersonProviderInterface $provider = null, ?LoggerInterface $logger = null, bool $integriq = true): HaalCentraalClient {
+	private function buildClient(
+		?BrpPersonProviderInterface $provider = null,
+		?LoggerInterface $logger = null,
+		bool $integriq = true
+	): HaalCentraalClient {
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => ($app === 'integriq' && $integriq === true)

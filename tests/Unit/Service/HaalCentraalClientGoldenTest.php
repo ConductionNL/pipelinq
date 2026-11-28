@@ -109,7 +109,7 @@ class HaalCentraalClientGoldenTest extends TestCase {
 	 */
 	public function testLeafWithoutPersonIsNotFound(): void {
 		$this->assertNull(actual: $this->client(leaf: ['results' => []])->lookupPersoon(self::BSN));
-		$this->assertSame(['lookupByBsn'], array_column($this->calls->getArrayCopy(), 0));
+		$this->assertSame(expected: ['lookupByBsn'], actual: array_column($this->calls->getArrayCopy(), 0));
 	}//end testLeafWithoutPersonIsNotFound()
 
 	/**
@@ -142,7 +142,7 @@ class HaalCentraalClientGoldenTest extends TestCase {
 
 		$expected[] = ['warning', 'BRP lookup failed: no working integriq source', ['bsn' => $this->masked(), 'requestId' => 'req-7']];
 
-		$this->assertSame($expected, $this->calls->getArrayCopy());
+		$this->assertSame(expected: $expected, actual: $this->calls->getArrayCopy());
 	}//end testUnusableLeafFailsTheLookup()
 
 	/**
