@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PosTransactionController;
+use OCA\Pipelinq\Service\InvalidTenderException;
 use OCA\Pipelinq\Service\PosTransactionService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\OCS\OCSBadRequestException;
@@ -220,4 +221,22 @@ class PosTransactionControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $park->getStatus());
 		self::assertSame(expected: ['error' => 'An unexpected error occurred'], actual: $park->getData());
 	}//end testServiceRefusalsMapToStatuses()
+
+	/**
+	 * A settle the tenders do not cover answers 409 with the amounts, not a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-004
+	 */
+	public function testAnUnderpaidSettleAnswersConflictWithTheAmounts(): void {
+		$this->signIn(uid: 'cashier');
+		$message = 'Tender sum (€25.00) does not equal transaction total (€30.25). Underpayment: €5.25';
+		$this->service->method('settleTransaction')->willThrowException(new InvalidTenderException($message, statusCode: 409));
+		$this->logger->expects(self::never())->method('error');
+
+		$settle = $this->controller->settle(id: 't1');
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $settle->getStatus());
+		self::assertSame(expected: ['error' => $message], actual: $settle->getData());
+	}//end testAnUnderpaidSettleAnswersConflictWithTheAmounts()
 }//end class
