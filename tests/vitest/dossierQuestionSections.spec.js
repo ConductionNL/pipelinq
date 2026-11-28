@@ -19,7 +19,7 @@
  * The last spec pins the callers: TicketDetail declares all three and the
  * registry resolves them, so the page actually renders them.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

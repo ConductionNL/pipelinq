@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 /**
  * Tests for DossierQuestionService.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 class DossierQuestionServiceTest extends TestCase {
 
@@ -60,6 +60,13 @@ class DossierQuestionServiceTest extends TestCase {
 
 	/** @var array<int, array<string, mixed>> Every ticket save: schemaKey, data, id. */
 	private array $saves = [];
+
+	/**
+	 * Organisation per catalogue object, keyed `schema/id`.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $organisations = [];
 
 	private DossierQuestionService $service;
 
@@ -108,14 +115,15 @@ class DossierQuestionServiceTest extends TestCase {
 
 				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('getObject')->willReturn($data);
+				$entity->method('getOrganisation')->willReturn($this->organisations[$schema . '/' . $id] ?? null);
 				return $entity;
 			}
 		);
 
 		$this->tickets = $this->createMock(MainRegisterReader::class);
 		$this->tickets->method('save')->willReturnCallback(
-			function (string $schemaKey, array $data, ?string $id = null): array {
-				$this->saves[] = ['schemaKey' => $schemaKey, 'data' => $data, 'id' => $id];
+			function (string $schemaKey, array $data, ?string $id = null, ?string $organisation = null): array {
+				$this->saves[] = ['schemaKey' => $schemaKey, 'data' => $data, 'id' => $id, 'organisation' => $organisation];
 				return $data + ['id' => ($id ?? 't-new')];
 			}
 		);
@@ -140,7 +148,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAResidentAsksAboutTheirOwnDossier(): void {
 		$result = $this->service->ask(
@@ -178,11 +186,41 @@ class DossierQuestionServiceTest extends TestCase {
 	}//end testAResidentAsksAboutTheirOwnDossier()
 
 	/**
+	 * The question lands in the organisation that holds the dossier: the
+	 * portal's, where Mijn vragen reads. Found live: written to the default
+	 * organisation, a question about a dossier never reached Mijn vragen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
+	 */
+	public function testTheQuestionLandsInTheDossiersOrganisation(): void {
+		$this->organisations['collection/' . self::DOSSIER] = 'org-zuiddrecht';
+
+		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
+
+		$this->assertSame(expected: 'org-zuiddrecht', actual: $this->saves[0]['organisation']);
+	}//end testTheQuestionLandsInTheDossiersOrganisation()
+
+	/**
+	 * A dossier without an organisation leaves the ticket to the active one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
+	 */
+	public function testADossierWithoutAnOrganisationLeavesTheActiveOne(): void {
+		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
+
+		$this->assertNull(actual: $this->saves[0]['organisation']);
+	}//end testADossierWithoutAnOrganisationLeavesTheActiveOne()
+
+	/**
 	 * The ticket the service writes has exactly the keys the schema test validates.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testTheWrittenTicketHasTheValidatedShape(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
@@ -198,7 +236,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testTheResidentsSubjectLineWins(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag', title: '  Termijn besluit  ');
@@ -211,7 +249,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAnUnreadablePublicationKeepsTheItemsTitle(): void {
 		$dossier = self::dossier();
@@ -228,7 +266,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testSomeoneElsesDossierIsNotFoundAndNothingIsWritten(): void {
 		$this->catalogue['collection/' . self::DOSSIER] = self::dossier(owner: self::OTHER);
@@ -242,7 +280,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAMissingDossierOrAnEmptySubjectIsNotFound(): void {
 		$this->assertNull($this->service->ask(subjectRef: self::RESIDENT, collectionId: 'no-such-dossier', question: 'Vraag'));
@@ -260,7 +298,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
 	 */
 	public function testTheSnapshotStaysAsItWasWhenAsked(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
@@ -282,7 +320,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAResidentReplies(): void {
 		$question = DossierQuestionSchemaTest::questionTicket();
@@ -314,7 +352,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAReplyToSomeoneElsesQuestionIsNotFound(): void {
 		$question = DossierQuestionSchemaTest::questionTicket();
@@ -330,7 +368,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAnOrdinaryTicketIsNotFound(): void {
 		$ticket = DossierQuestionSchemaTest::questionTicket();
@@ -347,7 +385,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAFailedSaveThrows(): void {
 		$tickets = $this->createMock(MainRegisterReader::class);

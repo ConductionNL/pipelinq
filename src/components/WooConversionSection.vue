@@ -85,7 +85,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the ticket is converted.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 		 */
 		isConverted() {
 			return this.status === 'converted' && this.caseReference !== ''
@@ -93,7 +93,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether to offer the conversion.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 		 */
 		showButton() {
 			return this.canConvert && !this.isConverted
@@ -104,7 +104,7 @@ export default {
 		objectId: {
 			immediate: true,
 			/**
-			 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+			 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 			 */
 			handler() {
 				this.loadAvailability()
@@ -118,7 +118,7 @@ export default {
 		/**
 		 * Ask whether dossiq can take this ticket.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 		 */
 		async loadAvailability() {
 			this.canConvert = false
@@ -170,7 +170,7 @@ export default {
 		/**
 		 * Start the Woo request in dossiq and record it on the ticket.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 		 */
 		async convert() {
 			if (this.busy) {
