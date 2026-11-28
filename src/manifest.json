@@ -971,7 +971,7 @@
 								"register": "shillinq",
 								"schema": "SalesOrderLine",
 								"metric": "sum",
-								"field": "maandWaarde",
+								"field": "monthValue",
 								"filter": {
 									"nature": "RECURRING"
 								}
