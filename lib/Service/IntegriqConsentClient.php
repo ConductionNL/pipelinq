@@ -22,7 +22,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Every branch is a guard on an event integriq may
  *   not ship, not answer or answer partly; each one must fail closed on its own.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
  */
 class IntegriqConsentClient {
 
@@ -174,7 +174,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public static function isExempt(string $category): bool {
 		return in_array($category, self::EXEMPT, true);
@@ -185,7 +185,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return bool True after a clean migration set `consent.store=integriq`.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function isCutover(): bool {
 		try {
@@ -202,7 +202,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function canRecord(): bool {
 		return $this->eventClass(relative: $this->changeEvent) !== null;
@@ -220,7 +220,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return array<string,array{send:bool,code:string,reason:string,unsubscribe:array<string,mixed>|null}> By address as given.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function decide(ConsentQuestion $question, array $recipients): array {
 		if ($question->correlationId === '') {
@@ -278,7 +278,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return array{send:bool,code:string,reason:string,unsubscribe:array<string,mixed>|null} The decision.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function decideOne(ConsentAsk $ask, array $recipient): array {
 		return $this->askOne(
@@ -324,7 +324,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return array{recorded:bool,recordId:int|null,code:string,reason:string} `recorded` false keeps the wish in pipelinq.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function record(array $request): array {
 		$eventClass = $this->eventClass(relative: $this->changeEvent);
@@ -418,7 +418,7 @@ class IntegriqConsentClient {
 	 *
 	 * @return array{recorded:bool,recordId:int|null,code:string,reason:string} The outcome.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
 	 */
 	public function eraseContact(string $contactRef): array {
 		return $this->record(

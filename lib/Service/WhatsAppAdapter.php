@@ -445,7 +445,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 * @return bool True when the send may proceed.
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	private function consentForSend(string $contactId, bool $businessInitiated, string $address = '', ?string $inReplyTo = null): bool {
 		if ($businessInitiated === true) {
@@ -467,7 +467,7 @@ class WhatsAppAdapter implements WhatsAppAdapterInterface {
 	 *
 	 * @return string|null The message id, or null when the send is no reply.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	private function replyTarget(string $contactId, string $explicit): ?string {
 		$inWindow = $this->inboundInWindow(contactId: $contactId);

@@ -4962,7 +4962,7 @@
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/marketing-compliance",
 				"requirement": "openspec/specs/marketing-compliance :: Blast Cannot Send Without Lawful Basis",
-				"change": "openspec/changes/opt-out-before-send"
+				"change": "openspec/changes/archive/2026-11-28-opt-out-before-send"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/marketing-email/email-error-when-sending-to-contact \"The system will only block emails from sending if ... it would be illegal to send an email to that particular contact\", including \"there isn't GDPR-compliant legal basis for sending to them\" and per subscription type opt outs. All products and plans; SMS and WhatsApp consent are checked per channel too. Note: Was partial; the block per subscription type and legal basis is documented.",

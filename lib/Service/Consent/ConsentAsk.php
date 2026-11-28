@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service\Consent;
 /**
  * The channel and category of a send, and whether it needs recorded consent.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 class ConsentAsk {
 	/**
@@ -53,7 +53,7 @@ class ConsentAsk {
 	 *
 	 * @return ConsentQuestion The question.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function question(): ConsentQuestion {
 		return new ConsentQuestion(ask: $this, correlationId: '', inReplyTo: null, probe: false);

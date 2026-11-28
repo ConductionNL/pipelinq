@@ -22,7 +22,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Pipelinq\Service\Consent\ListConsentGrant;
 /**
  * Marketing consent questions and writes, through integriq.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
  */
 class IntegriqMarketingConsent {
 
@@ -70,7 +70,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return bool True when integriq answers pipelinq's consent questions.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function isActive(): bool {
 		return $this->integriq->isCutover();
@@ -83,7 +83,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return array{0:string,1:bool} Category and requiresConsent.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function categoryFor(string $intent): array {
 		if ($intent === ComplianceService::INTENT_SERVICE) {
@@ -106,7 +106,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) requiresConsent is integriq's contract field.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function decide(string $contactId, string $channel, string $category, bool $requiresConsent, ?string $listId = null): array {
 		return $this->integriq->decideOne(
@@ -144,7 +144,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) requiresConsent is integriq's contract field.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function decideMembers(array $members, string $channel, string $category, bool $requiresConsent): array {
 		[$recipients, $byAddress] = $this->recipientsOf(members: $members, channel: $channel);
@@ -236,7 +236,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return bool True when integriq took it; false keeps it in pipelinq.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordListConsent(
 		string $contactId,
@@ -286,7 +286,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return bool True when integriq took it; false keeps it in pipelinq.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordWithdrawal(string $contactId, string $channel, string $reason, ?string $listId = null): bool {
 		if (in_array($reason, self::BOUNCE_REASONS, true) === true) {
@@ -347,7 +347,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return array<string,mixed>|null The request, or null for a bounce.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function changeRequestFor(array $row, string $id): ?array {
 		if ($this->isBounce(row: $row) === true) {
@@ -449,7 +449,7 @@ class IntegriqMarketingConsent {
 	 *
 	 * @return array{recorded:bool,recordId:int|null,code:string,reason:string} The outcome.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function record(array $request): array {
 		return $this->integriq->record(request: $request);

@@ -40,7 +40,7 @@ interface ConsentMigrationServiceInterface {
 	 *
 	 * @return array{status:string,migrated:int,skippedBounce:int,skippedNoAddress:int,refused:int,store:string} Counts.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function run(): array;
 }//end interface
