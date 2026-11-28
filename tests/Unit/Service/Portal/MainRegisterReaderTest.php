@@ -69,16 +69,16 @@ class MainRegisterReaderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
 	public function testAWriteForAnOrganisationRunsInItsContext(): void {
-		$saved = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$saved = $this->createMock(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 't-2']);
 
-		$objectService = $this->createMock(OrganisationContextObjectService::class);
+		$objectService = $this->createMock(originalClassName: OrganisationContextObjectService::class);
 		$inContext = false;
 		$objectService->expects($this->once())
 			->method('runForOrganisation')
 			->willReturnCallback(
 				function (string $organisationUuid, callable $operation) use (&$inContext): mixed {
-					$this->assertSame('org-zuiddrecht', $organisationUuid);
+					$this->assertSame(expected: 'org-zuiddrecht', actual: $organisationUuid);
 					$inContext = true;
 					$result = $operation();
 					$inContext = false;
@@ -89,13 +89,13 @@ class MainRegisterReaderTest extends TestCase {
 			->method('saveObject')
 			->willReturnCallback(
 				function () use (&$inContext, $saved): \OCA\OpenRegister\Contract\ObjectEntityInterface {
-					$this->assertTrue($inContext, 'the save runs inside the organisation context');
+					$this->assertTrue(condition: $inContext, message: 'the save runs inside the organisation context');
 					return $saved;
 				}
 			);
 
-		$reader = new MainRegisterReader($this->ticketConfig(), $this->createMock(LoggerInterface::class), $objectService);
-		$this->assertSame(['id' => 't-2'], $reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag'], organisation: 'org-zuiddrecht'));
+		$reader = new MainRegisterReader(appConfig: $this->ticketConfig(), logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $objectService);
+		$this->assertSame(expected: ['id' => 't-2'], actual: $reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag'], organisation: 'org-zuiddrecht'));
 	}//end testAWriteForAnOrganisationRunsInItsContext()
 
 	/**
@@ -107,19 +107,19 @@ class MainRegisterReaderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
 	public function testAWriteWithoutAnOrganisationIsAPlainSave(): void {
-		$saved = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$saved = $this->createMock(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class);
 		$saved->method('jsonSerialize')->willReturn(['id' => 't-3']);
 
-		$withContext = $this->createMock(OrganisationContextObjectService::class);
+		$withContext = $this->createMock(originalClassName: OrganisationContextObjectService::class);
 		$withContext->expects($this->never())->method('runForOrganisation');
 		$withContext->expects($this->once())->method('saveObject')->willReturn($saved);
-		$reader = new MainRegisterReader($this->ticketConfig(), $this->createMock(LoggerInterface::class), $withContext);
+		$reader = new MainRegisterReader(appConfig: $this->ticketConfig(), logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $withContext);
 		$reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag']);
 
-		$withoutContext = $this->createMock(ObjectServiceInterface::class);
+		$withoutContext = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$withoutContext->expects($this->once())->method('saveObject')->willReturn($saved);
-		$reader = new MainRegisterReader($this->ticketConfig(), $this->createMock(LoggerInterface::class), $withoutContext);
-		$this->assertSame(['id' => 't-3'], $reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag'], organisation: 'org-zuiddrecht'));
+		$reader = new MainRegisterReader(appConfig: $this->ticketConfig(), logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $withoutContext);
+		$this->assertSame(expected: ['id' => 't-3'], actual: $reader->save(schemaKey: 'ticket', data: ['title' => 'Vraag'], organisation: 'org-zuiddrecht'));
 	}//end testAWriteWithoutAnOrganisationIsAPlainSave()
 
 	/**
@@ -128,7 +128,7 @@ class MainRegisterReaderTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function ticketConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',

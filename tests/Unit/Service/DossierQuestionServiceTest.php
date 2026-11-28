@@ -199,7 +199,7 @@ class DossierQuestionServiceTest extends TestCase {
 
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
 
-		$this->assertSame('org-zuiddrecht', $this->saves[0]['organisation']);
+		$this->assertSame(expected: 'org-zuiddrecht', actual: $this->saves[0]['organisation']);
 	}//end testTheQuestionLandsInTheDossiersOrganisation()
 
 	/**
@@ -212,7 +212,7 @@ class DossierQuestionServiceTest extends TestCase {
 	public function testADossierWithoutAnOrganisationLeavesTheActiveOne(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
 
-		$this->assertNull($this->saves[0]['organisation']);
+		$this->assertNull(actual: $this->saves[0]['organisation']);
 	}//end testADossierWithoutAnOrganisationLeavesTheActiveOne()
 
 	/**
