@@ -120,7 +120,13 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 		$mapper->method('mapResult')->willReturnCallback(
 			fn (array $item, string $sbiCode): ?array => (isset($item['kvkNummer']) === true ? ['kvkNumber' => $item['kvkNummer'] . '@' . $sbiCode, 'item' => $item] : null)
 		);
-		$client = new KvkApiClient($this->clients($leafReply, $directReply), $this->config(), $this->logger(), $mapper, $this->leaf(leafReply: $leafReply));
+		$client = new KvkApiClient(
+			clientService: $this->clients(leafReply: $leafReply, directReply: $directReply),
+			appConfig: $this->config(),
+			logger: $this->logger(),
+			resultMapper: $mapper,
+			leaf: $this->leaf(leafReply: $leafReply)
+		);
 		return ['result' => $call($client), 'calls' => $this->trace];
 	}//end runKvk()
 
@@ -141,7 +147,13 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 				? ['kvkNumber' => (string)($company['company_number'] ?? $company['kvkNummer']), 'company' => $company]
 				: null)
 		);
-		$client = new OpenCorporatesApiClient($this->clients($leafReply, $directReply), $this->config(), $this->logger(), $mapper, $this->leaf(leafReply: $leafReply));
+		$client = new OpenCorporatesApiClient(
+			clientService: $this->clients(leafReply: $leafReply, directReply: $directReply),
+			appConfig: $this->config(),
+			logger: $this->logger(),
+			resultMapper: $mapper,
+			leaf: $this->leaf(leafReply: $leafReply)
+		);
 		return ['result' => $client->search($criteria), 'calls' => $this->trace];
 	}//end runOpenCorporates()
 
@@ -169,7 +181,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 				return $response;
 			}
 		);
-		$service = $this->createMock(IClientService::class);
+		$service = $this->createMock(originalClassName: IClientService::class);
 		$service->method('newClient')->willReturnCallback(
 			function () use ($client): IClient {
 				$this->trace[] = ['newClient'];
@@ -198,7 +210,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		foreach (['warning', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -242,15 +254,25 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 			}
 
 			$decoded = json_decode($leafReply[1], true);
-			return (is_array($decoded) === true ? $decoded : []);
+			if (is_array($decoded) === false) {
+				return [];
+			}
+
+			return $decoded;
 		};
-		$asked = static fn (CompanySearch $search): array => ['q' => $search->query, 'limit' => $search->limit, 'page' => $search->page] + $search->criteria;
+		$asked = static fn (CompanySearch $search): array => (
+			['q' => $search->query, 'limit' => $search->limit, 'page' => $search->page] + $search->criteria
+		);
 
 		$kvk = $this->createMock(originalClassName: KvkLookupInterface::class);
-		$kvk->method('searchCompanies')->willReturnCallback(static fn (CompanySearch $search): array => $answer('kvk search', $asked($search)));
+		$kvk->method('searchCompanies')->willReturnCallback(
+			static fn (CompanySearch $search): array => $answer('kvk search', $asked($search))
+		);
 		$kvk->method('lookupByKvkNumber')->willReturnCallback(static fn (string $number): array => $answer('kvk company', $number));
 		$openCorporates = $this->createMock(originalClassName: OpenCorporatesSearchInterface::class);
-		$openCorporates->method('searchCompanies')->willReturnCallback(static fn (CompanySearch $search): array => $answer('opencorporates search', $asked($search)));
+		$openCorporates->method('searchCompanies')->willReturnCallback(
+			static fn (CompanySearch $search): array => $answer('opencorporates search', $asked($search))
+		);
 		$searches = $this->createMock(originalClassName: CompanySearchFactoryInterface::class);
 		$searches->method('search')->willReturnCallback(
 			static fn (string $query, int $limit, int $page): CompanySearch => new CompanySearch(query: $query, limit: $limit, page: $page)

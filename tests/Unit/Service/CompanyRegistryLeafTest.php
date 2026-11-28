@@ -24,7 +24,6 @@ use OCA\Pipelinq\Service\OpenCorporatesApiClient;
 use OCA\Pipelinq\Service\OpenCorporatesResultMapper;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -51,7 +50,10 @@ class CompanyRegistryLeafTest extends TestCase {
 	 *
 	 * @return CompanyRegistryLeaf
 	 */
-	private function leaf(array|RuntimeException $kvk = ['results' => []], array|RuntimeException $openCorporates = ['results' => []]): CompanyRegistryLeaf {
+	private function leaf(
+		array|RuntimeException $kvk = ['results' => []],
+		array|RuntimeException $openCorporates = ['results' => []]
+	): CompanyRegistryLeaf {
 		$answer = static function (array|RuntimeException $answer): array {
 			if ($answer instanceof RuntimeException) {
 				throw $answer;
@@ -121,7 +123,8 @@ class CompanyRegistryLeafTest extends TestCase {
 	 */
 	public function testAnUnusableSourceIsNull(): void {
 		$this->assertNull(actual: $this->leaf(kvk: ['unavailable' => true, 'cause' => 'down'])->kvkCompany(kvkNumber: '69599084'));
-		$this->assertNull(actual: $this->leaf(openCorporates: new RuntimeException('down'))->openCorporatesSearch(query: 'x', jurisdiction: 'nl', limit: 30, page: 1));
+		$down = $this->leaf(openCorporates: new RuntimeException('down'));
+		$this->assertNull(actual: $down->openCorporatesSearch(query: 'x', jurisdiction: 'nl', limit: 30, page: 1));
 		$this->assertNull(actual: $this->leaf(kvk: ['total' => 0])->kvkSearch(query: 'x', limit: 1, page: 1));
 	}//end testAnUnusableSourceIsNull()
 
@@ -141,7 +144,6 @@ class CompanyRegistryLeafTest extends TestCase {
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			resultMapper: $this->createMock(originalClassName: KvkResultMapper::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
 			leaf: $this->leaf(kvk: ['results' => [['kvkNummer' => '69599084']]])
 		);
 
@@ -168,7 +170,6 @@ class CompanyRegistryLeafTest extends TestCase {
 			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			resultMapper: $mapper,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
 			leaf: $this->leaf(openCorporates: ['results' => [['name' => 'CONDUCTION B.V.', 'company_number' => '69599084']]])
 		);
 

@@ -71,11 +71,17 @@ class OpenCorporatesApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchReturnsEmptyForNoKeywords(): void {
-		$clientService = $this->createMock(IClientService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$resultMapper = new OpenCorporatesResultMapper();
 
-		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->leaf());
+		$client = new OpenCorporatesApiClient(
+			clientService: $clientService,
+			appConfig: $this->appConfigMock(),
+			logger: $logger,
+			resultMapper: $resultMapper,
+			leaf: $this->leaf()
+		);
 
 		$this->assertSame([], $client->search(['keywords' => []]));
 	}//end testSearchReturnsEmptyForNoKeywords()
@@ -86,11 +92,17 @@ class OpenCorporatesApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchReturnsEmptyWithoutKeywordsKey(): void {
-		$clientService = $this->createMock(IClientService::class);
-		$logger = $this->createMock(LoggerInterface::class);
+		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$resultMapper = new OpenCorporatesResultMapper();
 
-		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->leaf());
+		$client = new OpenCorporatesApiClient(
+			clientService: $clientService,
+			appConfig: $this->appConfigMock(),
+			logger: $logger,
+			resultMapper: $resultMapper,
+			leaf: $this->leaf()
+		);
 
 		$this->assertSame([], $client->search([]));
 	}//end testSearchReturnsEmptyWithoutKeywordsKey()
@@ -105,7 +117,7 @@ class OpenCorporatesApiClientTest extends TestCase {
 	public function testSearchUsesOpenRegisterLeafWhenAvailable(): void {
 		$company = ['company_number' => '12345678', 'name' => 'Acme BV', 'jurisdiction_code' => 'nl'];
 
-		$clientService = $this->createMock(IClientService::class);
+		$clientService = $this->createMock(originalClassName: IClientService::class);
 		$clientService->expects($this->never())->method('newClient');
 
 		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
@@ -114,11 +126,12 @@ class OpenCorporatesApiClientTest extends TestCase {
 			->with('acme', 'nl', 30, 1)
 			->willReturn([$company]);
 
-		$client = new OpenCorporatesApiClient($clientService,
-			$this->appConfigMock(),
-			$this->createMock(LoggerInterface::class),
-			new OpenCorporatesResultMapper(),
-			$leaf
+		$client = new OpenCorporatesApiClient(
+			clientService: $clientService,
+			appConfig: $this->appConfigMock(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			resultMapper: new OpenCorporatesResultMapper(),
+			leaf: $leaf
 		);
 
 		$results = $client->search(['keywords' => ['acme']]);
@@ -155,14 +168,15 @@ class OpenCorporatesApiClientTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(IClientService::class);
+		$clientService = $this->createMock(originalClassName: IClientService::class);
 		$clientService->method('newClient')->willReturn($httpClient);
 
-		$client = new OpenCorporatesApiClient($clientService,
-			$this->appConfigMock(),
-			$this->createMock(LoggerInterface::class),
-			new OpenCorporatesResultMapper(),
-			$this->leaf()
+		$client = new OpenCorporatesApiClient(
+			clientService: $clientService,
+			appConfig: $this->appConfigMock(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			resultMapper: new OpenCorporatesResultMapper(),
+			leaf: $this->leaf()
 		);
 
 		$results = $client->search(['keywords' => ['beta']]);
