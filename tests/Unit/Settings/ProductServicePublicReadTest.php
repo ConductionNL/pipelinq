@@ -52,12 +52,12 @@ class ProductServicePublicReadTest extends TestCase {
 	 * @return array<string, list<mixed>> The authorization block.
 	 */
 	private function authorization(): array {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
-		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
+		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 		$auth     = ($register['components']['schemas']['product']['authorization'] ?? null);
-		$this->assertIsArray($auth, 'The product schema carries no authorization.');
+		$this->assertIsArray(actual: $auth, message: 'The product schema carries no authorization.');
 
 		return $auth;
 	}//end authorization()
@@ -77,12 +77,15 @@ class ProductServicePublicReadTest extends TestCase {
 		}
 
 		foreach ($term as $operator => $operand) {
-			$operand = ($operand === '$now') ? self::NOW : $operand;
+			if ($operand === '$now') {
+				$operand = self::NOW;
+			}
+
 			$ok      = match ($operator) {
 				'$exists' => ($present === $operand),
 				'$lte'    => ($present === true && (string)$value <= $operand),
 				'$gt'     => ($present === true && (string)$value > $operand),
-				default   => $this->fail('Operator not expected in a public product rule: '.$operator),
+				default   => $this->fail(message: 'Operator not expected in a public product rule: '.$operator),
 			};
 			if ($ok === false) {
 				return false;
@@ -111,7 +114,7 @@ class ProductServicePublicReadTest extends TestCase {
 
 			$all = true;
 			foreach ($rule['match'] as $field => $term) {
-				if ($this->holds(($object[$field] ?? null), array_key_exists($field, $object), $term) === false) {
+				if ($this->holds(value: ($object[$field] ?? null), present: array_key_exists($field, $object), term: $term) === false) {
 					$all = false;
 					break;
 				}
@@ -158,7 +161,7 @@ class ProductServicePublicReadTest extends TestCase {
 	 * @dataProvider cases
 	 */
 	public function testOnlyAPublishedCurrentServiceIsPublic(array $object, bool $expected): void {
-		$this->assertSame($expected, $this->publicMayRead($object));
+		$this->assertSame(expected: $expected, actual: $this->publicMayRead(object: $object));
 	}//end testOnlyAPublishedCurrentServiceIsPublic()
 
 	/**
@@ -170,24 +173,24 @@ class ProductServicePublicReadTest extends TestCase {
 		$auth = $this->authorization();
 
 		foreach ($auth as $verb => $rules) {
-			$this->assertNotContains('public', $rules, $verb.' is not open to everyone.');
+			$this->assertNotContains(needle: 'public', haystack: $rules, message: $verb.' is not open to everyone.');
 			if ($verb === 'read') {
 				continue;
 			}
 
 			foreach ($rules as $rule) {
-				$this->assertIsString($rule, $verb.' has no conditional rule.');
+				$this->assertIsString(actual: $rule, message: $verb.' has no conditional rule.');
 			}
 		}
 
 		$conditional = array_values(array_filter($auth['read'], 'is_array'));
-		$this->assertCount(2, $conditional);
+		$this->assertCount(expectedCount: 2, haystack: $conditional);
 		foreach ($conditional as $rule) {
-			$this->assertSame('public', $rule['group']);
-			$this->assertSame(['type', 'status', 'publishFrom', 'publishUntil'], array_keys($rule['match']));
+			$this->assertSame(expected: 'public', actual: $rule['group']);
+			$this->assertSame(expected: ['type', 'status', 'publishFrom', 'publishUntil'], actual: array_keys($rule['match']));
 		}
 
-		$this->assertSame(['sales', 'user:pipelinq-system', 'authenticated'], array_values(array_filter($auth['read'], 'is_string')));
-		$this->assertSame(['sales', 'user:pipelinq-system'], $auth['update']);
+		$this->assertSame(expected: ['sales', 'user:pipelinq-system', 'authenticated'], actual: array_values(array_filter($auth['read'], 'is_string')));
+		$this->assertSame(expected: ['sales', 'user:pipelinq-system'], actual: $auth['update']);
 	}//end testPublicIsOnlyAConditionalRead()
 }//end class
