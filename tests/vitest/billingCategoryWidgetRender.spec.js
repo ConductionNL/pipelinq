@@ -8,7 +8,7 @@
  * hours are recorded, a failed time-entry fetch, and where a segment click
  * navigates.
  *
- * @spec openspec/specs/time-registration/spec.md
+ * @spec openspec/specs/time-entry-core/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
