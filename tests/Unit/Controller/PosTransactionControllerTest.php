@@ -232,7 +232,7 @@ class PosTransactionControllerTest extends TestCase {
 	public function testAnUnderpaidSettleAnswersConflictWithTheAmounts(): void {
 		$this->signIn(uid: 'cashier');
 		$message = 'Tender sum (€25.00) does not equal transaction total (€30.25). Underpayment: €5.25';
-		$this->service->method('settleTransaction')->willThrowException(new InvalidTenderException($message, statusCode: 409));
+		$this->service->method('settleTransaction')->willThrowException(new InvalidTenderException(message: $message, statusCode: 409));
 		$this->logger->expects(self::never())->method('error');
 
 		$settle = $this->controller->settle(id: 't1');
