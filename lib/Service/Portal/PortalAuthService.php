@@ -365,7 +365,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 			$run->account['mfaEnabled'] = true;
 			$run->account['mfaPendingSecret'] = null;
 
-			// startSession() saves the account with the promoted factor.
+			// The session start saves the account with the promoted factor.
 			return $this->startSession(run: $run);
 		}
 
