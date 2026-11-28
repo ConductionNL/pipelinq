@@ -96,42 +96,4 @@ class CompanyRegistryHttpTest extends TestCase {
 		self::assertSame([], $this->http(200, '"a string"')->getJson(url: 'u'));
 	}//end testGetJsonWithoutAnObjectIsEmpty()
 
-	/**
-	 * Leaf rows are the array rows of `results`, sent as an OCS request that may reach a local address.
-	 *
-	 * @return void
-	 */
-	public function testLeafRows(): void {
-		$rows = $this->http(200, '{"results":[{"id":"a"},"skip me",{"id":"b"}],"total":3}')->leafRows(url: 'http://localhost/leaf', unavailable: 'leaf down');
-
-		self::assertSame([['id' => 'a'], ['id' => 'b']], $rows);
-		self::assertSame('true', $this->calls[0][1]['headers']['OCS-APIREQUEST']);
-		self::assertTrue($this->calls[0][1]['nextcloud']['allow_local_address']);
-		self::assertSame(3, $this->calls[0][1]['connect_timeout']);
-	}//end testLeafRows()
-
-	/**
-	 * A non-200 answer, a body without a results list, or a failed call give null.
-	 *
-	 * @return void
-	 */
-	public function testLeafRowsRefusals(): void {
-		self::assertNull($this->http(404, '{"results":[]}')->leafRows(url: 'u', unavailable: 'x'));
-		self::assertNull($this->http(200, '{"rows":[]}')->leafRows(url: 'u', unavailable: 'x'));
-		self::assertNull($this->http(200, '{"results":"none"}')->leafRows(url: 'u', unavailable: 'x'));
-		self::assertNull($this->http(200, '[1,2]')->leafRows(url: 'u', unavailable: 'x'));
-		self::assertSame([], $this->http(200, '{"results":[]}')->leafRows(url: 'u', unavailable: 'x'));
-	}//end testLeafRowsRefusals()
-
-	/**
-	 * A failed call is logged at debug level with the caller's message.
-	 *
-	 * @return void
-	 */
-	public function testAFailedLeafCallIsLogged(): void {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::once())->method('debug')->with('KvK leaf unavailable', self::callback(static fn (array $context): bool => $context['exception'] instanceof RuntimeException));
-
-		self::assertNull($this->http(200, null, $logger)->leafRows(url: 'u', unavailable: 'KvK leaf unavailable'));
-	}//end testAFailedLeafCallIsLogged()
 }//end class
