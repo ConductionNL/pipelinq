@@ -8,7 +8,7 @@
  * hours are recorded, a failed time-entry fetch, and where a segment click
  * navigates.
  *
- * @spec openspec/specs/time-registration/spec.md
+ * @spec openspec/specs/time-entry-core/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -38,7 +38,7 @@ globalThis.t = (app, text) => text
 
 const { default: BillingCategoryWidget } = await import('../../src/components/dashboard/BillingCategoryWidget.vue')
 
-const TIME_ENTRY = { register: 'pipelinq', schema: 'timeEntry' }
+const BILLING_LINE = { register: 'pipelinq', schema: 'billingTimeEntry' }
 
 /**
  * Mount the widget over the given categories, registry and fetch answer.
@@ -49,7 +49,7 @@ const TIME_ENTRY = { register: 'pipelinq', schema: 'timeEntry' }
  * @param {object} [opts.response] What fetch resolves with.
  * @return {Promise<object>} The settled wrapper and its router.
  */
-async function mountWidget({ categories = [], registry = { timeEntry: TIME_ENTRY }, response = { ok: true, json: async () => ({ results: [] }) } } = {}) {
+async function mountWidget({ categories = [], registry = { billingTimeEntry: BILLING_LINE }, response = { ok: true, json: async () => ({ results: [] }) } } = {}) {
 	categoryStore.categories = categories
 	stores.initializeStores.mockResolvedValue({ objectStore: { objectTypeRegistry: registry } })
 	vi.stubGlobal('fetch', vi.fn(async () => response))
@@ -72,12 +72,12 @@ afterEach(() => {
 })
 
 describe('BillingCategoryWidget', () => {
-	it('fetches the categories and up to 500 time entries of the registered type', async () => {
+	it('fetches the categories and up to 500 billing lines', async () => {
 		await mountWidget()
 
 		expect(categoryStore.fetchCategories).toHaveBeenCalledTimes(1)
 		expect(fetch).toHaveBeenCalledWith(
-			'/index.php/apps/openregister/api/objects/pipelinq/timeEntry?_limit=500',
+			'/index.php/apps/openregister/api/objects/pipelinq/billingTimeEntry?_limit=500',
 			{ headers: { Accept: 'application/json' } },
 		)
 	})
@@ -126,12 +126,18 @@ describe('BillingCategoryWidget', () => {
 		expect(wrapper.find('.empty-stub').exists()).toBe(true)
 	})
 
-	it('fetches no entries when the time-entry type is not registered', async () => {
-		const { wrapper } = await mountWidget({ registry: {} })
+	it('reads the billing lines by slug when the registry names none (the timeEntry slug is gone, REQ-TEC-030)', async () => {
+		const { wrapper } = await mountWidget({
+			registry: {},
+			response: entries([{ billingCategory: 'x', hours: 4 }]),
+		})
 
-		expect(fetch).not.toHaveBeenCalled()
+		expect(fetch).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/pipelinq/billingTimeEntry?_limit=500',
+			{ headers: { Accept: 'application/json' } },
+		)
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('.empty-stub').exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'CnChartWidget' }).props('series')).toEqual([4])
 	})
 
 	it('logs a failed load and stops loading', async () => {
