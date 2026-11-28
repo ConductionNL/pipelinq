@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Controller\IncomingCallController
  *
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths

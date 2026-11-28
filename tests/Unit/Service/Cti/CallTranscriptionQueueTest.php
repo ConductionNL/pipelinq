@@ -75,6 +75,7 @@ class CallTranscriptionQueueTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$tickets,
 			$this->createMock(LoggerInterface::class),
+			new \OCA\Pipelinq\Tests\Unit\Service\Cti\PassThroughSystemAccount(),
 		);
 	}//end service()
 

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\BackgroundJob\CallTranscriptionJob;
@@ -99,6 +100,7 @@ class CtiService implements CtiServiceInterface {
 		private CtiDispositionService $dispositionService,
 		private TicketService $ticketService,
 		private LoggerInterface $logger,
+		private SystemServiceAccount $systemAccount,
 	) {
 	}//end __construct()
 
@@ -165,14 +167,38 @@ class CtiService implements CtiServiceInterface {
 	}//end handleWebhook()
 
 	/**
-	 * Dispatch a parsed webhook event when its signature was valid, then log it.
+	 * Dispatch a parsed webhook event when its signature was valid, then log
+	 * it, as the pipelinq system account when no one is signed in.
+	 *
+	 * The webhook route is a public page, so the platform's delivery arrives
+	 * without a session user, and OpenRegister refused the contact moment and
+	 * the event log line to 'Anonymous'. The `ticket` and event log schemas
+	 * grant create to `user:pipelinq-system`, the account a public intake
+	 * writes as (WebFormIntakeService); the signature is checked before
+	 * anything is written.
+	 *
+	 * @param CtiWebhookResult                              $event   Normalised event.
+	 * @param array{platform: string, signatureValid: bool} $verdict The platform and whether the signature was valid.
+	 *
+	 * @return array{logged: bool, valid: bool, interactionId: string|null}
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	private function recordWebhook(CtiWebhookResult $event, array $verdict): array {
+		return $this->systemAccount->runAsCurrentOrSystem(
+			fn (): array => $this->recordWebhookAsCaller(event: $event, verdict: $verdict)
+		);
+	}//end recordWebhook()
+
+	/**
+	 * recordWebhook() in the account it runs in.
 	 *
 	 * @param CtiWebhookResult                              $event   Normalised event.
 	 * @param array{platform: string, signatureValid: bool} $verdict The platform and whether the signature was valid.
 	 *
 	 * @return array{logged: bool, valid: bool, interactionId: string|null}
 	 */
-	private function recordWebhook(CtiWebhookResult $event, array $verdict): array {
+	private function recordWebhookAsCaller(CtiWebhookResult $event, array $verdict): array {
 		$outcome = ['interactionId' => null, 'processingError' => 'Invalid signature'];
 		if ($verdict['signatureValid'] === true) {
 			$outcome = $this->dispatchVerifiedEvent(platform: $verdict['platform'], event: $event);
@@ -185,7 +211,7 @@ class CtiService implements CtiServiceInterface {
 			'valid' => $verdict['signatureValid'],
 			'interactionId' => $outcome['interactionId'],
 		];
-	}//end recordWebhook()
+	}//end recordWebhookAsCaller()
 
 	/**
 	 * The body a webhook signature is checked against: the raw body when the
@@ -1293,7 +1319,7 @@ class CtiService implements CtiServiceInterface {
 		try {
 			$this->ticketService->save(
 				ticketType: TicketService::TYPE_CONTACTMOMENT,
-				payload: $fields,
+				payload: array_merge($this->storedContactmoment(id: $id), $fields),
 				uuid: $id,
 			);
 		} catch (\Throwable $e) {
@@ -1303,6 +1329,36 @@ class CtiService implements CtiServiceInterface {
 			);
 		}
 	}//end updateContactmoment()
+
+	/**
+	 * The contactmoment as it is stored, so a call event's few fields are laid
+	 * over the whole ticket.
+	 *
+	 * A save with a uuid writes the ticket it is given, and an interaction
+	 * ticket must carry its direction: the `answered` and `ended` events,
+	 * which send only their own fields, were refused with "A interaction
+	 * ticket requires direction." and the call never ended. Same pattern as
+	 * TicketService::updateTicket().
+	 *
+	 * @param string $id Contactmoment ticket UUID.
+	 *
+	 * @return array<string, mixed> The stored fields, or none when it cannot be read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	private function storedContactmoment(string $id): array {
+		$stored = $this->ticketService->getObjectService()->find(
+			id: $id,
+			options: new ObjectFindOptions(register: $this->ticketService->getRegisterId(), schema: $this->ticketService->getSchemaId()),
+		);
+		if ($stored === null) {
+			return [];
+		}
+
+		$fields = $this->toArray(value: $stored);
+		unset($fields['@self'], $fields['id']);
+		return $fields;
+	}//end storedContactmoment()
 
 	/**
 	 * Process an agent's disposition form submission.

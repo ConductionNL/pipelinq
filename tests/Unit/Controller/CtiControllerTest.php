@@ -387,6 +387,7 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$this->createMock(TicketService::class),
 			$logger,
+			new \OCA\Pipelinq\Tests\Unit\Service\Cti\PassThroughSystemAccount(),
 		);
 
 		$response = $this->controller($service)->screenPop();
@@ -1058,6 +1059,7 @@ class CtiControllerTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$ticketService,
 			$logger,
+			new \OCA\Pipelinq\Tests\Unit\Service\Cti\PassThroughSystemAccount(),
 		);
 	}//end realService()
 

@@ -77,6 +77,13 @@ class WebhookHandlingTest extends TestCase {
 	private array $logs = [];
 
 	/**
+	 * The system account the service records through.
+	 *
+	 * @var PassThroughSystemAccount
+	 */
+	private PassThroughSystemAccount $account;
+
+	/**
 	 * A verified delivery with a raw body is checked against that body,
 	 * dispatched and logged.
 	 *
@@ -94,6 +101,23 @@ class WebhookHandlingTest extends TestCase {
 			$this->eventLogWithoutTimes()
 		);
 	}//end testAVerifiedDeliveryIsCheckedAgainstTheRawBodyAndLogged()
+
+	/**
+	 * The public route has no session user: a delivery is dispatched and
+	 * logged through the system account, once, after the signature check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	public function testADeliveryIsRecordedThroughTheSystemAccount(): void {
+		$service = $this->service(accepts: true, event: $this->event(type: 'unknown'));
+
+		$service->handleWebhook('callvoip', ['a' => 1], '{"raw":true}', 'sig-1');
+
+		$this->assertSame(1, $this->account->runs);
+		$this->assertCount(1, $this->eventLog);
+	}//end testADeliveryIsRecordedThroughTheSystemAccount()
 
 	/**
 	 * Without a raw body the encoded payload is checked; without a
@@ -268,6 +292,8 @@ class WebhookHandlingTest extends TestCase {
 			);
 		}
 
+		$this->account = new PassThroughSystemAccount();
+
 		return new CtiService(
 			$container,
 			$appConfig,
@@ -277,6 +303,7 @@ class WebhookHandlingTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$tickets,
 			$logger,
+			$this->account,
 		);
 	}//end service()
 }//end class
