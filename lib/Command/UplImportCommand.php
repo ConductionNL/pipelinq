@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Imports the UPL list from occ.
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 class UplImportCommand extends Command {
 
@@ -73,7 +73,7 @@ class UplImportCommand extends Command {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {

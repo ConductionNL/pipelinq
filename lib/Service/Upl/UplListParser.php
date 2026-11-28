@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use InvalidArgumentException;
 /**
  * Parses the UPL CSV into product rows.
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 class UplListParser {
 
@@ -66,7 +66,7 @@ class UplListParser {
 	 *
 	 * @throws InvalidArgumentException When the header names no name or no URI column.
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function parse(string $csv): array {
 		$lines = $this->lines(csv: $csv);

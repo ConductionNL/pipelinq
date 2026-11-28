@@ -9759,7 +9759,7 @@
 			"id": "prod-service-catalogue",
 			"area": "products",
 			"name": "Publish the services you offer, with their fees, in a catalogue residents can read",
-			"pipelinq": "no",
+			"pipelinq": "yes",
 			"hubspot-crm": "unknown",
 			"pipedrive": "unknown",
 			"espocrm": "unknown",
@@ -9770,12 +9770,12 @@
 			"feature": "product-service-catalog",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "the product schema has no SDG audience, UPL reference, tariff table (leges) or publication date (grep of lib/Settings for sdg, upl, leges, publication); openspec/specs/product-service-catalog says done but the fields are not there",
+				"state": "built",
+				"evidence": "lib/Settings/register.d/95-product-service-catalogue.json (catalogue fields on product), the two public read rules on product in lib/Settings/register.d/99-zzz-register-access.json, the product-catalogue card in src/manifest.json; checked live 28 Nov 2026 (published current service 200 anonymously, concept, scheduled, ended and goods 404)",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/product-service-catalog",
-				"change": "openspec/changes/product-service-catalogue-public",
-				"requirement": "openspec/changes/product-service-catalogue-public/specs/product-service-catalog :: A service is a product with catalogue fields, published through OpenRegister (REQ-PSC-001)"
+				"change": "openspec/changes/archive/2026-11-28-product-service-catalogue-public",
+				"requirement": "openspec/specs/product-service-catalog :: A service is a product with catalogue fields, published through OpenRegister (REQ-PSC-001)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
