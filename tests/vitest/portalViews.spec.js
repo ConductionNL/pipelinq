@@ -93,6 +93,25 @@ describe('PortalLogin', () => {
 		expect(vm.$router.push).not.toHaveBeenCalled()
 	})
 
+	it('a first enrolment shows the key for an authenticator app', async () => {
+		// Found live (specify-capability-rows 19.1): a tenant that requires a
+		// second factor left a client without one stuck at "setup is required".
+		const vm = context(PortalLogin)
+		portalApi.login.mockResolvedValue({
+			status: 'mfa-enrollment-required',
+			mfaRequired: true,
+			mfaSecret: 'JBSWY3DPEHPK3PXP',
+			otpauthUri: 'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
+		})
+		await vm.onSubmit()
+		expect(vm.mfaRequired).toBe(true)
+		expect(vm.enrolment).toEqual({
+			secret: 'JBSWY3DPEHPK3PXP',
+			otpauthUri: 'otpauth://totp/Pipelinq:jan@example.nl?secret=JBSWY3DPEHPK3PXP',
+		})
+		expect(tokens.setToken).not.toHaveBeenCalled()
+	})
+
 	it('an authenticated answer without a token signs nobody in', async () => {
 		portalApi.login.mockResolvedValue({ status: 'authenticated' })
 		const vm = context(PortalLogin)
