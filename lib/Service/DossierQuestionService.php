@@ -328,10 +328,13 @@ class DossierQuestionService implements DossierQuestionServiceInterface {
 		}
 
 		$organisation = $entity->getOrganisation();
+		if ($organisation === '') {
+			$organisation = null;
+		}
 
 		return [
 			'collection' => $collection,
-			'organisation' => ($organisation === null || $organisation === '') ? null : $organisation,
+			'organisation' => $organisation,
 		];
 	}//end ownedDossier()
 
