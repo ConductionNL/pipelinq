@@ -26,6 +26,7 @@
   - Files: lib/Service/Marketing/FormDestinationBackfill.php, lib/Repair/NameFormDestinations.php, appinfo/info.xml (post-migration, version bump)
   - Test: tests/Unit/Service/Marketing/FormDestinationBackfillTest.php, tests/Unit/Repair/NameFormDestinationsTest.php
 - [ ] 2.5 Live: create a campaign landing page, submit its form, read back the lead with its contact and `submit` touchpoint; run `occ maintenance:repair` on an instance with an older form and submit that form (live pass, decision 139)
+  - Looked at 28 Nov 2026 (sandbox NC 34 + MariaDB, OpenRegister main 90e8e364, portaliq development with the Zuiddrecht site, not ticked): `POST /api/campaigns/{id}/landing-page` for "Webinar AI voor gemeenten" with portal zuiddrecht provisions a portaliq page (`/campagne/webinar-ai-voor-gemeenten`) and its form (Name, Email, Organisation). The page is created as `draft` (publicUrl empty; the site answers 404 until it is published) and in the Default Organisation, not the portal's. Published by hand, the page shows the form, but Sign up answers 422 with an empty body from portaliq's anonymous create (`POST /apps/portaliq/portal/api/collections/portaliq/landingPageSubmission?actionId=submit-<form>`), so no lead reaches pipelinq. The refusal is on the portaliq side; 2.5 stays open until it is.
 
 ## 3. public-intake-forms
 

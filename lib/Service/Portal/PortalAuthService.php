@@ -120,7 +120,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 * @param string $ipHash Hash of the client IP.
 	 * @param string $userAgentHash Hash of the client user agent.
 	 *
-	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string}
+	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string, mfaSecret?: string, otpauthUri?: string}
 	 *
 	 * @throws PortalException On any authentication failure (safe, audited).
 	 *   503 portalUnavailable first, for any address, when the portal cannot write.
@@ -171,7 +171,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 * @param PortalLoginRun $run      The authenticated login.
 	 * @param string|null    $totpCode An optional TOTP code provided up-front.
 	 *
-	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string}
+	 * @return array{status: string, mfaRequired: bool, accountId: string, token?: string, sessionId?: string, mfaSecret?: string, otpauthUri?: string}
 	 *
 	 * @throws PortalException When the provided TOTP code is wrong.
 	 */
@@ -315,9 +315,9 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 * @throws PortalException On an invalid code.
 	 */
 	private function completeMfaStage(PortalLoginRun $run, ?string $totpCode): array {
-		// MFA required by policy but not yet enrolled: tell the client to enroll.
+		// MFA required by policy but not yet enrolled: enrol it during this login.
 		if ($this->mfaEnrolled(account: $run->account) === false) {
-			return ['status' => 'mfa-enrollment-required', 'mfaRequired' => true, 'accountId' => $run->accountId];
+			return $this->enrolDuringLogin(run: $run, totpCode: $totpCode);
 		}
 
 		if ($totpCode === null || $totpCode === '') {
@@ -331,6 +331,60 @@ class PortalAuthService implements PortalAuthServiceInterface {
 
 		return $this->startSession(run: $run);
 	}//end completeMfaStage()
+
+	/**
+	 * Enrol the second factor during a login, for an account that has none on a tenant that requires one.
+	 *
+	 * The password is proven. Without a code, a new secret is proposed: it is
+	 * kept as the account's pending secret and returned once, with its
+	 * otpauth URI, so the portal can show it for an authenticator app; no
+	 * session is started. With a code that the pending secret accepts, the
+	 * secret becomes the account's factor and the login completes. Found live
+	 * (specify-capability-rows 19.1): the login only answered
+	 * `mfa-enrollment-required`, and enrolment needed a session, so such a
+	 * client could never log in.
+	 *
+	 * @param PortalLoginRun $run      The login in progress.
+	 * @param string|null    $totpCode The code from the authenticator app, if any.
+	 *
+	 * @return array{status: string, mfaRequired: bool, accountId: string, mfaSecret?: string, otpauthUri?: string, token?: string, sessionId?: string}
+	 *
+	 * @throws PortalException When the code does not match the pending secret.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-19.1
+	 */
+	private function enrolDuringLogin(PortalLoginRun $run, ?string $totpCode): array {
+		$pending = (string)($run->account['mfaPendingSecret'] ?? '');
+		if ($pending !== '' && $totpCode !== null && $totpCode !== '') {
+			if ($this->mfa->verifyCode(encryptedSecret: $pending, code: $totpCode) === false) {
+				$this->auditDenied(run: $run, reason: 'invalid-mfa');
+				throw new PortalException(Http::STATUS_UNAUTHORIZED, 'invalidMfaCode', 'Ongeldige verificatiecode.');
+			}
+
+			$run->account['mfaSecret'] = $pending;
+			$run->account['mfaEnabled'] = true;
+			$run->account['mfaPendingSecret'] = null;
+
+			// The session start saves the account with the promoted factor.
+			return $this->startSession(run: $run);
+		}
+
+		$secret = $this->mfa->generateSecret();
+		$run->account['mfaPendingSecret'] = $this->mfa->encryptSecret(secret: $secret);
+		$this->repository->save(self::SCHEMA, $run->account, $run->accountId);
+
+		return [
+			'status' => 'mfa-enrollment-required',
+			'mfaRequired' => true,
+			'accountId' => $run->accountId,
+			'mfaSecret' => $secret,
+			'otpauthUri' => $this->mfa->provisioningUri(
+				secret: $secret,
+				accountLabel: (string)($run->account['email'] ?? 'portal'),
+				issuer: 'Pipelinq'
+			),
+		];
+	}//end enrolDuringLogin()
 
 	/**
 	 * Whether the account has MFA switched on with a stored secret.

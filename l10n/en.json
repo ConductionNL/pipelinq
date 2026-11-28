@@ -10385,6 +10385,8 @@
         "Messages: waiting on Meta": "Messages: waiting on Meta",
         "This product has no variant with the code %s": "This product has no variant with the code %s",
         "Variant code": "Variant code",
-        "The code of the product's variant this line is for. Empty means the product itself.": "The code of the product's variant this line is for. Empty means the product itself."
+        "The code of the product's variant this line is for. Empty means the product itself.": "The code of the product's variant this line is for. Empty means the product itself.",
+        "Add this account to your authenticator app with the key below, then enter the code it shows.": "Add this account to your authenticator app with the key below, then enter the code it shows.",
+        "Open in your authenticator app": "Open in your authenticator app"
     }
 }
