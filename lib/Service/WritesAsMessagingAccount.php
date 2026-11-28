@@ -109,6 +109,8 @@ trait WritesAsMessagingAccount {
 	 * @return string The contact id, or '' when none matches.
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhoneNeedles::tail is a pure stateless helper.
 	 */
 	private function contactWithPhoneTail(object $objectService, string $phone): string {
 		$tail = PhoneNeedles::tail(number: $phone);

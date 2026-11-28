@@ -496,11 +496,11 @@ class SmsAdapterTest extends TestCase {
 		$this->objectService->contacts = ['06 1111 2222' => 'c-other', '078 612 33 41' => 'c-sanne'];
 		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird']);
 		$this->providerFactory->method('create')
-			->willReturn($this->buildClient('messagebird', 'success', 'ext-1', true));
+			->willReturn($this->buildClient(vendor: 'messagebird', sendOutcome: 'success', externalId: 'ext-1', sigVerifies: true));
 		$this->consentService->method('isOptOutKeyword')->willReturn(true);
 		$this->consentService->expects($this->once())
 			->method('recordOptOut')
-			->with($this->equalTo('c-sanne'), $this->equalTo('sms'))
+			->with($this->equalTo(value: 'c-sanne'), $this->equalTo(value: 'sms'))
 			->willReturn(['store' => 'integriq']);
 
 		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '+31786123341', 'body' => 'STOP']), 'sig', 'prov-1');
