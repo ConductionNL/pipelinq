@@ -957,7 +957,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
+	 * @spec openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
 	 */
 	public function testAResidentAsksAQuestionWithoutADossier(): void {
 		foreach ([true, false] as $installed) {
@@ -988,7 +988,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
+	 * @spec openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
 	 */
 	public function testAContactQuestionNeedsItsTextAndIsDated(): void {
 		$manifest = $this->withOpenCatalogi(installed: false)->getContribution(self::CITIZEN_SUBJECT);
