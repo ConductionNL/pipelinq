@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Pipelinq\Util\SerialisedToArray;
  * it answers "not enabled" WITHOUT reading a single ticket: an install that
  * has no telephony pays nothing for the card.
  *
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 class IncomingCallFinder implements IncomingCallFinderInterface {
 	use SerialisedToArray;
@@ -76,7 +76,7 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 *
 	 * @return array{enabled: bool, delayMs: int, call: array<string, string>|null}
 	 *
-	 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function forAgent(string $userId, ?int $now = null): array {

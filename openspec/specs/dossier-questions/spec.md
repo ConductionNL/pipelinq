@@ -126,3 +126,25 @@ The `askQuestion` action SHALL name its subject and its question in `requiredFie
 - **GIVEN** a resident sends a question from the contact page
 - **WHEN** she opens Mijn vragen
 - **THEN** "Gesteld" shows the day she asked it
+
+### Requirement: A resident asks a question that is not about a dossier
+
+pipelinq SHALL contribute a create action `askQuestion` to the citizen and client audiences, whether or not opencatalogi is installed. It MUST stamp `ticketType: request`, `channel: portal` and the resident's own reference in `portalSubject` server-side, so the question is listed under Mijn vragen. The resident writes only the subject and the question, both required. The action SHALL ask the portal for the `contact-confirmation` mail with `title` as its topic field, so the mail names the subject and never the question.
+
+#### Scenario: Asking from the contact page
+- GIVEN a signed-in resident opens the site's question form bound to `askQuestion`
+- WHEN she fills in Onderwerp and Uw vraag and sends
+- THEN a request ticket with channel `portal` and her reference is filed
+- AND it is listed under Mijn vragen
+- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testAResidentAsksAQuestionWithoutADossier` and portaliq's contact form tests
+
+### Requirement: The question text is required on the portal form
+
+The `askAboutDossier` action MUST name `question` in its `requiredFields`, and `replyToQuestion` MUST name `message`, so the portal marks these fields required and refuses an empty one before it sends, as the receivers do.
+
+#### Scenario: Asking about a dossier
+- GIVEN a resident opens "Stel een vraag over dit dossier"
+- WHEN the form shows
+- THEN "Uw vraag" carries no "(niet verplicht)"
+- AND sending without a question names the empty field
+- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testCitizenAndClientMayAskAndReply` and portaliq's REQ-SMF-023 tests

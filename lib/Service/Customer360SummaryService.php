@@ -173,7 +173,7 @@ class Customer360SummaryService implements Customer360SummaryServiceInterface {
 	 *
 	 * @return int The number of tickets in status `awaiting_customer`.
 	 *
-	 * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 	 */
 	private function countAwaitingCustomer(string $clientId): int {
 		$count = 0;

@@ -2769,8 +2769,7 @@
 				"spec": "openspec/specs/cti-screenpop-adapter",
 				"requirement": "openspec/specs/cti-screenpop-adapter :: Inbound Screen-Pop on Call Answer (REQ-CTI-001)",
 				"change": [
-					"openspec/changes/kcc-agent-panel",
-					"openspec/changes/screen-pop-incoming-call"
+					"openspec/changes/kcc-agent-panel"
 				]
 			},
 			"evidence": {
@@ -4288,9 +4287,9 @@
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "Tickets (save and share from the toolbar) and My work (Saved views panel)",
 				"readOn": "2026-11-28",
-				"change": "openspec/changes/my-work-saved-views-and-phone",
+				"spec": "openspec/specs/my-work",
 				"requirement": [
-					"openspec/changes/my-work-saved-views-and-phone/specs/my-work :: Saved views on My work (REQ-MW-150)",
+					"openspec/specs/my-work :: Saved views on My work (REQ-MW-150)",
 					"nextcloud-vue:openspec/changes/saved-views-shared-by-role/specs/saved-views-ui :: Share a view with a group",
 					"nextcloud-vue:openspec/changes/saved-views-shared-by-role/specs/saved-views-ui :: Shared views listed beside own views"
 				]
@@ -5524,9 +5523,9 @@
 				"readOn": "2026-09-27",
 				"change": [
 					"2026-06-14-customer-portal",
-					"openspec/changes/a-contact-question-is-required-and-dated",
-					"openspec/changes/a-resident-asks-a-question-without-a-dossier",
-					"openspec/changes/question-text-is-required-on-the-portal",
+					"openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated",
+					"openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier",
+					"openspec/changes/archive/2026-11-28-question-text-is-required-on-the-portal",
 					"openspec/changes/questions-about-a-citizen-dossier"
 				],
 				"requirement": "openspec/changes/specify-capability-rows/specs/customer-portal :: A client files a request in the portal and follows it"
