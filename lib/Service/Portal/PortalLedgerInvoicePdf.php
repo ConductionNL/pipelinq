@@ -33,9 +33,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Pipelinq\Kernel\Contracts\PortalLedgerInvoicePdfInterface;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use OCA\Pipelinq\Util\PayloadToArray;
+use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -45,7 +45,7 @@ use Throwable;
  *
  * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
-class PortalLedgerInvoicePdf implements PortalLedgerInvoicePdfInterface {
+class PortalLedgerInvoicePdf {
 	use PayloadToArray;
 
 	/**
@@ -67,17 +67,21 @@ class PortalLedgerInvoicePdf implements PortalLedgerInvoicePdfInterface {
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister and shillinq by name.
 	 * @param LoggerInterface    $logger    Logger.
+	 * @param IAppManager        $apps      Whether OpenRegister is installed.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function __construct(
 		private ContainerInterface $container,
 		private LoggerInterface $logger,
+		private IAppManager $apps,
 	) {
 	}//end __construct()
 
 	/**
-	 * {@inheritDoc}
+	 * The PDF of one bookkeeping invoice, or null when the bookkeeping app
+	 * cannot make it. The caller has already checked that the portal account
+	 * may see the invoice.
 	 *
 	 * @param string $invoiceId The bookkeeping invoice id.
 	 *
@@ -86,7 +90,7 @@ class PortalLedgerInvoicePdf implements PortalLedgerInvoicePdfInterface {
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function pdfFor(string $invoiceId): ?array {
-		if ($invoiceId === '' || $this->bookkeepingInstalled() === false) {
+		if ($invoiceId === '' || $this->bookkeepingInstalled() === false || $this->apps->isInstalled('openregister') === false) {
 			return null;
 		}
 

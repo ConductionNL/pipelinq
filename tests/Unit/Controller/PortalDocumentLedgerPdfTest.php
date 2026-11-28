@@ -27,7 +27,6 @@ use OCA\Pipelinq\Controller\PortalDocumentController;
 use OCA\Pipelinq\Kernel\Contracts\PortalAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalLedgerInvoicePdfInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCA\Pipelinq\Service\Portal\DocumentSigningService;
@@ -68,20 +67,12 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	private $invoices;
 
 	/**
-	 * The ledger PDF mock.
-	 *
-	 * @var PortalLedgerInvoicePdfInterface&MockObject
-	 */
-	private $ledgerPdf;
-
-	/**
 	 * Fresh mocks.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->invoices = $this->createMock(PortalInvoiceServiceInterface::class);
-		$this->ledgerPdf = $this->createMock(PortalLedgerInvoicePdfInterface::class);
+		$this->invoices = $this->createMock(originalClassName: PortalInvoiceServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -90,36 +81,37 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 * @return DocumentSigningService The signing service.
 	 */
 	private function signing(): DocumentSigningService {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('fixed-per-instance-signing-key');
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$time->method('getDateTime')->willReturnCallback(static fn (): \DateTime => new \DateTime('@' . self::NOW));
 
-		return new DocumentSigningService($appConfig, $this->createMock(ISecureRandom::class), $time);
+		return new DocumentSigningService(
+			appConfig: $appConfig,
+			secureRandom: $this->createMock(originalClassName: ISecureRandom::class),
+			time: $time
+		);
 	}//end signing()
 
 	/**
 	 * The controller over the mocks.
 	 *
-	 * @param bool $withLedgerPdf Whether the ledger PDF service is wired.
-	 *
 	 * @return PortalDocumentController The controller.
 	 */
-	private function build(bool $withLedgerPdf = true): PortalDocumentController {
-		$repository = $this->createMock(PortalObjectRepositoryInterface::class);
+	private function build(): PortalDocumentController {
+		$repository = $this->createMock(originalClassName: PortalObjectRepositoryInterface::class);
 		$repository->method('find')->willReturn(self::ACCOUNT);
 
 		return new PortalDocumentController(
-			$this->createMock(IRequest::class),
-			$this->createMock(PortalRequestGuardInterface::class),
-			$this->createMock(LoggerInterface::class),
-			$this->signing(),
-			$this->invoices,
-			$repository,
-			$this->createMock(PortalAuditServiceInterface::class),
-			$this->createMock(PortalExportServiceInterface::class),
-			($withLedgerPdf === true ? $this->ledgerPdf : null)
+			request: $this->createMock(originalClassName: IRequest::class),
+			guard: $this->createMock(originalClassName: PortalRequestGuardInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			signing: $this->signing(),
+			invoices: $this->invoices,
+			repository: $repository,
+			audit: $this->createMock(originalClassName: PortalAuditServiceInterface::class),
+			exports: $this->createMock(originalClassName: PortalExportServiceInterface::class)
 		);
 	}//end build()
 
@@ -154,72 +146,46 @@ class PortalDocumentLedgerPdfTest extends TestCase {
 	 */
 	public function testABookkeepingInvoiceDownloadsAsItsPdf(): void {
 		$this->invoices->method('getOneForAccount')->willReturn(['id' => 'ar-1', 'source' => 'ledger']);
-		$this->ledgerPdf->expects($this->once())->method('pdfFor')->with('ar-1')
+		$this->invoices->expects($this->once())->method('pdfForAccount')->with(self::ACCOUNT, 'ar-1')
 			->willReturn(['filename' => 'invoice-VF-2026-0042.pdf', 'pdf' => '%PDF-1.7 body']);
 
-		$response = $this->build()->download($this->token('ar-1'));
+		$response = $this->build()->download(token: $this->token(objectId: 'ar-1'));
+		$headers = $this->ownHeaders(response: $response);
 
-		$this->assertInstanceOf(DataDownloadResponse::class, $response);
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('application/pdf', $this->ownHeaders($response)['Content-Type']);
-		$this->assertStringContainsString('invoice-VF-2026-0042.pdf', $this->ownHeaders($response)['Content-Disposition']);
-		$this->assertSame('%PDF-1.7 body', $response->render());
+		self::assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'application/pdf', actual: $headers['Content-Type']);
+		self::assertStringContainsString(needle: 'invoice-VF-2026-0042.pdf', haystack: $headers['Content-Disposition']);
+		self::assertSame(expected: '%PDF-1.7 body', actual: $response->render());
 	}//end testABookkeepingInvoiceDownloadsAsItsPdf()
 
 	/**
-	 * A point-of-sale invoice keeps the descriptor and asks for no PDF.
+	 * An invoice without a PDF keeps the JSON descriptor.
 	 *
 	 * @return void
 	 */
-	public function testAPointOfSaleInvoiceKeepsTheDescriptor(): void {
+	public function testAnInvoiceWithoutAPdfKeepsTheDescriptor(): void {
 		$this->invoices->method('getOneForAccount')->willReturn(['id' => 'pos-1', 'source' => 'pos']);
-		$this->ledgerPdf->expects($this->never())->method('pdfFor');
+		$this->invoices->method('pdfForAccount')->willReturn(null);
 
-		$response = $this->build()->download($this->token('pos-1'));
+		$response = $this->build()->download(token: $this->token(objectId: 'pos-1'));
 
-		$this->assertSame('application/json', $this->ownHeaders($response)['Content-Type']);
-		$this->assertSame('pos-1', json_decode($response->render(), true)['objectId']);
-	}//end testAPointOfSaleInvoiceKeepsTheDescriptor()
-
-	/**
-	 * A bookkeeping invoice whose PDF cannot be made keeps the descriptor.
-	 *
-	 * @return void
-	 */
-	public function testABookkeepingInvoiceWithoutAPdfKeepsTheDescriptor(): void {
-		$this->invoices->method('getOneForAccount')->willReturn(['id' => 'ar-1', 'source' => 'ledger']);
-		$this->ledgerPdf->method('pdfFor')->willReturn(null);
-
-		$response = $this->build()->download($this->token('ar-1'));
-
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('application/json', $this->ownHeaders($response)['Content-Type']);
-	}//end testABookkeepingInvoiceWithoutAPdfKeepsTheDescriptor()
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'application/json', actual: $this->ownHeaders(response: $response)['Content-Type']);
+		self::assertSame(expected: 'pos-1', actual: json_decode($response->render(), true)['objectId']);
+	}//end testAnInvoiceWithoutAPdfKeepsTheDescriptor()
 
 	/**
-	 * Without the ledger PDF service wired, the descriptor is served.
-	 *
-	 * @return void
-	 */
-	public function testWithoutTheLedgerPdfServiceTheDescriptorIsServed(): void {
-		$this->invoices->method('getOneForAccount')->willReturn(['id' => 'ar-1', 'source' => 'ledger']);
-
-		$response = $this->build(withLedgerPdf: false)->download($this->token('ar-1'));
-
-		$this->assertSame('application/json', $this->ownHeaders($response)['Content-Type']);
-	}//end testWithoutTheLedgerPdfServiceTheDescriptorIsServed()
-
-	/**
-	 * Another customer's invoice is still refused before any PDF is made.
+	 * Another customer's invoice is still refused before any PDF is asked for.
 	 *
 	 * @return void
 	 */
 	public function testAnInvoiceOutsideTheScopeIsRefusedBeforeAnyPdf(): void {
 		$this->invoices->method('getOneForAccount')->willReturn(null);
-		$this->ledgerPdf->expects($this->never())->method('pdfFor');
+		$this->invoices->expects($this->never())->method('pdfForAccount');
 
-		$response = $this->build()->download($this->token('ar-foreign'));
+		$response = $this->build()->download(token: $this->token(objectId: 'ar-foreign'));
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testAnInvoiceOutsideTheScopeIsRefusedBeforeAnyPdf()
 }//end class

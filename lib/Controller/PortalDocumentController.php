@@ -33,10 +33,8 @@ use OCA\Pipelinq\Kernel\Contracts\DocumentSigningServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalExportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\PortalLedgerInvoicePdfInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
-use OCA\Pipelinq\Service\Portal\PortalLedgerInvoices;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -76,7 +74,6 @@ class PortalDocumentController extends PortalApiController {
 	 * @param PortalObjectRepositoryInterface $repository The portal object repository.
 	 * @param PortalAuditServiceInterface $audit The audit service.
 	 * @param PortalExportServiceInterface $exports Builds the AVG art. 15 data export.
-	 * @param PortalLedgerInvoicePdfInterface|null $ledgerPdf The PDF of a bookkeeping invoice, or null for descriptors only.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -87,7 +84,6 @@ class PortalDocumentController extends PortalApiController {
 		private PortalObjectRepositoryInterface $repository,
 		private PortalAuditServiceInterface $audit,
 		private PortalExportServiceInterface $exports,
-		private ?PortalLedgerInvoicePdfInterface $ledgerPdf = null,
 	) {
 		parent::__construct(request: $request, guard: $guard, logger: $logger);
 	}//end __construct()
@@ -169,6 +165,8 @@ class PortalDocumentController extends PortalApiController {
 	 * @param string $token The signed token.
 	 *
 	 * @return JSONResponse|DataDownloadResponse The document, or an error.
+	 *
+	 * @throws \Throwable When the bound account cannot be read; download() answers it as not found.
 	 */
 	private function downloadFor(string $token): JSONResponse|DataDownloadResponse {
 		$link = $this->signing->validateToken(token: $token);
@@ -258,11 +256,17 @@ class PortalDocumentController extends PortalApiController {
 	 * @param array<string, mixed> $link    The validated token payload.
 	 *
 	 * @return DataDownloadResponse The download.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	private function documentResponse(array $account, array $link): DataDownloadResponse {
 		$objectType = (string)($link['objectType'] ?? '');
 		$objectId = (string)($link['objectId'] ?? '');
-		$pdf = $this->ledgerInvoicePdf(account: $account, objectType: $objectType, objectId: $objectId);
+		$pdf = null;
+		if ($objectType === 'invoice') {
+			$pdf = $this->invoices->pdfForAccount(account: $account, id: $objectId);
+		}
+
 		if ($pdf !== null) {
 			return new DataDownloadResponse($pdf['pdf'], $pdf['filename'], 'application/pdf');
 		}
@@ -274,34 +278,6 @@ class PortalDocumentController extends PortalApiController {
 
 		return new DataDownloadResponse((string)json_encode($payload), $objectType . '-' . $objectId . '.json', 'application/json');
 	}//end documentResponse()
-
-	/**
-	 * The PDF of a bookkeeping invoice the link names, made by the
-	 * bookkeeping app, or null for any other document or when no PDF can be
-	 * made (the caller then serves the descriptor). The invoice is looked up
-	 * in the account's scope again, so only a row the account may see, and
-	 * only one that comes from the bookkeeping app, is rendered.
-	 *
-	 * @param array<string, mixed> $account    The bound account.
-	 * @param string               $objectType The linked object type.
-	 * @param string               $objectId   The linked object id.
-	 *
-	 * @return array{filename: string, pdf: string}|null The PDF, or null.
-	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
-	 */
-	private function ledgerInvoicePdf(array $account, string $objectType, string $objectId): ?array {
-		if ($this->ledgerPdf === null || $objectType !== 'invoice') {
-			return null;
-		}
-
-		$invoice = $this->invoices->getOneForAccount(account: $account, id: $objectId);
-		if (($invoice['source'] ?? null) !== PortalLedgerInvoices::SOURCE) {
-			return null;
-		}
-
-		return $this->ledgerPdf->pdfFor(invoiceId: $objectId);
-	}//end ledgerInvoicePdf()
 
 	/**
 	 * The 410 answer of a legitimately issued but stale link, with the re-download hint.

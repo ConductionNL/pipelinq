@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Service\Portal\PortalLedgerInvoicePdf;
+use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -174,7 +175,7 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	 * @return PortalLedgerInvoicePdf The service.
 	 */
 	private function build(bool $installed = true): PortalLedgerInvoicePdf {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
 				if ($id === PortalLedgerInvoicePdf::GENERATOR) {
@@ -185,16 +186,21 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 			}
 		);
 
-		return new class($container, $this->createMock(LoggerInterface::class), $installed) extends PortalLedgerInvoicePdf {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps->method('isInstalled')->willReturn(true);
+
+		return new class(container: $container, logger: $logger, apps: $apps, installed: $installed) extends PortalLedgerInvoicePdf {
 			/**
 			 * Constructor.
 			 *
 			 * @param ContainerInterface $container The container.
 			 * @param LoggerInterface    $logger    The logger.
+			 * @param IAppManager        $apps      The app manager.
 			 * @param bool               $installed Whether shillinq is installed.
 			 */
-			public function __construct(ContainerInterface $container, LoggerInterface $logger, private bool $installed) {
-				parent::__construct(container: $container, logger: $logger);
+			public function __construct(ContainerInterface $container, LoggerInterface $logger, IAppManager $apps, private bool $installed) {
+				parent::__construct(container: $container, logger: $logger, apps: $apps);
 			}//end __construct()
 
 			/**
@@ -215,16 +221,16 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testABookkeepingInvoiceComesBackAsItsPdf(): void {
-		$pdf = $this->build()->pdfFor('ar-1');
+		$pdf = $this->build()->pdfFor(invoiceId: 'ar-1');
 
-		$this->assertSame(['filename' => 'invoice-VF-2026-0042.pdf', 'pdf' => '%PDF-1.7 VF-2026-0042'], $pdf);
-		$this->assertSame(
-			['register' => 'shillinq', 'schema' => 'ARInvoice', 'rbac' => false, 'multitenancy' => false],
-			$this->objects->lastRead
+		self::assertSame(expected: ['filename' => 'invoice-VF-2026-0042.pdf', 'pdf' => '%PDF-1.7 VF-2026-0042'], actual: $pdf);
+		self::assertSame(
+			expected: ['register' => 'shillinq', 'schema' => 'ARInvoice', 'rbac' => false, 'multitenancy' => false],
+			actual: $this->objects->lastRead
 		);
-		$this->assertCount(1, $this->generator->calls);
-		$this->assertSame('Advies', $this->generator->calls[0]['lines'][0]['itemName']);
-		$this->assertSame(['userId' => 'system'], $this->generator->calls[0]['context']);
+		self::assertCount(expectedCount: 1, haystack: $this->generator->calls);
+		self::assertSame(expected: 'Advies', actual: $this->generator->calls[0]['lines'][0]['itemName']);
+		self::assertSame(expected: ['userId' => 'system'], actual: $this->generator->calls[0]['context']);
 	}//end testABookkeepingInvoiceComesBackAsItsPdf()
 
 	/**
@@ -233,8 +239,8 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheBookkeepingAppThereIsNoPdf(): void {
-		$this->assertNull($this->build(installed: false)->pdfFor('ar-1'));
-		$this->assertSame([], $this->objects->lastRead);
+		self::assertNull(actual: $this->build(installed: false)->pdfFor(invoiceId: 'ar-1'));
+		self::assertSame(expected: [], actual: $this->objects->lastRead);
 	}//end testWithoutTheBookkeepingAppThereIsNoPdf()
 
 	/**
@@ -245,8 +251,8 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	public function testWithoutTheDocumentAppThereIsNoPdf(): void {
 		$this->generator->available = false;
 
-		$this->assertNull($this->build()->pdfFor('ar-1'));
-		$this->assertSame([], $this->generator->calls);
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-1'));
+		self::assertSame(expected: [], actual: $this->generator->calls);
 	}//end testWithoutTheDocumentAppThereIsNoPdf()
 
 	/**
@@ -255,9 +261,9 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownOrEmptyIdHasNoPdf(): void {
-		$this->assertNull($this->build()->pdfFor('ar-unknown'));
-		$this->assertNull($this->build()->pdfFor(''));
-		$this->assertSame([], $this->generator->calls);
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-unknown'));
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: ''));
+		self::assertSame(expected: [], actual: $this->generator->calls);
 	}//end testAnUnknownOrEmptyIdHasNoPdf()
 
 	/**
@@ -268,6 +274,6 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 	public function testAFailingRenderAnswersNull(): void {
 		$this->generator->failure = new RuntimeException('docudesk rendered nothing');
 
-		$this->assertNull($this->build()->pdfFor('ar-1'));
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-1'));
 	}//end testAFailingRenderAnswersNull()
 }//end class
