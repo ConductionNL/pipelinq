@@ -17,7 +17,7 @@
   - The preview only looks the number up; it writes nothing until the agent
   - saves a new contact or opens a record, as with a real call.
   -
-  - @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+  - @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
   -->
 <template>
 	<div v-if="active" class="incoming-call-host">
@@ -205,7 +205,7 @@ export const POLL_MS = 15000
  *
  * @param {object|null} result The lookup result.
  * @return {{action: string, matches: Array, e164: string, rawNumber: string}} The pop.
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 function popFrom(result) {
 	const found = result || {}
@@ -225,7 +225,7 @@ function popFrom(result) {
  *
  * @param {object|null} summary The answer of `GET /api/customer-360/summary`.
  * @return {{open: number, lastContactAt: string, waiting: number}|null} The facts, or null without a summary.
- * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export function factsFrom(summary) {
 	if (!summary || typeof summary !== 'object') {
@@ -248,7 +248,7 @@ export function factsFrom(summary) {
  *
  * @param {object} match The matched record.
  * @return {string} The client id, or '' when the match has none.
- * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export function summaryClientId(match) {
 	if (match._matchType === 'client') {
@@ -275,7 +275,7 @@ function secondsSince(startedAt) {
  *
  * @param {object} form What the agent typed in the new-contact form.
  * @return {object} The contact.
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 function contactFromIntake(form) {
 	const contact = { name: form.name.trim(), phone: form.phone.trim() }
@@ -290,7 +290,7 @@ function contactFromIntake(form) {
  *
  * @param {object} form What the agent typed in the new-contact form.
  * @return {string} The notes, or ''.
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 function intakeNotes(form) {
 	return [form.organisation, form.notes]
@@ -372,7 +372,7 @@ export default {
 		/**
 		 * @return {object} The shared object store, used for live hints and for
 		 *   linking the call to the record the agent opens.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		objectStore() {
 			return useObjectStore()
@@ -380,7 +380,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card is on screen.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		cardShown() {
 			return (
@@ -392,7 +392,7 @@ export default {
 
 		/**
 		 * @return {object|null} The one matched caller, unless the agent rejected it.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		singleMatch() {
 			if (this.rejected || !this.pop || this.pop.action !== 'navigate') {
@@ -403,7 +403,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether more than one record matched.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		manyMatches() {
 			return (
@@ -419,7 +419,7 @@ export default {
 		 * when the platform reported it.
 		 *
 		 * @return {string} The summary.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		lineSummary() {
 			const parts = [(this.pop && this.pop.rawNumber) || this.call.fromNumber]
@@ -440,7 +440,7 @@ export default {
 
 		/**
 		 * @return {string} Time since the call started, as m:ss.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		elapsed() {
 			const started = Date.parse(this.call.startedAt)
@@ -452,7 +452,7 @@ export default {
 
 		/**
 		 * @return {string} The day of the match's last contact, or that there was none.
-		 * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 		 */
 		lastContactLabel() {
 			const date = new Date(this.facts.lastContactAt)
@@ -464,7 +464,7 @@ export default {
 
 		/**
 		 * @return {number} The store's last live event, watched as a refetch hint.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		liveLastEventAt() {
 			return this.objectStore.liveLastEventAt
@@ -473,7 +473,7 @@ export default {
 
 	watch: {
 		/**
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		liveLastEventAt() {
 			if (this.active) {
@@ -502,14 +502,14 @@ export default {
 	},
 
 	/**
-	 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	mounted() {
 		this.refresh()
 	},
 
 	/**
-	 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	beforeUnmount() {
 		this.destroyed = true
@@ -523,7 +523,7 @@ export default {
 		 * enabled" stops it for good, silently.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async refresh() {
 			if (this.showPreview()) {
@@ -547,7 +547,7 @@ export default {
 		 * server.
 		 *
 		 * @return {boolean} Whether the address previews a call.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		showPreview() {
 			const preview = this.previewCall()
@@ -566,7 +566,7 @@ export default {
 		 * enabled, stop for good otherwise.
 		 *
 		 * @param {object|null} answer The server's answer.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		takeAnswer(answer) {
 			if (!answer || answer.enabled !== true) {
@@ -583,7 +583,7 @@ export default {
 		 *
 		 * @param {object|null} call The open call, or null.
 		 * @param {number} delayMs How long to wait before the card shows.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		receive(call, delayMs) {
 			if (call === null) {
@@ -614,7 +614,7 @@ export default {
 		 *
 		 * @param {object} call The call to look up.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async lookUp(call) {
 			this.looking = true
@@ -638,7 +638,7 @@ export default {
 		 * @param {object} call The call the match belongs to.
 		 * @param {object} match The one matched record.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 		 */
 		async loadFacts(call, match) {
 			const clientId = summaryClientId(match)
@@ -657,7 +657,7 @@ export default {
 		 * there is more than one match, the intake, or the wrap-up.
 		 *
 		 * @param {object} call The call that was looked up.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		openPreview(call) {
 			if (call.previewOpen === 'chooser' && this.pop.matches.length > 1) {
@@ -676,7 +676,7 @@ export default {
 		 * `callPreviewOpen`), or null when there is none.
 		 *
 		 * @return {object|null} A call without a line behind it.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		previewCall() {
 			const params = new URLSearchParams(window.location.search)
@@ -696,7 +696,7 @@ export default {
 		 * Start watching once: live events on tickets as a hint, and a slow
 		 * poll for an instance without live updates.
 		 *
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async watch() {
 			if (this.active) {
@@ -722,7 +722,7 @@ export default {
 		/**
 		 * Stop watching and clear the card.
 		 *
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		stop() {
 			this.active = false
@@ -738,7 +738,7 @@ export default {
 		/**
 		 * Forget the current call and everything shown for it.
 		 *
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		clearCall() {
 			clearInterval(this.tickTimer)
@@ -828,7 +828,7 @@ export default {
 		/**
 		 * Close the card for this call. The next call shows again.
 		 *
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		dismiss() {
 			this.handledCallId = this.call.id
@@ -837,7 +837,7 @@ export default {
 		/**
 		 * From the chooser to the new-contact form.
 		 *
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		openIntake() {
 			this.chooserOpen = false
@@ -849,7 +849,7 @@ export default {
 		 *
 		 * @param {object} match A matched client or contact.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async openMatch(match) {
 			const type = match._matchType === 'client' ? 'client' : 'contact'
@@ -869,7 +869,7 @@ export default {
 		 *
 		 * @param {object} form What the agent typed in the new-contact form.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async createContact(form) {
 			const callId = this.call.id
@@ -899,7 +899,7 @@ export default {
 		 * @param {string} callId The call's contact moment.
 		 * @param {object} fields The fields to set on it.
 		 * @return {Promise<boolean>} Whether the link was written.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		async linkCall(callId, fields) {
 			// A call from the call mirror has no contact moment in Pipelinq,
@@ -930,7 +930,7 @@ export default {
 		/**
 		 * @param {object} match A matched client or contact.
 		 * @return {string} The name to show.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		displayName(match) {
 			return (
@@ -944,7 +944,7 @@ export default {
 		/**
 		 * @param {object} match A matched client or contact.
 		 * @return {string} Up to two initials for the avatar.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		initials(match) {
 			return this.displayName(match)
@@ -963,7 +963,7 @@ export default {
 		 *
 		 * @param {object} match A matched client or contact.
 		 * @return {string} The line, or ''.
-		 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		matchLine(match) {
 			const preferred =

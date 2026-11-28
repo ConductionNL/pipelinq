@@ -13,7 +13,7 @@
  * App.vue, the only place the card is mounted, and the first block proves the
  * card stays silent on an install without telephony.
  *
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

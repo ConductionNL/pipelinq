@@ -8,7 +8,7 @@
  *
  * @param {string} number The number as stored or dialled.
  * @return {string} The number to show.
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 export function readablePhone(number) {
 	const raw = String(number || '').trim()
