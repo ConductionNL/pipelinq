@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCA\Pipelinq\Service\XWikiService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -26,7 +27,6 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -214,7 +214,7 @@ class XWikiPageStatusGoldenTest extends TestCase {
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			container: $container,
-			urlGenerator: $this->createMock(IURLGenerator::class),
+			xwikiLinks: $this->createMock(originalClassName: XwikiLinkServiceInterface::class),
 			logger: $logger
 		);
 	}//end service()
