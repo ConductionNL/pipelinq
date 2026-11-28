@@ -55,6 +55,7 @@ class OpenCorporatesApiClient {
 	 * @param LoggerInterface $logger The logger.
 	 * @param OpenCorporatesResultMapper $resultMapper The result mapper.
 	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR leaf endpoint).
+	 * @param CompanyRegistryLeaf|null $leaf OpenRegister's company leaves in process; without it the loopback HTTP path stays.
 	 */
 	public function __construct(
 		private IClientService $clientService,
@@ -62,6 +63,7 @@ class OpenCorporatesApiClient {
 		private LoggerInterface $logger,
 		private OpenCorporatesResultMapper $resultMapper,
 		private IURLGenerator $urlGenerator,
+		private ?CompanyRegistryLeaf $leaf = null,
 	) {
 	}//end __construct()
 
@@ -185,6 +187,16 @@ class OpenCorporatesApiClient {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-lookups-via-or-leaf/specs/company-lookup/spec.md
 	 */
 	private function fetchViaOpenRegister(string $keyword): ?array {
+		if ($this->leaf !== null) {
+			// In process: a loopback HTTP call carries no session and OpenRegister answers it 401.
+			$rows = $this->leaf->openCorporatesSearch(query: $keyword, jurisdiction: 'nl', limit: 30, page: 1);
+			if ($rows === null) {
+				return null;
+			}
+
+			return array_map(static fn (array $row): array => ['company' => $row], $rows);
+		}
+
 		$params = http_build_query(
 			[
 				'q' => $keyword,

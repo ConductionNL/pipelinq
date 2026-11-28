@@ -56,6 +56,7 @@ class KvkApiClient implements KvkApiClientInterface {
 	 * @param LoggerInterface $logger The logger.
 	 * @param KvkResultMapper $resultMapper The result mapper.
 	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR leaf endpoint).
+	 * @param CompanyRegistryLeaf|null $leaf OpenRegister's company leaves in process; without it the loopback HTTP path stays.
 	 */
 	public function __construct(
 		private IClientService $clientService,
@@ -63,6 +64,7 @@ class KvkApiClient implements KvkApiClientInterface {
 		private LoggerInterface $logger,
 		private KvkResultMapper $resultMapper,
 		private IURLGenerator $urlGenerator,
+		private ?CompanyRegistryLeaf $leaf = null,
 	) {
 	}//end __construct()
 
@@ -240,6 +242,10 @@ class KvkApiClient implements KvkApiClientInterface {
 	 * @return array<int, array<string, mixed>>|null The rows, or null when the source is not usable.
 	 */
 	private function getViaOpenRegister(string $path, array $query): ?array {
+		if ($this->leaf !== null) {
+			return $this->getViaLeaf(path: $path, query: $query);
+		}
+
 		$params = http_build_query($query);
 		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/kvk/' . $path . '?' . $params);
 		return $this->http()->leafRows(url: $url, unavailable: 'KVK OR search unavailable, falling back to direct path');
@@ -250,6 +256,32 @@ class KvkApiClient implements KvkApiClientInterface {
 	 *
 	 * @return CompanyRegistryHttp The plumbing.
 	 */
+	/**
+	 * The OpenRegister KvK leaf, called in process: a loopback HTTP call carries
+	 * no session and OpenRegister answers it 401.
+	 *
+	 * @param string              $path  `search` or `company`.
+	 * @param array<string,mixed> $query The query the HTTP leaf took.
+	 *
+	 * @return array<int,array<string,mixed>>|null The rows, or null when the source is not usable.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 */
+	private function getViaLeaf(string $path, array $query): ?array {
+		if ($path === 'company') {
+			return $this->leaf->kvkCompany(kvkNumber: (string)($query['kvkNumber'] ?? ''));
+		}
+
+		$criteria = array_intersect_key($query, array_flip(['plaats', 'type', 'sbiHoofdActiviteit']));
+
+		return $this->leaf->kvkSearch(
+			query: (string)($query['q'] ?? ''),
+			limit: (int)($query['limit'] ?? 25),
+			page: (int)($query['page'] ?? 1),
+			criteria: $criteria
+		);
+	}//end getViaLeaf()
+
 	private function http(): CompanyRegistryHttp {
 		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
 	}//end http()
