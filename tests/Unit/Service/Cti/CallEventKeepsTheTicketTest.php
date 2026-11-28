@@ -49,20 +49,26 @@ class CallEventKeepsTheTicketTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEndedCallKeepsTheStoredTicket(): void {
-		$stored = ['ticketType' => 'interaction', 'title' => 'CTI inbound call', 'direction' => 'inbound', 'from_number' => '+31612345678', 'client' => 'client-1'];
+		$stored = [
+			'ticketType' => 'interaction',
+			'title' => 'CTI inbound call',
+			'direction' => 'inbound',
+			'from_number' => '+31612345678',
+			'client' => 'client-1',
+		];
 		$service = $this->service(event: new CtiWebhookResult(eventType: 'ended', externalCallId: 'call-1', durationSeconds: 42, raw: []), stored: $stored);
 
 		$service->handleWebhook('callvoip', ['event' => 'ended'], '{}', 'sig');
 
-		$this->assertCount(1, $this->saves);
+		$this->assertCount(expectedCount: 1, haystack: $this->saves);
 		[$type, $payload, $uuid] = $this->saves[0];
-		$this->assertSame('interaction', $type);
-		$this->assertSame('cm-1', $uuid);
-		$this->assertSame('inbound', $payload['direction']);
-		$this->assertSame('+31612345678', $payload['from_number']);
-		$this->assertSame('client-1', $payload['client']);
-		$this->assertSame(42, $payload['duration_seconds']);
-		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $payload['ended_at']);
+		$this->assertSame(expected: 'interaction', actual: $type);
+		$this->assertSame(expected: 'cm-1', actual: $uuid);
+		$this->assertSame(expected: 'inbound', actual: $payload['direction']);
+		$this->assertSame(expected: '+31612345678', actual: $payload['from_number']);
+		$this->assertSame(expected: 'client-1', actual: $payload['client']);
+		$this->assertSame(expected: 42, actual: $payload['duration_seconds']);
+		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}T/', string: $payload['ended_at']);
 	}//end testAnEndedCallKeepsTheStoredTicket()
 
 	/**
@@ -75,8 +81,8 @@ class CallEventKeepsTheTicketTest extends TestCase {
 
 		$service->handleWebhook('callvoip', ['event' => 'ended'], '{}', 'sig');
 
-		$this->assertCount(1, $this->saves);
-		$this->assertSame(['ended_at', 'duration_seconds', 'ticketType'], array_keys($this->saves[0][1]));
+		$this->assertCount(expectedCount: 1, haystack: $this->saves);
+		$this->assertSame(expected: ['ended_at', 'duration_seconds', 'ticketType'], actual: array_keys($this->saves[0][1]));
 	}//end testAnUnreadableTicketSavesTheEventFieldsAlone()
 
 	/**
@@ -88,23 +94,23 @@ class CallEventKeepsTheTicketTest extends TestCase {
 	 * @return CtiService
 	 */
 	private function service(CtiWebhookResult $event, ?array $stored): CtiService {
-		$adapter = $this->createMock(CtiAdapterInterface::class);
+		$adapter = $this->createMock(originalClassName: CtiAdapterInterface::class);
 		$adapter->method('verifyWebhookSignature')->willReturn(true);
 		$adapter->method('handleInboundWebhook')->willReturn($event);
-		$registry = $this->createMock(AdapterRegistry::class);
+		$registry = $this->createMock(originalClassName: AdapterRegistry::class);
 		$registry->method('get')->willReturn($adapter);
 
 		$entity = null;
 		if ($stored !== null) {
-			$entity = $this->createMock(ObjectEntityInterface::class);
+			$entity = $this->createMock(originalClassName: ObjectEntityInterface::class);
 			$entity->method('jsonSerialize')->willReturn($stored + ['@self' => ['id' => 'cm-1'], 'id' => 'cm-1']);
 			$entity->method('getObject')->willReturn($stored);
 		}
 
-		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('find')->willReturn($entity);
 
-		$tickets = $this->createMock(TicketService::class);
+		$tickets = $this->createMock(originalClassName: TicketService::class);
 		$tickets->method('isConfigured')->willReturn(true);
 		$tickets->method('findByType')->willReturn([['id' => 'cm-1']]);
 		$tickets->method('getObjectService')->willReturn($objects);
@@ -117,18 +123,18 @@ class CallEventKeepsTheTicketTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 
 		return new CtiService(
-			$this->createMock(ContainerInterface::class),
-			$appConfig,
-			$registry,
-			new PhoneNormaliser($appConfig, $this->createMock(LoggerInterface::class)),
-			$this->createMock(CtiContactMatcher::class),
-			$this->createMock(CtiDispositionService::class),
-			$tickets,
-			$this->createMock(LoggerInterface::class),
-			new PassThroughSystemAccount(),
+			container: $this->createMock(originalClassName: ContainerInterface::class),
+			appConfig: $appConfig,
+			adapterRegistry: $registry,
+			phoneNormaliser: new PhoneNormaliser(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class)),
+			contactMatcher: $this->createMock(originalClassName: CtiContactMatcher::class),
+			dispositionService: $this->createMock(originalClassName: CtiDispositionService::class),
+			ticketService: $tickets,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			systemAccount: new PassThroughSystemAccount(),
 		);
 	}//end service()
 }//end class

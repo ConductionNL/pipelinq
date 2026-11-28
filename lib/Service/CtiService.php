@@ -90,6 +90,7 @@ class CtiService implements CtiServiceInterface {
 	 * @param CtiDispositionService $dispositionService Disposition service.
 	 * @param TicketService $ticketService Unified ticket resolver.
 	 * @param LoggerInterface $logger Logger.
+	 * @param SystemServiceAccount $systemAccount The account a webhook without a session user writes as.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
