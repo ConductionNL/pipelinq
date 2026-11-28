@@ -32,39 +32,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -102,39 +88,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -158,39 +130,23 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -228,39 +184,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -298,39 +240,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -354,39 +282,23 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -424,39 +336,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -494,39 +392,25 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -550,39 +434,23 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -600,22 +468,9 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -632,21 +487,12 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -655,39 +501,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -696,39 +528,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -737,39 +555,23 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -778,39 +580,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -819,39 +607,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -860,39 +634,23 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -901,39 +659,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -942,39 +686,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -983,39 +713,23 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ]
         ]
@@ -1024,22 +738,9 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -1047,21 +748,12 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -1070,39 +762,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -1124,21 +802,14 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1155,21 +826,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1198,21 +862,13 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1229,21 +885,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1265,39 +913,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -1306,21 +940,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1337,21 +964,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1373,21 +993,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1404,21 +1016,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1440,39 +1044,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -1481,21 +1071,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1520,21 +1103,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1564,21 +1140,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1603,21 +1171,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1647,22 +1207,9 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -1670,21 +1217,12 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -1693,39 +1231,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -1747,21 +1271,14 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1778,21 +1295,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1821,21 +1331,13 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1852,21 +1354,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -1888,39 +1382,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -1929,21 +1409,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1960,21 +1433,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -1996,21 +1462,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2027,21 +1485,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2063,39 +1513,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -2104,21 +1540,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2143,21 +1572,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2187,21 +1609,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2226,21 +1640,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2270,22 +1676,9 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -2293,21 +1686,12 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -2316,39 +1700,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -2370,21 +1740,14 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2401,21 +1764,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2444,21 +1800,13 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2475,21 +1823,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2511,39 +1851,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -2552,21 +1878,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2583,21 +1902,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2619,21 +1931,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2650,21 +1954,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2686,39 +1982,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -2727,21 +2009,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2766,21 +2041,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -2810,21 +2078,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2849,21 +2109,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -2893,22 +2145,9 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -2916,21 +2155,12 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -2939,39 +2169,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -2993,21 +2209,14 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3024,21 +2233,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3067,21 +2269,13 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3098,21 +2292,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3134,39 +2320,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -3175,21 +2347,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3206,21 +2371,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3242,21 +2400,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3273,21 +2423,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3309,39 +2451,25 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ]
         ]
@@ -3350,21 +2478,14 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3389,21 +2510,14 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
@@ -3433,21 +2547,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3472,21 +2578,13 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
@@ -3516,22 +2614,9 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ]
         ]
     },
@@ -3539,21 +2624,12 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ]
         ]
@@ -3562,51 +2638,37 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3630,26 +2692,19 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3668,26 +2723,19 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3718,26 +2766,18 @@
         ],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3756,26 +2796,18 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3799,51 +2831,37 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3854,26 +2872,19 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3892,26 +2903,19 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3935,26 +2939,18 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -3973,26 +2969,18 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4016,51 +3004,37 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4071,26 +3045,19 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6201&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6201",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4117,26 +3084,19 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?sbiHoofdActiviteit=6202&type=hoofdvestiging&limit=50&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "",
+                    "limit": 50,
+                    "page": 1,
+                    "sbiHoofdActiviteit": "6202",
+                    "type": "hoofdvestiging"
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4168,26 +3128,18 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=bakker&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "bakker",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4214,26 +3166,18 @@
                 }
             ],
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/opencorporates/search?q=smid&jurisdiction=nl&limit=30&page=1",
+                "leaf",
+                "opencorporates search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "smid",
+                    "limit": 30,
+                    "page": 1,
+                    "jurisdiction": "nl"
                 }
             ],
             [
                 "debug",
-                "OpenCorporates OR search unavailable, falling back to direct path",
+                "OpenCorporates leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4265,26 +3209,13 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/company?kvkNumber=69599084",
-                {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
-                }
+                "leaf",
+                "kvk company",
+                "69599084"
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }
@@ -4295,26 +3226,17 @@
         "result": [],
         "calls": [
             [
-                "newClient"
-            ],
-            [
-                "get",
-                "http://nc.test/apps/openregister/api/integrations/kvk/search?q=Conduction+%26+Co&limit=10&page=1",
+                "leaf",
+                "kvk search",
                 {
-                    "timeout": 15,
-                    "connect_timeout": 3,
-                    "headers": {
-                        "OCS-APIREQUEST": "true",
-                        "Accept": "application/json"
-                    },
-                    "nextcloud": {
-                        "allow_local_address": true
-                    }
+                    "q": "Conduction & Co",
+                    "limit": 10,
+                    "page": 1
                 }
             ],
             [
                 "debug",
-                "KVK OR search unavailable, falling back to direct path",
+                "KVK leaf unavailable",
                 {
                     "exception": "RuntimeException: down"
                 }

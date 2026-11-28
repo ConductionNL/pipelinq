@@ -26,7 +26,6 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -54,16 +53,14 @@ class OpenCorporatesApiClient {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param OpenCorporatesResultMapper $resultMapper The result mapper.
-	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR leaf endpoint).
-	 * @param CompanyRegistryLeaf|null $leaf OpenRegister's company leaves in process; without it the loopback HTTP path stays.
+	 * @param CompanyRegistryLeaf $leaf OpenRegister's company leaves, called in process.
 	 */
 	public function __construct(
 		private IClientService $clientService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private OpenCorporatesResultMapper $resultMapper,
-		private IURLGenerator $urlGenerator,
-		private ?CompanyRegistryLeaf $leaf = null,
+		private CompanyRegistryLeaf $leaf,
 	) {
 	}//end __construct()
 
@@ -169,10 +166,10 @@ class OpenCorporatesApiClient {
 	/**
 	 * Fetch raw company rows via OpenRegister's OpenConnector-routed leaf (ADR-022).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/opencorporates/search`
-	 * server-side (internal, OCS-APIREQUEST, allow_local_address). On HTTP 200
-	 * returns the raw OpenCorporates company objects (the leaf unwraps
-	 * `results.companies[].company`), each re-wrapped as `['company' => $row]`
+	 * Calls OpenRegister's OpenCorporates leaf in process through
+	 * {@see CompanyRegistryLeaf} (a loopback HTTP call carried no session and was
+	 * answered 401). When the source answers it returns the raw OpenCorporates
+	 * company objects (the leaf unwraps `results.companies[].company`), each re-wrapped as `['company' => $row]`
 	 * so {@see searchByKeyword()} maps them through
 	 * {@see OpenCorporatesResultMapper} exactly as today. Returns null when the
 	 * OR `opencorporates` source is not usable yet — OR responds 503 with
@@ -187,26 +184,8 @@ class OpenCorporatesApiClient {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-lookups-via-or-leaf/specs/company-lookup/spec.md
 	 */
 	private function fetchViaOpenRegister(string $keyword): ?array {
-		if ($this->leaf !== null) {
-			// In process: a loopback HTTP call carries no session and OpenRegister answers it 401.
-			$rows = $this->leaf->openCorporatesSearch(query: $keyword, jurisdiction: 'nl', limit: 30, page: 1);
-			if ($rows === null) {
-				return null;
-			}
-
-			return array_map(static fn (array $row): array => ['company' => $row], $rows);
-		}
-
-		$params = http_build_query(
-			[
-				'q' => $keyword,
-				'jurisdiction' => 'nl',
-				'limit' => 30,
-				'page' => 1,
-			]
-		);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/opencorporates/search?' . $params);
-		$rows = $this->http()->leafRows(url: $url, unavailable: 'OpenCorporates OR search unavailable, falling back to direct path');
+		// In process: a loopback HTTP call carries no session and OpenRegister answers it 401.
+		$rows = $this->leaf->openCorporatesSearch(query: $keyword, jurisdiction: 'nl', limit: 30, page: 1);
 		if ($rows === null) {
 			return null;
 		}

@@ -127,7 +127,7 @@ class CompanyRegistryLeaf {
 		try {
 			$result = $lookup();
 		} catch (Throwable $e) {
-			$this->logger->debug($label . ' leaf unavailable', ['exception' => $e->getMessage()]);
+			$this->logger->debug($label . ' leaf unavailable', ['exception' => $e]);
 			return null;
 		}
 

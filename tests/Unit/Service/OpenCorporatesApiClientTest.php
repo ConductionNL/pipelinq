@@ -19,13 +19,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\CompanyRegistryLeaf;
 use OCA\Pipelinq\Service\OpenCorporatesApiClient;
 use OCA\Pipelinq\Service\OpenCorporatesResultMapper;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -52,13 +52,18 @@ class OpenCorporatesApiClientTest extends TestCase {
 	 *
 	 * @return IURLGenerator The configured mock.
 	 */
-	private function urlGen(): IURLGenerator {
-		$urlGen = $this->createMock(IURLGenerator::class);
-		$urlGen->method('getAbsoluteURL')->willReturnCallback(
-			static fn (string $path): string => 'http://localhost' . $path
-		);
-		return $urlGen;
-	}//end urlGen()
+	/**
+	 * OpenRegister's OpenCorporates leaf answering every search with these rows.
+	 *
+	 * @param array<int, array<string, mixed>>|null $rows The rows, or null for a source that is not usable.
+	 *
+	 * @return CompanyRegistryLeaf
+	 */
+	private function leaf(?array $rows = null): CompanyRegistryLeaf {
+		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf->method('openCorporatesSearch')->willReturn($rows);
+		return $leaf;
+	}//end leaf()
 
 	/**
 	 * Test search returns empty for empty keywords.
@@ -70,7 +75,7 @@ class OpenCorporatesApiClientTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$resultMapper = new OpenCorporatesResultMapper();
 
-		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->urlGen());
+		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->leaf());
 
 		$this->assertSame([], $client->search(['keywords' => []]));
 	}//end testSearchReturnsEmptyForNoKeywords()
@@ -85,7 +90,7 @@ class OpenCorporatesApiClientTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$resultMapper = new OpenCorporatesResultMapper();
 
-		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->urlGen());
+		$client = new OpenCorporatesApiClient($clientService, $this->appConfigMock(), $logger, $resultMapper, $this->leaf());
 
 		$this->assertSame([], $client->search([]));
 	}//end testSearchReturnsEmptyWithoutKeywordsKey()
@@ -98,42 +103,26 @@ class OpenCorporatesApiClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchUsesOpenRegisterLeafWhenAvailable(): void {
-		$orUrl = null;
-		$legacyHit = false;
-
 		$company = ['company_number' => '12345678', 'name' => 'Acme BV', 'jurisdiction_code' => 'nl'];
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(json_encode(['results' => [$company], 'total' => 1]));
-
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturnCallback(
-			static function (string $uri, array $options = []) use (&$orUrl, &$legacyHit, $response): IResponse {
-				if (str_contains($uri, 'integrations/opencorporates') === true) {
-					$orUrl = $uri;
-					return $response;
-				}
-
-				$legacyHit = true;
-				throw new \RuntimeException('legacy path must not be hit when OR is available');
-			}
-		);
 
 		$clientService = $this->createMock(IClientService::class);
-		$clientService->method('newClient')->willReturn($httpClient);
+		$clientService->expects($this->never())->method('newClient');
+
+		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf->expects($this->once())
+			->method('openCorporatesSearch')
+			->with('acme', 'nl', 30, 1)
+			->willReturn([$company]);
 
 		$client = new OpenCorporatesApiClient($clientService,
 			$this->appConfigMock(),
 			$this->createMock(LoggerInterface::class),
 			new OpenCorporatesResultMapper(),
-			$this->urlGen()
+			$leaf
 		);
 
 		$results = $client->search(['keywords' => ['acme']]);
 
-		$this->assertFalse($legacyHit, 'legacy OpenCorporates endpoint must not be called when OR returns 200');
-		$this->assertNotNull($orUrl, 'OR leaf endpoint was not called');
-		$this->assertStringContainsString('integrations/opencorporates/search', (string)$orUrl);
 		$this->assertCount(1, $results);
 		$this->assertSame('12345678', $results[0]['kvkNumber']);
 		$this->assertSame('Acme BV', $results[0]['tradeName']);
@@ -173,7 +162,7 @@ class OpenCorporatesApiClientTest extends TestCase {
 			$this->appConfigMock(),
 			$this->createMock(LoggerInterface::class),
 			new OpenCorporatesResultMapper(),
-			$this->urlGen()
+			$this->leaf()
 		);
 
 		$results = $client->search(['keywords' => ['beta']]);
