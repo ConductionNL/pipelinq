@@ -772,7 +772,7 @@ class SmsAdapter implements SmsAdapterInterface {
 	 *
 	 * @return string|null The id, or null when the send is no reply.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	private function verifiedInbound(string $contactId, string $messageId): ?string {
 		$objectService = $this->getObjectService();

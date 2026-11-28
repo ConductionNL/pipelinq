@@ -54,7 +54,7 @@ interface ConsentServiceInterface {
 	 * @return string `opted-in` / `opted-out` / `unknown`.
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
 	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-lateststate-asks-integriq-as-a-probe-req-cii-007
 	 */
 	public function latestState(string $contactId, string $channel): string;
@@ -72,7 +72,7 @@ interface ConsentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordOptIn(
 		string $contactId,
@@ -96,7 +96,7 @@ interface ConsentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordOptOut(
 		string $contactId,
@@ -118,7 +118,7 @@ interface ConsentServiceInterface {
 	 *
 	 * @return array{replayed: int, failed: int} Counts.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function replayPending(string $contactId = ''): array;
 }//end interface

@@ -43,7 +43,7 @@ interface ClientManagementIntegrationInterface {
 	 * @return int Number of consent rows deleted.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
 	 */
 	public function onContactDeleted(string $contactId): int;
 }//end interface
