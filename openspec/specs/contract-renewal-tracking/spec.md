@@ -131,7 +131,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 
 ### Requirement: Recurring Revenue Roll-Up
 
-The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the dashboard, the client view, and a recurring-revenue block in pipeline insights.
+The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the client view and a recurring-revenue block in pipeline insights. The dashboard tile does not use this roll-up: it reads the run-rate from shillinq (see MRR KPI Card; dashboard leg removed by change recurring-revenue-runrate-widget).
 
 **Feature tier**: MVP
 
@@ -158,36 +158,49 @@ The system MUST compute recurring-revenue metrics from `active` and `expiring` c
 
 ### Requirement: MRR KPI Card
 
-The main dashboard MUST include an MRR KPI card showing current MRR and ARR, computed by the recurring-revenue roll-up over active + expiring contracts.
+The main dashboard MUST include a recurring-revenue KPI tile that shows the recurring **run-rate**
+— the point-in-time sum of the monthly-normalized value of every active recurring sales order line
+— read directly from OpenRegister as a plain `type: "stat"` aggregation, NOT a local run-rate
+roll-up over pipelinq `contract` objects. The tile's `source` MUST be the standard OpenRegister
+aggregation shape `{ register: "shillinq", schema: "SalesOrderLine", metric: "sum", field:
+"monthValue", filter: { nature: "RECURRING" } }`, where `monthValue` is shillinq's declarative
+monthly-normalized recurring amount (0 for one-off lines). The tile MUST keep
+`requiresApp: "shillinq"` and show the "Install shillinq" call-to-action when shillinq is absent.
+The tile MUST NOT depend on any bespoke pipelinq widget component or on
+`src/services/recurringRevenue.js`, and MUST NOT call any custom recognition endpoint — the figure
+is a plain cross-app OpenRegister read.
 
 **Feature tier**: MVP
+
+#### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+
+- GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
+- WHEN the commercial dashboard loads
+- THEN the recurring-revenue tile MUST aggregate `SUM(monthValue)` over `SalesOrderLine` filtered
+  to `nature == "RECURRING"` from the `shillinq` OpenRegister register
+- AND MUST display that run-rate formatted as EUR currency
+
+#### Scenario: shillinq absent shows the install CTA
+
+- GIVEN shillinq is not installed
+- WHEN the dashboard loads
+- THEN the recurring-revenue tile MUST show the "Install shillinq" call-to-action
+- AND MUST NOT display a locally-computed run-rate number
+
+#### Scenario: No recurring order lines yet shows an empty figure
+
+- GIVEN shillinq is installed but no recurring `SalesOrderLine` rows exist in its register
+- WHEN the dashboard loads
+- THEN the tile MUST display €0 (the true aggregate)
+- AND MUST NOT fall back to a locally-computed `contract`-based number
 
 #### Scenario: MRR card reflects contract changes
 
-- GIVEN a dashboard showing MRR €2,000
-- WHEN a new €500/month contract is activated
-- THEN the MRR card MUST show €2,500 on next load
+- GIVEN the recurring-revenue tile shows a run-rate of €2,000
+- WHEN a new recurring contract of €500 per month becomes active as a recurring `SalesOrderLine` in shillinq
+- THEN the tile MUST show €2,500 on next load
 
 ---
-
-### Requirement: Renewals Due Widget
-
-The main dashboard MUST include a "Renewals due" widget listing `expiring` contracts ordered by endDate, each deep-linking to the contract detail view, with an empty state when no contracts are in their renewal window.
-
-**Feature tier**: MVP
-
-#### Scenario: Expiring contracts listed by urgency
-
-- GIVEN three `expiring` contracts with different end dates
-- WHEN the dashboard loads
-- THEN the widget MUST list them ordered by soonest endDate first
-- AND clicking an entry MUST open that contract's detail view
-
-#### Scenario: Renewals widget empty state
-
-- GIVEN no contracts in their renewal window
-- WHEN the dashboard loads
-- THEN the widget MUST show an explanatory empty state instead of an empty list
 
 ### Requirement: Contract-to-Invoicing Handoff Emit
 

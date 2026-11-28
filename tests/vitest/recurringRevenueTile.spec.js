@@ -6,7 +6,7 @@
  * actually carries. It read `maandWaarde`, a name shillinq no longer has,
  * so the tile showed EUR 0 on every install.
  *
- * @spec openspec/changes/recurring-revenue-runrate-widget/specs/contract-renewal-tracking/spec.md
+ * @spec openspec/changes/archive/2026-11-28-recurring-revenue-runrate-widget/specs/contract-renewal-tracking/spec.md
  */
 
 import { readFileSync } from 'node:fs'
