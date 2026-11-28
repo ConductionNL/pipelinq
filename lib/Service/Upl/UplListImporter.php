@@ -24,7 +24,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Downloads and imports the UPL list.
  *
- * @spec openspec/changes/product-service-catalogue-public/tasks.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
  */
 class UplListImporter implements UplListImporterInterface {
 	use SerialisedToArray;
@@ -102,7 +102,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function sourceUrl(): string {
 		$url = trim($this->appConfig->getValueString(AppIdentity::APP_ID, 'upl_list_url', ''));
@@ -122,7 +122,7 @@ class UplListImporter implements UplListImporterInterface {
 	 *
 	 * @throws RuntimeException When the download fails or returns nothing.
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function download(string $url): string {
 		try {
@@ -149,7 +149,7 @@ class UplListImporter implements UplListImporterInterface {
 	 * @throws RuntimeException When OpenRegister is not available.
 	 * @throws \InvalidArgumentException When the list has no name or URI column.
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function import(string $csv): array {
 		$rows = $this->parser->parse(csv: $csv);

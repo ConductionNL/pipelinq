@@ -42,7 +42,7 @@ interface UplListImporterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function sourceUrl(): string;
 
@@ -55,7 +55,7 @@ interface UplListImporterInterface {
 	 *
 	 * @throws RuntimeException When the download fails or returns nothing.
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function download(string $url): string;
 
@@ -69,7 +69,7 @@ interface UplListImporterInterface {
 	 * @throws RuntimeException When OpenRegister is not available.
 	 * @throws \InvalidArgumentException When the list has no name or URI column.
 	 *
-	 * @spec openspec/changes/product-service-catalogue-public/tasks.md
+	 * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/tasks.md
 	 */
 	public function import(string $csv): array;
 }//end interface
