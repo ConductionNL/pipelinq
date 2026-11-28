@@ -84,18 +84,76 @@ trait WritesAsMessagingAccount {
 			return '';
 		}
 
+		$exactConfig = ['filters' => $this->contactPhoneFilters(phone: $phone)];
+		$exact = $this->firstIdIn(rows: $this->contactRows(objectService: $objectService, config: $exactConfig));
+		if ($exact !== '') {
+			return $exact;
+		}
+
+		return $this->contactWithPhoneTail(objectService: $objectService, phone: $phone);
+	}//end findContactByPhone()
+
+	/**
+	 * A contact whose stored number ends in the same nine digits as the sender.
+	 *
+	 * The sender arrives in E.164 (+31786123341) while a contact may hold the
+	 * number as it was typed (078 612 33 41), which the exact filter misses: a
+	 * STOP from a known resident then stayed an unknown sender (found live,
+	 * opt-out-before-send 8.1). The last nine digits are what every format of
+	 * a Dutch number shares, as in CtiContactMatcher; the scan reads at most
+	 * 500 contacts.
+	 *
+	 * @param object $objectService OpenRegister's object service.
+	 * @param string $phone         The sender in E.164.
+	 *
+	 * @return string The contact id, or '' when none matches.
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
+	 */
+	private function contactWithPhoneTail(object $objectService, string $phone): string {
+		$tail = PhoneNeedles::tail(number: $phone);
+		if ($tail === null) {
+			return '';
+		}
+
+		$filters = $this->contactPhoneFilters(phone: $phone);
+		unset($filters['phone']);
+		$rows = $this->contactRows(objectService: $objectService, config: ['filters' => $filters, 'limit' => 500]);
+		foreach ($rows as $row) {
+			$contact = $this->toArray(value: $row);
+			if (PhoneNeedles::tail(number: (string)($contact['phone'] ?? '')) === $tail) {
+				return $this->extractId(payload: $contact);
+			}
+		}
+
+		return '';
+	}//end contactWithPhoneTail()
+
+	/**
+	 * Contact rows for a lookup, read with the webhook's lookup scope.
+	 *
+	 * @param object               $objectService OpenRegister's object service.
+	 * @param array<string, mixed> $config        The findAll configuration.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function contactRows(object $objectService, array $config): array {
 		try {
 			$rows = $objectService->findAll(
-				config: ['filters' => $this->contactPhoneFilters(phone: $phone)],
+				config: $config,
 				_rbac: self::LOOKUP_SCOPE['_rbac'],
 				_multitenancy: self::LOOKUP_SCOPE['_multitenancy'],
 			);
 		} catch (Throwable $e) {
-			return '';
+			return [];
 		}
 
-		return $this->firstIdIn(rows: $rows);
-	}//end findContactByPhone()
+		if (is_array($rows) === false) {
+			return [];
+		}
+
+		return array_values($rows);
+	}//end contactRows()
 
 	/**
 	 * The filters that find a contact by number. The contact schema stores
