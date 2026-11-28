@@ -6,7 +6,7 @@
   Loads:
    - all billing categories (for color + name lookup) via the billingCategory
      Pinia store
-   - all approved time entries via the shared object store and groups
+   - the billing lines (`billingTimeEntry`, REQ-TEC-030) and groups
      `hours` per `billingCategory` slug/uuid client-side
 
   Renders a CnChartWidget donut. Clicking a segment navigates to the
@@ -45,6 +45,26 @@ import { useBillingCategoryStore } from '../../store/modules/billingCategory.js'
 import { initializeStores } from '../../store/store.js'
 
 const UNCATEGORIZED_KEY = '__uncategorized__'
+
+/**
+ * Where the billing lines live when the object type registry does not name
+ * them. The slug moved from `timeEntry` to `billingTimeEntry` (REQ-TEC-030),
+ * and OpenRegister resolves a register and schema slug in the object path.
+ */
+const BILLING_LINES = { register: 'pipelinq', schema: 'billingTimeEntry' }
+
+/**
+ * The billing line type: the registry's own entry when it has one, else the
+ * register and schema slugs. A stale `timeEntry` entry is not read: that slug
+ * is humaniq's or planninq's booking, not a billing line.
+ *
+ * @param {object} registry The object type registry.
+ * @return {{register: string, schema: string}} The billing line type.
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
+ */
+function billingLineType(registry) {
+	return registry?.billingTimeEntry || BILLING_LINES
+}
 
 /**
  * @param {{register: string, schema: string}} type The time entry type.
@@ -152,19 +172,17 @@ export default {
 
 	methods: {
 		/**
-		 * Load categories + time entries. REQ-BCT-004.
+		 * Load categories + billing lines. REQ-BCT-004.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
 		 */
 		async load() {
 			this.loading = true
 			try {
 				await this.billingCategoryStore.fetchCategories()
 				const { objectStore } = await initializeStores()
-				const config = objectStore.objectTypeRegistry
-				if (config.timeEntry) {
-					await this.loadTimeEntries(config.timeEntry)
-				}
+				await this.loadTimeEntries(billingLineType(objectStore.objectTypeRegistry))
 			} catch (err) {
 				console.error('BillingCategoryWidget load error:', err)
 			} finally {
@@ -173,11 +191,12 @@ export default {
 		},
 
 		/**
-		 * Read up to 500 time entries of the registered type; a refused
-		 * request keeps the entries there were.
+		 * Read up to 500 billing lines; a refused request keeps the
+		 * entries there were.
 		 *
-		 * @param {{register: string, schema: string}} type The time entry type.
+		 * @param {{register: string, schema: string}} type The billing line type.
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
 		 */
 		async loadTimeEntries(type) {
 			const response = await fetch(timeEntriesUrl(type), {
