@@ -316,7 +316,8 @@ class XWikiServiceTest extends TestCase {
 		$service = $this->makeService(directUrl: '', leafAnswer: $answer);
 		$result = $service->search(query: 'paspoort', filter: ['limit' => 5]);
 
-		$this->assertSame(expected: ['paspoort', 5, 0], actual: [$this->askedQueries[0]->search, $this->askedQueries[0]->limit, $this->askedQueries[0]->offset]);
+		$asked = $this->askedQueries[0];
+		$this->assertSame(expected: ['paspoort', 5, 0], actual: [$asked->search, $asked->limit, $asked->offset]);
 
 		$this->assertCount(expectedCount: 1, haystack: $result['results']);
 		$this->assertSame(expected: 'Paspoort', actual: $result['results'][0]['title']);
