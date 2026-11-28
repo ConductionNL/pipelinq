@@ -27,6 +27,27 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					autocomplete="current-password"
 					required />
 			</div>
+			<div
+				v-if="enrolment"
+				class="portal-field portal-mfa-enrolment"
+				data-testid="portal-mfa-enrolment">
+				<p>
+					{{
+						t(
+							'pipelinq',
+							'Add this account to your authenticator app with the key below, then enter the code it shows.',
+						)
+					}}
+				</p>
+				<p>
+					<code data-testid="portal-mfa-secret">{{ enrolment.secret }}</code>
+				</p>
+				<p>
+					<a :href="enrolment.otpauthUri" data-testid="portal-mfa-link">{{
+						t('pipelinq', 'Open in your authenticator app')
+					}}</a>
+				</p>
+			</div>
 			<div v-if="mfaRequired" class="portal-field">
 				<label for="portal-totp">{{
 					t('pipelinq', 'Verification code')
@@ -69,6 +90,7 @@ export default {
 			password: '',
 			totpCode: '',
 			mfaRequired: false,
+			enrolment: null,
 			error: '',
 			loading: false,
 		}
@@ -91,6 +113,14 @@ export default {
 				}
 				if (result.mfaRequired) {
 					this.mfaRequired = true
+					// First enrolment: the key to add to an authenticator app
+					// comes with the answer, once; the next sign-in sends its code.
+					if (result.mfaSecret) {
+						this.enrolment = {
+							secret: result.mfaSecret,
+							otpauthUri: result.otpauthUri || '',
+						}
+					}
 					this.error =
 						result.status === 'mfa-enrollment-required'
 							? t(

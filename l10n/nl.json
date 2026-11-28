@@ -10433,6 +10433,8 @@
         "The repeating task this task was made from.": "De herhalende taak waarvan deze taak is gemaakt.",
         "This product has no variant with the code %s": "Dit product heeft geen variant met de code %s",
         "Variant code": "Variantcode",
-        "The code of the product's variant this line is for. Empty means the product itself.": "De code van de variant van het product waar deze regel over gaat. Leeg betekent het product zelf."
+        "The code of the product's variant this line is for. Empty means the product itself.": "De code van de variant van het product waar deze regel over gaat. Leeg betekent het product zelf.",
+        "Add this account to your authenticator app with the key below, then enter the code it shows.": "Voeg dit account toe aan uw authenticator-app met de sleutel hieronder en vul daarna de code in die de app toont.",
+        "Open in your authenticator app": "Openen in uw authenticator-app"
     }
 }
