@@ -78,7 +78,7 @@ active ──(window opens)──► expiring ──(lead won)──► renewed 
   metrics; per-object IDOR authorization; ADR-022 — no CRUD pass-throughs).
 - Frontend: declarative `contract` index/detail pages + nav (manifest fragment).
   The dashboard recurring-revenue tile is a declarative `type: "stat"` widget that
-  reads the recurring **run-rate** (`SUM(maandWaarde)` over shillinq's
+  reads the recurring **run-rate** (`SUM(monthValue)` over shillinq's
   `SalesOrderLine` where `nature == "RECURRING"`) directly from OpenRegister — see
   [recurring-revenue.md](../recurring-revenue.md). The former bespoke
   `MrrKpiWidget` / `RenewalsDueWidget` widgets and the `recurringRevenue.js`

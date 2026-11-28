@@ -6415,7 +6415,7 @@
 					"openspec/specs/contract-renewal-tracking :: MRR KPI Card",
 					"openspec/specs/contract-renewal-tracking :: Renewals Due Widget"
 				],
-				"change": "openspec/changes/recurring-revenue-runrate-widget"
+				"change": "openspec/changes/archive/2026-11-28-recurring-revenue-runrate-widget"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/contracts/understand-contracts-in-hubspot the contract shows \"total contract value (TCV), annual contract value, monthly recurring revenue (MRR), and annual recurring revenue (ARR)\" (Revenue Hub); https://knowledge.hubspot.com/reports/track-recurring-revenue-with-revenue-analytics reports renewals, upgrades and churn (Sales or Service Hub Enterprise). Note: Was partial.",
