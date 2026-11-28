@@ -1,0 +1,193 @@
+<?php
+
+/**
+ * Anyone may read a published, current service; nothing else of product is public.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://pipelinq.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/changes/product-service-catalogue-public/tasks.md#2-publication
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Settings;
+
+use OCA\Pipelinq\Service\ConfigFileLoaderService;
+use OCP\App\IAppManager;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Task 2.2 against the register as the import composes it.
+ *
+ * The public read rules on product are evaluated here the way OpenRegister's
+ * conditional RBAC reads them: every key of a rule's match must hold, a plain
+ * value is equality, `$now` is the current time as `Y-m-d H:i:s`, and a missing
+ * field fails every comparison except `$exists: false`.
+ *
+ * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
+ * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
+ */
+class ProductServicePublicReadTest extends TestCase {
+
+	/**
+	 * The moment the cases below are judged at.
+	 *
+	 * @var string
+	 */
+	private const NOW = '2026-11-28 12:00:00';
+
+	/**
+	 * The product schema's authorization as the import composes it.
+	 *
+	 * @return array<string, list<mixed>> The authorization block.
+	 */
+	private function authorization(): array {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
+
+		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
+		$auth     = ($register['components']['schemas']['product']['authorization'] ?? null);
+		$this->assertIsArray($auth, 'The product schema carries no authorization.');
+
+		return $auth;
+	}//end authorization()
+
+	/**
+	 * Whether one match term holds for a value.
+	 *
+	 * @param mixed $value   The object's value, null when the field is absent.
+	 * @param bool  $present Whether the field is set.
+	 * @param mixed $term    The term: a plain value or an operator map.
+	 *
+	 * @return bool
+	 */
+	private function holds(mixed $value, bool $present, mixed $term): bool {
+		if (is_array($term) === false) {
+			return $present === true && $value === $term;
+		}
+
+		foreach ($term as $operator => $operand) {
+			$operand = ($operand === '$now') ? self::NOW : $operand;
+			$ok      = match ($operator) {
+				'$exists' => ($present === $operand),
+				'$lte'    => ($present === true && (string)$value <= $operand),
+				'$gt'     => ($present === true && (string)$value > $operand),
+				default   => $this->fail('Operator not expected in a public product rule: '.$operator),
+			};
+			if ($ok === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end holds()
+
+	/**
+	 * Whether an anonymous visitor may read the object.
+	 *
+	 * @param array<string, mixed> $object The product.
+	 *
+	 * @return bool
+	 */
+	private function publicMayRead(array $object): bool {
+		foreach ($this->authorization()['read'] as $rule) {
+			if ($rule === 'public') {
+				return true;
+			}
+
+			if (is_array($rule) === false || ($rule['group'] ?? null) !== 'public') {
+				continue;
+			}
+
+			$all = true;
+			foreach ($rule['match'] as $field => $term) {
+				if ($this->holds(($object[$field] ?? null), array_key_exists($field, $object), $term) === false) {
+					$all = false;
+					break;
+				}
+			}
+
+			if ($all === true) {
+				return true;
+			}
+		}//end foreach
+
+		return false;
+	}//end publicMayRead()
+
+	/**
+	 * The anonymous cases of task 2.2: published current service yes, the rest no.
+	 *
+	 * @return array<string, array{array<string, mixed>, bool}>
+	 */
+	public static function cases(): array {
+		$service = ['type' => 'service', 'status' => 'active', 'publishFrom' => '2026-11-01'];
+
+		return [
+			'published, no end'        => [$service, true],
+			'published, ends later'    => [$service + ['publishUntil' => '2026-12-31'], true],
+			'published from today'     => [['publishFrom' => '2026-11-28'] + $service, true],
+			'ended today'              => [$service + ['publishUntil' => '2026-11-28'], false],
+			'ended before'             => [$service + ['publishUntil' => '2026-11-15'], false],
+			'scheduled'                => [['publishFrom' => '2026-12-01'] + $service, false],
+			'concept (draft)'          => [['status' => 'draft'] + $service, false],
+			'discontinued'             => [['status' => 'discontinued'] + $service, false],
+			'no publication date'      => [['type' => 'service', 'status' => 'active'], false],
+			'goods'                    => [['type' => 'product'] + $service, false],
+		];
+	}//end cases()
+
+	/**
+	 * Each case is or is not readable without signing in.
+	 *
+	 * @param array<string, mixed> $object   The product.
+	 * @param bool                 $expected Whether the public may read it.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider cases
+	 */
+	public function testOnlyAPublishedCurrentServiceIsPublic(array $object, bool $expected): void {
+		$this->assertSame($expected, $this->publicMayRead($object));
+	}//end testOnlyAPublishedCurrentServiceIsPublic()
+
+	/**
+	 * Public appears only as the two conditional reads; staff keep their grants.
+	 *
+	 * @return void
+	 */
+	public function testPublicIsOnlyAConditionalRead(): void {
+		$auth = $this->authorization();
+
+		foreach ($auth as $verb => $rules) {
+			$this->assertNotContains('public', $rules, $verb.' is not open to everyone.');
+			if ($verb === 'read') {
+				continue;
+			}
+
+			foreach ($rules as $rule) {
+				$this->assertIsString($rule, $verb.' has no conditional rule.');
+			}
+		}
+
+		$conditional = array_values(array_filter($auth['read'], 'is_array'));
+		$this->assertCount(2, $conditional);
+		foreach ($conditional as $rule) {
+			$this->assertSame('public', $rule['group']);
+			$this->assertSame(['type', 'status', 'publishFrom', 'publishUntil'], array_keys($rule['match']));
+		}
+
+		$this->assertSame(['sales', 'user:pipelinq-system', 'authenticated'], array_values(array_filter($auth['read'], 'is_string')));
+		$this->assertSame(['sales', 'user:pipelinq-system'], $auth['update']);
+	}//end testPublicIsOnlyAConditionalRead()
+}//end class
