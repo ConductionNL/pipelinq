@@ -28,11 +28,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\HaalCentraalClient;
 use OCA\Pipelinq\Service\HaalCentraalException;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
+use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
 use OCP\App\IAppManager;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -53,7 +50,7 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 */
 	public function testIsConfiguredFalseWithoutIntegriq(): void {
 		self::assertFalse(condition: $this->buildClient(integriq: false)->isConfigured());
@@ -64,7 +61,7 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 */
 	public function testIsConfiguredTrueWithIntegriq(): void {
 		self::assertTrue(condition: $this->buildClient()->isConfigured());
@@ -76,14 +73,13 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
 	 */
 	public function testLookupFailsWithoutIntegriqAndCallsNothing(): void {
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->expects(self::never())->method('get');
-		$httpClient->expects(self::never())->method('post');
+		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider->expects(self::never())->method('lookupByBsn');
 
-		$client = $this->buildClient(httpClient: $httpClient, integriq: false);
+		$client = $this->buildClient(provider: $provider, integriq: false);
 
 		try {
 			$client->lookupPersoon(self::DEMO_BSN);
@@ -107,54 +103,26 @@ class HaalCentraalClientTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-brp-via-or-leaf/specs/brp-lookup/spec.md
 	 */
 	public function testLookupUsesOpenRegisterLeafWithMeta(): void {
-		$orUrl = null;
-		$legacyHit = false;
-
 		$rawPerson = $this->sampleRawPerson();
-		$leafBody = json_encode(
-			[
-				'results' => [$rawPerson],
-				'total' => 1,
-				'meta' => [
-					'correlationId' => 'corr-or-abc-123',
-					'durationMs' => 87,
-					'status' => 200,
-				],
-			]
-		);
-
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn($leafBody);
-
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturnCallback(
-			static function (string $uri, array $options = []) use (&$orUrl, &$legacyHit, $response): IResponse {
-				if (str_contains($uri, 'integrations/brp/person') === true) {
-					$orUrl = $uri;
-					return $response;
-				}
-
-				$legacyHit = true;
-				throw new \RuntimeException('legacy path must not be hit when OR returns 200');
-			}
-		);
-		// Guard: legacy path POSTs (token + personen) — those must never run here.
-		$httpClient->method('post')->willReturnCallback(
-			static function () use (&$legacyHit): IResponse {
-				$legacyHit = true;
-				throw new \RuntimeException('legacy POST must not run when OR returns 200');
-			}
-		);
+		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		$provider->expects(self::once())
+			->method('lookupByBsn')
+			->with(self::DEMO_BSN)
+			->willReturn(
+				[
+					'results' => [$rawPerson],
+					'total' => 1,
+					'meta' => [
+						'correlationId' => 'corr-or-abc-123',
+						'durationMs' => 87,
+						'status' => 200,
+					],
+				]
+			);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$client = $this->buildClient(httpClient: $httpClient, logger: $logger);
+		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
-		$person = $client->lookupPersoon(self::DEMO_BSN);
-
-		self::assertFalse($legacyHit, 'legacy HaalCentraal transport must not run when OR returns 200');
-		self::assertNotNull($orUrl, 'OR BRP leaf endpoint was not called');
-		self::assertStringContainsString('integrations/brp/person', (string)$orUrl);
 		self::assertIsArray($person);
 
 		// The audit fields the controller persists into brpLookupVerzoek.
@@ -186,14 +154,10 @@ class HaalCentraalClientTest extends TestCase {
 		$asked = $this->sampleRawPerson();
 		$asked['burgerservicenummer'] = self::DEMO_BSN;
 		$asked['name']['surname'] = 'de Vries';
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(json_encode(['results' => [$other, $asked], 'total' => 2]));
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturn($response);
+		$provider = $this->provider(answer: ['results' => [$other, $asked], 'total' => 2]);
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$person = $this->buildClient(httpClient: $httpClient, logger: $logger)->lookupPersoon(self::DEMO_BSN);
+		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 		self::assertSame('de Vries', $person['surname']);
 	}//end testLookupReadsThePersonWhoseBsnItAskedFor()
@@ -210,14 +174,10 @@ class HaalCentraalClientTest extends TestCase {
 		$raw = $this->sampleRawPerson();
 		unset($raw['name']);
 		$raw['naam'] = ['voornamen' => 'Sanne', 'voorletters' => 'S.', 'voorvoegsel' => 'de', 'geslachtsnaam' => 'Vries'];
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(json_encode(['results' => [$raw], 'total' => 1]));
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturn($response);
+		$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$person = $this->buildClient(httpClient: $httpClient, logger: $logger)->lookupPersoon(self::DEMO_BSN);
+		$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
 
 		self::assertSame(['Sanne', 'de', 'Vries'], [$person['givenNames'], $person['namePrefix'], $person['surname']]);
 	}//end testLookupReadsTheDutchNameShape()
@@ -241,14 +201,9 @@ class HaalCentraalClientTest extends TestCase {
 			]
 		);
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn($leafBody);
+		$provider = $this->provider(answer: json_decode($leafBody, true));
 
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturn($response);
-
-		$client = $this->buildClient(httpClient: $httpClient);
+		$client = $this->buildClient(provider: $provider);
 		$person = $client->lookupPersoon(self::DEMO_BSN);
 
 		self::assertIsArray($person);
@@ -267,26 +222,12 @@ class HaalCentraalClientTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-brp-via-or-leaf/specs/brp-lookup/spec.md
 	 */
 	public function testLookupOpenRegisterLeafEmptyResultsIsNotFound(): void {
-		$legacyHit = false;
+		$provider = $this->provider(answer: ['results' => [], 'total' => 0, 'meta' => []]);
 
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn(json_encode(['results' => [], 'total' => 0, 'meta' => []]));
-
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturn($response);
-		$httpClient->method('post')->willReturnCallback(
-			static function () use (&$legacyHit): IResponse {
-				$legacyHit = true;
-				throw new \RuntimeException('legacy POST must not run when OR returns 200 empty');
-			}
-		);
-
-		$client = $this->buildClient(httpClient: $httpClient);
+		$client = $this->buildClient(provider: $provider);
 		$result = $client->lookupPersoon(self::DEMO_BSN);
 
 		self::assertNull($result, 'empty OR results must map to not-found (null)');
-		self::assertFalse($legacyHit, 'legacy path must not run for an OR-200 empty result');
 	}//end testLookupOpenRegisterLeafEmptyResultsIsNotFound()
 
 	/**
@@ -296,14 +237,10 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 */
 	public function testLookupFailsWhenTheSourceDoesNotAnswer(): void {
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willThrowException(new \RuntimeException('source unavailable (503)'));
-		$httpClient->expects(self::never())->method('post');
-
-		$client = $this->buildClient(httpClient: $httpClient);
+		$client = $this->buildClient(provider: $this->provider(answer: new \RuntimeException('source unavailable')));
 
 		try {
 			$client->lookupPersoon(self::DEMO_BSN);
@@ -319,17 +256,14 @@ class HaalCentraalClientTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 */
 	public function testLookupFailsOnANon200Answer(): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
-		$response->method('getStatusCode')->willReturn(502);
-		$httpClient = $this->createMock(originalClassName: IClient::class);
-		$httpClient->method('get')->willReturn($response);
+		$provider = $this->provider(answer: ['unavailable' => true, 'cause' => 'upstream-error', 'results' => [], 'total' => 0]);
 
 		$this->expectException(exception: HaalCentraalException::class);
 		$this->expectExceptionMessage(message: HaalCentraalClient::NO_SOURCE_MESSAGE);
-		$this->buildClient(httpClient: $httpClient)->lookupPersoon(self::DEMO_BSN);
+		$this->buildClient(provider: $provider)->lookupPersoon(self::DEMO_BSN);
 	}//end testLookupFailsOnANon200Answer()
 
 	/**
@@ -349,12 +283,7 @@ class HaalCentraalClientTest extends TestCase {
 				'meta' => ['correlationId' => 'c1', 'durationMs' => 5, 'status' => 200],
 			]
 		);
-		$response = $this->createMock(IResponse::class);
-		$response->method('getStatusCode')->willReturn(200);
-		$response->method('getBody')->willReturn($leafBody);
-
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willReturn($response);
+		$provider = $this->provider(answer: json_decode($leafBody, true));
 
 		$captured = [];
 		$logger = $this->createMock(LoggerInterface::class);
@@ -366,7 +295,7 @@ class HaalCentraalClientTest extends TestCase {
 		$logger->method('warning')->willReturnCallback($recorder);
 		$logger->method('error')->willReturnCallback($recorder);
 
-		$client = $this->buildClient(httpClient: $httpClient, logger: $logger);
+		$client = $this->buildClient(provider: $provider, logger: $logger);
 		$client->lookupPersoon(self::DEMO_BSN);
 
 		foreach ($captured as [$message, $context]) {
@@ -384,8 +313,7 @@ class HaalCentraalClientTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-brp-via-or-leaf/specs/brp-lookup/spec.md
 	 */
 	public function testRawBsnNeverLoggedOnAFailedLookup(): void {
-		$httpClient = $this->createMock(IClient::class);
-		$httpClient->method('get')->willThrowException(new \RuntimeException('OR down'));
+		$provider = $this->provider(answer: new \RuntimeException('OR down'));
 
 		$captured = [];
 		$logger = $this->createMock(LoggerInterface::class);
@@ -397,7 +325,7 @@ class HaalCentraalClientTest extends TestCase {
 		$logger->method('warning')->willReturnCallback($recorder);
 		$logger->method('error')->willReturnCallback($recorder);
 
-		$client = $this->buildClient(httpClient: $httpClient, logger: $logger);
+		$client = $this->buildClient(provider: $provider, logger: $logger);
 
 		try {
 			$client->lookupPersoon(self::DEMO_BSN);
@@ -447,35 +375,42 @@ class HaalCentraalClientTest extends TestCase {
 	}//end sampleRawPerson()
 
 	/**
-	 * Build a client over the given HTTP client, with or without integriq.
+	 * Build a client over the given BRP leaf, with or without integriq.
 	 *
-	 * @param IClient|null         $httpClient Optional HTTP client mock.
-	 * @param LoggerInterface|null $logger     Optional logger mock.
-	 * @param bool                 $integriq   Whether integriq is installed.
+	 * @param BrpPersonProviderInterface|null $provider Optional leaf mock.
+	 * @param LoggerInterface|null            $logger   Optional logger mock.
+	 * @param bool                            $integriq Whether integriq is installed.
 	 *
 	 * @return HaalCentraalClient
 	 */
-	private function buildClient(?IClient $httpClient = null, ?LoggerInterface $logger = null, bool $integriq = true): HaalCentraalClient {
-		$clientService = $this->createMock(IClientService::class);
-		if ($httpClient !== null) {
-			$clientService->method('newClient')->willReturn($httpClient);
-		}
-
-		$urlGenerator = $this->createMock(IURLGenerator::class);
-		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(
-			static fn (string $path): string => 'http://localhost' . $path
-		);
-
+	private function buildClient(?BrpPersonProviderInterface $provider = null, ?LoggerInterface $logger = null, bool $integriq = true): HaalCentraalClient {
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(
 			static fn (string $app): bool => ($app === 'integriq' && $integriq === true)
 		);
 
 		return new HaalCentraalClient(
-			clientService: $clientService,
+			brpProvider: ($provider ?? $this->createMock(originalClassName: BrpPersonProviderInterface::class)),
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
-			urlGenerator: $urlGenerator,
 			appManager: $appManager,
 		);
 	}//end buildClient()
+
+	/**
+	 * OpenRegister's BRP leaf answering one lookup, or throwing.
+	 *
+	 * @param array<string, mixed>|\Throwable $answer What lookupByBsn() returns or throws.
+	 *
+	 * @return BrpPersonProviderInterface
+	 */
+	private function provider(array|\Throwable $answer): BrpPersonProviderInterface {
+		$provider = $this->createMock(originalClassName: BrpPersonProviderInterface::class);
+		if ($answer instanceof \Throwable) {
+			$provider->method('lookupByBsn')->willThrowException($answer);
+			return $provider;
+		}
+
+		$provider->method('lookupByBsn')->willReturn($answer);
+		return $provider;
+	}//end provider()
 }//end class
