@@ -13,7 +13,7 @@
  * THE FAILURE THIS GUARDS is a card that breaks or nags the installs that have
  * no telephony: a 404 or 500 on every page load, or a card with no call in it.
  *
- * Covers, from openspec/changes/screen-pop-incoming-call:
+ * Covers, from openspec/changes/archive/2026-11-28-screen-pop-incoming-call:
  *   REQ-CTI-012 "An install without telephony shows no card"
  */
 import { expect, test } from '@playwright/test'

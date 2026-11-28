@@ -2769,8 +2769,7 @@
 				"spec": "openspec/specs/cti-screenpop-adapter",
 				"requirement": "openspec/specs/cti-screenpop-adapter :: Inbound Screen-Pop on Call Answer (REQ-CTI-001)",
 				"change": [
-					"openspec/changes/kcc-agent-panel",
-					"openspec/changes/screen-pop-incoming-call"
+					"openspec/changes/kcc-agent-panel"
 				]
 			},
 			"evidence": {

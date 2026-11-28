@@ -27,7 +27,7 @@ export async function screenPop(fromNumber) {
  * @return {Promise<{enabled: boolean, delayMs: number, call: object|null}>}
  *   `enabled` is false when no telephony platform is configured or the screen
  *   pop is switched off; `call` is null when nobody is calling.
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 export async function incomingCall() {
 	const { data } = await axios.get(base('/api/cti/incoming-call'))
@@ -41,7 +41,7 @@ export async function incomingCall() {
  *
  * @param {string} clientId The client's id.
  * @return {Promise<object>} The summary from Customer360Controller.
- * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export async function customerSummary(clientId) {
 	const { data } = await axios.get(base('/api/customer-360/summary'), { params: { clientId } })
