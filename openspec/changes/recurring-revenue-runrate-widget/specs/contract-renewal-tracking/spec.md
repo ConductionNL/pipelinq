@@ -1,6 +1,6 @@
 # Contract & Renewal Tracking — Recurring-Revenue Run-Rate Delta
 
-**Spec refs**: `contract-renewal-tracking`, `order-revenue-recognition` (shillinq — `SalesOrderLine` + `maandWaarde`), ADR-022 (apps consume OR abstractions), ADR-036 (declarative manifest tile)
+**Spec refs**: `contract-renewal-tracking`, `order-revenue-recognition` (shillinq — `SalesOrderLine` + `monthValue`), ADR-022 (apps consume OR abstractions), ADR-036 (declarative manifest tile)
 **Standards**: SaaS metrics conventions (recurring run-rate vs. recognized turnover)
 
 ## MODIFIED Requirements
@@ -12,7 +12,7 @@ The main dashboard MUST include a recurring-revenue KPI tile that shows the recu
 — read directly from OpenRegister as a plain `type: "stat"` aggregation, NOT a local run-rate
 roll-up over pipelinq `contract` objects. The tile's `source` MUST be the standard OpenRegister
 aggregation shape `{ register: "shillinq", schema: "SalesOrderLine", metric: "sum", field:
-"maandWaarde", filter: { nature: "RECURRING" } }`, where `maandWaarde` is shillinq's declarative
+"monthValue", filter: { nature: "RECURRING" } }`, where `monthValue` is shillinq's declarative
 monthly-normalized recurring amount (0 for one-off lines). The tile MUST keep
 `requiresApp: "shillinq"` and show the "Install shillinq" call-to-action when shillinq is absent.
 The tile MUST NOT depend on any bespoke pipelinq widget component or on
@@ -25,7 +25,7 @@ is a plain cross-app OpenRegister read.
 
 - GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
 - WHEN the commercial dashboard loads
-- THEN the recurring-revenue tile MUST aggregate `SUM(maandWaarde)` over `SalesOrderLine` filtered
+- THEN the recurring-revenue tile MUST aggregate `SUM(monthValue)` over `SalesOrderLine` filtered
   to `nature == "RECURRING"` from the `shillinq` OpenRegister register
 - AND MUST display that run-rate formatted as EUR currency
 
@@ -72,12 +72,12 @@ Management`); the dashboard no longer carries a dedicated bespoke renewals tile.
 **Reason**: The dashboard's recurring-revenue figure is no longer computed by the local
 client-side roll-up (`src/services/recurringRevenue.js`, naive run-rate over `active`/`expiring`
 pipelinq `contract` objects); it is replaced by the recurring run-rate read directly from
-shillinq's `SalesOrderLine` `maandWaarde` via a plain OpenRegister `SUM` aggregation (see the
+shillinq's `SalesOrderLine` `monthValue` via a plain OpenRegister `SUM` aggregation (see the
 modified `MRR KPI Card` requirement). Only the **dashboard tile** leg of the roll-up is removed
 here; the client-view per-client recurring-value summary and the pipeline-insights
 renewal-rate/churned block (if present) are out of scope and unchanged.
 
-**Migration**: The dashboard reads `SUM(maandWaarde)` over `SalesOrderLine` (filtered to
+**Migration**: The dashboard reads `SUM(monthValue)` over `SalesOrderLine` (filtered to
 `nature == "RECURRING"`) from the `shillinq` register via the abstract stat widget's standard
 OpenRegister aggregation source. `src/services/recurringRevenue.js` is deleted because a repo-wide
 grep confirmed its only consumers were the two retired dashboard widgets.
