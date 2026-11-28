@@ -30,17 +30,14 @@ use OCA\Pipelinq\Service\ClientIdentifierChecks;
 use OCA\Pipelinq\Service\ClientIdentifierFormat;
 use OCA\Pipelinq\Service\ClientIdentifierService;
 use OCA\Pipelinq\Service\ClientIdentifierStore;
+use OCA\Pipelinq\Service\CompanyRegistryLeaf;
 use OCA\Pipelinq\Service\KvkCompanyLookup;
 use OCA\Pipelinq\Service\ViesVatLookup;
 use OCA\Pipelinq\Service\CompanyRegistryHttp;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Http\Client\IClient;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -103,7 +100,7 @@ class ClientIdentifierServiceTest extends TestCase {
 	private const NOW = 1794906000;
 
 	/**
-	 * The URLs the HTTP client was asked for.
+	 * The KvK numbers the leaf was asked for.
 	 *
 	 * @var array<int, string>
 	 */
@@ -131,9 +128,9 @@ class ClientIdentifierServiceTest extends TestCase {
 	private ?\Throwable $saveFails = null;
 
 	/**
-	 * A service over the given HTTP answer, clients and VIES service.
+	 * A service over the given KvK leaf answer, clients and VIES service.
 	 *
-	 * @param int|RuntimeException                $http     The leaf's status, or the exception it throws.
+	 * @param int|RuntimeException                $http     The leaf's status (200 rows, 404 none, 5xx unusable), or an exception.
 	 * @param array<int, array<string, mixed>>    $rows     The leaf's rows.
 	 * @param array<string, array<string, mixed>> $clients  Client id to data.
 	 * @param object|null                         $vies     shillinq's VIES service, or null when shillinq is absent.
@@ -148,29 +145,23 @@ class ClientIdentifierServiceTest extends TestCase {
 		?object $vies = null,
 		bool $mayRead = true,
 	): ClientIdentifierService {
-		$response = $this->createMock(originalClassName: IResponse::class);
-		$status = 0;
-		if (is_int($http) === true) {
-			$status = $http;
-		}
-
-		$response->method('getStatusCode')->willReturn($status);
-		$response->method('getBody')->willReturn((string)json_encode(['results' => $rows]));
-		$client = $this->createMock(originalClassName: IClient::class);
-		$client->method('get')->willReturnCallback(
-			function (string $url) use ($http, $response) {
-				$this->urls[] = $url;
-				if ($http instanceof RuntimeException) {
-					throw $http;
+		// OpenRegister's KvK leaf, in process: 200 answers the rows, another
+		// status (or an exception) is a source that is not usable.
+		$leaf = $this->createMock(originalClassName: CompanyRegistryLeaf::class);
+		$leaf->method('kvkCompany')->willReturnCallback(
+			function (string $kvkNumber) use ($http, $rows): ?array {
+				$this->urls[] = $kvkNumber;
+				if ($http instanceof RuntimeException || $http >= 500) {
+					return null;
 				}
 
-				return $response;
+				if ($http === 404) {
+					return [];
+				}
+
+				return $rows;
 			}
 		);
-		$clientService = $this->createConfiguredMock(originalClassName: IClientService::class, configuration: ['newClient' => $client]);
-
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://nc.example' . $path);
 
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
@@ -209,7 +200,7 @@ class ClientIdentifierServiceTest extends TestCase {
 		$format = new ClientIdentifierFormat(l10n: $l10n);
 		$checks = new ClientIdentifierChecks(
 			format: $format,
-			kvk: new KvkCompanyLookup(clientService: $clientService, urlGenerator: $urls, logger: $logger),
+			kvk: new KvkCompanyLookup(leaf: $leaf),
 			vies: new ViesVatLookup(container: $container, appManager: $apps, logger: $logger, viesClass: FakeViesService::class),
 			time: $this->createConfiguredMock(originalClassName: ITimeFactory::class, configuration: ['getTime' => self::NOW]),
 		);
@@ -313,7 +304,7 @@ class ClientIdentifierServiceTest extends TestCase {
 			expected: ['checkStatus' => 'valid', 'checkedAt' => '2026-11-17T09:00:00+00:00', 'checkSource' => 'KvK'],
 			actual: $service->checkKvk(value: '1234 5678')
 		);
-		$this->assertSame(expected: ['https://nc.example/apps/openregister/api/integrations/kvk/company?kvkNumber=12345678'], actual: $this->urls);
+		$this->assertSame(expected: ['12345678'], actual: $this->urls);
 	}//end testAKvkNumberTheRegisterKnowsIsValid()
 
 	/**

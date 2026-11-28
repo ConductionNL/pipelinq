@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCA\Pipelinq\Service\XWikiService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -31,7 +33,6 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,6 +41,13 @@ use Psr\Log\LoggerInterface;
  * Tests for XWikiService.
  */
 class XWikiServiceTest extends TestCase {
+	/**
+	 * The queries the xWiki leaf was asked.
+	 *
+	 * @var array<int, ListQuery>
+	 */
+	private array $askedQueries = [];
+
 	/**
 	 * Build a XWikiService with stub dependencies.
 	 *
@@ -53,7 +61,7 @@ class XWikiServiceTest extends TestCase {
 	 *
 	 * @return XWikiService
 	 */
-	private function makeService(string $directUrl = '', ?IClientService $clientService = null): XWikiService {
+	private function makeService(string $directUrl = '', ?IClientService $clientService = null, ?array $leafAnswer = null): XWikiService {
 		if ($clientService === null) {
 			$clientService = $this->createMock(originalClassName: IClientService::class);
 			$throwingClient = $this->createMock(originalClassName: IClient::class);
@@ -64,11 +72,20 @@ class XWikiServiceTest extends TestCase {
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
-		$urlGenerator->method('getAbsoluteURL')
-			->willReturnCallback(static fn (string $path): string => 'http://localhost' . $path);
+		// OpenRegister's xWiki leaf, in process: no answer means the source is not usable.
+		$xwikiLinks = $this->createMock(originalClassName: XwikiLinkServiceInterface::class);
+		$xwikiLinks->method('searchPages')->willReturnCallback(
+			function (ListQuery $query) use ($leafAnswer): array {
+				$this->askedQueries[] = $query;
+				if ($leafAnswer === null) {
+					throw new \RuntimeException('xwiki source not usable');
+				}
+
+				return $leafAnswer;
+			}
+		);
 
 		$cache = $this->createMock(originalClassName: ICache::class);
 		// Empty cache: always miss → service must perform "fetch" path.
@@ -94,32 +111,10 @@ class XWikiServiceTest extends TestCase {
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			container: $container,
-			urlGenerator: $urlGenerator,
+			xwikiLinks: $xwikiLinks,
 			logger: $logger
 		);
 	}//end makeService()
-
-	/**
-	 * Build a client-service mock whose single GET returns a canned response.
-	 *
-	 * @param int $status HTTP status code.
-	 * @param string $body Response body.
-	 *
-	 * @return IClientService
-	 */
-	private function makeRespondingClientService(int $status, string $body): IClientService {
-		$response = $this->createMock(originalClassName: IResponse::class);
-		$response->method('getStatusCode')->willReturn($status);
-		$response->method('getBody')->willReturn($body);
-
-		$client = $this->createMock(originalClassName: IClient::class);
-		$client->method('get')->willReturn($response);
-
-		$clientService = $this->createMock(originalClassName: IClientService::class);
-		$clientService->method('newClient')->willReturn($client);
-
-		return $clientService;
-	}//end makeRespondingClientService()
 
 	/**
 	 * Unconfigured fallback should return empty result envelope without
@@ -308,20 +303,21 @@ class XWikiServiceTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-xwiki-through-or/specs/xwiki-proxy/spec.md
 	 */
 	public function testSearchPrefersOpenRegisterOnSuccess(): void {
-		$body = json_encode(
-			[
-				'results' => [
-					['id' => 'Kennisbank.Paspoort', 'title' => 'Paspoort', 'space' => 'Kennisbank', 'url' => 'http://x/p', 'modified' => '2026-01-01'],
-				],
-				'total' => 1,
-				'limit' => 5,
-				'offset' => 0,
-			]
-		);
+		$answer = [
+			'results' => [
+				['id' => 'Kennisbank.Paspoort', 'title' => 'Paspoort', 'space' => 'Kennisbank', 'url' => 'http://x/p', 'modified' => '2026-01-01'],
+			],
+			'total' => 1,
+			'limit' => 5,
+			'offset' => 0,
+		];
 		// Direct URL is empty → if the OR path were NOT taken, the result would
 		// be the empty envelope. A non-empty result proves OR-first was used.
-		$service = $this->makeService(directUrl: '', clientService: $this->makeRespondingClientService(status: 200, body: $body));
+		$service = $this->makeService(directUrl: '', leafAnswer: $answer);
 		$result = $service->search(query: 'paspoort', filter: ['limit' => 5]);
+
+		$asked = $this->askedQueries[0];
+		$this->assertSame(expected: ['paspoort', 5, 0], actual: [$asked->search, $asked->limit, $asked->offset]);
 
 		$this->assertCount(expectedCount: 1, haystack: $result['results']);
 		$this->assertSame(expected: 'Paspoort', actual: $result['results'][0]['title']);
@@ -339,18 +335,16 @@ class XWikiServiceTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-xwiki-through-or/specs/xwiki-proxy/spec.md
 	 */
 	public function testSearchViaOpenRegisterAppliesSpaceFilter(): void {
-		$body = json_encode(
-			[
-				'results' => [
-					['id' => 'A.One', 'title' => 'One', 'space' => 'Kennisbank'],
-					['id' => 'B.Two', 'title' => 'Two', 'space' => 'Other'],
-				],
-				'total' => 2,
-				'limit' => 10,
-				'offset' => 0,
-			]
-		);
-		$service = $this->makeService(directUrl: '', clientService: $this->makeRespondingClientService(status: 200, body: $body));
+		$answer = [
+			'results' => [
+				['id' => 'A.One', 'title' => 'One', 'space' => 'Kennisbank'],
+				['id' => 'B.Two', 'title' => 'Two', 'space' => 'Other'],
+			],
+			'total' => 2,
+			'limit' => 10,
+			'offset' => 0,
+		];
+		$service = $this->makeService(directUrl: '', leafAnswer: $answer);
 		$result = $service->search(query: 'q', filter: ['space' => 'Kennisbank']);
 
 		$this->assertCount(expectedCount: 1, haystack: $result['results']);
@@ -388,8 +382,7 @@ class XWikiServiceTest extends TestCase {
 	 * @spec openspec/changes/pipelinq-xwiki-through-or/specs/xwiki-proxy/spec.md
 	 */
 	public function testSearchFallsBackOnNon200(): void {
-		$body = '{"error":"x","details":{"cause":"upstream-service-down"}}';
-		$service = $this->makeService(directUrl: '', clientService: $this->makeRespondingClientService(status: 503, body: $body));
+		$service = $this->makeService(directUrl: '', leafAnswer: ['unavailable' => true, 'cause' => 'upstream-service-down']);
 		$result = $service->search(query: 'q', filter: ['limit' => 5]);
 
 		// Direct URL empty → fallback yields empty envelope, no fatal.
