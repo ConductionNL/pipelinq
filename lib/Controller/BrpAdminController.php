@@ -20,7 +20,7 @@
  * @link https://github.com/ConductionNL/pipelinq
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ class BrpAdminController extends Controller {
 	 *
 	 * @return JSONResponse
 	 * @spec openspec/specs/brp-lookup/spec.md
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-pipelinq-does-not-monitor-the-brp-connection
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-pipelinq-does-not-monitor-the-brp-connection
 	 */
 	#[AuthorizedAdminSetting(settings: \OCA\Pipelinq\Settings\AdminSettings::class)]
 	public function get(): JSONResponse {

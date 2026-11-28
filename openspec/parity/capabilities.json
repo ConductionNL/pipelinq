@@ -7997,7 +7997,7 @@
 					"openspec/specs/brp-lookup :: The lookup reads the person it asked for",
 					"openspec/specs/brp-lookup :: BRP person lookup is OR-first with a behaviour-preserving legacy fallback and an identical Wet-BRP audit trail"
 				],
-				"change": "openspec/changes/brp-monitor-moves-to-integriq"
+				"change": "openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq"
 			},
 			"note": "The 2026-03 KISS research lists this as a pipelinq gap. It has since been built.",
 			"evidence": {

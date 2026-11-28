@@ -483,6 +483,7 @@ class BrpController extends Controller {
 	/**
 	 * A BRP answer as a person to cache: meta keys removed, BSN hashed, links set.
 	 *
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/tasks.md#task-4.2
 	 * @param array<string, mixed> $remote The BRP answer.
 	 * @param LookupQuery          $query  The lookup.
 	 *
@@ -494,9 +495,14 @@ class BrpController extends Controller {
 		unset($remote['_correlationId'], $remote['_responseDurationMs'], $remote['_responseStatus']);
 
 		$remote['bsnHash'] = BsnValidationService::hash($query->rawBsn);
-		// Back-filled once the lookup verzoek is saved.
-		$remote['lookupRequestId'] = '';
-		$remote['gekoppeldContact'] = $query->links->contactId;
+		// `lookupRequestId` is back-filled once the lookup verzoek is saved,
+		// and `gekoppeldContact` is set only when the lookup names a contact:
+		// both are uuids, so an empty string would make the cache write fail.
+		unset($remote['lookupRequestId'], $remote['gekoppeldContact']);
+		if ($query->links->contactId !== '') {
+			$remote['gekoppeldContact'] = $query->links->contactId;
+		}
+
 		return $remote;
 	}//end remotePerson()
 
@@ -587,7 +593,7 @@ class BrpController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
 	 */
 	private function lookupResponse(PersonFetch $fetch, string $requestUuid): JSONResponse {
 		$outcome = $fetch->result->outcome;

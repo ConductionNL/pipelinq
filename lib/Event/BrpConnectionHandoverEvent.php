@@ -26,7 +26,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\EventDispatcher\Event;
 /**
  * The BRP connection handed to integriq, and integriq's answer per part.
  *
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
  */
 class BrpConnectionHandoverEvent extends Event {
 
@@ -83,7 +83,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @throws InvalidArgumentException When a part is not a known setting or secret.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function __construct(
 		private readonly array $settings,
@@ -99,7 +99,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return array<string, string> The settings.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function getSettings(): array {
 		return $this->settings;
@@ -110,7 +110,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return array<string, string> The secrets.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function getSecrets(): array {
 		return $this->secrets;
@@ -121,7 +121,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return list<string> The part names.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function getParts(): array {
 		return array_merge(array_keys($this->settings), array_keys($this->secrets));
@@ -138,7 +138,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @throws InvalidArgumentException When the part was not handed over or the outcome is unknown.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function answer(string $part, string $outcome, string $detail=''): void {
 		$this->assertAnswerable(part: $part, outcome: $outcome);
@@ -172,7 +172,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return array{outcome: string, detail: string}|null The answer.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function getAnswer(string $part): ?array {
 		return $this->answers[$part] ?? null;
@@ -183,7 +183,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return bool True when pipelinq may clear its keys.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function isConfirmed(): bool {
 		$parts = $this->getParts();
@@ -206,7 +206,7 @@ class BrpConnectionHandoverEvent extends Event {
 	 *
 	 * @return array<string, mixed> The safe view.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function __debugInfo(): array {
 		return ['parts' => $this->getParts(), 'answers' => $this->answers];

@@ -273,12 +273,11 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
-                "gekoppeldContact": "",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -343,9 +342,7 @@
                         "givenNames": "Jan",
                         "indicationSecret": "0",
                         "bsn": "123456782",
-                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
-                        "gekoppeldContact": ""
+                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596"
                     }
                 }
             },
@@ -378,12 +375,11 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
-                        "gekoppeldContact": "",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -417,12 +413,11 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
-                "gekoppeldContact": "",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -487,9 +482,7 @@
                         "givenNames": "Jan",
                         "indicationSecret": "0",
                         "bsn": "123456782",
-                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
-                        "gekoppeldContact": ""
+                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596"
                     }
                 }
             },
@@ -522,12 +515,11 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
-                        "gekoppeldContact": "",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -693,12 +685,11 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
-                "gekoppeldContact": "",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -741,9 +732,7 @@
                         "givenNames": "Jan",
                         "indicationSecret": "0",
                         "bsn": "123456782",
-                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
-                        "gekoppeldContact": ""
+                        "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596"
                     }
                 }
             },
@@ -776,12 +765,11 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
-                        "gekoppeldContact": "",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -815,12 +803,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -865,7 +853,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -901,12 +888,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -982,12 +969,12 @@
                 "givenNames": "Piet",
                 "indicationSecret": "1",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -1031,7 +1018,6 @@
                         "givenNames": "Piet",
                         "indicationSecret": "1",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1064,12 +1050,12 @@
                         "givenNames": "Piet",
                         "indicationSecret": "1",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -1145,7 +1131,6 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
@@ -1195,7 +1180,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1269,7 +1253,6 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
@@ -1319,7 +1302,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1443,7 +1425,6 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
@@ -1493,7 +1474,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1591,12 +1571,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -1641,7 +1621,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1739,12 +1718,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -1789,7 +1768,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1825,12 +1803,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -1864,12 +1842,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -1914,7 +1892,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -1950,12 +1927,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -2012,12 +1989,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -2062,7 +2039,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -2098,12 +2074,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -2151,12 +2127,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -2201,7 +2177,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -2237,12 +2212,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -2308,12 +2283,12 @@
                 "givenNames": "Jan",
                 "indicationSecret": "0",
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -2358,7 +2333,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
@@ -2394,12 +2368,12 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -2472,13 +2446,13 @@
         "body": {
             "persoon": {
                 "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                "lookupRequestId": "saved-schema-verzoek",
                 "givenNames": "Kees",
                 "gekoppeldContact": "contact-3",
                 "@self": {
                     "id": "person-1"
                 },
-                "retentionTo": "<time>"
+                "retentionTo": "<time>",
+                "lookupRequestId": "saved-schema-verzoek"
             },
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
@@ -2520,7 +2494,6 @@
                 "BrpCacheService::set": {
                     "person": {
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "givenNames": "Kees",
                         "gekoppeldContact": "contact-3"
                     }
@@ -2552,13 +2525,13 @@
                 "ObjectServiceInterface::saveObject": {
                     "object": {
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "saved-schema-verzoek",
                         "givenNames": "Kees",
                         "gekoppeldContact": "contact-3",
                         "@self": {
                             "id": "person-1"
                         },
-                        "retentionTo": "<time>"
+                        "retentionTo": "<time>",
+                        "lookupRequestId": "saved-schema-verzoek"
                     },
                     "register": "reg-1",
                     "schema": "schema-persoon",
@@ -2675,7 +2648,6 @@
                         "indicationSecret": "0",
                         "bsn": "123456782",
                         "bsnHash": "eef30647d28ea37791c73e9ee10e982ee0eebf8f13cd29b144f5f1c4d8ef7596",
-                        "lookupRequestId": "",
                         "gekoppeldContact": "contact-3"
                     }
                 }
