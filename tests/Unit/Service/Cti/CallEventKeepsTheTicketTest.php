@@ -124,9 +124,11 @@ class CallEventKeepsTheTicketTest extends TestCase {
 		);
 
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(new PassThroughSystemAccount());
 
 		return new CtiService(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $container,
 			appConfig: $appConfig,
 			adapterRegistry: $registry,
 			phoneNormaliser: new PhoneNormaliser(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class)),
@@ -134,7 +136,6 @@ class CallEventKeepsTheTicketTest extends TestCase {
 			dispositionService: $this->createMock(originalClassName: CtiDispositionService::class),
 			ticketService: $tickets,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			systemAccount: new PassThroughSystemAccount(),
 		);
 	}//end service()
 }//end class

@@ -225,7 +225,6 @@ class EventLogAndRecordingTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$tickets,
 			$logger,
-			new \OCA\Pipelinq\Tests\Unit\Service\Cti\PassThroughSystemAccount(),
 		);
 	}//end service()
 

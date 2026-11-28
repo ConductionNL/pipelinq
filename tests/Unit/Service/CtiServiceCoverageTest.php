@@ -229,7 +229,6 @@ class CtiServiceCoverageTest extends TestCase {
 			$this->disposition,
 			$this->tickets,
 			$logger,
-			new \OCA\Pipelinq\Tests\Unit\Service\Cti\PassThroughSystemAccount(),
 		);
 	}//end service()
 

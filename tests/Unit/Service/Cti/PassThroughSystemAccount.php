@@ -12,7 +12,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Cti;
 use OCA\Pipelinq\Service\SystemServiceAccount;
 
 /**
- * A system account for CtiService tests that runs the operation as it is and
+ * A system account for CtiService tests (read from its container) that runs the operation as it is and
  * counts the calls, so a test can see the webhook went through it.
  *
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2

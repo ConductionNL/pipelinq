@@ -90,7 +90,6 @@ class CtiService implements CtiServiceInterface {
 	 * @param CtiDispositionService $dispositionService Disposition service.
 	 * @param TicketService $ticketService Unified ticket resolver.
 	 * @param LoggerInterface $logger Logger.
-	 * @param SystemServiceAccount $systemAccount The account a webhook without a session user writes as.
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -101,7 +100,6 @@ class CtiService implements CtiServiceInterface {
 		private CtiDispositionService $dispositionService,
 		private TicketService $ticketService,
 		private LoggerInterface $logger,
-		private SystemServiceAccount $systemAccount,
 	) {
 	}//end __construct()
 
@@ -186,10 +184,38 @@ class CtiService implements CtiServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
 	 */
 	private function recordWebhook(CtiWebhookResult $event, array $verdict): array {
-		return $this->systemAccount->runAsCurrentOrSystem(
-			fn (): array => $this->recordWebhookAsCaller(event: $event, verdict: $verdict)
-		);
+		$record = fn (): array => $this->recordWebhookAsCaller(event: $event, verdict: $verdict);
+		$account = $this->systemAccount();
+		if ($account === null) {
+			return $record();
+		}
+
+		return $account->runAsCurrentOrSystem($record);
 	}//end recordWebhook()
+
+	/**
+	 * The pipelinq system account, read from the container this service
+	 * already holds; null when it cannot be had, and the webhook is then
+	 * recorded as whoever is signed in.
+	 *
+	 * @return SystemServiceAccount|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	private function systemAccount(): ?SystemServiceAccount {
+		try {
+			$account = $this->container->get(SystemServiceAccount::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning('CTI webhook: the system account is not available', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		if ($account instanceof SystemServiceAccount) {
+			return $account;
+		}
+
+		return null;
+	}//end systemAccount()
 
 	/**
 	 * recordWebhook() in the account it runs in.

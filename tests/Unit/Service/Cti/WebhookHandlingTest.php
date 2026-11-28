@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -115,8 +116,8 @@ class WebhookHandlingTest extends TestCase {
 
 		$service->handleWebhook('callvoip', ['a' => 1], '{"raw":true}', 'sig-1');
 
-		$this->assertSame(1, $this->account->runs);
-		$this->assertCount(1, $this->eventLog);
+		$this->assertSame(expected: 1, actual: $this->account->runs);
+		$this->assertCount(expectedCount: 1, haystack: $this->eventLog);
 	}//end testADeliveryIsRecordedThroughTheSystemAccount()
 
 	/**
@@ -272,8 +273,11 @@ class WebhookHandlingTest extends TestCase {
 			}
 		};
 		$this->eventLog = &$eventLog->rows;
+		$this->account = new PassThroughSystemAccount();
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($eventLog);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => ($id === SystemServiceAccount::class ? $this->account : $eventLog)
+		);
 
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(
@@ -292,8 +296,6 @@ class WebhookHandlingTest extends TestCase {
 			);
 		}
 
-		$this->account = new PassThroughSystemAccount();
-
 		return new CtiService(
 			$container,
 			$appConfig,
@@ -303,7 +305,6 @@ class WebhookHandlingTest extends TestCase {
 			$this->createMock(CtiDispositionService::class),
 			$tickets,
 			$logger,
-			$this->account,
 		);
 	}//end service()
 }//end class
