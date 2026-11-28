@@ -23,7 +23,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/pos-stock-moved-event/tasks.md#2
+ * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/tasks.md#2
  */
 
 declare(strict_types=1);
@@ -136,7 +136,7 @@ class StockMovedFakeAdministrationContextService {
 /**
  * Tests for PosStockMovedEvent + the settle-path emission.
  *
- * @spec openspec/changes/pos-stock-moved-event/tasks.md#2
+ * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/tasks.md#2
  */
 class PosStockMovedEventTest extends TestCase {
 	private StockMovedFakeObjectService $objects;
