@@ -5524,9 +5524,9 @@
 				"readOn": "2026-09-27",
 				"change": [
 					"2026-06-14-customer-portal",
-					"openspec/changes/a-contact-question-is-required-and-dated",
-					"openspec/changes/a-resident-asks-a-question-without-a-dossier",
-					"openspec/changes/question-text-is-required-on-the-portal",
+					"openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated",
+					"openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier",
+					"openspec/changes/archive/2026-11-28-question-text-is-required-on-the-portal",
 					"openspec/changes/questions-about-a-citizen-dossier"
 				],
 				"requirement": "openspec/changes/specify-capability-rows/specs/customer-portal :: A client files a request in the portal and follows it"
