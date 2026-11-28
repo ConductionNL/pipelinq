@@ -177,7 +177,7 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The object, or null.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function findAsCaller(string $schemaKey, string $id): ?array {
 		if ($id === '' || $this->hasSchema(schemaKey: $schemaKey) === false) {
@@ -204,36 +204,47 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 	 * for a customer-submitted request; the register and schema are injected so
 	 * a caller can never redirect the write to another schema.
 	 *
-	 * @param string $schemaKey The schema slug.
-	 * @param array<string, mixed> $data The object payload.
-	 * @param string|null $id The id for an update, or null.
+	 * A new object lands in the caller's active organisation unless
+	 * `$organisation` names another: then the write runs inside OpenRegister's
+	 * organisation context for it, so the object is stamped with that
+	 * organisation, as portaliq's own portal writes are. An OpenRegister
+	 * without that context keeps the old behaviour.
+	 *
+	 * @param string               $schemaKey    The schema slug.
+	 * @param array<string, mixed> $data         The object payload.
+	 * @param string|null          $id           The id for an update, or null.
+	 * @param string|null          $organisation The organisation a new object belongs to, or null for the active one.
 	 *
 	 * @return array<string, mixed> The saved object.
 	 *
 	 * @throws RuntimeException When persistence fails.
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 * @spec exclude the portal backend has no owning requirement. customer-portal specifies
 	 *   ONLY the widget-mode origin allow-list (REQ-PORTAL-ORIGIN); auth, MFA,
 	 *   sessions, tokens, delegation, documents, invoices, orders, exports and
 	 *   audit are all unspecified
 	 */
-	public function save(string $schemaKey, array $data, ?string $id = null): array {
+	public function save(string $schemaKey, array $data, ?string $id = null, ?string $organisation = null): array {
 		[$register, $schema] = $this->config(schemaKey: $schemaKey);
 		unset($data['@self']);
 
+		$objectService = $this->objectService();
+		// A portal write carries no Nextcloud user: the resident is proven by
+		// the signed portal assertion and the caller's own checks. Under
+		// per-user RBAC it ran as "Anonymous" and every ticket was refused.
+		// The register and schema stay pinned above.
+		$write = static fn () => $objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $id
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+
 		try {
-			// A portal write carries no Nextcloud user: the resident is proven by
-			// the signed portal assertion and the caller's own checks. Under
-			// per-user RBAC it ran as "Anonymous" and every ticket was refused.
-			// The register and schema stay pinned above.
-			$saved = $this->objectService()->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $register, schema: $schema),
-					uuid: $id
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$saved = $this->inOrganisation(organisation: $organisation, write: $write);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Pipelinq portal: main-register save failed',
@@ -244,6 +255,28 @@ class MainRegisterReader implements MainRegisterReaderInterface {
 
 		return $this->toArray(object: $saved);
 	}//end save()
+
+	/**
+	 * Run a write inside OpenRegister's organisation context, when one is named and offered.
+	 *
+	 * `runForOrganisation()` is not on OpenRegister's object service contract,
+	 * so it is called only where the service offers it.
+	 *
+	 * @param string|null $organisation The organisation, or null for the active one.
+	 * @param callable    $write        The write.
+	 *
+	 * @return mixed What the write returned.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
+	 */
+	private function inOrganisation(?string $organisation, callable $write): mixed {
+		$objectService = $this->objectService();
+		if ($organisation === null || $organisation === '' || method_exists($objectService, 'runForOrganisation') === false) {
+			return $write();
+		}
+
+		return $objectService->runForOrganisation(organisationUuid: $organisation, operation: $write);
+	}//end inOrganisation()
 
 	/**
 	 * Resolve [register, schema] for a schema key.

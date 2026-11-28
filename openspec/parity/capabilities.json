@@ -5527,7 +5527,7 @@
 					"openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated",
 					"openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier",
 					"openspec/changes/archive/2026-11-28-question-text-is-required-on-the-portal",
-					"openspec/changes/questions-about-a-citizen-dossier"
+					"openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier"
 				],
 				"requirement": "openspec/changes/specify-capability-rows/specs/customer-portal :: A client files a request in the portal and follows it"
 			},

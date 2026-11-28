@@ -164,10 +164,11 @@ class FakeMainRegisterReader extends MainRegisterReader {
 	 * @param string $schemaKey The schema key.
 	 * @param array<string, mixed> $data The data.
 	 * @param string|null $id The id, or null to mint.
+	 * @param string|null $organisation The organisation of a new object (ignored by the fake).
 	 *
 	 * @return array<string, mixed> The saved object.
 	 */
-	public function save(string $schemaKey, array $data, ?string $id = null): array {
+	public function save(string $schemaKey, array $data, ?string $id = null, ?string $organisation = null): array {
 		if (parent::hasSchema(schemaKey: $schemaKey) === false) {
 			throw new RuntimeException("Main register schema '{$schemaKey}' is not configured.");
 		}

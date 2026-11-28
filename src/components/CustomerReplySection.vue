@@ -169,7 +169,7 @@ export default {
 		 * Whether this ticket is one a customer can be answered on.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		applies() {
 			return !!this.ticket && !NOT_ANSWERABLE.includes(this.ticket.ticketType)
@@ -179,7 +179,7 @@ export default {
 		 * The portal replies, oldest first.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		replies() {
 			const list =
@@ -200,7 +200,7 @@ export default {
 		 * Whether there is an answer to save.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		canSave() {
 			return this.message.trim() !== ''
@@ -271,7 +271,7 @@ export default {
 		objectId: {
 			immediate: true,
 			/**
-			 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+			 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 			 */
 			handler() {
 				this.load()
@@ -285,7 +285,7 @@ export default {
 		/**
 		 * Read the ticket and put its current message in the text area.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		async load() {
 			this.ticket = this.objectId
@@ -321,7 +321,7 @@ export default {
 		 * Save the answer, and optionally wait for the customer's reply.
 		 *
 		 * @param {boolean} wait Also set the status to awaiting_customer.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		async save(wait) {
 			if (this.busy || !this.canSave) {
@@ -372,7 +372,7 @@ export default {
 		/**
 		 * Tell the employee the answer did not save.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		/**
 		 * The ticket with this answer for the customer, waiting for the
@@ -420,7 +420,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The localised date and time, or the raw value.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		formatDate(value) {
 			const date = new Date(value)
