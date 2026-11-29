@@ -40,9 +40,9 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LandingPageProvisioningServiceInterface;
 use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
+use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -92,7 +92,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 * @param IEventDispatcher $dispatcher Typed cross-app dispatch.
 	 * @param CampaignService $campaigns Reads and updates the campaign.
 	 * @param IAppConfig $appConfig Pipelinq app config.
-	 * @param IL10N $l10n Translates the form labels the visitor reads.
+	 * @param CampaignLandingForm $forms The form a page carries: labels in the visitor's language and the lead it creates.
 	 * @param LoggerInterface $logger Logger.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
@@ -101,7 +101,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 		private IEventDispatcher $dispatcher,
 		private CampaignService $campaigns,
 		private IAppConfig $appConfig,
-		private IL10N $l10n,
+		private CampaignLandingForm $forms,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -218,15 +218,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
 	 */
 	public function formDefinition(): array {
-		return [
-			'fields' => [
-				['id' => 'name', 'label' => $this->l10n->t('Name'), 'type' => 'text', 'required' => true],
-				['id' => 'email', 'label' => $this->l10n->t('Email'), 'type' => 'email', 'required' => true],
-				['id' => 'organisation', 'label' => $this->l10n->t('Organisation'), 'type' => 'text', 'required' => false],
-			],
-			'submitLabel' => $this->l10n->t('Sign up'),
-			'consentText' => $this->l10n->t('We use your details to answer your request. You can ask us to delete them at any time.'),
-		];
+		return $this->forms->definition();
 	}//end formDefinition()
 
 	/**
@@ -244,10 +236,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function formFor(string $campaignId, array $campaign): array {
-		$form = $this->formDefinition();
-		$form['destination'] = (new CampaignFormDestination())->forCampaign(campaignId: $campaignId, campaign: $campaign);
-
-		return $form;
+		return $this->forms->forCampaign(campaignId: $campaignId, campaign: $campaign);
 	}//end formFor()
 
 	/**
@@ -340,7 +329,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 			$placement->portal,
 			$placement->route,
 			trim((string)($campaign['name'] ?? '')),
-			$this->l10n->getLanguageCode(),
+			$this->forms->languageCode(),
 			$this->articleFor(campaign: $campaign),
 			$this->formFor(campaignId: $order->campaignId, campaign: $campaign),
 			self::utmOf(campaign: $campaign),
