@@ -166,6 +166,53 @@ class PortalRequestServiceTest extends TestCase {
 	}//end testHandlerMessageShownAndInternalNotesHidden()
 
 	/**
+	 * Every answer the handler sent reaches the resident, oldest first with
+	 * its date, the latest is not shown twice, and the internal note stays
+	 * internal (two notes for the client, one internal: two shown).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r1', [
+			'ticketType' => 'request',
+			'contact' => 'contact-a',
+			'title' => 'Mine',
+			'notes' => 'internal: check the permit first',
+			'customerMessage' => 'Your permit is ready.',
+			'portalAnswers' => [
+				['message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['message' => '  ', 'createdAt' => '2026-05-02T09:00:00Z'],
+				['message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+		]);
+
+		$notes = self::callDetailNotes(service: $this->service, account: $account);
+
+		self::assertSame(
+			expected: [
+				['author' => 'handler', 'message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['author' => 'handler', 'message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+			actual: $notes
+		);
+	}//end testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot()
+
+	/**
+	 * The notes of request r1 as the account reads them.
+	 *
+	 * @param PortalRequestService $service The service.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private static function callDetailNotes(PortalRequestService $service, array $account): array {
+		return $service->getDetailForAccount($account, 'r1', false)['notes'];
+	}//end callDetailNotes()
+
+	/**
 	 * The assignee is hidden unless the tenant exposes it.
 	 *
 	 * @return void
