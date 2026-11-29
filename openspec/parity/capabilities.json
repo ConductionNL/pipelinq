@@ -10222,7 +10222,7 @@
 			"featureConfidence": "medium",
 			"built": {
 				"state": "built",
-				"evidence": "an export job picks any source schemas (lib/Settings/register.d/40-bi-export.json:135 \"sourceSchemas\", so ticket and channelMessage) and ships them on a schedule (lib/BackgroundJob/ExportSchedulerJob.php) to S3, SFTP, GCS, Azure Data Lake, BigQuery, Snowflake or Postgres (lib/Adapter/*ExportAdapter.php via lib/Adapter/ExportSinkRegistry.php)",
+				"evidence": "lib/Adapter/RemoteFileDelivery.php",
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "ExportJobs, ExportJobNew, ExportDestinations, ExportRuns",
 				"readOn": "2026-09-26",
