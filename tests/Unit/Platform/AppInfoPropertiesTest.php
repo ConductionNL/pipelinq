@@ -81,6 +81,7 @@ class AppInfoPropertiesTest extends TestCase {
 		'PortalRequestController::categories' => 'the portal session token (requireSession)',
 		'PortalRequestController::show' => 'the portal session token (requireSession)',
 		'PortalRequestController::reply' => 'the portal session token (requireSession)',
+		'PortalRequestAttachmentController::attach' => 'the portal session token (requireSession); PortalRequestAttachments only stores on a request the account may see',
 		'PortalDataController::invoices' => 'the portal session token and per-object access (requireSession, requireObjectAccess)',
 		'PortalDataController::invoice' => 'the portal session token and per-object access (requireSession, requireObjectAccess)',
 		'PortalDataController::contracts' => 'the portal session token and per-object access (requireSession, requireObjectAccess)',
