@@ -3592,7 +3592,7 @@
         "status": 500,
         "body": {
             "error": "Address reveal could not be recorded",
-            "errorMessage": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond."
+            "errorMessage": "The reveal could not be recorded in the BSN audit log, so the address is not shown."
         },
         "calls": [
             {

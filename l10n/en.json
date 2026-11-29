@@ -10544,16 +10544,11 @@
         "Forbidden": "Forbidden",
         "Authentication required": "Authentication required",
         "Address reveal could not be recorded": "Address reveal could not be recorded",
-        "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.",
         "Not authorized to modify this task": "Not authorized to modify this task",
         "Only administrators may reassign tasks": "Only administrators may reassign tasks",
         "Write-back to Contacts did not complete": "Write-back to Contacts did not complete",
         "Operation failed": "Operation failed",
         "Insufficient permissions": "Insufficient permissions",
-        "Parameters \"from\" en \"to\" zijn verplicht (YYYY-MM-DD).": "Parameters \"from\" en \"to\" zijn verplicht (YYYY-MM-DD).",
-        "Alleen administrators kunnen exporteren naar de Belastingdienst.": "Alleen administrators kunnen exporteren naar de Belastingdienst.",
-        "Authenticatie vereist.": "Authenticatie vereist.",
-        "Onverwachte fout in de audit log.": "Onverwachte fout in de audit log.",
         "That does not look like an email address": "That does not look like an email address",
         "Check your inbox. We sent you a link to confirm.": "Check your inbox. We sent you a link to confirm.",
         "You are subscribed": "You are subscribed",
@@ -10577,7 +10572,6 @@
         "Not authorized or note not found": "Not authorized or note not found",
         "zReportId is required": "zReportId is required",
         "customer UUID is required": "customer UUID is required",
-        "Betaalmethode niet geconfigureerd": "Betaalmethode niet geconfigureerd",
         "Invalid webhook signature": "Invalid webhook signature",
         "Staff and PIN are required": "Staff and PIN are required",
         "Manager privileges required": "Manager privileges required",
@@ -10678,6 +10672,12 @@
         "_%n follow-up_::_%n follow-ups_": [
             "%n follow-up",
             "%n follow-ups"
-        ]
+        ],
+        "Parameters \"from\" and \"to\" are required (YYYY-MM-DD).": "Parameters \"from\" and \"to\" are required (YYYY-MM-DD).",
+        "Only administrators can export to the Belastingdienst.": "Only administrators can export to the Belastingdienst.",
+        "Authentication required.": "Authentication required.",
+        "Unexpected error in the audit log.": "Unexpected error in the audit log.",
+        "Payment method not configured": "Payment method not configured",
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown."
     }
 }
