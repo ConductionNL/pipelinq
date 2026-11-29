@@ -36,14 +36,24 @@ class SubmitterIdentityTest extends TestCase {
 	/** @var IUserSession&MockObject */
 	private IUserSession $session;
 
+	/**
+	 * The collaborators, mocked.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
-		$this->vcards = $this->createMock(ContactVcardService::class);
-		$this->account = $this->createMock(BackgroundServiceAccount::class);
-		$this->session = $this->createMock(IUserSession::class);
+		$this->vcards = $this->createMock(originalClassName: ContactVcardService::class);
+		$this->account = $this->createMock(originalClassName: BackgroundServiceAccount::class);
+		$this->session = $this->createMock(originalClassName: IUserSession::class);
 	}//end setUp()
 
+	/**
+	 * The class under test.
+	 *
+	 * @return SubmitterIdentity
+	 */
 	private function identity(): SubmitterIdentity {
-		return new SubmitterIdentity($this->vcards, $this->account, $this->session);
+		return new SubmitterIdentity(vcards: $this->vcards, account: $this->account, userSession: $this->session);
 	}//end identity()
 
 	/**
@@ -66,7 +76,7 @@ class SubmitterIdentityTest extends TestCase {
 			->with(['name' => 'Anna', 'email' => 'a@x.nl'], 'contact')
 			->willReturnCallback(
 				static function () use (&$asAccount): array {
-					self::assertTrue($asAccount, 'the vCard is written as the service account');
+					self::assertTrue(condition: $asAccount, message: 'the vCard is written as the service account');
 					return ['contactsUid' => 'uid-1', 'name' => 'Anna', 'email' => 'a@x.nl', 'phone' => ''];
 				}
 			);
@@ -75,12 +85,12 @@ class SubmitterIdentityTest extends TestCase {
 			objectType: 'contact',
 			payload: ['name' => 'Anna', 'email' => 'a@x.nl'],
 			save: static function (array $record) use (&$asAccount): array {
-				self::assertTrue($asAccount, 'the record is saved as the service account');
+				self::assertTrue(condition: $asAccount, message: 'the record is saved as the service account');
 				return ['id' => 'c-1'] + $record;
 			}
 		);
 
-		$this->assertSame(['id' => 'c-1', 'name' => 'Anna', 'email' => 'a@x.nl', 'contactsUid' => 'uid-1'], $saved);
+		$this->assertSame(expected: ['id' => 'c-1', 'name' => 'Anna', 'email' => 'a@x.nl', 'contactsUid' => 'uid-1'], actual: $saved);
 	}//end testAnAnonymousSubmitWritesTheIdentityAsTheServiceAccount()
 
 	/**
@@ -89,7 +99,7 @@ class SubmitterIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInSubmitterWritesAsThemselves(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->account->expects($this->never())->method('runAs');
 		$this->vcards->method('provisionContactFromForm')->willReturn(['contactsUid' => 'uid-2', 'name' => 'Acme', 'email' => '', 'phone' => '']);
 
@@ -99,7 +109,7 @@ class SubmitterIdentityTest extends TestCase {
 			save: static fn (array $record): array => $record
 		);
 
-		$this->assertSame(['name' => 'Acme', 'contactsUid' => 'uid-2'], $saved);
+		$this->assertSame(expected: ['name' => 'Acme', 'contactsUid' => 'uid-2'], actual: $saved);
 	}//end testASignedInSubmitterWritesAsThemselves()
 
 	/**
@@ -108,18 +118,18 @@ class SubmitterIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsSavedWithoutAContact(): void {
-		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->vcards->method('provisionContactFromForm')->willReturn(null);
 
 		$saved = $this->identity()->save(
 			objectType: 'contact',
 			payload: ['name' => 'Anna'],
 			save: static function (): array {
-				self::fail('nothing may be saved without a contactsUid');
+				self::fail(message: 'nothing may be saved without a contactsUid');
 			}
 		);
 
-		$this->assertNull($saved);
+		$this->assertNull(actual: $saved);
 	}//end testNothingIsSavedWithoutAContact()
 
 	/**
@@ -129,17 +139,17 @@ class SubmitterIdentityTest extends TestCase {
 	 */
 	public function testNoUsableServiceAccountSavesNothing(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->account->method('runAs')->willThrowException(new ServiceAccountUnavailableException('No usable background service account.'));
+		$this->account->method('runAs')->willThrowException(new ServiceAccountUnavailableException(message: 'No usable background service account.'));
 		$this->vcards->expects($this->never())->method('provisionContactFromForm');
 
 		$saved = $this->identity()->save(
 			objectType: 'contact',
 			payload: ['name' => 'Anna'],
 			save: static function (): array {
-				self::fail('nothing may be saved without the service account');
+				self::fail(message: 'nothing may be saved without the service account');
 			}
 		);
 
-		$this->assertNull($saved);
+		$this->assertNull(actual: $saved);
 	}//end testNoUsableServiceAccountSavesNothing()
 }//end class

@@ -81,20 +81,20 @@ class SubmitterPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatedPartiesAreSavedThroughTheIdentity(): void {
-		$store = $this->createMock(ListObjectStoreInterface::class);
+		$store = $this->createMock(originalClassName: ListObjectStoreInterface::class);
 		$store->method('findAll')->willReturn([]);
 		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 		$store->method('save')->willReturnCallback(
 			static fn (string $schemaSlug, array $payload): array => ['id' => $schemaSlug . '-' . ($payload['contactsUid'] ?? 'none')]
 		);
-		$identity = $this->createMock(SubmitterIdentity::class);
-		$identity->expects($this->exactly(2))->method('save')->willReturnCallback(
+		$identity = $this->createMock(originalClassName: SubmitterIdentity::class);
+		$identity->expects($this->exactly(count: 2))->method('save')->willReturnCallback(
 			static fn (string $objectType, array $payload, callable $save): ?array => $save($payload + ['contactsUid' => 'uid'])
 		);
 		$parties = new SubmitterParties(store: $store, identity: $identity);
 
-		$this->assertSame('contact-uid', $parties->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
-		$this->assertSame('client-uid', $parties->clientId(organisation: 'Acme', notes: 'Note.'));
+		$this->assertSame(expected: 'contact-uid', actual: $parties->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
+		$this->assertSame(expected: 'client-uid', actual: $parties->clientId(organisation: 'Acme', notes: 'Note.'));
 	}//end testCreatedPartiesAreSavedThroughTheIdentity()
 
 	/**
@@ -103,14 +103,16 @@ class SubmitterPartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdWhenTheIdentitySavesNothing(): void {
-		$store = $this->createMock(ListObjectStoreInterface::class);
+		$store = $this->createMock(originalClassName: ListObjectStoreInterface::class);
 		$store->method('findAll')->willReturn([]);
 		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
 		$store->expects($this->never())->method('save');
-		$identity = $this->createMock(SubmitterIdentity::class);
+		$identity = $this->createMock(originalClassName: SubmitterIdentity::class);
 		$identity->method('save')->willReturn(null);
 
-		$this->assertSame('', (new SubmitterParties(store: $store, identity: $identity))->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
+		$parties = new SubmitterParties(store: $store, identity: $identity);
+
+		$this->assertSame(expected: '', actual: $parties->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
 	}//end testNoIdWhenTheIdentitySavesNothing()
 
 	/**
