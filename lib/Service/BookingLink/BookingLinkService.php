@@ -204,6 +204,28 @@ class BookingLinkService {
 	}//end book()
 
 	/**
+	 * The owner behind a link, or null for a link nobody holds.
+	 *
+	 * @param string $token The token from the link.
+	 *
+	 * @return array{uid: string, name: string, zone: string}|null The owner's uid, display name and time zone.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function owner(string $token): ?array {
+		$owner = $this->tokens->ownerOf(token: $token);
+		if ($owner === null) {
+			return null;
+		}
+
+		return [
+			'uid' => $owner,
+			'name' => $this->owners->displayName(owner: $owner),
+			'zone' => $this->owners->zone(owner: $owner)->getName(),
+		];
+	}//end owner()
+
+	/**
 	 * The working week behind a link that holds a given day, or null for a link nobody holds.
 	 *
 	 * A day before this week reads as this week, a day beyond the booking

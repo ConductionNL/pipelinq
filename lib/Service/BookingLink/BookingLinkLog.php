@@ -134,7 +134,7 @@ class BookingLinkLog {
 	 * @param string $owner The owner's uid.
 	 * @param string $ref   The booking's reference.
 	 *
-	 * @return array{start: string, end: string, name: string, channel: string, subject: string, status: string, ref: string, uid: string}|null The booking.
+	 * @return array<string, string>|null The booking: start, end, name, channel, subject, status, ref and uid.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
@@ -211,7 +211,7 @@ class BookingLinkLog {
 	 * An entry written before bookings had a reference reads as booked, with an empty reference that no
 	 * page can name.
 	 *
-	 * @return array<int, array{start: string, end: string, name: string, channel: string, subject: string, status: string, ref: string, uid: string}> The entries, in the order booked.
+	 * @return array<int, array<string, string>> The entries in the order booked, each with the keys `find()` names.
 	 */
 	private function stored(string $owner): array {
 		$decoded = json_decode((string)$this->config->getUserValue($owner, AppIdentity::APP_ID, self::KEY, '[]'), true);

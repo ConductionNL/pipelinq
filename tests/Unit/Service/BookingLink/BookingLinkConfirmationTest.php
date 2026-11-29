@@ -27,7 +27,6 @@ use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkConfirmation;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -137,16 +136,12 @@ class BookingLinkConfirmationTest extends TestCase {
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token'] . '/' . $parameters['ref']
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$time->method('getTime')->willReturn((new DateTimeImmutable('2026-11-16T09:15:00+01:00'))->getTimestamp());
 
 		return new BookingLinkConfirmation(
 			mailer: $this->mailer(),
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config)),
-			users: $users,
 			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
-			urls: $urls,
-			time: $time
+			urls: $urls
 		);
 	}//end confirmation()
 
@@ -303,7 +298,8 @@ class BookingLinkConfirmationTest extends TestCase {
 			'uid' => 'evt-42',
 		];
 
-		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking));
+		$stamp = new DateTimeImmutable('2026-11-16T09:15:00+01:00');
+		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->sent);
 		$mail = $this->sent[0];
@@ -334,14 +330,22 @@ class BookingLinkConfirmationTest extends TestCase {
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testACancellationWithoutUidOrAddress(): void {
-		$booking = ['start' => '2026-11-17T10:30:00+01:00', 'end' => '2026-11-17T11:00:00+01:00', 'name' => 'Sanne', 'channel' => '', 'subject' => '', 'uid' => ''];
+		$booking = [
+			'start' => '2026-11-17T10:30:00+01:00',
+			'end' => '2026-11-17T11:00:00+01:00',
+			'name' => 'Sanne',
+			'channel' => '',
+			'subject' => '',
+			'uid' => '',
+		];
 
-		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking));
+		$stamp = new DateTimeImmutable('2026-11-16T09:15:00+01:00');
+		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
 		$this->assertArrayNotHasKey(key: 'attachment', array: $this->sent[0]);
 
 		$this->sent = [];
 		$this->ownerEmail = '';
-		$this->assertFalse(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking));
+		$this->assertFalse(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
 		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testACancellationWithoutUidOrAddress()
 
@@ -354,7 +358,10 @@ class BookingLinkConfirmationTest extends TestCase {
 	 */
 	public function testTheCancellationEscapesItsText(): void {
 		$moment = new DateTimeImmutable('2026-11-17T10:30:00+01:00');
-		$ics = BookingLinkConfirmation::cancellationIcs(uid: 'u', start: $moment, end: $moment, summary: "A, B; C\\D\nE", stamp: $moment);
+		$ics = BookingLinkConfirmation::cancellationIcs(
+			event: ['uid' => 'u', 'start' => $moment, 'end' => $moment, 'summary' => "A, B; C\\D\nE"],
+			stamp: $moment
+		);
 
 		$this->assertStringContainsString(needle: "SUMMARY:A\\, B\\; C\\\\D\\nE\r\n", haystack: $ics);
 		$this->assertStringStartsWith(prefix: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n", string: $ics);

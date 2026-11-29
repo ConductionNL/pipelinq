@@ -22,17 +22,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\BookingLink;
 
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkAppointments;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkConfirmation;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkLog;
-use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
-use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
-use OCP\IUser;
-use OCP\IUserManager;
-use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +57,7 @@ class BookingLinkAppointmentsTest extends TestCase {
 	/**
 	 * The cancellations the owner was told of: per call the owner and the booking.
 	 *
-	 * @var array<int, array{0: string, 1: array<string, mixed>}>
+	 * @var array<int, array{0: string, 1: array<string, mixed>, 2: int}>
 	 */
 	private array $told = [];
 
@@ -83,25 +78,19 @@ class BookingLinkAppointmentsTest extends TestCase {
 	}//end log()
 
 	/**
-	 * A config over Daan's preferences, his token included.
+	 * A config over Daan's preferences.
 	 *
 	 * @return IConfig The config.
 	 */
 	private function config(): IConfig {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
-			fn (string $uid, string $app, string $key, string $default = ''): string => match ($key) {
-				BookingLinkTokens::KEY => self::TOKEN,
-				default => ($this->prefs[$key] ?? $default),
-			}
+			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->prefs[$key] ?? $default)
 		);
 		$config->method('setUserValue')->willReturnCallback(
 			function (string $uid, string $app, string $key, string $value): void {
 				$this->prefs[$key] = $value;
 			}
-		);
-		$config->method('getUsersForUserValue')->willReturnCallback(
-			static fn (string $app, string $key, string $value): array => array_values(array_filter(['daan'], static fn (): bool => $value === self::TOKEN))
 		);
 		return $config;
 	}//end config()
@@ -112,32 +101,29 @@ class BookingLinkAppointmentsTest extends TestCase {
 	 * @return BookingLinkAppointments The appointments.
 	 */
 	private function appointments(): BookingLinkAppointments {
-		$daan = $this->createMock(originalClassName: IUser::class);
-		$daan->method('getUID')->willReturn('daan');
-		$daan->method('isEnabled')->willReturn(true);
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturnMap([['daan', $daan]]);
-
-		$confirmation = $this->createMock(originalClassName: BookingLinkConfirmation::class);
-		$confirmation->method('cancelled')->willReturnCallback(
-			function (string $owner, array $booking): bool {
-				$this->told[] = [$owner, $booking];
-				return true;
+		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
+		$bookings->method('owner')->willReturnCallback(
+			static fn (string $token): ?array => match ($token) {
+				self::TOKEN => ['uid' => 'daan', 'name' => 'Daan Verbeek', 'zone' => 'Europe/Amsterdam'],
+				default => null,
 			}
 		);
 
-		$owners = $this->createMock(originalClassName: BookingLinkOwner::class);
-		$owners->method('displayName')->willReturn('Daan Verbeek');
-		$owners->method('zone')->willReturn(new DateTimeZone('Europe/Amsterdam'));
+		$confirmation = $this->createMock(originalClassName: BookingLinkConfirmation::class);
+		$confirmation->method('cancelled')->willReturnCallback(
+			function (string $owner, array $booking, DateTimeImmutable $stamp): bool {
+				$this->told[] = [$owner, $booking, $stamp->getTimestamp()];
+				return true;
+			}
+		);
 
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => (new DateTimeImmutable($this->now))->getTimestamp());
 
 		return new BookingLinkAppointments(
-			tokens: new BookingLinkTokens(config: $this->config(), random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
+			bookings: $bookings,
 			log: $this->log(),
 			confirmation: $confirmation,
-			owners: $owners,
 			time: $time
 		);
 	}//end appointments()
@@ -203,8 +189,9 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->cancel(token: self::TOKEN, ref: $ref));
 
 		$this->assertCount(expectedCount: 1, haystack: $this->told);
-		[$owner, $booking] = $this->told[0];
+		[$owner, $booking, $stamp] = $this->told[0];
 		$this->assertSame(expected: ['daan', 'evt-sanne', 'Sanne Visser'], actual: [$owner, $booking['uid'], $booking['name']]);
+		$this->assertSame(expected: (new DateTimeImmutable($this->now))->getTimestamp(), actual: $stamp);
 		$this->assertSame(expected: 'cancelled', actual: $this->log()->recent(owner: 'daan')[0]['status']);
 		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->find(token: self::TOKEN, ref: $ref)['state']);
 	}//end testCancellingTellsTheOwnerOnce()
@@ -238,7 +225,8 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$appointments = $this->appointments();
 
 		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_LINK], actual: $appointments->find(token: str_repeat('Z', 32), ref: $ref));
-		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_APPOINTMENT], actual: $appointments->find(token: self::TOKEN, ref: str_repeat('0', 32)));
+		$unknown = $appointments->find(token: self::TOKEN, ref: str_repeat('0', 32));
+		$this->assertSame(expected: ['state' => BookingLinkAppointments::UNKNOWN_APPOINTMENT], actual: $unknown);
 		$this->assertSame(expected: BookingLinkAppointments::UNKNOWN_LINK, actual: $appointments->cancel(token: str_repeat('Z', 32), ref: $ref));
 		$this->assertSame(expected: BookingLinkAppointments::UNKNOWN_APPOINTMENT, actual: $appointments->cancel(token: self::TOKEN, ref: 'nope'));
 		$this->assertSame(expected: [], actual: $this->told);

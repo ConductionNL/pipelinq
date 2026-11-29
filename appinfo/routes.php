@@ -135,8 +135,18 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
         ['name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
         // The booker's own appointment, from the address in the confirmation: cancel it, or cancel and pick a new moment.
-        ['name' => 'bookingLinkPage#appointment', 'url' => '/book/{token}/appointment/{ref}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}']],
-        ['name' => 'bookingLinkPage#change', 'url' => '/book/{token}/appointment/{ref}', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}']],
+        [
+            'name' => 'bookingLinkAppointmentPage#show',
+            'url' => '/book/{token}/appointment/{ref}',
+            'verb' => 'GET',
+            'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
+        ],
+        [
+            'name' => 'bookingLinkAppointmentPage#change',
+            'url' => '/book/{token}/appointment/{ref}',
+            'verb' => 'POST',
+            'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
+        ],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],

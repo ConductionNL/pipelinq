@@ -23,7 +23,6 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\BookingLinkPageController;
 use OCA\Pipelinq\Controller\PublicBookingLinkController;
-use OCA\Pipelinq\Service\BookingLink\BookingLinkAppointments;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\AppFramework\Http;
@@ -61,36 +60,6 @@ class BookingLinkPageControllerTest extends TestCase {
 	 * @var BookingLinkService&MockObject
 	 */
 	private BookingLinkService&MockObject $bookings;
-
-	/**
-	 * The appointments booked through the link.
-	 *
-	 * @var BookingLinkAppointments&MockObject
-	 */
-	private BookingLinkAppointments&MockObject $appointments;
-
-	/**
-	 * Sanne's reference.
-	 *
-	 * @var string
-	 */
-	private const REF = 'abababababababababababababababab';
-
-	/**
-	 * Sanne's appointment as `BookingLinkAppointments::find()` answers it.
-	 *
-	 * @param string $state The state.
-	 *
-	 * @return array<string, mixed> The answer.
-	 */
-	private static function found(string $state): array {
-		return [
-			'state' => $state,
-			'owner' => 'Pieter Jansen',
-			'zone' => 'Europe/Amsterdam',
-			'appointment' => ['name' => 'Sanne Visser', 'channel' => 'phone', 'subject' => 'Quote'] + self::SLOT,
-		];
-	}//end found()
 
 	/**
 	 * Pieter's week of 16 November: two slots on Tuesday, none on Wednesday.
@@ -146,8 +115,6 @@ class BookingLinkPageControllerTest extends TestCase {
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . $parameters['token']
 		);
 
-		$this->appointments = $this->createMock(originalClassName: BookingLinkAppointments::class);
-
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->posted[$key] ?? $default)
@@ -157,8 +124,7 @@ class BookingLinkPageControllerTest extends TestCase {
 			request: $request,
 			bookings: $this->bookings,
 			text: new BookingLinkText(l10n: $l10n),
-			urls: $urls,
-			appointments: $this->appointments
+			urls: $urls
 		);
 	}//end controller()
 
@@ -208,6 +174,23 @@ class BookingLinkPageControllerTest extends TestCase {
 		$this->assertSame(expected: 'week', actual: $taken['state']);
 		$this->assertSame(expected: 'That moment is no longer free. Pick another one.', actual: $taken['notice']);
 	}//end testAChosenSlotOpensTheFormOrFallsBackToTheWeek()
+
+	/**
+	 * After the booker cancelled to pick a new moment, the week says so; without it there is no notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheWeekSaysAnEarlierAppointmentWasCancelled(): void {
+		$controller = $this->controller();
+
+		$moved = $controller->show(token: 'good', moved: '1')->getParams();
+		$plain = $controller->show(token: 'good')->getParams();
+
+		$this->assertSame(expected: ['week', 'Your earlier appointment is cancelled. Pick a new moment.'], actual: [$moved['state'], $moved['notice']]);
+		$this->assertSame(expected: '', actual: $plain['notice']);
+	}//end testTheWeekSaysAnEarlierAppointmentWasCancelled()
 
 	/**
 	 * Booking a free slot passes everything the booker gave and shows the confirmation.
@@ -286,99 +269,11 @@ class BookingLinkPageControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutesArePublicAndLimited(): void {
-		foreach (['show', 'book', 'appointment', 'change'] as $method) {
+		foreach (['show', 'book'] as $method) {
 			$reflection = new ReflectionMethod(BookingLinkPageController::class, $method);
 			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(PublicPage::class), message: $method);
 			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(AnonRateLimit::class), message: $method);
 			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(BruteForceProtection::class), message: $method);
 		}
 	}//end testTheRoutesArePublicAndLimited()
-
-	/**
-	 * The address in the confirmation opens the appointment with Move and Cancel; one that is over or cancelled offers neither.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
-	 */
-	public function testTheAppointmentOpensWithMoveAndCancel(): void {
-		$controller = $this->controller();
-		$this->appointments->method('find')->willReturnOnConsecutiveCalls(
-			self::found(state: BookingLinkAppointments::OPEN),
-			self::found(state: BookingLinkAppointments::PAST),
-			self::found(state: BookingLinkAppointments::CANCELLED)
-		);
-
-		$open = $controller->appointment(token: 'good', ref: self::REF);
-		$past = $controller->appointment(token: 'good', ref: self::REF);
-		$cancelled = $controller->appointment(token: 'good', ref: self::REF);
-
-		$params = $open->getParams();
-		$this->assertSame(expected: Http::STATUS_OK, actual: $open->getStatus());
-		$this->assertSame(expected: 'appointment', actual: $params['state']);
-		$this->assertSame(expected: 'Tuesday 17 November 2026, 10:30 to 11:00', actual: $params['slot']['label']);
-		$this->assertSame(expected: ['Pieter Jansen', 'How: phone call', 'Quote'], actual: [$params['owner'], $params['howLine'], $params['subject']]);
-		$this->assertSame(expected: '/apps/pipelinq/pipelinq.bookingLinkPage.change/good', actual: $params['changeAction']);
-		$this->assertSame(expected: ['closed', false], actual: [$past->getParams()['state'], $past->getParams()['wasCancelled']]);
-		$this->assertSame(expected: ['closed', true], actual: [$cancelled->getParams()['state'], $cancelled->getParams()['wasCancelled']]);
-	}//end testTheAppointmentOpensWithMoveAndCancel()
-
-	/**
-	 * Cancel says it is cancelled; Move cancels and opens this week with a notice to pick a new moment.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
-	 */
-	public function testCancelAndMove(): void {
-		$controller = $this->controller();
-		$this->appointments->expects($this->exactly(count: 2))->method('cancel')->with('good', self::REF)
-			->willReturn(BookingLinkAppointments::CANCELLED_NOW);
-		$this->appointments->method('find')->willReturn(self::found(state: BookingLinkAppointments::CANCELLED));
-
-		$this->posted = ['do' => 'cancel'];
-		$cancelled = $controller->change(token: 'good', ref: self::REF);
-		$this->posted = ['do' => 'move'];
-		$moved = $controller->change(token: 'good', ref: self::REF);
-
-		$this->assertSame(expected: [Http::STATUS_OK, 'cancelled'], actual: [$cancelled->getStatus(), $cancelled->getParams()['state']]);
-		$this->assertSame(expected: [Http::STATUS_OK, 'week'], actual: [$moved->getStatus(), $moved->getParams()['state']]);
-		$this->assertSame(expected: 'Your earlier appointment is cancelled. Pick a new moment.', actual: $moved->getParams()['notice']);
-		$this->assertSame(expected: '2026-11-16', actual: substr((string)$moved->getParams()['weekUrl'], -10));
-	}//end testCancelAndMove()
-
-	/**
-	 * An appointment that cannot be changed answers 409, an unknown action 400 without cancelling, an unknown reference 404.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
-	 */
-	public function testARefusedChangeSaysWhy(): void {
-		$controller = $this->controller();
-		$this->appointments->method('cancel')->willReturnOnConsecutiveCalls(
-			BookingLinkAppointments::PAST,
-			BookingLinkAppointments::UNKNOWN_APPOINTMENT
-		);
-		$this->appointments->method('find')->willReturnOnConsecutiveCalls(
-			self::found(state: BookingLinkAppointments::PAST),
-			self::found(state: BookingLinkAppointments::OPEN),
-			['state' => BookingLinkAppointments::UNKNOWN_APPOINTMENT]
-		);
-
-		$this->posted = ['do' => 'cancel'];
-		$past = $controller->change(token: 'good', ref: self::REF);
-		$this->posted = ['do' => 'delete-everything'];
-		$odd = $controller->change(token: 'good', ref: self::REF);
-		$this->posted = ['do' => 'cancel'];
-		$unknown = $controller->change(token: 'good', ref: self::REF);
-		$unknownOpen = $controller->appointment(token: 'good', ref: self::REF);
-
-		$this->assertSame(expected: [Http::STATUS_CONFLICT, 'closed'], actual: [$past->getStatus(), $past->getParams()['state']]);
-		$this->assertSame(expected: [Http::STATUS_BAD_REQUEST, 'appointment'], actual: [$odd->getStatus(), $odd->getParams()['state']]);
-		foreach ([$unknown, $unknownOpen] as $response) {
-			$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
-			$this->assertTrue(condition: $response->isThrottled());
-		}
-	}//end testARefusedChangeSaysWhy()
 }//end class

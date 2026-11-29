@@ -745,8 +745,23 @@ class BookingLinkServiceTest extends TestCase {
 		$this->assertSame(expected: '2026-11-24T11:00:00+01:00', actual: $booking['end']->format(DATE_ATOM));
 		$this->assertSame(expected: self::TOKEN, actual: $booking['token']);
 		$this->assertMatchesRegularExpression(pattern: '/^[a-f0-9]{32}$/', string: $booking['ref']);
-		$this->assertSame(expected: 'Sanne Visser', actual: (new BookingLinkLog(config: $this->configOver()))->find(owner: 'daan', ref: $booking['ref'])['name']);
+		$listed = (new BookingLinkLog(config: $this->configOver()))->find(owner: 'daan', ref: $booking['ref']);
+		$this->assertSame(expected: 'Sanne Visser', actual: $listed['name']);
 	}//end testABookingThatLandsIsConfirmedToBothSides()
+
+	/**
+	 * A link names its owner's uid, display name and zone; a link nobody holds names nobody.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testALinkNamesItsOwner(): void {
+		$service = $this->service();
+
+		$this->assertSame(expected: ['uid' => 'daan', 'name' => 'Daan Verbeek', 'zone' => self::ZONE], actual: $service->owner(token: self::TOKEN));
+		$this->assertNull(actual: $service->owner(token: str_repeat('Z', 32)));
+	}//end testALinkNamesItsOwner()
 
 	/**
 	 * The UID is read from the event's iCalendar text, also when its line is folded or has parameters.

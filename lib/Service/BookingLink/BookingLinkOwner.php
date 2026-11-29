@@ -96,6 +96,19 @@ class BookingLinkOwner {
 	}//end displayName()
 
 	/**
+	 * The owner's email address, or '' when their account has none.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return string The address.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function email(string $owner): string {
+		return trim((string)$this->users->get($owner)?->getEMailAddress());
+	}//end email()
+
+	/**
 	 * Pipelinq's translations in the owner's language.
 	 *
 	 * @param string $owner The owner's uid.

@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\BookingLink;
 
+use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -86,17 +87,15 @@ class BookingLinkAppointments {
 	/**
 	 * Constructor.
 	 *
-	 * @param BookingLinkTokens       $tokens       Finds the user behind a link.
+	 * @param BookingLinkService      $bookings     Finds the owner behind a link.
 	 * @param BookingLinkLog          $log          The bookings made through the link.
 	 * @param BookingLinkConfirmation $confirmation The mail to the owner.
-	 * @param BookingLinkOwner        $owners       The owner's name and zone.
 	 * @param ITimeFactory            $time         The clock.
 	 */
 	public function __construct(
-		private readonly BookingLinkTokens $tokens,
+		private readonly BookingLinkService $bookings,
 		private readonly BookingLinkLog $log,
 		private readonly BookingLinkConfirmation $confirmation,
-		private readonly BookingLinkOwner $owners,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
@@ -114,20 +113,20 @@ class BookingLinkAppointments {
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function find(string $token, string $ref): array {
-		$owner = $this->tokens->ownerOf(token: $token);
+		$owner = $this->bookings->owner(token: $token);
 		if ($owner === null) {
 			return ['state' => self::UNKNOWN_LINK];
 		}
 
-		$entry = $this->log->find(owner: $owner, ref: $ref);
+		$entry = $this->log->find(owner: $owner['uid'], ref: $ref);
 		if ($entry === null) {
 			return ['state' => self::UNKNOWN_APPOINTMENT];
 		}
 
 		return [
 			'state' => $this->stateOf(entry: $entry),
-			'owner' => $this->owners->displayName(owner: $owner),
-			'zone' => $this->owners->zone(owner: $owner)->getName(),
+			'owner' => $owner['name'],
+			'zone' => $owner['zone'],
 			'appointment' => [
 				'start' => $entry['start'],
 				'end' => $entry['end'],
@@ -149,7 +148,7 @@ class BookingLinkAppointments {
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function cancel(string $token, string $ref): string {
-		$owner = $this->tokens->ownerOf(token: $token);
+		$owner = $this->bookings->owner(token: $token)['uid'] ?? null;
 		if ($owner === null) {
 			return self::UNKNOWN_LINK;
 		}
@@ -168,7 +167,7 @@ class BookingLinkAppointments {
 			return self::CANCELLED;
 		}
 
-		$this->confirmation->cancelled(owner: $owner, booking: $entry);
+		$this->confirmation->cancelled(owner: $owner, booking: $entry, stamp: new DateTimeImmutable('@' . $this->time->getTime()));
 		return self::CANCELLED_NOW;
 	}//end cancel()
 

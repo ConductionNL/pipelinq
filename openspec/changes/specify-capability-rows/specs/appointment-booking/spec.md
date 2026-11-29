@@ -35,7 +35,7 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - THEN the page says the appointment is cancelled
 - AND Daan's list under "Booked through the link" shows her appointment as cancelled
 - AND Daan gets a mail with the cancellation of the event attached, asking him to remove it from his calendar
-- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php and tests/Unit/Controller/BookingLinkPageControllerTest.php (a guest page with a mail; the live walk needs a mail catcher)
+- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php and tests/Unit/Controller/BookingLinkAppointmentPageControllerTest.php (a guest page with a mail; the live walk needs a mail catcher)
 
 #### Scenario: The booker moves the appointment
 
@@ -43,7 +43,7 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - WHEN she opens the address in her confirmation mail and chooses Pick another moment
 - THEN the appointment is cancelled as above
 - AND the week of Daan's free slots opens with the notice that her earlier appointment is cancelled, so she books a new moment
-- @e2e exclude covered by tests/Unit/Controller/BookingLinkPageControllerTest.php::testCancelAndMove
+- @e2e exclude covered by tests/Unit/Controller/BookingLinkAppointmentPageControllerTest.php::testCancelAndMove and BookingLinkPageControllerTest.php::testTheWeekSaysAnEarlierAppointmentWasCancelled
 
 #### Scenario: A started appointment is not changed
 

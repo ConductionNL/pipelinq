@@ -38,10 +38,8 @@ namespace OCA\Pipelinq\Service\BookingLink;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\IUserManager;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use Psr\Log\LoggerInterface;
@@ -73,25 +71,21 @@ class BookingLinkConfirmation {
 	 *
 	 * @var string
 	 */
-	public const MANAGE_ROUTE = 'pipelinq.bookingLinkPage.appointment';
+	public const MANAGE_ROUTE = 'pipelinq.bookingLinkAppointmentPage.show';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IMailer          $mailer The mailer.
-	 * @param BookingLinkOwner $owners The owner's name, language and time zone.
-	 * @param IUserManager     $users  The owner's email address.
+	 * @param BookingLinkOwner $owners The owner's name, email address, language and time zone.
 	 * @param LoggerInterface  $logger Where a mail that could not be sent is noted.
 	 * @param IURLGenerator    $urls   The address of the page where the booker moves or cancels.
-	 * @param ITimeFactory     $time   The clock, for the cancellation's stamp.
 	 */
 	public function __construct(
 		private readonly IMailer $mailer,
 		private readonly BookingLinkOwner $owners,
-		private readonly IUserManager $users,
 		private readonly LoggerInterface $logger,
 		private readonly IURLGenerator $urls,
-		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
 
@@ -112,7 +106,7 @@ class BookingLinkConfirmation {
 	public function confirm(string $owner, array $booking, string $ics): void {
 		$l10n = $this->owners->translations(owner: $owner);
 		$ownerName = $this->owners->displayName(owner: $owner);
-		$ownerEmail = trim((string)$this->users->get($owner)?->getEMailAddress());
+		$ownerEmail = $this->owners->email(owner: $owner);
 		$name = (string)$booking['name'];
 		$email = (string)$booking['email'];
 		$details = $this->details(owner: $owner, l10n: $l10n, booking: $booking);
@@ -173,13 +167,14 @@ class BookingLinkConfirmation {
 	 * @param string               $owner   The owner's uid.
 	 * @param array<string, mixed> $booking The booking as `BookingLinkLog::find()` gives it: `start` and
 	 *                                      `end` (ISO-8601), `name`, `channel`, `subject` and `uid`.
+	 * @param DateTimeImmutable    $stamp   When it was cancelled.
 	 *
 	 * @return bool True when the mail went out.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	public function cancelled(string $owner, array $booking): bool {
-		$ownerEmail = trim((string)$this->users->get($owner)?->getEMailAddress());
+	public function cancelled(string $owner, array $booking, DateTimeImmutable $stamp): bool {
+		$ownerEmail = $this->owners->email(owner: $owner);
 		if ($ownerEmail === '') {
 			return false;
 		}
@@ -206,11 +201,13 @@ class BookingLinkConfirmation {
 		$uid = trim((string)($booking['uid'] ?? ''));
 		if ($uid !== '') {
 			$ics = self::cancellationIcs(
-				uid: $uid,
-				start: new DateTimeImmutable((string)$booking['start']),
-				end: new DateTimeImmutable((string)$booking['end']),
-				summary: $l10n->t('Meeting with %s', [$name]),
-				stamp: new DateTimeImmutable('@' . $this->time->getTime())
+				event: [
+					'uid' => $uid,
+					'start' => new DateTimeImmutable((string)$booking['start']),
+					'end' => new DateTimeImmutable((string)$booking['end']),
+					'summary' => $l10n->t('Meeting with %s', [$name]),
+				],
+				stamp: $stamp
 			);
 			$message->attach($this->mailer->createAttachment($ics, self::CANCELLATION, 'text/calendar; method=CANCEL'));
 		}
@@ -221,23 +218,14 @@ class BookingLinkConfirmation {
 	/**
 	 * The iCalendar METHOD:CANCEL for one event.
 	 *
-	 * @param string            $uid     The event's UID.
-	 * @param DateTimeImmutable $start   Start of the event.
-	 * @param DateTimeImmutable $end     End of the event.
-	 * @param string            $summary The event's title.
-	 * @param DateTimeImmutable $stamp   When the cancellation is made.
+	 * @param array{uid: string, start: DateTimeImmutable, end: DateTimeImmutable, summary: string} $event The event.
+	 * @param DateTimeImmutable                                                                     $stamp The moment.
 	 *
 	 * @return string The iCalendar text, CRLF line ends.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	public static function cancellationIcs(
-		string $uid,
-		DateTimeImmutable $start,
-		DateTimeImmutable $end,
-		string $summary,
-		DateTimeImmutable $stamp,
-	): string {
+	public static function cancellationIcs(array $event, DateTimeImmutable $stamp): string {
 		$utc = new DateTimeZone('UTC');
 		$lines = [
 			'BEGIN:VCALENDAR',
@@ -245,13 +233,13 @@ class BookingLinkConfirmation {
 			'PRODID:-//Conduction//Pipelinq booking link//EN',
 			'METHOD:CANCEL',
 			'BEGIN:VEVENT',
-			'UID:' . self::icsText(text: $uid),
+			'UID:' . self::icsText(text: $event['uid']),
 			'DTSTAMP:' . $stamp->setTimezone($utc)->format('Ymd\THis\Z'),
-			'DTSTART:' . $start->setTimezone($utc)->format('Ymd\THis\Z'),
-			'DTEND:' . $end->setTimezone($utc)->format('Ymd\THis\Z'),
+			'DTSTART:' . $event['start']->setTimezone($utc)->format('Ymd\THis\Z'),
+			'DTEND:' . $event['end']->setTimezone($utc)->format('Ymd\THis\Z'),
 			'SEQUENCE:1',
 			'STATUS:CANCELLED',
-			'SUMMARY:' . self::icsText(text: $summary),
+			'SUMMARY:' . self::icsText(text: $event['summary']),
 			'END:VEVENT',
 			'END:VCALENDAR',
 		];
