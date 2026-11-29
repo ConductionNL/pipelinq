@@ -104,20 +104,48 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	];
 
 	/**
+	 * Resolver for the unified `ticket` supertype, built on first use.
+	 *
+	 * @var TicketService|null
+	 */
+	private ?TicketService $ticketService = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig $appConfig App config (register/schema ids).
-	 * @param ContainerInterface $container Container for the OpenRegister ObjectService.
-	 * @param LoggerInterface $logger Logger (never receives the subject id value).
-	 * @param TicketService $ticketService Resolver for the unified `ticket` supertype.
+	 * The provider is built on EVERY request, because pipelinq adds it to
+	 * OpenRegister's evidence registry in boot(). TicketService (and the
+	 * OpenRegister object service behind it) is therefore resolved from the
+	 * container only when a harvest needs it, not taken as a constructor
+	 * dependency.
+	 *
+	 * @param IAppConfig         $appConfig App config (register/schema ids).
+	 * @param ContainerInterface $container Container for the OpenRegister ObjectService and TicketService.
+	 * @param LoggerInterface    $logger    Logger (never receives the subject id value).
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly TicketService $ticketService,
 	) {
 	}//end __construct()
+
+	/**
+	 * The ticket supertype resolver, resolved from the container on first use.
+	 *
+	 * @return TicketService
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
+	 */
+	private function ticketService(): TicketService {
+		if ($this->ticketService === null) {
+			$this->ticketService = $this->container->get(TicketService::class);
+		}
+
+		return $this->ticketService;
+	}//end ticketService()
 
 	/**
 	 * The stable pipelinq source id.
@@ -301,7 +329,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 */
 	private function resolveSourceSchemaId(string $sourceKey): string {
 		if (isset(self::SOURCE_TICKET_TYPES[$sourceKey]) === true) {
-			return $this->ticketService->getSchemaId();
+			return $this->ticketService()->getSchemaId();
 		}
 
 		$configKey = (self::SOURCE_SCHEMA_KEYS[$sourceKey] ?? '');

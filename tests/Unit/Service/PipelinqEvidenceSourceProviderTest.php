@@ -117,19 +117,24 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			}
 		);
 
+		// The provider resolves TicketService from the container on first use
+		// (it is built on every request at boot); everything else it reads
+		// is the OpenRegister object service.
+		$ticketService = new TicketService(
+			appConfig: $this->appConfig,
+			logger: new NullLogger(),
+			objectService: $this->objectService,
+			mcp: new McpAnswer(new NullLogger()),
+		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($this->objectService);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => $id === TicketService::class ? $ticketService : $this->objectService
+		);
 
 		$this->provider = new PipelinqEvidenceSourceProvider(
 			appConfig: $this->appConfig,
 			container: $container,
 			logger: new NullLogger(),
-			ticketService: new TicketService(
-				appConfig: $this->appConfig,
-				logger: new NullLogger(),
-			objectService: $this->objectService,
-			mcp: new McpAnswer(new NullLogger()),
-		),
 		);
 	}//end setUp()
 

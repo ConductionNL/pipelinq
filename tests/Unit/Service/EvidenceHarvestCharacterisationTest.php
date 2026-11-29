@@ -75,8 +75,11 @@ class EvidenceHarvestCharacterisationTest extends TestCase {
 				return array_values(array_filter($rows, static fn (array $r): bool => $r['ticketType'] === $filters['ticketType']));
 			}
 		);
+		$ticketService = new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $objects, mcp: new McpAnswer(new NullLogger()));
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objects);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === TicketService::class ? $ticketService : $objects
+		);
 		$logs = [];
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning'] as $level) {
@@ -91,7 +94,6 @@ class EvidenceHarvestCharacterisationTest extends TestCase {
 			appConfig: $appConfig,
 			container: $container,
 			logger: $logger,
-			ticketService: new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $objects, mcp: new McpAnswer(new NullLogger())),
 		);
 		$items = $provider->harvest('case-7', ['subjectId' => 's-1']);
 

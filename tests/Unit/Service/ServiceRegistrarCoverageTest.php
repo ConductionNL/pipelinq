@@ -44,6 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\ServiceRegistrar
  * @uses   \OCA\Pipelinq\Service\ContractBindings
+ * @uses   \OCA\Pipelinq\Service\AppointmentSeams
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
  *
@@ -107,7 +108,31 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	}//end registry()
 
 	/**
-	 * Register aliases Berichtenbox to the log-only adapter and registers both GDPR factories, which build their providers.
+	 * A container answering the given services, throwing for anything else, and recording every id asked for.
+	 *
+	 * @param array<string, object> $services Services by id.
+	 * @param array<int, string>    $asked    Receives the ids asked for, in order.
+	 *
+	 * @return ContainerInterface
+	 */
+	private function recordingContainer(array $services, array &$asked): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($services, &$asked): object {
+				$asked[] = $id;
+				if (isset($services[$id]) === false) {
+					throw new RuntimeException('cannot build '.$id);
+				}
+
+				return $services[$id];
+			}
+		);
+		return $container;
+	}//end recordingContainer()
+
+	/**
+	 * Register aliases Berichtenbox to the log-only adapter, registers both GDPR factories (which build their
+	 * providers) and registers the two booking services with the factories that attach their collaborators.
 	 *
 	 * @return void
 	 */
@@ -120,7 +145,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 				$aliases[$alias] = $target;
 			}
 		);
-		$context->expects($this->exactly(2))->method('registerService')->willReturnCallback(
+		$context->expects($this->exactly(4))->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
@@ -129,7 +154,15 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		(new ServiceRegistrar())->register($context);
 
 		$this->assertSame(LogBerichtenboxAdapter::class, $aliases[BerichtenboxAdapterInterface::class] ?? null);
-		$this->assertSame([PipelinqBsnIdentityVerifyProvider::class, PipelinqApRegulatorEscalateProvider::class], array_keys($factories));
+		$this->assertSame(
+			[
+				PipelinqBsnIdentityVerifyProvider::class,
+				PipelinqApRegulatorEscalateProvider::class,
+				AvailabilityService::class,
+				BookingService::class,
+			],
+			array_keys($factories)
+		);
 
 		$container = $this->container(
 			[
@@ -143,79 +176,68 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	}//end testRegisterBindsBerichtenboxAndTheGdprProviderFactories()
 
 	/**
-	 * With every collaborator available, boot attaches all three appointment seams and all three OpenRegister providers.
+	 * With every collaborator available, boot adds all three OpenRegister providers and never builds a booking
+	 * service: those get their collaborators when they are first built, so boot (which runs on every request)
+	 * stays cheap.
 	 *
 	 * @return void
 	 */
 	public function testBootWiresEverySeam(): void {
-		$email    = $this->createMock(AppointmentEmailService::class);
-		$calendar = $this->createMock(AppointmentCalendarLeafProvider::class);
-		$payment  = $this->createMock(AppointmentPaymentProvider::class);
 		$identity = $this->createMock(PipelinqBsnIdentityVerifyProvider::class);
 		$escalate = $this->createMock(PipelinqApRegulatorEscalateProvider::class);
 		$evidence = $this->createMock(PipelinqEvidenceSourceProvider::class);
 
 		$booking = $this->createMock(BookingService::class);
-		$booking->expects($this->once())->method('setEmailProvider')->with($email);
-		$booking->expects($this->once())->method('setCalendarProvider')->with($calendar);
-		$booking->expects($this->once())->method('setPaymentProvider')->with($payment);
+		$booking->expects($this->never())->method($this->anything());
 		$availability = $this->createMock(AvailabilityService::class);
-		$availability->expects($this->once())->method('setCalendarProvider')->with($calendar);
+		$availability->expects($this->never())->method($this->anything());
 		$evidenceRegistry = $this->createMock(EvidenceSourceRegistry::class);
 		$evidenceRegistry->expects($this->once())->method('addProvider')->with($evidence)->willReturn(true);
 
 		$identityRegistry  = $this->registry();
 		$regulatorRegistry = $this->registry();
 
+		$asked = [];
 		(new ServiceRegistrar())->boot(
-			$this->container(
+			$this->recordingContainer(
 				[
 					BookingService::class => $booking,
 					AvailabilityService::class => $availability,
-					AppointmentEmailService::class => $email,
-					AppointmentCalendarLeafProvider::class => $calendar,
-					AppointmentPaymentProvider::class => $payment,
+					AppointmentEmailService::class => $this->createMock(AppointmentEmailService::class),
+					AppointmentCalendarLeafProvider::class => $this->createMock(AppointmentCalendarLeafProvider::class),
+					AppointmentPaymentProvider::class => $this->createMock(AppointmentPaymentProvider::class),
 					PipelinqBsnIdentityVerifyProvider::class => $identity,
 					PipelinqApRegulatorEscalateProvider::class => $escalate,
 					PipelinqEvidenceSourceProvider::class => $evidence,
 					self::IDENTITY_REGISTRY => $identityRegistry,
 					self::REGULATOR_REGISTRY => $regulatorRegistry,
 					self::EVIDENCE_REGISTRY => $evidenceRegistry,
-				]
+				],
+				$asked
 			)
 		);
 
 		$this->assertSame([$identity], $identityRegistry->added);
 		$this->assertSame([$escalate], $regulatorRegistry->added);
+		foreach ([BookingService::class, AvailabilityService::class, AppointmentEmailService::class, AppointmentCalendarLeafProvider::class, AppointmentPaymentProvider::class] as $lazy) {
+			$this->assertNotContains($lazy, $asked);
+		}
 	}//end testBootWiresEverySeam()
 
 	/**
-	 * A collaborator that cannot be built leaves only its own seam unwired; nothing escapes boot.
+	 * A registry or provider that cannot be built leaves only its own seam unwired; nothing escapes boot.
 	 *
 	 * @return void
 	 */
 	public function testBootKeepsTheOtherSeamsWhenOneCannotBeBuilt(): void {
-		$email    = $this->createMock(AppointmentEmailService::class);
-		$payment  = $this->createMock(AppointmentPaymentProvider::class);
 		$escalate = $this->createMock(PipelinqApRegulatorEscalateProvider::class);
-
-		$booking = $this->createMock(BookingService::class);
-		$booking->expects($this->once())->method('setEmailProvider')->with($email);
-		$booking->expects($this->never())->method('setCalendarProvider');
-		$booking->expects($this->once())->method('setPaymentProvider')->with($payment);
-		$availability = $this->createMock(AvailabilityService::class);
-		$availability->expects($this->never())->method('setCalendarProvider');
 
 		$regulatorRegistry = $this->registry();
 
-		// No calendar leaf, no identity registry and no DSAR evidence registry.
+		// No identity registry and no DSAR evidence registry.
 		(new ServiceRegistrar())->boot(
 			$this->container(
 				[
-					BookingService::class => $booking,
-					AvailabilityService::class => $availability,
-					AppointmentEmailService::class => $email,
-					AppointmentPaymentProvider::class => $payment,
 					PipelinqApRegulatorEscalateProvider::class => $escalate,
 					self::REGULATOR_REGISTRY => $regulatorRegistry,
 				]
@@ -226,13 +248,13 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	}//end testBootKeepsTheOtherSeamsWhenOneCannotBeBuilt()
 
 	/**
-	 * Without OpenRegister or the booking services at all, boot completes and wires nothing.
+	 * Without OpenRegister at all, boot completes and wires nothing: it asks only for the three registries.
 	 *
 	 * @return void
 	 */
 	public function testBootSurvivesAnEmptyContainer(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(6))->method('get')->willThrowException(new RuntimeException('absent'));
+		$container->expects($this->exactly(3))->method('get')->willThrowException(new RuntimeException('absent'));
 
 		(new ServiceRegistrar())->boot($container);
 	}//end testBootSurvivesAnEmptyContainer()
