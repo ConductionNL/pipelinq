@@ -100,7 +100,9 @@ class WebFormBindingCheckTest extends TestCase {
 	}//end form()
 
 	/**
-	 * A valid form has no findings, and the validator judged its mapping for a signed-in writer.
+	 * A valid form has no findings, and the validator judged its mapping as an internal
+	 * form: the submit is written as pipelinq's system account, not as the visitor, so
+	 * no visitor audience is asked (OpenRegister's FormDestination audience null).
 	 *
 	 * @return void
 	 */
@@ -109,7 +111,7 @@ class WebFormBindingCheckTest extends TestCase {
 
 		$this->assertCount(1, $this->validator->calls);
 		$this->assertSame('ticket', $this->validator->calls[0]['schema']);
-		$this->assertSame(['audience' => 'authenticated'], $this->validator->calls[0]['options']);
+		$this->assertSame(expected: ['audience' => null], actual: $this->validator->calls[0]['options']);
 		$this->assertSame('title', $this->validator->calls[0]['mapping']['fields'][0]['property']);
 	}//end testValidFormHasNoFindings()
 

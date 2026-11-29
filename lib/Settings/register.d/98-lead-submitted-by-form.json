@@ -2,7 +2,7 @@
   "_meta": {
     "spdx-license": "EUPL-1.2",
     "spdx-copyright": "2026 Conduction B.V.",
-    "description": "A lead that a form created (decision 179, change website-forms-submit-into-tickets, tasks 2.1 and 2.2). A form submit now creates the lead in the visitor's own request, so the lead carries what the visitor typed (submitterName, submitterEmail, submitterOrganisation) and what the page knew (nonce, submittedAt, pageId, referrer). pipelinq's lead listener turns those into the contact, the client and the submit touchpoint. pipeline and client carry the serverSet marker: a form never sends them, the listeners fill them (pipeline always, client when the visitor named an organisation), so OpenRegister's destination validator does not ask a form for them. No property changes type and none becomes required."
+    "description": "A lead that a form created (decision 179, change website-forms-submit-into-tickets, tasks 2.1 and 2.2). A form submit now creates the lead in the visitor's own request, so the lead carries what the visitor typed (submitterName, submitterEmail, submitterOrganisation) and what the page knew (nonce, submittedAt, pageId, referrer). pipelinq's lead listener turns those into the contact, the client and the submit touchpoint. pipeline and client carry the serverSet marker, so OpenRegister's destination validator does not ask a form for them. OpenRegister checks a required property before the creating listeners run, so a campaign form carries the default lead pipeline as a fixed value (CampaignFormDestination, LeadPipelineDefault) and the listener picks its first open stage; client is filled when the visitor named an organisation. No property changes type and none becomes required."
   },
   "components": {
     "schemas": {

@@ -47,18 +47,18 @@ class FakeValidator {
 	}//end __construct()
 
 	/**
-	 * The findings for a mapping into a schema.
+	 * The findings for a mapping into a destination, with OpenRegister's signature.
 	 *
-	 * @param array<string, mixed> $mapping The mapping.
-	 * @param object               $schema  The schema.
-	 * @param array<string, mixed> $options The options.
+	 * @param array<string, mixed> $mapping     The mapping.
+	 * @param object               $destination The FormDestination (schema and audience).
 	 *
 	 * @return array<int, array<string, mixed>> The findings.
 	 */
-	public function validate(array $mapping, object $schema, array $options = []): array {
-		$this->calls[] = ['mapping' => $mapping, 'schema' => $schema->slug, 'options' => $options];
+	public function validate(array $mapping, object $destination): array {
+		$slug = $destination->schema->slug;
+		$this->calls[] = ['mapping' => $mapping, 'schema' => $slug, 'options' => ['audience' => $destination->audience]];
 
-		return ($this->findings[$schema->slug] ?? []);
+		return ($this->findings[$slug] ?? []);
 	}//end validate()
 
 	/**

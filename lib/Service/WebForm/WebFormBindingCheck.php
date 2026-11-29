@@ -113,6 +113,13 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	private const VALIDATOR = 'OCA\OpenRegister\Service\Form\FormDestinationValidator';
 
 	/**
+	 * OpenRegister's destination value the validator judges a mapping against.
+	 *
+	 * @var string
+	 */
+	private const DESTINATION = 'OCA\OpenRegister\Service\Form\FormDestination';
+
+	/**
 	 * OpenRegister's schema mapper.
 	 *
 	 * @var string
@@ -262,12 +269,19 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 			[$mapping, $findings] = $this->fromQuestions(mapping: $mapping, questions: $check->questions);
 		}
 
+		// OpenRegister's validator takes the destination as one value (schema and
+		// audience); it refused the old schema-and-options call with an Error,
+		// which left every binding unpublishable ("could not be checked").
+		// The audience is null, OpenRegister's "internal form": the submit is
+		// written as pipelinq's system account (WebFormIntakeService), never as
+		// the visitor, so whether a visitor may create in the destination is
+		// not the question; the staging, field and required checks still run.
+		$destinationClass = self::DESTINATION;
 		array_push(
 			$findings,
 			...$this->container->get(self::VALIDATOR)->validate(
 				mapping: $mapping,
-				schema: $schema,
-				options: ['audience' => 'authenticated']
+				destination: new $destinationClass(schema: $schema, audience: null)
 			)
 		);
 

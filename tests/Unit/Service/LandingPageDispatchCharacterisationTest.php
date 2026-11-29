@@ -27,6 +27,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\LandingPageProvisioningService;
+use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
+use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -122,7 +124,9 @@ class LandingPageDispatchCharacterisationTest extends TestCase {
 		);
 		$campaigns = new CampaignService($this->store, $appConfig, new CampaignLinkDecorator($appConfig));
 
-		return new class ($dispatcher, $campaigns, $appConfig, $l10n, $logger) extends LandingPageProvisioningService {
+		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination());
+
+		return new class ($dispatcher, $campaigns, $appConfig, $forms, $logger) extends LandingPageProvisioningService {
 			/**
 			 * Portaliq counts as installed.
 			 *
