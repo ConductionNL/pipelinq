@@ -623,3 +623,19 @@ export async function assertAppShellServed(
 	await expect(nextcloudErrorPage(page)).toHaveCount(0)
 	await expect(page.locator('#content-vue')).toBeVisible({ timeout: 15000 })
 }
+
+/**
+ * Open one report from the Reports page.
+ *
+ * The Reports page draws each report as a card (`cn-report-card`) with an
+ * Open link (`cn-report-open`); the card body itself does not navigate. Find
+ * the card by its title and follow its Open link.
+ *
+ * @param page  The page, on /reports.
+ * @param title The card's title, as text or pattern.
+ */
+export async function openReportCard(page: Page, title: string | RegExp): Promise<void> {
+	const card = page.getByTestId('cn-report-card').filter({ hasText: title }).first()
+	await expect(card).toBeVisible({ timeout: 15000 })
+	await card.getByTestId('cn-report-open').click()
+}
