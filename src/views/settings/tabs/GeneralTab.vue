@@ -255,15 +255,15 @@ export default {
 	},
 
 	watch: {
-		/**
-		 * Read the lead sources and request channels once a register is
-		 * mapped: on opening the tab, or when the page's read lands later.
-		 *
-		 * @param {boolean} configured Whether a register is mapped.
-		 * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
-		 */
 		isConfigured: {
 			immediate: true,
+			/**
+			 * Read the lead sources and request channels once a register is
+			 * mapped: on opening the tab, or when the page's read lands later.
+			 *
+			 * @param {boolean} configured Whether a register is mapped.
+			 * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+			 */
 			handler(configured) {
 				if (configured) {
 					this.leadSourcesStore.fetchSources()

@@ -225,15 +225,15 @@ export default {
 	},
 
 	watch: {
-		/**
-		 * Probe xWiki once the viewer is known to be an administrator, so the
-		 * section shows the reachable / unreachable badge when the tab opens.
-		 *
-		 * @param {boolean} admin Whether the viewer is an administrator.
-		 * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
-		 */
 		isAdmin: {
 			immediate: true,
+			/**
+			 * Probe xWiki once the viewer is known to be an administrator, so the
+			 * section shows the reachable / unreachable badge when the tab opens.
+			 *
+			 * @param {boolean} admin Whether the viewer is an administrator.
+			 * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+			 */
 			handler(admin) {
 				if (admin && !this.xwikiChecked) {
 					this.xwikiChecked = true
