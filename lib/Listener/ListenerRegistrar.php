@@ -208,6 +208,10 @@ class ListenerRegistrar {
 		// swallowed (REQ-007 fail-safe).
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: SlaObjectCreatedListener::class);
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: SlaObjectUpdatedListener::class);
+
+		// Integriq serves the VNG klantcontacten read and asks pipelinq for its
+		// contact moments (specify-capability-rows 15.1); by name, so pipelinq boots without integriq.
+		$context->registerEventListener(event: CustomerContactsQueryListener::EVENT, listener: CustomerContactsQueryListener::class);
 	}//end registerIntegrationListeners()
 
 	/**

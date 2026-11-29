@@ -33,8 +33,9 @@ if (class_exists('\\OCA\\Integriq\\Event\\ConnectionStatusReportedEvent') === fa
 // Integriq's opt-out authority (opt-out-before-send), sent by IntegriqConsentClient.
 // CallEvent (kcc-agent-panel) is in the same list for the same reason:
 // CallEventListener names it as a string, and the shared PHPUnit job installs
-// integriq, where declaring it a second time is a fatal error.
-foreach (['OutboundSendDecisionRequestedEvent', 'OptOutChangeRequestedEvent', 'CallEvent'] as $pipelinqIntegriqEvent) {
+// integriq, where declaring it a second time is a fatal error. CustomerContactsQueryEvent
+// (the klantcontacten read, specify-capability-rows 15.1) likewise.
+foreach (['OutboundSendDecisionRequestedEvent', 'OptOutChangeRequestedEvent', 'CallEvent', 'CustomerContactsQueryEvent'] as $pipelinqIntegriqEvent) {
 	if (class_exists('\\OCA\\Integriq\\Event\\' . $pipelinqIntegriqEvent) === false) {
 		require_once __DIR__ . '/Stubs/Integriq/Event/' . $pipelinqIntegriqEvent . '.php';
 	}
