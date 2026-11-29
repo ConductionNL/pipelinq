@@ -71,12 +71,11 @@ verbs.
 
 ### Requirement: Hand-written service tools take precedence over derived tools
 
-`#[McpTool]`-attributed service methods (OpenRegister's `AttributeToolProvider`, ADR-063
-chain 3) SHALL take precedence over a schema-derived tool on tool-id collision, and SHALL
-be self-suppressed (not registered) on collision with any other provider's id. Pipelinq's
+`#[McpTool]`-attributed service methods (ADR-063 chain 3) SHALL take precedence over a schema-derived tool on tool-id collision, and SHALL
+be self-suppressed on collision with any other provider's id. Pipelinq's
 curated tools SHALL be declared only via `#[McpTool]` on public methods of the classes
-listed in `PipelinqScannableServices` (the `IMcpScannableServices::pipelinq` opt-in,
-listing only `LeadService` and `TicketService`). Pipelinq SHALL ship no
+in the `IMcpScannableServices::pipelinq` opt-in (`PipelinqScannableServices`: only
+`LeadService` and `TicketService`). Pipelinq SHALL ship no
 `IMcpToolProvider` implementation of its own.
 
 **Feature tier**: V1
@@ -86,7 +85,7 @@ listing only `LeadService` and `TicketService`). Pipelinq SHALL ship no
 `@e2e exclude` DI-wiring + PHP-reflection invariant at OpenRegister tool-discovery time; observable output is a tool registry, not a page. Asserted by reflection unit tests on the fourteen attributed methods and by the existing `PipelinqScannableServicesTest`.
 
 - **WHEN** OpenRegister enumerates MCP tool providers
-- **THEN** reflection over `LeadService` and `TicketService` registers exactly fourteen curated ids
+- **THEN** OpenRegister's `AttributeToolProvider`, reflecting over `LeadService` and `TicketService`, registers exactly fourteen curated ids
 - **AND** on `LeadService` they are `pipelinq.createLead`, `pipelinq.updateLead`, `pipelinq.winLead`, `pipelinq.loseLead`, `pipelinq.pipelineForecast`
 - **AND** on `TicketService` they are `pipelinq.logContactmoment`, `pipelinq.createTicket`, `pipelinq.updateTicket`, `pipelinq.startTicket`, `pipelinq.completeTicket`, `pipelinq.convertTicket`, `pipelinq.resolveTicket`, `pipelinq.rejectTicket`, `pipelinq.closeTicket`
 - **AND** none collides with a derived `pipelinq.{schema}.{verb}` id, so the precedence rule remains a discovery-time safety net
@@ -122,8 +121,8 @@ Pipelinq SHALL expose `#[McpTool]`-attributed methods for every curated CRM writ
 write SHALL go through the app's own OpenRegister write path (`LeadService` through
 `ObjectService->saveObject`, `TicketService` through `TicketService::save()`) and SHALL
 validate its arguments first, then authorize, then act (the decidesk `lib/Mcp/`
-discipline). A denied write SHALL return a `forbidden` envelope, an invalid call
-`invalid_arguments`, a missing object `not_found`; never a partial or empty success.
+discipline). A denied write SHALL return `forbidden`, an invalid call
+`invalid_arguments`, a missing object `not_found`; never a partial success.
 
 **Feature tier**: V1
 
