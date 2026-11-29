@@ -167,7 +167,7 @@ class ExportSchemaFieldsTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('findAll')->willReturn($rows);
 
-		return new ExportDataService($this->container(properties: $properties), $appConfig, $objects);
+		return new ExportDataService(container: $this->container(properties: $properties), appConfig: $appConfig, objectService: $objects);
 	}//end service()
 
 	/**
