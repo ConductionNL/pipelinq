@@ -175,7 +175,7 @@ class SubscriptionServiceTest extends TestCase {
 
 		$this->assertSame('accepted', $result['status']);
 		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news']);
-		$this->assertCount(1, $rows);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
 		$this->assertSame('pending', $rows[0]['state']);
 		$this->assertSame('public-signup', $rows[0]['source']);
 		$this->assertCount(1, $this->sent);
@@ -368,6 +368,28 @@ class SubscriptionServiceTest extends TestCase {
 		$this->assertSame('soft-opt-in', $this->consentWrites[0]['lawfulBasis']);
 		$this->assertTrue($this->consentWrites[0]['evidence']['objectionOffered']);
 	}//end testSoftOptInRecordsItsGround()
+
+	/**
+	 * A list added from the preference centre creates a confirmed membership,
+	 * through a pending create because the lifecycle starts every row there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
+	 */
+	public function testPreferenceCentreAddsANewConfirmedMembership(): void {
+		$added = $this->service->confirmForContact(
+			listId: 'list-news',
+			contactId: 'contact-new',
+			email: 'nieuw@utrecht.nl',
+		);
+
+		$this->assertTrue(condition: $added);
+		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['contactId' => 'contact-new']);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: 'confirmed', actual: $rows[0]['state']);
+		$this->assertSame(expected: 'preference-centre', actual: $rows[0]['source']);
+	}//end testPreferenceCentreAddsANewConfirmedMembership()
 
 	/**
 	 * A soft opt-in without the objection recorded is refused outright.
@@ -616,6 +638,10 @@ class SubscriptionServiceTest extends TestCase {
 			public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
 				$key = $id;
 				if ($key === null || $key === '') {
+					// OpenRegister's declared lifecycle: a new membership starts pending.
+					if ($schemaSlug === 'subscription' && (string)($payload['state'] ?? 'pending') !== 'pending') {
+						return null;
+					}
 					$this->seq++;
 					$key = $schemaSlug . '-' . $this->seq;
 				}
@@ -833,6 +859,8 @@ class SubscriptionServiceTest extends TestCase {
 				'source' => 'seed',
 				'lawfulBasis' => 'consent',
 			],
+			// An existing row: written with its id, so the store's pending-on-create rule does not apply.
+			id: 'seed-' . $listId . '-' . $contactId . '-' . $email,
 		);
 
 		return $this->store->idOf($saved);
