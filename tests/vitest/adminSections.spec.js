@@ -15,8 +15,9 @@ import { describe, expect, it } from 'vitest'
 import en from '../../l10n/en.json'
 import nl from '../../l10n/nl.json'
 import sections from '../../src/views/settings/adminSections.json'
+import { adminPageSource } from './support/adminPageSource.js'
 
-const settings = readFileSync(resolve(__dirname, '../../src/views/settings/Settings.vue'), 'utf8')
+const settings = adminPageSource()
 
 /**
  * Every text a section shows: its name, description and each field's
@@ -100,7 +101,7 @@ describe('the declared admin sections', () => {
 		}
 		expect(Object.keys(guards).sort()).toEqual(Object.keys(sections).sort())
 		for (const [id, guard] of Object.entries(guards)) {
-			expect(settings, id).toMatch(new RegExp(`<CnSettingsFieldsSection\\s+v-if="${guard.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\s+v-bind="sections\\.${id}"`))
+			expect(settings, id).toMatch(new RegExp(`<CnSettingsFieldsSection\\s+v-if="${guard.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"(?:\\s+id="[^"]+")?\\s+v-bind="sections\\.${id}"`))
 		}
 	})
 })

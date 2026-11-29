@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+import { adminPageSource } from './support/adminPageSource.js'
 
 const axiosMock = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }))
 
@@ -200,10 +201,7 @@ describe('ServiceAccountPicker', () => {
 			),
 			'utf8',
 		)
-		const settings = readFileSync(
-			resolve(__dirname, '../../src/views/settings/Settings.vue'),
-			'utf8',
-		)
+		const settings = adminPageSource()
 		expect(background).toContain('<ServiceAccountPicker')
 		expect(background).toContain(
 			"'/apps/pipelinq/api/background/service-account'",
