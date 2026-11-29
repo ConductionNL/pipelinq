@@ -46,6 +46,7 @@ const DECLARED_KEYS = [
 	'social-threads',
 	'berichtenbox',
 	'mail-provider',
+	'matomo',
 ]
 
 /** Integriq's objects endpoint for the connection rows. */

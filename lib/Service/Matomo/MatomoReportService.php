@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Matomo;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
@@ -107,6 +108,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 * @param BrokerCredentialReader $credentials Reads a credential's status, never its secret.
 	 * @param CampaignService $campaigns Our own campaigns, to match rows onto.
 	 * @param IAppConfig $appConfig Pipelinq app config.
+	 * @param ConnectionReportServiceInterface $connections Tells integriq's `matomo` row how a read went.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
@@ -115,6 +117,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 		private BrokerCredentialReader $credentials,
 		private CampaignService $campaigns,
 		private IAppConfig $appConfig,
+		private ConnectionReportServiceInterface $connections,
 	) {
 	}//end __construct()
 
@@ -124,25 +127,73 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 * @param string $from Window start `YYYY-MM-DD`.
 	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
 	 *
+	 * The page's answer is unchanged by a failed call (that report is empty).
+	 * How the read went is told to integriq's `matomo` connection row: the
+	 * first failed or refused call gives the row its reason.
+	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, campaigns[], referrerTypes[], goals}`.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
+	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function report(string $from, string $to): array {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
+			$this->connections->reportMatomoRead(outcome: $refusal);
 			return ($refusal + ['from' => $from, 'to' => $to, 'campaigns' => [], 'referrerTypes' => [], 'goals' => []]);
 		}
 
-		$out = ['connected' => true, 'reason' => '', 'from' => $from, 'to' => $to];
+		$out     = ['connected' => true, 'reason' => '', 'from' => $from, 'to' => $to];
+		$failure = null;
 		foreach (self::REPORTS as $name => $method) {
-			$out[$name] = $this->fetch(method: $method, range: ($from . ',' . $to));
+			$result     = $this->fetch(method: $method, range: ($from . ',' . $to));
+			$failure    = ($failure ?? self::readFailure(result: $result));
+			$out[$name] = ($result->json() ?? []);
 		}
 
 		$out['campaigns'] = $this->matchCampaigns(rows: (array)$out['campaigns']);
 
+		$this->connections->reportMatomoRead(outcome: ($failure ?? ['connected' => true, 'failure' => '', 'reason' => '']));
+
 		return $out;
 	}//end report()
+
+	/**
+	 * Why one call of a read failed, or null when Matomo answered it.
+	 *
+	 * A call can fail at the source (the egress result carries why), or
+	 * Matomo can answer it with its own error body, which is how it refuses a
+	 * token: `{"result": "error", "message": "..."}`. An answer that is not
+	 * JSON counts as failed too, because no report can be read from it.
+	 *
+	 * @param EgressResult $result The call's result.
+	 *
+	 * @return array{connected: false, failure: string, reason: string}|null
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	public static function readFailure(EgressResult $result): ?array {
+		if ($result->succeeded === false) {
+			$reason = trim($result->reason);
+			if ($reason === '') {
+				$reason = 'The Matomo source did not answer.';
+			}
+
+			return ['connected' => false, 'failure' => ($result->failure ?? EgressResult::UNAVAILABLE), 'reason' => $reason];
+		}
+
+		$decoded = $result->json();
+		if ($decoded === null) {
+			return ['connected' => false, 'failure' => EgressResult::UNPARSABLE, 'reason' => 'Matomo answered with something that is not JSON.'];
+		}
+
+		if (($decoded['result'] ?? null) === 'error') {
+			$message = trim((string)($decoded['message'] ?? ''));
+			return ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => trim('Matomo refused the read. ' . $message)];
+		}
+
+		return null;
+	}//end readFailure()
 
 	/**
 	 * Why this read cannot happen, or null when it can.
@@ -227,15 +278,15 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	}//end looksLikeAToken()
 
 	/**
-	 * One report, as rows.
+	 * One report call.
 	 *
 	 * @param string $method The Matomo API method.
 	 * @param string $range  The window as `start,end`.
 	 *
-	 * @return array<int|string, mixed> The rows, or an empty list.
+	 * @return EgressResult The call's result.
 	 */
-	private function fetch(string $method, string $range): array {
-		$result = $this->egress->read(
+	private function fetch(string $method, string $range): EgressResult {
+		return $this->egress->read(
 			configKey: self::SOURCE_KEY,
 			endpoint: self::ENDPOINT,
 			config: [
@@ -250,13 +301,6 @@ class MatomoReportService implements MatomoReportServiceInterface {
 				],
 			],
 		);
-
-		$decoded = $result->json();
-		if ($decoded === null) {
-			return [];
-		}
-
-		return $decoded;
 	}//end fetch()
 
 	/**

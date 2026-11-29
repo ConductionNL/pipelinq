@@ -9106,6 +9106,7 @@
         "%n contacts in this segment have no consent for {channel}. Choose how to continue.": "%n contacts in this segment have no consent for {channel}. Choose how to continue.",
         "Consent missing": "Consent missing",
         "Unsubscribe link found in the template": "Unsubscribe link found in the template",
+        "Web analytics": "Web analytics",
         "Telephony": "Telephony",
         "Linked to the request it was about": "Linked to the request it was about",
         "The outcome is noted": "The outcome is noted",

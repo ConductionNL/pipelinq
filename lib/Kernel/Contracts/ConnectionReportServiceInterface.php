@@ -59,4 +59,15 @@ interface ConnectionReportServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
 	 */
 	public function reportSocialReadiness(array $readiness): array;
+
+	/**
+	 * Report how the last Matomo read went for the `matomo` row.
+	 *
+	 * @param array<string, mixed> $outcome `{connected, failure, reason}` from MatomoReportService.
+	 *
+	 * @return bool True when the report was dispatched.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	public function reportMatomoRead(array $outcome): bool;
 }//end interface
