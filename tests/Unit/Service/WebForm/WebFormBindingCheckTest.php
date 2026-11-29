@@ -111,7 +111,7 @@ class WebFormBindingCheckTest extends TestCase {
 
 		$this->assertCount(1, $this->validator->calls);
 		$this->assertSame('ticket', $this->validator->calls[0]['schema']);
-		$this->assertSame(['audience' => null], $this->validator->calls[0]['options']);
+		$this->assertSame(expected: ['audience' => null], actual: $this->validator->calls[0]['options']);
 		$this->assertSame('title', $this->validator->calls[0]['mapping']['fields'][0]['property']);
 	}//end testValidFormHasNoFindings()
 
