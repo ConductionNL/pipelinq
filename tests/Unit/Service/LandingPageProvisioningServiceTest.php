@@ -129,7 +129,9 @@ class LandingPageProvisioningServiceTest extends TestCase {
 
 		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination());
 
-		return new class ($installed, $dispatcher, $campaigns, $appConfig, $forms, $this->createMock(LoggerInterface::class)) extends LandingPageProvisioningService {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		return new class ($installed, $dispatcher, $campaigns, $appConfig, $forms, $logger) extends LandingPageProvisioningService {
 
 			/**
 			 * @param bool $installed What the probe answers.
