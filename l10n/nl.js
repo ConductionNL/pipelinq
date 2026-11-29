@@ -10430,7 +10430,14 @@ OC.L10N.register(
         "Attachments (optional)": "Bijlagen (niet verplicht)",
         "could not be added": "kon niet worden toegevoegd",
         "PDF, image, text or office document, at most 25 MB each and 10 per request.": "Pdf, afbeelding, tekst of kantoordocument, elk hoogstens 25 MB en hoogstens 10 per aanvraag.",
-        "Your request was filed, but these files were not added: {files}": "Uw aanvraag is ingediend, maar deze bestanden zijn niet toegevoegd: {files}"
+        "Your request was filed, but these files were not added: {files}": "Uw aanvraag is ingediend, maar deze bestanden zijn niet toegevoegd: {files}",
+        "{minutes} min written down.": "{minutes} min genoteerd.",
+        "Book on": "Boeken op",
+        "Search a client": "Zoek een klant",
+        "Search a lead": "Zoek een lead",
+        "Timer": "Timer",
+        "What did you work on?": "Waar heb je aan gewerkt?",
+        "Write down your hours, also without a connection.": "Noteer je uren, ook zonder verbinding."
     },
     "nplurals=2; plural=(n != 1);"
 )
