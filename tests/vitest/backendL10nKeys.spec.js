@@ -17,10 +17,14 @@ import { describe, expect, it } from 'vitest'
 const require = createRequire(import.meta.url)
 const {
 	backendKeys,
+	callArguments,
 	concatenatedLiterals,
 	phpCode,
 	dynamicSitesIn,
+	literalCallKeys,
+	literalValue,
 	literalsIn,
+	missingKeyProblems,
 	pluralForms,
 	scan,
 	siteProblems,
@@ -139,10 +143,60 @@ describe('siteProblems', () => {
 	})
 })
 
+describe('callArguments', () => {
+	it('splits on the commas at its own depth, never inside a quoted sentence', () => {
+		const text = String.raw`t('One, two (three)', [$a, $b]) . 'x'`
+		expect(callArguments(text, 2)).toEqual(["'One, two (three)'", '[$a, $b]'])
+	})
+})
+
+describe('literalValue', () => {
+	it('joins literals glued with a dot and refuses anything else', () => {
+		expect(literalValue(String.raw`'Hello, ' . "world\n"`)).toBe('Hello, world\n')
+		expect(literalValue('$text')).toBe(null)
+		expect(literalValue(`'Hello ' . $name`)).toBe(null)
+		expect(literalValue('')).toBe(null)
+	})
+})
+
+describe('literalCallKeys', () => {
+	it('reads the key of t() and the plural key of n() written at the call', () => {
+		const keys = literalCallKeys(String.raw`<?php
+			$l->t('It may be used, or too old.', [$x]);
+			$this->l10n->t('Line one ' . 'and two');
+			$l->n('%n lead', '%n leads', $count);
+			$l->t($dynamic);
+			$l->n('%n item', $plural, 2);
+		`)
+		expect(keys).toEqual([
+			'It may be used, or too old.',
+			'Line one and two',
+			'_%n lead_::_%n leads_',
+		])
+	})
+})
+
+describe('missingKeyProblems', () => {
+	it('names each key a catalogue lacks once per language', () => {
+		const calls = [
+			{ key: 'Find Client', rel: 'lib/A.php' },
+			{ key: 'Find Client', rel: 'lib/B.php' },
+			{ key: 'Week', rel: 'lib/A.php' },
+		]
+		const problems = missingKeyProblems(calls, {
+			en: { 'Find Client': 'Find Client', Week: 'Week' },
+			nl: { Week: 'Week' },
+		})
+		expect(problems).toEqual([
+			'l10n/nl.json has no key the server translates (lib/A.php): "Find Client"',
+		])
+	})
+})
+
 describe('the app as it ships', () => {
 	const result = scan(ROOT)
 
-	it('declares every dynamic t()/n() site', () => {
+	it('declares every dynamic t()/n() site and has every literal server key in en and nl', () => {
 		expect(result.problems).toEqual([])
 	})
 

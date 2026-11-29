@@ -359,7 +359,12 @@ OC.L10N.register(
         "Rechtmatig belang": "Legitimate interest",
         "VOG-screening": "VOG screening",
         "VOG-screening (extra Justis-vlag)": "VOG screening (extra Justis flag)",
-        "%n recipient has no value for {variable}": ["%n recipient has no value for {variable}","%n recipients have no value for {variable}"]
+        "%n recipient has no value for {variable}": ["%n recipient has no value for {variable}","%n recipients have no value for {variable}"],
+        "_%n item is with you_::_%n items are with you_": ["%n item is with you","%n items are with you"],
+        "_%n must be answered today_::_%n must be answered today_": ["%n must be answered today","%n must be answered today"],
+        "_%n ticket_::_%n tickets_": ["%n ticket","%n tickets"],
+        "_%n lead_::_%n leads_": ["%n lead","%n leads"],
+        "_%n follow-up_::_%n follow-ups_": ["%n follow-up","%n follow-ups"]
     },
     "nplurals=2; plural=(n != 1);"
 )
