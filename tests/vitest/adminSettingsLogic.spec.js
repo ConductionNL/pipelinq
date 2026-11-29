@@ -63,6 +63,7 @@ const { default: ConnectionsTab } = await import('../../src/views/settings/tabs/
 const { default: IntegrationsTab } = await import('../../src/views/settings/tabs/IntegrationsTab.vue')
 const { default: PosTab } = await import('../../src/views/settings/tabs/PosTab.vue')
 const { default: MarketingTab } = await import('../../src/views/settings/tabs/MarketingTab.vue')
+const { default: adminTab } = await import('../../src/views/settings/tabs/adminTab.js')
 
 globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
@@ -84,14 +85,17 @@ function context(component, state = {}) {
 	const props = { config: {}, isAdmin: false, isConfigured: false, ...state }
 	const ctx = { ...props, $emit: vi.fn() }
 	Object.assign(ctx, component.data ? component.data.call(ctx) : {}, state)
-	for (const [name, def] of Object.entries(component.computed || {})) {
+	const mixins = component.mixins || []
+	const computed = Object.assign({}, ...mixins.map((m) => m.computed || {}), component.computed)
+	const methods = Object.assign({}, ...mixins.map((m) => m.methods || {}), component.methods)
+	for (const [name, def] of Object.entries(computed)) {
 		if (name in stores) {
 			Object.defineProperty(ctx, name, { get: () => stores[name], configurable: true })
 		} else {
 			Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
 		}
 	}
-	for (const [name, fn] of Object.entries(component.methods || {})) {
+	for (const [name, fn] of Object.entries(methods)) {
 		ctx[name] = fn.bind(ctx)
 	}
 	return ctx
@@ -190,9 +194,11 @@ describe('tabs', () => {
 	it('draws one component per tab and hands each the configuration', () => {
 		expect(Object.keys(Settings.components).sort()).toEqual(['CnAdminSettingsShell', 'ConnectionsTab', 'GeneralTab', 'IntegrationsTab', 'MarketingTab', 'PortalSettings', 'PosCustomerSettings', 'PosTab'])
 		for (const tab of [GeneralTab, ConnectionsTab, PosTab, MarketingTab]) {
-			expect(Object.keys(tab.props)).toEqual(['config', 'isAdmin', 'isConfigured'])
+			expect(tab.mixins).toEqual([adminTab])
 			expect(tab.emits).toContain('sectionSaved')
 		}
+		expect(Object.keys(adminTab.props)).toEqual(['config', 'isAdmin', 'isConfigured'])
+		expect(adminTab.inheritAttrs).toBe(false)
 	})
 })
 

@@ -154,6 +154,7 @@ import ScorecardManager from '../ScorecardManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { useSettingsStore } from '../../../store/modules/settings.js'
 import adminSections from '../adminSections.json'
+import adminTab from './adminTab.js'
 
 /**
  * Whether the server detected the Shillinq app (IntegrationDetector).
@@ -191,16 +192,7 @@ export default {
 		TicketMailboxSettings,
 	},
 
-	inheritAttrs: false,
-
-	props: {
-		/** The app configuration the page read. */
-		config: { type: Object, required: true },
-		/** Whether the viewer is an administrator. */
-		isAdmin: { type: Boolean, default: false },
-		/** Whether a register is mapped. */
-		isConfigured: { type: Boolean, default: false },
-	},
+	mixins: [adminTab],
 
 	emits: ['configChange', 'sectionSaved'],
 
@@ -263,17 +255,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Hand what a declared section saved to the page, so the other
-		 * sections do not write an older value back.
-		 *
-		 * @param {object} sent What the section sent, by setting key.
-		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-forms-are-declared-sections
-		 */
-		onSectionSaved(sent) {
-			this.$emit('sectionSaved', sent)
-		},
-
 		/**
 		 * Persist xWiki integration settings (xwiki-integration).
 		 *

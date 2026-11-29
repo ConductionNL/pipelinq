@@ -47,6 +47,7 @@ import PosStaffManager from '../PosStaffManager.vue'
 import PosTenderTypeManager from '../PosTenderTypeManager.vue'
 import VatRatesSettings from '../VatRatesSettings.vue'
 import adminSections from '../adminSections.json'
+import adminTab from './adminTab.js'
 
 /**
  * The Kassa tab of the admin page (board PqBeheerKassa): payment providers,
@@ -67,16 +68,7 @@ export default {
 		VatRatesSettings,
 	},
 
-	inheritAttrs: false,
-
-	props: {
-		/** The app configuration the page read. */
-		config: { type: Object, required: true },
-		/** Whether the viewer is an administrator. */
-		isAdmin: { type: Boolean, default: false },
-		/** Whether a register is mapped. */
-		isConfigured: { type: Boolean, default: false },
-	},
+	mixins: [adminTab],
 
 	emits: ['sectionSaved'],
 
@@ -97,18 +89,6 @@ export default {
 		},
 	},
 
-	methods: {
-		/**
-		 * Hand what a declared section saved to the page, so the other
-		 * sections do not write an older value back.
-		 *
-		 * @param {object} sent What the section sent, by setting key.
-		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-forms-are-declared-sections
-		 */
-		onSectionSaved(sent) {
-			this.$emit('sectionSaved', sent)
-		},
-	},
 }
 </script>
 
