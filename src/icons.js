@@ -186,6 +186,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
 import Printer from 'vue-material-design-icons/Printer.vue'
 import ProgressCheck from 'vue-material-design-icons/ProgressCheck.vue'
+import Publish from 'vue-material-design-icons/Publish.vue'
 import Receipt from 'vue-material-design-icons/Receipt.vue'
 import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ReceiptText from 'vue-material-design-icons/ReceiptText.vue'
@@ -460,4 +461,5 @@ export default {
 	Headset,
 	StarCircleOutline,
 	WebBox,
+	Publish,
 }

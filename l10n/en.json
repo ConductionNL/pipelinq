@@ -10463,6 +10463,15 @@
         "Published, needs a check": "Published, needs a check",
         "not yet published": "not yet published",
         "not published": "not published",
-        "{count} this month": "{count} this month"
+        "{count} this month": "{count} this month",
+        "Intake form": "Intake form",
+        "Publish: {form}": "Publish: {form}",
+        "Publishing…": "Publishing…",
+        "Publishing checks the key and the required fields and refuses on any finding.": "Publishing checks the key and the required fields and refuses on any finding.",
+        "This form could not be read.": "This form could not be read.",
+        "Published. Submits of this form now become what it names.": "Published. Submits of this form now become what it names.",
+        "{field} (required)": "{field} (required)",
+        "This form cannot be published yet.": "This form cannot be published yet.",
+        "The form was not published. Check it again and try once more.": "The form was not published. Check it again and try once more."
     }
 }

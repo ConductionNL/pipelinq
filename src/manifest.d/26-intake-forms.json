@@ -13,6 +13,9 @@
 				"sortKey": "title",
 				"sortOrder": "asc",
 				"showViewAction": false,
+				"actions": [
+					{ "id": "view", "label": "Open", "icon": "EyeOutline", "handler": "navigate", "route": "IntakeFormDetail" }
+				],
 				"showAdd": false,
 				"showFormDialog": false,
 				"showEditAction": false,
@@ -30,6 +33,29 @@
 					{ "key": "key", "label": "Key" },
 					{ "key": "status", "label": "Status", "widget": "badge", "formatter": "webFormStatus", "widgetProps": { "colorMap": { "published": "success", "draft": "default", "unpublished": "warning" } } },
 					{ "key": "id", "label": "Submissions", "formatter": "webFormSubmissions", "sortable": false }
+				]
+			}
+		},
+		{
+			"id": "IntakeFormDetail",
+			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeFormulier, panel Publiceren. One website form: its fields auto-render read only (no form builder, decision 179); Publish opens WebFormPublishModal, which shows the source, destination, fields and key, runs POST /api/web-forms/check and stays off while there is a finding. Saving status published runs the same check again on the server (WebFormBindingListener).",
+			"route": "/intake-forms/:id",
+			"type": "detail",
+			"title": "Intake form",
+			"config": {
+				"register": "pipelinq",
+				"schema": "webForm",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"headerActions": [
+					{
+						"id": "publish",
+						"label": "Publish",
+						"type": "open-modal",
+						"target": "WebFormPublishModal",
+						"icon": "Publish",
+						"props": { "formId": "@objectId" },
+						"visibleWhen": { "field": "status", "op": "neq", "value": "published" }
+					}
 				]
 			}
 		}

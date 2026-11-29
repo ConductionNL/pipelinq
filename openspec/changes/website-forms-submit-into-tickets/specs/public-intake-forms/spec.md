@@ -75,6 +75,27 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 
 @e2e exclude the counts and the check need published forms with submits on a live instance; asserted by PHPUnit (WebFormSubmissionCountTest, WebFormOverviewTest, WebFormIntakeServiceTest, WebFormCheckControllerTest) and Vitest (intakeForms.spec.js), and owed in the live pass (decision 139)
 
+### Requirement: An admin publishes a website form from its page after the check
+
+Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeFormulier, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
+
+#### Scenario: A form with findings cannot be published
+- **GIVEN** the draft form "Contactformulier website" whose key another published form uses and whose required `title` no field fills
+- **WHEN** an admin opens Publish on its page
+- **THEN** both findings are listed and Publish is unavailable
+
+#### Scenario: A form without findings is published
+- **GIVEN** a draft form the check finds nothing in
+- **WHEN** an admin publishes it
+- **THEN** the form is saved with status `published`
+
+#### Scenario: The server's refusal is shown
+- **GIVEN** a form that passed the check but changed before it was saved
+- **WHEN** the save is refused
+- **THEN** the refusal is shown and the form stays as it was
+
+@e2e exclude needs a live instance with OpenRegister's form destination validator; asserted by Vitest (webFormPublish.spec.js, mounted) and PHPUnit (WebFormCheckControllerTest, WebFormBindingListenerTest), and owed in the live pass (decision 139)
+
 ## MODIFIED Requirements
 
 ### Requirement: Forms are provided by the Forms leaf, not an in-app builder

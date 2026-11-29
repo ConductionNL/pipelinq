@@ -10372,7 +10372,16 @@ OC.L10N.register(
         "Published, needs a check": "Gepubliceerd, controle nodig",
         "not yet published": "nog niet gepubliceerd",
         "not published": "niet gepubliceerd",
-        "{count} this month": "{count} deze maand"
+        "{count} this month": "{count} deze maand",
+        "Intake form": "Intakeformulier",
+        "Publish: {form}": "Publiceren: {form}",
+        "Publishing…": "Publiceren…",
+        "Publishing checks the key and the required fields and refuses on any finding.": "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout.",
+        "This form could not be read.": "Dit formulier kon niet worden gelezen.",
+        "Published. Submits of this form now become what it names.": "Gepubliceerd. Inzendingen van dit formulier worden nu wat het noemt.",
+        "{field} (required)": "{field} (verplicht)",
+        "This form cannot be published yet.": "Dit formulier kan nog niet worden gepubliceerd.",
+        "The form was not published. Check it again and try once more.": "Het formulier is niet gepubliceerd. Controleer het opnieuw en probeer het nog eens."
     },
     "nplurals=2; plural=(n != 1);"
 )
