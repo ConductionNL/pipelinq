@@ -527,7 +527,7 @@ const ADMIN_TABS = [
  * their tab; the section they named is returned so the page can scroll to it.
  *
  * @return {{tab: string, section: string}} A tab id and a section id ('' for none).
- * @spec openspec/changes/admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
 function tabFromAddress() {
 	const fragment = window.location.hash.replace(/^#/, '')
@@ -552,7 +552,7 @@ function tabFromAddress() {
  *
  * @param {string|null} id A candidate tab id.
  * @return {boolean}
- * @spec openspec/changes/admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
 function isAdminTab(id) {
 	return ADMIN_TABS.some((tab) => tab.id === id)
@@ -724,7 +724,7 @@ export default {
 		 * the shell follows.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		posCustomerLookupUrl() {
 			return '#pos-lookup'
@@ -855,7 +855,7 @@ export default {
 		 * scrolls nowhere and is dropped.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		scrollToPendingSection() {
 			const id = this.pendingSection

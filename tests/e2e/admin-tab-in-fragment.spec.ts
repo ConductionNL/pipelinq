@@ -7,7 +7,7 @@
  * Koppelingen, clicking a tab writes its id into the fragment, and a link
  * written before (`?tab=<id>#<section>`) lands on `#<id>` with its tab open.
  *
- * @e2e admin-tab-in-fragment/admin-settings::an-old-tab-link-still-opens-its-tab-and-section
+ * @e2e admin-settings::an-old-tab-link-still-opens-its-tab-and-section
  */
 import { expect, test } from '@playwright/test'
 
