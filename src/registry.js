@@ -187,6 +187,7 @@ import LinkSubmissionToClientModal from './modals/LinkSubmissionToClientModal.vu
 import PrintReceiptModal from './modals/PrintReceiptModal.vue'
 import SendQuoteModal from './modals/SendQuoteModal.vue'
 import WebFormBindingModal from './modals/WebFormBindingModal.vue'
+import WebFormLinkFormsModal from './modals/WebFormLinkFormsModal.vue'
 import WebFormPublishModal from './modals/WebFormPublishModal.vue'
 import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
 // --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
@@ -1340,6 +1341,12 @@ const registry = {
 	WebFormBindingModal: {
 		kind: 'modal',
 		component: WebFormBindingModal,
+		propsSchema: null,
+	},
+	// Link a form from Nextcloud Forms as a draft website form (board PqIntakeFormulier).
+	WebFormLinkFormsModal: {
+		kind: 'modal',
+		component: WebFormLinkFormsModal,
 		propsSchema: null,
 	},
 	// Publish a website form after the check (board PqIntakeFormulier, panel Publiceren).

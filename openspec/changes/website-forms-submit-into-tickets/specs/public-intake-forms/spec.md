@@ -117,6 +117,22 @@ The page of a website form bound to a Nextcloud Forms form SHALL offer a binding
 
 @e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormBinding.spec.js, mounted) and PHPUnit (WebFormBindingOptionsTest, WebFormCheckControllerTest), and owed in the live pass (decision 139)
 
+### Requirement: An admin links a form from Nextcloud Forms as a draft website form
+
+The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIntakeFormulier). It SHALL offer the Nextcloud Forms forms the admin owns or that are shared with them, each once, and what a submit becomes (a request, a report or a complaint). Linking SHALL save a draft website form bound to the chosen form (`formsFormId`), named after it unless the admin typed another name, with a key made from the name (lowercase letters, digits and dashes) and the fixed values ticket type and channel website, and SHALL open its page, where its questions are linked and it is published. A draft SHALL take no submits. The questions SHALL stay in Nextcloud Forms; pipelinq builds no form (decision 179). Without a Forms form to link, the dialog SHALL say so.
+
+#### Scenario: A Forms form is linked as a draft
+- **GIVEN** the admin owns the Nextcloud Forms form 5 "Melding openbare ruimte"
+- **WHEN** they link it as a report
+- **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
+
+#### Scenario: No form to link
+- **GIVEN** the admin has no Nextcloud Forms form, owned or shared
+- **WHEN** they open Link a form from Nextcloud Forms
+- **THEN** the dialog says there is no form to link
+
+@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormLink.spec.js, mounted), and owed in the live pass (decision 139)
+
 ## MODIFIED Requirements
 
 ### Requirement: Forms are provided by the Forms leaf, not an in-app builder
