@@ -844,7 +844,7 @@ The Pipelinq admin page MUST draw a tab strip with the tabs Algemeen, Koppelinge
 - **AND** the Koppelingen tab MUST be open and the page MUST scroll to the telephony section once it renders
 
 #### Scenario: Algemeen does not check xWiki
-@e2e exclude Asserted in tests/vitest/adminSettingsMounted.spec.js (a lazy shell that draws only Algemeen) and tests/vitest/adminSettingsLogic.spec.js.
+@e2e tests/e2e/admin-tab-components.spec.ts
 - **GIVEN** an administrator on /settings/admin/pipelinq
 - **WHEN** the page opens on Algemeen
 - **THEN** the page MUST NOT request /apps/pipelinq/api/xwiki/status
