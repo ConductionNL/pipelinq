@@ -5,7 +5,10 @@
  *
  * States: `week` (the free slots of a working week), `form` (one chosen slot
  * with name, email, subject and how to meet), `done` (the confirmation) and
- * `invalid` (a link nobody holds). Every step is a plain link or form post.
+ * `invalid` (a link nobody holds). From the address in the confirmation:
+ * `appointment` (the booked appointment with Cancel and Move), `cancelled`
+ * (it was cancelled now) and `closed` (cancelled before, or started). Every
+ * step is a plain link or form post.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,6 +25,42 @@ $view = $_;
 <?php if ($view['state'] === 'invalid') { ?>
 	<h2><?php p($l->t('This link does not work')); ?></h2>
 	<p><?php p($l->t('The booking link is not valid or has been switched off. Ask the sender for a new one.')); ?></p>
+<?php } elseif (in_array($view['state'], ['appointment', 'cancelled', 'closed'], true)) { ?>
+	<header class="pq-booking__head">
+		<h2><?php p($l->t('Your appointment with %s', [$view['owner']])); ?></h2>
+	</header>
+	<div class="pq-booking__appointment" data-testid="booking-link-appointment">
+		<p class="pq-booking__chosen"><strong><?php p($view['slot']['label']); ?></strong></p>
+		<?php if ($view['howLine'] !== '') { ?>
+			<p><?php p($view['howLine']); ?></p>
+		<?php } ?>
+		<?php if ($view['subject'] !== '') { ?>
+			<p><?php p($l->t('About: %s', [$view['subject']])); ?></p>
+		<?php } ?>
+		<p class="pq-booking__foot"><?php p($l->t('Times in %s.', [$view['zone']])); ?></p>
+	</div>
+	<?php if ($view['state'] === 'appointment') { ?>
+		<form method="post" action="<?php p($view['changeAction']); ?>" class="pq-booking__form pq-booking__manage">
+			<button type="submit" name="do" value="move" class="primary" data-testid="booking-link-move"><?php p($l->t('Pick another moment')); ?></button>
+			<button type="submit" name="do" value="cancel" data-testid="booking-link-cancel"><?php p($l->t('Cancel appointment')); ?></button>
+		</form>
+		<p class="pq-booking__foot"><?php p($l->t('Another moment cancels this appointment first; then you pick a new one.')); ?></p>
+	<?php } elseif ($view['state'] === 'cancelled') { ?>
+		<p class="pq-booking__done" role="status" data-testid="booking-link-cancelled">
+			<strong><?php p($l->t('The appointment is cancelled.')); ?></strong>
+		</p>
+		<p><?php p($l->t('%s has been told.', [$view['owner']])); ?></p>
+		<p><a href="<?php p($view['weekUrl']); ?>"><?php p($l->t('Book a new appointment')); ?></a></p>
+	<?php } else { ?>
+		<p class="pq-booking__notice" role="alert" data-testid="booking-link-closed"><?php
+		if ($view['wasCancelled'] === true) {
+			p($l->t('This appointment was cancelled.'));
+		} else {
+			p($l->t('This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.'));
+		}
+		?></p>
+		<p><a href="<?php p($view['weekUrl']); ?>"><?php p($l->t('Book a new appointment')); ?></a></p>
+	<?php } ?>
 <?php } else { ?>
 	<header class="pq-booking__head">
 		<h2><?php p($l->t('Appointment with %s', [$view['owner']])); ?></h2>

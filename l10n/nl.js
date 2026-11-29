@@ -10412,7 +10412,21 @@ OC.L10N.register(
         "A submit becomes": "Een inzending wordt",
         "Name in pipelinq": "Naam in pipelinq",
         "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.": "Geen formulier uit Nextcloud Forms om te koppelen: maak er eerst een in Nextcloud Forms, of vraag de eigenaar het met je te delen.",
-        "Form {id}": "Formulier {id}"
+        "Form {id}": "Formulier {id}",
+        "To move or cancel the appointment: %s": "Afspraak verzetten of afzeggen: %s",
+        "%s cancelled the appointment booked through your link": "%s heeft de afspraak via uw link afgezegd",
+        "%s cancelled the appointment booked through your booking link.": "%s heeft de afspraak die via uw boekingslink is gemaakt afgezegd.",
+        "The appointment is still in your calendar: remove it from your calendar.": "De afspraak staat nog in uw agenda: haal hem uit uw agenda.",
+        "Your earlier appointment is cancelled. Pick a new moment.": "Uw eerdere afspraak is afgezegd. Kies een nieuw moment.",
+        "Times in %s.": "Tijden in %s.",
+        "Cancel appointment": "Afspraak afzeggen",
+        "Another moment cancels this appointment first; then you pick a new one.": "Een ander moment zegt deze afspraak eerst af; daarna kiest u een nieuw moment.",
+        "The appointment is cancelled.": "De afspraak is afgezegd.",
+        "%s has been told.": "%s is op de hoogte gebracht.",
+        "Book a new appointment": "Nieuwe afspraak maken",
+        "This appointment was cancelled.": "Deze afspraak is afgezegd.",
+        "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.": "Deze afspraak is begonnen of voorbij en kan hier niet meer worden gewijzigd. Antwoord in plaats daarvan op de bevestigingsmail.",
+        "cancelled by the booker": "afgezegd door de boeker"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -193,7 +193,7 @@ class BookingLinkService {
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
 				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email, 'channel' => $channel] + $booker),
-				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? '')],
+				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? ''), 'token' => $token],
 			]
 		);
 		if ($written === false) {

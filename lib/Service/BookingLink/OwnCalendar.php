@@ -8,7 +8,7 @@
  * user's own calendars count; a calendar a colleague shares with them neither
  * blocks a slot nor receives a booking. An event marked free (TRANSP
  * TRANSPARENT) or cancelled does not block a slot. A booking written here is
- * also listed for the user under "Booked through the link" (`BookingLinkLog`)
+ * also listed (with the event's UID, so a cancellation can name it) for the user under "Booked through the link" (`BookingLinkLog`)
  * and confirmed to both sides by mail (`BookingLinkConfirmation`).
  *
  * @category Service
@@ -119,7 +119,8 @@ class OwnCalendar {
 	 * @param DateTimeImmutable    $end    End of the slot.
 	 * @param array<string, mixed> $text   `summary` and `description` (the event's title and description),
 	 *                                     and optionally `listed`: `name`, `email`, `channel` and `subject` of the
-	 *                                     booker, for the list and the confirmation.
+	 *                                     booker, and `token` (the link booked through), for the list and the
+	 *                                     confirmation.
 	 *
 	 * @return bool False when the user has no calendar a booking can be written to.
 	 *
@@ -138,8 +139,12 @@ class OwnCalendar {
 				->setDescription((string)$text['description']);
 			$event->createInCalendar($calendar);
 			if (is_array($text['listed'] ?? null) === true) {
-				$this->log->record(owner: $userId, booking: ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)] + $text['listed']);
-				$this->confirmation->confirm(owner: $userId, booking: ['start' => $start, 'end' => $end] + $text['listed'], ics: $event->toIcs());
+				$ics = $event->toIcs();
+				$ref = $this->log->record(
+					owner: $userId,
+					booking: ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM), 'uid' => self::uidOf(ics: $ics)] + $text['listed']
+				);
+				$this->confirmation->confirm(owner: $userId, booking: ['start' => $start, 'end' => $end, 'ref' => $ref] + $text['listed'], ics: $ics);
 			}
 
 			return true;
@@ -147,6 +152,25 @@ class OwnCalendar {
 
 		return false;
 	}//end book()
+
+	/**
+	 * The UID of the one event in an iCalendar text, or '' when it names none.
+	 *
+	 * @param string $ics The iCalendar text.
+	 *
+	 * @return string The UID.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public static function uidOf(string $ics): string {
+		// Unfold continuation lines (RFC 5545 3.1) before reading the property.
+		$unfolded = (string)preg_replace('/\r?\n[ \t]/', '', $ics);
+		if (preg_match('/^UID(?:;[^:\r\n]*)?:([^\r\n]+)$/mi', $unfolded, $match) === 1) {
+			return trim($match[1]);
+		}
+
+		return '';
+	}//end uidOf()
 
 	/**
 	 * The principal's own calendars: shared and deleted calendars are left out.

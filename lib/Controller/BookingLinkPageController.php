@@ -6,7 +6,9 @@
  * The page a recipient opens from a user's personal booking link (board
  * PqBoekingslink, right half): a working week with only the free slots in
  * that user's calendar, the chosen slot with name, email, subject and how to
- * meet, and the confirmation. It is a plain server-rendered guest page: every
+ * meet, and the confirmation. From the address in the confirmation the
+ * booker opens their appointment again to cancel it, or to move it: cancel
+ * and pick a new moment from the same week. It is a plain server-rendered guest page: every
  * step is a link or a form post, so it works without JavaScript. The token in
  * the link is the whole authorisation; a token nobody holds answers 404 and
  * counts towards brute-force throttling.
@@ -30,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkAppointments;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\AppFramework\Controller;
@@ -62,7 +65,8 @@ class BookingLinkPageController extends Controller {
 	 * @param IRequest           $request  The HTTP request.
 	 * @param BookingLinkService $bookings The slots and bookings.
 	 * @param BookingLinkText    $text     Days, times and notices in the visitor's language.
-	 * @param IURLGenerator      $urls     Builds the page's own links.
+	 * @param IURLGenerator           $urls         Builds the page's own links.
+	 * @param BookingLinkAppointments $appointments The appointments booked through the link.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
@@ -71,6 +75,7 @@ class BookingLinkPageController extends Controller {
 		private readonly BookingLinkService $bookings,
 		private readonly BookingLinkText $text,
 		private readonly IURLGenerator $urls,
+		private readonly BookingLinkAppointments $appointments,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -173,6 +178,112 @@ class BookingLinkPageController extends Controller {
 
 		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice, 'status' => $status]);
 	}//end book()
+
+	/**
+	 * The appointment behind the address in the confirmation, with Cancel and Move.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $ref   The booking's reference.
+	 *
+	 * @return TemplateResponse The page.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
+	public function appointment(string $token, string $ref): TemplateResponse {
+		$found = $this->appointments->find(token: $token, ref: $ref);
+		if (in_array($found['state'], [BookingLinkAppointments::UNKNOWN_LINK, BookingLinkAppointments::UNKNOWN_APPOINTMENT], true) === true) {
+			return $this->invalid();
+		}
+
+		return $this->appointmentPage(token: $token, ref: $ref, found: $found);
+	}//end appointment()
+
+	/**
+	 * Cancel the appointment, or cancel it and go to the week to pick a new moment.
+	 *
+	 * The form posts `do`: `cancel` or `move`.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $ref   The booking's reference.
+	 *
+	 * @return TemplateResponse The page.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 300)]
+	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
+	public function change(string $token, string $ref): TemplateResponse {
+		$do = (string)$this->request->getParam('do', '');
+		if (in_array($do, ['cancel', 'move'], true) === false) {
+			$found = $this->appointments->find(token: $token, ref: $ref);
+			if (in_array($found['state'], [BookingLinkAppointments::UNKNOWN_LINK, BookingLinkAppointments::UNKNOWN_APPOINTMENT], true) === true) {
+				return $this->invalid();
+			}
+
+			return $this->appointmentPage(token: $token, ref: $ref, found: $found, status: Http::STATUS_BAD_REQUEST);
+		}
+
+		$outcome = $this->appointments->cancel(token: $token, ref: $ref);
+		if (in_array($outcome, [BookingLinkAppointments::UNKNOWN_LINK, BookingLinkAppointments::UNKNOWN_APPOINTMENT], true) === true) {
+			return $this->invalid();
+		}
+
+		$found = $this->appointments->find(token: $token, ref: $ref);
+		if ($outcome !== BookingLinkAppointments::CANCELLED_NOW) {
+			return $this->appointmentPage(token: $token, ref: $ref, found: $found, status: Http::STATUS_CONFLICT);
+		}
+
+		if ($do === 'move') {
+			$calendar = $this->bookings->week(token: $token, date: '');
+			if ($calendar !== null) {
+				return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $this->text->notice(key: BookingLinkText::MOVING)]);
+			}
+		}
+
+		return $this->appointmentPage(token: $token, ref: $ref, found: ['state' => 'cancelled-now'] + $found);
+	}//end change()
+
+	/**
+	 * Render the appointment page.
+	 *
+	 * @param string               $token  The token from the link.
+	 * @param string               $ref    The booking's reference.
+	 * @param array<string, mixed> $found  The appointment as `BookingLinkAppointments::find()` gave it; its
+	 *                                     `state` picks what the page offers.
+	 * @param int                  $status The HTTP status.
+	 *
+	 * @return TemplateResponse The page.
+	 */
+	private function appointmentPage(string $token, string $ref, array $found, int $status=Http::STATUS_OK): TemplateResponse {
+		$appointment = (array)$found['appointment'];
+		$zone = (string)$found['zone'];
+		$state = match ((string)$found['state']) {
+			BookingLinkAppointments::OPEN => 'appointment',
+			'cancelled-now' => 'cancelled',
+			default => 'closed',
+		};
+
+		return $this->render(
+			parameters: [
+				'state' => $state,
+				'owner' => (string)$found['owner'],
+				'zone' => $zone,
+				'slot' => $this->text->slot(slot: ['start' => (string)$appointment['start'], 'end' => (string)$appointment['end']], zone: $zone),
+				'howLine' => $this->text->how(channel: (string)$appointment['channel']),
+				'subject' => (string)$appointment['subject'],
+				'wasCancelled' => ((string)$found['state'] === BookingLinkAppointments::CANCELLED),
+				'changeAction' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.change', ['token' => $token, 'ref' => $ref]),
+				'weekUrl' => $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]),
+			],
+			status: $status
+		);
+	}//end appointmentPage()
 
 	/**
 	 * The page for a link nobody holds; counts towards brute-force throttling.
