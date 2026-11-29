@@ -193,7 +193,7 @@ class BookingLinkService {
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
 				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email, 'channel' => $channel] + $booker),
-				'listed' => ['name' => $name, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? '')],
+				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? '')],
 			]
 		);
 		if ($written === false) {
@@ -315,13 +315,9 @@ class BookingLinkService {
 			$lines[] = $l10n->t('About: %s', [$subject]);
 		}
 
-		$channel = (string)($booker['channel'] ?? '');
-		if ($channel === 'phone') {
-			$lines[] = $l10n->t('How: phone call');
-		} elseif ($channel === 'video') {
-			$lines[] = $l10n->t('How: video call');
-		} elseif ($channel === 'desk') {
-			$lines[] = $l10n->t('How: at the desk');
+		$how = (new BookingLinkText(l10n: $l10n))->how(channel: (string)($booker['channel'] ?? ''));
+		if ($how !== '') {
+			$lines[] = $how;
 		}
 
 		return implode("\n", $lines);
