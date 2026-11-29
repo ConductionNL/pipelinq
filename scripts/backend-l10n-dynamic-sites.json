@@ -1,0 +1,36 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not one literal in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/CallbackController.php::claim::$validation['reason']": {
+			"source": "tree",
+			"from": "the refusal literals CallbackService::claimRefusal() returns"
+		},
+		"lib/Controller/CallbackController.php::completionRefusal::$transition['reason']": {
+			"source": "tree",
+			"from": "CallbackService::validateStatusTransition(); its reason is built at runtime with both statuses in it, so it is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Service/ConfirmationMail.php::send::$template": {
+			"source": "external",
+			"from": "the mail body is written in the same method as three concatenated double-quoted literals, so no single literal in the tree carries the key",
+			"keys": [
+				"You asked to receive %1$s.\n\nOpen this link to confirm. If you did not ask for this, ignore this message and nothing happens.\n\n%2$s\n\n%3$s"
+			]
+		},
+		"lib/Service/WorklistService.php::counted::$singular": {
+			"source": "tree",
+			"from": "the singular and plural literals its callers in the same class pass"
+		},
+		"lib/Service/WorklistService.php::withNumberWord::$word": {
+			"source": "tree",
+			"from": "the class constant NUMBER_WORDS"
+		},
+		"lib/Service/WorklistService.php::statusLabel::self::STATUS_LABELS[$status]": {
+			"source": "tree",
+			"from": "the class constant STATUS_LABELS"
+		}
+	}
+}

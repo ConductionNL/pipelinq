@@ -408,6 +408,18 @@ export async function clickQuickFilter(page: Page, label: string): Promise<void>
  * `#content-vue` — so both the toggle click and the field lookup are page-wide.
  */
 export async function openIndexSearch(page: Page): Promise<Locator> {
+	// The board look of CnActionsBar (nextcloud-vue 2.25x) draws the search
+	// field inline under the quick filters, "Search in this list", and offers
+	// no "Search and columns" toggle any more. Use that field when it is there.
+	const inline = page
+		.locator('#content-vue input.cn-actions-bar__search-input')
+		.first()
+	try {
+		await inline.waitFor({ state: 'visible', timeout: 10000 })
+		return inline
+	} catch {
+		// No inline field: the classic look with the sidebar search below.
+	}
 	const field = page
 		.locator('.app-sidebar input.input-field__input[type="text"]')
 		.first()
