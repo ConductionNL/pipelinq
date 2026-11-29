@@ -226,7 +226,7 @@ class PortalTenantService implements PortalTenantServiceInterface {
 	 * status reads as live.
 	 *
 	 * @return array<int, array<string, mixed>> The configs.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
 	public function listConfigs(): array {
 		$configs = [];

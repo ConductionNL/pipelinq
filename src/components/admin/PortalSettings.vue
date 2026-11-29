@@ -394,7 +394,7 @@ const DEFAULT_STATUS = 'live'
  *
  * @param {string} name The portal name.
  * @return {string} The id, or an empty string for a name without letters or digits.
- * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+ * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
  */
 export function tenantIdFromName(name) {
 	return String(name || '')
@@ -446,7 +446,7 @@ export default {
 		 * The portal tabs an admin can switch on, keyed as PortalTenantService stores them.
 		 *
 		 * @return {Array<{key: string, label: string}>} The options.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		featureOptions() {
 			return [
@@ -465,7 +465,7 @@ export default {
 		 * The selected tenant's most recent audit events (newest first).
 		 *
 		 * @return {Array<object>} The events to show.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		tenantEvents() {
 			return this.events.slice(0, RECENT_EVENT_LIMIT)
@@ -475,7 +475,7 @@ export default {
 		 * The latest actions across portals, as the table shows them.
 		 *
 		 * @return {Array<object>} when, user, portal, action and object per event.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		recentRows() {
 			return this.recent.map((event) => ({
@@ -492,7 +492,7 @@ export default {
 	 * Load the portals, the first portal and the latest actions on open (the
 	 * service account picker loads itself).
 	 *
-	 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+	 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
 	mounted() {
 		this.loadOverview()
@@ -506,7 +506,7 @@ export default {
 		 *
 		 * @param {string} path The path below /portal/api/admin/.
 		 * @return {string} The url.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		adminUrl(path) {
 			return generateUrl('/apps/pipelinq/portal/api/admin/' + path)
@@ -515,7 +515,7 @@ export default {
 		/**
 		 * Read the portal list and the latest actions, then open the first portal.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		async loadOverview() {
 			await Promise.all([this.loadTenants(), this.loadRecent()])
@@ -527,7 +527,7 @@ export default {
 		 * Read every stored portal. A failed read leaves the list empty; the
 		 * default tenant still opens.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		async loadTenants() {
 			try {
@@ -541,7 +541,7 @@ export default {
 		/**
 		 * Read the latest actions of every portal and the log total.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		async loadRecent() {
 			try {
@@ -560,7 +560,7 @@ export default {
 		 * Open a portal from the list.
 		 *
 		 * @param {string} tenantId The portal's tenant id.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		async selectTenant(tenantId) {
 			this.adding = false
@@ -571,7 +571,7 @@ export default {
 		/**
 		 * Open an empty form for a new portal; saving creates it.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		addTenant() {
 			this.adding = true
@@ -595,7 +595,7 @@ export default {
 		/**
 		 * Load the selected tenant's config, its accounts and its audit events.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		async loadAll() {
 			this.loading = true
@@ -637,7 +637,7 @@ export default {
 		 *
 		 * @param {object} tenant The tenant config.
 		 * @return {string} live or draft.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-a-portal-can-be-prepared-before-it-goes-live
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-a-portal-can-be-prepared-before-it-goes-live
 		 */
 		statusOf(tenant) {
 			return tenant?.status || DEFAULT_STATUS
@@ -646,7 +646,7 @@ export default {
 		/**
 		 * @param {string} status live or draft.
 		 * @return {string} Its label.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-a-portal-can-be-prepared-before-it-goes-live
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-a-portal-can-be-prepared-before-it-goes-live
 		 */
 		statusLabel(status) {
 			return status === 'draft' ? t('pipelinq', 'Draft') : t('pipelinq', 'Live')
@@ -657,7 +657,7 @@ export default {
 		 *
 		 * @param {Array<string>} features The enabled feature keys.
 		 * @return {string} The labels joined by commas.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		featureWords(features) {
 			const enabled = Array.isArray(features) ? features : []
@@ -672,7 +672,7 @@ export default {
 		 *
 		 * @param {string} tenantId The tenant id.
 		 * @return {string} Its display name, or the id.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		portalName(tenantId) {
 			const tenant = this.tenants.find((row) => row.tenantId === tenantId)
@@ -684,7 +684,7 @@ export default {
 		 *
 		 * @param {string} iso An ISO date-time.
 		 * @return {string} The moment in words.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		formatWhen(iso) {
 			const date = new Date(iso)
@@ -701,7 +701,7 @@ export default {
 		/**
 		 * Download the shown actions as CSV.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 		 */
 		downloadRecent() {
 			downloadCsv('portal-actions.csv', this.recentRows, ['when', 'user', 'portal', 'action', 'object'])
@@ -712,7 +712,7 @@ export default {
 		 *
 		 * @param {string} key The feature key.
 		 * @return {boolean} True when enabled.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		hasFeature(key) {
 			return (this.form?.enabledFeatures || []).includes(key)
@@ -723,7 +723,7 @@ export default {
 		 *
 		 * @param {string} key The feature key.
 		 * @param {boolean} enabled Whether it should be on.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		toggleFeature(key, enabled) {
 			const current = (this.form.enabledFeatures || []).filter(
@@ -736,7 +736,7 @@ export default {
 		 * Save the whole tenant config (the server replaces the record). A new
 		 * portal is stored under an id made from its name.
 		 *
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 		 */
 		async save() {
 			const tenantId = this.adding

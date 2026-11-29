@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * Board PqBeheerPortaal lists three portals, two with a Live pill and one
  * with a Concept pill; every seeded status is one the schema allows.
  *
- * @spec openspec/changes/portal-tenants-on-one-admin-tab/tasks.md#t5
+ * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/tasks.md#t5
  */
 class ZuiddrechtPortalTenantStatusTest extends TestCase {
 	/**
@@ -65,4 +65,35 @@ class ZuiddrechtPortalTenantStatusTest extends TestCase {
 			self::assertContains(needle: $status, haystack: $allowed);
 		}
 	}//end testTheSetSeedsTwoLivePortalsAndOneDraft()
+
+	/**
+	 * The portal tenants, accounts and audit events land in the register the
+	 * portal reads (found live: in the main register the Customer portal tab
+	 * listed no portal), and the set names the portal service account the
+	 * board shows chosen, in the group the portal's records allow.
+	 *
+	 * @return void
+	 */
+	public function testThePortalRecordsLandWhereThePortalReadsThem(): void {
+		$root     = __DIR__ . '/../../../lib/Settings';
+		$fragment = json_decode(
+			(string)file_get_contents($root . '/example-sets/zuiddrecht.d/64-admin-integrations.json'),
+			true
+		);
+
+		$registers = [];
+		foreach ($fragment['objects'] as $object) {
+			if (in_array($object['schema'], ['portalTenantConfig', 'crmPortalAccount', 'portalAuditEvent'], true) === true) {
+				$registers[$object['key']] = $object['register'];
+			}
+		}
+
+		self::assertCount(expectedCount: 10, haystack: $registers);
+		self::assertSame(expected: ['pipelinq-portal'], actual: array_values(array_unique($registers)));
+
+		$accounts = array_column($fragment['serviceAccounts'], null, 'uid');
+		self::assertSame(expected: ['pipelinq-portal-service'], actual: $accounts['pipelinq-portal']['groups'] ?? null);
+		$config = array_column($fragment['appConfig'], 'value', 'key');
+		self::assertSame(expected: 'pipelinq-portal', actual: $config['portal_service_account'] ?? null);
+	}//end testThePortalRecordsLandWhereThePortalReadsThem()
 }//end class

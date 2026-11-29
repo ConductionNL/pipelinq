@@ -68,7 +68,7 @@ interface PortalAuditServiceInterface {
 	 * @param int $limit The most events to return.
 	 *
 	 * @return array{events: array<int, array<string, mixed>>, total: int} The events and the total.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-shows-the-latest-portal-actions-across-portals
 	 */
 	public function getRecent(int $limit): array;
 
