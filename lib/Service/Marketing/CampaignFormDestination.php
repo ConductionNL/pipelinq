@@ -125,7 +125,7 @@ class CampaignFormDestination {
 		// A lead's pipeline is required, and OpenRegister checks that before
 		// LeadStageCreatingListener could fill it in, so the form carries the
 		// default lead pipeline; the listener then picks its first open stage.
-		$pipeline = ($this->pipelines?->id() ?? '');
+		$pipeline = ($this->pipelines?->pipelineId() ?? '');
 		if ($pipeline !== '') {
 			$fixed['pipeline'] = $pipeline;
 		}

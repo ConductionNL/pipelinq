@@ -102,4 +102,16 @@ interface CampaignServiceInterface {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
 	public function vocabularies(): array;
+
+	/**
+	 * The destination a campaign's landing-page form submits into.
+	 *
+	 * @param string               $campaignId The campaign's id.
+	 * @param array<string, mixed> $campaign   The campaign row.
+	 *
+	 * @return array<string, mixed> The destination declaration.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 */
+	public function formDestinationFor(string $campaignId, array $campaign): array;
 }//end interface

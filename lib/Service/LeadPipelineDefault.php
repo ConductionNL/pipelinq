@@ -71,11 +71,11 @@ class LeadPipelineDefault {
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
-	public function id(): string {
+	public function pipelineId(): string {
 		$pipeline = $this->placer->defaultPipeline(pipelines: $this->pipelines());
 
 		return trim((string)($pipeline['id'] ?? ''));
-	}//end id()
+	}//end pipelineId()
 
 	/**
 	 * The stored pipelines as arrays.

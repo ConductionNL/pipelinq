@@ -104,7 +104,7 @@ class LeadPipelineDefaultTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: 'p-sales', actual: $lookup->id());
+		$this->assertSame(expected: 'p-sales', actual: $lookup->pipelineId());
 		$this->assertSame(expected: ['register' => '27', 'schema' => '45'], actual: $seen['filters']);
 	}//end testTheDefaultLeadPipelineIsChosen()
 
@@ -127,7 +127,7 @@ class LeadPipelineDefaultTest extends TestCase {
 
 		$lookup = $this->lookup(config: ['register' => '27', 'pipeline_schema' => '45'], findAll: static fn (array $config): array => [$row]);
 
-		$this->assertSame(expected: 'p-only', actual: $lookup->id());
+		$this->assertSame(expected: 'p-only', actual: $lookup->pipelineId());
 	}//end testAnEntityRowIsRead()
 
 	/**
@@ -137,7 +137,7 @@ class LeadPipelineDefaultTest extends TestCase {
 	 */
 	public function testNoConfigOrAFailedReadGivesNone(): void {
 		$unconfigured = $this->lookup(config: [], findAll: fn (array $config): array => $this->fail(message: 'Nothing is read without a register.'));
-		$this->assertSame(expected: '', actual: $unconfigured->id());
+		$this->assertSame(expected: '', actual: $unconfigured->pipelineId());
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
@@ -146,6 +146,6 @@ class LeadPipelineDefaultTest extends TestCase {
 			findAll: static fn (array $config): array => throw new RuntimeException(message: 'down'),
 			logger: $logger
 		);
-		$this->assertSame(expected: '', actual: $failing->id());
+		$this->assertSame(expected: '', actual: $failing->pipelineId());
 	}//end testNoConfigOrAFailedReadGivesNone()
 }//end class

@@ -171,7 +171,7 @@ class CampaignFormDestinationTest extends TestCase {
 	 */
 	public function testTheFormCarriesTheDefaultLeadPipeline(): void {
 		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
-		$pipelines->method('id')->willReturn('pipe-sales');
+		$pipelines->method('pipelineId')->willReturn('pipe-sales');
 
 		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: ['name' => 'Webinar']);
 
@@ -186,7 +186,7 @@ class CampaignFormDestinationTest extends TestCase {
 	 */
 	public function testNoLeadPipelineNamesNone(): void {
 		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
-		$pipelines->method('id')->willReturn('');
+		$pipelines->method('pipelineId')->willReturn('');
 
 		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: []);
 
