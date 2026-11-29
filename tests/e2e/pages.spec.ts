@@ -117,12 +117,20 @@ test.describe('Index pages with a primary action', () => {
 			await expect(
 				page.locator('[data-testid="cn-page-title"]'),
 			).not.toHaveText('')
+			// A page whose manifest declares header buttons (the board look:
+			// Download and New <thing> in the page head) draws its create action
+			// as `cn-index-header-button-add` inside `cn-index-header-buttons`;
+			// the others keep `cn-cta-primary` and the `cn-actions` overflow.
 			await expect(
-				page.locator('[data-testid="cn-cta-primary"]'),
+				page
+					.locator('[data-testid="cn-cta-primary"], [data-testid="cn-index-header-button-add"]')
+					.first(),
 				`${route} must offer its primary create action`,
 			).toBeVisible()
 			await expect(
-				page.locator('[data-testid="cn-actions"]').first(),
+				page
+					.locator('[data-testid="cn-actions"], [data-testid="cn-index-header-buttons"]')
+					.first(),
 			).toBeVisible()
 		})
 	}
