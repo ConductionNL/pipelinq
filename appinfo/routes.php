@@ -513,6 +513,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalRequest#create', 'url' => '/portal/api/requests',           'verb' => 'POST'],
         ['name' => 'portalRequest#show',   'url' => '/portal/api/requests/{id}',       'verb' => 'GET'],
         ['name' => 'portalRequest#reply',  'url' => '/portal/api/requests/{id}/reply', 'verb' => 'POST'],
+        ['name' => 'portalRequest#attach', 'url' => '/portal/api/requests/{id}/attachments', 'verb' => 'POST'],
 
         // Invoices / contracts / orders. Static list before {id} detail.
         ['name' => 'portalData#invoices',  'url' => '/portal/api/invoices',       'verb' => 'GET'],

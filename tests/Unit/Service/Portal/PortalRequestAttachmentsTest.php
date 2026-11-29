@@ -1,0 +1,333 @@
+<?php
+
+/**
+ * Unit tests for PortalRequestAttachments.
+ *
+ * @category Tests
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Portal
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
+
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
+use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
+use OCP\Files\IMimeTypeDetector;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * A client's file lands on their own request, and only a document, image or
+ * plain text within the limits does.
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ */
+class PortalRequestAttachmentsTest extends TestCase {
+
+	/**
+	 * A minimal valid PDF.
+	 *
+	 * @var string
+	 */
+	private const PDF = "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+
+	/**
+	 * The signed-in account.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const ACCOUNT = ['@self' => ['id' => 'acct-1'], 'linkedContactId' => 'contact-own'];
+
+	/**
+	 * The calls OpenRegister's file service received.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $stored = [];
+
+	/**
+	 * The tickets saved, as [id, data].
+	 *
+	 * @var array<int, array{0: string|null, 1: array<string, mixed>}>
+	 */
+	private array $saved = [];
+
+	/**
+	 * Temp files to remove.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $temp = [];
+
+	/**
+	 * Remove the temp files.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		foreach ($this->temp as $path) {
+			@unlink($path);
+		}
+	}//end tearDown()
+
+	/**
+	 * A visible request with no attachment stores a PDF on the ticket, tagged,
+	 * unshared, and adds its id to the ticket's attachmentIds.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAPdfIsStoredOnTheOwnRequestAndNamedOnTheTicket(): void {
+		$result = $this->build(ticket: ['subject' => 'Lekkage'])->attach(self::ACCOUNT, 'req-own', $this->upload('meterstand.pdf', self::PDF));
+
+		$this->assertSame(['id' => '501', 'name' => 'meterstand.pdf', 'size' => strlen(self::PDF), 'attachmentCount' => 1], $result);
+		$this->assertCount(1, $this->stored);
+		$this->assertSame('req-own', $this->stored[0]['objectEntity']);
+		$this->assertSame('meterstand.pdf', $this->stored[0]['fileName']);
+		$this->assertSame(self::PDF, $this->stored[0]['content']);
+		$this->assertFalse($this->stored[0]['share']);
+		$this->assertSame([PortalRequestAttachments::TAG], $this->stored[0]['tags']);
+		$this->assertSame('req-own', $this->saved[0][0]);
+		$this->assertSame(['501'], $this->saved[0][1]['attachmentIds']);
+		$this->assertSame('Lekkage', $this->saved[0][1]['subject']);
+	}//end testAPdfIsStoredOnTheOwnRequestAndNamedOnTheTicket()
+
+	/**
+	 * A request the account may not see is "not found", and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAnotherClientsRequestIsNotFoundAndNothingIsStored(): void {
+		$this->assertRefused(
+			code: 'notFound',
+			status: 404,
+			call: fn () => $this->build(ticket: ['subject' => 'x'], visible: false)->attach(self::ACCOUNT, 'req-other', $this->upload('a.pdf', self::PDF))
+		);
+	}//end testAnotherClientsRequestIsNotFoundAndNothingIsStored()
+
+	/**
+	 * A script named `.pdf`, an HTML page and an unknown extension are refused
+	 * on their content or name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAFileThatIsNotADocumentImageOrTextIsRefused(): void {
+		foreach ([['factuur.pdf', "#!/bin/sh\nrm -rf /\n"], ['pagina.html', '<html><script>alert(1)</script></html>'], ['setup.exe', self::PDF]] as [$name, $content]) {
+			$this->assertRefused(
+				code: 'fileTypeNotAllowed',
+				status: 415,
+				call: fn () => $this->build(ticket: [])->attach(self::ACCOUNT, 'req-own', $this->upload($name, $content))
+			);
+		}
+	}//end testAFileThatIsNotADocumentImageOrTextIsRefused()
+
+	/**
+	 * A file over 25 MB, one PHP cut off for its size, no file and an empty
+	 * file are refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAFileTooLargeMissingOrEmptyIsRefused(): void {
+		$big = $this->upload('groot.pdf', self::PDF . str_repeat('0', PortalRequestAttachments::MAX_BYTES));
+		$this->assertRefused(code: 'fileTooLarge', status: 413, call: fn () => $this->build(ticket: [])->attach(self::ACCOUNT, 'req-own', $big));
+		$this->assertRefused(
+			code: 'fileTooLarge',
+			status: 413,
+			call: fn () => $this->build(ticket: [])->attach(self::ACCOUNT, 'req-own', ['name' => 'x.pdf', 'tmp_name' => '', 'error' => UPLOAD_ERR_INI_SIZE, 'size' => 0])
+		);
+		$this->assertRefused(code: 'missingFile', status: 400, call: fn () => $this->build(ticket: [])->attach(self::ACCOUNT, 'req-own', []));
+		$this->assertRefused(code: 'emptyFile', status: 400, call: fn () => $this->build(ticket: [])->attach(self::ACCOUNT, 'req-own', $this->upload('leeg.txt', '')));
+	}//end testAFileTooLargeMissingOrEmptyIsRefused()
+
+	/**
+	 * A request already carrying ten files takes no eleventh.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testTheEleventhFileIsRefused(): void {
+		$ticket = ['attachmentIds' => array_map('strval', range(1, PortalRequestAttachments::MAX_FILES))];
+		$this->assertRefused(code: 'tooManyFiles', status: 422, call: fn () => $this->build(ticket: $ticket)->attach(self::ACCOUNT, 'req-own', $this->upload('a.pdf', self::PDF)));
+	}//end testTheEleventhFileIsRefused()
+
+	/**
+	 * When OpenRegister cannot store the file, the client is told, and the
+	 * ticket is not changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAStoreFailureLeavesTheTicketAsItWas(): void {
+		$this->assertRefused(
+			code: 'attachFailed',
+			status: 500,
+			call: fn () => $this->build(ticket: [], storeFails: true)->attach(self::ACCOUNT, 'req-own', $this->upload('a.pdf', self::PDF))
+		);
+	}//end testAStoreFailureLeavesTheTicketAsItWas()
+
+	/**
+	 * The stored name has no path, no control characters and no trailing dots,
+	 * and keeps its extension when shortened.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testTheStoredNameIsSafe(): void {
+		$this->assertSame('passwd.txt', PortalRequestAttachments::safeName('../../etc/passwd.txt'));
+		$this->assertSame('brief.pdf', PortalRequestAttachments::safeName('C:\\Users\\henk\\brief.pdf'));
+		$this->assertSame('ab.pdf', PortalRequestAttachments::safeName("a\x00b.pdf"));
+		$this->assertSame('bijlage', PortalRequestAttachments::safeName(' .. '));
+		$long = PortalRequestAttachments::safeName(str_repeat('a', 300) . '.pdf');
+		$this->assertSame(200, mb_strlen($long));
+		$this->assertStringEndsWith('.pdf', $long);
+	}//end testTheStoredNameIsSafe()
+
+	/**
+	 * Build the service over a ticket.
+	 *
+	 * @param array<string, mixed> $ticket     The ticket the reader holds.
+	 * @param bool                 $visible    Whether the account may see it.
+	 * @param bool                 $storeFails Whether OpenRegister's file service throws.
+	 *
+	 * @return PortalRequestAttachments
+	 */
+	private function build(array $ticket, bool $visible = true, bool $storeFails = false): PortalRequestAttachments {
+		$this->stored = [];
+		$this->saved = [];
+
+		$requests = $this->createMock(PortalRequestServiceInterface::class);
+		$requests->method('getDetailForAccount')->willReturn(($visible === true) ? ['id' => 'req-own'] : null);
+
+		$reader = $this->createMock(MainRegisterReader::class);
+		$reader->method('find')->willReturn($ticket);
+		$reader->method('save')->willReturnCallback(
+			function (string $schemaKey, array $data, ?string $id = null): array {
+				$this->saved[] = [$id, $data];
+				return $data;
+			}
+		);
+
+		$test = $this;
+		$fileService = new class($test, $storeFails) {
+			/**
+			 * @param PortalRequestAttachmentsTest $test  The test, which records the calls.
+			 * @param bool                         $fails Whether to throw.
+			 */
+			public function __construct(private PortalRequestAttachmentsTest $test, private bool $fails) {
+			}
+
+			/**
+			 * OpenRegister's published addFile contract.
+			 *
+			 * @param string        $objectEntity The object id.
+			 * @param string        $fileName     The name.
+			 * @param string        $content      The content.
+			 * @param bool          $share        Whether to share.
+			 * @param array<string> $tags         The tags.
+			 *
+			 * @return object The file.
+			 */
+			public function addFile(string $objectEntity, string $fileName, string $content, bool $share, array $tags): object {
+				if ($this->fails === true) {
+					throw new RuntimeException('disk full');
+				}
+
+				$this->test->record(compact('objectEntity', 'fileName', 'content', 'share', 'tags'));
+				return new class {
+					/**
+					 * @return int The file id.
+					 */
+					public function getId(): int {
+						return 501;
+					}
+				};
+			}
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with('OCA\\OpenRegister\\Service\\FileService')->willReturn($fileService);
+
+		$mimes = $this->createMock(IMimeTypeDetector::class);
+		$mimes->method('detectString')->willReturnCallback(
+			static fn (string $data): string => (string)(new \finfo(FILEINFO_MIME_TYPE))->buffer($data)
+		);
+
+		return new PortalRequestAttachments($requests, $reader, $container, $mimes, $this->createMock(LoggerInterface::class));
+	}//end build()
+
+	/**
+	 * Record one call to the file service.
+	 *
+	 * @param array<string, mixed> $call The arguments.
+	 *
+	 * @return void
+	 */
+	public function record(array $call): void {
+		$this->stored[] = $call;
+	}//end record()
+
+	/**
+	 * An upload descriptor over a temp file with this content.
+	 *
+	 * @param string $name    The browser's file name.
+	 * @param string $content The content.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function upload(string $name, string $content): array {
+		$path = (string)tempnam(sys_get_temp_dir(), 'pqatt');
+		file_put_contents($path, $content);
+		$this->temp[] = $path;
+		return ['name' => $name, 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => strlen($content)];
+	}//end upload()
+
+	/**
+	 * Assert the call is refused with this code and status, and stores and saves nothing.
+	 *
+	 * @param string   $code   The error code.
+	 * @param int      $status The HTTP status.
+	 * @param callable $call   The call.
+	 *
+	 * @return void
+	 */
+	private function assertRefused(string $code, int $status, callable $call): void {
+		try {
+			$call();
+			$this->fail('Expected a refusal ' . $code);
+		} catch (PortalException $e) {
+			$this->assertSame($code, $e->getErrorCode());
+			$this->assertSame($status, $e->getStatus());
+		}
+
+		$this->assertSame([], $this->stored);
+		$this->assertSame([], $this->saved);
+	}//end assertRefused()
+}//end class

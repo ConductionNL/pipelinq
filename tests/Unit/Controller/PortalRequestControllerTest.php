@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PortalRequestController;
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalDelegationService;
@@ -136,6 +137,20 @@ class PortalRequestControllerTest extends TestCase {
 	private $reader;
 
 	/**
+	 * The attachment store, when a test sets one.
+	 *
+	 * @var (PortalRequestAttachmentsInterface&MockObject)|null
+	 */
+	private $attachments = null;
+
+	/**
+	 * What the request's `file` upload field holds.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private ?array $upload = null;
+
+	/**
 	 * The guard mock.
 	 *
 	 * @var PortalRequestGuard&MockObject
@@ -194,6 +209,8 @@ class PortalRequestControllerTest extends TestCase {
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
 		);
 
+		$request->method('getUploadedFile')->willReturnCallback(fn (string $key): mixed => ($key === 'file' ? $this->upload : null));
+
 		$tenant = $this->createMock(PortalTenantService::class);
 		$tenant->method('getConfig')->with('tenant-a')->willReturnCallback(fn (): ?array => $this->tenantConfig);
 
@@ -201,7 +218,8 @@ class PortalRequestControllerTest extends TestCase {
 			$this->guard,
 			$this->createMock(LoggerInterface::class),
 			$requests,
-			$tenant
+			$tenant,
+			$this->attachments ?? $this->createMock(PortalRequestAttachmentsInterface::class)
 		);
 	}//end build()
 
@@ -571,4 +589,50 @@ class PortalRequestControllerTest extends TestCase {
 		$this->assertSame('missingFields', $response->getData()['errorCode']);
 		$this->assertSame([], $this->saved);
 	}//end testCreateRejectsMissingFields()
+
+	/**
+	 * The attach route hands the signed-in account, the request id and the
+	 * uploaded `file` field to the attachment store and answers 201.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAttachStoresTheUploadedFileOnTheRequest(): void {
+		$this->authenticate();
+		$this->upload = ['name' => 'foto.png', 'tmp_name' => '/tmp/php123', 'error' => UPLOAD_ERR_OK, 'size' => 10];
+		$this->attachments = $this->createMock(PortalRequestAttachmentsInterface::class);
+		$this->attachments->expects($this->once())->method('attach')
+			->with(
+				$this->callback(static fn (array $account): bool => ($account['@self']['id'] ?? null) === 'acct-1'),
+				'req-own',
+				$this->upload
+			)
+			->willReturn(['id' => '501', 'name' => 'foto.png', 'size' => 10, 'attachmentCount' => 1]);
+
+		$response = $this->build()->attach('req-own');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('501', $response->getData()['id']);
+	}//end testAttachStoresTheUploadedFileOnTheRequest()
+
+	/**
+	 * No upload field reaches the store as an empty descriptor (it answers
+	 * "choose a file"), and a store refusal keeps its status and code.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testAttachWithoutAFileKeepsTheStoresRefusal(): void {
+		$this->authenticate();
+		$this->attachments = $this->createMock(PortalRequestAttachmentsInterface::class);
+		$this->attachments->method('attach')->with($this->anything(), 'req-own', [])
+			->willThrowException(new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.'));
+
+		$response = $this->build()->attach('req-own');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('missingFile', $response->getData()['errorCode']);
+	}//end testAttachWithoutAFileKeepsTheStoresRefusal()
 }//end class

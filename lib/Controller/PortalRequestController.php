@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalTenantServiceInterface;
@@ -55,6 +56,7 @@ class PortalRequestController extends PortalApiController {
 	 * @param LoggerInterface $logger The logger.
 	 * @param PortalRequestServiceInterface $requests The request service.
 	 * @param PortalTenantServiceInterface $tenant The tenant service.
+	 * @param PortalRequestAttachmentsInterface $attachments Stores a client's file on their request.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -62,6 +64,7 @@ class PortalRequestController extends PortalApiController {
 		LoggerInterface $logger,
 		private PortalRequestServiceInterface $requests,
 		private PortalTenantServiceInterface $tenant,
+		private PortalRequestAttachmentsInterface $attachments,
 	) {
 		parent::__construct(request: $request, guard: $guard, logger: $logger);
 	}//end __construct()
@@ -211,4 +214,32 @@ class PortalRequestController extends PortalApiController {
 			}
 		);
 	}//end reply()
+
+	/**
+	 * Attach one file (multipart field `file`) to a request of the client's own.
+	 *
+	 * @param string $id The request id.
+	 *
+	 * @return JSONResponse `{id, name, size, attachmentCount}`, 201.
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 * @PublicPage
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	#[AnonRateLimit(limit: 30, period: 60)]
+	public function attach(string $id): JSONResponse {
+		return $this->guarded(
+			handler: function () use ($id): array {
+				$ctx = $this->requireSession();
+				$upload = $this->request->getUploadedFile('file');
+				if (is_array($upload) === false) {
+					$upload = [];
+				}
+
+				$stored = $this->attachments->attach(account: $ctx['account'], requestId: $id, upload: $upload);
+				return [$stored, Http::STATUS_CREATED];
+			}
+		);
+	}//end attach()
 }//end class

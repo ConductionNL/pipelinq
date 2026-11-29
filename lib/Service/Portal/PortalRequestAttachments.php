@@ -1,0 +1,359 @@
+<?php
+
+/**
+ * Pipelinq PortalRequestAttachments.
+ *
+ * A client attaches a file to a request they filed in the portal. The file is
+ * stored on the request ticket itself, in OpenRegister's file store, so the
+ * handler finds it with the ticket's other files, and its id is added to the
+ * ticket's `attachmentIds`. A client can only attach to a request they may
+ * see; at most 25 MB a file and ten files a request, and only documents,
+ * images and plain text, checked on the file's content as well as its name.
+ *
+ * @category Service
+ * @package  OCA\Pipelinq\Service\Portal
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Portal;
+
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
+use OCP\AppFramework\Http;
+use OCP\Files\IMimeTypeDetector;
+use Override;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Stores a portal client's file on their own request.
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ */
+class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
+
+	/**
+	 * Largest file a client may attach, in bytes (25 MB).
+	 *
+	 * @var int
+	 */
+	public const MAX_BYTES = (25 * 1024 * 1024);
+
+	/**
+	 * Most files one request may carry.
+	 *
+	 * @var int
+	 */
+	public const MAX_FILES = 10;
+
+	/**
+	 * Longest file name kept, in characters.
+	 *
+	 * @var int
+	 */
+	private const MAX_NAME_LENGTH = 200;
+
+	/**
+	 * The tag every portal attachment carries in OpenRegister's file store.
+	 *
+	 * @var string
+	 */
+	public const TAG = 'portal-attachment';
+
+	/**
+	 * The schema a request lives in.
+	 *
+	 * @var string
+	 */
+	private const SCHEMA = 'ticket';
+
+	/**
+	 * OpenRegister's file service, resolved by name at run time.
+	 *
+	 * @var string
+	 */
+	private const FILE_SERVICE = 'OCA\\OpenRegister\\Service\\FileService';
+
+	/**
+	 * What a file's name may say it is, and what its content must then be.
+	 *
+	 * The content is detected, never taken from the browser: a script renamed
+	 * to `.pdf` is refused because its content is not a PDF. Office files are
+	 * zip or OLE containers, which is what a detector reads them as.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	public const ALLOWED = [
+		'pdf' => ['application/pdf'],
+		'png' => ['image/png'],
+		'jpg' => ['image/jpeg'],
+		'jpeg' => ['image/jpeg'],
+		'gif' => ['image/gif'],
+		'webp' => ['image/webp'],
+		'heic' => ['image/heic', 'image/heif'],
+		'txt' => ['text/plain'],
+		'csv' => ['text/plain', 'text/csv'],
+		'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+		'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
+		'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
+		'odt' => ['application/vnd.oasis.opendocument.text', 'application/zip'],
+		'ods' => ['application/vnd.oasis.opendocument.spreadsheet', 'application/zip'],
+		'odp' => ['application/vnd.oasis.opendocument.presentation', 'application/zip'],
+		'doc' => ['application/msword', 'application/x-ole-storage', 'application/CDFV2'],
+		'xls' => ['application/vnd.ms-excel', 'application/x-ole-storage', 'application/CDFV2'],
+	];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PortalRequestServiceInterface $requests  Which requests the account may see.
+	 * @param MainRegisterReader            $reader    The main-register reader/writer.
+	 * @param ContainerInterface            $container Resolves OpenRegister's file service.
+	 * @param IMimeTypeDetector             $mimes     Detects a file's type from its content.
+	 * @param LoggerInterface               $logger    The logger.
+	 */
+	public function __construct(
+		private PortalRequestServiceInterface $requests,
+		private MainRegisterReader $reader,
+		private ContainerInterface $container,
+		private IMimeTypeDetector $mimes,
+		private LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Attach one uploaded file to a request the account may see.
+	 *
+	 * @param array<string, mixed> $account   The authenticated portal account.
+	 * @param string               $requestId The request (ticket) id.
+	 * @param array<string, mixed> $upload    PHP's upload descriptor `{name, tmp_name, error, size}`.
+	 *
+	 * @return array{id: string, name: string, size: int, attachmentCount: int} The stored attachment.
+	 *
+	 * @throws PortalException When the request is not visible or the file is refused.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	#[Override]
+	public function attach(array $account, string $requestId, array $upload): array {
+		$ticket = $this->visibleTicket(account: $account, requestId: $requestId);
+		$ids    = $this->attachmentIds(ticket: $ticket);
+		if (count($ids) >= self::MAX_FILES) {
+			throw new PortalException(
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				'tooManyFiles',
+				sprintf('Een aanvraag kan maximaal %d bijlagen hebben.', self::MAX_FILES)
+			);
+		}
+
+		$content = $this->content(upload: $upload);
+		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
+		$this->assertAllowed(name: $name, content: $content);
+
+		$fileId = $this->store(requestId: $requestId, name: $name, content: $content);
+
+		$ids[] = $fileId;
+		$ticket['attachmentIds'] = $ids;
+		$this->reader->save(self::SCHEMA, $ticket, $requestId);
+
+		return ['id' => $fileId, 'name' => $name, 'size' => strlen($content), 'attachmentCount' => count($ids)];
+	}//end attach()
+
+	/**
+	 * A file name that is safe to store: no path, no control characters, not too long.
+	 *
+	 * @param string $name The name the browser sent.
+	 *
+	 * @return string The name to store, `bijlage` when nothing is left.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public static function safeName(string $name): string {
+		$name = str_replace('\\', '/', $name);
+		$name = basename($name);
+		$name = (string)preg_replace('/[\x00-\x1F\x7F]+/u', '', $name);
+		$name = trim($name, " .\t");
+		if (mb_strlen($name) > self::MAX_NAME_LENGTH) {
+			$extension = pathinfo($name, PATHINFO_EXTENSION);
+			$keep      = (self::MAX_NAME_LENGTH - mb_strlen($extension) - 1);
+			$name      = (mb_substr(pathinfo($name, PATHINFO_FILENAME), 0, $keep) . '.' . $extension);
+		}
+
+		if ($name === '') {
+			return 'bijlage';
+		}
+
+		return $name;
+	}//end safeName()
+
+	/**
+	 * The ticket, when it is a request the account may see.
+	 *
+	 * @param array<string, mixed> $account   The account.
+	 * @param string               $requestId The request id.
+	 *
+	 * @return array<string, mixed> The ticket.
+	 *
+	 * @throws PortalException When it is not visible to the account.
+	 */
+	private function visibleTicket(array $account, string $requestId): array {
+		$visible = $this->requests->getDetailForAccount(account: $account, requestId: $requestId, exposeAssigneeName: false);
+		$ticket  = null;
+		if ($visible !== null) {
+			$ticket = $this->reader->find(self::SCHEMA, $requestId);
+		}
+
+		if ($ticket === null) {
+			throw new PortalException(Http::STATUS_NOT_FOUND, 'notFound', 'Niet gevonden.');
+		}
+
+		return $ticket;
+	}//end visibleTicket()
+
+	/**
+	 * The ticket's attachment ids.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 *
+	 * @return array<int, string> The ids.
+	 */
+	private function attachmentIds(array $ticket): array {
+		$ids = [];
+		foreach ((array)($ticket['attachmentIds'] ?? []) as $id) {
+			if (is_scalar($id) === true && (string)$id !== '') {
+				$ids[] = (string)$id;
+			}
+		}
+
+		return $ids;
+	}//end attachmentIds()
+
+	/**
+	 * The uploaded file's content, when an upload arrived whole and within the size limit.
+	 *
+	 * @param array<string, mixed> $upload The upload descriptor.
+	 *
+	 * @return string The content.
+	 *
+	 * @throws PortalException When no file arrived or it is too large.
+	 */
+	private function content(array $upload): string {
+		$error = (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE);
+		if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+			throw self::tooLarge(bytes: (int)($upload['size'] ?? 0));
+		}
+
+		$path = (string)($upload['tmp_name'] ?? '');
+		if ($error !== UPLOAD_ERR_OK || $path === '' || is_readable($path) === false) {
+			throw new PortalException(Http::STATUS_BAD_REQUEST, 'missingFile', 'Kies een bestand.');
+		}
+
+		$size = (int)filesize($path);
+		if ($size > self::MAX_BYTES) {
+			throw self::tooLarge(bytes: $size);
+		}
+
+		$content = (string)file_get_contents($path);
+		if ($content === '') {
+			throw new PortalException(Http::STATUS_BAD_REQUEST, 'emptyFile', 'Dit bestand is leeg.');
+		}
+
+		return $content;
+	}//end content()
+
+	/**
+	 * Refuse a file whose name or content is not a document, image or plain text.
+	 *
+	 * @param string $name    The safe file name.
+	 * @param string $content The content.
+	 *
+	 * @return void
+	 *
+	 * @throws PortalException When the file is not allowed.
+	 */
+	private function assertAllowed(string $name, string $content): void {
+		$extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+		$allowed   = (self::ALLOWED[$extension] ?? []);
+		$detected  = strtolower(trim(explode(';', $this->mimes->detectString($content))[0]));
+		if (in_array($detected, array_map('strtolower', $allowed), true) === true) {
+			return;
+		}
+
+		throw new PortalException(
+			Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+			'fileTypeNotAllowed',
+			'Dit soort bestand kan niet worden toegevoegd. Kies een pdf, een afbeelding, een tekstbestand of een kantoordocument.'
+		);
+	}//end assertAllowed()
+
+	/**
+	 * Store the file on the ticket in OpenRegister's file store.
+	 *
+	 * @param string $requestId The ticket id.
+	 * @param string $name      The file name.
+	 * @param string $content   The content.
+	 *
+	 * @return string The stored file's id.
+	 *
+	 * @throws PortalException When it could not be stored.
+	 */
+	private function store(string $requestId, string $name, string $content): string {
+		try {
+			$file = $this->container->get(self::FILE_SERVICE)->addFile(
+				objectEntity: $requestId,
+				fileName: $name,
+				content: $content,
+				share: false,
+				tags: [self::TAG]
+			);
+			$fileId = (string)$file->getId();
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Pipelinq portal: an attachment could not be stored',
+				['requestId' => $requestId, 'exception' => $e->getMessage()]
+			);
+			$fileId = '';
+		}
+
+		if ($fileId === '' || $fileId === '0') {
+			throw new PortalException(
+				Http::STATUS_INTERNAL_SERVER_ERROR,
+				'attachFailed',
+				'Het bestand kon niet worden opgeslagen. Probeer het later opnieuw.'
+			);
+		}
+
+		return $fileId;
+	}//end store()
+
+	/**
+	 * The too-large refusal, naming the file's size.
+	 *
+	 * @param int $bytes The file's size, 0 or less when the server cut the upload off unread.
+	 *
+	 * @return PortalException The refusal.
+	 */
+	private static function tooLarge(int $bytes): PortalException {
+		$message = 'Bestand mag maximaal 25 MB zijn.';
+		if ($bytes > self::MAX_BYTES) {
+			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil($bytes / 1024 / 1024));
+		}
+
+		return new PortalException(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, 'fileTooLarge', $message);
+	}//end tooLarge()
+}//end class
