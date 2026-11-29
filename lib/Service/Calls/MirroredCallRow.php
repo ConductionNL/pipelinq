@@ -170,6 +170,7 @@ class MirroredCallRow {
 			'durationSeconds' => min(self::MAX_DURATION, max(0, $duration)),
 			'openCases' => $openCases,
 			'inPipelinq' => [],
+			'elsewhere' => [],
 			'mirroredAt' => gmdate('Y-m-d\TH:i:s\Z', $now),
 		];
 	}//end build()

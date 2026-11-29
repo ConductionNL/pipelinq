@@ -10,15 +10,12 @@
  * @spec openspec/changes/pipelinq-audit-admin-forms-pos/specs/admin-settings/spec.md
  */
 
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
+import { adminPageScripts, adminPageSource } from './support/adminPageSource.js'
 
-const source = readFileSync(
-	resolve(__dirname, '../../src/views/settings/Settings.vue'),
-	'utf8',
-)
-const template = source.slice(0, source.indexOf('<script>'))
+const page = adminPageSource()
+const template = page.slice(0, page.indexOf('<script>'))
+const source = `${template}\n${adminPageScripts()}`
 
 describe('admin settings ask for no Shillinq address', () => {
 	it('has no Shillinq webhook URL field', () => {
