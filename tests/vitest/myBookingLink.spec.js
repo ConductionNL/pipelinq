@@ -179,6 +179,24 @@ describe('My booking link', () => {
 		expect(w.find('[data-testid="my-booking-link-booked-none"]').exists()).toBe(false)
 	})
 
+	it('marks an appointment the booker cancelled', async () => {
+		api.fetchBookingLink.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookedThroughLink.mockResolvedValueOnce([
+			{ start: '2026-11-17T10:30:00+01:00', end: '2026-11-17T11:00:00+01:00', name: 'Sanne Visser', channel: 'phone', subject: '', status: 'cancelled' },
+			{ start: '2026-11-12T09:30:00+01:00', end: '2026-11-12T10:00:00+01:00', name: 'J. de Vries', channel: '', subject: '', status: 'booked' },
+		])
+
+		const w = mountPage()
+		await flushPromises()
+
+		const rows = w.findAll('[data-testid="my-booking-link-booked"] li')
+		expect(rows[0].find('[data-testid="my-booking-link-cancelled"]').text()).toBe('cancelled by the booker')
+		expect(rows[0].classes()).toContain('my-booking-link__booking--cancelled')
+		expect(rows[1].find('[data-testid="my-booking-link-cancelled"]').exists()).toBe(false)
+		expect(rows[1].classes()).not.toContain('my-booking-link__booking--cancelled')
+	})
+
 	it('says nobody booked yet, also when the list cannot be read', async () => {
 		api.fetchBookingLink.mockReset()
 		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })

@@ -107,7 +107,8 @@ class BookingLinkLogTest extends TestCase {
 		);
 
 		$entry = $log->recent(owner: 'daan')[0];
-		$this->assertSame(expected: ['start', 'end', 'name', 'channel', 'subject'], actual: array_keys($entry));
+		$this->assertSame(expected: ['start', 'end', 'name', 'channel', 'subject', 'status'], actual: array_keys($entry));
+		$this->assertSame(expected: BookingLinkLog::BOOKED, actual: $entry['status']);
 		$this->assertSame(expected: 'Anna', actual: $entry['name']);
 		$this->assertSame(expected: '', actual: $entry['channel']);
 		$this->assertSame(expected: 120, actual: mb_strlen($entry['subject']));
@@ -129,8 +130,59 @@ class BookingLinkLogTest extends TestCase {
 
 		$this->prefs['daan'] = (string)json_encode([['start' => 5], 'x', ['start' => '2026-11-24T10:00:00+01:00', 'name' => 'Anna']]);
 		$this->assertSame(
-			expected: [['start' => '2026-11-24T10:00:00+01:00', 'end' => '', 'name' => 'Anna', 'channel' => '', 'subject' => '']],
+			expected: [['start' => '2026-11-24T10:00:00+01:00', 'end' => '', 'name' => 'Anna', 'channel' => '', 'subject' => '', 'status' => 'booked']],
 			actual: $this->log()->recent(owner: 'daan')
 		);
 	}//end testADamagedListReadsAsNothing()
+
+	/**
+	 * A booking gets a random reference that finds it again with the event's UID; the list shows neither.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testABookingIsFoundByItsReference(): void {
+		$log = $this->log();
+		$booking = ['start' => '2026-11-24T10:00:00+01:00', 'end' => '2026-11-24T10:30:00+01:00', 'name' => 'Anna', 'uid' => 'event-1'];
+		$first = $log->record(owner: 'daan', booking: $booking);
+		$second = $log->record(owner: 'daan', booking: ['name' => 'Bram', 'uid' => 'event-2'] + $booking);
+
+		$this->assertMatchesRegularExpression(pattern: '/^[a-f0-9]{32}$/', string: $first);
+		$this->assertNotSame(expected: $first, actual: $second);
+		$found = $log->find(owner: 'daan', ref: $first);
+		$this->assertSame(expected: ['Anna', 'event-1', 'booked', $first], actual: [$found['name'], $found['uid'], $found['status'], $found['ref']]);
+		$this->assertSame(expected: 'Bram', actual: $log->find(owner: 'daan', ref: $second)['name']);
+
+		$this->assertNull(actual: $log->find(owner: 'pieter', ref: $first));
+		$this->assertNull(actual: $log->find(owner: 'daan', ref: str_repeat('0', 32)));
+		$this->assertNull(actual: $log->find(owner: 'daan', ref: 'not-a-reference'));
+		$this->assertNull(actual: $log->find(owner: 'daan', ref: ''));
+		$this->assertArrayNotHasKey(key: 'ref', array: $log->recent(owner: 'daan')[0]);
+		$this->assertArrayNotHasKey(key: 'uid', array: $log->recent(owner: 'daan')[0]);
+	}//end testABookingIsFoundByItsReference()
+
+	/**
+	 * A cancelled booking stays listed as cancelled, and cannot be cancelled twice; the others stand.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testACancelledBookingStaysListedAsCancelled(): void {
+		$log = $this->log();
+		$anna = $log->record(owner: 'daan', booking: ['start' => '2026-11-24T10:00:00+01:00', 'end' => '2026-11-24T10:30:00+01:00', 'name' => 'Anna']);
+		$log->record(owner: 'daan', booking: ['start' => '2026-11-25T10:00:00+01:00', 'end' => '2026-11-25T10:30:00+01:00', 'name' => 'Bram']);
+
+		$this->assertTrue(condition: $log->markCancelled(owner: 'daan', ref: $anna));
+		$this->assertFalse(condition: $log->markCancelled(owner: 'daan', ref: $anna));
+		$this->assertFalse(condition: $log->markCancelled(owner: 'daan', ref: str_repeat('a', 32)));
+		$this->assertFalse(condition: $log->markCancelled(owner: 'daan', ref: 'x'));
+
+		$this->assertSame(
+			expected: ['Bram' => 'booked', 'Anna' => 'cancelled'],
+			actual: array_column($log->recent(owner: 'daan'), 'status', 'name')
+		);
+		$this->assertSame(expected: BookingLinkLog::CANCELLED, actual: $log->find(owner: 'daan', ref: $anna)['status']);
+	}//end testACancelledBookingStaysListedAsCancelled()
 }//end class

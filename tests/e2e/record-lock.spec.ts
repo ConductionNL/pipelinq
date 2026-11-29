@@ -203,6 +203,7 @@ test.describe('Lock and unlock a record', () => {
 		const clientId = await seed('client', {
 			name: `E2E-PRL-${RUN} client`,
 			type: 'organization',
+			contactsUid: `e2e-prl-${RUN}-client`,
 			phone: OLD_PHONE,
 		})
 
@@ -337,7 +338,7 @@ test.describe('Lock and unlock a record', () => {
 		// OpenRegister refuses the delete of a frozen object
 		// (FrozenObjectDeleteGuardListener on ObjectDeletingEvent).
 		const name = `E2E-PRL-${RUN} locked client to delete`
-		const clientId = await seed('client', { name, type: 'organization' })
+		const clientId = await seed('client', { name, type: 'organization', contactsUid: `e2e-prl-${RUN}-${Date.now()}` })
 		const locked = await api.post(`${OBJECTS}/client/${clientId}/freeze`)
 		expect(locked.ok()).toBeTruthy()
 

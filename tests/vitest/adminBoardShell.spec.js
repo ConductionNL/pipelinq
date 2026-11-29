@@ -8,14 +8,10 @@
  *
  * @spec openspec/specs/admin-settings/spec.md
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { adminPageSource } from './support/adminPageSource.js'
 
-const source = readFileSync(
-	resolve(__dirname, '../../src/views/settings/Settings.vue'),
-	'utf8',
-)
+const source = adminPageSource()
 const template = source.slice(
 	source.indexOf('<template>'),
 	source.lastIndexOf('</template>', source.indexOf('<script>')),

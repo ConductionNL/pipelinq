@@ -81,6 +81,7 @@ class BookingLinkPageController extends Controller {
 	 * @param string $token The token from the link.
 	 * @param string $week  Any day of the week to show, `YYYY-MM-DD`; empty for this week.
 	 * @param string $slot  The chosen slot's start, ISO-8601; empty to show the week.
+	 * @param string $moved `1` when the booker just cancelled an appointment to pick a new moment.
 	 *
 	 * @return TemplateResponse The page.
 	 *
@@ -90,7 +91,7 @@ class BookingLinkPageController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
-	public function show(string $token, string $week = '', string $slot = ''): TemplateResponse {
+	public function show(string $token, string $week = '', string $slot = '', string $moved = ''): TemplateResponse {
 		$calendar = $this->bookings->week(token: $token, date: $week);
 		if ($calendar === null) {
 			return $this->invalid();
@@ -107,7 +108,12 @@ class BookingLinkPageController extends Controller {
 			return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice]);
 		}
 
-		return $this->page(state: 'week', token: $token, calendar: $calendar);
+		$extra = [];
+		if ($moved === '1') {
+			$extra['notice'] = $this->text->notice(key: BookingLinkText::MOVING);
+		}
+
+		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: $extra);
 	}//end show()
 
 	/**

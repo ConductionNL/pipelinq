@@ -60,6 +60,13 @@ class BookingLinkText {
 	public const UNAVAILABLE = 'unavailable';
 
 	/**
+	 * The notice over the week after the booker cancelled to pick a new moment.
+	 *
+	 * @var string
+	 */
+	public const MOVING = 'moving';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n The visitor's translations.
@@ -84,6 +91,7 @@ class BookingLinkText {
 		return match ($key) {
 			self::INCOMPLETE => $this->l10n->t('Fill in your name and a valid email address.'),
 			self::UNAVAILABLE => $this->l10n->t('The appointment could not be booked right now. Try again later.'),
+			self::MOVING => $this->l10n->t('Your earlier appointment is cancelled. Pick a new moment.'),
 			default => $this->l10n->t('That moment is no longer free. Pick another one.'),
 		};
 	}//end notice()

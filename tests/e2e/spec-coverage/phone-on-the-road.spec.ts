@@ -92,6 +92,7 @@ test('a client number is a call link that keeps the number as typed', async ({
 	const client = await create(page, 'client', {
 		name: `${RUN} Bakkerij De Jong`,
 		type: 'organization',
+		contactsUid: `e2e-phone-${Date.now()}-call`,
 		phone: '06 12 34 56 78',
 	})
 	await gotoAppRoute(page, `/clients/${client}`)
@@ -141,6 +142,7 @@ test('Log a visit records the visit and a follow-up task', async ({ page }) => {
 	const client = await create(page, 'client', {
 		name: `${RUN} visit`,
 		type: 'organization',
+		contactsUid: `e2e-phone-${Date.now()}-visit`,
 	})
 	await gotoAppRoute(page, `/clients/${client}`)
 

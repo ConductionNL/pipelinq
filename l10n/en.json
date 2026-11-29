@@ -10504,6 +10504,20 @@
         "Name in pipelinq": "Name in pipelinq",
         "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.": "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.",
         "Form {id}": "Form {id}",
-        "Report": "Report"
+        "Report": "Report",
+        "To move or cancel the appointment: %s": "To move or cancel the appointment: %s",
+        "%s cancelled the appointment booked through your link": "%s cancelled the appointment booked through your link",
+        "%s cancelled the appointment booked through your booking link.": "%s cancelled the appointment booked through your booking link.",
+        "The appointment is still in your calendar: remove it from your calendar.": "The appointment is still in your calendar: remove it from your calendar.",
+        "Your earlier appointment is cancelled. Pick a new moment.": "Your earlier appointment is cancelled. Pick a new moment.",
+        "Times in %s.": "Times in %s.",
+        "Cancel appointment": "Cancel appointment",
+        "Another moment cancels this appointment first; then you pick a new one.": "Another moment cancels this appointment first; then you pick a new one.",
+        "The appointment is cancelled.": "The appointment is cancelled.",
+        "%s has been told.": "%s has been told.",
+        "Book a new appointment": "Book a new appointment",
+        "This appointment was cancelled.": "This appointment was cancelled.",
+        "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.": "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.",
+        "cancelled by the booker": "cancelled by the booker"
     }
 }

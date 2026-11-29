@@ -99,3 +99,14 @@
 	align-self: flex-start;
 	margin-top: 8px;
 }
+
+/* The booker's own appointment: Pick another moment and Cancel side by side. */
+.pq-booking__manage {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.pq-booking__appointment p {
+	margin: 4px 0;
+}

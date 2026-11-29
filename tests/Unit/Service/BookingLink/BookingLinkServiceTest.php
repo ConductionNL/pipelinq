@@ -701,6 +701,7 @@ class BookingLinkServiceTest extends TestCase {
 					'name' => 'J. de Vries',
 					'channel' => 'video',
 					'subject' => 'Shed permit',
+					'status' => 'booked',
 				],
 				[
 					'start' => '2026-11-24T10:30:00+01:00',
@@ -708,6 +709,7 @@ class BookingLinkServiceTest extends TestCase {
 					'name' => 'Sanne Visser',
 					'channel' => 'phone',
 					'subject' => 'Quote Kerkstraat 12',
+					'status' => 'booked',
 				],
 			],
 			actual: (new BookingLinkLog(config: $this->configOver()))->recent(owner: 'daan')
@@ -741,7 +743,39 @@ class BookingLinkServiceTest extends TestCase {
 		);
 		$this->assertSame(expected: '2026-11-24T10:30:00+01:00', actual: $booking['start']->format(DATE_ATOM));
 		$this->assertSame(expected: '2026-11-24T11:00:00+01:00', actual: $booking['end']->format(DATE_ATOM));
+		$this->assertSame(expected: self::TOKEN, actual: $booking['token']);
+		$this->assertMatchesRegularExpression(pattern: '/^[a-f0-9]{32}$/', string: $booking['ref']);
+		$listed = (new BookingLinkLog(config: $this->configOver()))->find(owner: 'daan', ref: $booking['ref']);
+		$this->assertSame(expected: 'Sanne Visser', actual: $listed['name']);
 	}//end testABookingThatLandsIsConfirmedToBothSides()
+
+	/**
+	 * A link names its owner's uid, display name and zone; a link nobody holds names nobody.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testALinkNamesItsOwner(): void {
+		$service = $this->service();
+
+		$this->assertSame(expected: ['uid' => 'daan', 'name' => 'Daan Verbeek', 'zone' => self::ZONE], actual: $service->owner(token: self::TOKEN));
+		$this->assertNull(actual: $service->owner(token: str_repeat('Z', 32)));
+	}//end testALinkNamesItsOwner()
+
+	/**
+	 * The UID is read from the event's iCalendar text, also when its line is folded or has parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheEventsUidIsReadFromItsIcs(): void {
+		$this->assertSame(expected: 'abc-123', actual: OwnCalendar::uidOf(ics: "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:abc-123\r\nEND:VEVENT\r\n"));
+		$this->assertSame(expected: 'abcdef-123', actual: OwnCalendar::uidOf(ics: "BEGIN:VEVENT\r\nUID:abc\r\n def-123\r\nSUMMARY:x\r\n"));
+		$this->assertSame(expected: 'x1', actual: OwnCalendar::uidOf(ics: "BEGIN:VEVENT\nuid;X-A=b:x1\nEND:VEVENT"));
+		$this->assertSame(expected: '', actual: OwnCalendar::uidOf(ics: 'BEGIN:VCALENDAR END:VCALENDAR'));
+	}//end testTheEventsUidIsReadFromItsIcs()
 
 	/**
 	 * A config that reads Daan's stored preferences.

@@ -70,7 +70,7 @@ test.describe('the Identifiers section on a client', () => {
 	test.beforeAll(async ({ browser }) => {
 		const page = await browser.newPage()
 		await gotoAppRoute(page, '/clients')
-		const res = await call(page, 'POST', OBJECTS, { name: `${STAMP} Bakkerij de Korenschoof`, type: 'organization' })
+		const res = await call(page, 'POST', OBJECTS, { name: `${STAMP} Bakkerij de Korenschoof`, type: 'organization', contactsUid: `e2e-identifiers-${STAMP}` })
 		expect(res.status, 'creating the client').toBeLessThan(300)
 		clientId = String(res.body.id ?? (res.body['@self'] as Record<string, unknown> | undefined)?.id)
 		await page.close()
@@ -86,7 +86,7 @@ test.describe('the Identifiers section on a client', () => {
 
 	test('an account manager adds a KvK number and Check shows it as valid', async ({ page }) => {
 		await gotoAppRoute(page, `/clients/${clientId}`)
-		const section = page.getByTestId('client-identifiers')
+		const section = page.getByTestId('cn-body-section-component-client-identifiers')
 		await expect(section).toBeVisible({ timeout: 30_000 })
 
 		const add = section.getByTestId('client-identifier-add')

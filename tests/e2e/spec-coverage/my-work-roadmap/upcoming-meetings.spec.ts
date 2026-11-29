@@ -90,7 +90,7 @@ test.describe('My work: Upcoming meetings', () => {
 			httpCredentials: ADMIN,
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 		})
-		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization' } })
+		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization', contactsUid: `e2e-meetings-${RUN}` } })
 		expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
 		const body = await client.json()
 		clientId = String(body.id ?? body['@self']?.id)
