@@ -109,13 +109,16 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 * @param IAppConfig $appConfig App config (register/schema ids).
 	 * @param ContainerInterface $container Container for the OpenRegister ObjectService.
 	 * @param LoggerInterface $logger Logger (never receives the subject id value).
-	 * @param TicketService $ticketService Resolver for the unified `ticket` supertype.
+	 * @param TicketService|null $ticketService Resolver for the unified `ticket` supertype; null resolves it
+	 *                                          from the container on first use, so registering this provider
+	 *                                          with OpenRegister at boot does not build OpenRegister's object
+	 *                                          service on every request.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly TicketService $ticketService,
+		private readonly ?TicketService $ticketService = null,
 	) {
 	}//end __construct()
 
@@ -290,6 +293,17 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	}//end contentHash()
 
 	/**
+	 * The ticket supertype resolver: the one given, or the container's.
+	 *
+	 * @return TicketService The resolver.
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
+	 */
+	private function tickets(): TicketService {
+		return $this->ticketService ?? $this->container->get(TicketService::class);
+	}//end tickets()
+
+	/**
 	 * Resolve the schema id backing one harvested source.
 	 *
 	 * Ticket-backed sources (request / contactmoment) live in the unified `ticket`
@@ -301,7 +315,7 @@ class PipelinqEvidenceSourceProvider implements EvidenceSourceProvider {
 	 */
 	private function resolveSourceSchemaId(string $sourceKey): string {
 		if (isset(self::SOURCE_TICKET_TYPES[$sourceKey]) === true) {
-			return $this->ticketService->getSchemaId();
+			return $this->tickets()->getSchemaId();
 		}
 
 		$configKey = (self::SOURCE_SCHEMA_KEYS[$sourceKey] ?? '');

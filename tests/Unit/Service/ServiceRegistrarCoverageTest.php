@@ -120,7 +120,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 				$aliases[$alias] = $target;
 			}
 		);
-		$context->expects($this->exactly(2))->method('registerService')->willReturnCallback(
+		$context->expects($this->exactly(5))->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
@@ -129,7 +129,10 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		(new ServiceRegistrar())->register($context);
 
 		$this->assertSame(LogBerichtenboxAdapter::class, $aliases[BerichtenboxAdapterInterface::class] ?? null);
-		$this->assertSame([PipelinqBsnIdentityVerifyProvider::class, PipelinqApRegulatorEscalateProvider::class], array_keys($factories));
+		$this->assertSame(
+			[PipelinqBsnIdentityVerifyProvider::class, PipelinqApRegulatorEscalateProvider::class, AvailabilityService::class, BookingService::class, PipelinqEvidenceSourceProvider::class],
+			array_keys($factories)
+		);
 
 		$container = $this->container(
 			[
@@ -140,10 +143,19 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		);
 		$this->assertInstanceOf(PipelinqBsnIdentityVerifyProvider::class, $factories[PipelinqBsnIdentityVerifyProvider::class]($container));
 		$this->assertInstanceOf(PipelinqApRegulatorEscalateProvider::class, $factories[PipelinqApRegulatorEscalateProvider::class]($container));
+
+		// The DSAR evidence provider is built without its ticket resolver (nothing of OpenRegister's object service).
+		$evidenceContainer = $this->container(
+			[
+				\OCP\IAppConfig::class => $this->createMock(\OCP\IAppConfig::class),
+				LoggerInterface::class => $this->createMock(LoggerInterface::class),
+			]
+		);
+		$this->assertInstanceOf(PipelinqEvidenceSourceProvider::class, $factories[PipelinqEvidenceSourceProvider::class]($evidenceContainer));
 	}//end testRegisterBindsBerichtenboxAndTheGdprProviderFactories()
 
 	/**
-	 * With every collaborator available, boot attaches all three appointment seams and all three OpenRegister providers.
+	 * With every collaborator available, boot adds all three OpenRegister providers and builds no booking service.
 	 *
 	 * @return void
 	 */
@@ -156,11 +168,9 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		$evidence = $this->createMock(PipelinqEvidenceSourceProvider::class);
 
 		$booking = $this->createMock(BookingService::class);
-		$booking->expects($this->once())->method('setEmailProvider')->with($email);
-		$booking->expects($this->once())->method('setCalendarProvider')->with($calendar);
-		$booking->expects($this->once())->method('setPaymentProvider')->with($payment);
+		$booking->expects($this->never())->method($this->anything());
 		$availability = $this->createMock(AvailabilityService::class);
-		$availability->expects($this->once())->method('setCalendarProvider')->with($calendar);
+		$availability->expects($this->never())->method($this->anything());
 		$evidenceRegistry = $this->createMock(EvidenceSourceRegistry::class);
 		$evidenceRegistry->expects($this->once())->method('addProvider')->with($evidence)->willReturn(true);
 
@@ -190,7 +200,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	}//end testBootWiresEverySeam()
 
 	/**
-	 * A collaborator that cannot be built leaves only its own seam unwired; nothing escapes boot.
+	 * A registry that cannot be built leaves only its own provider unadded; nothing escapes boot.
 	 *
 	 * @return void
 	 */
@@ -200,11 +210,9 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		$escalate = $this->createMock(PipelinqApRegulatorEscalateProvider::class);
 
 		$booking = $this->createMock(BookingService::class);
-		$booking->expects($this->once())->method('setEmailProvider')->with($email);
-		$booking->expects($this->never())->method('setCalendarProvider');
-		$booking->expects($this->once())->method('setPaymentProvider')->with($payment);
+		$booking->expects($this->never())->method($this->anything());
 		$availability = $this->createMock(AvailabilityService::class);
-		$availability->expects($this->never())->method('setCalendarProvider');
+		$availability->expects($this->never())->method($this->anything());
 
 		$regulatorRegistry = $this->registry();
 
@@ -232,7 +240,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 */
 	public function testBootSurvivesAnEmptyContainer(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(6))->method('get')->willThrowException(new RuntimeException('absent'));
+		$container->expects($this->exactly(3))->method('get')->willThrowException(new RuntimeException('absent'));
 
 		(new ServiceRegistrar())->boot($container);
 	}//end testBootSurvivesAnEmptyContainer()

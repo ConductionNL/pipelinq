@@ -249,6 +249,57 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 	}//end testHarvestMatchesSubjectAcrossSchemas()
 
 	/**
+	 * Built without a ticket resolver (as the registered factory builds it), the provider takes the container's on first use and harvests the same.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md#requirement-req-avg-016-pipelinq-evidence-source-registration
+	 */
+	public function testWithoutATicketResolverTheContainersIsUsed(): void {
+		$this->provision();
+		$this->store = [
+			'21' => [['id' => 'subject-1', 'name' => 'Jane']],
+			'26' => [
+				['id' => 'req-1', 'ticketType' => 'request', 'contact' => 'subject-1'],
+				['id' => 'cpl-1', 'ticketType' => 'complaint', 'client' => 'subject-1'],
+			],
+		];
+		$tickets = new TicketService(
+			appConfig: $this->appConfig,
+			logger: new NullLogger(),
+			objectService: $this->objectService,
+			mcp: new McpAnswer(new NullLogger()),
+		);
+		$asked = [];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($tickets, &$asked): object {
+				$asked[] = $id;
+				if ($id === TicketService::class) {
+					return $tickets;
+				}
+
+				return $this->objectService;
+			}
+		);
+		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger());
+		self::assertSame([], $asked);
+
+		$lazyIds = array_map(
+			static fn ($i): string => (string)($i->getPayload()['objectId'] ?? ''),
+			$lazy->harvest('case-1', ['subjectId' => 'subject-1', 'subjectType' => 'contact'])
+		);
+		$eagerIds = array_map(
+			static fn ($i): string => (string)($i->getPayload()['objectId'] ?? ''),
+			$this->provider->harvest('case-1', ['subjectId' => 'subject-1', 'subjectType' => 'contact'])
+		);
+
+		self::assertSame($eagerIds, $lazyIds);
+		self::assertContains('req-1', $lazyIds);
+		self::assertContains(TicketService::class, $asked);
+	}//end testWithoutATicketResolverTheContainersIsUsed()
+
+	/**
 	 * An empty subjectId harvests nothing.
 	 *
 	 * @return void
