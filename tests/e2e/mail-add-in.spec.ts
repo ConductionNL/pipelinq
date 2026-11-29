@@ -166,7 +166,7 @@ test.describe('the Outlook add-in', () => {
 		expect(user.status(), 'the colleague account').toBe(200)
 
 		const client = await admin.post(`${OBJECTS}/client`, {
-			data: { name: ORGANISATION, type: 'organization', email: `info@${DOMAIN}` },
+			data: { name: ORGANISATION, type: 'organization', contactsUid: `e2e-addin-${STAMP}`, email: `info@${DOMAIN}` },
 		})
 		expect(client.ok(), 'the seeded organisation').toBeTruthy()
 		const body = await client.json()

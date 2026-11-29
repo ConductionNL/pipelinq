@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+import { adminPageSource } from './support/adminPageSource.js'
 
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => (text === 'Social media' ? 'Sociale media' : text),
@@ -97,10 +98,7 @@ describe('admin lead sources list', () => {
 	})
 
 	it('is wired for lead sources on the admin page', () => {
-		const settings = readFileSync(
-			resolve(__dirname, '../../src/views/settings/Settings.vue'),
-			'utf8',
-		)
+		const settings = adminPageSource()
 		expect(settings).toContain(':tagLabel="leadSourceLabel"')
 	})
 })

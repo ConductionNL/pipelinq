@@ -70,7 +70,7 @@ test.describe('the Identifiers section on a client', () => {
 	test.beforeAll(async ({ browser }) => {
 		const page = await browser.newPage()
 		await gotoAppRoute(page, '/clients')
-		const res = await call(page, 'POST', OBJECTS, { name: `${STAMP} Bakkerij de Korenschoof`, type: 'organization' })
+		const res = await call(page, 'POST', OBJECTS, { name: `${STAMP} Bakkerij de Korenschoof`, type: 'organization', contactsUid: `e2e-identifiers-${STAMP}` })
 		expect(res.status, 'creating the client').toBeLessThan(300)
 		clientId = String(res.body.id ?? (res.body['@self'] as Record<string, unknown> | undefined)?.id)
 		await page.close()

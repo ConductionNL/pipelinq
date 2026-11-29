@@ -576,4 +576,30 @@ class CallMirrorTest extends TestCase {
 		$this->assertSame(1, substr_count((string)json_encode($row), '31612345678'), 'The number sits in callerNumber and nowhere else.');
 		$this->assertStringNotContainsString('06 12 34 56 78', (string)json_encode($row));
 	}//end testAKeyThatCannotBeAKeyIsRefusedAndTheNumberIsStoredOnce()
+
+	/**
+	 * The caller's BSN is asked for and dropped; an "Elsewhere" match fits the real schema.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersIdentifiersAreNotStoredAndElsewhereFitsTheSchema(): void {
+		$this->seedParties();
+		$mirror = $this->mirror();
+
+		$id  = $mirror->mirror(call: $this->call(overrides: ['callerIdentifiers' => [['kind' => 'bsn', 'value' => '999993653']]]), now: self::NOW);
+		$row = $this->store->rows[$id];
+		$this->assertSame(expected: [], actual: $row['elsewhere'], message: 'Without the identifier match there are no matches.');
+		$this->assertStringNotContainsString(needle: '999993653', haystack: (string)json_encode($row), message: 'The BSN is not stored.');
+
+		$payload = $mirror->payload(call: $this->call(), now: self::NOW);
+		$payload['elsewhere'] = [['app' => 'dossiq', 'register' => 'dossiq', 'schema' => 'brp-person', 'id' => 'p-1', 'name' => 'Sanne de Vries']];
+		$validator = new Validator();
+		$this->assertTrue(condition: $validator->validate(json_decode((string)json_encode($payload)), $this->schema())->isValid());
+
+		$payload['elsewhere'][0]['citizenServiceNumber'] = '999993653';
+		$this->assertFalse(
+			condition: $validator->validate(json_decode((string)json_encode($payload)), $this->schema())->isValid(),
+			message: 'Control: the schema refuses a number on an Elsewhere match.'
+		);
+	}//end testTheCallersIdentifiersAreNotStoredAndElsewhereFitsTheSchema()
 }//end class

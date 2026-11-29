@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { adminPageSource } from './support/adminPageSource.js'
 
 const read = (p) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
 const nl = JSON.parse(read('l10n/nl.json')).translations
@@ -24,7 +25,7 @@ describe('admin add buttons', () => {
 	})
 
 	it('reads without a typed plus, in Dutch', () => {
-		const settings = read('src/views/settings/Settings.vue')
+		const settings = adminPageSource()
 		expect(settings).toContain(`t('pipelinq', 'Add source')`)
 		expect(settings).not.toContain(`'+ Add`)
 		expect(nl['Add source']).toBe('Bron toevoegen')

@@ -12,11 +12,9 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { adminPageScripts, adminPageSource } from './support/adminPageSource.js'
 
-const source = readFileSync(
-	resolve(__dirname, '../../src/views/settings/Settings.vue'),
-	'utf8',
-)
+const source = `${adminPageSource()}\n${adminPageScripts()}`
 const template = source.slice(0, source.indexOf('<script>'))
 const nl = JSON.parse(
 	readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
