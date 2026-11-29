@@ -38,7 +38,7 @@ test('Complaints: reachable as a ticket-type tab on the Tickets workspace', asyn
 	await expect(
 		page
 			.locator('#content-vue')
-			.getByRole('heading', { name: 'Tickets' })
+			.getByRole('heading', { name: 'Questions and reports' })
 			.first(),
 	).toBeVisible()
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible()

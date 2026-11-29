@@ -147,7 +147,7 @@ test('request list is reachable from the sidebar', async ({ page }) => {
 	await expect(
 		page
 			.locator('#content-vue')
-			.getByRole('heading', { name: 'Tickets' })
+			.getByRole('heading', { name: 'Questions and reports' })
 			.first(),
 	).toBeVisible()
 })

@@ -4581,6 +4581,23 @@
 				"savedViewShare": true,
 				"register": "pipelinq",
 				"createModal": "RequestCreateDialog",
+				"_headNote": "Board PqTickets draws the page head: the title 'Vragen en meldingen' without an icon, Downloaden and the primary Nieuw verzoek beside it, and the Acties menu (live-pipelinq-2, 29 Nov 2026: the title was visually hidden and the create action sat in the toolbar as 'Add Ticket').",
+				"showTitle": true,
+				"showTitleIcon": false,
+				"showActionsMenu": true,
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "Download"
+					},
+					{
+						"action": "add",
+						"variant": "primary",
+						"icon": "Plus",
+						"label": "New request"
+					}
+				],
 				"schema": "ticket",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"_sortNote": "Newest contact first. Without a default the list came in creation order, oldest first, so a new ticket sat on the last page (Woo round 3). The Unassigned lens sorts longest wait first, as PqTickets draws it (decision 321); the other lenses keep newest first.",
