@@ -192,7 +192,7 @@ class BookingLinkControllerTest extends TestCase {
 	public function testABookingAnswersItsOutcome(string $outcome, int $status): void {
 		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
 		$bookings->expects($this->once())->method('book')
-			->with('good', '2026-11-24T10:00:00+01:00', 'Anna', 'anna@example.org', '', '')
+			->with('good', '2026-11-24T10:00:00+01:00', ['name' => 'Anna', 'email' => 'anna@example.org'])
 			->willReturn($outcome);
 		$controller = new PublicBookingLinkController(request: $this->createMock(originalClassName: IRequest::class), bookings: $bookings);
 

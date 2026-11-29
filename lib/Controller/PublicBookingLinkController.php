@@ -107,12 +107,10 @@ class PublicBookingLinkController extends Controller {
 	/**
 	 * Book one free slot.
 	 *
-	 * @param string $token   The token from the link.
-	 * @param string $start   The slot's start, as the slots list gave it.
-	 * @param string $name    The booker's name.
-	 * @param string $email   The booker's email address.
-	 * @param string $subject What the meeting is about (optional).
-	 * @param string $channel `phone` or `video` (optional).
+	 * @param string $token The token from the link.
+	 * @param string $start The slot's start, as the slots list gave it.
+	 * @param string $name  The booker's name.
+	 * @param string $email The booker's email address.
 	 *
 	 * @return JSONResponse `outcome`: 201 booked, 400 invalid, 404 unknown link, 409 not free, 503 no calendar.
 	 *
@@ -122,15 +120,8 @@ class PublicBookingLinkController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function book(
-		string $token,
-		string $start = '',
-		string $name = '',
-		string $email = '',
-		string $subject = '',
-		string $channel = ''
-	): JSONResponse {
-		$outcome = $this->bookings->book(token: $token, start: $start, name: $name, email: $email, subject: $subject, channel: $channel);
+	public function book(string $token, string $start = '', string $name = '', string $email = ''): JSONResponse {
+		$outcome = $this->bookings->book(token: $token, start: $start, booker: ['name' => $name, 'email' => $email]);
 		$response = new JSONResponse(['outcome' => $outcome], (self::STATUS[$outcome] ?? Http::STATUS_INTERNAL_SERVER_ERROR));
 		if ($outcome === BookingLinkService::UNKNOWN_LINK) {
 			$response->throttle(['action' => self::THROTTLE_ACTION]);

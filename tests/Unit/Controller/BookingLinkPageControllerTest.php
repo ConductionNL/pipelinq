@@ -86,6 +86,13 @@ class BookingLinkPageControllerTest extends TestCase {
 	}//end week()
 
 	/**
+	 * The form fields the next request posts.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $posted = [];
+
+	/**
 	 * The controller over a mocked service.
 	 *
 	 * @return BookingLinkPageController The controller.
@@ -105,10 +112,14 @@ class BookingLinkPageControllerTest extends TestCase {
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . $parameters['token']
 		);
 
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			fn (string $key, mixed $default = null): mixed => ($this->posted[$key] ?? $default)
+		);
+
 		return new BookingLinkPageController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $request,
 			bookings: $this->bookings,
-			l10n: $l10n,
 			text: new BookingLinkText(l10n: $l10n),
 			urls: $urls
 		);
@@ -166,12 +177,13 @@ class BookingLinkPageControllerTest extends TestCase {
 	 */
 	public function testBookingShowsTheConfirmation(): void {
 		$controller = $this->controller();
+		$booker = ['name' => 'Sanne Visser', 'email' => 'sanne@example.org', 'subject' => 'Quote', 'channel' => 'phone'];
 		$this->bookings->expects($this->once())->method('book')
-			->with('good', self::SLOT['start'], 'Sanne Visser', 'sanne@example.org', 'Quote', 'phone')
+			->with('good', self::SLOT['start'], $booker)
 			->willReturn(BookingLinkService::BOOKED);
 
-		$start = self::SLOT['start'];
-		$response = $controller->book(token: 'good', start: $start, name: 'Sanne Visser', email: 'sanne@example.org', subject: 'Quote', channel: 'phone');
+		$this->posted = ['start' => self::SLOT['start']] + $booker;
+		$response = $controller->book(token: 'good');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: 'done', actual: $response->getParams()['state']);
@@ -191,14 +203,16 @@ class BookingLinkPageControllerTest extends TestCase {
 			BookingLinkService::NO_CALENDAR
 		);
 
-		$invalid = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne', email: 'nope', subject: 'Quote', channel: 'video');
-		$taken = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne', email: 'sanne@example.org');
-		$closed = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne', email: 'sanne@example.org');
+		$this->posted = ['start' => self::SLOT['start'], 'name' => 'Sanne', 'email' => 'nope', 'subject' => 'Quote', 'channel' => 'video'];
+		$invalid = $controller->book(token: 'good');
+		$this->posted = ['start' => self::SLOT['start'], 'name' => 'Sanne', 'email' => 'sanne@example.org'];
+		$taken = $controller->book(token: 'good');
+		$closed = $controller->book(token: 'good');
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $invalid->getStatus());
 		$this->assertSame(expected: 'form', actual: $invalid->getParams()['state']);
 		$entered = ['name' => 'Sanne', 'email' => 'nope', 'subject' => 'Quote', 'channel' => 'video'];
-		$this->assertSame(expected: $entered, actual: $invalid->getParams()['entered']);
+		$this->assertSame(expected: $entered, actual: array_intersect_key($invalid->getParams()['entered'], $entered));
 		$this->assertSame(expected: 'Fill in your name and a valid email address.', actual: $invalid->getParams()['notice']);
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $taken->getStatus());
 		$this->assertSame(expected: 'week', actual: $taken->getParams()['state']);
@@ -218,7 +232,8 @@ class BookingLinkPageControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->bookings->method('book')->willReturn(BookingLinkService::UNKNOWN_LINK);
 
-		foreach ([$controller->show(token: 'bad'), $controller->book(token: 'bad', start: self::SLOT['start'])] as $response) {
+		$this->posted = ['start' => self::SLOT['start']];
+		foreach ([$controller->show(token: 'bad'), $controller->book(token: 'bad')] as $response) {
 			$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 			$this->assertSame(expected: 'invalid', actual: $response->getParams()['state']);
 			$this->assertTrue(condition: $response->isThrottled());

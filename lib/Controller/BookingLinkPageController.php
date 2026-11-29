@@ -39,7 +39,6 @@ use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 
@@ -62,8 +61,7 @@ class BookingLinkPageController extends Controller {
 	 *
 	 * @param IRequest           $request  The HTTP request.
 	 * @param BookingLinkService $bookings The slots and bookings.
-	 * @param IL10N              $l10n     The visitor's translations.
-	 * @param BookingLinkText    $text     Days and times in the visitor's language.
+	 * @param BookingLinkText    $text     Days, times and notices in the visitor's language.
 	 * @param IURLGenerator      $urls     Builds the page's own links.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
@@ -71,7 +69,6 @@ class BookingLinkPageController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly BookingLinkService $bookings,
-		private readonly IL10N $l10n,
 		private readonly BookingLinkText $text,
 		private readonly IURLGenerator $urls,
 	) {
@@ -106,7 +103,7 @@ class BookingLinkPageController extends Controller {
 				return $this->page(state: 'form', token: $token, calendar: $calendar, extra: $view);
 			}
 
-			$notice = $this->l10n->t('That moment is no longer free. Pick another one.');
+			$notice = $this->text->notice(key: BookingLinkText::TAKEN);
 			return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice]);
 		}
 
@@ -116,12 +113,10 @@ class BookingLinkPageController extends Controller {
 	/**
 	 * Book the chosen slot, then show the confirmation.
 	 *
-	 * @param string $token   The token from the link.
-	 * @param string $start   The chosen slot's start, ISO-8601.
-	 * @param string $name    The booker's name.
-	 * @param string $email   The booker's email address.
-	 * @param string $subject What the meeting is about.
-	 * @param string $channel `phone` or `video`.
+	 * The form posts `start` (the chosen slot, ISO-8601), `name`, `email`,
+	 * `subject` and `channel` (`phone` or `video`).
+	 *
+	 * @param string $token The token from the link.
 	 *
 	 * @return TemplateResponse The page.
 	 *
@@ -131,16 +126,15 @@ class BookingLinkPageController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
-	public function book(
-		string $token,
-		string $start = '',
-		string $name = '',
-		string $email = '',
-		string $subject = '',
-		string $channel = ''
-	): TemplateResponse {
+	public function book(string $token): TemplateResponse {
+		$start = (string)$this->request->getParam('start', '');
+		$booker = [];
+		foreach (['name', 'email', 'subject', 'channel'] as $field) {
+			$booker[$field] = (string)$this->request->getParam($field, '');
+		}
+
 		$chosen = $this->bookings->offered(token: $token, start: $start);
-		$outcome = $this->bookings->book(token: $token, start: $start, name: $name, email: $email, subject: $subject, channel: $channel);
+		$outcome = $this->bookings->book(token: $token, start: $start, booker: $booker);
 		if ($outcome === BookingLinkService::UNKNOWN_LINK) {
 			return $this->invalid();
 		}
@@ -162,21 +156,21 @@ class BookingLinkPageController extends Controller {
 				calendar: $calendar,
 				extra: [
 					'slot' => $this->text->slot(slot: $chosen, zone: $calendar['zone']),
-					'notice' => $this->l10n->t('Fill in your name and a valid email address.'),
-					'entered' => ['name' => $name, 'email' => $email, 'subject' => $subject, 'channel' => $channel],
-				],
-				status: Http::STATUS_BAD_REQUEST
+					'notice' => $this->text->notice(key: BookingLinkText::INCOMPLETE),
+					'entered' => $booker,
+					'status' => Http::STATUS_BAD_REQUEST,
+				]
 			);
 		}
 
-		$notice = $this->l10n->t('That moment is no longer free. Pick another one.');
+		$notice = $this->text->notice(key: BookingLinkText::TAKEN);
 		$status = Http::STATUS_CONFLICT;
 		if ($outcome === BookingLinkService::NO_CALENDAR) {
-			$notice = $this->l10n->t('The appointment could not be booked right now. Try again later.');
+			$notice = $this->text->notice(key: BookingLinkText::UNAVAILABLE);
 			$status = Http::STATUS_SERVICE_UNAVAILABLE;
 		}
 
-		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice], status: $status);
+		return $this->page(state: 'week', token: $token, calendar: $calendar, extra: ['notice' => $notice, 'status' => $status]);
 	}//end book()
 
 	/**
@@ -196,12 +190,12 @@ class BookingLinkPageController extends Controller {
 	 * @param string               $state    `week`, `form` or `done`.
 	 * @param string               $token    The token from the link.
 	 * @param array<string, mixed> $calendar The week, as `BookingLinkService::week()` gave it.
-	 * @param array<string, mixed> $extra    The chosen `slot`, a `notice` and what the booker `entered`.
-	 * @param int                  $status   The HTTP status.
+	 * @param array<string, mixed> $extra    The chosen `slot`, a `notice`, what the booker `entered` and the HTTP
+	 *                                       `status` (200 when absent).
 	 *
 	 * @return TemplateResponse The page.
 	 */
-	private function page(string $state, string $token, array $calendar, array $extra = [], int $status = Http::STATUS_OK): TemplateResponse {
+	private function page(string $state, string $token, array $calendar, array $extra = []): TemplateResponse {
 		$zone = (string)$calendar['zone'];
 		$pageUrl = $this->urls->linkToRoute('pipelinq.bookingLinkPage.show', ['token' => $token]);
 		$days = [];
@@ -235,7 +229,7 @@ class BookingLinkPageController extends Controller {
 				'notice' => (string)($extra['notice'] ?? ''),
 				'entered' => (($extra['entered'] ?? []) + ['name' => '', 'email' => '', 'subject' => '', 'channel' => 'phone']),
 			],
-			status: $status
+			status: (int)($extra['status'] ?? Http::STATUS_OK)
 		);
 	}//end page()
 

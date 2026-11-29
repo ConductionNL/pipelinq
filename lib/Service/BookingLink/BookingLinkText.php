@@ -3,9 +3,9 @@
 /**
  * Pipelinq BookingLinkText.
  *
- * Days and times on the page behind a booking link: the column heading of a
- * day, a date in the visitor's language, a slot's line and the `H:i` of a
- * moment, all in the time zone of the link's owner.
+ * Days, times and notices on the page behind a booking link: the column
+ * heading of a day, a date in the visitor's language, a slot's line and the
+ * `H:i` of a moment, all in the time zone of the link's owner.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -38,6 +38,27 @@ use OCP\IL10N;
 class BookingLinkText {
 
 	/**
+	 * The notice for a slot that is no longer free.
+	 *
+	 * @var string
+	 */
+	public const TAKEN = 'taken';
+
+	/**
+	 * The notice for a form without a name or a valid address.
+	 *
+	 * @var string
+	 */
+	public const INCOMPLETE = 'incomplete';
+
+	/**
+	 * The notice for a booking that could not be written.
+	 *
+	 * @var string
+	 */
+	public const UNAVAILABLE = 'unavailable';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n The visitor's translations.
@@ -48,6 +69,23 @@ class BookingLinkText {
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
+
+	/**
+	 * A notice on the page, in the visitor's language.
+	 *
+	 * @param string $key One of the notice constants of this class.
+	 *
+	 * @return string The notice.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function notice(string $key): string {
+		return match ($key) {
+			self::INCOMPLETE => $this->l10n->t('Fill in your name and a valid email address.'),
+			self::UNAVAILABLE => $this->l10n->t('The appointment could not be booked right now. Try again later.'),
+			default => $this->l10n->t('That moment is no longer free. Pick another one.'),
+		};
+	}//end notice()
 
 	/**
 	 * The chosen slot as the page shows it.

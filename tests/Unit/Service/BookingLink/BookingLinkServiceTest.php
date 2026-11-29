@@ -254,7 +254,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return string The outcome.
 	 */
 	private static function anna(BookingLinkService $service, string $start, string $name = 'Anna', string $token = self::TOKEN): string {
-		return $service->book(token: $token, start: $start, name: $name, email: 'anna@example.org');
+		return $service->book(token: $token, start: $start, booker: ['name' => $name, 'email' => 'anna@example.org']);
 	}//end anna()
 
 	/**
@@ -292,7 +292,8 @@ class BookingLinkServiceTest extends TestCase {
 		$this->assertNotContains(needle: '11:30', haystack: $starts);
 		$this->assertContains(needle: '10:00', haystack: $starts);
 
-		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', name: ' Anna de Boer ', email: 'anna@example.org');
+		$anna = ['name' => ' Anna de Boer ', 'email' => 'anna@example.org'];
+		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::BOOKED, actual: $outcome);
 		$this->assertSame(expected: 'personal', actual: $this->built['calendar']);
@@ -341,7 +342,7 @@ class BookingLinkServiceTest extends TestCase {
 	public function testABusySlotIsRefused(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', name: 'Anna', email: 'anna@example.org');
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: ['name' => 'Anna', 'email' => 'anna@example.org']);
 
 		$this->assertSame(expected: BookingLinkService::NOT_FREE, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -437,7 +438,7 @@ class BookingLinkServiceTest extends TestCase {
 
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: $start, name: '  '));
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: $start, name: str_repeat('a', 121)));
-		$wrongAddress = $service->book(token: self::TOKEN, start: $start, name: 'Anna', email: 'not an address');
+		$wrongAddress = $service->book(token: self::TOKEN, start: $start, booker: ['name' => 'Anna', 'email' => 'not an address']);
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: $wrongAddress);
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: 'Tuesday'));
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -451,7 +452,7 @@ class BookingLinkServiceTest extends TestCase {
 	public function testNoWritableCalendarWritesNothing(): void {
 		$this->calendars = ['personal' => [false, false], 'team' => [true, true]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', name: 'Anna', email: 'anna@example.org');
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: ['name' => 'Anna', 'email' => 'anna@example.org']);
 
 		$this->assertSame(expected: BookingLinkService::NO_CALENDAR, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -543,7 +544,8 @@ class BookingLinkServiceTest extends TestCase {
 	public function testTheSubjectAndHowLandInTheDescription(): void {
 		$service = $this->service();
 
-		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', name: 'Sanne Visser', email: 'sanne@example.org', subject: ' Quote Kerkstraat 12 ', channel: 'video');
+		$sanne = ['name' => 'Sanne Visser', 'email' => 'sanne@example.org', 'subject' => ' Quote Kerkstraat 12 ', 'channel' => 'video'];
+		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $sanne);
 
 		$this->assertSame(expected: BookingLinkService::BOOKED, actual: $outcome);
 		$this->assertSame(
@@ -551,10 +553,10 @@ class BookingLinkServiceTest extends TestCase {
 			actual: $this->built['description']
 		);
 
-		$service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', name: 'Jan', email: 'jan@example.org', channel: 'phone');
+		$service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'phone']);
 		$this->assertSame(expected: "Booked through your booking link by Jan (jan@example.org).\nHow: phone call", actual: $this->built['description']);
 
-		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', name: 'Jan', email: 'jan@example.org', channel: 'pigeon');
+		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', booker: ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'pigeon']);
 		$this->assertSame(expected: 'Booked through your booking link by Jan (jan@example.org).', actual: $this->built['description']);
 	}//end testTheSubjectAndHowLandInTheDescription()
 }//end class

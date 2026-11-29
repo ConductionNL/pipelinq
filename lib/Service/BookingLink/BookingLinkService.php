@@ -168,25 +168,23 @@ class BookingLinkService {
 	/**
 	 * Book one free slot into the calendar of the link's owner.
 	 *
-	 * @param string $token   The token from the link.
-	 * @param string $start   The slot's start, ISO-8601 with an offset, as `slots()` gave it.
-	 * @param string $name    The booker's name.
-	 * @param string $email   The booker's email address.
-	 * @param string $subject What the meeting is about (optional).
-	 * @param string $channel How the booker wants to meet: `phone`, `video` or empty.
+	 * @param string                $token  The token from the link.
+	 * @param string                $start  The slot's start, ISO-8601 with an offset, as `slots()` gave it.
+	 * @param array<string, string> $booker `name` and `email` (required), `subject` (what it is about) and
+	 *                                      `channel` (`phone` or `video`).
 	 *
 	 * @return string One of the outcome constants of this class.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	public function book(string $token, string $start, string $name, string $email, string $subject = '', string $channel = ''): string {
+	public function book(string $token, string $start, array $booker): string {
 		$owner = $this->tokens->ownerOf(token: $token);
 		if ($owner === null) {
 			return self::UNKNOWN_LINK;
 		}
 
-		$name = trim($name);
-		$email = trim($email);
+		$name = trim((string)($booker['name'] ?? ''));
+		$email = trim((string)($booker['email'] ?? ''));
 		$moment = $this->parseStart(start: $start, owner: $owner);
 		if ($name === '' || mb_strlen($name) > self::NAME_MAX || filter_var($email, FILTER_VALIDATE_EMAIL) === false || $moment === null) {
 			return self::INVALID;
@@ -204,7 +202,7 @@ class BookingLinkService {
 			end: $moment->modify('+' . self::SLOT . ' minutes'),
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
-				'description' => self::description(l10n: $l10n, name: $name, email: $email, subject: $subject, channel: $channel),
+				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email] + $booker),
 			]
 		);
 		if ($written === false) {
@@ -307,21 +305,20 @@ class BookingLinkService {
 	/**
 	 * The text the booking carries in the owner's calendar.
 	 *
-	 * @param IL10N  $l10n    The owner's translations.
-	 * @param string $name    The booker's name.
-	 * @param string $email   The booker's email address.
-	 * @param string $subject What the meeting is about.
-	 * @param string $channel `phone`, `video` or anything else for not said.
+	 * @param IL10N                 $l10n   The owner's translations.
+	 * @param array<string, string> $booker `name`, `email`, and optionally `subject` and `channel`
+	 *                                      (`phone`, `video` or anything else for not said).
 	 *
 	 * @return string The description.
 	 */
-	private static function description(IL10N $l10n, string $name, string $email, string $subject, string $channel): string {
-		$lines = [$l10n->t('Booked through your booking link by %1$s (%2$s).', [$name, $email])];
-		$subject = mb_substr(trim($subject), 0, self::SUBJECT_MAX);
+	private static function description(IL10N $l10n, array $booker): string {
+		$lines = [$l10n->t('Booked through your booking link by %1$s (%2$s).', [$booker['name'], $booker['email']])];
+		$subject = mb_substr(trim((string)($booker['subject'] ?? '')), 0, self::SUBJECT_MAX);
 		if ($subject !== '') {
 			$lines[] = $l10n->t('About: %s', [$subject]);
 		}
 
+		$channel = (string)($booker['channel'] ?? '');
 		if ($channel === 'phone') {
 			$lines[] = $l10n->t('How: phone call');
 		} elseif ($channel === 'video') {
