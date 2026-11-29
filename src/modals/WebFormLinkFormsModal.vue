@@ -24,7 +24,10 @@
 		@close="$emit('close')"
 		@closing="$emit('close')">
 		<NcLoadingIcon v-if="loading" />
-		<div v-else-if="formsForms.length > 0" class="web-form-link">
+		<p v-else-if="formsForms.length === 0" class="web-form-link__empty">
+			{{ t('pipelinq', 'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.') }}
+		</p>
+		<div v-else class="web-form-link">
 			<p class="web-form-link__intro">
 				{{ t('pipelinq', 'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.') }}
 			</p>
@@ -44,9 +47,6 @@
 			<NcTextField v-model="title" :label="t('pipelinq', 'Name in pipelinq')" />
 			<NcTextField v-model="key" :label="t('pipelinq', 'Key')" />
 		</div>
-		<p v-else class="web-form-link__empty">
-			{{ t('pipelinq', 'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.') }}
-		</p>
 	</CnDialog>
 </template>
 
@@ -86,6 +86,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the reader's Forms forms.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+	 * @return {Promise<void>}
+	 */
 	async mounted() {
 		this.formsForms = await readFormsForms()
 		this.loading = false
