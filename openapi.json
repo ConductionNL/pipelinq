@@ -19174,6 +19174,98 @@
                 }
             }
         },
+        "/booking-link/choices": {
+            "get": {
+                "operationId": "booking-link-show-choices",
+                "summary": "What the other person can choose behind the signed-in user's booking link",
+                "description": "`duration` (15, 30 or 60 minutes), `window` (`working-hours`: Monday to Friday 9:00 to 17:00; `mornings-to-four-no-friday`: Monday to Thursday 9:00 to 16:00) and `how` (`phone-or-video`: the booker chooses; `phone`; `desk`). Defaults: 30, `working-hours`, `phone-or-video`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "booking-link-update-choices",
+                "summary": "Save what the other person can choose behind the signed-in user's booking link",
+                "description": "Saves `duration` (15, 30 or 60), `window` (`working-hours` or `mornings-to-four-no-friday`) and/or `how` (`phone-or-video`, `phone` or `desk`); a choice left out is kept. The free slots and the recipient's page follow them at once. A value that is not one of the options answers 400 and saves nothing. Answers the choices after saving. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "duration": {
+                                        "type": "integer",
+                                        "enum": [
+                                            15,
+                                            30,
+                                            60
+                                        ]
+                                    },
+                                    "window": {
+                                        "type": "string",
+                                        "enum": [
+                                            "working-hours",
+                                            "mornings-to-four-no-friday"
+                                        ]
+                                    },
+                                    "how": {
+                                        "type": "string",
+                                        "enum": [
+                                            "phone-or-video",
+                                            "phone",
+                                            "desk"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    }
+                }
+            }
+        },
         "/booking-links/{token}/slots": {
             "get": {
                 "operationId": "public-booking-link-slots",

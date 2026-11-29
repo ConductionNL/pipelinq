@@ -25,7 +25,15 @@ $view = $_;
 <?php } else { ?>
 	<header class="pq-booking__head">
 		<h2><?php p($l->t('Appointment with %s', [$view['owner']])); ?></h2>
-		<p class="pq-booking__meta"><?php p($l->t('%d minutes · phone or video call', [$view['minutes']])); ?></p>
+		<p class="pq-booking__meta"><?php
+		if ($view['how'] === 'phone') {
+			p($l->t('%d minutes · phone call', [$view['minutes']]));
+		} elseif ($view['how'] === 'desk') {
+			p($l->t('%d minutes · at the desk', [$view['minutes']]));
+		} else {
+			p($l->t('%d minutes · phone or video call', [$view['minutes']]));
+		}
+		?></p>
 	</header>
 
 	<?php if ($view['notice'] !== '') { ?>
@@ -84,6 +92,7 @@ $view = $_;
 				value="<?php p($view['entered']['email']); ?>">
 			<label for="pq-booking-subject"><?php p($l->t('What is it about')); ?></label>
 			<textarea id="pq-booking-subject" name="subject" rows="3" maxlength="500"><?php p($view['entered']['subject']); ?></textarea>
+			<?php if ($view['how'] === 'phone-or-video') { ?>
 			<fieldset class="pq-booking__channel">
 				<legend><?php p($l->t('How')); ?></legend>
 				<?php $video = ($view['entered']['channel'] === 'video'); ?>
@@ -96,6 +105,7 @@ $view = $_;
 					<?php p($l->t('Video call')); ?>
 				</label>
 			</fieldset>
+			<?php } ?>
 			<button type="submit" class="primary"><?php p($l->t('Confirm appointment')); ?></button>
 			<a href="<?php p($view['weekUrl']); ?>"><?php p($l->t('Pick another moment')); ?></a>
 		</form>

@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\BookingLink;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
@@ -60,6 +61,7 @@ interface BookableTestCalendar extends ICreateFromString, ICalendarIsShared, ICa
 #[CoversClass(OwnCalendar::class)]
 #[CoversClass(BookingLinkTokens::class)]
 #[CoversClass(BookingLinkOwner::class)]
+#[CoversClass(BookingLinkChoices::class)]
 class BookingLinkServiceTest extends TestCase {
 
 	/**
@@ -112,6 +114,13 @@ class BookingLinkServiceTest extends TestCase {
 	private string $now = '2026-11-23T08:00:00+01:00';
 
 	/**
+	 * Daan's booking link choices: preference key => value.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $choices = [];
+
+	/**
 	 * A local moment as a calendar search returns it.
 	 *
 	 * @param string $local `Y-m-d H:i` in Daan's zone.
@@ -130,10 +139,10 @@ class BookingLinkServiceTest extends TestCase {
 	private function service(): BookingLinkService {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
-			static fn (string $uid, string $app, string $key, string $default = ''): string => match ($app . '/' . $key) {
+			fn (string $uid, string $app, string $key, string $default = ''): string => match ($app . '/' . $key) {
 				'core/timezone' => self::ZONE,
 				'pipelinq/' . BookingLinkTokens::KEY => self::TOKEN,
-				default => $default,
+				default => ($this->choices[$key] ?? $default),
 			}
 		);
 		$config->method('getUsersForUserValue')->willReturnCallback(
@@ -160,7 +169,7 @@ class BookingLinkServiceTest extends TestCase {
 			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
 			calendar: new OwnCalendar(calendars: $this->manager()),
 			time: $time,
-			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory)
+			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config))
 		);
 	}//end service()
 
@@ -562,4 +571,72 @@ class BookingLinkServiceTest extends TestCase {
 		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', booker: $jan + ['channel' => 'pigeon']);
 		$this->assertSame(expected: 'Booked through your booking link by Jan (jan@example.org).', actual: $this->built['description']);
 	}//end testTheSubjectAndHowLandInTheDescription()
+
+	/**
+	 * Hour-long appointments in the window without Friday (board PqBoekingslink): 9:00 to 16:00, Monday to Thursday.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheOwnersDurationAndWindowShapeTheSlots(): void {
+		$this->choices = ['booking_link_duration' => '60', 'booking_link_window' => 'mornings-to-four-no-friday'];
+		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:30'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
+		$service = $this->service();
+
+		$tuesday = self::starts(slots: $service->slots(token: self::TOKEN, date: '2026-11-24'));
+		$this->assertSame(expected: ['09:00', '10:00', '12:00', '13:00', '14:00', '15:00'], actual: $tuesday);
+		$this->assertSame(expected: [], actual: $service->slots(token: self::TOKEN, date: '2026-11-27'));
+
+		$week = $service->week(token: self::TOKEN, date: '2026-11-24');
+		$this->assertSame(expected: 60, actual: $week['slotMinutes']);
+		$this->assertSame(expected: ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'], actual: array_column($week['days'], 'date'));
+
+		$this->assertSame(expected: BookingLinkService::BOOKED, actual: self::anna(service: $service, start: '2026-11-24T15:00:00+01:00'));
+		$this->assertSame(expected: '2026-11-24 16:00', actual: $this->built['end']->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d H:i'));
+		$this->assertSame(expected: BookingLinkService::NOT_FREE, actual: self::anna(service: $service, start: '2026-11-24T09:30:00+01:00'));
+	}//end testTheOwnersDurationAndWindowShapeTheSlots()
+
+	/**
+	 * Quarter-hour slots step by fifteen minutes and fill the working day.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testQuarterHourSlotsFillTheDay(): void {
+		$this->choices = ['booking_link_duration' => '15'];
+
+		$starts = self::starts(slots: $this->service()->slots(token: self::TOKEN, date: '2026-11-24'));
+
+		$this->assertCount(expectedCount: 32, haystack: $starts);
+		$this->assertSame(expected: ['09:00', '09:15'], actual: array_slice($starts, 0, 2));
+		$this->assertSame(expected: '16:45', actual: end($starts));
+	}//end testQuarterHourSlotsFillTheDay()
+
+	/**
+	 * When the owner meets by phone only or at the desk, that is written whatever the booker sent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheOwnersWayOfMeetingIsWritten(): void {
+		$jan = ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'video'];
+
+		$this->choices = ['booking_link_how' => 'desk'];
+		$service = $this->service();
+		$this->assertSame(expected: 'desk', actual: $service->week(token: self::TOKEN, date: '')['how']);
+		$service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $jan);
+		$this->assertSame(expected: "Booked through your booking link by Jan (jan@example.org).\nHow: at the desk", actual: $this->built['description']);
+
+		$this->choices = ['booking_link_how' => 'phone'];
+		$this->service()->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: $jan);
+		$this->assertSame(expected: "Booked through your booking link by Jan (jan@example.org).\nHow: phone call", actual: $this->built['description']);
+
+		$this->choices = ['booking_link_how' => 'carrier-pigeon', 'booking_link_duration' => '45'];
+		$week = $this->service()->week(token: self::TOKEN, date: '');
+		$this->assertSame(expected: 'phone-or-video', actual: $week['how']);
+		$this->assertSame(expected: 30, actual: $week['slotMinutes']);
+	}//end testTheOwnersWayOfMeetingIsWritten()
 }//end class

@@ -114,7 +114,8 @@ class BookingLinkPageController extends Controller {
 	 * Book the chosen slot, then show the confirmation.
 	 *
 	 * The form posts `start` (the chosen slot, ISO-8601), `name`, `email`,
-	 * `subject` and `channel` (`phone` or `video`).
+	 * `subject` and, when the owner lets the booker choose, `channel`
+	 * (`phone` or `video`).
 	 *
 	 * @param string $token The token from the link.
 	 *
@@ -219,6 +220,7 @@ class BookingLinkPageController extends Controller {
 				'owner' => (string)$calendar['owner'],
 				'zone' => $zone,
 				'minutes' => (int)$calendar['slotMinutes'],
+				'how' => (string)($calendar['how'] ?? 'phone-or-video'),
 				'weekLabel' => $this->text->dateLabel(date: (string)$calendar['monday'], zone: $zone, width: 'long'),
 				'previousUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['previous']),
 				'nextUrl' => self::weekUrl(pageUrl: $pageUrl, monday: $calendar['next']),

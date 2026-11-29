@@ -78,6 +78,7 @@ class BookingLinkPageControllerTest extends TestCase {
 			'owner' => 'Pieter Jansen',
 			'zone' => 'Europe/Amsterdam',
 			'slotMinutes' => 30,
+			'how' => 'desk',
 			'monday' => '2026-11-16',
 			'previous' => null,
 			'next' => '2026-11-23',
@@ -141,6 +142,8 @@ class BookingLinkPageControllerTest extends TestCase {
 		$this->assertSame(expected: TemplateResponse::RENDER_AS_GUEST, actual: $response->getRenderAs());
 		$this->assertSame(expected: 'week', actual: $view['state']);
 		$this->assertSame(expected: 'Pieter Jansen', actual: $view['owner']);
+		$this->assertSame(expected: 'desk', actual: $view['how']);
+		$this->assertSame(expected: 30, actual: $view['minutes']);
 		$this->assertSame(expected: '16 November 2026', actual: $view['weekLabel']);
 		$this->assertNull(actual: $view['previousUrl']);
 		$this->assertSame(expected: '/apps/pipelinq/pipelinq.bookingLinkPage.show/good?week=2026-11-23', actual: $view['nextUrl']);

@@ -16,9 +16,11 @@ import { resolve } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), fetchBookingLinkChoices: vi.fn(), saveBookingLinkChoices: vi.fn() }))
 vi.mock('../../src/services/bookingLinkApi.js', async (orig) => ({ ...(await orig()), ...api }))
 vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
+
+api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
 
 const { default: MyBookingLink } = await import('../../src/views/bookings/MyBookingLink.vue')
 const { mailtoFor } = await import('../../src/services/bookingLinkApi.js')
@@ -49,6 +51,14 @@ function mountPage() {
 				NcButton: stub('NcButton'),
 				NcNoteCard: stub('NcNoteCard'),
 				NcLoadingIcon: true,
+				NcCheckboxRadioSwitch: {
+					name: 'NcCheckboxRadioSwitch',
+					props: ['modelValue', 'value', 'type', 'name', 'disabled'],
+					emits: ['update:modelValue'],
+					render() {
+						return h('label', { 'data-checked': String(this.modelValue === this.value), onClick: () => this.$emit('update:modelValue', this.value) }, this.$slots.default ? this.$slots.default() : [])
+					},
+				},
 			},
 		},
 	})
@@ -75,6 +85,49 @@ describe('My booking link', () => {
 		expect(mail.startsWith('mailto:?subject=')).toBe(true)
 		expect(decodeURIComponent(mail)).toContain(PAGE + 'T1')
 		expect(w.text()).toContain('never what is already in it')
+	})
+
+	it('shows the board\'s three choices with the saved ones ticked, and saves a change', async () => {
+		api.fetchBookingLink.mockReset()
+		api.saveBookingLinkChoices.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
+		api.saveBookingLinkChoices.mockResolvedValue({ duration: 60, window: 'working-hours', how: 'phone-or-video' })
+
+		const w = mountPage()
+		await flushPromises()
+
+		const checked = (id) => w.find('[data-testid="my-booking-link-' + id + '"]').attributes('data-checked')
+		expect(checked('duration-30')).toBe('true')
+		expect(checked('duration-15')).toBe('false')
+		expect(checked('window-working-hours')).toBe('true')
+		expect(checked('how-phone-or-video')).toBe('true')
+		expect(w.text()).toContain('9:00 to 16:00, not on Friday')
+		expect(w.text()).toContain('at the desk')
+
+		await w.find('[data-testid="my-booking-link-duration-60"]').trigger('click')
+		await flushPromises()
+
+		expect(api.saveBookingLinkChoices).toHaveBeenCalledWith({ duration: 60 })
+		expect(checked('duration-60')).toBe('true')
+		expect(checked('duration-30')).toBe('false')
+	})
+
+	it('keeps the previous choice when saving fails', async () => {
+		api.fetchBookingLink.mockReset()
+		api.saveBookingLinkChoices.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone' })
+		api.saveBookingLinkChoices.mockRejectedValue(new Error('500'))
+
+		const w = mountPage()
+		await flushPromises()
+		await w.find('[data-testid="my-booking-link-how-desk"]').trigger('click')
+		await flushPromises()
+
+		expect(w.find('[data-testid="my-booking-link-how-phone"]').attributes('data-checked')).toBe('true')
+		expect(w.find('[data-testid="my-booking-link-how-desk"]').attributes('data-checked')).toBe('false')
+		expect(w.text()).toContain('Your choice could not be saved.')
 	})
 
 	it('switches the link off and shows the new one', async () => {
@@ -115,5 +168,7 @@ describe('My booking link', () => {
 		expect(registry).toMatch(/MyBookingLinkView: \{\n\t\tkind: 'page',/)
 		expect(routes).toContain("'name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET'")
 		expect(routes).toContain("'name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST'")
+		expect(routes).toContain("'name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'")
+		expect(routes).toContain("'name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'")
 	})
 })
