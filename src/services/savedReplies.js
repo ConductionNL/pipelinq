@@ -58,12 +58,25 @@ export function repliesForChannel(replies, channel, language = '') {
  */
 export function fillPlaceholders(body, values = {}) {
 	return String(body || '').replace(
-		/\{\{\s*([a-z]+\.[a-z]+)\s*\}\}/g,
+		/\{\{\s*([a-z]+\.[a-zA-Z]+)\s*\}\}/g,
 		(match, key) => {
 			const value = values && values[key]
 			return typeof value === 'string' && value.trim() !== '' ? value : match
 		},
 	)
+}
+
+/**
+ * Whether a reply carries the agent's own booking link (`{{agent.bookingLink}}`,
+ * board PqBoekingslink "In een ticketantwoord zetten"). The picker reads the
+ * link only then, because reading it makes the agent a link on first use.
+ *
+ * @param {string} body The reply text.
+ * @return {boolean} True when the text names the booking link.
+ * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ */
+export function needsBookingLink(body) {
+	return /\{\{\s*agent\.bookingLink\s*\}\}/.test(String(body || ''))
 }
 
 /**

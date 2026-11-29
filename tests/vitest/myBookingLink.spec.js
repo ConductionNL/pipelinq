@@ -19,7 +19,7 @@ import { h } from 'vue'
 
 const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), fetchBookingLinkChoices: vi.fn(), saveBookingLinkChoices: vi.fn(), fetchBookedThroughLink: vi.fn() }))
 vi.mock('../../src/services/bookingLinkApi.js', async (orig) => ({ ...(await orig()), ...api }))
-vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
+vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole)) }))
 
 api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
 api.fetchBookedThroughLink.mockResolvedValue([])
@@ -87,6 +87,7 @@ describe('My booking link', () => {
 		expect(mail.startsWith('mailto:?subject=')).toBe(true)
 		expect(decodeURIComponent(mail)).toContain(PAGE + 'T1')
 		expect(w.text()).toContain('never what is already in it')
+		expect(w.find('[data-testid="my-booking-link-in-reply"]').text()).toContain('{{agent.bookingLink}}')
 	})
 
 	it('shows the board\'s three choices with the saved ones ticked, and saves a change', async () => {
