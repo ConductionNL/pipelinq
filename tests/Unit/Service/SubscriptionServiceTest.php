@@ -175,7 +175,7 @@ class SubscriptionServiceTest extends TestCase {
 
 		$this->assertSame('accepted', $result['status']);
 		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news']);
-		$this->assertCount(1, $rows);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
 		$this->assertSame('pending', $rows[0]['state']);
 		$this->assertSame('public-signup', $rows[0]['source']);
 		$this->assertCount(1, $this->sent);
@@ -384,11 +384,11 @@ class SubscriptionServiceTest extends TestCase {
 			email: 'nieuw@utrecht.nl',
 		);
 
-		$this->assertTrue($added);
+		$this->assertTrue(condition: $added);
 		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['contactId' => 'contact-new']);
-		$this->assertCount(1, $rows);
-		$this->assertSame('confirmed', $rows[0]['state']);
-		$this->assertSame('preference-centre', $rows[0]['source']);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: 'confirmed', actual: $rows[0]['state']);
+		$this->assertSame(expected: 'preference-centre', actual: $rows[0]['source']);
 	}//end testPreferenceCentreAddsANewConfirmedMembership()
 
 	/**

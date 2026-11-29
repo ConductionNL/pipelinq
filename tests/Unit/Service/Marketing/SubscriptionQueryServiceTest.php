@@ -214,12 +214,12 @@ class SubscriptionQueryServiceTest extends TestCase {
 	 */
 	public function testAListAskedByUuidAlsoFindsMembershipsThatNameItsSlug(): void {
 		$this->assertSame(
-			['pending' => 1, 'confirmed' => 1, 'unsubscribed' => 0, 'bounced' => 0, 'total' => 2],
-			$this->service()->countsForList(listId: 'list-3')
+			expected: ['pending' => 1, 'confirmed' => 1, 'unsubscribed' => 0, 'bounced' => 0, 'total' => 2],
+			actual: $this->service()->countsForList(listId: 'list-3')
 		);
 
 		$page = $this->service()->listSubscriptionsForList(listId: 'list-3', page: 1, limit: 25);
-		$this->assertSame(['s-9', 's-8'], array_column($page['data'], 'uuid'));
+		$this->assertSame(expected: ['s-9', 's-8'], actual: array_column(array: $page['data'], column_key: 'uuid'));
 	}//end testAListAskedByUuidAlsoFindsMembershipsThatNameItsSlug()
 
 	/**
