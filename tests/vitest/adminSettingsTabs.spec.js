@@ -68,6 +68,7 @@ describe('the admin page tabs', () => {
 		expect(template).toMatch(/:tabs="adminTabs"/)
 		expect(template).toMatch(/tabsVariant="underline"/)
 		expect(template).toMatch(/\n\t\tlazyTabs\n/)
+		expect(template).toMatch(/\n\t\ttabInFragment\n/)
 		expect(template).toMatch(/@tabChange="onTabChange"/)
 	})
 
@@ -188,16 +189,14 @@ describe('the admin page tabs', () => {
 
 	it('puts the till customer lookup on its own tab', () => {
 		expect(tab('pos-lookup')).toContain('<PosCustomerSettings')
-		expect(source).toContain("return '?tab=pos-lookup'")
+		expect(source).toContain("return '#pos-lookup'")
 	})
 
 	it('puts the customer portal on Klantportaal', () => {
 		expect(tab('portal')).toContain('<PortalSettings')
 	})
 
-	it('reads the open tab from the address the shell writes', () => {
-		expect(source).toMatch(
-			/new URLSearchParams\(window\.location\.search\)\.get\('tab'\)/,
-		)
+	it('reads the open tab from the fragment the shell writes', () => {
+		expect(source).toMatch(/window\.location\.hash\.replace\(\/\^#\/, ''\)/)
 	})
 })

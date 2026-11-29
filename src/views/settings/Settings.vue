@@ -27,6 +27,7 @@
 		:tabs="adminTabs"
 		tabsVariant="underline"
 		lazyTabs
+		tabInFragment
 		@tabChange="onTabChange"
 		@reimported="onReimported"
 		@reimportError="onReimportError">
@@ -517,15 +518,44 @@ const ADMIN_TABS = [
 ]
 
 /**
- * The tab the address names (`?tab=<id>`, written by the admin shell), or
- * Algemeen.
+ * The tab the address names, or Algemeen.
  *
- * @return {string} A tab id.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+ * The shell keeps the open tab in the fragment (`#<id>`, ADR-004 Settings).
+ * A link written before that (`?tab=<id>`, optionally with `#<section>`) is
+ * rewritten in place to `#<id>` before the shell reads the address, so old
+ * links and the section links in lib/Settings/connections.json still open
+ * their tab; the section they named is returned so the page can scroll to it.
+ *
+ * @return {{tab: string, section: string}} A tab id and a section id ('' for none).
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
-function openTabFromAddress() {
-	const id = new URLSearchParams(window.location.search).get('tab')
-	return ADMIN_TABS.some((tab) => tab.id === id) ? id : ADMIN_TABS[0].id
+function tabFromAddress() {
+	const fragment = window.location.hash.replace(/^#/, '')
+	if (isAdminTab(fragment)) {
+		return { tab: fragment, section: '' }
+	}
+
+	const url = new URL(window.location.href)
+	const legacy = url.searchParams.get('tab')
+	if (!isAdminTab(legacy)) {
+		return { tab: ADMIN_TABS[0].id, section: '' }
+	}
+
+	url.searchParams.delete('tab')
+	url.hash = legacy
+	window.history.replaceState(window.history.state, '', url.toString())
+	return { tab: legacy, section: fragment }
+}
+
+/**
+ * Whether an id names one of the admin tabs.
+ *
+ * @param {string|null} id A candidate tab id.
+ * @return {boolean}
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+ */
+function isAdminTab(id) {
+	return ADMIN_TABS.some((tab) => tab.id === id)
 }
 
 export default {
@@ -572,11 +602,14 @@ export default {
 	},
 
 	data() {
+		const address = tabFromAddress()
 		return {
 			config: {},
 			appVersion: loadState('pipelinq', 'version', 'Unknown'),
-			// The open tab, read from the address the shell writes it to.
-			activeTab: openTabFromAddress(),
+			// The open tab, read from the fragment the shell writes it to.
+			activeTab: address.tab,
+			// The section an old `?tab=<id>#<section>` link named, scrolled to once it renders.
+			pendingSection: address.section,
 			reimportUrl: generateUrl('/apps/pipelinq/api/settings/reimport'),
 			// The declared settings sections, and the first-time setup the
 			// shell's "Run setup wizard" opens again.
@@ -687,13 +720,14 @@ export default {
 		},
 
 		/**
-		 * The tab that holds the till's customer lookup settings.
+		 * The tab that holds the till's customer lookup settings, as a fragment
+		 * the shell follows.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		posCustomerLookupUrl() {
-			return '?tab=pos-lookup'
+			return '#pos-lookup'
 		},
 
 		/**
@@ -809,9 +843,32 @@ export default {
 			// admin section shows the reachable / unreachable badge on load.
 			this.testXwiki()
 		}
+
+		// The sections render once the configuration is known.
+		this.$nextTick(() => this.scrollToPendingSection())
 	},
 
 	methods: {
+		/**
+		 * Scroll to the section an old `?tab=<id>#<section>` link named, once.
+		 * A section that is not on the page (not configured, not an admin)
+		 * scrolls nowhere and is dropped.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-29-admin-tab-in-fragment/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 */
+		scrollToPendingSection() {
+			const id = this.pendingSection
+			this.pendingSection = ''
+			if (!id) {
+				return
+			}
+			const section = document.getElementById(id)
+			if (section && typeof section.scrollIntoView === 'function') {
+				section.scrollIntoView({ block: 'start' })
+			}
+		},
+
 		/**
 		 * Follow the shell's tab strip, so the title and the path name the
 		 * open tab.
