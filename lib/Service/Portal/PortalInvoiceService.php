@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
+use Override;
 
 /**
  * Per-customer invoice read facade.
@@ -57,6 +58,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 * @param MainRegisterReader        $reader The main-register reader.
 	 * @param PortalScopeResolver       $scope  The scope resolver.
 	 * @param PortalLedgerInvoices|null $ledger The bookkeeping invoices, or null for POS invoices only.
+	 * @param PortalLedgerInvoicePdf|null $ledgerPdf The PDF of a bookkeeping invoice, or null for none.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
@@ -64,6 +66,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 		MainRegisterReader $reader,
 		PortalScopeResolver $scope,
 		private ?PortalLedgerInvoices $ledger = null,
+		private ?PortalLedgerInvoicePdf $ledgerPdf = null,
 	) {
 		parent::__construct(reader: $reader, scope: $scope);
 	}//end __construct()
@@ -88,6 +91,33 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 
 		return $this->ledger->findFor(resolved: $this->scope->resolve($account, $this->delegationScope()), id: $id);
 	}//end getOneForAccount()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Only a bookkeeping invoice in the account's scope has a PDF; the
+	 * bookkeeping app makes it.
+	 *
+	 * @param array<string, mixed> $account The authenticated account.
+	 * @param string               $id      The invoice id.
+	 *
+	 * @return array{filename: string, pdf: string}|null The PDF, or null.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 */
+	#[Override]
+	public function pdfForAccount(array $account, string $id): ?array {
+		if ($this->ledgerPdf === null) {
+			return null;
+		}
+
+		$invoice = $this->getOneForAccount(account: $account, id: $id);
+		if (($invoice['source'] ?? null) !== PortalLedgerInvoices::SOURCE) {
+			return null;
+		}
+
+		return $this->ledgerPdf->pdfFor(invoiceId: $id);
+	}//end pdfForAccount()
 
 	/**
 	 * {@inheritDoc}

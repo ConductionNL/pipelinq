@@ -165,6 +165,8 @@ class PortalDocumentController extends PortalApiController {
 	 * @param string $token The signed token.
 	 *
 	 * @return JSONResponse|DataDownloadResponse The document, or an error.
+	 *
+	 * @throws \Throwable When the bound account cannot be read; download() answers it as not found.
 	 */
 	private function downloadFor(string $token): JSONResponse|DataDownloadResponse {
 		$link = $this->signing->validateToken(token: $token);
@@ -254,10 +256,21 @@ class PortalDocumentController extends PortalApiController {
 	 * @param array<string, mixed> $link    The validated token payload.
 	 *
 	 * @return DataDownloadResponse The download.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	private function documentResponse(array $account, array $link): DataDownloadResponse {
 		$objectType = (string)($link['objectType'] ?? '');
 		$objectId = (string)($link['objectId'] ?? '');
+		$pdf = null;
+		if ($objectType === 'invoice') {
+			$pdf = $this->invoices->pdfForAccount(account: $account, id: $objectId);
+		}
+
+		if ($pdf !== null) {
+			return new DataDownloadResponse($pdf['pdf'], $pdf['filename'], 'application/pdf');
+		}
+
 		$payload = $this->documentPayload(objectType: $objectType, objectId: $objectId);
 		if ($objectType === 'data-export') {
 			$payload = $this->exports->buildExport(account: $account);

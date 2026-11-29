@@ -37,4 +37,18 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  *   audit are all unspecified
  */
 interface PortalInvoiceServiceInterface extends PortalReadFacadeInterface {
+
+	/**
+	 * The PDF of an invoice the account may see, when the bookkeeping app
+	 * holds it and can make one; null for any other invoice, so the caller
+	 * keeps its descriptor.
+	 *
+	 * @param array<string, mixed> $account The authenticated account.
+	 * @param string               $id      The invoice id.
+	 *
+	 * @return array{filename: string, pdf: string}|null The file name and the PDF bytes, or null.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 */
+	public function pdfForAccount(array $account, string $id): ?array;
 }//end interface
