@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
-const fs = require('fs')
 const path = require('path')
 const webpack = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const { VueLoaderPlugin } = require('vue-loader')
-const { appVersionDefine } = require('@conduction/nextcloud-vue/webpack')
+const { appVersionDefine, LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
 const { readInfoXmlVersion } = require('./scripts/readInfoXmlVersion.js')
 
 // ⚠️ `node-polyfill-webpack-plugin` and `terser-webpack-plugin` are BUILD-TIME
@@ -323,20 +322,16 @@ if (!isDev) {
 // loading the -shared-nc-vue chunk links (templates/index.php, portal.php,
 // settings/admin.php, AbstractPipelinqWidget::load()) instead of the bundles
 // inserting ~1.1 MB of CSS text: a linked sheet stays parsed between page
-// loads. The file is what '@conduction/nextcloud-vue/css/index.css' @imports.
-class LibraryStylesheetCopy {
-
-	apply(compiler) {
-		compiler.hooks.afterEmit.tap('LibraryStylesheetCopy', () => {
-			const entry = require.resolve('@conduction/nextcloud-vue/css/index.css')
-			const imported = /@import\s+['"]([^'"]+)['"]/.exec(fs.readFileSync(entry, 'utf8'))
-			const source = imported ? path.resolve(path.dirname(entry), imported[1]) : entry
-			fs.mkdirSync(path.join(__dirname, 'css'), { recursive: true })
-			fs.copyFileSync(source, path.join(__dirname, 'css', 'nextcloud-vue.css'))
-		})
-	}
-
-}
+// loads. The library's plugin copies the file '@conduction/nextcloud-vue/css/index.css'
+// @imports, the same file the copy that lived here wrote.
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
 
-module.exports = webpackConfig
+// Applied last, after the rules and splitChunks above (PERF-HANDOFF pipelinq
+// main bundle). It narrows every cache group that would also take async chunks
+// to initial chunks: the `vendor` group inherited the "every entry but the web
+// chat" function above, so modules only an import() needs could land in the
+// chunk every page loads. It also marks @nextcloud/vue's index free of side
+// effects (one named import no longer keeps every component it lists), reads
+// the body style tokens once per page in NcSelect / NcSelectUsers /
+// NcProgressBar, and turns css-loader's source maps off.
+module.exports = withLeanBundles(webpackConfig)
