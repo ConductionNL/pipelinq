@@ -59,7 +59,6 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 		data: {
 			title,
 			ticketType: 'interaction',
-			status: 'closed',
 			channel: 'phone',
 			direction: 'inbound',
 			occurredAt,
@@ -72,7 +71,15 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 		`seeding "${title}": ${created.status()} ${(await created.text()).slice(0, 300)}`,
 	).toBeTruthy()
 	const body = await created.json()
-	seeded.push(String(body.id ?? body['@self']?.id ?? body.uuid))
+	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
+	seeded.push(id)
+	// A ticket starts in `new` (the schema's lifecycle refuses any other state
+	// on create); a finished contact moment then takes the `close` transition.
+	const closed = await admin.patch(`${OBJECTS}/${id}`, { data: { status: 'closed' } })
+	expect(
+		closed.ok(),
+		`closing "${title}": ${closed.status()} ${(await closed.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 test.beforeAll(async () => {
