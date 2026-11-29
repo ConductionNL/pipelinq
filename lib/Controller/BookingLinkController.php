@@ -62,7 +62,7 @@ class BookingLinkController extends Controller {
 	/**
 	 * The signed-in user's booking link, made on first read.
 	 *
-	 * @return JSONResponse `token` and `slotsUrl`, the public address that lists the free slots.
+	 * @return JSONResponse `token`, `pageUrl` (the page the recipient opens) and `slotsUrl` (the JSON list of free slots).
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
@@ -77,6 +77,7 @@ class BookingLinkController extends Controller {
 		return new JSONResponse(
 			[
 				'token' => $token,
+				'pageUrl' => $this->urls->linkToRouteAbsolute('pipelinq.bookingLinkPage.show', ['token' => $token]),
 				'slotsUrl' => $this->urls->linkToRouteAbsolute('pipelinq.publicBookingLink.slots', ['token' => $token]),
 			]
 		);

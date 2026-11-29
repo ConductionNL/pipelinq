@@ -10,7 +10,9 @@
  * before it writes, so a slot taken since the page was read is refused.
  *
  * The working day is fixed for now: Monday to Friday, 09:00 to 17:00 in the
- * user's own time zone, in slots of 30 minutes, up to 60 days ahead.
+ * user's own time zone, in slots of 30 minutes, up to 60 days ahead. The
+ * booker may say what the meeting is about and whether by phone or video;
+ * both land in the event's description.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -32,6 +34,7 @@ namespace OCA\Pipelinq\Service\BookingLink;
 
 use DateTimeImmutable;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 
 /**
  * The free slots behind a booking link, and booking one.
@@ -76,6 +79,13 @@ class BookingLinkService {
 	public const NO_CALENDAR = 'no-calendar';
 
 	/**
+	 * The ways a booker can choose to meet.
+	 *
+	 * @var array<int, string>
+	 */
+	public const CHANNELS = ['phone', 'video'];
+
+	/**
 	 * Start of the working day, minutes after midnight.
 	 *
 	 * @var int
@@ -109,6 +119,13 @@ class BookingLinkService {
 	 * @var int
 	 */
 	private const NAME_MAX = 120;
+
+	/**
+	 * The longest subject a booking keeps.
+	 *
+	 * @var int
+	 */
+	private const SUBJECT_MAX = 500;
 
 	/**
 	 * Constructor.
@@ -151,16 +168,18 @@ class BookingLinkService {
 	/**
 	 * Book one free slot into the calendar of the link's owner.
 	 *
-	 * @param string $token The token from the link.
-	 * @param string $start The slot's start, ISO-8601 with an offset, as `slots()` gave it.
-	 * @param string $name  The booker's name.
-	 * @param string $email The booker's email address.
+	 * @param string $token   The token from the link.
+	 * @param string $start   The slot's start, ISO-8601 with an offset, as `slots()` gave it.
+	 * @param string $name    The booker's name.
+	 * @param string $email   The booker's email address.
+	 * @param string $subject What the meeting is about (optional).
+	 * @param string $channel How the booker wants to meet: `phone`, `video` or empty.
 	 *
 	 * @return string One of the outcome constants of this class.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	public function book(string $token, string $start, string $name, string $email): string {
+	public function book(string $token, string $start, string $name, string $email, string $subject = '', string $channel = ''): string {
 		$owner = $this->tokens->ownerOf(token: $token);
 		if ($owner === null) {
 			return self::UNKNOWN_LINK;
@@ -185,7 +204,7 @@ class BookingLinkService {
 			end: $moment->modify('+' . self::SLOT . ' minutes'),
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
-				'description' => $l10n->t('Booked through your booking link by %1$s (%2$s).', [$name, $email]),
+				'description' => self::description(l10n: $l10n, name: $name, email: $email, subject: $subject, channel: $channel),
 			]
 		);
 		if ($written === false) {
@@ -194,6 +213,122 @@ class BookingLinkService {
 
 		return self::BOOKED;
 	}//end book()
+
+	/**
+	 * The working week behind a link that holds a given day, or null for a link nobody holds.
+	 *
+	 * A day before this week reads as this week, a day beyond the booking
+	 * horizon as the last week that can be booked, and a malformed day as
+	 * this week. The week runs Monday to Friday.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $date  Any day of the week, `YYYY-MM-DD` in the owner's zone; empty for this week.
+	 *
+	 * @return array{owner: string, zone: string, slotMinutes: int, monday: string, previous: string|null, next: string|null, days: array<int, array{date: string, slots: array<int, array{start: string, end: string}>}>}|null The week.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function week(string $token, string $date): ?array {
+		$owner = $this->tokens->ownerOf(token: $token);
+		if ($owner === null) {
+			return null;
+		}
+
+		$zone = $this->owners->zone(owner: $owner);
+		$today = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone)->setTime(0, 0);
+		$first = self::mondayOf(day: $today);
+		$last = self::mondayOf(day: $today->modify('+' . self::DAYS_AHEAD . ' days'));
+
+		$asked = date_create_immutable_from_format('!Y-m-d', $date, $zone);
+		$monday = $first;
+		if ($asked !== false && $asked->format('Y-m-d') === $date) {
+			$monday = min(max(self::mondayOf(day: $asked), $first), $last);
+		}
+
+		$days = [];
+		for ($offset = 0; $offset < 5; $offset++) {
+			$day = $monday->modify('+' . $offset . ' days')->format('Y-m-d');
+			$days[] = ['date' => $day, 'slots' => $this->freeSlots(owner: $owner, date: $day)];
+		}
+
+		return [
+			'owner' => $this->owners->displayName(owner: $owner),
+			'zone' => $zone->getName(),
+			'slotMinutes' => self::SLOT,
+			'monday' => $monday->format('Y-m-d'),
+			'previous' => ($monday > $first) ? $monday->modify('-7 days')->format('Y-m-d') : null,
+			'next' => ($monday < $last) ? $monday->modify('+7 days')->format('Y-m-d') : null,
+			'days' => $days,
+		];
+	}//end week()
+
+	/**
+	 * The slot a start names when it is still offered behind a link, else null.
+	 *
+	 * @param string $token The token from the link.
+	 * @param string $start The slot's start, ISO-8601 with an offset.
+	 *
+	 * @return array{start: string, end: string}|null The slot.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function offered(string $token, string $start): ?array {
+		$owner = $this->tokens->ownerOf(token: $token);
+		if ($owner === null) {
+			return null;
+		}
+
+		$moment = $this->parseStart(start: $start, owner: $owner);
+		if ($moment === null) {
+			return null;
+		}
+
+		foreach ($this->freeSlots(owner: $owner, date: $moment->format('Y-m-d')) as $slot) {
+			if ($slot['start'] === $moment->format(DATE_ATOM)) {
+				return $slot;
+			}
+		}
+
+		return null;
+	}//end offered()
+
+	/**
+	 * The text the booking carries in the owner's calendar.
+	 *
+	 * @param IL10N  $l10n    The owner's translations.
+	 * @param string $name    The booker's name.
+	 * @param string $email   The booker's email address.
+	 * @param string $subject What the meeting is about.
+	 * @param string $channel `phone`, `video` or anything else for not said.
+	 *
+	 * @return string The description.
+	 */
+	private static function description(IL10N $l10n, string $name, string $email, string $subject, string $channel): string {
+		$lines = [$l10n->t('Booked through your booking link by %1$s (%2$s).', [$name, $email])];
+		$subject = mb_substr(trim($subject), 0, self::SUBJECT_MAX);
+		if ($subject !== '') {
+			$lines[] = $l10n->t('About: %s', [$subject]);
+		}
+
+		if ($channel === 'phone') {
+			$lines[] = $l10n->t('How: phone call');
+		} elseif ($channel === 'video') {
+			$lines[] = $l10n->t('How: video call');
+		}
+
+		return implode("\n", $lines);
+	}//end description()
+
+	/**
+	 * Midnight of the Monday of a day's week.
+	 *
+	 * @param DateTimeImmutable $day The day, at midnight.
+	 *
+	 * @return DateTimeImmutable The Monday.
+	 */
+	private static function mondayOf(DateTimeImmutable $day): DateTimeImmutable {
+		return $day->modify('-' . ((int)$day->format('N') - 1) . ' days');
+	}//end mondayOf()
 
 	/**
 	 * The free slots of one day of the owner.
