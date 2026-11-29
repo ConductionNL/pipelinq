@@ -10335,15 +10335,23 @@ OC.L10N.register(
         "Send by email": "Per e-mail sturen",
         "Switch this link off and make a new one": "Deze link uitzetten en een nieuwe maken",
         "What the other person can choose": "Wat de ander kan kiezen",
-        "Duration: 30 minutes": "Duur: 30 minuten",
-        "Within: working hours, Monday to Friday, 9:00 to 17:00, up to 60 days ahead": "Binnen: werktijden, maandag tot en met vrijdag, 9:00 tot 17:00, tot 60 dagen vooruit",
-        "How: phone or video call, the other person chooses": "Hoe: telefonisch of videogesprek, de ander kiest",
         "Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.": "Uw agenda zelf blijft privé: de ander ziet alleen welke momenten vrij zijn, nooit wat er al staat.",
         "Pick a moment for our appointment": "Kies een moment voor onze afspraak",
         "Through this link you can pick a free moment in my calendar.": "Via deze link kunt u een vrij moment in mijn agenda kiezen.",
         "My booking link": "Mijn boekingslink",
         "Send a link, let the other person pick a free slot in your calendar.": "Stuur een link, laat de ander een vrij moment in uw agenda kiezen.",
-        "Pick %1$s at %2$s": "%1$s om %2$s kiezen"
+        "Pick %1$s at %2$s": "%1$s om %2$s kiezen",
+        "Within": "Binnen",
+        "{minutes} minutes": "{minutes} minuten",
+        "working hours, 9:00 to 17:00": "werktijden, 9:00 tot 17:00",
+        "9:00 to 16:00, not on Friday": "9:00 tot 16:00, niet op vrijdag",
+        "phone or video call, the other person chooses": "telefonisch of videogesprek, de ander kiest",
+        "phone only": "alleen telefonisch",
+        "at the desk": "aan de balie",
+        "Your choice could not be saved.": "Uw keuze kon niet worden opgeslagen.",
+        "%d minutes · phone call": "%d minuten · telefonisch",
+        "%d minutes · at the desk": "%d minuten · aan de balie",
+        "How: at the desk": "Hoe: aan de balie"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -4,7 +4,8 @@
   -
   - My booking link (board PqBoekingslink, left half): the signed-in user's
   - personal booking link with copy and send by email, the note that the
-  - calendar itself stays private, and switching the link off. Whoever opens
+  - calendar itself stays private, switching the link off, and what the
+  - other person can choose (duration, window, how). Whoever opens
   - the link sees only the free slots in the user's calendar (the public page
   - /book/{token}, BookingLinkPageController).
   -
@@ -51,11 +52,28 @@
 		</NcSettingsSection>
 
 		<NcSettingsSection :name="t('pipelinq', 'What the other person can choose')">
-			<ul class="my-booking-link__facts">
-				<li>{{ t('pipelinq', 'Duration: 30 minutes') }}</li>
-				<li>{{ t('pipelinq', 'Within: working hours, Monday to Friday, 9:00 to 17:00, up to 60 days ahead') }}</li>
-				<li>{{ t('pipelinq', 'How: phone or video call, the other person chooses') }}</li>
-			</ul>
+			<div v-if="!loading && !failed" class="my-booking-link__choices" data-testid="my-booking-link-choices">
+				<fieldset v-for="group in choiceGroups" :key="group.choice" class="my-booking-link__choice">
+					<legend class="my-booking-link__label">
+						{{ group.label }}
+					</legend>
+					<NcCheckboxRadioSwitch
+						v-for="option in group.options"
+						:key="option.value"
+						:modelValue="String(choices[group.choice])"
+						:value="String(option.value)"
+						type="radio"
+						:name="'pipelinq-booking-link-' + group.choice"
+						:disabled="saving"
+						:data-testid="'my-booking-link-' + group.choice + '-' + option.value"
+						@update:modelValue="choose(group.choice, option.value)">
+						{{ option.label }}
+					</NcCheckboxRadioSwitch>
+				</fieldset>
+				<p v-if="saveFailed" class="my-booking-link__error" role="alert">
+					{{ t('pipelinq', 'Your choice could not be saved.') }}
+				</p>
+			</div>
 			<p class="my-booking-link__private">
 				{{ t('pipelinq', 'Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.') }}
 			</p>
@@ -65,14 +83,18 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
-import { fetchBookingLink, mailtoFor, revokeBookingLink } from '../../services/bookingLinkApi.js'
+import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
+import { fetchBookingLink, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
+
+/** What a link offers until the user chooses otherwise (lib/Service/BookingLink/BookingLinkChoices.php). */
+const DEFAULT_CHOICES = { duration: 30, window: 'working-hours', how: 'phone-or-video' }
 
 export default {
 	name: 'MyBookingLink',
 
 	components: {
 		NcButton,
+		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSettingsSection,
@@ -85,10 +107,46 @@ export default {
 			failed: false,
 			copied: false,
 			renewing: false,
+			choices: { ...DEFAULT_CHOICES },
+			saving: false,
+			saveFailed: false,
 		}
 	},
 
 	computed: {
+		/**
+		 * The three choices as board PqBoekingslink draws them.
+		 *
+		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @return {Array<{choice: string, label: string, options: Array<{value: string|number, label: string}>}>} The groups.
+		 */
+		choiceGroups() {
+			return [
+				{
+					choice: 'duration',
+					label: t('pipelinq', 'Duration'),
+					options: [15, 30, 60].map((minutes) => ({ value: minutes, label: t('pipelinq', '{minutes} minutes', { minutes }) })),
+				},
+				{
+					choice: 'window',
+					label: t('pipelinq', 'Within'),
+					options: [
+						{ value: 'working-hours', label: t('pipelinq', 'working hours, 9:00 to 17:00') },
+						{ value: 'mornings-to-four-no-friday', label: t('pipelinq', '9:00 to 16:00, not on Friday') },
+					],
+				},
+				{
+					choice: 'how',
+					label: t('pipelinq', 'How'),
+					options: [
+						{ value: 'phone-or-video', label: t('pipelinq', 'phone or video call, the other person chooses') },
+						{ value: 'phone', label: t('pipelinq', 'phone only') },
+						{ value: 'desk', label: t('pipelinq', 'at the desk') },
+					],
+				},
+			]
+		},
+
 		/**
 		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 		 * @return {string} A mailto: address that sends the link.
@@ -120,6 +178,7 @@ export default {
 			this.failed = false
 			try {
 				this.link = await fetchBookingLink()
+				this.choices = { ...DEFAULT_CHOICES, ...(this.link.choices || {}) }
 			} catch {
 				this.failed = true
 			} finally {
@@ -139,6 +198,29 @@ export default {
 				this.copied = true
 			} catch {
 				this.copied = false
+			}
+		},
+
+		/**
+		 * Save one choice; on failure the previous choice stays shown.
+		 *
+		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @param {string} choice `duration`, `window` or `how`.
+		 * @param {string|number} value The option chosen.
+		 * @return {Promise<void>} Resolves once saved.
+		 */
+		async choose(choice, value) {
+			const before = { ...this.choices }
+			this.choices = { ...this.choices, [choice]: value }
+			this.saving = true
+			this.saveFailed = false
+			try {
+				this.choices = await saveBookingLinkChoices({ [choice]: value })
+			} catch {
+				this.choices = before
+				this.saveFailed = true
+			} finally {
+				this.saving = false
 			}
 		},
 
@@ -194,9 +276,13 @@ export default {
 	color: var(--color-text-maxcontrast);
 }
 
-.my-booking-link__facts {
-	margin: 0 0 8px;
-	padding-inline-start: 20px;
-	list-style: disc;
+.my-booking-link__choice {
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+}
+
+.my-booking-link__error {
+	color: var(--color-error-text);
 }
 </style>

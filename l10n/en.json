@@ -10426,14 +10426,22 @@
         "Send by email": "Send by email",
         "Switch this link off and make a new one": "Switch this link off and make a new one",
         "What the other person can choose": "What the other person can choose",
-        "Duration: 30 minutes": "Duration: 30 minutes",
-        "Within: working hours, Monday to Friday, 9:00 to 17:00, up to 60 days ahead": "Within: working hours, Monday to Friday, 9:00 to 17:00, up to 60 days ahead",
-        "How: phone or video call, the other person chooses": "How: phone or video call, the other person chooses",
         "Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.": "Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.",
         "Pick a moment for our appointment": "Pick a moment for our appointment",
         "Through this link you can pick a free moment in my calendar.": "Through this link you can pick a free moment in my calendar.",
         "My booking link": "My booking link",
         "Send a link, let the other person pick a free slot in your calendar.": "Send a link, let the other person pick a free slot in your calendar.",
-        "Pick %1$s at %2$s": "Pick %1$s at %2$s"
+        "Pick %1$s at %2$s": "Pick %1$s at %2$s",
+        "Within": "Within",
+        "{minutes} minutes": "{minutes} minutes",
+        "working hours, 9:00 to 17:00": "working hours, 9:00 to 17:00",
+        "9:00 to 16:00, not on Friday": "9:00 to 16:00, not on Friday",
+        "phone or video call, the other person chooses": "phone or video call, the other person chooses",
+        "phone only": "phone only",
+        "at the desk": "at the desk",
+        "Your choice could not be saved.": "Your choice could not be saved.",
+        "%d minutes · phone call": "%d minutes · phone call",
+        "%d minutes · at the desk": "%d minutes · at the desk",
+        "How: at the desk": "How: at the desk"
     }
 }

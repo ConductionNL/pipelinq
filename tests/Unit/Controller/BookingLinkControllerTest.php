@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\BookingLinkController;
 use OCA\Pipelinq\Controller\PublicBookingLinkController;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
 use OCP\AppFramework\Http;
@@ -30,6 +31,7 @@ use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -49,14 +51,42 @@ use ReflectionMethod;
 class BookingLinkControllerTest extends TestCase {
 
 	/**
+	 * The user preferences the choices live in: "uid/key" => value.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $prefs = [];
+
+	/**
+	 * The choices over the in-memory preferences.
+	 *
+	 * @return BookingLinkChoices The choices.
+	 */
+	private function choices(): BookingLinkChoices {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->prefs[$uid . '/' . $key] ?? $default)
+		);
+		$config->method('setUserValue')->willReturnCallback(
+			function (string $uid, string $app, string $key, string $value): void {
+				$this->assertSame(expected: 'pipelinq', actual: $app);
+				$this->prefs[$uid . '/' . $key] = $value;
+			}
+		);
+
+		return new BookingLinkChoices(config: $config);
+	}//end choices()
+
+	/**
 	 * The own-link controller for a session user, or for nobody.
 	 *
-	 * @param string|null       $uid    The signed-in user.
-	 * @param BookingLinkTokens $tokens The tokens.
+	 * @param string|null          $uid    The signed-in user.
+	 * @param BookingLinkTokens    $tokens The tokens.
+	 * @param array<string, mixed> $body   The request's parameters.
 	 *
 	 * @return BookingLinkController The controller.
 	 */
-	private function own(?string $uid, BookingLinkTokens $tokens): BookingLinkController {
+	private function own(?string $uid, BookingLinkTokens $tokens, array $body = []): BookingLinkController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
@@ -70,7 +100,10 @@ class BookingLinkControllerTest extends TestCase {
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token']
 		);
 
-		return new BookingLinkController(request: $this->createMock(originalClassName: IRequest::class), tokens: $tokens, session: $session, urls: $urls);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($body[$key] ?? $default));
+
+		return new BookingLinkController(request: $request, tokens: $tokens, session: $session, urls: $urls, choices: $this->choices());
 	}//end own()
 
 	/**
@@ -90,10 +123,49 @@ class BookingLinkControllerTest extends TestCase {
 				'token' => 'T0K3N',
 				'pageUrl' => 'https://cloud.example/pipelinq.bookingLinkPage.show/T0K3N',
 				'slotsUrl' => 'https://cloud.example/pipelinq.publicBookingLink.slots/T0K3N',
+				'choices' => ['duration' => 30, 'window' => 'working-hours', 'how' => 'phone-or-video'],
 			],
 			actual: $response->getData()
 		);
 	}//end testTheUserReadsTheirOwnLink()
+
+	/**
+	 * The user saves what the other person can choose (board PqBoekingslink): a choice left out is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheUserSavesTheirChoices(): void {
+		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
+
+		$first = $this->own(uid: 'daan', tokens: $tokens, body: ['duration' => '60', 'how' => 'desk'])->updateChoices();
+		$second = $this->own(uid: 'daan', tokens: $tokens, body: ['window' => 'mornings-to-four-no-friday'])->updateChoices();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $first->getStatus());
+		$this->assertSame(expected: ['choices' => ['duration' => 60, 'window' => 'working-hours', 'how' => 'desk']], actual: $first->getData());
+		$this->assertSame(expected: ['choices' => ['duration' => 60, 'window' => 'mornings-to-four-no-friday', 'how' => 'desk']], actual: $second->getData());
+		$this->assertSame(expected: '60', actual: $this->prefs['daan/booking_link_duration']);
+	}//end testTheUserSavesTheirChoices()
+
+	/**
+	 * A value that is not one of the options, a list, or nothing at all saves nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testAChoiceThatIsNoOptionIsRefused(): void {
+		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
+
+		foreach ([['duration' => '45'], ['duration' => '15', 'how' => 'pigeon'], ['window' => ['a']], []] as $body) {
+			$response = $this->own(uid: 'daan', tokens: $tokens, body: $body)->updateChoices();
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		}
+
+		$this->assertSame(expected: [], actual: $this->prefs);
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->own(uid: null, tokens: $tokens, body: ['duration' => '15'])->updateChoices()->getStatus());
+	}//end testAChoiceThatIsNoOptionIsRefused()
 
 	/**
 	 * The signed-in user switches their own link off.
@@ -130,7 +202,7 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutesCarryTheirAccessAttributes(): void {
-		foreach (['show', 'revoke'] as $method) {
+		foreach (['show', 'revoke', 'updateChoices'] as $method) {
 			$attributes = (new ReflectionMethod(BookingLinkController::class, $method))->getAttributes(NoAdminRequired::class);
 			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $method);
 		}
