@@ -25,6 +25,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkLog;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
@@ -62,6 +63,7 @@ interface BookableTestCalendar extends ICreateFromString, ICalendarIsShared, ICa
 #[CoversClass(BookingLinkTokens::class)]
 #[CoversClass(BookingLinkOwner::class)]
 #[CoversClass(BookingLinkChoices::class)]
+#[CoversClass(BookingLinkLog::class)]
 class BookingLinkServiceTest extends TestCase {
 
 	/**
@@ -145,6 +147,11 @@ class BookingLinkServiceTest extends TestCase {
 				default => ($this->choices[$key] ?? $default),
 			}
 		);
+		$config->method('setUserValue')->willReturnCallback(
+			function (string $uid, string $app, string $key, string $value): void {
+				$this->choices[$key] = $value;
+			}
+		);
 		$config->method('getUsersForUserValue')->willReturnCallback(
 			static fn (string $app, string $key, string $value): array => array_values(array_filter(['daan'], static fn (): bool => $value === self::TOKEN))
 		);
@@ -167,7 +174,7 @@ class BookingLinkServiceTest extends TestCase {
 
 		return new BookingLinkService(
 			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
-			calendar: new OwnCalendar(calendars: $this->manager()),
+			calendar: new OwnCalendar(calendars: $this->manager(), log: new BookingLinkLog(config: $config)),
 			time: $time,
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config))
 		);
@@ -639,4 +646,60 @@ class BookingLinkServiceTest extends TestCase {
 		$this->assertSame(expected: 'phone-or-video', actual: $week['how']);
 		$this->assertSame(expected: 30, actual: $week['slotMinutes']);
 	}//end testTheOwnersWayOfMeetingIsWritten()
+
+	/**
+	 * Every booking that lands in the calendar is listed under "Booked through the link" (board
+	 * PqBoekingslink), the latest appointment first and without the booker's email address; a refused
+	 * booking is not listed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testABookingIsListedAsBookedThroughTheLink(): void {
+		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
+		$service = $this->service();
+
+		$sanne = ['name' => 'Sanne Visser', 'email' => 'sanne@example.org', 'subject' => 'Quote Kerkstraat 12', 'channel' => 'phone'];
+		$jan = ['name' => 'J. de Vries', 'email' => 'jan@example.org', 'subject' => 'Shed permit', 'channel' => 'video'];
+		$janBooked = $service->book(token: self::TOKEN, start: '2026-11-26T09:30:00+01:00', booker: $jan);
+		$sanneBooked = $service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: $sanne);
+		$busyRefused = $service->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: $sanne);
+		$outcomes = [$janBooked, $sanneBooked, $busyRefused];
+		$this->assertSame(expected: [BookingLinkService::BOOKED, BookingLinkService::BOOKED, BookingLinkService::NOT_FREE], actual: $outcomes);
+
+		$this->assertStringNotContainsString(needle: 'example.org', haystack: $this->choices[BookingLinkLog::KEY]);
+		$this->assertSame(
+			expected: [
+				[
+					'start' => '2026-11-26T09:30:00+01:00',
+					'end' => '2026-11-26T10:00:00+01:00',
+					'name' => 'J. de Vries',
+					'channel' => 'video',
+					'subject' => 'Shed permit',
+				],
+				[
+					'start' => '2026-11-24T10:30:00+01:00',
+					'end' => '2026-11-24T11:00:00+01:00',
+					'name' => 'Sanne Visser',
+					'channel' => 'phone',
+					'subject' => 'Quote Kerkstraat 12',
+				],
+			],
+			actual: (new BookingLinkLog(config: $this->configOver()))->recent(owner: 'daan')
+		);
+	}//end testABookingIsListedAsBookedThroughTheLink()
+
+	/**
+	 * A config that reads Daan's stored preferences.
+	 *
+	 * @return IConfig The config.
+	 */
+	private function configOver(): IConfig {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->choices[$key] ?? $default)
+		);
+		return $config;
+	}//end configOver()
 }//end class

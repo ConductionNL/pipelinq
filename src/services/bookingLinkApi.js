@@ -55,6 +55,17 @@ export async function saveBookingLinkChoices(choices) {
 }
 
 /**
+ * The appointments booked through the signed-in user's link, the latest first.
+ *
+ * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @return {Promise<Array<{start: string, end: string, name: string, channel: string, subject: string}>>} The bookings.
+ */
+export async function fetchBookedThroughLink() {
+	const { data } = await axios.get(url() + '/bookings')
+	return Array.isArray(data?.results) ? data.results : []
+}
+
+/**
  * A mailto: address that sends the link, ready for the user's mail program.
  *
  * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
