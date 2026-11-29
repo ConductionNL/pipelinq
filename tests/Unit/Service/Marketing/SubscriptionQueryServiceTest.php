@@ -82,6 +82,11 @@ class SubscriptionQueryServiceTest extends TestCase {
 				['uuid' => 's-5', 'listId' => 'list-1', 'contactId' => 'c-5', 'email' => 'five@example.org', 'state' => 'bounced'],
 				['uuid' => 's-6', 'listId' => 'list-1', 'contactId' => 'c-6', 'email' => 'six@example.org', 'state' => 'mystery'],
 				['uuid' => 's-7', 'listId' => 'list-2', 'contactId' => 'c-1', 'email' => 'one@example.org', 'state' => 'confirmed'],
+				['uuid' => 's-8', 'listId' => 'list-seeded', 'contactId' => 'c-8', 'email' => 'eight@example.org', 'state' => 'confirmed'],
+				['uuid' => 's-9', 'listId' => 'list-3', 'contactId' => 'c-9', 'email' => 'nine@example.org', 'state' => 'pending'],
+			],
+			'mailingList' => [
+				['uuid' => 'list-3', '@self' => ['slug' => 'list-seeded'], 'name' => 'Seeded list'],
 			],
 		]);
 		$this->compliance = $this->createMock(ComplianceService::class);
@@ -198,6 +203,24 @@ class SubscriptionQueryServiceTest extends TestCase {
 		$none = $this->service()->listSubscriptionsForList(listId: 'list-9', page: 1, limit: 0);
 		$this->assertSame(['data' => [], 'pagination' => ['page' => 1, 'limit' => 1, 'total' => 0, 'pages' => 0]], $none);
 	}//end testThePagedListIsClampedAndNamesItsRows()
+
+	/**
+	 * A list asked for by UUID also counts the memberships that name it by
+	 * slug, as the example register's memberships do.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
+	 */
+	public function testAListAskedByUuidAlsoFindsMembershipsThatNameItsSlug(): void {
+		$this->assertSame(
+			['pending' => 1, 'confirmed' => 1, 'unsubscribed' => 0, 'bounced' => 0, 'total' => 2],
+			$this->service()->countsForList(listId: 'list-3')
+		);
+
+		$page = $this->service()->listSubscriptionsForList(listId: 'list-3', page: 1, limit: 25);
+		$this->assertSame(['s-9', 's-8'], array_column($page['data'], 'uuid'));
+	}//end testAListAskedByUuidAlsoFindsMembershipsThatNameItsSlug()
 
 	/**
 	 * A contact's memberships span lists; a blank contact holds none.
