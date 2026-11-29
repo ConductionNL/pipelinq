@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * nextcloud-vue's stylesheet is a linked file (css/nextcloud-vue.css, copied
- * by webpack.config.js), not CSS text inside the bundles. So every page that
+ * by the library's LibraryStylesheetCopy in webpack.config.js), not CSS text
+ * inside the bundles. So every page that
  * loads the -shared-nc-vue chunk must link it, or its library components
  * render unstyled.
  *
@@ -39,6 +40,9 @@ describe('nextcloud-vue stylesheet', () => {
 	})
 
 	it('is copied to css/ by the build', () => {
-		expect(read('webpack.config.js')).toContain("path.join(__dirname, 'css', 'nextcloud-vue.css')")
+		const config = read('webpack.config.js')
+		expect(config).toMatch(/\{[^}]*\bLibraryStylesheetCopy\b[^}]*\}\s*=\s*require\('@conduction\/nextcloud-vue\/webpack'\)/)
+		// No `to` option: the plugin writes its default, css/nextcloud-vue.css.
+		expect(config).toContain('new LibraryStylesheetCopy()')
 	})
 })

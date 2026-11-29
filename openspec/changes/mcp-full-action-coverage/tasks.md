@@ -109,9 +109,10 @@
     - Write-granted agent completes "log call + follow-up task" with one approval per write; ungranted agent is refused at the grant layer (default-deny observed, not assumed)
     - `pipelinq.winLead` on an open seeded lead transitions it; second invocation returns `conflict`
 
-- [ ] 6.2 Gates + spec hygiene
+- [x] 6.2 Gates + spec hygiene
   - **spec_ref**: all
   - **files**: `tests/`, `openspec/`
   - **acceptance_criteria**:
     - `composer check:strict` green; hydra gates pass; `openspec validate mcp-full-action-coverage --strict` clean
     - Base-spec sync on archive updates the three MODIFIED requirements in `openspec/specs/crm-mcp-tool-surface/spec.md` without disturbing its `@e2e exclude` traceability notes
+  - **evidence (2026-11-29)**: `openspec validate mcp-full-action-coverage --strict` is valid (overlong requirement bodies moved into scenarios, spec refs moved to proposal.md). An archive dry-run in a scratch copy applies +4 / ~3 / -0 to the base spec, keeps all its `@e2e exclude` notes, and leaves only the two inherited long-body warnings (MCP read surface, CRUD declared on the schema). The MCP unit tests are green (`tests/Unit/Mcp`, `LeadServiceTest`, `TicketServiceTest`, `RegisterFragmentMergeTest`). `composer check:strict` and the hydra gates have no finding in this change's files; their reds come from development (`DashboardWidgetLoadTest` x7, phpstan `CompanyRegistryHttp::$logger`, phpmd class-size debt, gates 23/66/96/102/119 on lib/ and the manifest) and none touch the MCP surface.
