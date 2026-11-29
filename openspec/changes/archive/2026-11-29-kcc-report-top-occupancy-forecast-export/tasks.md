@@ -4,4 +4,4 @@
 - [x] Excel export, with tests
 - [x] PDF export, with tests
 - [x] Access check before every read, with a test per route
-- [ ] Dossiq: the KCC panel on the reports page, as manifest config over these routes
+- [x] Dossiq: the KCC panel on the reports page, as manifest config over these routes (dossiq#7102)
