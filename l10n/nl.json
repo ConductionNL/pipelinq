@@ -10485,6 +10485,7 @@
         "Pick a moment for our appointment": "Kies een moment voor onze afspraak",
         "Through this link you can pick a free moment in my calendar.": "Via deze link kunt u een vrij moment in mijn agenda kiezen.",
         "My booking link": "Mijn boekingslink",
-        "Send a link, let the other person pick a free slot in your calendar.": "Stuur een link, laat de ander een vrij moment in uw agenda kiezen."
+        "Send a link, let the other person pick a free slot in your calendar.": "Stuur een link, laat de ander een vrij moment in uw agenda kiezen.",
+        "Pick %1$s at %2$s": "%1$s om %2$s kiezen"
     }
 }

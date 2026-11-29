@@ -99,7 +99,9 @@ class BookingLinkPageControllerTest extends TestCase {
 	 */
 	private function controller(): BookingLinkPageController {
 		$this->bookings = $this->createMock(originalClassName: BookingLinkService::class);
-		$this->bookings->method('week')->willReturnMap([['good', '', self::week()], ['good', '2026-11-16', self::week()], ['good', '2026-11-17', self::week()]]);
+		$this->bookings->method('week')->willReturnMap(
+			[['good', '', self::week()], ['good', '2026-11-16', self::week()], ['good', '2026-11-17', self::week()]]
+		);
 		$this->bookings->method('offered')->willReturnMap([['good', self::SLOT['start'], self::SLOT]]);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);

@@ -342,7 +342,8 @@ class BookingLinkServiceTest extends TestCase {
 	public function testABusySlotIsRefused(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: ['name' => 'Anna', 'email' => 'anna@example.org']);
+		$anna = ['name' => 'Anna', 'email' => 'anna@example.org'];
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::NOT_FREE, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -452,7 +453,8 @@ class BookingLinkServiceTest extends TestCase {
 	public function testNoWritableCalendarWritesNothing(): void {
 		$this->calendars = ['personal' => [false, false], 'team' => [true, true]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: ['name' => 'Anna', 'email' => 'anna@example.org']);
+		$anna = ['name' => 'Anna', 'email' => 'anna@example.org'];
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::NO_CALENDAR, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -553,10 +555,11 @@ class BookingLinkServiceTest extends TestCase {
 			actual: $this->built['description']
 		);
 
-		$service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'phone']);
+		$jan = ['name' => 'Jan', 'email' => 'jan@example.org'];
+		$service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: $jan + ['channel' => 'phone']);
 		$this->assertSame(expected: "Booked through your booking link by Jan (jan@example.org).\nHow: phone call", actual: $this->built['description']);
 
-		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', booker: ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'pigeon']);
+		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', booker: $jan + ['channel' => 'pigeon']);
 		$this->assertSame(expected: 'Booked through your booking link by Jan (jan@example.org).', actual: $this->built['description']);
 	}//end testTheSubjectAndHowLandInTheDescription()
 }//end class

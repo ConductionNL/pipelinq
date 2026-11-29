@@ -60,7 +60,10 @@ $view = $_;
 					<?php } else { ?>
 						<ul>
 							<?php foreach ($day['slots'] as $slot) { ?>
-								<li><a class="pq-booking__slot" href="<?php p($slot['url']); ?>"><?php p($slot['time']); ?></a></li>
+								<li>
+									<a class="pq-booking__slot" href="<?php p($slot['url']); ?>"
+										aria-label="<?php p($l->t('Pick %1$s at %2$s', [$day['label'], $slot['time']])); ?>"><?php p($slot['time']); ?></a>
+								</li>
 							<?php } ?>
 						</ul>
 					<?php } ?>
