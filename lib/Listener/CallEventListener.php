@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Listener;
 
 use OCA\Pipelinq\Kernel\Contracts\CallMirrorInterface;
+use OCA\Pipelinq\Service\Calls\ElsewhereResolver;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -92,6 +93,7 @@ class CallEventListener implements IEventListener {
 					'sourceId' => ($fields['sourceId'] ?? ''),
 					'callerNumber' => ($fields['callerNumber'] ?? ''),
 					'callerName' => $this->nameOf(caller: $caller),
+					'callerIdentifiers' => ElsewhereResolver::identifiersOf(caller: $caller),
 					'openCases' => ($fields['openCases'] ?? []),
 					'agentId' => ($fields['agentId'] ?? ''),
 					'at' => ($fields['at'] ?? ''),
