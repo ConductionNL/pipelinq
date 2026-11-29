@@ -52,7 +52,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.50-unstable.20261128232948</version>
+    <version>0.5.50-unstable.20261129003800</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001, #REQ-PLAT-002 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -245,6 +245,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 that already names one is left alone.
             -->
             <step>OCA\Pipelinq\Repair\NameFormDestinations</step>
+            <!--
+                Billing lines name the humaniq booking of their hours: humaniq books
+                each line once (TimeEntryRequestedEvent) and the line keeps its own
+                hours until a later change drops them. After the import, which adds
+                the line's `timeEntry`; a no-op without humaniq.
+            -->
+            <step>OCA\Pipelinq\Repair\BookBillingLinesInHumaniq</step>
             <!--
                 After NormaliseTicketTitle, and for the same reason it runs after
                 the import: this step rewrites rows, and the `direction` property
