@@ -73,11 +73,8 @@
 				{{ t('pipelinq', 'A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.') }}
 			</p>
 		</div>
-		<p v-else-if="form" class="web-form-binding__unread">
-			{{ t('pipelinq', 'Nextcloud Forms is not installed, so this form\'s questions cannot be read.') }}
-		</p>
 		<p v-else class="web-form-binding__unread">
-			{{ t('pipelinq', 'This form could not be read.') }}
+			{{ unreadText }}
 		</p>
 	</CnDialog>
 </template>
@@ -120,6 +117,12 @@ export default {
 			return String(this.form?.title || '')
 		},
 
+		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
+		unreadText() {
+			return this.form
+				? t('pipelinq', 'Nextcloud Forms is not installed, so this form\'s questions cannot be read.')
+				: t('pipelinq', 'This form could not be read.')
+		},
 		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		hasUnknown() {
 			return this.rows.some((row) => row.unknown)
