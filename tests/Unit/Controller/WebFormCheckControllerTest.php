@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\WebFormCheckController;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Service\WebForm\WebFormOverview;
 use OCP\AppFramework\Http;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -32,6 +33,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use RuntimeException;
 
 /**
  * The admin screen checks a website form as publishing would, without saving it.
@@ -44,16 +46,21 @@ class WebFormCheckControllerTest extends TestCase {
 	/**
 	 * The controller over a request carrying `form`.
 	 *
-	 * @param mixed                        $form  The `form` parameter.
-	 * @param WebFormBindingCheckInterface $check The check.
+	 * @param mixed                        $form     The `form` parameter.
+	 * @param WebFormBindingCheckInterface $check    The check.
+	 * @param WebFormOverview|null         $overview The list's overview, a stub when null.
 	 *
 	 * @return WebFormCheckController The controller.
 	 */
-	private function controller(mixed $form, WebFormBindingCheckInterface $check): WebFormCheckController {
+	private function controller(mixed $form, WebFormBindingCheckInterface $check, ?WebFormOverview $overview = null): WebFormCheckController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnMap([['form', null, $form]]);
 
-		return new WebFormCheckController(request: $request, check: $check);
+		return new WebFormCheckController(
+			request: $request,
+			check: $check,
+			overview: ($overview ?? $this->createMock(originalClassName: WebFormOverview::class))
+		);
 	}//end controller()
 
 	/**
@@ -119,11 +126,51 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteIsForAdmins(): void {
-		$method = new ReflectionMethod(WebFormCheckController::class, 'check');
-		$this->assertSame(expected: [], actual: $method->getAttributes(NoAdminRequired::class));
-		$this->assertSame(expected: [], actual: $method->getAttributes(PublicPage::class));
-		$delegated = $method->getAttributes(AuthorizedAdminSetting::class);
-		$this->assertCount(expectedCount: 1, haystack: $delegated);
-		$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $delegated[0]->getArguments());
+		foreach (['check', 'overview'] as $name) {
+			$method = new ReflectionMethod(WebFormCheckController::class, $name);
+			$this->assertSame(expected: [], actual: $method->getAttributes(NoAdminRequired::class));
+			$this->assertSame(expected: [], actual: $method->getAttributes(PublicPage::class));
+			$delegated = $method->getAttributes(AuthorizedAdminSetting::class);
+			$this->assertCount(expectedCount: 1, haystack: $delegated);
+			$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $delegated[0]->getArguments());
+		}
 	}//end testTheRouteIsForAdmins()
+
+	/**
+	 * The overview answers per published form; with none it is an empty object, not a list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testTheOverviewAnswersPerForm(): void {
+		$forms = ['f-melding' => ['submissionsThisMonth' => 41, 'needsCheck' => true, 'findings' => []]];
+		$overview = $this->createMock(originalClassName: WebFormOverview::class);
+		$overview->method('forms')->willReturn($forms);
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+
+		$response = $this->controller(form: null, check: $check, overview: $overview)->overview();
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['forms' => $forms], actual: $response->getData());
+
+		$empty = $this->createMock(originalClassName: WebFormOverview::class);
+		$empty->method('forms')->willReturn([]);
+		$this->assertSame(expected: '{"forms":{}}', actual: json_encode($this->controller(form: null, check: $check, overview: $empty)->overview()->getData()));
+	}//end testTheOverviewAnswersPerForm()
+
+	/**
+	 * Without a configured webForm schema the overview answers 503.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAnUnconfiguredOverviewAnswers503(): void {
+		$overview = $this->createMock(originalClassName: WebFormOverview::class);
+		$overview->method('forms')->willThrowException(new RuntimeException('not configured'));
+
+		$response = $this->controller(form: null, check: $this->createMock(originalClassName: WebFormBindingCheckInterface::class), overview: $overview)->overview();
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+	}//end testAnUnconfiguredOverviewAnswers503()
 }//end class

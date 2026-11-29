@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmitException;
 use OCA\Pipelinq\Service\WebForm\SubmissionTouchRecorder;
+use OCA\Pipelinq\Service\WebForm\WebFormSubmissionCount;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\TouchpointService;
@@ -140,10 +141,11 @@ class WebFormIntakeServiceTest extends TestCase {
 	 *
 	 * @param \Throwable|null               $throw   What the submit throws, when set.
 	 * @param SubmissionTouchRecorder|null $touches Records the submit's campaign touch, when set.
+	 * @param WebFormSubmissionCount|null  $counts  Counts the form's submits, when set.
 	 *
 	 * @return WebFormIntakeService The service.
 	 */
-	private function service(?\Throwable $throw = null, ?SubmissionTouchRecorder $touches = null): WebFormIntakeService {
+	private function service(?\Throwable $throw = null, ?SubmissionTouchRecorder $touches = null, ?WebFormSubmissionCount $counts = null): WebFormIntakeService {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => self::FORM_SCHEMA][$key] ?? $default
@@ -173,7 +175,8 @@ class WebFormIntakeServiceTest extends TestCase {
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
-			$touches
+			$touches,
+			$counts
 		);
 	}//end service()
 
@@ -537,4 +540,43 @@ class WebFormIntakeServiceTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end recorderOver()
+
+	/**
+	 * A stored submit is counted once for its form; a refused one is not counted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAStoredSubmitIsCountedForItsForm(): void {
+		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts->expects($this->once())->method('record')->with('form-0');
+		$this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+
+		$refused = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$refused->expects($this->never())->method('record');
+		try {
+			$this->service(throw: new RuntimeException('down'), counts: $refused)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+			$this->fail('An outage must refuse the submit');
+		} catch (WebFormSubmitException $e) {
+			$this->assertSame(503, $e->getStatus());
+		}
+	}//end testAStoredSubmitIsCountedForItsForm()
+
+	/**
+	 * A count that fails never refuses a submit that is already stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAFailingCountKeepsTheSubmit(): void {
+		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts->method('record')->willThrowException(new RuntimeException('config table locked'));
+
+		$answer = $this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+
+		$this->assertSame('TICKET-1', $answer['reference']);
+		$this->assertCount(1, $this->submitter->calls);
+	}//end testAFailingCountKeepsTheSubmit()
 }//end class
