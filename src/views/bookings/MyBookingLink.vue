@@ -84,7 +84,7 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
-import { fetchBookingLink, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
+import { fetchBookingLink, fetchBookingLinkChoices, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
 
 /** What a link offers until the user chooses otherwise (lib/Service/BookingLink/BookingLinkChoices.php). */
 const DEFAULT_CHOICES = { duration: 30, window: 'working-hours', how: 'phone-or-video' }
@@ -177,8 +177,9 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				this.link = await fetchBookingLink()
-				this.choices = { ...DEFAULT_CHOICES, ...(this.link.choices || {}) }
+				const [link, choices] = await Promise.all([fetchBookingLink(), fetchBookingLinkChoices()])
+				this.link = link
+				this.choices = { ...DEFAULT_CHOICES, ...choices }
 			} catch {
 				this.failed = true
 			} finally {

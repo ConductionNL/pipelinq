@@ -16,9 +16,11 @@ import { resolve } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), saveBookingLinkChoices: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), fetchBookingLinkChoices: vi.fn(), saveBookingLinkChoices: vi.fn() }))
 vi.mock('../../src/services/bookingLinkApi.js', async (orig) => ({ ...(await orig()), ...api }))
 vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
+
+api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
 
 const { default: MyBookingLink } = await import('../../src/views/bookings/MyBookingLink.vue')
 const { mailtoFor } = await import('../../src/services/bookingLinkApi.js')
@@ -88,7 +90,8 @@ describe('My booking link', () => {
 	it('shows the board\'s three choices with the saved ones ticked, and saves a change', async () => {
 		api.fetchBookingLink.mockReset()
 		api.saveBookingLinkChoices.mockReset()
-		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1', choices: { duration: 30, window: 'working-hours', how: 'phone-or-video' } })
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
 		api.saveBookingLinkChoices.mockResolvedValue({ duration: 60, window: 'working-hours', how: 'phone-or-video' })
 
 		const w = mountPage()
@@ -113,7 +116,8 @@ describe('My booking link', () => {
 	it('keeps the previous choice when saving fails', async () => {
 		api.fetchBookingLink.mockReset()
 		api.saveBookingLinkChoices.mockReset()
-		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1', choices: { duration: 30, window: 'working-hours', how: 'phone' } })
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone' })
 		api.saveBookingLinkChoices.mockRejectedValue(new Error('500'))
 
 		const w = mountPage()
@@ -164,6 +168,7 @@ describe('My booking link', () => {
 		expect(registry).toMatch(/MyBookingLinkView: \{\n\t\tkind: 'page',/)
 		expect(routes).toContain("'name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET'")
 		expect(routes).toContain("'name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST'")
-		expect(routes).toContain("'name' => 'bookingLink#updateChoices', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'")
+		expect(routes).toContain("'name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'")
+		expect(routes).toContain("'name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'")
 	})
 })

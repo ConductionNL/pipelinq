@@ -33,7 +33,7 @@ use OCP\L10N\IFactory;
 use Throwable;
 
 /**
- * The owner's time zone and language.
+ * The owner's time zone, language and booking link choices.
  *
  * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
@@ -42,14 +42,16 @@ class BookingLinkOwner {
 	/**
 	 * Constructor.
 	 *
-	 * @param IConfig      $config The user's and the server's time zone.
-	 * @param IUserManager $users  The user, for their language.
-	 * @param IFactory     $l10n   The translations.
+	 * @param IConfig            $config  The user's and the server's time zone.
+	 * @param IUserManager       $users   The user, for their language.
+	 * @param IFactory           $l10n    The translations.
+	 * @param BookingLinkChoices $choices The length, window and way of meeting the owner offers.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
 		private readonly IUserManager $users,
 		private readonly IFactory $l10n,
+		private readonly BookingLinkChoices $choices,
 	) {
 	}//end __construct()
 
@@ -105,4 +107,17 @@ class BookingLinkOwner {
 	public function translations(string $owner): IL10N {
 		return $this->l10n->get(AppIdentity::APP_ID, $this->l10n->getUserLanguage($this->users->get($owner)));
 	}//end translations()
+
+	/**
+	 * What the owner lets the other person choose: length, window and way of meeting.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return array{duration: int, window: string, how: string, dayStart: int, dayEnd: int, lastWeekday: int} The choices.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function choices(string $owner): array {
+		return $this->choices->for(userId: $owner);
+	}//end choices()
 }//end class

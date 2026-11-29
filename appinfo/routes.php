@@ -126,7 +126,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Personal booking link (specify-capability-rows task 34.1): the signed-in user's own link, and its public side.
         ['name' => 'bookingLink#show', 'url' => '/api/booking-link', 'verb' => 'GET'],
         ['name' => 'bookingLink#revoke', 'url' => '/api/booking-link', 'verb' => 'DELETE'],
-        ['name' => 'bookingLink#updateChoices', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'],
+        ['name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'],
+        ['name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'],
         ['name' => 'publicBookingLink#slots', 'url' => '/api/booking-links/{token}/slots', 'verb' => 'GET'],
         ['name' => 'publicBookingLink#book', 'url' => '/api/booking-links/{token}/bookings', 'verb' => 'POST'],
         // The page the recipient of a booking link opens (board PqBoekingslink): the week of free slots, the form, the confirmation.

@@ -14,7 +14,7 @@ const url = () => generateUrl('/apps/pipelinq/api/booking-link')
  * The signed-in user's link, made on first read.
  *
  * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
- * @return {Promise<{token: string, pageUrl: string, slotsUrl: string, choices: {duration: number, window: string, how: string}}>} The link.
+ * @return {Promise<{token: string, pageUrl: string, slotsUrl: string}>} The link.
  */
 export async function fetchBookingLink() {
 	const { data } = await axios.get(url())
@@ -32,6 +32,17 @@ export async function revokeBookingLink() {
 }
 
 /**
+ * What the other person can choose behind the signed-in user's link.
+ *
+ * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @return {Promise<{duration: number, window: string, how: string}>} The choices.
+ */
+export async function fetchBookingLinkChoices() {
+	const { data } = await axios.get(url() + '/choices')
+	return data
+}
+
+/**
  * Save what the other person can choose: `duration` (15, 30 or 60), `window` and/or `how`.
  *
  * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
@@ -40,7 +51,7 @@ export async function revokeBookingLink() {
  */
 export async function saveBookingLinkChoices(choices) {
 	const { data } = await axios.put(url() + '/choices', choices)
-	return data.choices
+	return data
 }
 
 /**

@@ -169,8 +169,7 @@ class BookingLinkServiceTest extends TestCase {
 			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
 			calendar: new OwnCalendar(calendars: $this->manager()),
 			time: $time,
-			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory),
-			choices: new BookingLinkChoices(config: $config)
+			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config))
 		);
 	}//end service()
 
@@ -585,7 +584,8 @@ class BookingLinkServiceTest extends TestCase {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:30'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
 		$service = $this->service();
 
-		$this->assertSame(expected: ['09:00', '10:00', '12:00', '13:00', '14:00', '15:00'], actual: self::starts(slots: $service->slots(token: self::TOKEN, date: '2026-11-24')));
+		$tuesday = self::starts(slots: $service->slots(token: self::TOKEN, date: '2026-11-24'));
+		$this->assertSame(expected: ['09:00', '10:00', '12:00', '13:00', '14:00', '15:00'], actual: $tuesday);
 		$this->assertSame(expected: [], actual: $service->slots(token: self::TOKEN, date: '2026-11-27'));
 
 		$week = $service->week(token: self::TOKEN, date: '2026-11-24');

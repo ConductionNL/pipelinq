@@ -112,18 +112,16 @@ class BookingLinkService {
 	/**
 	 * Constructor.
 	 *
-	 * @param BookingLinkTokens  $tokens   Finds the user behind a link.
-	 * @param OwnCalendar        $calendar The user's own calendars.
-	 * @param ITimeFactory       $time     The clock.
-	 * @param BookingLinkOwner   $owners   The user's time zone and language.
-	 * @param BookingLinkChoices $choices  The length, window and way of meeting the user offers.
+	 * @param BookingLinkTokens $tokens   Finds the user behind a link.
+	 * @param OwnCalendar       $calendar The user's own calendars.
+	 * @param ITimeFactory      $time     The clock.
+	 * @param BookingLinkOwner  $owners   The user's time zone, language and booking link choices.
 	 */
 	public function __construct(
 		private readonly BookingLinkTokens $tokens,
 		private readonly OwnCalendar $calendar,
 		private readonly ITimeFactory $time,
 		private readonly BookingLinkOwner $owners,
-		private readonly BookingLinkChoices $choices,
 	) {
 	}//end __construct()
 
@@ -180,7 +178,7 @@ class BookingLinkService {
 			return self::NOT_FREE;
 		}
 
-		$choices = $this->choices->for(userId: $owner);
+		$choices = $this->owners->choices(owner: $owner);
 		$channel = (string)($booker['channel'] ?? '');
 		if ($choices['how'] !== 'phone-or-video') {
 			$channel = $choices['how'];
@@ -238,7 +236,7 @@ class BookingLinkService {
 			$monday = min(max(self::mondayOf(day: $asked), $first), $last);
 		}
 
-		$choices = $this->choices->for(userId: $owner);
+		$choices = $this->owners->choices(owner: $owner);
 		$days = [];
 		for ($offset = 0; $offset < $choices['lastWeekday']; $offset++) {
 			$day = $monday->modify('+' . $offset . ' days')->format('Y-m-d');
@@ -354,7 +352,7 @@ class BookingLinkService {
 			return [];
 		}
 
-		$choices = $this->choices->for(userId: $owner);
+		$choices = $this->owners->choices(owner: $owner);
 		$length = '+' . $choices['duration'] . ' minutes';
 		$dayStart = $midnight->modify('+' . $choices['dayStart'] . ' minutes');
 		$dayEnd = $midnight->modify('+' . $choices['dayEnd'] . ' minutes');
@@ -387,7 +385,7 @@ class BookingLinkService {
 	private function bookableDay(string $owner, string $date): ?DateTimeImmutable {
 		$zone = $this->owners->zone(owner: $owner);
 		$day = date_create_immutable_from_format('!Y-m-d', $date, $zone);
-		$lastWeekday = $this->choices->for(userId: $owner)['lastWeekday'];
+		$lastWeekday = $this->owners->choices(owner: $owner)['lastWeekday'];
 		if ($day === false || $day->format('Y-m-d') !== $date || (int)$day->format('N') > $lastWeekday) {
 			return null;
 		}
