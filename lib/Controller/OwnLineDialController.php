@@ -32,6 +32,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -66,6 +67,7 @@ class OwnLineDialController extends Controller {
 	 *
 	 * A line that is off answers 409 `no-dial-line`, a line on a call 409
 	 * `line-busy`; an undialable number 400; a platform that refuses 502.
+	 * Each call rings the agent's phone, so a user may place at most 30 a minute.
 	 *
 	 * @return JSONResponse The originate outcome, or the refusal.
 	 *
@@ -73,6 +75,7 @@ class OwnLineDialController extends Controller {
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 30, period: 60)]
 	public function call(): JSONResponse {
 		$refusal = $this->privilege->refusal();
 		if ($refusal !== null) {
