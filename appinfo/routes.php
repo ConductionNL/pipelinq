@@ -280,6 +280,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'webFormCheck#check', 'url' => '/api/web-forms/check', 'verb' => 'POST'],
         // The Intake forms list: per published form, its submits this month and whether it needs a check.
         ['name' => 'webFormCheck#overview', 'url' => '/api/web-forms/overview', 'verb' => 'GET'],
+        // The binding screen: a Forms form's questions and the destination's properties.
+        ['name' => 'webFormCheck#bindingOptions', 'url' => '/api/web-forms/binding-options', 'verb' => 'GET'],
 
         // Website chat (requests-web-chat-and-bot). The window and its three routes
         // are public: a visitor has no account and no cookie, and proves a chat by

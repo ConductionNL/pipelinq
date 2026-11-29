@@ -10,7 +10,9 @@
 //
 // @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
 
+import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import { webFormDestination, webFormSource } from '../services/webFormFormatters.js'
 
 /**
@@ -80,12 +82,12 @@ export function findingLines(findings) {
  * Ask the server what publishing the form would be refused for; nothing is saved.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
- * @param {{post: (url: string, body: object) => Promise<object>}} http The HTTP client.
- * @param {(path: string) => string} url Builds an app URL.
  * @param {object} form The webForm, with its `id`.
+ * @param {{post: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
+ * @param {(path: string) => string} [url] Builds an app URL.
  * @return {Promise<{publishable: boolean, findings: Array<object>}>} The answer.
  */
-export async function checkForm(http, url, form) {
+export async function checkForm(form, http = axios, url = generateUrl) {
 	const { data } = await http.post(url('/apps/pipelinq/api/web-forms/check'), { form: withoutMeta(form) })
 	return {
 		publishable: data?.publishable === true,
@@ -97,17 +99,35 @@ export async function checkForm(http, url, form) {
  * Save the form as published; the server checks it again and refuses it on any finding.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
- * @param {{patch: (url: string, body: object) => Promise<object>}} http The HTTP client.
- * @param {(path: string) => string} url Builds an app URL.
  * @param {string} formId The webForm's id.
+ * @param {{patch: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
+ * @param {(path: string) => string} [url] Builds an app URL.
  * @return {Promise<object>} The saved form.
  */
-export async function publishForm(http, url, formId) {
+export async function publishForm(formId, http = axios, url = generateUrl) {
 	const { data } = await http.patch(
 		url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`),
 		{ status: 'published' },
 	)
 	return data
+}
+
+/**
+ * Read one website form; null when it cannot be read.
+ *
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @param {string} formId The webForm's id.
+ * @param {{get: (url: string) => Promise<object>}} [http] The HTTP client.
+ * @param {(path: string) => string} [url] Builds an app URL.
+ * @return {Promise<object|null>} The form.
+ */
+export async function readWebForm(formId, http = axios, url = generateUrl) {
+	try {
+		const { data } = await http.get(url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`))
+		return data || null
+	} catch {
+		return null
+	}
 }
 
 /**

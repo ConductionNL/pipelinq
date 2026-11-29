@@ -252,7 +252,7 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	 */
 	private function destinationFindings(WriteCheck $check, array $write): array {
 		$schemaRef = (string)($write['schema'] ?? '');
-		$schema = $this->schemaOf(schemaRef: $schemaRef);
+		$schema = $this->destinationSchema(schemaRef: $schemaRef);
 		if ($schema === null) {
 			return [
 				[
@@ -291,17 +291,22 @@ class WebFormBindingCheck implements WebFormBindingCheckInterface {
 	/**
 	 * The destination schema, or null when it does not resolve.
 	 *
+	 * Public for the binding screen (WebFormBindingOptions), which offers the
+	 * fields of the same schema this check judges a binding against.
+	 *
 	 * @param string $schemaRef The write's schema reference.
 	 *
 	 * @return object|null
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 	 */
-	private function schemaOf(string $schemaRef): ?object {
+	public function destinationSchema(string $schemaRef): ?object {
 		try {
 			return $this->container->get(self::SCHEMA_MAPPER)->find($schemaRef, _multitenancy: false);
 		} catch (Throwable) {
 			return null;
 		}
-	}//end schemaOf()
+	}//end destinationSchema()
 
 	/**
 	 * The mapping with each field's type and options taken from its Forms question.
