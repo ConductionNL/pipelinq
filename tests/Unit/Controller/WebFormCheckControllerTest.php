@@ -1,0 +1,124 @@
+<?php
+
+/**
+ * Unit tests for WebFormCheckController.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Controller
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Controller;
+
+use OCA\Pipelinq\Controller\WebFormCheckController;
+use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+/**
+ * The admin screen checks a website form as publishing would, without saving it.
+ *
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ */
+#[CoversClass(WebFormCheckController::class)]
+class WebFormCheckControllerTest extends TestCase {
+
+	/**
+	 * The controller over a request carrying `form`.
+	 *
+	 * @param mixed                        $form  The `form` parameter.
+	 * @param WebFormBindingCheckInterface $check The check.
+	 *
+	 * @return WebFormCheckController The controller.
+	 */
+	private function controller(mixed $form, WebFormBindingCheckInterface $check): WebFormCheckController {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnMap([['form', null, $form]]);
+
+		return new WebFormCheckController(request: $request, check: $check);
+	}//end controller()
+
+	/**
+	 * A draft is checked as published, and its findings come back: the board's "Titel is niet gekoppeld" and key in use.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 */
+	public function testADraftIsCheckedAsIfPublished(): void {
+		$findings = [
+			['property' => 'key', 'code' => 'key-taken', 'message' => 'Another published form already uses the key "contact".'],
+			['property' => 'title', 'code' => 'required-unmapped', 'message' => 'Title is not linked.'],
+		];
+		$destination = ['register' => 'pipelinq', 'schema' => 'ticket'];
+		$form = ['id' => 'f1', 'title' => 'Contactformulier website', 'key' => 'contact', 'status' => 'draft', 'destination' => $destination];
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check->expects($this->once())->method('findings')
+			->with(['status' => 'published', 'id' => 'f1', 'title' => 'Contactformulier website', 'key' => 'contact', 'destination' => $destination])
+			->willReturn($findings);
+
+		$response = $this->controller(form: $form, check: $check)->check();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: ['publishable' => false, 'findings' => $findings], actual: $response->getData());
+	}//end testADraftIsCheckedAsIfPublished()
+
+	/**
+	 * A form without findings may be published.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 */
+	public function testAFormWithoutFindingsIsPublishable(): void {
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check->method('findings')->willReturn([]);
+
+		$response = $this->controller(form: ['key' => 'contact'], check: $check)->check();
+
+		$this->assertSame(expected: ['publishable' => true, 'findings' => []], actual: $response->getData());
+	}//end testAFormWithoutFindingsIsPublishable()
+
+	/**
+	 * Anything but an object in `form` is refused and nothing is checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 */
+	public function testAMissingOrListFormIsRefused(): void {
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check->expects($this->never())->method('findings');
+
+		foreach ([null, 'contact', [], ['a', 'b']] as $form) {
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller(form: $form, check: $check)->check()->getStatus());
+		}
+	}//end testAMissingOrListFormIsRefused()
+
+	/**
+	 * The check is for admins: neither public nor open to every user.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteIsForAdmins(): void {
+		$method = new ReflectionMethod(WebFormCheckController::class, 'check');
+		$this->assertSame(expected: [], actual: $method->getAttributes(NoAdminRequired::class));
+		$this->assertSame(expected: [], actual: $method->getAttributes(PublicPage::class));
+	}//end testTheRouteIsForAdmins()
+}//end class
