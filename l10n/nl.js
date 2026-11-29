@@ -10341,7 +10341,8 @@ OC.L10N.register(
         "Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.": "Uw agenda zelf blijft privé: de ander ziet alleen welke momenten vrij zijn, nooit wat er al staat.",
         "Pick a moment for our appointment": "Kies een moment voor onze afspraak",
         "Through this link you can pick a free moment in my calendar.": "Via deze link kunt u een vrij moment in mijn agenda kiezen.",
-        "My booking link": "Mijn boekingslink"
+        "My booking link": "Mijn boekingslink",
+        "Send a link, let the other person pick a free slot in your calendar.": "Stuur een link, laat de ander een vrij moment in uw agenda kiezen."
     },
     "nplurals=2; plural=(n != 1);"
 )
