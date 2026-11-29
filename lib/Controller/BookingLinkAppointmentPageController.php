@@ -35,10 +35,7 @@ use OCA\Pipelinq\Service\BookingLink\BookingLinkAppointments;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Http\Attribute\BruteForceProtection;
-use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
@@ -52,6 +49,20 @@ use OCP\IURLGenerator;
 class BookingLinkAppointmentPageController extends Controller {
 
 	/**
+	 * The template the booking link's pages share (`BookingLinkPageController::TEMPLATE`).
+	 *
+	 * @var string
+	 */
+	private const TEMPLATE = 'booking-link';
+
+	/**
+	 * The brute-force bucket the booking link's public pages share (`PublicBookingLinkController::THROTTLE_ACTION`).
+	 *
+	 * @var string
+	 */
+	private const THROTTLE = 'pipelinq_booking_link';
+
+	/**
 	 * The states that name no appointment.
 	 *
 	 * @var array<int, string>
@@ -62,17 +73,17 @@ class BookingLinkAppointmentPageController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                $request      The HTTP request.
+	 * @param IURLGenerator           $urls         Builds the page's own links and the week's address.
 	 * @param BookingLinkAppointments $appointments The appointments booked through the link.
 	 * @param BookingLinkText         $text         Days and times in the visitor's language.
-	 * @param IURLGenerator           $urls         Builds the page's own links.
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function __construct(
 		IRequest $request,
+		private readonly IURLGenerator $urls,
 		private readonly BookingLinkAppointments $appointments,
 		private readonly BookingLinkText $text,
-		private readonly IURLGenerator $urls,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -87,10 +98,10 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 60, period: 60)]
-	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
+	#[Attribute\BruteForceProtection(action: self::THROTTLE)]
+	#[Attribute\AnonRateLimit(limit: 60, period: 60)]
+	#[Attribute\NoCSRFRequired]
+	#[Attribute\PublicPage]
 	public function show(string $token, string $ref): TemplateResponse {
 		$found = $this->appointments->find(token: $token, ref: $ref);
 		if (in_array($found['state'], self::UNKNOWN, true) === true) {
@@ -112,10 +123,10 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	#[PublicPage]
-	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 10, period: 300)]
-	#[BruteForceProtection(action: PublicBookingLinkController::THROTTLE_ACTION)]
+	#[Attribute\BruteForceProtection(action: self::THROTTLE)]
+	#[Attribute\AnonRateLimit(limit: 10, period: 300)]
+	#[Attribute\NoCSRFRequired]
+	#[Attribute\PublicPage]
 	public function change(string $token, string $ref): TemplateResponse|RedirectResponse {
 		$action = (string)$this->request->getParam('do', '');
 		if (in_array($action, ['cancel', 'move'], true) === false) {
@@ -168,7 +179,7 @@ class BookingLinkAppointmentPageController extends Controller {
 
 		$response = new TemplateResponse(
 			AppIdentity::APP_ID,
-			BookingLinkPageController::TEMPLATE,
+			self::TEMPLATE,
 			[
 				'state' => $state,
 				'owner' => (string)$found['owner'],
@@ -194,12 +205,12 @@ class BookingLinkAppointmentPageController extends Controller {
 	private function invalid(): TemplateResponse {
 		$response = new TemplateResponse(
 			AppIdentity::APP_ID,
-			BookingLinkPageController::TEMPLATE,
+			self::TEMPLATE,
 			['state' => 'invalid'],
 			TemplateResponse::RENDER_AS_GUEST
 		);
 		$response->setStatus(Http::STATUS_NOT_FOUND);
-		$response->throttle(['action' => PublicBookingLinkController::THROTTLE_ACTION]);
+		$response->throttle(['action' => self::THROTTLE]);
 		return $response;
 	}//end invalid()
 }//end class
