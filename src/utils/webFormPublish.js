@@ -21,22 +21,29 @@ import { webFormDestination, webFormSource } from '../services/webFormFormatters
  * @return {string} The fields, or '' when it maps none.
  */
 export function publishFields(form) {
-	const writes = Array.isArray(form?.writes) && form.writes.length > 0
-		? form.writes.map((write) => write?.mapping)
-		: [form?.mapping]
 	const seen = new Set()
 	const names = []
-	for (const mapping of writes) {
-		for (const field of Array.isArray(mapping?.fields) ? mapping.fields : []) {
-			const name = String(field?.label || field?.field || '').trim()
-			if (name === '' || seen.has(name)) {
-				continue
-			}
+	for (const field of mappedFields(form)) {
+		const name = String(field?.label || field?.field || '').trim()
+		if (name !== '' && !seen.has(name)) {
 			seen.add(name)
 			names.push(field.required === true ? t('pipelinq', '{field} (required)', { field: name }) : name)
 		}
 	}
 	return names.join(', ')
+}
+
+/**
+ * Every mapped field of a form, over all the objects it writes.
+ *
+ * @param {object} form The webForm.
+ * @return {Array<object>} The field mappings.
+ */
+function mappedFields(form) {
+	const mappings = Array.isArray(form?.writes) && form.writes.length > 0
+		? form.writes.map((write) => write?.mapping)
+		: [form?.mapping]
+	return mappings.flatMap((mapping) => (Array.isArray(mapping?.fields) ? mapping.fields : []))
 }
 
 /**

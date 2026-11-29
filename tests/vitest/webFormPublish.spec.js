@@ -39,19 +39,21 @@ async function standIn(name) {
 	return defineComponent({
 		name,
 		inheritAttrs: false,
-		props: { disabled: { type: Boolean, default: false }, type: { type: String, default: '' } },
-		emits: ['click', 'closing'],
+		props: {
+			disabled: { type: Boolean, default: false },
+			primaryDisabled: { type: Boolean, default: false },
+			primaryLabel: { type: String, default: '' },
+			error: { type: String, default: '' },
+			loading: { type: Boolean, default: false },
+		},
+		emits: ['click', 'closing', 'close', 'primary'],
 		render() {
 			return h('div', { class: name, onClick: () => !this.disabled && this.$emit('click') }, Object.values(this.$slots).map((slot) => slot()))
 		},
 	})
 }
 
-vi.mock('@nextcloud/vue', async () => ({
-	NcButton: await standIn('NcButton'),
-	NcLoadingIcon: await standIn('NcLoadingIcon'),
-	NcNoteCard: await standIn('NcNoteCard'),
-}))
+vi.mock('@nextcloud/vue', async () => ({ NcLoadingIcon: await standIn('NcLoadingIcon') }))
 vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: await standIn('CnDialog') }))
 
 const { checkForm, findingLines, publishFacts, publishFields, publishForm, refusalText } = await import('../../src/utils/webFormPublish.js')
@@ -92,13 +94,13 @@ async function open() {
 }
 
 /**
- * The Publish button.
+ * The dialog, whose built-in primary button is Publish.
  *
  * @param {object} wrapper The wrapper.
- * @return {object} The button.
+ * @return {object} The dialog.
  */
-function publishButton(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).at(-1)
+function dialog(wrapper) {
+	return wrapper.findComponent({ name: 'CnDialog' })
 }
 
 beforeEach(() => {
@@ -167,8 +169,10 @@ describe('the panel', () => {
 
 		expect(wrapper.text()).toContain('Request, category Dienstverlening, channel website')
 		expect(wrapper.text()).toContain('Title is not linked.')
-		expect(publishButton(wrapper).props('disabled')).toBe(true)
-		await publishButton(wrapper).trigger('click')
+		expect(dialog(wrapper).props('primaryLabel')).toBe('Publish')
+		expect(dialog(wrapper).props('primaryDisabled')).toBe(true)
+		dialog(wrapper).vm.$emit('primary')
+		await flushPromises()
 		expect(http.patch).not.toHaveBeenCalled()
 	})
 
@@ -179,8 +183,8 @@ describe('the panel', () => {
 		Object.defineProperty(window, 'location', { configurable: true, value: { reload } })
 		const wrapper = await open()
 
-		expect(publishButton(wrapper).props('disabled')).toBe(false)
-		publishButton(wrapper).vm.$emit('click')
+		expect(dialog(wrapper).props('primaryDisabled')).toBe(false)
+		dialog(wrapper).vm.$emit('primary')
 		await flushPromises()
 
 		expect(http.patch).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/webForm/f-contact', { status: 'published' })
@@ -194,10 +198,11 @@ describe('the panel', () => {
 		http.patch.mockRejectedValue({ response: { data: { message: 'The required properties (title) are not linked.' } } })
 		const wrapper = await open()
 
-		publishButton(wrapper).vm.$emit('click')
+		dialog(wrapper).vm.$emit('primary')
 		await flushPromises()
 
-		expect(wrapper.text()).toContain('The required properties (title) are not linked.')
+		expect(dialog(wrapper).props('error')).toBe('The required properties (title) are not linked.')
+		expect(dialog(wrapper).props('loading')).toBe(false)
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 
@@ -240,5 +245,15 @@ describe('the page and the registry', () => {
 			'The form was not published. Check it again and try once more.', 'This form cannot be published yet.']) {
 			expect(nl[text], text).toBeTruthy()
 		}
+	})
+})
+
+describe('closing', () => {
+	it('tells the parent to close on Cancel and on Escape', async () => {
+		http.post.mockResolvedValue({ data: { publishable: true, findings: [] } })
+		const wrapper = await open()
+		dialog(wrapper).vm.$emit('close')
+		dialog(wrapper).vm.$emit('closing')
+		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 })

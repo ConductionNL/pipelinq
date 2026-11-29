@@ -15,44 +15,35 @@
 		width="wizard"
 		:name="t('pipelinq', 'Publish: {form}', { form: formTitle })"
 		size="normal"
+		:loading="publishing"
+		:error="error"
+		showClose
+		:primaryLabel="t('pipelinq', 'Publish')"
+		primaryIcon="Publish"
+		:primaryDisabled="!canPublish"
+		@primary="publish"
+		@close="$emit('close')"
 		@closing="$emit('close')">
-		<div class="web-form-publish">
-			<NcLoadingIcon v-if="loading" />
-			<template v-else-if="form">
-				<dl class="web-form-publish__facts">
-					<div v-for="fact in facts" :key="fact.label" class="web-form-publish__fact">
-						<dt>{{ fact.label }}</dt>
-						<dd>{{ fact.value }}</dd>
-					</div>
-				</dl>
-				<NcNoteCard
-					v-for="line in findings"
-					:key="line.key"
-					type="error">
+		<NcLoadingIcon v-if="loading" />
+		<div v-else-if="form" class="web-form-publish">
+			<dl class="web-form-publish__facts">
+				<div v-for="fact in facts" :key="fact.label" class="web-form-publish__fact">
+					<dt>{{ fact.label }}</dt>
+					<dd>{{ fact.value }}</dd>
+				</div>
+			</dl>
+			<ul v-if="findings.length > 0" class="web-form-publish__findings">
+				<li v-for="line in findings" :key="line.key">
 					{{ line.text }}
-				</NcNoteCard>
-				<NcNoteCard v-if="error" type="error">
-					{{ error }}
-				</NcNoteCard>
-				<p class="web-form-publish__hint">
-					{{ t('pipelinq', 'Publishing checks the key and the required fields and refuses on any finding.') }}
-				</p>
-			</template>
-			<NcNoteCard v-else type="error">
-				{{ t('pipelinq', 'This form could not be read.') }}
-			</NcNoteCard>
+				</li>
+			</ul>
+			<p class="web-form-publish__hint">
+				{{ t('pipelinq', 'Publishing checks the key and the required fields and refuses on any finding.') }}
+			</p>
 		</div>
-		<template #actions>
-			<NcButton @click="$emit('close')">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="!canPublish"
-				@click="publish">
-				{{ publishing ? t('pipelinq', 'Publishing…') : t('pipelinq', 'Publish') }}
-			</NcButton>
-		</template>
+		<p v-else class="web-form-publish__unread">
+			{{ t('pipelinq', 'This form could not be read.') }}
+		</p>
 	</CnDialog>
 </template>
 
@@ -62,12 +53,12 @@ import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcLoadingIcon } from '@nextcloud/vue'
 import { checkForm, findingLines, publishFacts, publishForm, refusalText } from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormPublishModal',
-	components: { CnDialog, NcButton, NcLoadingIcon, NcNoteCard },
+	components: { CnDialog, NcLoadingIcon },
 	props: {
 		/** The webForm to publish. */
 		formId: {
@@ -101,7 +92,7 @@ export default {
 
 		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		canPublish() {
-			return this.form !== null && this.checked && this.findings.length === 0 && !this.publishing && this.error === ''
+			return this.form !== null && this.checked && this.findings.length === 0 && !this.publishing
 		},
 	},
 
@@ -145,8 +136,8 @@ export default {
 			if (!this.canPublish) {
 				return
 			}
-			this.publishing = true
 			this.error = ''
+			this.publishing = true
 			try {
 				await publishForm(axios, generateUrl, this.formId)
 				showSuccess(t('pipelinq', 'Published. Submits of this form now become what it names.'))
@@ -195,6 +186,17 @@ export default {
 	overflow-wrap: anywhere;
 }
 
+.web-form-publish__findings {
+	margin: 0;
+	padding: 12px 16px 12px 32px;
+	border-radius: 10px;
+	background: var(--color-error-hover, var(--color-background-hover));
+	color: var(--color-error-text, var(--color-error));
+	font-size: 14px;
+	list-style: disc;
+}
+
+.web-form-publish__unread,
 .web-form-publish__hint {
 	margin: 0;
 	color: var(--color-text-maxcontrast);
