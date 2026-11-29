@@ -70,7 +70,7 @@ test.describe('routing rules', () => {
 	test.setTimeout(180000)
 
 	test('a rule on the sender domain sets the category of a new mail ticket', async ({ page }) => {
-		await page.goto('/settings/admin/pipelinq')
+		await page.goto('/settings/admin/pipelinq#connections')
 		const section = page.locator('#section-routing-rules')
 		await expect(section).toBeVisible({ timeout: 30000 })
 
