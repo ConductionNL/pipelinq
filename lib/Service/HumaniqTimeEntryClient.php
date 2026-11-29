@@ -21,7 +21,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 
 declare(strict_types=1);
@@ -39,21 +39,21 @@ use Throwable;
  * stays installable without humaniq and imports none of its classes
  * (gate-27). Every failure answers `booked: false` with a code; nothing throws.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 class HumaniqTimeEntryClient {
 
 	/**
 	 * humaniq's write seam.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public const BOOK_EVENT = 'OCA\\Humaniq\\Event\\TimeEntryRequestedEvent';
 
 	/**
 	 * The code for "humaniq could not answer".
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public const CODE_UNAVAILABLE = 'unavailable';
 
@@ -63,7 +63,7 @@ class HumaniqTimeEntryClient {
 	 * @param IEventDispatcher $dispatcher The event dispatcher.
 	 * @param string           $bookEvent  The write seam's class, replaceable in a test.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
@@ -76,7 +76,7 @@ class HumaniqTimeEntryClient {
 	 *
 	 * @return bool True when the event class is loadable.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function canBook(): bool {
 		return class_exists($this->bookEvent) === true;
@@ -89,7 +89,7 @@ class HumaniqTimeEntryClient {
 	 *
 	 * @return array{booked: bool, entryId: string, created: bool, code: string, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function book(array $request): array {
 		if ($this->canBook() === false) {
@@ -117,7 +117,7 @@ class HumaniqTimeEntryClient {
 	 *
 	 * @return array{booked: bool, entryId: string, created: bool, code: string, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function readAnswer(Event $event): array {
 		$refusal = $this->call(event: $event, method: 'getRefusal');
@@ -146,7 +146,7 @@ class HumaniqTimeEntryClient {
 	 *
 	 * @return mixed The getter's value, or null.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function call(Event $event, string $method): mixed {
 		if (method_exists($event, $method) === false) {
@@ -164,7 +164,7 @@ class HumaniqTimeEntryClient {
 	 *
 	 * @return array{booked: bool, entryId: string, created: bool, code: string, reason: string} The outcome.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function notBooked(string $code, string $reason): array {
 		return ['booked' => false, 'entryId' => '', 'created' => false, 'code' => $code, 'reason' => $reason];

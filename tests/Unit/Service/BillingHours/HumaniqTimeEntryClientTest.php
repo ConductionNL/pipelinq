@@ -17,7 +17,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 
 declare(strict_types=1);

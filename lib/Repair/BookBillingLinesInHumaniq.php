@@ -21,7 +21,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Runs the billing hours booking once per upgrade; it is idempotent.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 class BookBillingLinesInHumaniq implements IRepairStep {
 
@@ -47,7 +47,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 * @param BillingHoursMigrationService $migration The booking run.
 	 * @param LoggerInterface              $logger    The logger.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function __construct(
 		private readonly BillingHoursMigrationService $migration,
@@ -60,7 +60,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function getName(): string {
 		return 'Book pipelinq billing lines as humaniq time entries';
@@ -73,7 +73,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function run(IOutput $output): void {
 		try {

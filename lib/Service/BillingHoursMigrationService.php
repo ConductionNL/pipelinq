@@ -23,7 +23,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * One idempotent booking run, with counts.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+ * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 class BillingHoursMigrationService {
 	use ContainerObjectServiceLookup;
@@ -54,7 +54,7 @@ class BillingHoursMigrationService {
 	/**
 	 * The object type humaniq records the booking against.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public const DOMAIN_OBJECT_TYPE = 'pipelinq:billingTimeEntry';
 
@@ -73,7 +73,7 @@ class BillingHoursMigrationService {
 	 * @param IAppConfig             $appConfig The app config.
 	 * @param LoggerInterface        $logger    The logger.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function __construct(
 		private readonly HumaniqTimeEntryClient $humaniq,
@@ -88,7 +88,7 @@ class BillingHoursMigrationService {
 	 *
 	 * @return array{status: string, booked: int, alreadyLinked: int, incomplete: int, refused: int} The outcome.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	public function run(): array {
 		$this->counts = ['booked' => 0, 'alreadyLinked' => 0, 'incomplete' => 0, 'refused' => 0];
@@ -125,7 +125,7 @@ class BillingHoursMigrationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function bookLine(object $objects, ObjectFindTarget $target, array $line): void {
 		if (trim((string)($line['timeEntry'] ?? '')) !== '') {
@@ -172,7 +172,7 @@ class BillingHoursMigrationService {
 	 *
 	 * @return array<string, mixed>|null The request.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function requestFor(array $line): ?array {
 		$uuid = $this->idOf(object: $line);
@@ -211,7 +211,7 @@ class BillingHoursMigrationService {
 	 *
 	 * @return list<array<string, mixed>> The lines.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function lines(object $objects, ObjectFindTarget $target): array {
 		try {
@@ -229,7 +229,7 @@ class BillingHoursMigrationService {
 	 *
 	 * @return ObjectFindTarget|null The target.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
+	 * @spec openspec/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function target(): ?ObjectFindTarget {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
