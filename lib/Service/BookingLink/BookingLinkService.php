@@ -193,7 +193,7 @@ class BookingLinkService {
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
 				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email, 'channel' => $channel] + $booker),
-				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? '')],
+				'listed' => ['name' => $name, 'email' => $email, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? ''), 'token' => $token],
 			]
 		);
 		if ($written === false) {
@@ -202,6 +202,28 @@ class BookingLinkService {
 
 		return self::BOOKED;
 	}//end book()
+
+	/**
+	 * The owner behind a link, or null for a link nobody holds.
+	 *
+	 * @param string $token The token from the link.
+	 *
+	 * @return array{uid: string, name: string, zone: string}|null The owner's uid, display name and time zone.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function owner(string $token): ?array {
+		$owner = $this->tokens->ownerOf(token: $token);
+		if ($owner === null) {
+			return null;
+		}
+
+		return [
+			'uid' => $owner,
+			'name' => $this->owners->displayName(owner: $owner),
+			'zone' => $this->owners->zone(owner: $owner)->getName(),
+		];
+	}//end owner()
 
 	/**
 	 * The working week behind a link that holds a given day, or null for a link nobody holds.

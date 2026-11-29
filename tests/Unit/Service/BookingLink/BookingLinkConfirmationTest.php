@@ -29,6 +29,7 @@ use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\IConfig;
 use OCP\IL10N;
+use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
@@ -131,11 +132,16 @@ class BookingLinkConfirmationTest extends TestCase {
 		$factory->method('getUserLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturnCallback(
+			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token'] . '/' . $parameters['ref']
+		);
+
 		return new BookingLinkConfirmation(
 			mailer: $this->mailer(),
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config)),
-			users: $users,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
+			urls: $urls
 		);
 	}//end confirmation()
 
@@ -256,4 +262,109 @@ class BookingLinkConfirmationTest extends TestCase {
 		$this->assertFalse(condition: $this->sent[0]['sent']);
 		$this->assertFalse(condition: $this->sent[1]['sent']);
 	}//end testAFailingMailIsLoggedAndNeverThrows()
+
+	/**
+	 * The booker's mail ends with the address of the page where they move or cancel the appointment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheBookerGetsTheAddressToMoveOrCancel(): void {
+		$ref = str_repeat('ab', 16);
+		$this->confirmation()->confirm(owner: 'pieter', booking: ['token' => 'T0K3N', 'ref' => $ref] + self::sanne(), ics: 'BEGIN:VCALENDAR');
+
+		$this->assertStringEndsWith(
+			suffix: "\n\nTo move or cancel the appointment: https://cloud.example/" . BookingLinkConfirmation::MANAGE_ROUTE . '/T0K3N/' . $ref,
+			string: $this->sent[0]['body']
+		);
+		$this->assertStringNotContainsString(needle: 'To move or cancel', haystack: $this->sent[1]['body']);
+	}//end testTheBookerGetsTheAddressToMoveOrCancel()
+
+	/**
+	 * A cancellation tells the owner with the event as a METHOD:CANCEL and asks them to remove it from their calendar.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheOwnerIsToldOfACancellationWithTheEventToRemove(): void {
+		$booking = [
+			'start' => '2026-11-17T10:30:00+01:00',
+			'end' => '2026-11-17T11:00:00+01:00',
+			'name' => 'Sanne Visser',
+			'channel' => 'phone',
+			'subject' => 'Quote Kerkstraat 12',
+			'uid' => 'evt-42',
+		];
+
+		$stamp = new DateTimeImmutable('2026-11-16T09:15:00+01:00');
+		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->sent);
+		$mail = $this->sent[0];
+		$this->assertTrue(condition: $mail['sent']);
+		$this->assertSame(expected: ['pieter@zuiddrecht.nl' => 'Pieter Jansen'], actual: $mail['to']);
+		$this->assertSame(expected: 'Sanne Visser cancelled the appointment booked through your link', actual: $mail['subject']);
+		$this->assertSame(
+			expected: "Sanne Visser cancelled the appointment booked through your booking link.\n\n"
+				. "When: Tuesday 17 November 2026, 10:30 to 11:00 (Europe/Amsterdam)\nHow: phone call\nAbout: Quote Kerkstraat 12\n\n"
+				. 'The appointment is still in your calendar: remove it from your calendar.',
+			actual: $mail['body']
+		);
+		[$ics, $file, $type] = $this->attachment;
+		$this->assertSame(expected: [BookingLinkConfirmation::CANCELLATION, 'text/calendar; method=CANCEL'], actual: [$file, $type]);
+		$this->assertStringContainsString(needle: "METHOD:CANCEL\r\n", haystack: $ics);
+		$this->assertStringContainsString(needle: "UID:evt-42\r\n", haystack: $ics);
+		$this->assertStringContainsString(needle: "STATUS:CANCELLED\r\n", haystack: $ics);
+		$this->assertStringContainsString(needle: "DTSTART:20261117T093000Z\r\nDTEND:20261117T100000Z\r\n", haystack: $ics);
+		$this->assertStringContainsString(needle: "DTSTAMP:20261116T081500Z\r\n", haystack: $ics);
+		$this->assertStringContainsString(needle: "SUMMARY:Meeting with Sanne Visser\r\n", haystack: $ics);
+	}//end testTheOwnerIsToldOfACancellationWithTheEventToRemove()
+
+	/**
+	 * Without a known UID the mail goes without the file; an owner without an address gets no mail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testACancellationWithoutUidOrAddress(): void {
+		$booking = [
+			'start' => '2026-11-17T10:30:00+01:00',
+			'end' => '2026-11-17T11:00:00+01:00',
+			'name' => 'Sanne',
+			'channel' => '',
+			'subject' => '',
+			'uid' => '',
+		];
+
+		$stamp = new DateTimeImmutable('2026-11-16T09:15:00+01:00');
+		$this->assertTrue(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
+		$this->assertArrayNotHasKey(key: 'attachment', array: $this->sent[0]);
+
+		$this->sent = [];
+		$this->ownerEmail = '';
+		$this->assertFalse(condition: $this->confirmation()->cancelled(owner: 'pieter', booking: $booking, stamp: $stamp));
+		$this->assertSame(expected: [], actual: $this->sent);
+	}//end testACancellationWithoutUidOrAddress()
+
+	/**
+	 * Text in the cancellation is escaped as iCalendar text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheCancellationEscapesItsText(): void {
+		$moment = new DateTimeImmutable('2026-11-17T10:30:00+01:00');
+		$ics = BookingLinkConfirmation::cancellationIcs(
+			event: ['uid' => 'u', 'start' => $moment, 'end' => $moment, 'summary' => "A, B; C\\D\nE"],
+			stamp: $moment
+		);
+
+		$this->assertStringContainsString(needle: "SUMMARY:A\\, B\\; C\\\\D\\nE\r\n", haystack: $ics);
+		$this->assertStringStartsWith(prefix: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n", string: $ics);
+		$this->assertStringEndsWith(suffix: "END:VEVENT\r\nEND:VCALENDAR\r\n", string: $ics);
+	}//end testTheCancellationEscapesItsText()
 }//end class

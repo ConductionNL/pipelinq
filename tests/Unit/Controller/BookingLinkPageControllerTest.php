@@ -176,6 +176,23 @@ class BookingLinkPageControllerTest extends TestCase {
 	}//end testAChosenSlotOpensTheFormOrFallsBackToTheWeek()
 
 	/**
+	 * After the booker cancelled to pick a new moment, the week says so; without it there is no notice.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheWeekSaysAnEarlierAppointmentWasCancelled(): void {
+		$controller = $this->controller();
+
+		$moved = $controller->show(token: 'good', moved: '1')->getParams();
+		$plain = $controller->show(token: 'good')->getParams();
+
+		$this->assertSame(expected: ['week', 'Your earlier appointment is cancelled. Pick a new moment.'], actual: [$moved['state'], $moved['notice']]);
+		$this->assertSame(expected: '', actual: $plain['notice']);
+	}//end testTheWeekSaysAnEarlierAppointmentWasCancelled()
+
+	/**
 	 * Booking a free slot passes everything the booker gave and shows the confirmation.
 	 *
 	 * @return void

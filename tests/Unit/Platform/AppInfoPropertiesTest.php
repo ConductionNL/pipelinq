@@ -98,6 +98,8 @@ class AppInfoPropertiesTest extends TestCase {
 		'BlastWebhookController::sendgrid' => 'the mail provider\'s webhook signature (verifySignature)',
 		'BlastWebhookController::ses' => 'the mail provider\'s webhook signature (verifySignature)',
 		'BlastWebhookController::twilio' => 'the mail provider\'s webhook signature (verifySignature)',
+		'BookingLinkAppointmentPageController::change' => 'the link token plus the booking\'s random reference (BookingLinkLog::find, throttled)',
+		'BookingLinkAppointmentPageController::show' => 'the link token plus the booking\'s random reference (BookingLinkLog::find, throttled)',
 		'BookingLinkPageController::book' => 'the owner\'s booking link token (BookingLinkTokens::ownerOf, brute-force throttled)',
 		'BookingLinkPageController::show' => 'the owner\'s booking link token (BookingLinkTokens::ownerOf, brute-force throttled)',
 		'BlastWebhookController::brevo' => 'the mail provider\'s webhook signature (verifySignature)',
