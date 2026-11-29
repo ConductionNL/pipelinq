@@ -41,7 +41,6 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\CampaignServiceInterface;
-use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCP\IAppConfig;
 
@@ -113,7 +112,6 @@ class CampaignService implements CampaignServiceInterface {
 	 * @param ListObjectStore $store Register-scoped object access.
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param CampaignLinkDecorator $decorator Owns the slug rule a campaign value is minted with.
-	 * @param CampaignFormDestination $destinations Declares the destination of a campaign's form.
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
 	 */
@@ -121,24 +119,8 @@ class CampaignService implements CampaignServiceInterface {
 		private ListObjectStore $store,
 		private IAppConfig $appConfig,
 		private CampaignLinkDecorator $decorator,
-		private CampaignFormDestination $destinations = new CampaignFormDestination(),
 	) {
 	}//end __construct()
-
-	/**
-	 * The destination a campaign's landing-page form submits into: a lead in the
-	 * default lead pipeline (CampaignFormDestination).
-	 *
-	 * @param string               $campaignId The campaign's id.
-	 * @param array<string, mixed> $campaign   The campaign row.
-	 *
-	 * @return array<string, mixed> The destination declaration.
-	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
-	 */
-	public function formDestinationFor(string $campaignId, array $campaign): array {
-		return $this->destinations->forCampaign(campaignId: $campaignId, campaign: $campaign);
-	}//end formDestinationFor()
 
 	/**
 	 * The campaign schema slug, honouring an app-config override.
