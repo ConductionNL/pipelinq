@@ -22,12 +22,14 @@ test.describe('admin tab components', () => {
 		})
 
 		await page.goto(`${ADMIN}#general`)
-		await expect(page.locator('[data-tab="general"]')).toBeVisible({ timeout: 30000 })
+		const tabs = page.getByTestId('cn-admin-settings-tabs')
+		await expect(tabs.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true', { timeout: 30000 })
+		await expect(page.getByText('Register Configuration').first()).toBeVisible({ timeout: 30000 })
 		await page.waitForLoadState('networkidle')
 		expect(probes).toHaveLength(0)
 
 		const status = page.waitForResponse((response) => response.url().includes('/apps/pipelinq/api/xwiki/status'))
-		await page.getByTestId('cn-admin-settings-tabs').getByRole('tab', { name: 'Connections' }).click()
+		await tabs.getByRole('tab', { name: 'Connections' }).click()
 		await expect(page).toHaveURL(/#connections$/)
 		await status
 		await expect(page.getByText(/xWiki (reachable at|not reachable)/).first()).toBeVisible({ timeout: 30000 })
