@@ -36,7 +36,9 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCP\AppFramework\Controller;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -63,7 +65,7 @@ class WebFormCheckController extends Controller {
 	/**
 	 * POST /api/web-forms/check: the findings of `form` as if it were published; nothing is stored.
 	 *
-	 * Admins only (no NoAdminRequired): a form's binding is set-up. A form
+	 * Admins, and users delegated pipelinq's admin settings: a form's binding is set-up. A form
 	 * with its `id` is checked as that stored form, so its own key is not
 	 * "already in use".
 	 *
@@ -71,6 +73,7 @@ class WebFormCheckController extends Controller {
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function check(): JSONResponse {
 		$form = $this->request->getParam('form');
 		if (is_array($form) === false || array_is_list($form) === true) {

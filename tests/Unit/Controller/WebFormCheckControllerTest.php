@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\WebFormCheckController;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
 use OCP\AppFramework\Http;
+use OCA\Pipelinq\Settings\AdminSettings;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
@@ -112,7 +114,7 @@ class WebFormCheckControllerTest extends TestCase {
 	}//end testAMissingOrListFormIsRefused()
 
 	/**
-	 * The check is for admins: neither public nor open to every user.
+	 * The check is for admins and those delegated pipelinq's admin settings: neither public nor open to every user.
 	 *
 	 * @return void
 	 */
@@ -120,5 +122,8 @@ class WebFormCheckControllerTest extends TestCase {
 		$method = new ReflectionMethod(WebFormCheckController::class, 'check');
 		$this->assertSame(expected: [], actual: $method->getAttributes(NoAdminRequired::class));
 		$this->assertSame(expected: [], actual: $method->getAttributes(PublicPage::class));
+		$delegated = $method->getAttributes(AuthorizedAdminSetting::class);
+		$this->assertCount(expectedCount: 1, haystack: $delegated);
+		$this->assertSame(expected: ['settings' => AdminSettings::class], actual: $delegated[0]->getArguments());
 	}//end testTheRouteIsForAdmins()
 }//end class

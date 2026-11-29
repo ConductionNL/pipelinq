@@ -18138,7 +18138,7 @@
             "post": {
                 "operationId": "web-form-check",
                 "summary": "Check a website form as publishing would, without saving it",
-                "description": "Answers the findings the form sent in `form` would get when it is published: a destination that is missing or unknown, a required field no question fills, a key another published form uses, a question that is not on the bound Nextcloud Forms form. Nothing is stored. A form with its `id` is checked as that stored form. `publishable` is true when there are no findings. Admins only.",
+                "description": "Answers the findings the form sent in `form` would get when it is published: a destination that is missing or unknown, a required field no question fills, a key another published form uses, a question that is not on the bound Nextcloud Forms form. Nothing is stored. A form with its `id` is checked as that stored form. `publishable` is true when there are no findings. Admins, and users delegated pipelinq's admin settings.",
                 "tags": [
                     "web-form"
                 ],
