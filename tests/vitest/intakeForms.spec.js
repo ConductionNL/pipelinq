@@ -74,10 +74,10 @@ describe('the Intake forms list', () => {
 })
 
 describe('where the questions live', () => {
-	it('is Nextcloud Forms for a form bound to one, else pipelinq\'s public form', () => {
+	it('is Nextcloud Forms for a form bound to one, else An external website', () => {
 		expect(webFormSource(12)).toBe('Nextcloud Forms')
-		expect(webFormSource(null)).toBe('pipelinq\'s public form')
-		expect(webFormSource(undefined)).toBe('pipelinq\'s public form')
+		expect(webFormSource(null)).toBe('An external website')
+		expect(webFormSource(undefined)).toBe('An external website')
 	})
 })
 
