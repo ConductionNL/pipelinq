@@ -246,6 +246,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Pipelinq\Repair\NameFormDestinations</step>
             <!--
+                Billing lines name the humaniq booking of their hours: humaniq books
+                each line once (TimeEntryRequestedEvent) and the line keeps its own
+                hours until a later change drops them. After the import, which adds
+                the line's `timeEntry`; a no-op without humaniq.
+            -->
+            <step>OCA\Pipelinq\Repair\BookBillingLinesInHumaniq</step>
+            <!--
                 After NormaliseTicketTitle, and for the same reason it runs after
                 the import: this step rewrites rows, and the `direction` property
                 it writes only exists once the register fragment has landed.
