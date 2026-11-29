@@ -29,7 +29,15 @@ class ReportingMatomoReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePageGetsTheReportsAndTheRowGetsTheOutcome(): void {
-		$report  = ['connected' => true, 'reason' => '', 'from' => '2026-08-01', 'to' => '2026-08-31', 'campaigns' => [], 'referrerTypes' => [], 'goals' => []];
+		$report  = [
+			'connected' => true,
+			'reason' => '',
+			'from' => '2026-08-01',
+			'to' => '2026-08-31',
+			'campaigns' => [],
+			'referrerTypes' => [],
+			'goals' => [],
+		];
 		$outcome = ['connected' => false, 'failure' => 'refused', 'reason' => 'Matomo refused the read. Token is invalid.'];
 
 		$reader = $this->createMock(originalClassName: MatomoReportService::class);
