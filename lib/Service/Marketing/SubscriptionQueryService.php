@@ -60,6 +60,13 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 	private const DEFAULT_SUBSCRIPTION_SCHEMA_SLUG = 'subscription';
 
 	/**
+	 * Default MailingList schema slug, when no override is configured.
+	 *
+	 * @var string
+	 */
+	private const DEFAULT_MAILING_LIST_SCHEMA_SLUG = 'mailingList';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ListObjectStore $store Register-scoped, session-free object access.
@@ -301,11 +308,49 @@ class SubscriptionQueryService implements SubscriptionQueryServiceInterface {
 			return [];
 		}
 
-		return $this->store->findAll(
-			schemaSlug: $this->schemaSlug(),
-			filters: ['listId' => $listId],
-		);
+		$rows = [];
+		foreach ($this->listKeys(listId: $listId) as $key) {
+			foreach ($this->store->findAll(schemaSlug: $this->schemaSlug(), filters: ['listId' => $key]) as $row) {
+				$id = $this->store->idOf(payload: $row);
+				if ($id === '') {
+					$rows[] = $row;
+					continue;
+				}
+
+				$rows[$id] = $row;
+			}
+		}
+
+		return array_values($rows);
 	}//end rowsForList()
+
+	/**
+	 * Every key a membership may use to point at one list: its UUID and its slug.
+	 *
+	 * The subscription schema documents listId as "UUID or slug", and the
+	 * example register's memberships name their list by slug while the list
+	 * pages ask by UUID. Matching on one key alone showed a seeded list as
+	 * having nobody on it.
+	 *
+	 * @param string $listId MailingList UUID or slug, as the caller named it.
+	 *
+	 * @return array<int, string> The distinct non-empty keys, the caller's first.
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-mailing-list-carries-its-own-sender-identity-and-opt-in-mode
+	 */
+	private function listKeys(string $listId): array {
+		$keys = [$listId];
+		$list = $this->store->find(
+			schemaSlug: $this->store->schemaSlug(configKey: 'mailing_list_schema', default: self::DEFAULT_MAILING_LIST_SCHEMA_SLUG),
+			id: $listId,
+		);
+		if ($list !== null) {
+			$keys[] = $this->store->idOf(payload: $list);
+			$keys[] = (string)($list['@self']['slug'] ?? ($list['slug'] ?? ''));
+		}
+
+		return array_values(array_unique(array_filter($keys, static fn (string $key): bool => $key !== '')));
+	}//end listKeys()
 
 	/**
 	 * A membership with the name of its contact, so a subscriber row reads

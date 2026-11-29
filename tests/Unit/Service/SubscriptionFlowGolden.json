@@ -782,6 +782,22 @@
                     "listId": "list-1",
                     "contactId": "c-1",
                     "email": "jan@ex.nl",
+                    "state": "pending",
+                    "source": "soft-opt-in-import",
+                    "lawfulBasis": "soft-opt-in",
+                    "confirmedAt": "NOW",
+                    "confirmTokenHash": "",
+                    "createdAt": "NOW"
+                },
+                null
+            ],
+            [
+                "save",
+                "subscription",
+                {
+                    "listId": "list-1",
+                    "contactId": "c-1",
+                    "email": "jan@ex.nl",
                     "state": "confirmed",
                     "source": "soft-opt-in-import",
                     "lawfulBasis": "soft-opt-in",
@@ -789,7 +805,7 @@
                     "confirmTokenHash": "",
                     "createdAt": "NOW"
                 },
-                ""
+                "sub-new"
             ],
             [
                 "recordListConsent",
@@ -883,14 +899,14 @@
                     "listId": "list-1",
                     "contactId": "c-1",
                     "email": "jan@ex.nl",
-                    "state": "confirmed",
+                    "state": "pending",
                     "source": "soft-opt-in-import",
                     "lawfulBasis": "soft-opt-in",
                     "confirmedAt": "NOW",
                     "confirmTokenHash": "",
                     "createdAt": "NOW"
                 },
-                ""
+                null
             ]
         ]
     },
@@ -969,13 +985,29 @@
                     "email": "jan@ex.nl",
                     "listId": "list-1",
                     "contactId": "c-1",
+                    "state": "pending",
+                    "source": "portal",
+                    "lawfulBasis": "consent",
+                    "confirmedAt": "NOW",
+                    "confirmTokenHash": ""
+                },
+                null
+            ],
+            [
+                "save",
+                "subscription",
+                {
+                    "createdAt": "NOW",
+                    "email": "jan@ex.nl",
+                    "listId": "list-1",
+                    "contactId": "c-1",
                     "state": "confirmed",
                     "source": "portal",
                     "lawfulBasis": "consent",
                     "confirmedAt": "NOW",
                     "confirmTokenHash": ""
                 },
-                ""
+                "sub-new"
             ],
             [
                 "recordListConsent",
@@ -1068,13 +1100,13 @@
                     "email": "jan@ex.nl",
                     "listId": "list-1",
                     "contactId": "c-1",
-                    "state": "confirmed",
+                    "state": "pending",
                     "source": "preference-centre",
                     "lawfulBasis": "consent",
                     "confirmedAt": "NOW",
                     "confirmTokenHash": ""
                 },
-                ""
+                null
             ]
         ]
     }

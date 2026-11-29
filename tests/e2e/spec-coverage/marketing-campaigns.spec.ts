@@ -48,6 +48,7 @@ import {
 	dismissWalkthrough,
 	navClick,
 	openApp,
+	openReportCard,
 	revealNavEntry,
 } from '../helpers/pipelinq.ts'
 
@@ -368,9 +369,7 @@ test.describe('Campaign report page', () => {
 		page,
 	}) => {
 		await gotoRoute(page, '/reports')
-		const card = page.getByText('Campaign report', { exact: false }).first()
-		await expect(card).toBeVisible({ timeout: 15000 })
-		await card.click()
+		await openReportCard(page, 'Campaign report')
 
 		await expect(page).toHaveURL(/\/reports\/campaign/, { timeout: 15000 })
 		await expect(page.getByTestId('campaign-report-body')).toBeVisible({

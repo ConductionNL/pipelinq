@@ -48,6 +48,7 @@ import {
 	dismissWalkthrough,
 	navClick,
 	openApp,
+	openReportCard,
 	revealNavEntry,
 } from '../helpers/pipelinq.ts'
 
@@ -267,10 +268,7 @@ test.describe('Weekly review', () => {
 	}) => {
 		await gotoRoute(page, '/reports')
 
-		await page
-			.getByText('Weekly review', { exact: false })
-			.first()
-			.click({ timeout: 15000 })
+		await openReportCard(page, 'Weekly review')
 
 		await expect(page).toHaveURL(/\/reports\/weekly-review(\?|$)/, {
 			timeout: 15000,
