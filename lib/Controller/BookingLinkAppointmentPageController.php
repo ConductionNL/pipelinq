@@ -33,9 +33,12 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkAppointments;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
+use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\BruteForceProtection;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\Attribute;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
@@ -98,10 +101,10 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	#[Attribute\BruteForceProtection(action: self::THROTTLE)]
-	#[Attribute\AnonRateLimit(limit: 60, period: 60)]
-	#[Attribute\NoCSRFRequired]
-	#[Attribute\PublicPage]
+	#[BruteForceProtection(action: self::THROTTLE)]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	#[NoCSRFRequired]
+	#[PublicPage]
 	public function show(string $token, string $ref): TemplateResponse {
 		$found = $this->appointments->find(token: $token, ref: $ref);
 		if (in_array($found['state'], self::UNKNOWN, true) === true) {
@@ -123,10 +126,10 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
-	#[Attribute\BruteForceProtection(action: self::THROTTLE)]
-	#[Attribute\AnonRateLimit(limit: 10, period: 300)]
-	#[Attribute\NoCSRFRequired]
-	#[Attribute\PublicPage]
+	#[BruteForceProtection(action: self::THROTTLE)]
+	#[AnonRateLimit(limit: 10, period: 300)]
+	#[NoCSRFRequired]
+	#[PublicPage]
 	public function change(string $token, string $ref): TemplateResponse|RedirectResponse {
 		$action = (string)$this->request->getParam('do', '');
 		if (in_array($action, ['cancel', 'move'], true) === false) {
