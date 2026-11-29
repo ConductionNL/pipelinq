@@ -57,3 +57,9 @@ Degradation without the companion is safe and known: hermiq's `ToolReachResolver
 - `src/manifest.json` — advisory `mcp` visibility block (presentational only).
 - Existing tool ids, argument shapes, and behaviour unchanged — additive throughout; the `crm-mcp-tool-surface` spec's curated-write and no-`IMcpToolProvider` rules stay intact.
 - Depends on `mcp-reach-annotation` (openregister) only for reach *pass-through*; every tool works before it lands.
+
+## References
+
+**Spec refs**: `crm-mcp-tool-surface` (base spec, status done), ADR-063 (OpenRegister MCP registry: `x-openregister-mcp` dialect + `#[McpTool]` / `IMcpScannableServices`), hermiq `agent-capability-reach` (scope×reach grant model, `ToolReachResolver`), decidesk `lib/Mcp/` (fleet write-tool reference: gate → validate → act), companion change `mcp-reach-annotation` (openregister — reach pass-through)
+
+**Standards**: Model Context Protocol (MCP) tool annotations; OpenRegister `x-openregister-mcp` dialect; OpenRegister `x-openregister-lifecycle` dialect
