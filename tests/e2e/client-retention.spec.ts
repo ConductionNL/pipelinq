@@ -64,6 +64,7 @@ test.describe('Retention review: approve a destruction list of clients', () => {
 				data: {
 					name,
 					type: 'organization',
+					contactsUid: `e2e-pcr-${RUN}-${suffix}`,
 					accountStatus: 'inactive',
 					relationshipEndedAt: '2020-01-15T00:00:00+00:00',
 				},
