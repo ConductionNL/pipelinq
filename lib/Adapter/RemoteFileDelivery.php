@@ -133,7 +133,8 @@ class RemoteFileDelivery {
 	}//end reachable()
 
 	/**
-	 * The destination's source, read unrendered so its configuration is whole.
+	 * The destination's source, read unrendered so its configuration is whole,
+	 * and without access checks, because the export runs as the system account.
 	 *
 	 * @param array<string, mixed> $destination The destination.
 	 *
@@ -155,9 +156,16 @@ class RemoteFileDelivery {
 			throw new RuntimeException('Integriq\'s source register is not on this instance.');
 		}
 
+		// A system read: an export runs in the background as Pipelinq's system
+		// account, which the source's own access rules do not name. The source
+		// is the one an administrator chose for this destination, and it holds
+		// no secret: the password or key stays in the credential broker, whose
+		// own checks (owner or organisation, allowed apps) still apply.
 		$source = $this->container->get(self::OBJECT_SERVICE)->find(
 			id: $sourceId,
-			options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, render: false)
+			options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, render: false),
+			_rbac: false,
+			_multitenancy: false
 		);
 		if (is_object($source) === true && method_exists($source, 'jsonSerialize') === true) {
 			$source = $source->jsonSerialize();

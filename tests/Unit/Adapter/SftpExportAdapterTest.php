@@ -88,7 +88,7 @@ class SftpExportAdapterTest extends TestCase {
 		$this->assertSame(expected: self::SOURCE, actual: $this->calls[0]['source']);
 		$this->assertSame(expected: 'pipelinq/ticket/2026-11-29.csv', actual: $this->calls[0]['path']);
 		$this->assertSame(expected: "id,title\n1,Lekkage\n", actual: $this->calls[0]['bytes']);
-		$this->assertSame(expected: [['id' => 'src-1', 'register' => 'integriq', 'schema' => 'source', 'render' => false]], actual: $this->reads);
+		$this->assertSame(expected: [['id' => 'src-1', 'register' => 'integriq', 'schema' => 'source', 'render' => false, 'rbac' => false, 'multitenancy' => false]], actual: $this->reads);
 	}//end testTheFileIsDeliveredOntoTheSourcesServer()
 
 	/**
@@ -155,13 +155,22 @@ class SftpExportAdapterTest extends TestCase {
 			}
 
 			/**
-			 * @param string $id      The id.
-			 * @param object $options The find options.
+			 * @param string $id            The id.
+			 * @param object $options       The find options.
+			 * @param bool   $_rbac         Whether access rules apply.
+			 * @param bool   $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return array<string, mixed> The source.
 			 */
-			public function find(string $id, object $options): array {
-				$this->test->reads[] = ['id' => $id, 'register' => $options->register, 'schema' => $options->schema, 'render' => $options->render];
+			public function find(string $id, object $options, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->test->reads[] = [
+					'id' => $id,
+					'register' => $options->register,
+					'schema' => $options->schema,
+					'render' => $options->render,
+					'rbac' => $_rbac,
+					'multitenancy' => $_multitenancy,
+				];
 				return SftpExportAdapterTest::sourceRow();
 			}
 		};
