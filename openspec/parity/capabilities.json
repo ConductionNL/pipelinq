@@ -8806,12 +8806,12 @@
 			"odoo-crm": "partial",
 			"kiss": "no",
 			"provider": "pipelinq",
-			"providerHow": "read in lib/Controller/HealthController.php and lib/Command/ConnectionAuditCommand.php",
+			"providerHow": "each connection pipelinq declares in lib/Settings/connections.json is listed with its state and reason on integriq's Integrations page; lib/Service/ConnectionReportService.php reports how each read went (Matomo, CTI, the social networks)",
 			"feature": "integrations-and-ai-assistant",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/HealthController.php",
+				"evidence": "lib/Service/ConnectionReportService.php:306",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/prometheus-metrics",
 				"requirement": "openspec/changes/specify-capability-rows/specs/prometheus-metrics :: One check reports the state of every configured connection"
