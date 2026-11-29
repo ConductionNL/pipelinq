@@ -66,9 +66,9 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $services): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($services): object {
+			callback: static function (string $id) use ($services): object {
 				if (isset($services[$id]) === false) {
 					throw new RuntimeException('cannot build '.$id);
 				}
@@ -116,9 +116,9 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function recordingContainer(array $services, array &$asked): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($services, &$asked): object {
+			callback: static function (string $id) use ($services, &$asked): object {
 				$asked[] = $id;
 				if (isset($services[$id]) === false) {
 					throw new RuntimeException('cannot build '.$id);
@@ -139,40 +139,46 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	public function testRegisterBindsBerichtenboxAndTheGdprProviderFactories(): void {
 		$aliases   = [];
 		$factories = [];
-		$context   = $this->createMock(IRegistrationContext::class);
+		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
-			static function (string $alias, string $target) use (&$aliases): void {
+			callback: static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[$alias] = $target;
 			}
 		);
-		$context->expects($this->exactly(4))->method('registerService')->willReturnCallback(
-			static function (string $name, callable $factory) use (&$factories): void {
+		$context->expects($this->exactly(count: 4))->method('registerService')->willReturnCallback(
+			callback: static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
 		);
 
 		(new ServiceRegistrar())->register($context);
 
-		$this->assertSame(LogBerichtenboxAdapter::class, $aliases[BerichtenboxAdapterInterface::class] ?? null);
+		$this->assertSame(expected: LogBerichtenboxAdapter::class, actual: $aliases[BerichtenboxAdapterInterface::class] ?? null);
 		$this->assertSame(
-			[
+			expected: [
 				PipelinqBsnIdentityVerifyProvider::class,
 				PipelinqApRegulatorEscalateProvider::class,
 				AvailabilityService::class,
 				BookingService::class,
 			],
-			array_keys($factories)
+			actual: array_keys($factories)
 		);
 
 		$container = $this->container(
-			[
-				BsnValidationService::class => $this->createMock(BsnValidationService::class),
-				HaalCentraalClient::class => $this->createMock(HaalCentraalClient::class),
-				LoggerInterface::class => $this->createMock(LoggerInterface::class),
+			services: [
+				BsnValidationService::class => $this->createMock(originalClassName: BsnValidationService::class),
+				HaalCentraalClient::class => $this->createMock(originalClassName: HaalCentraalClient::class),
+				LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
 			]
 		);
-		$this->assertInstanceOf(PipelinqBsnIdentityVerifyProvider::class, $factories[PipelinqBsnIdentityVerifyProvider::class]($container));
-		$this->assertInstanceOf(PipelinqApRegulatorEscalateProvider::class, $factories[PipelinqApRegulatorEscalateProvider::class]($container));
+		$this->assertInstanceOf(
+			expected: PipelinqBsnIdentityVerifyProvider::class,
+			actual: $factories[PipelinqBsnIdentityVerifyProvider::class]($container)
+		);
+		$this->assertInstanceOf(
+			expected: PipelinqApRegulatorEscalateProvider::class,
+			actual: $factories[PipelinqApRegulatorEscalateProvider::class]($container)
+		);
 	}//end testRegisterBindsBerichtenboxAndTheGdprProviderFactories()
 
 	/**
@@ -183,16 +189,16 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootWiresEverySeam(): void {
-		$identity = $this->createMock(PipelinqBsnIdentityVerifyProvider::class);
-		$escalate = $this->createMock(PipelinqApRegulatorEscalateProvider::class);
-		$evidence = $this->createMock(PipelinqEvidenceSourceProvider::class);
+		$identity = $this->createMock(originalClassName: PipelinqBsnIdentityVerifyProvider::class);
+		$escalate = $this->createMock(originalClassName: PipelinqApRegulatorEscalateProvider::class);
+		$evidence = $this->createMock(originalClassName: PipelinqEvidenceSourceProvider::class);
 
-		$booking = $this->createMock(BookingService::class);
+		$booking = $this->createMock(originalClassName: BookingService::class);
 		$booking->expects($this->never())->method($this->anything());
-		$availability = $this->createMock(AvailabilityService::class);
+		$availability = $this->createMock(originalClassName: AvailabilityService::class);
 		$availability->expects($this->never())->method($this->anything());
-		$evidenceRegistry = $this->createMock(EvidenceSourceRegistry::class);
-		$evidenceRegistry->expects($this->once())->method('addProvider')->with($evidence)->willReturn(true);
+		$evidenceRegistry = $this->createMock(originalClassName: EvidenceSourceRegistry::class);
+		$evidenceRegistry->expects($this->once())->method('addProvider')->with($evidence)->willReturn(value: true);
 
 		$identityRegistry  = $this->registry();
 		$regulatorRegistry = $this->registry();
@@ -200,12 +206,12 @@ class ServiceRegistrarCoverageTest extends TestCase {
 		$asked = [];
 		(new ServiceRegistrar())->boot(
 			$this->recordingContainer(
-				[
+				services: [
 					BookingService::class => $booking,
 					AvailabilityService::class => $availability,
-					AppointmentEmailService::class => $this->createMock(AppointmentEmailService::class),
-					AppointmentCalendarLeafProvider::class => $this->createMock(AppointmentCalendarLeafProvider::class),
-					AppointmentPaymentProvider::class => $this->createMock(AppointmentPaymentProvider::class),
+					AppointmentEmailService::class => $this->createMock(originalClassName: AppointmentEmailService::class),
+					AppointmentCalendarLeafProvider::class => $this->createMock(originalClassName: AppointmentCalendarLeafProvider::class),
+					AppointmentPaymentProvider::class => $this->createMock(originalClassName: AppointmentPaymentProvider::class),
 					PipelinqBsnIdentityVerifyProvider::class => $identity,
 					PipelinqApRegulatorEscalateProvider::class => $escalate,
 					PipelinqEvidenceSourceProvider::class => $evidence,
@@ -213,14 +219,21 @@ class ServiceRegistrarCoverageTest extends TestCase {
 					self::REGULATOR_REGISTRY => $regulatorRegistry,
 					self::EVIDENCE_REGISTRY => $evidenceRegistry,
 				],
-				$asked
+				asked: $asked
 			)
 		);
 
-		$this->assertSame([$identity], $identityRegistry->added);
-		$this->assertSame([$escalate], $regulatorRegistry->added);
-		foreach ([BookingService::class, AvailabilityService::class, AppointmentEmailService::class, AppointmentCalendarLeafProvider::class, AppointmentPaymentProvider::class] as $lazy) {
-			$this->assertNotContains($lazy, $asked);
+		$this->assertSame(expected: [$identity], actual: $identityRegistry->added);
+		$this->assertSame(expected: [$escalate], actual: $regulatorRegistry->added);
+		$lazyServices = [
+			BookingService::class,
+			AvailabilityService::class,
+			AppointmentEmailService::class,
+			AppointmentCalendarLeafProvider::class,
+			AppointmentPaymentProvider::class,
+		];
+		foreach ($lazyServices as $lazy) {
+			$this->assertNotContains(needle: $lazy, haystack: $asked);
 		}
 	}//end testBootWiresEverySeam()
 
@@ -230,21 +243,21 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootKeepsTheOtherSeamsWhenOneCannotBeBuilt(): void {
-		$escalate = $this->createMock(PipelinqApRegulatorEscalateProvider::class);
+		$escalate = $this->createMock(originalClassName: PipelinqApRegulatorEscalateProvider::class);
 
 		$regulatorRegistry = $this->registry();
 
 		// No identity registry and no DSAR evidence registry.
 		(new ServiceRegistrar())->boot(
 			$this->container(
-				[
+				services: [
 					PipelinqApRegulatorEscalateProvider::class => $escalate,
 					self::REGULATOR_REGISTRY => $regulatorRegistry,
 				]
 			)
 		);
 
-		$this->assertSame([$escalate], $regulatorRegistry->added);
+		$this->assertSame(expected: [$escalate], actual: $regulatorRegistry->added);
 	}//end testBootKeepsTheOtherSeamsWhenOneCannotBeBuilt()
 
 	/**
@@ -253,8 +266,10 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootSurvivesAnEmptyContainer(): void {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(3))->method('get')->willThrowException(new RuntimeException('absent'));
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->exactly(count: 3))
+			->method('get')
+			->willThrowException(exception: new RuntimeException('absent'));
 
 		(new ServiceRegistrar())->boot($container);
 	}//end testBootSurvivesAnEmptyContainer()

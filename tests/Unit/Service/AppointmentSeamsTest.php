@@ -51,9 +51,9 @@ class AppointmentSeamsTest extends TestCase {
 	 */
 	private function container(array $services, array $missing = []): ContainerInterface {
 		$built     = [];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			function (string $id) use ($services, $missing, &$built, &$container): object {
+			callback: function (string $id) use ($services, $missing, &$built, &$container): object {
 				if (in_array($id, $missing, true) === true) {
 					throw new RuntimeException('cannot build '.$id);
 				}
@@ -67,7 +67,7 @@ class AppointmentSeamsTest extends TestCase {
 				if (isset($built[$id]) === false) {
 					$built[$id] = match ($id) {
 						AvailabilityService::class => AppointmentSeams::availabilityService(container: $container),
-						default => $this->createMock($id),
+						default => $this->createMock(originalClassName: $id),
 					};
 				}
 
@@ -96,21 +96,21 @@ class AppointmentSeamsTest extends TestCase {
 	 */
 	public function testRegisterRegistersBothServicesWithAFactory(): void {
 		$factories = [];
-		$context   = $this->createMock(IRegistrationContext::class);
-		$context->expects($this->exactly(2))->method('registerService')->willReturnCallback(
-			static function (string $name, callable $factory) use (&$factories): void {
+		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->expects($this->exactly(count: 2))->method('registerService')->willReturnCallback(
+			callback: static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
 		);
 
 		(new AppointmentSeams())->register($context);
 
-		$this->assertSame([AvailabilityService::class, BookingService::class], array_keys($factories));
+		$this->assertSame(expected: [AvailabilityService::class, BookingService::class], actual: array_keys($factories));
 
-		$calendar  = $this->createMock(AppointmentCalendarLeafProvider::class);
-		$container = $this->container([AppointmentCalendarLeafProvider::class => $calendar]);
-		$this->assertInstanceOf(AvailabilityService::class, $factories[AvailabilityService::class]($container));
-		$this->assertInstanceOf(BookingService::class, $factories[BookingService::class]($container));
+		$calendar  = $this->createMock(originalClassName: AppointmentCalendarLeafProvider::class);
+		$container = $this->container(services: [AppointmentCalendarLeafProvider::class => $calendar]);
+		$this->assertInstanceOf(expected: AvailabilityService::class, actual: $factories[AvailabilityService::class]($container));
+		$this->assertInstanceOf(expected: BookingService::class, actual: $factories[BookingService::class]($container));
 	}//end testRegisterRegistersBothServicesWithAFactory()
 
 	/**
@@ -120,12 +120,12 @@ class AppointmentSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuiltServicesCarryEveryCollaborator(): void {
-		$email    = $this->createMock(AppointmentEmailService::class);
-		$calendar = $this->createMock(AppointmentCalendarLeafProvider::class);
-		$payment  = $this->createMock(AppointmentPaymentProvider::class);
+		$email    = $this->createMock(originalClassName: AppointmentEmailService::class);
+		$calendar = $this->createMock(originalClassName: AppointmentCalendarLeafProvider::class);
+		$payment  = $this->createMock(originalClassName: AppointmentPaymentProvider::class);
 
 		$container = $this->container(
-			[
+			services: [
 				AppointmentEmailService::class => $email,
 				AppointmentCalendarLeafProvider::class => $calendar,
 				AppointmentPaymentProvider::class => $payment,
@@ -135,11 +135,11 @@ class AppointmentSeamsTest extends TestCase {
 		$booking      = AppointmentSeams::bookingService(container: $container);
 		$availability = $container->get(AvailabilityService::class);
 
-		$this->assertSame($email, $this->seam($booking, 'emailProvider'));
-		$this->assertSame($calendar, $this->seam($booking, 'calendarProvider'));
-		$this->assertSame($payment, $this->seam($booking, 'paymentProvider'));
-		$this->assertSame($calendar, $this->seam($availability, 'calendarProvider'));
-		$this->assertSame($availability, $this->seam($booking, 'availabilityService'));
+		$this->assertSame(expected: $email, actual: $this->seam(service: $booking, property: 'emailProvider'));
+		$this->assertSame(expected: $calendar, actual: $this->seam(service: $booking, property: 'calendarProvider'));
+		$this->assertSame(expected: $payment, actual: $this->seam(service: $booking, property: 'paymentProvider'));
+		$this->assertSame(expected: $calendar, actual: $this->seam(service: $availability, property: 'calendarProvider'));
+		$this->assertSame(expected: $availability, actual: $this->seam(service: $booking, property: 'availabilityService'));
 	}//end testBuiltServicesCarryEveryCollaborator()
 
 	/**
@@ -148,24 +148,24 @@ class AppointmentSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnavailableCollaboratorLeavesOnlyItsOwnSeamUnwired(): void {
-		$email   = $this->createMock(AppointmentEmailService::class);
-		$payment = $this->createMock(AppointmentPaymentProvider::class);
+		$email   = $this->createMock(originalClassName: AppointmentEmailService::class);
+		$payment = $this->createMock(originalClassName: AppointmentPaymentProvider::class);
 
 		$container = $this->container(
-			[
+			services: [
 				AppointmentEmailService::class => $email,
 				AppointmentPaymentProvider::class => $payment,
 			],
-			[AppointmentCalendarLeafProvider::class]
+			missing: [AppointmentCalendarLeafProvider::class]
 		);
 
 		$booking      = AppointmentSeams::bookingService(container: $container);
 		$availability = $container->get(AvailabilityService::class);
 
-		$this->assertSame($email, $this->seam($booking, 'emailProvider'));
-		$this->assertNull($this->seam($booking, 'calendarProvider'));
-		$this->assertSame($payment, $this->seam($booking, 'paymentProvider'));
-		$this->assertNull($this->seam($availability, 'calendarProvider'));
+		$this->assertSame(expected: $email, actual: $this->seam(service: $booking, property: 'emailProvider'));
+		$this->assertNull(actual: $this->seam(service: $booking, property: 'calendarProvider'));
+		$this->assertSame(expected: $payment, actual: $this->seam(service: $booking, property: 'paymentProvider'));
+		$this->assertNull(actual: $this->seam(service: $availability, property: 'calendarProvider'));
 	}//end testAnUnavailableCollaboratorLeavesOnlyItsOwnSeamUnwired()
 
 	/**
@@ -187,14 +187,14 @@ class AppointmentSeamsTest extends TestCase {
 		};
 
 		$items     = new \ArrayObject([1]);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(\ArrayObject::class)->willReturn($items);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->once())->method('get')->with(\ArrayObject::class)->willReturn(value: $items);
 
 		$built = AppointmentSeams::build(container: $container, class: $probe::class);
 
-		$this->assertSame($items, $built->items);
-		$this->assertSame(7, $built->limit);
-		$this->assertInstanceOf(\stdClass::class, AppointmentSeams::build(container: $container, class: \stdClass::class));
+		$this->assertSame(expected: $items, actual: $built->items);
+		$this->assertSame(expected: 7, actual: $built->limit);
+		$this->assertInstanceOf(expected: \stdClass::class, actual: AppointmentSeams::build(container: $container, class: \stdClass::class));
 	}//end testBuildResolvesTypedParametersAndTakesDefaults()
 
 	/**
@@ -213,7 +213,7 @@ class AppointmentSeamsTest extends TestCase {
 			}
 		};
 
-		$this->expectException(RuntimeException::class);
-		AppointmentSeams::build(container: $this->createMock(ContainerInterface::class), class: $probe::class);
+		$this->expectException(exception: RuntimeException::class);
+		AppointmentSeams::build(container: $this->createMock(originalClassName: ContainerInterface::class), class: $probe::class);
 	}//end testBuildRefusesAnUnresolvableParameter()
 }//end class

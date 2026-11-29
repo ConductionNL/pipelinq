@@ -124,11 +124,18 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: new NullLogger(),
 			objectService: $this->objectService,
-			mcp: new McpAnswer(new NullLogger()),
+			mcp: new McpAnswer(logger: new NullLogger()),
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$objectService = $this->objectService;
+		$container     = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id): object => $id === TicketService::class ? $ticketService : $this->objectService
+			static function (string $id) use ($ticketService, $objectService): object {
+				if ($id === TicketService::class) {
+					return $ticketService;
+				}
+
+				return $objectService;
+			}
 		);
 
 		$this->provider = new PipelinqEvidenceSourceProvider(

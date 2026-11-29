@@ -161,10 +161,10 @@ class AppointmentSeams {
 	 * type taking its default. Keeps the factories correct when a constructor
 	 * gains or loses a dependency.
 	 *
-	 * @template T of object
-	 *
 	 * @param ContainerInterface $container The app container.
 	 * @param class-string<T>    $class     The class to build.
+	 *
+	 * @template T of object
 	 *
 	 * @return T
 	 *

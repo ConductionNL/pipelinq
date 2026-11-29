@@ -75,10 +75,21 @@ class EvidenceHarvestCharacterisationTest extends TestCase {
 				return array_values(array_filter($rows, static fn (array $r): bool => $r['ticketType'] === $filters['ticketType']));
 			}
 		);
-		$ticketService = new TicketService(appConfig: $appConfig, logger: new NullLogger(), objectService: $objects, mcp: new McpAnswer(new NullLogger()));
-		$container = $this->createMock(ContainerInterface::class);
+		$ticketService = new TicketService(
+			appConfig: $appConfig,
+			logger: new NullLogger(),
+			objectService: $objects,
+			mcp: new McpAnswer(logger: new NullLogger())
+		);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			static fn (string $id): object => $id === TicketService::class ? $ticketService : $objects
+			static function (string $id) use ($ticketService, $objects): object {
+				if ($id === TicketService::class) {
+					return $ticketService;
+				}
+
+				return $objects;
+			}
 		);
 		$logs = [];
 		$logger = $this->createMock(LoggerInterface::class);
