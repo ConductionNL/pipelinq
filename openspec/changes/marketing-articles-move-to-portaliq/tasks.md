@@ -36,6 +36,8 @@ Spec only in this PR. Build after portaliq ships `marketing-articles-from-pipeli
 
 ## 5. Verify
 
-- [ ] 5.1 `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, `npm run lint`, `npm run test:l10n` once before push.
+- [x] 5.1 `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, `npm run lint`, `npm run test:l10n` once before push.
   - Ran here: `npm run lint` (0 errors), `npm run test:l10n` (OK), the whole PHPUnit unit suite and vitest suite, and phpcs, phpmd, psalm and phpstan on every touched lib file. `composer check:strict` itself refuses to run as root in the build container, so the full composer chain is left for a local run.
-- [ ] 5.2 Live check: a template naming a moved article previews the article's title and summary.
+  - Run 29 Nov 2026 on development (with this change's code merged): `composer check:strict` (COMPOSER_ALLOW_SUPERUSER=1) ran the full chain; its only reds are the ones development carries for every branch (7 `DashboardWidgetLoadTest` cases that need a built js/, phpstan `CompanyRegistryHttp::$logger`, psalm needing PHP >= 8.3.16), none in this change's files. `npm run lint` 0 errors; `npm run test:l10n` OK (486 files, 3166 keys).
+- [x] 5.2 Live check: a template naming a moved article previews the article's title and summary.
+  - Live 29 Nov 2026 (sandbox NC 34.0.6 + MariaDB, OpenRegister main, portaliq and pipelinq development): portaliq's example data carries the moved demo article "OpenRegister 3.0 is uit" (published); `GET /api/templates/articles` lists it from portaliq (`available: true`). A template "Nieuwsbrief december" with `articleIds` [that article] and `{{articles}}` in both bodies previews (`GET /api/templates/{id}/preview`) with `articles` = [{title "OpenRegister 3.0 is uit", summary "Schema's met een levenscyclus, …"}], the title in bodyHtml and the summary in bodyText.
