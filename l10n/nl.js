@@ -10426,7 +10426,11 @@ OC.L10N.register(
         "Book a new appointment": "Nieuwe afspraak maken",
         "This appointment was cancelled.": "Deze afspraak is afgezegd.",
         "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.": "Deze afspraak is begonnen of voorbij en kan hier niet meer worden gewijzigd. Antwoord in plaats daarvan op de bevestigingsmail.",
-        "cancelled by the booker": "afgezegd door de boeker"
+        "cancelled by the booker": "afgezegd door de boeker",
+        "Attachments (optional)": "Bijlagen (niet verplicht)",
+        "could not be added": "kon niet worden toegevoegd",
+        "PDF, image, text or office document, at most 25 MB each and 10 per request.": "Pdf, afbeelding, tekst of kantoordocument, elk hoogstens 25 MB en hoogstens 10 per aanvraag.",
+        "Your request was filed, but these files were not added: {files}": "Uw aanvraag is ingediend, maar deze bestanden zijn niet toegevoegd: {files}"
     },
     "nplurals=2; plural=(n != 1);"
 )

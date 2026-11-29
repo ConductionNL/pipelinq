@@ -71,7 +71,7 @@ function widgetTenant() {
  * The headers of a portal request: the bearer token and the widget's tenant
  * when there are any, and a JSON content type for a request with a body.
  *
- * @param {boolean} hasBody Whether the request sends a JSON body.
+ * @param {boolean} hasBody Whether the request sends a JSON body (a FormData body sets its own type).
  * @return {object} The headers.
  */
 function portalHeaders(hasBody) {
@@ -105,16 +105,17 @@ async function readPortalPayload(response) {
 /**
  * Perform a portal API request.
  *
- * @param {{method: string, path: string, body: (object|null|undefined)}} request The HTTP method, the API path under /portal/api, and the optional JSON body.
+ * @param {{method: string, path: string, body: (object|FormData|null|undefined)}} request The HTTP method, the API path under /portal/api, and the optional JSON body (or a FormData upload, sent as it is).
  * @return {Promise<object>} Resolves to the parsed JSON body.
  * @throws {object} Rejects with {status, errorCode, message} on a non-2xx response.
  */
 export async function portalFetch(request) {
 	const body = request.body ?? null
+	const isForm = typeof FormData !== 'undefined' && body instanceof FormData
 	const response = await fetch(generateUrl('/apps/pipelinq/portal/api' + request.path), {
 		method: request.method,
-		headers: portalHeaders(body !== null),
-		body: body !== null ? JSON.stringify(body) : undefined,
+		headers: portalHeaders(body !== null && !isForm),
+		body: body === null ? undefined : (isForm ? body : JSON.stringify(body)),
 	})
 
 	const payload = await readPortalPayload(response)
@@ -176,6 +177,19 @@ export const portalApi = {
 		post(`/requests/${encodeURIComponent(id)}/reply`, {
 			message,
 		}),
+	/**
+	 * Attach one file to a request of the client's own.
+	 *
+	 * @param {string} id The request id.
+	 * @param {File} file The file the client picked.
+	 * @return {Promise<object>} `{id, name, size, attachmentCount}`.
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	attachToRequest: (id, file) => {
+		const form = new FormData()
+		form.append('file', file, file.name)
+		return post(`/requests/${encodeURIComponent(id)}/attachments`, form)
+	},
 	signDocument: (objectId, objectType) =>
 		post('/documents/sign', { objectId, objectType }),
 	delegations: () => get('/delegations'),

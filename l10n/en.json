@@ -10518,6 +10518,10 @@
         "Book a new appointment": "Book a new appointment",
         "This appointment was cancelled.": "This appointment was cancelled.",
         "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.": "This appointment has started or is over, so it can no longer be changed here. Reply to the confirmation mail instead.",
-        "cancelled by the booker": "cancelled by the booker"
+        "cancelled by the booker": "cancelled by the booker",
+        "Attachments (optional)": "Attachments (optional)",
+        "could not be added": "could not be added",
+        "PDF, image, text or office document, at most 25 MB each and 10 per request.": "PDF, image, text or office document, at most 25 MB each and 10 per request.",
+        "Your request was filed, but these files were not added: {files}": "Your request was filed, but these files were not added: {files}"
     }
 }
