@@ -81,8 +81,7 @@
             "id": "create",
             "label": "New post",
             "icon": "Plus",
-            "handler": "navigate",
-            "route": "SocialPostNew"
+            "href": "/apps/pipelinq/social-posts/new"
           }
         ],
         "showTitle": true,

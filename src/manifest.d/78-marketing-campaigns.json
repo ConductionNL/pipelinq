@@ -53,8 +53,7 @@
 						"id": "campaign-report",
 						"label": "Campaign report",
 						"icon": "ChartBoxOutline",
-						"handler": "navigate",
-						"route": "CampaignReportPage"
+						"href": "/apps/pipelinq/reports/campaign"
 					}
 				],
 				"headerButtons": [

@@ -496,6 +496,16 @@ export async function clickHeaderAction(
 	page: Page,
 	label: string | RegExp,
 ): Promise<void> {
+	// A page whose manifest declares header buttons draws the action in the
+	// page head (`cn-index-header-button-<action>`); use that when it is there.
+	const headButton = page
+		.locator('#content-vue [data-testid^="cn-index-header-button-"]')
+		.filter({ hasText: label })
+		.first()
+	if (await headButton.isVisible().catch(() => false)) {
+		await headButton.click()
+		return
+	}
 	await openActionsOverflow(page)
 	// NcActionButton renders `<li class="action"><button class="action-button">`,
 	// and NcActions teleports the popover to the document body — so the entry is
