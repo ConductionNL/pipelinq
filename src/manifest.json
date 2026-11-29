@@ -6028,6 +6028,18 @@
 						"icon": "PhoneOutline"
 					},
 					{
+						"id": "dial",
+						"label": "Dial from my line",
+						"type": "api-call",
+						"icon": "Headset",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/cti/dial-line/calls",
+						"payload": { "targetNumber": "@object.phone" },
+						"successMessage": "Your phone is ringing. Pick up to call the contact.",
+						"errorMessage": "The call could not be placed.",
+						"visibleWhen": { "all": [{ "field": "phone", "op": "notEmpty" }, { "endpoint": "/apps/pipelinq/api/cti/dial-line", "field": "enabled", "op": "eq", "value": true }] }
+					},
+					{
 						"id": "mail",
 						"label": "Mail",
 						"type": "navigate",
@@ -6747,7 +6759,21 @@
 									}
 								}
 							},
-							"emptyText": "No client linked to this lead yet"
+							"emptyText": "No client linked to this lead yet",
+							"actions": [
+								{
+									"id": "dial-client",
+									"label": "Dial from my line",
+									"icon": "Headset",
+									"type": "api-call",
+									"method": "POST",
+									"url": "/apps/pipelinq/api/cti/dial-line/calls",
+									"payload": { "targetNumber": "@source.phone" },
+									"successMessage": "Your phone is ringing. Pick up to call the client.",
+									"errorMessage": "The call could not be placed.",
+									"visibleWhen": { "endpoint": "/apps/pipelinq/api/cti/dial-line", "field": "enabled", "op": "eq", "value": true }
+								}
+							]
 						}
 					},
 					{

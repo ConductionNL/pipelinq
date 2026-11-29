@@ -204,6 +204,10 @@
             "description": "The open inbound call on the signed-in agent's own line."
         },
         {
+            "name": "own-line-dial",
+            "description": "Click-to-dial from the signed-in agent's own line."
+        },
+        {
             "name": "journey",
             "description": "JourneyController: journeys, their compilation and their run log."
         },
@@ -4729,6 +4733,53 @@
                 "tags": [
                     "incoming-call"
                 ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/cti/dial-line/calls": {
+            "post": {
+                "operationId": "own-line-dial-call",
+                "summary": "Dial a number from the signed-in agent's own line",
+                "description": "Places an outbound call to targetNumber from the signed-in agent's own extension; the extension is read from the agent's line, never from the request. 409 when the agent has no line (no-dial-line) or the line is on a call (line-busy), 400 for an undialable number, 502 when the platform refuses. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "own-line-dial"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "targetNumber"
+                                ],
+                                "properties": {
+                                    "targetNumber": {
+                                        "type": "string",
+                                        "description": "The number to dial."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
