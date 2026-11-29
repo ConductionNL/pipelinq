@@ -165,7 +165,7 @@ class OwnCalendar {
 	public static function uidOf(string $ics): string {
 		// Unfold continuation lines (RFC 5545 3.1) before reading the property.
 		$unfolded = (string)preg_replace('/\r?\n[ \t]/', '', $ics);
-		if (preg_match('/^UID(?:;[^:\r\n]*)?:([^\r\n]+)$/mi', $unfolded, $match) === 1) {
+		if (preg_match('/^UID(?:;[^:\r\n]*)?:([^\r\n]+)/mi', $unfolded, $match) === 1) {
 			return trim($match[1]);
 		}
 

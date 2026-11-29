@@ -24,6 +24,34 @@ The system SHALL give a user a shareable booking link whose page offers only the
 - THEN the answer holds the agent's own booking link in place of the placeholder
 - @e2e exclude covered by tests/vitest/savedReplyPicker.spec.js (the picker fills the link it reads from GET /api/booking-link)
 
+### Requirement: The booker moves or cancels an appointment booked through a link
+
+The confirmation mail of an appointment booked through a booking link SHALL carry the address of a page where the booker cancels the appointment, or moves it by cancelling it and picking a new moment from the same link's week. A cancellation SHALL be listed as cancelled under "Booked through the link" and SHALL be mailed to the owner with the event as an iCalendar METHOD:CANCEL, asking the owner to remove it from their calendar; the system does not change the event in the owner's calendar. An appointment that has started, or was cancelled already, SHALL NOT be changed from that page.
+
+#### Scenario: The booker cancels from the confirmation
+
+- GIVEN Sanne booked Tuesday 10:30 through Daan's booking link
+- WHEN she opens the address in her confirmation mail and chooses Cancel appointment
+- THEN the page says the appointment is cancelled
+- AND Daan's list under "Booked through the link" shows her appointment as cancelled
+- AND Daan gets a mail with the cancellation of the event attached, asking him to remove it from his calendar
+- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php and tests/Unit/Controller/BookingLinkPageControllerTest.php (a guest page with a mail; the live walk needs a mail catcher)
+
+#### Scenario: The booker moves the appointment
+
+- GIVEN Sanne booked Tuesday 10:30 through Daan's booking link
+- WHEN she opens the address in her confirmation mail and chooses Pick another moment
+- THEN the appointment is cancelled as above
+- AND the week of Daan's free slots opens with the notice that her earlier appointment is cancelled, so she books a new moment
+- @e2e exclude covered by tests/Unit/Controller/BookingLinkPageControllerTest.php::testCancelAndMove
+
+#### Scenario: A started appointment is not changed
+
+- GIVEN Sanne's appointment started at 10:30
+- WHEN she opens the address in her confirmation at 10:45
+- THEN the page offers neither Cancel nor Move and says to reply to the confirmation mail instead
+- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php::testAStartedAppointmentCannotBeCancelled
+
 ### Requirement: A walk-in visitor gets a queue number
 
 A new walk-in ticket SHALL get the next queue number of that day, shown to the visitor when they are added. Call next SHALL show the number of the visitor being called. Numbers start again at 1 each day.

@@ -88,9 +88,11 @@
 				{{ t('pipelinq', 'Nobody has booked through your link yet.') }}
 			</p>
 			<ul v-else-if="!loading" class="my-booking-link__booked" data-testid="my-booking-link-booked">
-				<li v-for="booking in booked"
+				<li
+v-for="booking in booked"
 					:key="booking.start + booking.name"
-					:class="['my-booking-link__booking', { 'my-booking-link__booking--cancelled': booking.status === 'cancelled' }]">
+					class="my-booking-link__booking"
+					:class="{ 'my-booking-link__booking--cancelled': booking.status === 'cancelled' }">
 					<span class="my-booking-link__booker">{{ booking.name }}</span>
 					<span v-if="booking.status === 'cancelled'" class="my-booking-link__cancelled" data-testid="my-booking-link-cancelled">
 						{{ t('pipelinq', 'cancelled by the booker') }}
