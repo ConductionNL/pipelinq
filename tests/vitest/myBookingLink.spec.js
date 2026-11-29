@@ -5,7 +5,8 @@
  *
  * My booking link as board PqBoekingslink draws it: the user's own link with
  * Copy and Send by email, switching it off for a new one, and the note that
- * the calendar itself stays private. The page sits under Appointments.
+ * the calendar itself stays private, and the appointments booked through
+ * the link. The page sits under Appointments.
  *
  * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
  */
@@ -16,11 +17,12 @@ import { resolve } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), fetchBookingLinkChoices: vi.fn(), saveBookingLinkChoices: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn(), fetchBookingLinkChoices: vi.fn(), saveBookingLinkChoices: vi.fn(), fetchBookedThroughLink: vi.fn() }))
 vi.mock('../../src/services/bookingLinkApi.js', async (orig) => ({ ...(await orig()), ...api }))
 vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
 
 api.fetchBookingLinkChoices.mockResolvedValue({ duration: 30, window: 'working-hours', how: 'phone-or-video' })
+api.fetchBookedThroughLink.mockResolvedValue([])
 
 const { default: MyBookingLink } = await import('../../src/views/bookings/MyBookingLink.vue')
 const { mailtoFor } = await import('../../src/services/bookingLinkApi.js')
@@ -156,6 +158,37 @@ describe('My booking link', () => {
 		expect(w.find('[data-testid="my-booking-link-url"]').exists()).toBe(false)
 	})
 
+	it('lists the appointments booked through the link with who, when, how and what about', async () => {
+		api.fetchBookingLink.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookedThroughLink.mockResolvedValueOnce([
+			{ start: '2026-11-17T10:30:00+01:00', end: '2026-11-17T11:00:00+01:00', name: 'Sanne Visser', channel: 'phone', subject: 'Quote Kerkstraat 12' },
+			{ start: '2026-11-12T09:30:00+01:00', end: '2026-11-12T10:00:00+01:00', name: 'J. de Vries', channel: '', subject: '' },
+		])
+
+		const w = mountPage()
+		await flushPromises()
+
+		const rows = w.findAll('[data-testid="my-booking-link-booked"] li')
+		expect(rows).toHaveLength(2)
+		expect(rows[0].text()).toContain('Sanne Visser')
+		expect(rows[0].find('.my-booking-link__detail').text()).toBe('phone call · Quote Kerkstraat 12')
+		expect(rows[1].text()).toContain('J. de Vries')
+		expect(rows[1].find('.my-booking-link__detail').exists()).toBe(false)
+		expect(w.find('[data-testid="my-booking-link-booked-none"]').exists()).toBe(false)
+	})
+
+	it('says nobody booked yet, also when the list cannot be read', async () => {
+		api.fetchBookingLink.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ pageUrl: PAGE + 'T1' })
+		api.fetchBookedThroughLink.mockRejectedValueOnce(new Error('500'))
+
+		const w = mountPage()
+		await flushPromises()
+
+		expect(w.find('[data-testid="my-booking-link-booked-none"]').text()).toBe('Nobody has booked through your link yet.')
+	})
+
 	it('encodes the mail text and puts the link last', () => {
 		expect(mailtoFor('https://x/book/T', 'A & B', 'Pick one')).toBe('mailto:?subject=A%20%26%20B&body=Pick%20one%0A%0Ahttps%3A%2F%2Fx%2Fbook%2FT')
 	})
@@ -170,5 +203,6 @@ describe('My booking link', () => {
 		expect(routes).toContain("'name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST'")
 		expect(routes).toContain("'name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'")
 		expect(routes).toContain("'name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'")
+		expect(routes).toContain("'name' => 'bookingLinkBooked#index', 'url' => '/api/booking-link/bookings', 'verb' => 'GET'")
 	})
 })

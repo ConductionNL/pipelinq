@@ -15,7 +15,8 @@
  * 30 minutes, phone or video as the booker chooses. Slots can be booked up to
  * 60 days ahead. The booker may say what the meeting is about and, when the
  * owner leaves it to them, whether by phone or video; both land in the
- * event's description.
+ * event's description. Every booking is also listed for the owner under
+ * "Booked through the link" (`BookingLinkLog`, written by `OwnCalendar`).
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -192,6 +193,7 @@ class BookingLinkService {
 			text: [
 				'summary' => $l10n->t('Meeting with %s', [$name]),
 				'description' => self::description(l10n: $l10n, booker: ['name' => $name, 'email' => $email, 'channel' => $channel] + $booker),
+				'listed' => ['name' => $name, 'channel' => $channel, 'subject' => (string)($booker['subject'] ?? '')],
 			]
 		);
 		if ($written === false) {

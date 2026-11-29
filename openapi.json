@@ -19266,6 +19266,34 @@
                 }
             }
         },
+        "/booking-link/bookings": {
+            "get": {
+                "operationId": "booking-link-list-bookings",
+                "summary": "The appointments booked through the signed-in user's booking link",
+                "description": "The most recent appointments booked through the signed-in user's own booking link, the latest first: `results`, per booking `start` and `end` (ISO-8601), `name` (who booked), `channel` (`phone`, `video`, `desk` or empty) and `subject`. The booker's email address is not listed. Switching the link off keeps the list. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/booking-links/{token}/slots": {
             "get": {
                 "operationId": "public-booking-link-slots",

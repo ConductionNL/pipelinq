@@ -7,7 +7,8 @@
  * manager: when the user is busy, and a booked slot written into it. Only the
  * user's own calendars count; a calendar a colleague shares with them neither
  * blocks a slot nor receives a booking. An event marked free (TRANSP
- * TRANSPARENT) or cancelled does not block a slot.
+ * TRANSPARENT) or cancelled does not block a slot. A booking written here is
+ * also listed for the user under "Booked through the link" (`BookingLinkLog`).
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -52,10 +53,12 @@ class OwnCalendar {
 	/**
 	 * Constructor.
 	 *
-	 * @param IManager $calendars The calendar manager.
+	 * @param IManager       $calendars The calendar manager.
+	 * @param BookingLinkLog $log       The list of bookings made through the link.
 	 */
 	public function __construct(
 		private readonly IManager $calendars,
+		private readonly BookingLinkLog $log,
 	) {
 	}//end __construct()
 
@@ -104,12 +107,14 @@ class OwnCalendar {
 	}//end busy()
 
 	/**
-	 * Write a booked slot into the user's first own writable calendar.
+	 * Write a booked slot into the user's first own writable calendar, and
+	 * list it for the user under "Booked through the link" when `listed` is given.
 	 *
-	 * @param string                                       $userId The user.
-	 * @param DateTimeImmutable                            $start  Start of the slot.
-	 * @param DateTimeImmutable                            $end    End of the slot.
-	 * @param array{summary: string, description: string} $text   The event's title and description.
+	 * @param string               $userId The user.
+	 * @param DateTimeImmutable    $start  Start of the slot.
+	 * @param DateTimeImmutable    $end    End of the slot.
+	 * @param array<string, mixed> $text   `summary` and `description` (the event's title and description),
+	 *                                     and optionally `listed`: `name`, `channel` and `subject` for the list.
 	 *
 	 * @return bool False when the user has no calendar a booking can be written to.
 	 *
@@ -124,9 +129,13 @@ class OwnCalendar {
 			$this->calendars->createEventBuilder()
 				->setStartDate($start)
 				->setEndDate($end)
-				->setSummary($text['summary'])
-				->setDescription($text['description'])
+				->setSummary((string)$text['summary'])
+				->setDescription((string)$text['description'])
 				->createInCalendar($calendar);
+			if (is_array($text['listed'] ?? null) === true) {
+				$this->log->record(owner: $userId, booking: ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)] + $text['listed']);
+			}
+
 			return true;
 		}
 

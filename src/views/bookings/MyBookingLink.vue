@@ -5,7 +5,8 @@
   - My booking link (board PqBoekingslink, left half): the signed-in user's
   - personal booking link with copy and send by email, the note that the
   - calendar itself stays private, switching the link off, and what the
-  - other person can choose (duration, window, how). Whoever opens
+  - other person can choose (duration, window, how), and the appointments
+  - booked through the link (who, when, how, what about). Whoever opens
   - the link sees only the free slots in the user's calendar (the public page
   - /book/{token}, BookingLinkPageController).
   -
@@ -78,13 +79,26 @@
 				{{ t('pipelinq', 'Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.') }}
 			</p>
 		</NcSettingsSection>
+
+		<NcSettingsSection :name="t('pipelinq', 'Booked through the link')">
+			<p v-if="!loading && booked.length === 0" class="my-booking-link__private" data-testid="my-booking-link-booked-none">
+				{{ t('pipelinq', 'Nobody has booked through your link yet.') }}
+			</p>
+			<ul v-else-if="!loading" class="my-booking-link__booked" data-testid="my-booking-link-booked">
+				<li v-for="booking in booked" :key="booking.start + booking.name" class="my-booking-link__booking">
+					<span class="my-booking-link__booker">{{ booking.name }}</span>
+					<span class="my-booking-link__when">· {{ when(booking.start) }}</span>
+					<span v-if="detail(booking)" class="my-booking-link__detail">{{ detail(booking) }}</span>
+				</li>
+			</ul>
+		</NcSettingsSection>
 	</div>
 </template>
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
-import { fetchBookingLink, fetchBookingLinkChoices, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
+import { fetchBookedThroughLink, fetchBookingLink, fetchBookingLinkChoices, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
 
 /** What a link offers until the user chooses otherwise (lib/Service/BookingLink/BookingLinkChoices.php). */
 const DEFAULT_CHOICES = { duration: 30, window: 'working-hours', how: 'phone-or-video' }
@@ -110,6 +124,7 @@ export default {
 			choices: { ...DEFAULT_CHOICES },
 			saving: false,
 			saveFailed: false,
+			booked: [],
 		}
 	},
 
@@ -185,6 +200,42 @@ export default {
 			} finally {
 				this.loading = false
 			}
+			try {
+				this.booked = await fetchBookedThroughLink()
+			} catch {
+				this.booked = []
+			}
+		},
+
+		/**
+		 * A booking's moment as the board writes it: weekday, day, month and time.
+		 *
+		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @param {string} start ISO-8601.
+		 * @return {string} The moment, or the start as given when it is no date.
+		 */
+		when(start) {
+			const moment = new Date(start)
+			if (Number.isNaN(moment.getTime())) {
+				return start
+			}
+			return moment.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+		},
+
+		/**
+		 * How the appointment takes place and what it is about, as one line.
+		 *
+		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @param {{channel: string, subject: string}} booking The booking.
+		 * @return {string} The line, empty when neither is known.
+		 */
+		detail(booking) {
+			const how = {
+				phone: t('pipelinq', 'phone call'),
+				video: t('pipelinq', 'video call'),
+				desk: t('pipelinq', 'at the desk'),
+			}[booking.channel]
+			return [how, booking.subject].filter(Boolean).join(' · ')
 		},
 
 		/**
@@ -281,6 +332,30 @@ export default {
 	margin: 0 0 12px;
 	padding: 0;
 	border: 0;
+}
+
+.my-booking-link__booked {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.my-booking-link__booking {
+	padding: 8px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.my-booking-link__booker {
+	font-weight: bold;
+}
+
+.my-booking-link__when,
+.my-booking-link__detail {
+	color: var(--color-text-maxcontrast);
+}
+
+.my-booking-link__detail {
+	display: block;
 }
 
 .my-booking-link__error {
