@@ -29,6 +29,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Service\Portal\PortalException;
 use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCP\Files\IMimeTypeDetector;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -102,10 +103,11 @@ class PortalRequestAttachmentsTest extends TestCase {
 		$this->assertSame(['id' => '501', 'name' => 'meterstand.pdf', 'size' => strlen(self::PDF), 'attachmentCount' => 1], $result);
 		$this->assertCount(1, $this->stored);
 		$this->assertSame('req-own', $this->stored[0]['objectEntity']);
+		$this->assertSame('28', $this->stored[0]['registerId']);
 		$this->assertSame('meterstand.pdf', $this->stored[0]['fileName']);
 		$this->assertSame(self::PDF, $this->stored[0]['content']);
 		$this->assertFalse($this->stored[0]['share']);
-		$this->assertSame([PortalRequestAttachments::TAG], $this->stored[0]['tags']);
+		$this->assertSame([], $this->stored[0]['tags']);
 		$this->assertSame('req-own', $this->saved[0][0]);
 		$this->assertSame(['501'], $this->saved[0][1]['attachmentIds']);
 		$this->assertSame('Lekkage', $this->saved[0][1]['subject']);
@@ -193,6 +195,23 @@ class PortalRequestAttachmentsTest extends TestCase {
 	}//end testAStoreFailureLeavesTheTicketAsItWas()
 
 	/**
+	 * A client's file never replaces one already on the request: a name the
+	 * ticket carries (whatever its case) gets the first free number.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testANameAlreadyOnTheRequestGetsANumber(): void {
+		$result = $this->build(ticket: [], onTicket: ['Besluit.pdf', 'besluit (2).pdf'])->attach(self::ACCOUNT, 'req-own', $this->upload('besluit.pdf', self::PDF));
+
+		$this->assertSame('besluit (3).pdf', $result['name']);
+		$this->assertSame('besluit (3).pdf', $this->stored[0]['fileName']);
+		$this->assertSame('foto.png', PortalRequestAttachments::freeName('foto.png', ['besluit.pdf']));
+		$this->assertSame('README (2)', PortalRequestAttachments::freeName('README', ['readme']));
+	}//end testANameAlreadyOnTheRequestGetsANumber()
+
+	/**
 	 * The stored name has no path, no control characters and no trailing dots,
 	 * and keeps its extension when shortened.
 	 *
@@ -216,10 +235,11 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 * @param array<string, mixed> $ticket     The ticket the reader holds.
 	 * @param bool                 $visible    Whether the account may see it.
 	 * @param bool                 $storeFails Whether OpenRegister's file service throws.
+	 * @param array<int, string>   $onTicket   The names of the files already on the ticket.
 	 *
 	 * @return PortalRequestAttachments
 	 */
-	private function build(array $ticket, bool $visible = true, bool $storeFails = false): PortalRequestAttachments {
+	private function build(array $ticket, bool $visible = true, bool $storeFails = false, array $onTicket = []): PortalRequestAttachments {
 		$this->stored = [];
 		$this->saved = [];
 
@@ -236,18 +256,47 @@ class PortalRequestAttachmentsTest extends TestCase {
 		);
 
 		$test = $this;
-		$fileService = new class($test, $storeFails) {
+		$fileService = new class($test, $storeFails, $onTicket) {
 			/**
 			 * @param PortalRequestAttachmentsTest $test  The test, which records the calls.
 			 * @param bool                         $fails Whether to throw.
+			 * @param array<int, string>           $names The names already on the object.
 			 */
-			public function __construct(private PortalRequestAttachmentsTest $test, private bool $fails) {
+			public function __construct(private PortalRequestAttachmentsTest $test, private bool $fails, private array $names) {
+			}
+
+			/**
+			 * OpenRegister's file listing: nodes with a name.
+			 *
+			 * @param string $object The object id.
+			 *
+			 * @return array<int, object> The files.
+			 */
+			public function getFiles(string $object): array {
+				return array_map(
+					static fn (string $name): object => new class($name) {
+						/**
+						 * @param string $name The name.
+						 */
+						public function __construct(private string $name) {
+						}
+
+						/**
+						 * @return string The name.
+						 */
+						public function getName(): string {
+							return $this->name;
+						}
+					},
+					$this->names
+				);
 			}
 
 			/**
 			 * OpenRegister's published addFile contract.
 			 *
 			 * @param string        $objectEntity The object id.
+			 * @param string        $registerId   The register the object lives in.
 			 * @param string        $fileName     The name.
 			 * @param string        $content      The content.
 			 * @param bool          $share        Whether to share.
@@ -255,12 +304,12 @@ class PortalRequestAttachmentsTest extends TestCase {
 			 *
 			 * @return object The file.
 			 */
-			public function addFile(string $objectEntity, string $fileName, string $content, bool $share, array $tags): object {
+			public function addFile(string $objectEntity, string $registerId, string $fileName, string $content, bool $share, array $tags): object {
 				if ($this->fails === true) {
 					throw new RuntimeException('disk full');
 				}
 
-				$this->test->record(compact('objectEntity', 'fileName', 'content', 'share', 'tags'));
+				$this->test->record(compact('objectEntity', 'registerId', 'fileName', 'content', 'share', 'tags'));
 				return new class {
 					/**
 					 * @return int The file id.
@@ -280,7 +329,12 @@ class PortalRequestAttachmentsTest extends TestCase {
 			static fn (string $data): string => (string)(new \finfo(FILEINFO_MIME_TYPE))->buffer($data)
 		);
 
-		return new PortalRequestAttachments($requests, $reader, $container, $mimes, $this->createMock(LoggerInterface::class));
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($app === 'pipelinq' && $key === 'register') ? '28' : $default
+		);
+
+		return new PortalRequestAttachments($requests, $reader, $container, $mimes, $appConfig, $this->createMock(LoggerInterface::class));
 	}//end build()
 
 	/**

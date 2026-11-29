@@ -9,6 +9,7 @@
  * ticket's `attachmentIds`. A client can only attach to a request they may
  * see; at most 25 MB a file and ten files a request, and only documents,
  * images and plain text, checked on the file's content as well as its name.
+ * A name already on the ticket gets a number, so no file is ever replaced.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\Portal
@@ -33,8 +34,10 @@ namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Http;
 use OCP\Files\IMimeTypeDetector;
+use OCP\IAppConfig;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -67,13 +70,6 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * @var int
 	 */
 	private const MAX_NAME_LENGTH = 200;
-
-	/**
-	 * The tag every portal attachment carries in OpenRegister's file store.
-	 *
-	 * @var string
-	 */
-	public const TAG = 'portal-attachment';
 
 	/**
 	 * The schema a request lives in.
@@ -125,6 +121,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * @param MainRegisterReader            $reader    The main-register reader/writer.
 	 * @param ContainerInterface            $container Resolves OpenRegister's file service.
 	 * @param IMimeTypeDetector             $mimes     Detects a file's type from its content.
+	 * @param IAppConfig                    $appConfig Names the register the ticket lives in.
 	 * @param LoggerInterface               $logger    The logger.
 	 */
 	public function __construct(
@@ -132,6 +129,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 		private MainRegisterReader $reader,
 		private ContainerInterface $container,
 		private IMimeTypeDetector $mimes,
+		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -165,7 +163,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
 		$this->assertAllowed(name: $name, content: $content);
 
-		$fileId = $this->store(requestId: $requestId, name: $name, content: $content);
+		[$fileId, $name] = $this->store(requestId: $requestId, name: $name, content: $content);
 
 		$ids[] = $fileId;
 		$ticket['attachmentIds'] = $ids;
@@ -200,6 +198,41 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return $name;
 	}//end safeName()
+
+	/**
+	 * The name itself when no file on the request has it yet, else the first
+	 * free `name (2).ext`, `name (3).ext`, ... OpenRegister replaces a file of
+	 * the same name, so a client must never land on a name already taken:
+	 * that could be a document the handler put on the request.
+	 *
+	 * @param string             $name  The safe name.
+	 * @param array<int, string> $taken The names of the request's files.
+	 *
+	 * @return string A name no file on the request has.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public static function freeName(string $name, array $taken): string {
+		$taken = array_map('mb_strtolower', $taken);
+		if (in_array(mb_strtolower($name), $taken, true) === false) {
+			return $name;
+		}
+
+		$extension = pathinfo($name, PATHINFO_EXTENSION);
+		$base      = pathinfo($name, PATHINFO_FILENAME);
+		$suffix    = '';
+		if ($extension !== '') {
+			$suffix = '.' . $extension;
+		}
+
+		$number = 2;
+		do {
+			$candidate = $base . ' (' . $number . ')' . $suffix;
+			$number++;
+		} while (in_array(mb_strtolower($candidate), $taken, true) === true);
+
+		return $candidate;
+	}//end freeName()
 
 	/**
 	 * The ticket, when it is a request the account may see.
@@ -302,24 +335,32 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	}//end assertAllowed()
 
 	/**
-	 * Store the file on the ticket in OpenRegister's file store.
+	 * Store the file on the ticket in OpenRegister's file store, under a name
+	 * no file on the ticket has yet.
+	 *
+	 * Tags are not set: OpenRegister cannot create a tag for a caller without
+	 * a Nextcloud user, which a portal client is not.
 	 *
 	 * @param string $requestId The ticket id.
 	 * @param string $name      The file name.
 	 * @param string $content   The content.
 	 *
-	 * @return string The stored file's id.
+	 * @return array{0: string, 1: string} The stored file's id and name.
 	 *
 	 * @throws PortalException When it could not be stored.
 	 */
-	private function store(string $requestId, string $name, string $content): string {
+	private function store(string $requestId, string $name, string $content): array {
+		$fileId = '';
 		try {
-			$file = $this->container->get(self::FILE_SERVICE)->addFile(
+			$files = $this->container->get(self::FILE_SERVICE);
+			$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
+			$file  = $files->addFile(
 				objectEntity: $requestId,
+				registerId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
 				fileName: $name,
 				content: $content,
 				share: false,
-				tags: [self::TAG]
+				tags: []
 			);
 			$fileId = (string)$file->getId();
 		} catch (Throwable $e) {
@@ -327,7 +368,6 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 				'Pipelinq portal: an attachment could not be stored',
 				['requestId' => $requestId, 'exception' => $e->getMessage()]
 			);
-			$fileId = '';
 		}
 
 		if ($fileId === '' || $fileId === '0') {
@@ -338,8 +378,31 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 			);
 		}
 
-		return $fileId;
+		return [$fileId, $name];
 	}//end store()
+
+	/**
+	 * The names of the files OpenRegister lists on an object.
+	 *
+	 * @param mixed $files The listing: file nodes, or arrays with a `title` or `name`.
+	 *
+	 * @return array<int, string> The names.
+	 */
+	private function namesOn(mixed $files): array {
+		$names = [];
+		foreach ((array)$files as $file) {
+			if (is_object($file) === true && method_exists($file, 'getName') === true) {
+				$names[] = (string)$file->getName();
+				continue;
+			}
+
+			if (is_array($file) === true) {
+				$names[] = (string)($file['title'] ?? $file['name'] ?? '');
+			}
+		}
+
+		return $names;
+	}//end namesOn()
 
 	/**
 	 * The too-large refusal, naming the file's size.
