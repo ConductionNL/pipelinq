@@ -119,6 +119,7 @@ test.describe('bulk change a field on clients and undo it', () => {
 			const res = await api(page, 'POST', OBJECTS, {
 				name: `${STAMP} ${suffix}`,
 				type: 'organization',
+				contactsUid: `e2e-bulk-${STAMP}-${suffix}`,
 				industry: OLD_INDUSTRY,
 			})
 			expect(

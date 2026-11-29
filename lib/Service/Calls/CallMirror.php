@@ -177,6 +177,9 @@ class CallMirror implements CallMirrorInterface {
 	/**
 	 * The row written for one call event: the event's fields inside the schema's bounds, with the caller resolved.
 	 *
+	 * `callerIdentifiers` (the BSN/KVK numbers integriq resolved) are used to
+	 * find the "Elsewhere" matches and are not stored.
+	 *
 	 * @param array<string, mixed> $call The event.
 	 * @param int $now Unix time.
 	 *
@@ -187,6 +190,13 @@ class CallMirror implements CallMirrorInterface {
 	public function payload(array $call, int $now): array {
 		$row = $this->row->build(call: $call, now: $now);
 		$row['inPipelinq'] = array_slice($this->resolver->inPipelinq(e164: $row['callerNumber']), 0, MirroredCallRow::MAX_MATCHES);
+		// The identifiers are asked for and dropped: only where a match lives is stored.
+		$identifiers = [];
+		if (is_array($call['callerIdentifiers'] ?? null) === true) {
+			$identifiers = $call['callerIdentifiers'];
+		}
+
+		$row['elsewhere'] = $this->resolver->elsewhere(e164: $row['callerNumber'], identifiers: $identifiers);
 
 		return $row;
 	}//end payload()

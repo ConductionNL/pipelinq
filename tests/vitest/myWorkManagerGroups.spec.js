@@ -14,8 +14,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/nl.json'
 import sections from '../../src/views/settings/adminSections.json'
+import { adminPageSource } from './support/adminPageSource.js'
 
-const settingsPage = readFileSync(resolve(__dirname, '../../src/views/settings/Settings.vue'), 'utf8')
+const settingsPage = adminPageSource()
 const settingsService = readFileSync(resolve(__dirname, '../../lib/Service/SettingsService.php'), 'utf8')
 
 describe('team manager groups setting', () => {
