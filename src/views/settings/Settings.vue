@@ -325,6 +325,7 @@
 			     token lives in the credential broker. -->
 			<CnSettingsFieldsSection
 				v-if="isAdmin"
+				id="section-marketing-intel"
 				v-bind="sections.marketingIntel"
 				appId="pipelinq"
 				@saved="onSectionSaved" />
@@ -467,6 +468,7 @@ const CONNECTION_KINDS = {
 	'social-threads': SOCIAL,
 	berichtenbox: { kind: 'Messages', icon: 'EmailOutline' },
 	'mail-provider': { kind: 'Mail', icon: 'EmailFastOutline' },
+	matomo: { kind: 'Web analytics', icon: 'ChartLine' },
 }
 
 const ADMIN_TABS = [

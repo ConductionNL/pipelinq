@@ -81,6 +81,15 @@
             "order": 40,
             "settingsUrl": "/settings/admin/pipelinq?tab=marketing#section-mail-transports",
             "unconfiguredMessage": "Not checked yet. Pipelinq does not test a provider itself. Link the provider's source with Add integration to have it checked."
+        },
+        {
+            "key": "matomo",
+            "title": "Matomo",
+            "description": "Website traffic for the marketing reports: campaigns, referrers and goals, read from Matomo through a source with the token in the credential broker.",
+            "order": 50,
+            "settingsUrl": "/settings/admin/pipelinq?tab=marketing#section-marketing-intel",
+            "requiredConfig": ["matomo.source_id", "matomo.credential_ref"],
+            "unconfiguredMessage": "Not configured. Fill in the Matomo connector source and the Matomo credential id under Marketing intelligence."
         }
     ]
 }

@@ -269,6 +269,7 @@ class ConnectionsDeclarationTest extends TestCase {
 		$anchors = [
 			'/settings/admin/pipelinq?tab=connections#section-cti' => 'src/views/settings/CtiSettings.vue',
 			'/settings/admin/pipelinq?tab=marketing#section-mail-transports' => 'src/views/settings/DeliverabilitySettings.vue',
+			'/settings/admin/pipelinq?tab=marketing#section-marketing-intel' => 'src/views/settings/Settings.vue',
 		];
 		$socialFragment = (string)file_get_contents($this->root() . '/src/manifest.d/78-social-publishing.json');
 		$linked         = 0;
@@ -300,7 +301,7 @@ class ConnectionsDeclarationTest extends TestCase {
 			);
 		}//end foreach
 
-		$this->assertSame(expected: 9, actual: $linked);
+		$this->assertSame(expected: 10, actual: $linked);
 		$this->assertArrayNotHasKey(key: 'settingsUrl', array: $this->connectionsByKey()['berichtenbox']);
 	}//end testEverySettingsLinkLandsOnSomethingThatExists()
 

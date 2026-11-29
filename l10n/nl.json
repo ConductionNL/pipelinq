@@ -9135,6 +9135,7 @@
         "%n contacts in this segment have no consent for {channel}. Choose how to continue.": "%n contacten in dit segment hebben geen toestemming voor {channel}. Kies hoe je verdergaat.",
         "Consent missing": "Toestemming ontbreekt",
         "Unsubscribe link found in the template": "Afmeldlink gevonden in het sjabloon",
+        "Web analytics": "Webstatistieken",
         "Telephony": "Telefonie",
         "Linked to the request it was about": "Gekoppeld aan het verzoek waar het over ging",
         "The outcome is noted": "De uitkomst is genoteerd",

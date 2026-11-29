@@ -485,16 +485,98 @@ class MatomoReportServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('c-1');
 
-		$report = (new MatomoReportService(
+		$read   = (new MatomoReportService(
 			egress: $egress,
 			credentials: $credentials,
 			campaigns: $campaignService,
 			appConfig: $appConfig
-		))->report(from: '2026-08-01', to: '2026-08-31');
+		))->read(from: '2026-08-01', to: '2026-08-31');
+		$report = $read['report'];
 
 		$this->assertTrue($report['connected']);
 		$this->assertSame([], $report['campaigns']);
 		$this->assertSame([], $report['referrerTypes']);
 		$this->assertSame([], $report['goals']);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => 'gone'],
+			actual: $read['outcome'],
+			message: 'the outcome carries why the read failed'
+		);
 	}//end testAFailedCallGivesAnEmptyReport()
+
+	/**
+	 * A read Matomo answers has an outcome that says it works.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredReadHasAWorkingOutcome(): void {
+		$read = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active')
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(expected: ['connected' => true, 'failure' => '', 'reason' => ''], actual: $read['outcome']);
+	}//end testAnAnsweredReadHasAWorkingOutcome()
+
+	/**
+	 * Matomo refusing the token gives an outcome with Matomo's own words, and
+	 * leaves the page's answer as it was.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTokenGivesAnOutcomeWithMatomosReason(): void {
+		$body = '{"result":"error","message":"You can\'t access this resource as it requires view access for the website id = 7."}';
+		$read = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active', body: $body)
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(
+			expected: [
+				'connected' => false,
+				'failure' => EgressResult::REFUSED,
+				'reason' => "Matomo refused the read. You can't access this resource as it requires view access for the website id = 7.",
+			],
+			actual: $read['outcome']
+		);
+		$this->assertTrue(condition: $read['report']['connected']);
+		$this->assertCount(expectedCount: 3, haystack: $this->requests, message: 'every report is still asked');
+	}//end testARefusedTokenGivesAnOutcomeWithMatomosReason()
+
+	/**
+	 * A read that cannot start gives its refusal as the outcome, and makes no call.
+	 *
+	 * @return void
+	 */
+	public function testARefusalBeforeAnyCallIsTheOutcome(): void {
+		$read = $this->service(sourceConfigured: false, credentialRef: 'c-1', credentialStatus: 'active')
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(expected: [], actual: $this->requests);
+		$this->assertFalse(condition: $read['outcome']['connected']);
+		$this->assertSame(expected: EgressResult::NOT_CONFIGURED, actual: $read['outcome']['failure']);
+		$this->assertSame(expected: $read['report']['reason'], actual: $read['outcome']['reason']);
+	}//end testARefusalBeforeAnyCallIsTheOutcome()
+
+	/**
+	 * Each way one call can go maps onto its failure, or none.
+	 *
+	 * @return void
+	 */
+	public function testEveryReadFailure(): void {
+		$this->assertNull(actual: MatomoReportService::readFailure(result: EgressResult::success(body: '[]')));
+		$this->assertNull(actual: MatomoReportService::readFailure(result: EgressResult::success(body: '{"result":"success"}')));
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::UNPARSABLE, 'reason' => 'Matomo answered with something that is not JSON.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::success(body: '<html>'))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => 'Matomo refused the read.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::success(body: '{"result":"error"}'))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::UNAVAILABLE, 'reason' => 'timed out'],
+			actual: MatomoReportService::readFailure(result: EgressResult::failed(failure: EgressResult::UNAVAILABLE, reason: ' timed out '))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => 'The Matomo source did not answer.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::failed(failure: EgressResult::REFUSED, reason: ''))
+		);
+	}//end testEveryReadFailure()
 }//end class
