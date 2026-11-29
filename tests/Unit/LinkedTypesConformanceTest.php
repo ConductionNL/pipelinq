@@ -188,7 +188,7 @@ class LinkedTypesConformanceTest extends TestCase {
 		$this->assertArrayHasKey($schema, $schemas);
 		$this->assertArrayHasKey($pageId, $pages);
 
-		$declared = array_map('strval', (array)($schemas[$schema]['linkedTypes'] ?? []));
+		$declared = array_map('strval', (array)($schemas[$schema]['configuration']['linkedTypes'] ?? []));
 		foreach ($this->unaccounted(declared: $declared, page: $pages[$pageId]) as $type) {
 			$this->fail("Schema '{$schema}' declares the leaf type '{$type}', which page {$pageId} neither mounts nor names in its _linkedTypesNote.");
 		}
@@ -206,7 +206,7 @@ class LinkedTypesConformanceTest extends TestCase {
 	 */
 	#[DataProvider('coveredSchemas')]
 	public function testAPageRecordsOnlyDeclaredLeafTypes(string $schema, string $pageId): void {
-		$declared = array_map('strval', (array)($this->registerSchemas()[$schema]['linkedTypes'] ?? []));
+		$declared = array_map('strval', (array)($this->registerSchemas()[$schema]['configuration']['linkedTypes'] ?? []));
 
 		$this->assertSame([], array_values(array_diff($this->recorded(page: $this->pages()[$pageId]), $declared)), $pageId);
 	}//end testAPageRecordsOnlyDeclaredLeafTypes()
@@ -269,9 +269,23 @@ class LinkedTypesConformanceTest extends TestCase {
 	public function testTalkIsDeclaredOnClientAndLeadOnly(): void {
 		$schemas = $this->registerSchemas();
 
-		$this->assertContains('talk', $schemas['client']['linkedTypes']);
-		$this->assertContains('talk', $schemas['lead']['linkedTypes']);
-		$this->assertSame(['email', 'calendar'], $schemas['contact']['linkedTypes']);
+		$this->assertContains('talk', $schemas['client']['configuration']['linkedTypes']);
+		$this->assertContains('talk', $schemas['lead']['configuration']['linkedTypes']);
+		$this->assertSame(['email', 'calendar'], $schemas['contact']['configuration']['linkedTypes']);
 		$this->assertContains('talk', $this->mounted(page: $this->pages()['ClientDetail']));
 	}//end testTalkIsDeclaredOnClientAndLeadOnly()
+
+	/**
+	 * OpenRegister reads a schema's linked types only from `configuration.linkedTypes`;
+	 * a top-level list is never imported, so no schema may keep one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leaf-integration-broadening/tasks.md#4-verification
+	 */
+	public function testNoSchemaKeepsATopLevelLinkedTypesList(): void {
+		foreach ($this->registerSchemas() as $slug => $schema) {
+			$this->assertArrayNotHasKey(key: 'linkedTypes', array: $schema, message: "Schema '{$slug}' keeps linkedTypes outside configuration.");
+		}
+	}//end testNoSchemaKeepsATopLevelLinkedTypesList()
 }//end class
