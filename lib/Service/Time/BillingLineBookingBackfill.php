@@ -25,7 +25,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Points billing lines at the humaniq booking of their hours.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 class BillingLineBookingBackfill {
 	use PayloadToArray;
@@ -78,7 +78,7 @@ class BillingLineBookingBackfill {
 	 * @param HumaniqBookingRequest $bookings  Asks humaniq for a line's booking.
 	 * @param LoggerInterface       $logger    Logger.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -95,7 +95,7 @@ class BillingLineBookingBackfill {
 	 *         `status` is `done`, `no-humaniq`, `no-openregister` or `read-failed`; the
 	 *         counts say what happened to each line.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function run(): array {
 		$result = ['status' => 'done', 'booked' => 0, 'skipped' => 0, 'refused' => 0, 'failed' => 0];

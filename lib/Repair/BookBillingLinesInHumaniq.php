@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\Migration\IRepairStep;
 /**
  * Moves billing lines onto humaniq bookings.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 class BookBillingLinesInHumaniq implements IRepairStep {
 
@@ -41,7 +41,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @param BillingLineBookingBackfill $backfill Does the work.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function __construct(
 		private readonly BillingLineBookingBackfill $backfill,
@@ -53,7 +53,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function getName(): string {
 		return 'Book the hours of billing lines in humaniq';
@@ -66,7 +66,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function run(IOutput $output): void {
 		$result = $this->backfill->run();

@@ -24,7 +24,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * One billing line's booking, asked of humaniq.
  *
- * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
  */
 class HumaniqBookingRequest {
 
@@ -71,7 +71,7 @@ class HumaniqBookingRequest {
 	 * @param IEventDispatcher $dispatcher Sends the command to humaniq's listener.
 	 * @param LoggerInterface  $logger     Logger.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function __construct(
 		private IEventDispatcher $dispatcher,
@@ -84,7 +84,7 @@ class HumaniqBookingRequest {
 	 *
 	 * @return bool True when humaniq's command class exists.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function isAvailable(): bool {
 		return class_exists(self::EVENT_CLASS);
@@ -100,7 +100,7 @@ class HumaniqBookingRequest {
 	 *         (`entryId` names the humaniq TimeEntry), `refused` (humaniq said why in
 	 *         `reason`) or `unavailable` (humaniq is absent or did not answer).
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	public function bookingFor(string $lineId, array $line): array {
 		$event = $this->newCommand(request: $this->requestOf(lineId: $lineId, line: $line));
@@ -155,7 +155,7 @@ class HumaniqBookingRequest {
 	 *
 	 * @return TimeEntryRequestedEvent|null The command.
 	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
+	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
 	protected function newCommand(array $request): ?object {
 		if ($this->isAvailable() === false) {
