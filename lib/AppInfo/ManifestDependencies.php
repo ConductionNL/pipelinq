@@ -32,7 +32,7 @@ use Throwable;
  * are kept in the local memory cache under the file's path, modification time
  * and size, so a deployed manifest is read again at once.
  *
- * @spec openspec/changes/manifest-dependencies-read-once/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
  */
 final class ManifestDependencies {
 
@@ -62,7 +62,7 @@ final class ManifestDependencies {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/manifest-dependencies-read-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
 	 */
 	public function ids(): array {
 		if (is_file($this->path) === false) {
@@ -100,7 +100,7 @@ final class ManifestDependencies {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/manifest-dependencies-read-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
 	 */
 	public static function parse(string $json): array {
 		$manifest = json_decode($json, associative: true);

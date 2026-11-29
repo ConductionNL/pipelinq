@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/manifest-dependencies-read-once/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
  */
 
 declare(strict_types=1);
