@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-declared-linkedtypes-are-mounted-or-recorded-as-deliberate-exclusions
+ * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-declared-linkedtypes-are-mounted-or-recorded-as-deliberate-exclusions
  */
 
 declare(strict_types=1);
@@ -281,7 +281,7 @@ class LinkedTypesConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leaf-integration-broadening/tasks.md#4-verification
+	 * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/tasks.md#4-verification
 	 */
 	public function testNoSchemaKeepsATopLevelLinkedTypesList(): void {
 		foreach ($this->registerSchemas() as $slug => $schema) {
