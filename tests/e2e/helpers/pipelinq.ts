@@ -373,13 +373,23 @@ export async function navClick(
  * strip (src/manifest.json, page id `Tickets`).
  */
 export async function clickQuickFilter(page: Page, label: string): Promise<void> {
-	const tab = page
-		.locator('#content-vue')
-		.getByRole('tab', { name: label, exact: true })
+	const content = page.locator('#content-vue')
+	// The board look (nextcloud-vue 2.25x) paints the strip as toggle buttons
+	// in a "Quick filters" group, marked with aria-pressed; the classic look
+	// paints tabs marked with aria-selected. Accept either.
+	const chip = content
+		.getByRole('group', { name: 'Quick filters' })
+		.getByRole('button', { name: label, exact: true })
 		.first()
-	await expect(tab).toBeVisible({ timeout: 10000 })
-	await tab.click()
-	await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	const tab = content.getByRole('tab', { name: label, exact: true }).first()
+	const control = chip.or(tab).first()
+	await expect(control).toBeVisible({ timeout: 10000 })
+	await control.click()
+	if ((await control.getAttribute('role')) === 'tab') {
+		await expect(control).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	} else {
+		await expect(control).toHaveAttribute('aria-pressed', 'true', { timeout: 10000 })
+	}
 }
 
 /**
