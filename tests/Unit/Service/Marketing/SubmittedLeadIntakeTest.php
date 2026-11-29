@@ -82,6 +82,22 @@ class SubmittedLeadIntakeTest extends TestCase {
 	}//end testAFirstSubmissionCreatesItsContactAndClient()
 
 	/**
+	 * A translatable title arrives as a language map; each language gets the name and it stays a map.
+	 *
+	 * @return void
+	 */
+	public function testATranslatableTitleKeepsItsLanguages(): void {
+		$lead = array_merge(self::LEAD, ['title' => ['nl' => 'Inloopavond duurzaam ondernemen', 'en' => 'Sustainability evening']]);
+
+		$patch = $this->intake()->partiesFor(lead: $lead);
+
+		$this->assertSame(
+			expected: ['nl' => 'Inloopavond duurzaam ondernemen: Jane Doe', 'en' => 'Sustainability evening: Jane Doe'],
+			actual: $patch['title']
+		);
+	}//end testATranslatableTitleKeepsItsLanguages()
+
+	/**
 	 * Spec scenario: a known contact gets a lead, not a duplicate contact; the same for a known client.
 	 */
 	public function testAKnownContactAndClientAreReused(): void {

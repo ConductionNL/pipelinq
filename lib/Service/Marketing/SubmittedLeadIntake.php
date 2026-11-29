@@ -151,16 +151,50 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 * @param array<string, mixed> $lead The lead.
 	 * @param string               $name The submitted name, may be empty.
 	 *
-	 * @return array<string, string> `title`, or nothing when there is no name or the title already holds it.
+	 * The lead's title is translatable, so OpenRegister can hand it over as a map
+	 * of language to text; each language then gets the name, and the map stays
+	 * a map (cast to a string it read "Array: <name>").
+	 *
+	 * @return array<string, string|array<string, string>> `title`, or nothing when there is no name or the title already holds it.
 	 */
 	private function titleFor(array $lead, string $name): array {
-		$title = trim((string)($lead['title'] ?? ''));
-		if ($name === '' || str_contains($title, $name) === true) {
+		$title = ($lead['title'] ?? '');
+		if ($name === '') {
 			return [];
 		}
 
-		return ['title' => ltrim($title . ': ' . $name, ': ')];
+		if (is_array($title) === true) {
+			$named = array_map(fn (mixed $text): string => $this->namedTitle(title: trim((string)$text), name: $name), $title);
+			if ($named === array_map(static fn (mixed $text): string => trim((string)$text), $title)) {
+				return [];
+			}
+
+			return ['title' => $named];
+		}
+
+		$title = trim((string)$title);
+		if (str_contains($title, $name) === true) {
+			return [];
+		}
+
+		return ['title' => $this->namedTitle(title: $title, name: $name)];
 	}//end titleFor()
+
+	/**
+	 * One title with the visitor's name added, unless it already holds it.
+	 *
+	 * @param string $title The title.
+	 * @param string $name  The submitted name.
+	 *
+	 * @return string
+	 */
+	private function namedTitle(string $title, string $name): string {
+		if (str_contains($title, $name) === true) {
+			return $title;
+		}
+
+		return ltrim($title . ': ' . $name, ': ');
+	}//end namedTitle()
 
 	/**
 	 * Append the `submit` touchpoint of a stored lead, once per nonce.
