@@ -117,6 +117,22 @@ class CallerResolver {
 	}//end inPipelinq()
 
 	/**
+	 * The rows of other apps that carry the caller's phone number or one of their BSN/KVK numbers.
+	 *
+	 * Only where each row lives and its name: see {@see ElsewhereResolver}.
+	 *
+	 * @param string $e164 The caller's number in E.164, or '' when withheld.
+	 * @param array<int, array{kind: string, value: string}> $identifiers The caller's BSN/KVK numbers.
+	 *
+	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
+	 *
+	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	public function elsewhere(string $e164, array $identifiers): array {
+		return (new ElsewhereResolver(container: $this->container, logger: $this->logger))->elsewhere(e164: $e164, identifiers: $identifiers);
+	}//end elsewhere()
+
+	/**
 	 * Whether a client or contact carries exactly this number.
 	 *
 	 * @param array<string, mixed> $row The client or contact.

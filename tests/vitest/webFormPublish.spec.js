@@ -117,7 +117,7 @@ describe('what the panel shows of the form', () => {
 
 	it('shows source, destination, fields and key in the board\'s order', () => {
 		expect(publishFacts(CONTACT)).toEqual([
-			{ label: 'Source', value: 'pipelinq\'s public form' },
+			{ label: 'Source', value: 'An external website' },
 			{ label: 'Destination', value: 'Request, category Dienstverlening, channel website' },
 			{ label: 'Fields', value: 'Naam, E-mail, Onderwerp, Uw vraag (required)' },
 			{ label: 'Key', value: 'contact' },

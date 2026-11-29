@@ -27,7 +27,9 @@ const SCHEMAS = {
 }
 
 /**
- * Where a form's questions live: in a Nextcloud Forms form, or in pipelinq's own public form.
+ * Where a form's questions live: in a Nextcloud Forms form, or on an external website that posts to
+ * `POST /api/web-forms/{key}/submit` (pipelinq hosts no public form of its own: decision 179, and the
+ * 29 Nov 2026 decision on 3.5, option b).
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
  * @param {unknown} value The form's `formsFormId`.
@@ -36,7 +38,7 @@ const SCHEMAS = {
 export function webFormSource(value) {
 	return Number(value) > 0
 		? t('pipelinq', 'Nextcloud Forms')
-		: t('pipelinq', 'pipelinq\'s public form')
+		: t('pipelinq', 'An external website')
 }
 
 /**
