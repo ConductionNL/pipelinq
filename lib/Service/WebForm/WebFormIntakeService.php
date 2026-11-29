@@ -113,8 +113,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @param ContainerInterface           $container Reaches OpenRegister's FormSubmitService.
 	 * @param SystemServiceAccount         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
-	 * @param SubmissionTouchRecorder|null $touches   Records the submit's campaign values as a touchpoint.
-	 * @param WebFormSubmissionCount|null  $counts    Counts the form's submits this month, for the Intake forms list.
+	 * @param SubmitFollowUps|null         $followUps The stored submit's campaign touch and its count for the Intake forms list.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
@@ -123,8 +122,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly SystemServiceAccount $account,
 		private readonly LoggerInterface $logger,
-		private readonly ?SubmissionTouchRecorder $touches=null,
-		private readonly ?WebFormSubmissionCount $counts=null,
+		private readonly ?SubmitFollowUps $followUps=null,
 	) {
 
 	}//end __construct()
@@ -199,31 +197,12 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 
 		$answer = $this->stored(form: $form, submission: ['writes' => $writes, 'payload' => $answers, 'idempotencyKey' => $idempotencyKey]);
 
-		// The submit is stored; its campaign values become a touchpoint, best effort.
-		$this->touches?->record(form: $form, payload: $payload, idempotencyKey: $idempotencyKey);
-		$this->count(form: $form);
+		// The submit is stored; its campaign values become a touchpoint and it is counted, best effort.
+		$this->followUps?->afterStored(form: $form, payload: $payload, idempotencyKey: $idempotencyKey);
 
 		return self::visitorAnswer(answer: $answer);
 
 	}//end submit()
-
-	/**
-	 * Count the stored submit for the Intake forms list; a failing count never refuses the submit.
-	 *
-	 * @param array<string, mixed> $form The published form body with its `id`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
-	 */
-	private function count(array $form): void {
-		try {
-			$this->counts?->record(formId: (string)($form['id'] ?? ''));
-		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: a website form submit was stored but not counted.', ['form' => ($form['id'] ?? null), 'exception' => $e]);
-		}
-
-	}//end count()
 
 	/**
 	 * Store the answers through the submit service.

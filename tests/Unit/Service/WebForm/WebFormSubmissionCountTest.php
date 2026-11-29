@@ -122,7 +122,7 @@ class WebFormSubmissionCountTest extends TestCase {
 			expected: '202611:3',
 			actual: $this->values[WebFormSubmissionCount::KEY_PREFIX . 'a1b2c3d4-0000-4000-8000-000000000001']
 		);
-		$this->assertTrue($this->allLazy, 'The tallies are lazy keys, not loaded on every request');
+		$this->assertTrue(condition: $this->allLazy, message: 'The tallies are lazy keys, not loaded on every request');
 	}//end testSubmitsAreCountedPerForm()
 
 	/**

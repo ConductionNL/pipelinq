@@ -107,6 +107,11 @@ class WebFormCheckController extends Controller {
 			return new JSONResponse(['message' => 'Website forms are not configured yet'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		return new JSONResponse(['forms' => ($forms === [] ? new stdClass() : $forms)]);
+		// An empty overview is still an object, so a client reads it by id either way.
+		if ($forms === []) {
+			return new JSONResponse(['forms' => new stdClass()]);
+		}
+
+		return new JSONResponse(['forms' => $forms]);
 	}//end overview()
 }//end class

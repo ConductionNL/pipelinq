@@ -50,7 +50,13 @@ class WebFormOverviewTest extends TestCase {
 	 */
 	private static function boardForms(): array {
 		return [
-			['@self' => ['id' => 'f-melding'], 'title' => 'Melding openbare ruimte', 'key' => 'melding-openbare-ruimte', 'status' => 'published', 'formsFormId' => 5],
+			[
+				'@self' => ['id' => 'f-melding'],
+				'title' => 'Melding openbare ruimte',
+				'key' => 'melding-openbare-ruimte',
+				'status' => 'published',
+				'formsFormId' => 5,
+			],
 			['@self' => ['id' => 'f-afspraak'], 'title' => 'Afspraak balie', 'key' => 'afspraak-balie', 'status' => 'published', 'formsFormId' => 6],
 			['@self' => ['id' => 'f-contact'], 'title' => 'Contactformulier website', 'key' => 'contact', 'status' => 'draft'],
 		];
@@ -64,7 +70,7 @@ class WebFormOverviewTest extends TestCase {
 	 * @return WebFormOverview The overview.
 	 */
 	private function overview(WebFormBindingCheckInterface $check): WebFormOverview {
-		$config = $this->createMock(IAppConfig::class);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => '40'][$key] ?? $default
 		);
@@ -72,10 +78,10 @@ class WebFormOverviewTest extends TestCase {
 		$counts->method('thisMonth')->willReturnMap([['f-melding', 41], ['f-afspraak', 126]]);
 
 		return new WebFormOverview(
-			finder: new WebFormFinder($config, $this->contractOver(new FakeObjectStore(rows: ['40' => self::boardForms()]))),
+			finder: new WebFormFinder(appConfig: $config, objectService: $this->contractOver(store: new FakeObjectStore(rows: ['40' => self::boardForms()]))),
 			check: $check,
 			counts: $counts,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end overview()
 
@@ -90,8 +96,14 @@ class WebFormOverviewTest extends TestCase {
 	public function testEachPublishedFormHasItsCountAndCheck(): void {
 		$unknown = ['property' => 'kenteken', 'code' => 'question-unknown', 'message' => 'The question "Kenteken" is no longer on the form.'];
 		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
-		$check->expects($this->exactly(2))->method('findings')->willReturnCallback(
-			static fn (array $form): array => (($form['id'] ?? '') === 'f-melding' ? [$unknown] : [])
+		$check->expects($this->exactly(count: 2))->method('findings')->willReturnCallback(
+			static function (array $form) use ($unknown): array {
+				if (($form['id'] ?? '') === 'f-melding') {
+					return [$unknown];
+				}
+
+				return [];
+			}
 		);
 
 		$this->assertSame(
@@ -124,8 +136,8 @@ class WebFormOverviewTest extends TestCase {
 
 		$forms = $this->overview(check: $check)->forms();
 
-		$this->assertTrue($forms['f-melding']['needsCheck']);
+		$this->assertTrue(condition: $forms['f-melding']['needsCheck']);
 		$this->assertSame(expected: 'check-failed', actual: $forms['f-melding']['findings'][0]['code']);
-		$this->assertFalse($forms['f-afspraak']['needsCheck']);
+		$this->assertFalse(condition: $forms['f-afspraak']['needsCheck']);
 	}//end testACheckThatCannotRunNeedsOne()
 }//end class

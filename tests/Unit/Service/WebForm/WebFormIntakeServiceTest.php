@@ -32,6 +32,7 @@ use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmitException;
 use OCA\Pipelinq\Service\WebForm\SubmissionTouchRecorder;
+use OCA\Pipelinq\Service\WebForm\SubmitFollowUps;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmissionCount;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
@@ -145,7 +146,11 @@ class WebFormIntakeServiceTest extends TestCase {
 	 *
 	 * @return WebFormIntakeService The service.
 	 */
-	private function service(?\Throwable $throw = null, ?SubmissionTouchRecorder $touches = null, ?WebFormSubmissionCount $counts = null): WebFormIntakeService {
+	private function service(
+		?\Throwable $throw = null,
+		?SubmissionTouchRecorder $touches = null,
+		?WebFormSubmissionCount $counts = null
+	): WebFormIntakeService {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => self::FORM_SCHEMA][$key] ?? $default
@@ -175,8 +180,7 @@ class WebFormIntakeServiceTest extends TestCase {
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
-			$touches,
-			$counts
+			new SubmitFollowUps(logger: $this->createMock(originalClassName: LoggerInterface::class), touches: $touches, counts: $counts)
 		);
 	}//end service()
 
@@ -557,9 +561,9 @@ class WebFormIntakeServiceTest extends TestCase {
 		$refused->expects($this->never())->method('record');
 		try {
 			$this->service(throw: new RuntimeException('down'), counts: $refused)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
-			$this->fail('An outage must refuse the submit');
+			$this->fail(message: 'An outage must refuse the submit');
 		} catch (WebFormSubmitException $e) {
-			$this->assertSame(503, $e->getStatus());
+			$this->assertSame(expected: 503, actual: $e->getStatus());
 		}
 	}//end testAStoredSubmitIsCountedForItsForm()
 
@@ -576,7 +580,7 @@ class WebFormIntakeServiceTest extends TestCase {
 
 		$answer = $this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
 
-		$this->assertSame('TICKET-1', $answer['reference']);
-		$this->assertCount(1, $this->submitter->calls);
+		$this->assertSame(expected: 'TICKET-1', actual: $answer['reference']);
+		$this->assertCount(expectedCount: 1, haystack: $this->submitter->calls);
 	}//end testAFailingCountKeepsTheSubmit()
 }//end class

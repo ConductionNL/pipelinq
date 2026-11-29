@@ -52,7 +52,11 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return WebFormCheckController The controller.
 	 */
-	private function controller(mixed $form, WebFormBindingCheckInterface $check, ?WebFormOverview $overview = null): WebFormCheckController {
+	private function controller(
+		mixed $form,
+		WebFormBindingCheckInterface $check,
+		?WebFormOverview $overview = null
+	): WebFormCheckController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnMap([['form', null, $form]]);
 
@@ -155,7 +159,8 @@ class WebFormCheckControllerTest extends TestCase {
 
 		$empty = $this->createMock(originalClassName: WebFormOverview::class);
 		$empty->method('forms')->willReturn([]);
-		$this->assertSame(expected: '{"forms":{}}', actual: json_encode($this->controller(form: null, check: $check, overview: $empty)->overview()->getData()));
+		$data = $this->controller(form: null, check: $check, overview: $empty)->overview()->getData();
+		$this->assertSame(expected: '{"forms":{}}', actual: json_encode(value: $data));
 	}//end testTheOverviewAnswersPerForm()
 
 	/**
@@ -169,7 +174,8 @@ class WebFormCheckControllerTest extends TestCase {
 		$overview = $this->createMock(originalClassName: WebFormOverview::class);
 		$overview->method('forms')->willThrowException(new RuntimeException('not configured'));
 
-		$response = $this->controller(form: null, check: $this->createMock(originalClassName: WebFormBindingCheckInterface::class), overview: $overview)->overview();
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$response = $this->controller(form: null, check: $check, overview: $overview)->overview();
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 	}//end testAnUnconfiguredOverviewAnswers503()
