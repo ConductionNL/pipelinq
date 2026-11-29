@@ -405,7 +405,7 @@ class PosPaymentControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		// An English source key, so the catalogue translates it for every language.
-		$this->assertSame(['error' => 'Payment method not configured'], $response->getData());
+		$this->assertSame(expected: ['error' => 'Payment method not configured'], actual: $response->getData());
 	}//end testInitiateRejectsMissingProviderOrMethod()
 
 	/**
