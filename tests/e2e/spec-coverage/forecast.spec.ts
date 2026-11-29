@@ -18,6 +18,7 @@ import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
 	gotoAppRoute,
+	openReportCard,
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
@@ -46,11 +47,7 @@ test.describe.configure({ timeout: 180_000 })
 async function openForecast(page: Page) {
 	await gotoAppRoute(page, '/reports')
 
-	await page
-		.getByTestId('cn-report-card')
-		.filter({ hasText: /Forecast/i })
-		.first()
-		.click()
+	await openReportCard(page, /Forecast/i)
 
 	await expect(page).toHaveURL(/\/forecast/, { timeout: 10000 })
 }
