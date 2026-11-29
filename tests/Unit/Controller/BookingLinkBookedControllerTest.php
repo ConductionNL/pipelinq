@@ -58,7 +58,7 @@ class BookingLinkBookedControllerTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new BookingLinkBookedController(request: $this->createMock(originalClassName: IRequest::class), log: $log, session: $session);
+		return new BookingLinkBookedController(request: $this->createMock(originalClassName: IRequest::class), session: $session, log: $log);
 	}//end controller()
 
 	/**

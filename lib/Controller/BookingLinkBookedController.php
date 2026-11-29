@@ -46,13 +46,13 @@ class BookingLinkBookedController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest       $request The HTTP request.
-	 * @param BookingLinkLog $log     The bookings made through the link.
 	 * @param IUserSession   $session The signed-in user.
+	 * @param BookingLinkLog $log     The bookings made through the link.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BookingLinkLog $log,
 		private readonly IUserSession $session,
+		private readonly BookingLinkLog $log,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -69,11 +69,11 @@ class BookingLinkBookedController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
-		$uid = $this->session->getUser()?->getUID();
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+		$owner = $this->session->getUser()?->getUID();
+		if ($owner !== null) {
+			return new JSONResponse(['results' => $this->log->recent(owner: $owner)]);
 		}
 
-		return new JSONResponse(['results' => $this->log->recent(owner: $uid)]);
+		return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
 	}//end index()
 }//end class
