@@ -41,6 +41,9 @@
 				<p v-if="copied" class="my-booking-link__status" role="status">
 					{{ t('pipelinq', 'Link copied.') }}
 				</p>
+				<p class="my-booking-link__private" data-testid="my-booking-link-in-reply">
+					{{ inReplyHint }}
+				</p>
 				<div class="my-booking-link__actions">
 					<NcButton :href="mailto" variant="secondary" data-testid="my-booking-link-mail">
 						{{ t('pipelinq', 'Send by email') }}
@@ -160,6 +163,16 @@ export default {
 					],
 				},
 			]
+		},
+
+		/**
+		 * How the link goes into a ticket reply (board PqBoekingslink "In een ticketantwoord zetten").
+		 *
+		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @return {string} The hint, naming the saved reply placeholder.
+		 */
+		inReplyHint() {
+			return t('pipelinq', 'In a ticket reply or an email: pick a saved reply with {placeholder} and your link is filled in.', { placeholder: '{{agent.bookingLink}}' })
 		},
 
 		/**

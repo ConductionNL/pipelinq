@@ -10332,6 +10332,7 @@ OC.L10N.register(
         "Your booking link could not be loaded.": "Uw boekingslink kon niet worden geladen.",
         "Your link": "Uw link",
         "Link copied.": "Link gekopieerd.",
+        "In a ticket reply or an email: pick a saved reply with {placeholder} and your link is filled in.": "In een ticketantwoord of e-mail: kies een opgeslagen antwoord met {placeholder} en uw link wordt ingevuld.",
         "Send by email": "Per e-mail sturen",
         "Switch this link off and make a new one": "Deze link uitzetten en een nieuwe maken",
         "What the other person can choose": "Wat de ander kan kiezen",
