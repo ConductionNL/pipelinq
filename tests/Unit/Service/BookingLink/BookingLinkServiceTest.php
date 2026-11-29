@@ -25,6 +25,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkConfirmation;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkLog;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
@@ -116,6 +117,13 @@ class BookingLinkServiceTest extends TestCase {
 	private string $now = '2026-11-23T08:00:00+01:00';
 
 	/**
+	 * The confirmations mailed: per booking the owner, the booking and the invitation.
+	 *
+	 * @var array<int, array{owner: string, booking: array<string, mixed>, ics: string}>
+	 */
+	private array $confirmed = [];
+
+	/**
 	 * Daan's booking link choices: preference key => value.
 	 *
 	 * @var array<string, string>
@@ -174,7 +182,7 @@ class BookingLinkServiceTest extends TestCase {
 
 		return new BookingLinkService(
 			tokens: new BookingLinkTokens(config: $config, random: $this->createMock(originalClassName: ISecureRandom::class), users: $users),
-			calendar: new OwnCalendar(calendars: $this->manager(), log: new BookingLinkLog(config: $config)),
+			calendar: new OwnCalendar(calendars: $this->manager(), log: new BookingLinkLog(config: $config), confirmation: $this->confirmation()),
 			time: $time,
 			owners: new BookingLinkOwner(config: $config, users: $users, l10n: $factory, choices: new BookingLinkChoices(config: $config))
 		);
@@ -233,6 +241,21 @@ class BookingLinkServiceTest extends TestCase {
 	}//end manager()
 
 	/**
+	 * A confirmation that records what it would mail.
+	 *
+	 * @return BookingLinkConfirmation The confirmation.
+	 */
+	private function confirmation(): BookingLinkConfirmation {
+		$confirmation = $this->createMock(originalClassName: BookingLinkConfirmation::class);
+		$confirmation->method('confirm')->willReturnCallback(
+			function (string $owner, array $booking, string $ics): void {
+				$this->confirmed[] = ['owner' => $owner, 'booking' => $booking, 'ics' => $ics];
+			}
+		);
+		return $confirmation;
+	}//end confirmation()
+
+	/**
 	 * An event builder that records what it is given.
 	 *
 	 * @return ICalendarEventBuilder The builder.
@@ -249,6 +272,7 @@ class BookingLinkServiceTest extends TestCase {
 		$builder->method('setEndDate')->willReturnCallback($record('end'));
 		$builder->method('setSummary')->willReturnCallback($record('summary'));
 		$builder->method('setDescription')->willReturnCallback($record('description'));
+		$builder->method('toIcs')->willReturnCallback(fn (): string => 'BEGIN:VCALENDAR ' . ($this->built['summary'] ?? '') . ' END:VCALENDAR');
 		$builder->method('createInCalendar')->willReturnCallback(
 			function (ICreateFromString $calendar): string {
 				$this->built['calendar'] = $calendar->getUri();
@@ -689,6 +713,35 @@ class BookingLinkServiceTest extends TestCase {
 			actual: (new BookingLinkLog(config: $this->configOver()))->recent(owner: 'daan')
 		);
 	}//end testABookingIsListedAsBookedThroughTheLink()
+
+	/**
+	 * A booking that lands in the calendar is confirmed to both sides with the event as the invitation;
+	 * a refused booking is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testABookingThatLandsIsConfirmedToBothSides(): void {
+		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
+		$service = $this->service();
+		$sanne = ['name' => 'Sanne Visser', 'email' => 'sanne@example.org', 'subject' => 'Quote Kerkstraat 12', 'channel' => 'phone'];
+
+		$booked = $service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: $sanne);
+		$refused = $service->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: $sanne);
+
+		$this->assertSame(expected: [BookingLinkService::BOOKED, BookingLinkService::NOT_FREE], actual: [$booked, $refused]);
+		$this->assertCount(expectedCount: 1, haystack: $this->confirmed);
+		$this->assertSame(expected: 'daan', actual: $this->confirmed[0]['owner']);
+		$this->assertSame(expected: 'BEGIN:VCALENDAR Meeting with Sanne Visser END:VCALENDAR', actual: $this->confirmed[0]['ics']);
+		$booking = $this->confirmed[0]['booking'];
+		$this->assertSame(
+			expected: ['Sanne Visser', 'sanne@example.org', 'phone', 'Quote Kerkstraat 12'],
+			actual: [$booking['name'], $booking['email'], $booking['channel'], $booking['subject']]
+		);
+		$this->assertSame(expected: '2026-11-24T10:30:00+01:00', actual: $booking['start']->format(DATE_ATOM));
+		$this->assertSame(expected: '2026-11-24T11:00:00+01:00', actual: $booking['end']->format(DATE_ATOM));
+	}//end testABookingThatLandsIsConfirmedToBothSides()
 
 	/**
 	 * A config that reads Daan's stored preferences.

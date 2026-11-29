@@ -8,7 +8,8 @@
  * user's own calendars count; a calendar a colleague shares with them neither
  * blocks a slot nor receives a booking. An event marked free (TRANSP
  * TRANSPARENT) or cancelled does not block a slot. A booking written here is
- * also listed for the user under "Booked through the link" (`BookingLinkLog`).
+ * also listed for the user under "Booked through the link" (`BookingLinkLog`)
+ * and confirmed to both sides by mail (`BookingLinkConfirmation`).
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -53,12 +54,14 @@ class OwnCalendar {
 	/**
 	 * Constructor.
 	 *
-	 * @param IManager       $calendars The calendar manager.
-	 * @param BookingLinkLog $log       The list of bookings made through the link.
+	 * @param IManager                $calendars    The calendar manager.
+	 * @param BookingLinkLog          $log          The list of bookings made through the link.
+	 * @param BookingLinkConfirmation $confirmation The confirmation mails to both sides.
 	 */
 	public function __construct(
 		private readonly IManager $calendars,
 		private readonly BookingLinkLog $log,
+		private readonly BookingLinkConfirmation $confirmation,
 	) {
 	}//end __construct()
 
@@ -107,14 +110,16 @@ class OwnCalendar {
 	}//end busy()
 
 	/**
-	 * Write a booked slot into the user's first own writable calendar, and
-	 * list it for the user under "Booked through the link" when `listed` is given.
+	 * Write a booked slot into the user's first own writable calendar and, when
+	 * `listed` is given, list it for the user under "Booked through the link"
+	 * and mail the confirmation to both sides.
 	 *
 	 * @param string               $userId The user.
 	 * @param DateTimeImmutable    $start  Start of the slot.
 	 * @param DateTimeImmutable    $end    End of the slot.
 	 * @param array<string, mixed> $text   `summary` and `description` (the event's title and description),
-	 *                                     and optionally `listed`: `name`, `channel` and `subject` for the list.
+	 *                                     and optionally `listed`: `name`, `email`, `channel` and `subject` of the
+	 *                                     booker, for the list and the confirmation.
 	 *
 	 * @return bool False when the user has no calendar a booking can be written to.
 	 *
@@ -126,14 +131,15 @@ class OwnCalendar {
 				continue;
 			}
 
-			$this->calendars->createEventBuilder()
+			$event = $this->calendars->createEventBuilder()
 				->setStartDate($start)
 				->setEndDate($end)
 				->setSummary((string)$text['summary'])
-				->setDescription((string)$text['description'])
-				->createInCalendar($calendar);
+				->setDescription((string)$text['description']);
+			$event->createInCalendar($calendar);
 			if (is_array($text['listed'] ?? null) === true) {
 				$this->log->record(owner: $userId, booking: ['start' => $start->format(DATE_ATOM), 'end' => $end->format(DATE_ATOM)] + $text['listed']);
+				$this->confirmation->confirm(owner: $userId, booking: ['start' => $start, 'end' => $end] + $text['listed'], ics: $event->toIcs());
 			}
 
 			return true;
