@@ -314,7 +314,7 @@ use OCA\Pipelinq\Service\Marketing\PreferenceCentreService;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
 use OCA\Pipelinq\Service\Marketing\WeeklyReviewService;
-use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Matomo\ReportingMatomoReader;
 use OCA\Pipelinq\Service\Mdm\MdmObjectRepository;
 use OCA\Pipelinq\Service\Mdm\OpenRegisterSyncService;
 use OCA\Pipelinq\Service\Merge\MergedAwayCard;
@@ -506,7 +506,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(LoyaltyReportingServiceInterface::class, LoyaltyReportingService::class);
 		$context->registerServiceAlias(MailingListServiceInterface::class, MailingListService::class);
 		$context->registerServiceAlias(MainRegisterReaderInterface::class, MainRegisterReader::class);
-		$context->registerServiceAlias(MatomoReportServiceInterface::class, MatomoReportService::class);
+		$context->registerServiceAlias(MatomoReportServiceInterface::class, ReportingMatomoReader::class);
 		$context->registerServiceAlias(MdmObjectRepositoryInterface::class, MdmObjectRepository::class);
 		$context->registerServiceAlias(MenuStructureInterface::class, MenuStructure::class);
 		$context->registerServiceAlias(MergedAwayCardInterface::class, MergedAwayCard::class);

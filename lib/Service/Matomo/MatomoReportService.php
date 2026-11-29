@@ -42,7 +42,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Matomo;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
@@ -108,7 +107,6 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 * @param BrokerCredentialReader $credentials Reads a credential's status, never its secret.
 	 * @param CampaignService $campaigns Our own campaigns, to match rows onto.
 	 * @param IAppConfig $appConfig Pipelinq app config.
-	 * @param ConnectionReportServiceInterface $connections Tells integriq's `matomo` row how a read went.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
@@ -117,7 +115,6 @@ class MatomoReportService implements MatomoReportServiceInterface {
 		private BrokerCredentialReader $credentials,
 		private CampaignService $campaigns,
 		private IAppConfig $appConfig,
-		private ConnectionReportServiceInterface $connections,
 	) {
 	}//end __construct()
 
@@ -127,20 +124,34 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 * @param string $from Window start `YYYY-MM-DD`.
 	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
 	 *
-	 * The page's answer is unchanged by a failed call (that report is empty).
-	 * How the read went is told to integriq's `matomo` connection row: the
-	 * first failed or refused call gives the row its reason.
-	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, campaigns[], referrerTypes[], goals}`.
 	 *
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function report(string $from, string $to): array {
+		return $this->read(from: $from, to: $to)['report'];
+	}//end report()
+
+	/**
+	 * The page's reports for a window, and how the read went.
+	 *
+	 * A failed call leaves its own report empty and the page's answer as it
+	 * was. The outcome says how the read went for the `matomo` connection row:
+	 * the refusal when the read could not start, the first failed or refused
+	 * call otherwise, or `connected` when Matomo answered every call.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	public function read(string $from, string $to): array {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
-			$this->connections->reportMatomoRead(outcome: $refusal);
-			return ($refusal + ['from' => $from, 'to' => $to, 'campaigns' => [], 'referrerTypes' => [], 'goals' => []]);
+			$report = ($refusal + ['from' => $from, 'to' => $to, 'campaigns' => [], 'referrerTypes' => [], 'goals' => []]);
+			return ['report' => $report, 'outcome' => $refusal];
 		}
 
 		$out     = ['connected' => true, 'reason' => '', 'from' => $from, 'to' => $to];
@@ -153,10 +164,8 @@ class MatomoReportService implements MatomoReportServiceInterface {
 
 		$out['campaigns'] = $this->matchCampaigns(rows: (array)$out['campaigns']);
 
-		$this->connections->reportMatomoRead(outcome: ($failure ?? ['connected' => true, 'failure' => '', 'reason' => '']));
-
-		return $out;
-	}//end report()
+		return ['report' => $out, 'outcome' => ($failure ?? ['connected' => true, 'failure' => '', 'reason' => ''])];
+	}//end read()
 
 	/**
 	 * Why one call of a read failed, or null when Matomo answered it.
