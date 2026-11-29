@@ -29,6 +29,12 @@
 					"label": "Walk-in queue",
 					"icon": "AccountClockOutline",
 					"route": "WalkInQueue"
+				},
+				{
+					"id": "MyBookingLink",
+					"label": "My booking link",
+					"icon": "LinkVariant",
+					"route": "MyBookingLink"
 				}
 			]
 		}
@@ -400,6 +406,14 @@
 					]
 				}
 			}
+		},
+		{
+			"id": "MyBookingLink",
+			"route": "/booking-link",
+			"type": "custom",
+			"title": "My booking link",
+			"component": "MyBookingLinkView",
+			"_note": "Board PqBoekingslink, left half: the signed-in user's personal booking link (GET/DELETE /api/booking-link) with copy, send by email and switch off. The recipient's page is the public /book/{token} (BookingLinkPageController). Custom because copying a link to the clipboard and a mailto are no declarative primitive."
 		}
 	]
 }

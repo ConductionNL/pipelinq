@@ -201,6 +201,7 @@ import ResourceDetailView from './views/bookings/ResourceDetail.vue'
 //     Service / Resource / Booking list + detail views; resolved by the v2
 //     renderer from the manifest.d fragment at render time. ---
 import ServiceDetailView from './views/bookings/ServiceDetail.vue'
+import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
 import BulkChangesView from './views/bulk/BulkChanges.vue'
 import ContractInvoicingSection from './views/contracts/ContractInvoicingSection.vue'
 // --- Dashboard (manifest-driven type:"dashboard") — header actions and
@@ -1163,6 +1164,13 @@ const registry = {
 		kind: 'page',
 		component: SearchQueriesView,
 		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
+	},
+
+	// --- Personal booking link (specify-capability-rows 34.1, board PqBoekingslink). ---
+	MyBookingLinkView: {
+		kind: 'page',
+		component: MyBookingLinkView,
+		_note: 'The signed-in user\'s booking link with copy, send by email and switch off; the recipient opens the public /book/{token} page.',
 	},
 
 	// --- Appointment booking — admin views (appointment-booking 11 of 12). ---

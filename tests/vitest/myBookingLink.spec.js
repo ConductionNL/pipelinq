@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * My booking link as board PqBoekingslink draws it: the user's own link with
+ * Copy and Send by email, switching it off for a new one, and the note that
+ * the calendar itself stays private. The page sits under Appointments.
+ *
+ * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ */
+
+import { flushPromises, mount } from '@vue/test-utils'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
+import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+
+const api = vi.hoisted(() => ({ fetchBookingLink: vi.fn(), revokeBookingLink: vi.fn() }))
+vi.mock('../../src/services/bookingLinkApi.js', async (orig) => ({ ...(await orig()), ...api }))
+vi.mock('@nextcloud/l10n', async (orig) => ({ ...(await orig()), translate: (app, text) => text }))
+
+const { default: MyBookingLink } = await import('../../src/views/bookings/MyBookingLink.vue')
+const { mailtoFor } = await import('../../src/services/bookingLinkApi.js')
+
+const root = resolve(__dirname, '../..')
+const fragment = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/80-appointment-booking-admin.json'), 'utf8'))
+const registry = readFileSync(resolve(root, 'src/registry.js'), 'utf8')
+const routes = readFileSync(resolve(root, 'appinfo/routes.php'), 'utf8')
+
+const PAGE = 'https://cloud.example/index.php/apps/pipelinq/book/'
+
+function stub(name) {
+	return {
+		name,
+		props: ['name', 'description', 'href', 'disabled', 'variant', 'type'],
+		emits: ['click'],
+		render() {
+			return h('div', { 'data-stub': name, 'data-name': this.name, 'data-href': this.href, onClick: () => this.$emit('click') }, this.$slots.default ? this.$slots.default() : [])
+		},
+	}
+}
+
+function mountPage() {
+	return mount(MyBookingLink, {
+		global: {
+			stubs: {
+				NcSettingsSection: stub('NcSettingsSection'),
+				NcButton: stub('NcButton'),
+				NcNoteCard: stub('NcNoteCard'),
+				NcLoadingIcon: true,
+			},
+		},
+	})
+}
+
+describe('My booking link', () => {
+	it('shows the user\'s own link, copies it and offers it by email', async () => {
+		api.fetchBookingLink.mockReset()
+		api.fetchBookingLink.mockResolvedValue({ token: 'T1', pageUrl: PAGE + 'T1', slotsUrl: 'x' })
+		const writeText = vi.fn().mockResolvedValue()
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+		const w = mountPage()
+		await flushPromises()
+
+		expect(api.fetchBookingLink).toHaveBeenCalledTimes(1)
+		expect(w.find('[data-testid="my-booking-link-url"]').element.value).toBe(PAGE + 'T1')
+		await w.find('[data-testid="my-booking-link-copy"]').trigger('click')
+		await flushPromises()
+		expect(writeText).toHaveBeenCalledWith(PAGE + 'T1')
+		expect(w.text()).toContain('Link copied.')
+
+		const mail = w.find('[data-testid="my-booking-link-mail"]').attributes('data-href')
+		expect(mail.startsWith('mailto:?subject=')).toBe(true)
+		expect(decodeURIComponent(mail)).toContain(PAGE + 'T1')
+		expect(w.text()).toContain('never what is already in it')
+	})
+
+	it('switches the link off and shows the new one', async () => {
+		api.fetchBookingLink.mockReset()
+		api.revokeBookingLink.mockReset()
+		api.fetchBookingLink.mockResolvedValueOnce({ pageUrl: PAGE + 'OLD' }).mockResolvedValueOnce({ pageUrl: PAGE + 'NEW' })
+		api.revokeBookingLink.mockResolvedValue()
+
+		const w = mountPage()
+		await flushPromises()
+		await w.find('[data-testid="my-booking-link-renew"]').trigger('click')
+		await flushPromises()
+
+		expect(api.revokeBookingLink).toHaveBeenCalledTimes(1)
+		expect(w.find('[data-testid="my-booking-link-url"]').element.value).toBe(PAGE + 'NEW')
+	})
+
+	it('says so when the link cannot be read', async () => {
+		api.fetchBookingLink.mockReset()
+		api.fetchBookingLink.mockRejectedValue(new Error('503'))
+
+		const w = mountPage()
+		await flushPromises()
+
+		expect(w.find('[data-stub="NcNoteCard"]').text()).toBe('Your booking link could not be loaded.')
+		expect(w.find('[data-testid="my-booking-link-url"]').exists()).toBe(false)
+	})
+
+	it('encodes the mail text and puts the link last', () => {
+		expect(mailtoFor('https://x/book/T', 'A & B', 'Pick one')).toBe('mailto:?subject=A%20%26%20B&body=Pick%20one%0A%0Ahttps%3A%2F%2Fx%2Fbook%2FT')
+	})
+
+	it('sits under Appointments and the recipient page has its public route', () => {
+		const group = fragment.menu.find((m) => m.id === 'BookingsGroup')
+		expect(group.children.map((c) => c.id)).toContain('MyBookingLink')
+		const page = fragment.pages.find((p) => p.id === 'MyBookingLink')
+		expect(page).toMatchObject({ type: 'custom', route: '/booking-link', component: 'MyBookingLinkView' })
+		expect(registry).toMatch(/MyBookingLinkView: \{\n\t\tkind: 'page',/)
+		expect(routes).toContain("'name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET'")
+		expect(routes).toContain("'name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST'")
+	})
+})
