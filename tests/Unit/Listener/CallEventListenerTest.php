@@ -106,6 +106,7 @@ class CallEventListenerTest extends TestCase {
 				'sourceId' => 'source-1',
 				'callerNumber' => '+31612345678',
 				'callerName' => 'Sanne de Vries',
+				'callerIdentifiers' => [['kind' => 'bsn', 'value' => '123456782']],
 				'openCases' => [['reference' => 'ZAAK-2026-0001']],
 				'agentId' => 'noor',
 				'at' => '2026-10-12T14:00:00+02:00',
@@ -113,7 +114,10 @@ class CallEventListenerTest extends TestCase {
 			],
 			$handed
 		);
-		$this->assertStringNotContainsString('123456782', (string)json_encode($handed), 'An identifier of the party is not handed on.');
+		// The identifier goes to the "Elsewhere" match only; the party itself is not handed on.
+		$withoutIdentifiers = $handed;
+		unset($withoutIdentifiers['callerIdentifiers']);
+		$this->assertStringNotContainsString('123456782', (string)json_encode($withoutIdentifiers), 'An identifier of the party is handed on only for the match.');
 	}//end testARingingEventIsHandedToTheMirror()
 
 	/**
