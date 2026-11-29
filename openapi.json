@@ -18134,6 +18134,56 @@
                 }
             }
         },
+        "/web-forms/check": {
+            "post": {
+                "operationId": "web-form-check",
+                "summary": "Check a website form as publishing would, without saving it",
+                "description": "Answers the findings the form sent in `form` would get when it is published: a destination that is missing or unknown, a required field no question fills, a key another published form uses, a question that is not on the bound Nextcloud Forms form. Nothing is stored. A form with its `id` is checked as that stored form. `publishable` is true when there are no findings. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "form"
+                                ],
+                                "properties": {
+                                    "form": {
+                                        "type": "object",
+                                        "description": "The webForm body, as it would be saved."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/web-forms/{key}/submit": {
             "post": {
                 "operationId": "web-form-submit",

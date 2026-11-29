@@ -276,6 +276,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // form maps reach the object. See WebFormIntakeService's class docblock.
         ['name' => 'webForm#submitBySource', 'url' => '/api/enquiry', 'verb' => 'POST'],
         ['name' => 'webForm#submit', 'url' => '/api/web-forms/{key}/submit', 'verb' => 'POST', 'requirements' => ['key' => '[a-z0-9][a-z0-9-]{0,99}']],
+        // The admin screen checks a form as publishing would, without saving it (board PqIntakeFormulier, task 3.5).
+        ['name' => 'webFormCheck#check', 'url' => '/api/web-forms/check', 'verb' => 'POST'],
 
         // Website chat (requests-web-chat-and-bot). The window and its three routes
         // are public: a visitor has no account and no cookie, and proves a chat by
