@@ -86,7 +86,7 @@ test.describe('the Identifiers section on a client', () => {
 
 	test('an account manager adds a KvK number and Check shows it as valid', async ({ page }) => {
 		await gotoAppRoute(page, `/clients/${clientId}`)
-		const section = page.getByTestId('client-identifiers')
+		const section = page.getByTestId('cn-body-section-component-client-identifiers')
 		await expect(section).toBeVisible({ timeout: 30_000 })
 
 		const add = section.getByTestId('client-identifier-add')

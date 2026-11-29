@@ -15,65 +15,69 @@ server on save (ClientIdentifierFormatGuard); a refusal is shown here as it come
 		<p v-if="rows.length === 0" class="client-identifiers__empty">
 			{{ t('pipelinq', 'No official numbers yet.') }}
 		</p>
-		<table v-else class="client-identifiers__table">
-			<thead>
-				<tr>
-					<th scope="col">
-						{{ t('pipelinq', 'Scheme') }}
-					</th>
-					<th scope="col">
-						{{ t('pipelinq', 'Number') }}
-					</th>
-					<th scope="col">
-						{{ t('pipelinq', 'Check status') }}
-					</th>
-					<th scope="col">
-						{{ t('pipelinq', 'Checked at') }}
-					</th>
-					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="(row, index) in rows" :key="row.scheme + ':' + row.value" data-testid="client-identifier-row">
-					<td>{{ schemeLabel(row.scheme) }}</td>
-					<td class="client-identifiers__value">
-						{{ row.value }}
-					</td>
-					<td>
-						<span
-							class="client-identifiers__status"
-							:class="'client-identifiers__status--' + statusOf(row)"
-							data-testid="client-identifier-status">
-							{{ statusLabel(statusOf(row)) }}
-						</span>
-						<span v-if="sourceNote(row)" class="client-identifiers__source">
-							{{ sourceNote(row) }}
-						</span>
-					</td>
-					<td>{{ dateLabel(row.checkedAt) }}</td>
-					<td class="client-identifiers__actions">
-						<NcButton
-							v-if="isCheckable(row)"
-							variant="tertiary"
-							:disabled="busy"
-							:aria-label="t('pipelinq', 'Check {number}', { number: row.value })"
-							data-testid="client-identifier-check"
-							@click="check(row)">
-							{{ t('pipelinq', 'Check') }}
-						</NcButton>
-						<NcButton
-							variant="tertiary"
-							:disabled="busy"
-							:aria-label="t('pipelinq', 'Remove {number}', { number: row.value })"
-							@click="remove(index)">
-							{{ t('pipelinq', 'Remove') }}
-						</NcButton>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<div v-else class="client-identifiers__scroll">
+			<table class="client-identifiers__table">
+				<thead>
+					<tr>
+						<th scope="col">
+							{{ t('pipelinq', 'Scheme') }}
+						</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Number') }}
+						</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Check status') }}
+						</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Checked at') }}
+						</th>
+						<th scope="col">
+							<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="(row, index) in rows" :key="row.scheme + ':' + row.value" data-testid="client-identifier-row">
+						<td>{{ schemeLabel(row.scheme) }}</td>
+						<td class="client-identifiers__value">
+							{{ row.value }}
+						</td>
+						<td>
+							<span
+								class="client-identifiers__status"
+								:class="'client-identifiers__status--' + statusOf(row)"
+								data-testid="client-identifier-status">
+								{{ statusLabel(statusOf(row)) }}
+							</span>
+							<span v-if="sourceNote(row)" class="client-identifiers__source">
+								{{ sourceNote(row) }}
+							</span>
+						</td>
+						<td>{{ dateLabel(row.checkedAt) }}</td>
+						<td class="client-identifiers__actions">
+							<div class="client-identifiers__buttons">
+								<NcButton
+									v-if="isCheckable(row)"
+									variant="tertiary"
+									:disabled="busy"
+									:aria-label="t('pipelinq', 'Check {number}', { number: row.value })"
+									data-testid="client-identifier-check"
+									@click="check(row)">
+									{{ t('pipelinq', 'Check') }}
+								</NcButton>
+								<NcButton
+									variant="tertiary"
+									:disabled="busy"
+									:aria-label="t('pipelinq', 'Remove {number}', { number: row.value })"
+									@click="remove(index)">
+									{{ t('pipelinq', 'Remove') }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 
 		<form class="client-identifiers__add" data-testid="client-identifier-add" @submit.prevent="add">
 			<NcSelect
@@ -342,6 +346,14 @@ export default {
 </script>
 
 <style scoped>
+.client-identifiers__scroll {
+	/* A half-width card is narrower than five columns: scroll inside the
+	   card instead of spilling under the side column, where the Check and
+	   Remove buttons could not be clicked. */
+	max-width: 100%;
+	overflow-x: auto;
+}
+
 .client-identifiers__table {
 	width: 100%;
 	border-collapse: collapse;
@@ -388,7 +400,7 @@ export default {
 	font-size: var(--font-size-small, 13px);
 }
 
-.client-identifiers__actions {
+.client-identifiers__buttons {
 	display: flex;
 	gap: 4px;
 	justify-content: flex-end;
