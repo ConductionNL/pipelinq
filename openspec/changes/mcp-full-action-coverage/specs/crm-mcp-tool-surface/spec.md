@@ -1,8 +1,3 @@
-# CRM MCP Tool Surface — Full Action Coverage Delta
-
-**Spec refs**: `crm-mcp-tool-surface` (base spec, status done), ADR-063 (OpenRegister MCP registry: `x-openregister-mcp` dialect + `#[McpTool]` / `IMcpScannableServices`), hermiq `agent-capability-reach` (scope×reach grant model, `ToolReachResolver`), decidesk `lib/Mcp/` (fleet write-tool reference: gate → validate → act), companion change `mcp-reach-annotation` (openregister — reach pass-through)
-**Standards**: Model Context Protocol (MCP) tool annotations; OpenRegister `x-openregister-mcp` dialect; OpenRegister `x-openregister-lifecycle` dialect
-
 ## MODIFIED Requirements
 
 ### Requirement: CRM CRUD tools are declared on the schema, not hand-coded
@@ -79,15 +74,10 @@ verbs.
 `#[McpTool]`-attributed service methods (OpenRegister's `AttributeToolProvider`, ADR-063
 chain 3) SHALL take precedence over a schema-derived tool on tool-id collision, and SHALL
 be self-suppressed (not registered) on collision with any other provider's id. Pipelinq's
-curated ids SHALL be exactly the following fourteen, each declared via `#[McpTool]` on a
-public method of a class listed in the `IMcpScannableServices::pipelinq` opt-in
-(`PipelinqScannableServices`, which SHALL continue to list only `LeadService` and
-`TicketService`), never via a hand-written `IMcpToolProvider` implementation:
-
-- On `LeadService`: `pipelinq.createLead`, `pipelinq.updateLead`, `pipelinq.winLead`, `pipelinq.loseLead`, `pipelinq.pipelineForecast`
-- On `TicketService`: `pipelinq.logContactmoment`, `pipelinq.createTicket`, `pipelinq.updateTicket`, `pipelinq.startTicket`, `pipelinq.completeTicket`, `pipelinq.convertTicket`, `pipelinq.resolveTicket`, `pipelinq.rejectTicket`, `pipelinq.closeTicket`
-
-Pipelinq SHALL ship no `IMcpToolProvider` implementation of its own.
+curated tools SHALL be declared only via `#[McpTool]` on public methods of the classes
+listed in `PipelinqScannableServices` (the `IMcpScannableServices::pipelinq` opt-in,
+listing only `LeadService` and `TicketService`). Pipelinq SHALL ship no
+`IMcpToolProvider` implementation of its own.
 
 **Feature tier**: V1
 
@@ -96,7 +86,9 @@ Pipelinq SHALL ship no `IMcpToolProvider` implementation of its own.
 `@e2e exclude` DI-wiring + PHP-reflection invariant at OpenRegister tool-discovery time; observable output is a tool registry, not a page. Asserted by reflection unit tests on the fourteen attributed methods and by the existing `PipelinqScannableServicesTest`.
 
 - **WHEN** OpenRegister enumerates MCP tool providers
-- **THEN** reflection over `LeadService` and `TicketService` registers exactly the fourteen curated ids listed above
+- **THEN** reflection over `LeadService` and `TicketService` registers exactly fourteen curated ids
+- **AND** on `LeadService` they are `pipelinq.createLead`, `pipelinq.updateLead`, `pipelinq.winLead`, `pipelinq.loseLead`, `pipelinq.pipelineForecast`
+- **AND** on `TicketService` they are `pipelinq.logContactmoment`, `pipelinq.createTicket`, `pipelinq.updateTicket`, `pipelinq.startTicket`, `pipelinq.completeTicket`, `pipelinq.convertTicket`, `pipelinq.resolveTicket`, `pipelinq.rejectTicket`, `pipelinq.closeTicket`
 - **AND** none collides with a derived `pipelinq.{schema}.{verb}` id, so the precedence rule remains a discovery-time safety net
 
 ---
@@ -127,22 +119,22 @@ Pipelinq SHALL ship no `IMcpToolProvider` implementation of its own.
 ### Requirement: MCP provider exposes RBAC-guarded CRM write tools
 
 Pipelinq SHALL expose `#[McpTool]`-attributed methods for every curated CRM write. Each
-write SHALL go through the same OpenRegister write path used elsewhere in the app —
-`LeadService::createLead()`/`updateLead()` calling `ObjectService->saveObject` (with
-`updateLead` setting `stageEnteredAt` whenever `stage` changes, so the register's
-declarative `daysInStage` calculation stays truthful), and
-`TicketService::createTicket()`/`updateTicket()`/`logContactmoment()` calling
-`TicketService::save()` so date-time fields are normalised and the `ticketType`
-discriminator is forced (`createTicket` SHALL accept subtypes `request` and `complaint`
-only; contactmomenten remain `pipelinq.logContactmoment`'s job). Every curated write
-SHALL follow the fleet write-tool discipline (decidesk `lib/Mcp/` reference:
-`McpArgumentValidator`-style cheap argument validation first, then authorization, then
-the act): argument validation SHALL run before authorization, authorization before the
-write, and a denied write SHALL return a `forbidden` envelope, an invalid call an
-`invalid_arguments` envelope, a missing object a `not_found` envelope — never a partial
-or empty success.
+write SHALL go through the app's own OpenRegister write path (`LeadService` through
+`ObjectService->saveObject`, `TicketService` through `TicketService::save()`) and SHALL
+validate its arguments first, then authorize, then act (the decidesk `lib/Mcp/`
+discipline). A denied write SHALL return a `forbidden` envelope, an invalid call
+`invalid_arguments`, a missing object `not_found`; never a partial or empty success.
 
 **Feature tier**: V1
+
+#### Scenario: Curated writes validate, then authorize, then act
+
+`@e2e exclude` ordering invariant inside in-process MCP tools; asserted by the `LeadService` and `TicketService` unit tests (invalid arguments never reach RBAC, a denial never reaches the write, a missing id returns `not_found`).
+
+- **WHEN** a curated write tool is invoked
+- **THEN** cheap argument validation (`McpArgumentValidator`-style) runs before authorization, and authorization before the write
+- **AND** an invalid call returns `invalid_arguments`, a denied call `forbidden`, and an unknown object id `not_found`, each without writing
+- **AND** `pipelinq.createTicket` accepts the subtypes `request` and `complaint` only, contactmomenten staying `pipelinq.logContactmoment`'s job
 
 #### Scenario: Update lead maintains the stage-entry invariant
 
@@ -203,21 +195,12 @@ or empty success.
 
 ### Requirement: Every tool declares scope and reach for the grant matrix
 
-Every Pipelinq MCP tool — derived and curated — SHALL declare both grant axes hermiq's
-per-agent grant model consumes: a CRUD `scope` (`read`/`create`/`update`/`delete`) and a
-`reach` (`self`/`user`/`instance`/`external`, per hermiq's `ToolReachResolver` ordering).
-Pipelinq's declarations SHALL be: `reach: user` on every read tool (a read changes
-nothing and discloses to nobody beyond what the caller may already read) and
-`reach: instance` on every write tool (the written object is visible to other users of
-the instance); no Pipelinq tool SHALL declare `self` or `external`. Derived tools SHALL
-carry `reach` in their `x-openregister-mcp` tool entries and curated tools in their
-`#[McpTool]` attributes; pass-through into the served descriptors is the companion
-change `mcp-reach-annotation` (openregister), and pipelinq SHALL NOT build its own
-pass-through. Until the companion lands, the declarations SHALL be present but inert:
-hermiq infers `user`/`instance` for the three-segment derived ids and resolves the
-undeclared two-segment curated ids to `external` — fail-closed, which SHALL be accepted
-as the interim classification rather than worked around. Read tools SHALL be free of
-side effects so that granting `scope: read` alone can never mutate CRM state.
+Every Pipelinq MCP tool, derived and curated, SHALL declare both grant axes of hermiq's
+per-agent grant model: a CRUD `scope` (`read`/`create`/`update`/`delete`) and a `reach`
+(`self`/`user`/`instance`/`external`, per hermiq's `ToolReachResolver`). Derived tools
+SHALL carry `reach` in their `x-openregister-mcp` entries and curated tools in their
+`#[McpTool]` attributes. Read tools SHALL be free of side effects, so a `scope: read`
+grant alone can never mutate CRM state.
 
 **Feature tier**: V1
 
@@ -227,7 +210,16 @@ side effects so that granting `scope: read` alone can never mutate CRM state.
 
 - **WHEN** the conformance test enumerates every `x-openregister-mcp` tool entry and every `#[McpTool]` attribute
 - **THEN** every `scope: read` tool declares `reach: user` and `readOnlyHint: true`, and every `create`/`update`/`delete` tool declares `reach: instance`
-- **AND** no tool declares `reach: self` or `reach: external`
+- **AND** no tool declares `reach: self` or `reach: external`: a read changes nothing and discloses nothing beyond what the caller may already read, and a written object is visible to other users of the instance
+
+#### Scenario: Declarations stay inert until the companion pass-through lands
+
+`@e2e exclude` hermiq-side descriptor classification; no pipelinq surface.
+
+- **GIVEN** the companion change `mcp-reach-annotation` (openregister) has not landed
+- **WHEN** hermiq classifies Pipelinq's tools
+- **THEN** it infers `user`/`instance` for the three-segment derived ids and resolves the undeclared two-segment curated ids to `external`, fail-closed, which is accepted as the interim classification and not worked around
+- **AND** pipelinq builds no pass-through of its own
 
 #### Scenario: Curated tools stop classifying as external once pass-through lands
 
@@ -242,26 +234,25 @@ side effects so that granting `scope: read` alone can never mutate CRM state.
 
 ### Requirement: Lifecycle transitions are curated tools, one per action
 
-Every lifecycle transition the register declares SHALL be invocable as exactly one
-curated tool, and lifecycle state SHALL NOT be writable any other way on the MCP surface
-(`status` SHALL be rejected as an argument by `pipelinq.updateLead` and
-`pipelinq.updateTicket` with `invalid_arguments`). The tools and their register-declared
-authorizations (`x-openregister-lifecycle` in `lib/Settings/pipelinq_register.json` and
-`lib/Settings/register.d/99-unify-ticket-supertype.json`) are:
-
-- `pipelinq.winLead` (`open → won`) and `pipelinq.loseLead` (`open → lost`) — assignee or `sales` group
-- `pipelinq.startTicket` (`new → in_progress`) and `pipelinq.rejectTicket` (`new|in_progress → rejected`) — assignee or `sales` group
-- `pipelinq.completeTicket` (`in_progress → completed`), `pipelinq.convertTicket` (`in_progress → converted`), `pipelinq.resolveTicket` (`in_progress → resolved`), `pipelinq.closeTicket` (`new|in_progress → closed`) — assignee (per-object RBAC)
-
-Each tool SHALL be scope `update`, reach `instance`, `idempotentHint: true`, and
-`destructiveHint: true` where the target state is in the lifecycle's `final` set. Each
-SHALL drive the same OpenRegister lifecycle path the manifest's `lifecycleActions` uses,
-so `from`-state guards and per-transition authorization are enforced by the machinery
-that owns them. A transition attempted from a disallowed state SHALL return a `conflict`
-envelope (distinguishable from `forbidden`), and an authorization failure a `forbidden`
-envelope.
+Every lifecycle transition the register declares (`x-openregister-lifecycle` in
+`lib/Settings/pipelinq_register.json` and
+`lib/Settings/register.d/99-unify-ticket-supertype.json`) SHALL be invocable as exactly
+one curated tool, driving the same OpenRegister lifecycle path the manifest's
+`lifecycleActions` uses. Lifecycle state SHALL NOT be writable any other way on the MCP
+surface. A disallowed `from`-state SHALL return `conflict`, an authorization failure
+`forbidden`.
 
 **Feature tier**: V1
+
+#### Scenario: One tool per declared transition
+
+`@e2e exclude` static assertion over the `#[McpTool]` attributes and the register's lifecycle declarations; a unit test, no runtime surface.
+
+- **WHEN** the transition tools are enumerated
+- **THEN** they are `pipelinq.winLead` (`open → won`) and `pipelinq.loseLead` (`open → lost`), authorized for the assignee or the `sales` group
+- **AND** `pipelinq.startTicket` (`new → in_progress`) and `pipelinq.rejectTicket` (`new|in_progress → rejected`), authorized for the assignee or the `sales` group
+- **AND** `pipelinq.completeTicket` (`in_progress → completed`), `pipelinq.convertTicket` (`in_progress → converted`), `pipelinq.resolveTicket` (`in_progress → resolved`) and `pipelinq.closeTicket` (`new|in_progress → closed`), authorized for the assignee (per-object RBAC)
+- **AND** each is scope `update`, reach `instance`, `idempotentHint: true`, and `destructiveHint: true` where the target state is in the lifecycle's `final` set
 
 #### Scenario: Close the deal as won from chat
 
@@ -285,21 +276,17 @@ envelope.
 `@e2e exclude` argument-validation invariant on MCP tools with no browser surface; asserted by unit tests (`updateLead`/`updateTicket` reject a `status` argument).
 
 - **WHEN** `pipelinq.updateLead` or `pipelinq.updateTicket` is invoked with a `status` argument
-- **THEN** the tool returns `invalid_arguments` naming the matching transition tools, and writes nothing
+- **THEN** the tool rejects `status` with `invalid_arguments` naming the matching transition tools, and writes nothing
 
 ---
 
 ### Requirement: The CRM core action surface is chat-commandable
 
-The tool surface SHALL cover the CRM core's user actions end to end, so that a user can
-command the app from chat — with automation optional and every write behind hermiq's
-default-deny grant and approval gate. Read flows SHALL be completable with `read`-scope
-grants alone; write flows SHALL compose the read tools (to resolve names to ids) with
-exactly one write tool per performed action. The derived lead reads SHALL continue to
-expose the register's declarative calculations (`daysSinceActivity`, `daysInStage`,
-`weightedValue`, `winProbability`, `qualificationScore`) as materialised by OpenRegister,
-which is what makes staleness and forecast questions answerable without any new
-aggregation tool.
+The tool surface SHALL cover the CRM core's user actions end to end, so a user can
+command the app from chat, with every write behind hermiq's default-deny grant and
+approval gate. Read flows SHALL be completable with `read`-scope grants alone; write
+flows SHALL compose the read tools (to resolve names to ids) with exactly one write tool
+per performed action.
 
 **Feature tier**: V1
 
@@ -310,6 +297,7 @@ aggregation tool.
 - **GIVEN** an agent holding only `read`-scope grants for pipelinq
 - **WHEN** the user asks "which of my leads went stale this month?" and the agent invokes `pipelinq.lead.search` filtered by `status: open`
 - **THEN** the RBAC-scoped results carry the materialised `daysSinceActivity` field, letting the agent report the stale leads without any write grant or approval prompt
+- **AND** the derived lead reads keep exposing the register's declarative `daysSinceActivity`, `daysInStage`, `weightedValue`, `winProbability` and `qualificationScore` as OpenRegister materialises them, so no new aggregation tool is needed
 
 #### Scenario: Log a call and create a follow-up task
 
@@ -331,19 +319,22 @@ aggregation tool.
 
 ### Requirement: Excluded surfaces are never agent-invocable
 
-The following Pipelinq surfaces SHALL NOT be exposed as MCP tools, derived or curated:
-the BRP/BSN schemas (`bsnValidatie`, `brpLookupVerzoek`, `brpPersoon`, `bsnAuditRecord`,
-`optOutVlag` — statutory personal-data processing under BRP audit obligations), the POS
-schemas (`posTransaction`, `posTransactionLine`, `posRefund`, `posRefundLine`, `posRole`,
-`posStaff`, `receiptTemplate`, `receiptPrintLog`, `refundReason`, `paymentProvider` —
-cash handling and fiscal records), marketing-blast dispatch (bulk external sends are
-`reach: external` by definition and keep their own consent gating), and portal
-administration. Conformance SHALL be asserted as an allow-list, not a deny-list: a unit
-test SHALL fail if any schema outside `client`, `contact`, `lead`, `ticket`, `task`,
-`product`, `leadProduct` carries an `x-openregister-mcp` block, or if any `#[McpTool]`
-attribute exists outside `LeadService` and `TicketService`.
+Only the `client`, `contact`, `lead`, `ticket`, `task`, `product` and `leadProduct`
+schemas SHALL carry an `x-openregister-mcp` block, and `#[McpTool]` attributes SHALL
+exist only on `LeadService` and `TicketService`. Every other Pipelinq surface SHALL NOT
+be exposed as an MCP tool, derived or curated. Conformance SHALL be asserted as an
+allow-list, not a deny-list.
 
 **Feature tier**: V1
+
+#### Scenario: Statutory, fiscal and bulk-send surfaces stay off the tool surface
+
+`@e2e exclude` static allow-list conformance over register JSON; a unit test, no runtime surface.
+
+- **WHEN** the conformance test reads the register
+- **THEN** the BRP/BSN schemas (`bsnValidatie`, `brpLookupVerzoek`, `brpPersoon`, `bsnAuditRecord`, `optOutVlag`; statutory personal-data processing under BRP audit obligations) carry no `x-openregister-mcp` block
+- **AND** neither do the POS schemas (`posTransaction`, `posTransactionLine`, `posRefund`, `posRefundLine`, `posRole`, `posStaff`, `receiptTemplate`, `receiptPrintLog`, `refundReason`, `paymentProvider`; cash handling and fiscal records)
+- **AND** marketing-blast dispatch (bulk external sends, `reach: external` by definition, with their own consent gating) and portal administration expose no tool
 
 #### Scenario: A new schema cannot silently join the tool surface
 
