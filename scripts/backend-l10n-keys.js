@@ -61,6 +61,10 @@ const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
 
+// The catalogues every key the server translates must be in: the English
+// source and the Dutch translation the app ships complete.
+const CHECKED_LANGUAGES = ['en', 'nl']
+
 /**
  * Every file under the server directories, relative to the root, sorted.
  *
@@ -291,6 +295,120 @@ function firstArgument(text, start) {
 }
 
 /**
+ * The arguments of a call, from just after its opening parenthesis to its
+ * closing one, split on the commas at its own depth. Quoted strings are read
+ * whole, so a comma or parenthesis inside a sentence never splits it.
+ *
+ * @param {string} text  The source.
+ * @param {number} start Where the first argument starts.
+ * @return {string[]} The arguments, trimmed.
+ */
+function callArguments(text, start) {
+	const args = []
+	let depth = 0
+	let from = start
+	let i = start
+	for (; i < text.length; i++) {
+		const c = text[i]
+		if (c === "'" || c === '"') {
+			i++
+			while (i < text.length && text[i] !== c) {
+				i += text[i] === '\\' ? 2 : 1
+			}
+		} else if (c === '(' || c === '[') {
+			depth++
+		} else if (c === ')' || c === ']') {
+			if (depth === 0) {
+				break
+			}
+			depth--
+		} else if (c === ',' && depth === 0) {
+			args.push(text.slice(from, i).trim())
+			from = i + 1
+		}
+	}
+	args.push(text.slice(from, i).trim())
+	return args
+}
+
+/**
+ * The value of a call argument written only as string literals (one literal,
+ * or literals joined with `.`), or null when anything else is in it.
+ *
+ * @param {string} expression The argument as written.
+ * @return {string|null} Its value.
+ */
+function literalValue(expression) {
+	const tokens = stringTokens(expression)
+	if (tokens.length === 0) {
+		return null
+	}
+	let rest = expression.slice(0, tokens[0].start)
+	tokens.forEach((token, n) => {
+		if (n > 0) {
+			rest += expression.slice(tokens[n - 1].end, token.start).replace(/^\s*\.\s*$/, '')
+		}
+	})
+	rest += expression.slice(tokens[tokens.length - 1].end)
+	return rest.trim() === '' ? tokens.map((t) => t.value).join('') : null
+}
+
+/**
+ * The catalogue key of every t() or n() call whose key is written at the
+ * call: t('…') gives its text, n('…', '…', $n) the plural key
+ * `_<singular>_::_<plural>_`.
+ *
+ * @param {string} text Its source.
+ * @return {string[]} The keys, in source order.
+ * @spec FINISH-ORDER.md DECISIONS 29 Nov 2026 (fleet backend l10n catalogue size, option (a): a key the server translates is never rendered in English)
+ */
+function literalCallKeys(text) {
+	const keys = []
+	const call = /(?:->|::|\?->)\s*(t|n)\(\s*(?:(?:text|singular)\s*:\s*)?/g
+	for (const segment of phpCode(text)) {
+		for (const m of segment.matchAll(call)) {
+			const start = m.index + m[0].length
+			const args = callArguments(segment, start)
+			const singular = literalValue(args[0])
+			if (singular === null) {
+				continue
+			}
+			if (m[1] === 't') {
+				keys.push(singular)
+				continue
+			}
+			const plural = literalValue((args[1] || '').replace(/^plural\s*:\s*/, ''))
+			if (plural !== null) {
+				keys.push(`_${singular}_::_${plural}_`)
+			}
+		}
+	}
+	return keys
+}
+
+/**
+ * The literal t()/n() keys a catalogue lacks.
+ *
+ * @param {Array<{key: string, rel: string}>} calls The literal keys with their file.
+ * @param {Object<string, Object>} catalogues The catalogues by language.
+ * @return {string[]} One sentence per missing key and language.
+ */
+function missingKeyProblems(calls, catalogues) {
+	const problems = []
+	const seen = new Set()
+	for (const { key, rel } of calls) {
+		for (const [lang, translations] of Object.entries(catalogues)) {
+			const id = `${lang}\u0000${key}`
+			if (!(key in translations) && !seen.has(id)) {
+				seen.add(id)
+				problems.push(`l10n/${lang}.json has no key the server translates (${rel}): ${JSON.stringify(key)}`)
+			}
+		}
+	}
+	return problems
+}
+
+/**
  * Every call of t() or n() whose first argument is not a string literal.
  *
  * A named first argument (`text:`, `singular:`) is looked through. The site is
@@ -381,11 +499,20 @@ function scan(root = REPO_ROOT) {
 			.translations || {}
 	const literals = new Set()
 	const sites = []
+	const calls = []
 	for (const rel of serverFiles(root)) {
 		const text = fs.readFileSync(path.join(root, rel), 'utf8')
 		literalsIn(text, path.extname(rel)).forEach((l) => literals.add(l))
 		if (rel.endsWith('.php')) {
 			sites.push(...dynamicSitesIn(rel, text))
+			literalCallKeys(text).forEach((key) => calls.push({ key, rel }))
+		}
+	}
+	const catalogues = {}
+	for (const lang of CHECKED_LANGUAGES) {
+		const file = path.join(root, 'l10n', `${lang}.json`)
+		if (fs.existsSync(file)) {
+			catalogues[lang] = JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
 		}
 	}
 	const declared = declaredSites(root)
@@ -398,7 +525,7 @@ function scan(root = REPO_ROOT) {
 		keys,
 		total: Object.keys(catalogue).length,
 		sites,
-		problems: siteProblems(sites, declared),
+		problems: [...siteProblems(sites, declared), ...missingKeyProblems(calls, catalogues)],
 	}
 }
 
@@ -414,7 +541,7 @@ if (require.main === module) {
 	result.problems.forEach((p) => process.stdout.write(`  ${p}\n`))
 	if (process.argv.includes('--check') && result.problems.length > 0) {
 		process.stdout.write(
-			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`,
+			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys), and add every key the server translates to l10n/en.json and l10n/nl.json.\n`,
 		)
 		process.exit(1)
 	}
@@ -422,10 +549,14 @@ if (require.main === module) {
 
 module.exports = {
 	backendKeys,
+	callArguments,
 	concatenatedLiterals,
 	phpCode,
 	dynamicSitesIn,
+	literalCallKeys,
+	literalValue,
 	literalsIn,
+	missingKeyProblems,
 	pluralForms,
 	scan,
 	siteProblems,
