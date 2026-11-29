@@ -491,7 +491,10 @@ jobs:
       # fails only when it GROWS — burning it down stays an ordinary PR.
       # `check:lib-link` fails when package.json or the lockfile still links
       # @conduction/nextcloud-vue to a local checkout (`npm i ../nextcloud-vue/`).
-      frontend-checks: '["check:manifest", "check:vue-demi", "test:l10n", "format", "check:schema-l10n", "check:l10n-js", "check:e2e-nav", "check:lib-link"]'
+      # `check:backend-l10n` fails on a t()/n() call in lib/ whose key is not a
+      # literal and is not declared in scripts/backend-l10n-dynamic-sites.json,
+      # so the server's catalogue can later hold only the keys PHP translates.
+      frontend-checks: '["check:manifest", "check:vue-demi", "test:l10n", "format", "check:schema-l10n", "check:l10n-js", "check:backend-l10n", "check:e2e-nav", "check:lib-link"]'
 
       # ── Coverage ratchet ─────────────────────────────────────────────────
       # `enable-coverage-guard` defaults to FALSE, which is why both
