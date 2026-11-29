@@ -186,6 +186,7 @@ import LetterFromTemplateModal from './modals/LetterFromTemplateModal.vue'
 import LinkSubmissionToClientModal from './modals/LinkSubmissionToClientModal.vue'
 import PrintReceiptModal from './modals/PrintReceiptModal.vue'
 import SendQuoteModal from './modals/SendQuoteModal.vue'
+import WebFormPublishModal from './modals/WebFormPublishModal.vue'
 import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
 // --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
 //     the list, the new-blast wizard (BlastWizardDialog, which embeds the
@@ -1332,6 +1333,12 @@ const registry = {
 	LinkSubmissionToClientModal: {
 		kind: 'modal',
 		component: LinkSubmissionToClientModal,
+		propsSchema: null,
+	},
+	// Publish a website form after the check (board PqIntakeFormulier, panel Publiceren).
+	WebFormPublishModal: {
+		kind: 'modal',
+		component: WebFormPublishModal,
 		propsSchema: null,
 	},
 	PrintReceiptModal: {
