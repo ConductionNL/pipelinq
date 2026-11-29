@@ -5,7 +5,8 @@
  *
  * Days, times and notices on the page behind a booking link: the column
  * heading of a day, a date in the visitor's language, a slot's line and the
- * `H:i` of a moment, all in the time zone of the link's owner.
+ * `H:i` of a moment, all in the time zone of the link's owner; and how the
+ * meeting takes place, for the event and the confirmation mails.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\BookingLink
@@ -148,6 +149,24 @@ class BookingLinkText {
 		$day = new DateTime($date . ' 12:00', new DateTimeZone($zone));
 		return (string)$this->l10n->l('date', $day, ['width' => $width]);
 	}//end dateLabel()
+
+	/**
+	 * How the meeting takes place, as a line of the event or the confirmation.
+	 *
+	 * @param string $channel `phone`, `video` or `desk`; anything else is not said.
+	 *
+	 * @return string The line, e.g. "How: phone call", or '' when it is not said.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function how(string $channel): string {
+		return match ($channel) {
+			'phone' => $this->l10n->t('How: phone call'),
+			'video' => $this->l10n->t('How: video call'),
+			'desk' => $this->l10n->t('How: at the desk'),
+			default => '',
+		};
+	}//end how()
 
 	/**
 	 * The `H:i` of a moment in the owner's zone.
