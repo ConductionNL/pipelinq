@@ -23,6 +23,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\WebFormCheckController;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Service\WebForm\WebFormBindingOptions;
 use OCA\Pipelinq\Service\WebForm\WebFormOverview;
 use OCP\AppFramework\Http;
 use OCA\Pipelinq\Settings\AdminSettings;
@@ -49,21 +50,26 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @param mixed                        $form     The `form` parameter.
 	 * @param WebFormBindingCheckInterface $check    The check.
 	 * @param WebFormOverview|null         $overview The list's overview, a stub when null.
+	 * @param WebFormBindingOptions|null   $options  The binding screen's options, a stub when null.
+	 * @param array<int, array<int, mixed>> $params   More request parameters, as getParam's value map.
 	 *
 	 * @return WebFormCheckController The controller.
 	 */
 	private function controller(
 		mixed $form,
 		WebFormBindingCheckInterface $check,
-		?WebFormOverview $overview = null
+		?WebFormOverview $overview = null,
+		?WebFormBindingOptions $options = null,
+		array $params = []
 	): WebFormCheckController {
 		$request = $this->createMock(originalClassName: IRequest::class);
-		$request->method('getParam')->willReturnMap([['form', null, $form]]);
+		$request->method('getParam')->willReturnMap(array_merge([['form', null, $form]], $params));
 
 		return new WebFormCheckController(
 			request: $request,
 			check: $check,
-			overview: ($overview ?? $this->createMock(originalClassName: WebFormOverview::class))
+			overview: ($overview ?? $this->createMock(originalClassName: WebFormOverview::class)),
+			options: ($options ?? $this->createMock(originalClassName: WebFormBindingOptions::class))
 		);
 	}//end controller()
 
@@ -130,7 +136,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteIsForAdmins(): void {
-		foreach (['check', 'overview'] as $name) {
+		foreach (['check', 'overview', 'bindingOptions'] as $name) {
 			$method = new ReflectionMethod(WebFormCheckController::class, $name);
 			$this->assertSame(expected: [], actual: $method->getAttributes(NoAdminRequired::class));
 			$this->assertSame(expected: [], actual: $method->getAttributes(PublicPage::class));
@@ -179,4 +185,29 @@ class WebFormCheckControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 	}//end testAnUnconfiguredOverviewAnswers503()
+
+	/**
+	 * The binding screen gets the questions of the form it names and the properties of the destination.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 */
+	public function testTheBindingOptionsNameQuestionsAndProperties(): void {
+		$questions = [['id' => '11', 'text' => 'Waar is het?', 'type' => 'text', 'required' => true]];
+		$properties = [['name' => 'title', 'title' => 'Subject', 'required' => true]];
+		$options = $this->createMock(originalClassName: WebFormBindingOptions::class);
+		$options->method('formsAvailable')->willReturn(true);
+		$options->expects($this->once())->method('questions')->with(5)->willReturn($questions);
+		$options->expects($this->once())->method('properties')->with('ticket')->willReturn($properties);
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$params = [['formsFormId', 0, '5'], ['schema', '', 'ticket']];
+
+		$response = $this->controller(form: null, check: $check, options: $options, params: $params)->bindingOptions();
+
+		$this->assertSame(
+			expected: ['formsAvailable' => true, 'questions' => $questions, 'properties' => $properties],
+			actual: $response->getData()
+		);
+	}//end testTheBindingOptionsNameQuestionsAndProperties()
 }//end class

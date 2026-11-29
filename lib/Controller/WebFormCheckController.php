@@ -34,6 +34,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
+use OCA\Pipelinq\Service\WebForm\WebFormBindingOptions;
 use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormOverview;
 use OCP\AppFramework\Controller;
@@ -58,11 +59,13 @@ class WebFormCheckController extends Controller {
 	 * @param IRequest                     $request  The HTTP request.
 	 * @param WebFormBindingCheckInterface $check    The check publishing runs.
 	 * @param WebFormOverview              $overview What the Intake forms list shows per published form.
+	 * @param WebFormBindingOptions        $options  What the binding screen offers: questions and properties.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly WebFormBindingCheckInterface $check,
 		private readonly WebFormOverview $overview,
+		private readonly WebFormBindingOptions $options,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -114,4 +117,29 @@ class WebFormCheckController extends Controller {
 
 		return new JSONResponse(['forms' => $forms]);
 	}//end overview()
+
+	/**
+	 * GET /api/web-forms/binding-options: the questions of a Forms form and the properties of a destination.
+	 *
+	 * Query `formsFormId` (the Nextcloud Forms form) and `schema` (the destination). The same
+	 * audience as the check: the binding screen sits in pipelinq's admin settings.
+	 *
+	 * @return JSONResponse 200 `{ formsAvailable, questions, properties }`; `properties` is null
+	 *                      for a destination that does not exist.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 */
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	public function bindingOptions(): JSONResponse {
+		$formsFormId = (int)$this->request->getParam('formsFormId', 0);
+		$schema = (string)$this->request->getParam('schema', '');
+
+		return new JSONResponse(
+			[
+				'formsAvailable' => $this->options->formsAvailable(),
+				'questions' => $this->options->questions(formsFormId: $formsFormId),
+				'properties' => $this->options->properties(schemaRef: $schema),
+			]
+		);
+	}//end bindingOptions()
 }//end class
