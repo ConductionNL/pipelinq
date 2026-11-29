@@ -196,12 +196,12 @@ import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
 //     (segment-groups-its-rules). ---
 import BlastMonitorView from './views/blasts/BlastMonitor.vue'
 import BlastPerformanceDashboardView from './views/blasts/PerformanceDashboard.vue'
+import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
 import ResourceDetailView from './views/bookings/ResourceDetail.vue'
 // --- Appointment booking — admin surface (appointment-booking 11 of 12).
 //     Service / Resource / Booking list + detail views; resolved by the v2
 //     renderer from the manifest.d fragment at render time. ---
 import ServiceDetailView from './views/bookings/ServiceDetail.vue'
-import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
 import BulkChangesView from './views/bulk/BulkChanges.vue'
 import ContractInvoicingSection from './views/contracts/ContractInvoicingSection.vue'
 // --- Dashboard (manifest-driven type:"dashboard") — header actions and

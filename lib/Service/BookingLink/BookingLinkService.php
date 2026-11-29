@@ -224,7 +224,9 @@ class BookingLinkService {
 	 * @param string $token The token from the link.
 	 * @param string $date  Any day of the week, `YYYY-MM-DD` in the owner's zone; empty for this week.
 	 *
-	 * @return array{owner: string, zone: string, slotMinutes: int, monday: string, previous: string|null, next: string|null, days: array<int, array{date: string, slots: array<int, array{start: string, end: string}>}>}|null The week.
+	 * @return array<string, mixed>|null The week: `owner` (display name), `zone`, `slotMinutes`, `monday`,
+	 *                                   `previous` and `next` (their Mondays, null past the edges) and `days`
+	 *                                   (`date` and `slots` per working day).
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 	 */
@@ -251,13 +253,23 @@ class BookingLinkService {
 			$days[] = ['date' => $day, 'slots' => $this->freeSlots(owner: $owner, date: $day)];
 		}
 
+		$previous = null;
+		if ($monday > $first) {
+			$previous = $monday->modify('-7 days')->format('Y-m-d');
+		}
+
+		$next = null;
+		if ($monday < $last) {
+			$next = $monday->modify('+7 days')->format('Y-m-d');
+		}
+
 		return [
 			'owner' => $this->owners->displayName(owner: $owner),
 			'zone' => $zone->getName(),
 			'slotMinutes' => self::SLOT,
 			'monday' => $monday->format('Y-m-d'),
-			'previous' => ($monday > $first) ? $monday->modify('-7 days')->format('Y-m-d') : null,
-			'next' => ($monday < $last) ? $monday->modify('+7 days')->format('Y-m-d') : null,
+			'previous' => $previous,
+			'next' => $next,
 			'days' => $days,
 		];
 	}//end week()

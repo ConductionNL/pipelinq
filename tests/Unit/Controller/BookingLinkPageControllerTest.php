@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\BookingLinkPageController;
 use OCA\Pipelinq\Controller\PublicBookingLinkController;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
+use OCA\Pipelinq\Service\BookingLink\BookingLinkText;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
@@ -43,6 +44,7 @@ use ReflectionMethod;
  * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkPageController::class)]
+#[CoversClass(BookingLinkText::class)]
 class BookingLinkPageControllerTest extends TestCase {
 
 	/**
@@ -90,24 +92,26 @@ class BookingLinkPageControllerTest extends TestCase {
 	 */
 	private function controller(): BookingLinkPageController {
 		$this->bookings = $this->createMock(originalClassName: BookingLinkService::class);
-		$this->bookings->method('week')->willReturnCallback(
-			static fn (string $token): ?array => ($token === 'good') ? self::week() : null
-		);
-		$this->bookings->method('offered')->willReturnCallback(
-			static fn (string $token, string $start): ?array => ($token === 'good' && $start === self::SLOT['start']) ? self::SLOT : null
-		);
+		$this->bookings->method('week')->willReturnMap([['good', '', self::week()], ['good', '2026-11-16', self::week()], ['good', '2026-11-17', self::week()]]);
+		$this->bookings->method('offered')->willReturnMap([['good', self::SLOT['start'], self::SLOT]]);
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$l10n->method('l')->willReturnCallback(
-			static fn (string $type, \DateTime $date, array $options): string => $date->format(($options['width'] === 'full') ? 'l j F Y' : 'j F Y')
+			static fn (string $type, \DateTime $date, array $options): string => $date->format(['full' => 'l j F Y', 'long' => 'j F Y'][$options['width']])
 		);
 		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/apps/pipelinq/' . $route . '/' . $parameters['token']
 		);
 
-		return new BookingLinkPageController(request: $this->createMock(originalClassName: IRequest::class), bookings: $this->bookings, l10n: $l10n, urls: $urls);
+		return new BookingLinkPageController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			bookings: $this->bookings,
+			l10n: $l10n,
+			text: new BookingLinkText(l10n: $l10n),
+			urls: $urls
+		);
 	}//end controller()
 
 	/**
@@ -166,7 +170,8 @@ class BookingLinkPageControllerTest extends TestCase {
 			->with('good', self::SLOT['start'], 'Sanne Visser', 'sanne@example.org', 'Quote', 'phone')
 			->willReturn(BookingLinkService::BOOKED);
 
-		$response = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne Visser', email: 'sanne@example.org', subject: 'Quote', channel: 'phone');
+		$start = self::SLOT['start'];
+		$response = $controller->book(token: 'good', start: $start, name: 'Sanne Visser', email: 'sanne@example.org', subject: 'Quote', channel: 'phone');
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(expected: 'done', actual: $response->getParams()['state']);
@@ -180,7 +185,11 @@ class BookingLinkPageControllerTest extends TestCase {
 	 */
 	public function testARefusedBookingSaysWhy(): void {
 		$controller = $this->controller();
-		$this->bookings->method('book')->willReturnOnConsecutiveCalls(BookingLinkService::INVALID, BookingLinkService::NOT_FREE, BookingLinkService::NO_CALENDAR);
+		$this->bookings->method('book')->willReturnOnConsecutiveCalls(
+			BookingLinkService::INVALID,
+			BookingLinkService::NOT_FREE,
+			BookingLinkService::NO_CALENDAR
+		);
 
 		$invalid = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne', email: 'nope', subject: 'Quote', channel: 'video');
 		$taken = $controller->book(token: 'good', start: self::SLOT['start'], name: 'Sanne', email: 'sanne@example.org');
@@ -188,12 +197,16 @@ class BookingLinkPageControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $invalid->getStatus());
 		$this->assertSame(expected: 'form', actual: $invalid->getParams()['state']);
-		$this->assertSame(expected: ['name' => 'Sanne', 'email' => 'nope', 'subject' => 'Quote', 'channel' => 'video'], actual: $invalid->getParams()['entered']);
+		$entered = ['name' => 'Sanne', 'email' => 'nope', 'subject' => 'Quote', 'channel' => 'video'];
+		$this->assertSame(expected: $entered, actual: $invalid->getParams()['entered']);
 		$this->assertSame(expected: 'Fill in your name and a valid email address.', actual: $invalid->getParams()['notice']);
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $taken->getStatus());
 		$this->assertSame(expected: 'week', actual: $taken->getParams()['state']);
 		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $closed->getStatus());
-		$this->assertSame(expected: 'The appointment could not be booked right now. Try again later.', actual: $closed->getParams()['notice']);
+		$this->assertSame(
+			expected: 'The appointment could not be booked right now. Try again later.',
+			actual: $closed->getParams()['notice']
+		);
 	}//end testARefusedBookingSaysWhy()
 
 	/**
