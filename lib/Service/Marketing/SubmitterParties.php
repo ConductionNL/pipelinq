@@ -49,10 +49,14 @@ final class SubmitterParties {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStoreInterface $store Register-scoped object access.
+	 * @param ListObjectStoreInterface $store    Register-scoped object access.
+	 * @param SubmitterIdentity|null   $identity Gives a created contact or client its Nextcloud contact; null saves as given.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly ListObjectStoreInterface $store,
+		private readonly ?SubmitterIdentity $identity=null,
 	) {
 	}//end __construct()
 
@@ -75,9 +79,7 @@ final class SubmitterParties {
 			}
 		}
 
-		$saved = $this->store->save(schemaSlug: self::CONTACT_SCHEMA_SLUG, payload: $newContact);
-
-		return $this->store->idOf(payload: $saved);
+		return $this->create(schemaSlug: self::CONTACT_SCHEMA_SLUG, payload: $newContact);
 	}//end contactId()
 
 	/**
@@ -96,13 +98,30 @@ final class SubmitterParties {
 			return $this->store->idOf(payload: $rows[0]);
 		}
 
-		$saved = $this->store->save(
+		return $this->create(
 			schemaSlug: self::CLIENT_SCHEMA_SLUG,
 			payload: ['name' => $organisation, 'type' => 'organization', 'notes' => $notes],
 		);
-
-		return $this->store->idOf(payload: $saved);
 	}//end clientId()
+
+	/**
+	 * Save a new contact or client, with its Nextcloud contact when an identity is set.
+	 *
+	 * @param string               $schemaSlug `contact` or `client`.
+	 * @param array<string, mixed> $payload    The record.
+	 *
+	 * @return string The id, or an empty string when nothing was saved.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 */
+	private function create(string $schemaSlug, array $payload): string {
+		$save = fn (array $record): ?array => $this->store->save(schemaSlug: $schemaSlug, payload: $record);
+		if ($this->identity === null) {
+			return $this->store->idOf(payload: $save($payload));
+		}
+
+		return $this->store->idOf(payload: $this->identity->save(objectType: $schemaSlug, payload: $payload, save: $save));
+	}//end create()
 
 	/**
 	 * A touch block as the five keys the schemas declare.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
 use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
+use OCA\Pipelinq\Service\Marketing\SubmitterIdentity;
 use OCA\Pipelinq\Service\Marketing\SubmitterParties;
 use PHPUnit\Framework\TestCase;
 
@@ -73,6 +74,44 @@ class SubmitterPartiesTest extends TestCase {
 			$saved
 		);
 	}//end testContactAndClientCreatedWhenNoneMatches()
+
+	/**
+	 * With an identity, a created contact and client are saved through it, so they carry their Nextcloud contact.
+	 *
+	 * @return void
+	 */
+	public function testCreatedPartiesAreSavedThroughTheIdentity(): void {
+		$store = $this->createMock(ListObjectStoreInterface::class);
+		$store->method('findAll')->willReturn([]);
+		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
+		$store->method('save')->willReturnCallback(
+			static fn (string $schemaSlug, array $payload): array => ['id' => $schemaSlug . '-' . ($payload['contactsUid'] ?? 'none')]
+		);
+		$identity = $this->createMock(SubmitterIdentity::class);
+		$identity->expects($this->exactly(2))->method('save')->willReturnCallback(
+			static fn (string $objectType, array $payload, callable $save): ?array => $save($payload + ['contactsUid' => 'uid'])
+		);
+		$parties = new SubmitterParties(store: $store, identity: $identity);
+
+		$this->assertSame('contact-uid', $parties->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
+		$this->assertSame('client-uid', $parties->clientId(organisation: 'Acme', notes: 'Note.'));
+	}//end testCreatedPartiesAreSavedThroughTheIdentity()
+
+	/**
+	 * When the identity saves nothing, no id comes back.
+	 *
+	 * @return void
+	 */
+	public function testNoIdWhenTheIdentitySavesNothing(): void {
+		$store = $this->createMock(ListObjectStoreInterface::class);
+		$store->method('findAll')->willReturn([]);
+		$store->method('idOf')->willReturnCallback(static fn (?array $payload): string => (string)($payload['id'] ?? ''));
+		$store->expects($this->never())->method('save');
+		$identity = $this->createMock(SubmitterIdentity::class);
+		$identity->method('save')->willReturn(null);
+
+		$this->assertSame('', (new SubmitterParties(store: $store, identity: $identity))->contactId(candidates: ['a@x.nl'], newContact: ['name' => 'A']));
+	}//end testNoIdWhenTheIdentitySavesNothing()
 
 	/**
 	 * @return void

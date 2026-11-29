@@ -68,12 +68,14 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * @param ListObjectStore   $store       Register-scoped object access.
 	 * @param TouchpointService $touchpoints The touchpoint log and its nonce guard.
+	 * @param SubmitterIdentity|null $identity Gives a created contact or client its Nextcloud contact.
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly ListObjectStore $store,
 		private readonly TouchpointService $touchpoints,
+		private readonly ?SubmitterIdentity $identity=null,
 	) {
 	}//end __construct()
 
@@ -315,6 +317,6 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 * @return SubmitterParties
 	 */
 	private function parties(): SubmitterParties {
-		return new SubmitterParties(store: $this->store);
+		return new SubmitterParties(store: $this->store, identity: $this->identity);
 	}//end parties()
 }//end class
