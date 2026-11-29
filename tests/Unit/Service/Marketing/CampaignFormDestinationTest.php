@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
+use OCA\Pipelinq\Service\LeadPipelineDefault;
 use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
 use PHPUnit\Framework\TestCase;
 
@@ -160,4 +161,35 @@ class CampaignFormDestinationTest extends TestCase {
 		$this->assertSame('', $destination->campaignIdOf(reference: 'dossiq:case:1'));
 		$this->assertSame('', $destination->campaignIdOf(reference: ''));
 	}//end testTheReferenceNamesTheCampaign()
+	/**
+	 * The form carries the default lead pipeline: OpenRegister checks the required
+	 * pipeline before the creating listener could fill it in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 */
+	public function testTheFormCarriesTheDefaultLeadPipeline(): void {
+		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines->method('id')->willReturn('pipe-sales');
+
+		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: ['name' => 'Webinar']);
+
+		$this->assertSame(expected: 'pipe-sales', actual: $destination['fixed']['pipeline']);
+		$this->assertSame(expected: 'Webinar', actual: $destination['fixed']['title']);
+	}//end testTheFormCarriesTheDefaultLeadPipeline()
+
+	/**
+	 * Without a lead pipeline the form names none and leaves it to the server.
+	 *
+	 * @return void
+	 */
+	public function testNoLeadPipelineNamesNone(): void {
+		$pipelines = $this->createMock(originalClassName: LeadPipelineDefault::class);
+		$pipelines->method('id')->willReturn('');
+
+		$destination = (new CampaignFormDestination(pipelines: $pipelines))->forCampaign(campaignId: 'camp-1', campaign: []);
+
+		$this->assertArrayNotHasKey(key: 'pipeline', array: $destination['fixed']);
+	}//end testNoLeadPipelineNamesNone()
 }//end class

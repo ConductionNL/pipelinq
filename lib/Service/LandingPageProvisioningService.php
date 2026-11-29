@@ -94,6 +94,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 * @param IL10N $l10n Translates the form labels the visitor reads.
 	 * @param LoggerInterface $logger Logger.
+	 * @param CampaignFormDestination $destinations Declares the destination of a campaign's form (with the default lead pipeline).
 	 *
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
 	 */
@@ -103,6 +104,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 		private IAppConfig $appConfig,
 		private IL10N $l10n,
 		private LoggerInterface $logger,
+		private CampaignFormDestination $destinations = new CampaignFormDestination(),
 	) {
 	}//end __construct()
 
@@ -245,7 +247,7 @@ class LandingPageProvisioningService implements LandingPageProvisioningServiceIn
 	 */
 	public function formFor(string $campaignId, array $campaign): array {
 		$form = $this->formDefinition();
-		$form['destination'] = (new CampaignFormDestination())->forCampaign(campaignId: $campaignId, campaign: $campaign);
+		$form['destination'] = $this->destinations->forCampaign(campaignId: $campaignId, campaign: $campaign);
 
 		return $form;
 	}//end formFor()
