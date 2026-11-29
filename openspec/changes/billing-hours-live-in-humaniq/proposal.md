@@ -27,3 +27,9 @@ widget read across two apps. That proposal named this as the next change.
 - The migration writes into humaniq's register from a pipelinq repair step. Whether a billing line
   without humaniq installed keeps its own hours until humaniq arrives, or the migration waits, is
   settled in `design.md` before section 2 is built.
+
+## Amended (28 November 2026 decision, option a)
+
+The four fields stay on the billing line for now and the widget is unchanged; this change books
+every existing line in humaniq through humaniq's `TimeEntryRequestedEvent` and links it, and a
+later change drops the copy once that has run on every install. See `design.md`.

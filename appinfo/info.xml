@@ -300,6 +300,12 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Pipelinq\Repair\MigrateConsentToIntegriq</step>
             <!--
+                billing-hours-live-in-humaniq: books every billing line without a
+                humaniq booking through humaniq's TimeEntryRequestedEvent and links it.
+                A no-op without humaniq; the lines keep their own hours.
+            -->
+            <step>OCA\Pipelinq\Repair\BookBillingLinesInHumaniq</step>
+            <!--
                 brp-monitor-moves-to-integriq: hands the BRP connection settings
                 and secrets to integriq and clears pipelinq's keys only after
                 integriq confirms every part. A no-op without integriq or settings.

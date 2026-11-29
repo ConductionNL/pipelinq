@@ -1,4 +1,4 @@
 # Screens
 
-- No new screen: the billing category widget keeps its drawn look; without humaniq it shows the
-  widget's set-up state, as the client page's projects widget does without planninq.
+- No new screen and no change to a drawn one: the billing category widget keeps reading the line's
+  own hours (REQ-TEC-032 as amended); the repair step has no UI.
