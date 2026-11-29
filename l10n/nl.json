@@ -10548,6 +10548,13 @@
         "A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.": "Een koppeling naar een onbekende vraag wordt geweigerd: haal de regel weg of zet de vraag terug in Nextcloud Forms.",
         "Nextcloud Forms is not installed, so this form's questions cannot be read.": "Nextcloud Forms is niet geïnstalleerd, dus de vragen van dit formulier kunnen niet worden gelezen.",
         "The binding is saved.": "De koppeling is opgeslagen.",
-        "Link questions": "Vragen koppelen"
+        "Link questions": "Vragen koppelen",
+        "Link a form from Nextcloud Forms": "Formulier uit Nextcloud Forms koppelen",
+        "The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.": "De vragen blijven in Nextcloud Forms. Koppel na het koppelen elke vraag aan een veld en publiceer het formulier op zijn pagina.",
+        "Form in Nextcloud Forms": "Formulier in Nextcloud Forms",
+        "A submit becomes": "Een inzending wordt",
+        "Name in pipelinq": "Naam in pipelinq",
+        "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.": "Geen formulier uit Nextcloud Forms om te koppelen: maak er eerst een in Nextcloud Forms, of vraag de eigenaar het met je te delen.",
+        "Form {id}": "Formulier {id}"
     }
 }

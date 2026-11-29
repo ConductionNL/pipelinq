@@ -10496,6 +10496,14 @@
         "A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.": "A binding to an unknown question is refused: remove the line or put the question back in Nextcloud Forms.",
         "Nextcloud Forms is not installed, so this form's questions cannot be read.": "Nextcloud Forms is not installed, so this form's questions cannot be read.",
         "The binding is saved.": "The binding is saved.",
-        "Link questions": "Link questions"
+        "Link questions": "Link questions",
+        "Link a form from Nextcloud Forms": "Link a form from Nextcloud Forms",
+        "The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.": "The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.",
+        "Form in Nextcloud Forms": "Form in Nextcloud Forms",
+        "A submit becomes": "A submit becomes",
+        "Name in pipelinq": "Name in pipelinq",
+        "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.": "No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.",
+        "Form {id}": "Form {id}",
+        "Report": "Report"
     }
 }

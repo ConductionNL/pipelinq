@@ -16,6 +16,9 @@
 				"actions": [
 					{ "id": "view", "label": "Open", "icon": "EyeOutline", "handler": "navigate", "route": "IntakeFormDetail" }
 				],
+				"headerActions": [
+					{ "id": "link-forms-form", "label": "Link a form from Nextcloud Forms", "type": "open-modal", "target": "WebFormLinkFormsModal", "icon": "LinkVariant" }
+				],
 				"showAdd": false,
 				"showFormDialog": false,
 				"showEditAction": false,
