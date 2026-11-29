@@ -134,11 +134,7 @@
 						"id": "create",
 						"label": "New service",
 						"icon": "Plus",
-						"handler": "navigate",
-						"route": "ServiceDetail",
-						"params": {
-							"id": "new"
-						}
+						"href": "/apps/pipelinq/services/new"
 					}
 				],
 				"actions": [
