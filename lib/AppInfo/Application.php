@@ -430,7 +430,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return array<int, string> Dependency app IDs (empty when absent/malformed).
 	 *
-	 * @spec openspec/changes/manifest-dependencies-read-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
 	 */
 	private function readManifestDependencies(): array {
 		$cache = null;
