@@ -11,6 +11,7 @@
 // @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 
 import axios from '@nextcloud/axios'
+import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 
@@ -137,7 +138,7 @@ export async function loadBindingOptions(form, http = axios, url = generateUrl) 
 }
 
 /**
- * Save the binding as the form's mapping; the server checks it again.
+ * Save the binding as the form's mapping and say so; the server checks it again.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {string} formId The webForm's id.
@@ -151,5 +152,6 @@ export async function saveBinding(formId, mapping, http = axios, url = generateU
 		url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`),
 		{ mapping },
 	)
+	showSuccess(t('pipelinq', 'The binding is saved.'))
 	return data
 }

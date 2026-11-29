@@ -81,7 +81,6 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import { bindingMapping, bindingRows, loadBindingOptions, propertyOptions, saveBinding } from '../utils/webFormBinding.js'
@@ -123,6 +122,7 @@ export default {
 				? t('pipelinq', 'Nextcloud Forms is not installed, so this form\'s questions cannot be read.')
 				: t('pipelinq', 'This form could not be read.')
 		},
+
 		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		hasUnknown() {
 			return this.rows.some((row) => row.unknown)
@@ -211,7 +211,6 @@ export default {
 			this.saving = true
 			try {
 				await saveBinding(this.formId, bindingMapping(this.rows, this.form.mapping))
-				showSuccess(t('pipelinq', 'The binding is saved.'))
 				this.$emit('close')
 				window.location.reload()
 			} catch (error) {
