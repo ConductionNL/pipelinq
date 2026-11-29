@@ -701,7 +701,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 
 	/**
 	 * What a resident reads of the conversation, oldest first: the handler's
-	 * message to the customer (`customerMessage`) and the resident's own
+	 * answers to the customer (`portalAnswers`, else `customerMessage`) and the resident's own
 	 * portal replies (`portalReplies`). The ticket's `notes` string is
 	 * internal and is never shown.
 	 *
@@ -721,19 +721,40 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	}//end customerNotes()
 
 	/**
-	 * The handler's message to the customer as a note, when there is one.
+	 * Every answer the handler sent the customer, oldest first, as notes:
+	 * the dated `portalAnswers` the ticket's answer section appends, and the
+	 * latest answer (`customerMessage`) when no dated entry holds it yet (a
+	 * ticket answered before answers were kept, or one answered elsewhere).
 	 *
 	 * @param array<string, mixed> $request The request ticket.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	private function handlerNotes(array $request): array {
 		$kept = [];
-		$handlerMessage = trim((string)($request['customerMessage'] ?? ''));
-		if ($handlerMessage !== '') {
+		$answers = ($request['portalAnswers'] ?? null);
+		if (is_array($answers) === false) {
+			$answers = [];
+		}
+
+		foreach ($answers as $answer) {
+			$message = '';
+			if (is_array($answer) === true) {
+				$message = trim((string)($answer['message'] ?? ''));
+			}
+
+			if ($message !== '') {
+				$kept[] = ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
+			}
+		}
+
+		$latest = trim((string)($request['customerMessage'] ?? ''));
+		if ($latest !== '' && in_array($latest, array_column($kept, 'message'), true) === false) {
 			$kept[] = [
 				'author' => 'handler',
-				'message' => $handlerMessage,
+				'message' => $latest,
 				'createdAt' => ($request['@self']['updated'] ?? null),
 			];
 		}
