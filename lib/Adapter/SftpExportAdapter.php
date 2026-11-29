@@ -3,7 +3,9 @@
 /**
  * Pipelinq SftpExportAdapter.
  *
- * Export sink adapter for SFTP. Surfaces the remote file path as the
+ * Export sink adapter for SFTP. Writes the file onto the server of the
+ * destination's Integriq source through Integriq's remote-file client
+ * ({@see RemoteFileDelivery}), and surfaces the remote file path as the
  * destination acknowledgement.
  *
  * @category Adapter
@@ -53,4 +55,47 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	protected function acknowledge(array $result): string {
 		return (string)($result['remotePath'] ?? $result['path'] ?? '');
 	}//end acknowledge()
+
+	/**
+	 * Whether the destination's SFTP server answers.
+	 *
+	 * @param array<string, mixed> $credentials Not read: Integriq reads the password or key from the credential broker.
+	 * @param array<string, mixed> $destination The destination, naming its source.
+	 *
+	 * @return bool True when its root folder can be listed.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 */
+	protected function probe(array $credentials, array $destination): bool {
+		return $this->delivery()->reachable(destination: $destination);
+	}//end probe()
+
+	/**
+	 * Write the file onto the destination's SFTP server.
+	 *
+	 * @param array<string, mixed> $credentials Not read: Integriq reads the password or key from the credential broker.
+	 * @param array<string, mixed> $destination The destination, naming its source.
+	 * @param string               $remotePath  The file's path under the source's root path.
+	 * @param string               $contents    The bytes.
+	 *
+	 * @return array<string, mixed> `{remotePath}`.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 */
+	protected function transfer(array $credentials, array $destination, string $remotePath, string $contents): array {
+		return $this->delivery()->deliver(destination: $destination, remotePath: $remotePath, contents: $contents);
+	}//end transfer()
+
+	/**
+	 * The delivery over Integriq's remote-file client.
+	 *
+	 * @return RemoteFileDelivery
+	 */
+	private function delivery(): RemoteFileDelivery {
+		return new RemoteFileDelivery(container: $this->container);
+	}//end delivery()
 }//end class
