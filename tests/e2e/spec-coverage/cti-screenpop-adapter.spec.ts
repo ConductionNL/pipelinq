@@ -47,8 +47,15 @@ import {
 	openApp,
 } from '../helpers/pipelinq.ts'
 
-/** The Nextcloud admin settings page that hosts pipelinq's admin sections. */
-const ADMIN_SETTINGS = '/settings/admin/pipelinq'
+/**
+ * The pipelinq admin settings page, opened on its Connections tab.
+ *
+ * The admin page is tabbed (admin-settings-tabs; the shell keeps the open tab
+ * in the fragment and mounts only that tab). The CTI form and its event log
+ * sit on Connections, as board PqBeheerKoppelingen draws them; the bare page
+ * opens on General, where neither is mounted.
+ */
+const ADMIN_SETTINGS = '/settings/admin/pipelinq#connections'
 
 /**
  * Open the pipelinq admin settings page and return the `#pipelinq-settings`
