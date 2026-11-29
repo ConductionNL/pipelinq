@@ -23,7 +23,6 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\BookingLinkController;
 use OCA\Pipelinq\Controller\PublicBookingLinkController;
-use OCA\Pipelinq\Service\BookingLink\BookingLinkLog;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkService;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
 use OCP\AppFramework\Http;
@@ -52,13 +51,12 @@ class BookingLinkControllerTest extends TestCase {
 	/**
 	 * The own-link controller for a session user, or for nobody.
 	 *
-	 * @param string|null         $uid    The signed-in user.
-	 * @param BookingLinkTokens   $tokens The tokens.
-	 * @param BookingLinkLog|null $log    The bookings made through the link.
+	 * @param string|null       $uid    The signed-in user.
+	 * @param BookingLinkTokens $tokens The tokens.
 	 *
 	 * @return BookingLinkController The controller.
 	 */
-	private function own(?string $uid, BookingLinkTokens $tokens, ?BookingLinkLog $log=null): BookingLinkController {
+	private function own(?string $uid, BookingLinkTokens $tokens): BookingLinkController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
@@ -72,13 +70,7 @@ class BookingLinkControllerTest extends TestCase {
 			static fn (string $route, array $parameters): string => 'https://cloud.example/' . $route . '/' . $parameters['token']
 		);
 
-		return new BookingLinkController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			tokens: $tokens,
-			session: $session,
-			urls: $urls,
-			log: ($log ?? $this->createMock(originalClassName: BookingLinkLog::class))
-		);
+		return new BookingLinkController(request: $this->createMock(originalClassName: IRequest::class), tokens: $tokens, session: $session, urls: $urls);
 	}//end own()
 
 	/**
@@ -118,29 +110,6 @@ class BookingLinkControllerTest extends TestCase {
 	}//end testTheUserRevokesTheirOwnLink()
 
 	/**
-	 * The signed-in user reads the appointments booked through their own link.
-	 *
-	 * @return void
-	 */
-	public function testTheUserReadsTheBookingsMadeThroughTheirLink(): void {
-		$booking = [
-			'start' => '2026-11-17T10:30:00+01:00',
-			'end' => '2026-11-17T11:00:00+01:00',
-			'name' => 'Sanne Visser',
-			'channel' => 'phone',
-			'subject' => 'Quote Kerkstraat 12',
-		];
-		$log = $this->createMock(originalClassName: BookingLinkLog::class);
-		$log->expects($this->once())->method('recent')->with('daan')->willReturn([$booking]);
-
-		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
-		$response = $this->own(uid: 'daan', tokens: $tokens, log: $log)->booked();
-
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['results' => [$booking]], actual: $response->getData());
-	}//end testTheUserReadsTheBookingsMadeThroughTheirLink()
-
-	/**
 	 * Without a session user nothing is read or withdrawn.
 	 *
 	 * @return void
@@ -149,13 +118,10 @@ class BookingLinkControllerTest extends TestCase {
 		$tokens = $this->createMock(originalClassName: BookingLinkTokens::class);
 		$tokens->expects($this->never())->method('tokenFor');
 		$tokens->expects($this->never())->method('revoke');
-		$log = $this->createMock(originalClassName: BookingLinkLog::class);
-		$log->expects($this->never())->method('recent');
-		$controller = $this->own(uid: null, tokens: $tokens, log: $log);
+		$controller = $this->own(uid: null, tokens: $tokens);
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->show()->getStatus());
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->revoke()->getStatus());
-		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $controller->booked()->getStatus());
 	}//end testNoSessionIsUnauthorized()
 
 	/**
@@ -164,7 +130,7 @@ class BookingLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRoutesCarryTheirAccessAttributes(): void {
-		foreach (['show', 'revoke', 'booked'] as $method) {
+		foreach (['show', 'revoke'] as $method) {
 			$attributes = (new ReflectionMethod(BookingLinkController::class, $method))->getAttributes(NoAdminRequired::class);
 			$this->assertCount(expectedCount: 1, haystack: $attributes, message: $method);
 		}

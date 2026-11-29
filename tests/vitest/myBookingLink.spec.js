@@ -203,6 +203,6 @@ describe('My booking link', () => {
 		expect(routes).toContain("'name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST'")
 		expect(routes).toContain("'name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'")
 		expect(routes).toContain("'name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'")
-		expect(routes).toContain("'name' => 'bookingLink#booked', 'url' => '/api/booking-link/bookings', 'verb' => 'GET'")
+		expect(routes).toContain("'name' => 'bookingLinkBooked#index', 'url' => '/api/booking-link/bookings', 'verb' => 'GET'")
 	})
 })

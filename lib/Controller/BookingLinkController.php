@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Service\BookingLink\BookingLinkLog;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkTokens;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -50,14 +49,12 @@ class BookingLinkController extends Controller {
 	 * @param BookingLinkTokens $tokens  The link tokens.
 	 * @param IUserSession      $session The signed-in user.
 	 * @param IURLGenerator     $urls    Builds the link's slots address.
-	 * @param BookingLinkLog    $log     The bookings made through the link.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly BookingLinkTokens $tokens,
 		private readonly IUserSession $session,
 		private readonly IURLGenerator $urls,
-		private readonly BookingLinkLog $log,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -103,24 +100,4 @@ class BookingLinkController extends Controller {
 		$this->tokens->revoke(userId: $uid);
 		return new JSONResponse(['revoked' => true]);
 	}//end revoke()
-
-	/**
-	 * The appointments booked through the signed-in user's link, the latest first.
-	 *
-	 * Switching a link off keeps the list: the appointments stay in the calendar.
-	 *
-	 * @return JSONResponse `results`: per booking `start`, `end`, `name`, `channel` (`phone`, `video`,
-	 *                      `desk` or empty) and `subject`.
-	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
-	 */
-	#[NoAdminRequired]
-	public function booked(): JSONResponse {
-		$uid = $this->session->getUser()?->getUID();
-		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		return new JSONResponse(['results' => $this->log->recent(owner: $uid)]);
-	}//end booked()
 }//end class
