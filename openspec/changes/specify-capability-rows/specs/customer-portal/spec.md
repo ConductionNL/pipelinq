@@ -89,6 +89,13 @@ The portal SHALL list a client's own invoices, contracts, orders and quotes, new
 - WHEN they open Invoices in the portal
 - THEN the three invoices are listed with number, date, amount and status, newest first
 
+#### Scenario: A bookkeeping invoice downloads as its PDF
+
+- GIVEN a client whose bookkeeping invoice VF-2026-0042 is listed in the portal
+- WHEN they download it
+- THEN the portal serves the PDF the bookkeeping app makes for that invoice
+- AND an invoice of another customer is refused before any PDF is made
+
 #### Scenario: A record type that is switched off
 
 - GIVEN a tenant that has not switched on orders
