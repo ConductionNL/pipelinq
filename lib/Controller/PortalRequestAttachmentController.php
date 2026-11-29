@@ -32,6 +32,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
@@ -74,6 +75,7 @@ class PortalRequestAttachmentController extends PortalApiController {
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	#[PublicPage]
+	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function attach(string $id): JSONResponse {
