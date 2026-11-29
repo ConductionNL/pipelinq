@@ -176,6 +176,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalMfaServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalOrderServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalProfileServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
@@ -337,6 +338,7 @@ use OCA\Pipelinq\Service\Portal\PortalMfaService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalOrderService;
 use OCA\Pipelinq\Service\Portal\PortalProfileService;
+use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCA\Pipelinq\Service\Portal\PortalRequestGuard;
 use OCA\Pipelinq\Service\Portal\PortalRequestService;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
@@ -427,6 +429,7 @@ final class ContractBindings {
 		$this->registerClientContracts(context: $context);
 		$this->registerMyWorkContracts(context: $context);
 		$this->registerTelephonyContracts(context: $context);
+		$this->registerPortalContracts(context: $context);
 		$context->registerServiceAlias(CoachingPointAgreementInterface::class, CoachingPointAgreement::class);
 		$context->registerServiceAlias(CompetitorWatchServiceInterface::class, CompetitorWatchService::class);
 		$context->registerServiceAlias(ComplianceServiceInterface::class, ComplianceService::class);
@@ -533,22 +536,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(PhoneHistoryServiceInterface::class, PhoneHistoryService::class);
 		$context->registerServiceAlias(PhysicalAddressRendererInterface::class, PhysicalAddressRenderer::class);
 		$context->registerServiceAlias(PointsLedgerServiceInterface::class, PointsLedgerService::class);
-		$context->registerServiceAlias(PortalAccountServiceInterface::class, PortalAccountService::class);
-		$context->registerServiceAlias(PortalAuditServiceInterface::class, PortalAuditService::class);
-		$context->registerServiceAlias(PortalAuthServiceInterface::class, PortalAuthService::class);
-		$context->registerServiceAlias(PortalCleanupServiceInterface::class, PortalCleanupService::class);
-		$context->registerServiceAlias(PortalContractServiceInterface::class, PortalContractService::class);
-		$context->registerServiceAlias(PortalDelegationServiceInterface::class, PortalDelegationService::class);
-		$context->registerServiceAlias(PortalExportServiceInterface::class, PortalExportService::class);
-		$context->registerServiceAlias(PortalInvoiceServiceInterface::class, PortalInvoiceService::class);
-		$context->registerServiceAlias(PortalMfaServiceInterface::class, PortalMfaService::class);
-		$context->registerServiceAlias(PortalObjectRepositoryInterface::class, PortalObjectRepository::class);
-		$context->registerServiceAlias(PortalOrderServiceInterface::class, PortalOrderService::class);
-		$context->registerServiceAlias(PortalProfileServiceInterface::class, PortalProfileService::class);
-		$context->registerServiceAlias(PortalRequestGuardInterface::class, PortalRequestGuard::class);
-		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
-		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
-		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
 		$context->registerServiceAlias(PosBookkeepingServiceInterface::class, PosBookkeepingService::class);
 		$context->registerServiceAlias(PosCartRepricerInterface::class, PosCartRepricer::class);
 		$context->registerServiceAlias(PosCustomerLinkServiceInterface::class, PosCustomerLinkService::class);
@@ -689,4 +676,33 @@ final class ContractBindings {
 		$context->registerServiceAlias(DialLineReaderInterface::class, DialLineReader::class);
 		$context->registerServiceAlias(IncomingCallFinderInterface::class, IncomingCallFinder::class);
 	}//end registerTelephonyContracts()
+
+	/**
+	 * Alias the customer portal contracts to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPortalContracts(IRegistrationContext $context): void {
+		$context->registerServiceAlias(PortalAccountServiceInterface::class, PortalAccountService::class);
+		$context->registerServiceAlias(PortalAuditServiceInterface::class, PortalAuditService::class);
+		$context->registerServiceAlias(PortalAuthServiceInterface::class, PortalAuthService::class);
+		$context->registerServiceAlias(PortalCleanupServiceInterface::class, PortalCleanupService::class);
+		$context->registerServiceAlias(PortalContractServiceInterface::class, PortalContractService::class);
+		$context->registerServiceAlias(PortalDelegationServiceInterface::class, PortalDelegationService::class);
+		$context->registerServiceAlias(PortalExportServiceInterface::class, PortalExportService::class);
+		$context->registerServiceAlias(PortalInvoiceServiceInterface::class, PortalInvoiceService::class);
+		$context->registerServiceAlias(PortalMfaServiceInterface::class, PortalMfaService::class);
+		$context->registerServiceAlias(PortalObjectRepositoryInterface::class, PortalObjectRepository::class);
+		$context->registerServiceAlias(PortalOrderServiceInterface::class, PortalOrderService::class);
+		$context->registerServiceAlias(PortalProfileServiceInterface::class, PortalProfileService::class);
+		$context->registerServiceAlias(PortalRequestAttachmentsInterface::class, PortalRequestAttachments::class);
+		$context->registerServiceAlias(PortalRequestGuardInterface::class, PortalRequestGuard::class);
+		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
+		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
+		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
+	}//end registerPortalContracts()
 }//end class
