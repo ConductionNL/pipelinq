@@ -88,7 +88,8 @@ class SftpExportAdapterTest extends TestCase {
 		$this->assertSame(expected: self::SOURCE, actual: $this->calls[0]['source']);
 		$this->assertSame(expected: 'pipelinq/ticket/2026-11-29.csv', actual: $this->calls[0]['path']);
 		$this->assertSame(expected: "id,title\n1,Lekkage\n", actual: $this->calls[0]['bytes']);
-		$this->assertSame(expected: [['id' => 'src-1', 'register' => 'integriq', 'schema' => 'source', 'render' => false, 'rbac' => false, 'multitenancy' => false]], actual: $this->reads);
+		$read = ['id' => 'src-1', 'register' => 'integriq', 'schema' => 'source', 'render' => false, 'rbac' => false, 'multitenancy' => false];
+		$this->assertSame(expected: [$read], actual: $this->reads);
 	}//end testTheFileIsDeliveredOntoTheSourcesServer()
 
 	/**
