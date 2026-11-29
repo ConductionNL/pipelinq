@@ -10437,7 +10437,8 @@ OC.L10N.register(
         "Search a lead": "Zoek een lead",
         "Timer": "Timer",
         "What did you work on?": "Waar heb je aan gewerkt?",
-        "Write down your hours, also without a connection.": "Noteer je uren, ook zonder verbinding."
+        "Write down your hours, also without a connection.": "Noteer je uren, ook zonder verbinding.",
+        "Write down your hours on your phone, also without a connection.": "Noteer je uren op je telefoon, ook zonder verbinding."
     },
     "nplurals=2; plural=(n != 1);"
 )

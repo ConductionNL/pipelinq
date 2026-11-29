@@ -11,7 +11,8 @@
 			"type": "custom",
 			"title": "Timer",
 			"component": "MobileTimerView",
-			"config": {}
+			"config": {},
+			"_note": "Board PqMobiel: a client-or-lead picker beside the time-tracker leaf's capture widget (nextcloud-vue CnTimeCapture), which keeps each capture in the offline queue pipelinq-time and books it as a TimeManager time entry through OpenRegister once there is a connection. Custom because a running timer with Start, Pause and Stop is no declarative primitive."
 		}
 	],
 	"menu": [

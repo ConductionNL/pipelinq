@@ -151,7 +151,7 @@ describe('the full profile', () => {
 		})
 	})
 
-	it('still counts 57 entries: 44 main, 3 footer, 10 settings, 0 integrations', () => {
+	it('still counts 58 entries: 45 main, 3 footer, 10 settings, 0 integrations', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
@@ -168,9 +168,10 @@ describe('the full profile', () => {
 		// (products-price-lists) sits next to Products. My booking link
 		// (specify-capability-rows 34.1) sits under Appointments. Intake forms
 		// (website-forms-submit-into-tickets 3.5) sits in the settings next to
-		// Website submissions, as PqIntakeFormulier draws it.
-		expect(flat(menu)).toHaveLength(57)
-		expect(count('main')).toBe(44)
+		// Website submissions, as PqIntakeFormulier draws it. The mobile timer
+		// (time-entry-mobile-offline 2.1, board PqMobiel) is a main entry of its own.
+		expect(flat(menu)).toHaveLength(58)
+		expect(count('main')).toBe(45)
 		expect(count('footer')).toBe(3)
 		expect(count('settings')).toBe(10)
 		expect(count('integrations')).toBe(0)
@@ -495,11 +496,11 @@ describe('the simple profile', () => {
 		expect(routes).toHaveLength(fullReports.config.cards.length + 1)
 	})
 
-	it('builds the same 113 pages as the full profile, so every route stays', () => {
+	it('builds the same 114 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		const full = build(fullFile)
 		expect(ids(built)).toEqual(ids(full))
-		expect(built.pages).toHaveLength(113)
+		expect(built.pages).toHaveLength(114)
 		expect(built.pages.map((page) => page.route)).toEqual(
 			full.pages.map((page) => page.route),
 		)
