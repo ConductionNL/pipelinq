@@ -16,6 +16,7 @@ import { createNameFormatter } from './nameFormatters.js'
 import { currencyOr } from './reportingCurrency.js'
 import { createUserDisplayNameFormatter } from './userDisplayName.js'
 import { MARKETING_FORMATTERS } from './valueFormatters.js'
+import { WEB_FORM_FORMATTERS } from './webFormFormatters.js'
 
 /**
  * Format an amount in the row's own currency (`row.currency`), or in the
@@ -414,6 +415,7 @@ export const CELL_FORMATTERS = {
 	timeOfDay,
 	exportMoment: (value) => exportMoment(value),
 	exportSchedule: (value) => exportSchedule(value),
+	...WEB_FORM_FORMATTERS,
 }
 
 /**
