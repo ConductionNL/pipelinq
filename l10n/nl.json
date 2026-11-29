@@ -10595,16 +10595,11 @@
         "Forbidden": "Geen toegang",
         "Authentication required": "Aanmelden vereist",
         "Address reveal could not be recorded": "Het tonen van het adres kon niet worden vastgelegd",
-        "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.",
         "Not authorized to modify this task": "Geen toestemming om deze taak te wijzigen",
         "Only administrators may reassign tasks": "Alleen beheerders mogen taken opnieuw toewijzen",
         "Write-back to Contacts did not complete": "Terugschrijven naar Contacten is niet voltooid",
         "Operation failed": "Bewerking mislukt",
         "Insufficient permissions": "Onvoldoende rechten",
-        "Parameters \"from\" en \"to\" zijn verplicht (YYYY-MM-DD).": "Parameters \"from\" en \"to\" zijn verplicht (YYYY-MM-DD).",
-        "Alleen administrators kunnen exporteren naar de Belastingdienst.": "Alleen administrators kunnen exporteren naar de Belastingdienst.",
-        "Authenticatie vereist.": "Authenticatie vereist.",
-        "Onverwachte fout in de audit log.": "Onverwachte fout in de audit log.",
         "That does not look like an email address": "Dat lijkt geen e-mailadres",
         "Check your inbox. We sent you a link to confirm.": "Kijk in uw inbox. We hebben u een link gestuurd om te bevestigen.",
         "You are subscribed": "U bent aangemeld",
@@ -10628,7 +10623,6 @@
         "Not authorized or note not found": "Geen toestemming of notitie niet gevonden",
         "zReportId is required": "zReportId is verplicht",
         "customer UUID is required": "klant-UUID is verplicht",
-        "Betaalmethode niet geconfigureerd": "Betaalmethode niet geconfigureerd",
         "Invalid webhook signature": "Ongeldige webhook-handtekening",
         "Staff and PIN are required": "Medewerker en pincode zijn verplicht",
         "Manager privileges required": "Managerrechten vereist",
@@ -10684,6 +10678,12 @@
         "Chamber of Commerce no.": "KvK-nr.",
         "Invoice date": "Factuurdatum",
         "Transaction reference": "Transactiereferentie",
-        "You asked to receive %1$s.\n\nOpen this link to confirm. If you did not ask for this, ignore this message and nothing happens.\n\n%2$s\n\n%3$s": "U hebt gevraagd om %1$s te ontvangen.\n\nOpen deze link om te bevestigen. Hebt u hier niet om gevraagd, negeer dit bericht dan; er gebeurt niets.\n\n%2$s\n\n%3$s"
+        "You asked to receive %1$s.\n\nOpen this link to confirm. If you did not ask for this, ignore this message and nothing happens.\n\n%2$s\n\n%3$s": "U hebt gevraagd om %1$s te ontvangen.\n\nOpen deze link om te bevestigen. Hebt u hier niet om gevraagd, negeer dit bericht dan; er gebeurt niets.\n\n%2$s\n\n%3$s",
+        "Parameters \"from\" and \"to\" are required (YYYY-MM-DD).": "Parameters \"from\" en \"to\" zijn verplicht (YYYY-MM-DD).",
+        "Only administrators can export to the Belastingdienst.": "Alleen administrators kunnen exporteren naar de Belastingdienst.",
+        "Authentication required.": "Authenticatie vereist.",
+        "Unexpected error in the audit log.": "Onverwachte fout in de audit log.",
+        "Payment method not configured": "Betaalmethode niet geconfigureerd",
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond."
     }
 }

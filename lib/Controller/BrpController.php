@@ -738,8 +738,7 @@ class BrpController extends Controller {
 			[
 				'error' => $this->l10n->t('Address reveal could not be recorded'),
 				'errorMessage' => $this->l10n->t(
-					'De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. '
-					. 'Het adres is daarom niet getoond.'
+					'The reveal could not be recorded in the BSN audit log, so the address is not shown.'
 				),
 			],
 			Http::STATUS_INTERNAL_SERVER_ERROR

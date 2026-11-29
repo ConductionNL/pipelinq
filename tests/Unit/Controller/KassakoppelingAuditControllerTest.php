@@ -285,7 +285,7 @@ class KassakoppelingAuditControllerTest extends TestCase {
 
 		$response = $this->controller->verify('aud-1');
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertArrayHasKey('error', $response->getData());
+		$this->assertSame(['error' => 'Unexpected error in the audit log.'], $response->getData());
 
 	}//end testVerifyUnexpectedExceptionMapsTo500()
 
@@ -378,9 +378,9 @@ class KassakoppelingAuditControllerTest extends TestCase {
 	 */
 	public function testExportAnswersExactly(): void {
 		$cases = [
-			'no session' => [null, false, [], null, [401, ['error' => 'Authenticatie vereist.']], []],
-			'not an admin' => ['john', false, ['from' => '2026-05-01', 'to' => '2026-05-31'], null, [403, ['error' => 'Alleen administrators kunnen exporteren naar de Belastingdienst.']], []],
-			'no end date' => ['admin', true, ['from' => '2026-05-01'], null, [400, ['error' => 'Parameters "from" en "to" zijn verplicht (YYYY-MM-DD).']], []],
+			'no session' => [null, false, [], null, [401, ['error' => 'Authentication required.']], []],
+			'not an admin' => ['john', false, ['from' => '2026-05-01', 'to' => '2026-05-31'], null, [403, ['error' => 'Only administrators can export to the Belastingdienst.']], []],
+			'no end date' => ['admin', true, ['from' => '2026-05-01'], null, [400, ['error' => 'Parameters "from" and "to" are required (YYYY-MM-DD).']], []],
 			'bad input' => ['admin', true, ['from' => '2026-05-01', 'to' => 'x'], new \OCP\AppFramework\OCS\OCSBadRequestException('Invalid date'), [422, ['error' => 'Invalid date']], []],
 			'failure' => ['admin', true, ['from' => '2026-05-01', 'to' => '2026-05-31'], new \RuntimeException('disk full'), [500, ['error' => 'Belastingdienst export mislukt.']], [['KassakoppelingAuditController::export failed', ['exception' => 'disk full']]]],
 		];
