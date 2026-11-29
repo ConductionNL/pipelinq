@@ -102,6 +102,7 @@ test('Make a letter is offered only when filinq can make one', async ({ page }) 
 	const client = await create(page, 'client', {
 		name: `${RUN} Bakkerij De Jong`,
 		type: 'organization',
+		contactsUid: `e2e-letter-${Date.now()}`,
 	})
 	await gotoAppRoute(page, `/clients/${client}`)
 	await openActions(page)
@@ -138,6 +139,7 @@ test('a letter from a template downloads and is logged on the client', async ({
 	const client = await create(page, 'client', {
 		name: `${RUN} Bakkerij De Jong`,
 		type: 'organization',
+		contactsUid: `e2e-letter-${Date.now()}`,
 	})
 	await gotoAppRoute(page, `/clients/${client}`)
 	await openActions(page)
@@ -183,6 +185,7 @@ test('a letter from a ticket hangs under that ticket', async ({ page }) => {
 	const client = await create(page, 'client', {
 		name: `${RUN} Resident`,
 		type: 'person',
+		contactsUid: `e2e-letter-${Date.now()}`,
 	})
 	const ticket = await create(page, 'ticket', {
 		title: `${RUN} Oven repair`,
