@@ -191,7 +191,11 @@ class CallMirror implements CallMirrorInterface {
 		$row = $this->row->build(call: $call, now: $now);
 		$row['inPipelinq'] = array_slice($this->resolver->inPipelinq(e164: $row['callerNumber']), 0, MirroredCallRow::MAX_MATCHES);
 		// The identifiers are asked for and dropped: only where a match lives is stored.
-		$identifiers = is_array($call['callerIdentifiers'] ?? null) === true ? $call['callerIdentifiers'] : [];
+		$identifiers = [];
+		if (is_array($call['callerIdentifiers'] ?? null) === true) {
+			$identifiers = $call['callerIdentifiers'];
+		}
+
 		$row['elsewhere'] = $this->resolver->elsewhere(e164: $row['callerNumber'], identifiers: $identifiers);
 
 		return $row;

@@ -55,16 +55,6 @@ class ElsewhereResolver {
 	];
 
 	/**
-	 * Klantinteracties `codeSoortObjectId` values per identifier kind.
-	 */
-	private const SOORT = [
-		'bsn' => 'bsn',
-		'kvk' => 'kvk',
-		'kvk_nummer' => 'kvk',
-		'kvknummer' => 'kvk',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Finds OpenRegister's identifier match at run time.
@@ -106,80 +96,6 @@ class ElsewhereResolver {
 
 		return array_slice(array_values($matches), 0, MirroredCallRow::MAX_MATCHES);
 	}//end elsewhere()
-
-	/**
-	 * The BSN and KVK numbers of the party integriq resolved, without the party itself.
-	 *
-	 * Reads Klantinteracties `partijIdentificatoren`, nested
-	 * (`partijIdentificator.codeSoortObjectId` / `objectId`) or flat. An entry
-	 * without a kind counts by its shape: nine digits is a BSN, eight a KVK
-	 * number. Anything else is not asked for.
-	 *
-	 * @param mixed $caller The resolved party, or null.
-	 *
-	 * @return array<int, array{kind: string, value: string}>
-	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
-	 */
-	public static function identifiersOf(mixed $caller): array {
-		$entries = is_array($caller) === true ? ($caller['partijIdentificatoren'] ?? []) : [];
-		if (is_array($entries) === false) {
-			return [];
-		}
-
-		$found = [];
-		foreach ($entries as $entry) {
-			$identifier = self::identifierOf(entry: $entry);
-			if ($identifier !== null) {
-				$found[$identifier['kind'] . ':' . $identifier['value']] = $identifier;
-			}
-		}
-
-		return array_values($found);
-	}//end identifiersOf()
-
-	/**
-	 * One identifier of a `partijIdentificatoren` entry, or null.
-	 *
-	 * @param mixed $entry The entry.
-	 *
-	 * @return array{kind: string, value: string}|null
-	 */
-	private static function identifierOf(mixed $entry): ?array {
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$inner = is_array($entry['partijIdentificator'] ?? null) === true ? $entry['partijIdentificator'] : $entry;
-		$value = $inner['objectId'] ?? null;
-		if (is_string($value) === false || preg_match('/^[0-9]{8,9}$/', $value) !== 1) {
-			return null;
-		}
-
-		$kind = self::kindOf(soort: ($inner['codeSoortObjectId'] ?? ''), value: $value);
-		if ($kind === null) {
-			return null;
-		}
-
-		return ['kind' => $kind, 'value' => $value];
-	}//end identifierOf()
-
-	/**
-	 * The identifier kind of a `codeSoortObjectId`, or by the value's shape when it names none.
-	 *
-	 * @param mixed $soort The `codeSoortObjectId`.
-	 * @param string $value The digits.
-	 *
-	 * @return string|null bsn, kvk, or null for a kind pipelinq does not ask for.
-	 */
-	private static function kindOf(mixed $soort, string $value): ?string {
-		$soort = is_string($soort) === true ? strtolower(trim($soort)) : '';
-		if ($soort !== '') {
-			return self::SOORT[$soort] ?? null;
-		}
-
-		return strlen($value) === 9 ? 'bsn' : 'kvk';
-	}//end kindOf()
 
 	/**
 	 * The matches of one identifier, pipelinq's own rows left out (those are "In pipelinq").
@@ -247,7 +163,12 @@ class ElsewhereResolver {
 			return '';
 		}
 
-		return mb_substr(trim((string)preg_replace('/[\x00-\x1F\x7F]/u', '', $value)), 0, $max);
+		$clean = preg_replace('/[\x00-\x1F\x7F]/u', '', $value);
+		if (is_string($clean) === false) {
+			return '';
+		}
+
+		return mb_substr(trim($clean), 0, $max);
 	}//end bounded()
 
 	/**
@@ -267,6 +188,10 @@ class ElsewhereResolver {
 			return null;
 		}
 
-		return (is_object($seam) === true && method_exists($seam, 'findByIdentifier') === true) ? $seam : null;
+		if (is_object($seam) === false || method_exists($seam, 'findByIdentifier') === false) {
+			return null;
+		}
+
+		return $seam;
 	}//end seam()
 }//end class

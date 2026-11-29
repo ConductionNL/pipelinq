@@ -117,7 +117,11 @@ class CallEventListenerTest extends TestCase {
 		// The identifier goes to the "Elsewhere" match only; the party itself is not handed on.
 		$withoutIdentifiers = $handed;
 		unset($withoutIdentifiers['callerIdentifiers']);
-		$this->assertStringNotContainsString('123456782', (string)json_encode($withoutIdentifiers), 'An identifier of the party is handed on only for the match.');
+		$this->assertStringNotContainsString(
+			needle: '123456782',
+			haystack: (string)json_encode($withoutIdentifiers),
+			message: 'An identifier of the party is handed on only for the match.'
+		);
 	}//end testARingingEventIsHandedToTheMirror()
 
 	/**
