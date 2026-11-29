@@ -172,8 +172,33 @@ class ExportDataService extends AbstractExportService {
 		}
 
 		$this->narrowRows(run: $run);
+		$this->emptyFieldsThatLeftTheSchema(run: $run, schemaKey: $schemaKey);
 		return $this->describeFile(run: $run, schemaSlug: $schemaSlug);
 	}//end extractSchema()
+
+	/**
+	 * Empty the columns the source schema no longer has, and note them.
+	 *
+	 * An object keeps a removed field's value, so without this the export goes
+	 * on writing the old value and the snapshot never shows the removal. When
+	 * the schema cannot be read, the rows stay as they are.
+	 *
+	 * @param SchemaExtractRun $run       The extraction.
+	 * @param string           $schemaKey The schema config key.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 */
+	private function emptyFieldsThatLeftTheSchema(SchemaExtractRun $run, string $schemaKey): void {
+		$fields = (new ExportSchemaFields(container: $this->container))->fieldsOf(schemaId: $this->config(schemaKey: $schemaKey)[1]);
+		if ($fields === null) {
+			return;
+		}
+
+		$run->leftSchema = ExportSchemaFields::leftSchema(rows: $run->rows, fields: $fields);
+		$run->rows       = ExportSchemaFields::emptied(rows: $run->rows, left: $run->leftSchema);
+	}//end emptyFieldsThatLeftTheSchema()
 
 	/**
 	 * The schema key of a slug that is well-formed and configured in this register.
@@ -260,7 +285,7 @@ class ExportDataService extends AbstractExportService {
 			'compression_used' => $compression,
 			'watermark_to' => $run->watermarkTo,
 			'dropped_columns' => $run->droppedColumns,
-			'column_definitions' => $this->columnDefinitions(rows: $run->rows),
+			'column_definitions' => array_diff_key($this->columnDefinitions(rows: $run->rows), array_flip($run->leftSchema)),
 		];
 	}//end describeFile()
 
