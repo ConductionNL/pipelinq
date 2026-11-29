@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
+use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\LandingPageProvisioningService;
@@ -125,7 +127,9 @@ class LandingPageProvisioningServiceTest extends TestCase {
 
 		$campaigns = new CampaignService($this->store, $appConfig, new CampaignLinkDecorator($appConfig));
 
-		return new class ($installed, $dispatcher, $campaigns, $appConfig, $l10n, $this->createMock(LoggerInterface::class)) extends LandingPageProvisioningService {
+		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination());
+
+		return new class ($installed, $dispatcher, $campaigns, $appConfig, $forms, $this->createMock(LoggerInterface::class)) extends LandingPageProvisioningService {
 
 			/**
 			 * @param bool $installed What the probe answers.

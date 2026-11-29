@@ -90,6 +90,8 @@ class CampaignLandingForm {
 	 * The language the form's texts are in.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-creates-its-landing-page-in-portaliq
 	 */
 	public function languageCode(): string {
 		return $this->l10n->getLanguageCode();
