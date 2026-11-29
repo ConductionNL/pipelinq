@@ -120,7 +120,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 				$aliases[$alias] = $target;
 			}
 		);
-		$context->expects($this->exactly(5))->method('registerService')->willReturnCallback(
+		$context->expects($this->exactly(count: 5))->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
@@ -130,8 +130,14 @@ class ServiceRegistrarCoverageTest extends TestCase {
 
 		$this->assertSame(LogBerichtenboxAdapter::class, $aliases[BerichtenboxAdapterInterface::class] ?? null);
 		$this->assertSame(
-			[PipelinqBsnIdentityVerifyProvider::class, PipelinqApRegulatorEscalateProvider::class, AvailabilityService::class, BookingService::class, PipelinqEvidenceSourceProvider::class],
-			array_keys($factories)
+			expected: [
+				PipelinqBsnIdentityVerifyProvider::class,
+				PipelinqApRegulatorEscalateProvider::class,
+				AvailabilityService::class,
+				BookingService::class,
+				PipelinqEvidenceSourceProvider::class,
+			],
+			actual: array_keys($factories)
 		);
 
 		$container = $this->container(
@@ -146,12 +152,15 @@ class ServiceRegistrarCoverageTest extends TestCase {
 
 		// The DSAR evidence provider is built without its ticket resolver (nothing of OpenRegister's object service).
 		$evidenceContainer = $this->container(
-			[
-				\OCP\IAppConfig::class => $this->createMock(\OCP\IAppConfig::class),
-				LoggerInterface::class => $this->createMock(LoggerInterface::class),
+			services: [
+				\OCP\IAppConfig::class => $this->createMock(originalClassName: \OCP\IAppConfig::class),
+				LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
 			]
 		);
-		$this->assertInstanceOf(PipelinqEvidenceSourceProvider::class, $factories[PipelinqEvidenceSourceProvider::class]($evidenceContainer));
+		$this->assertInstanceOf(
+			expected: PipelinqEvidenceSourceProvider::class,
+			actual: $factories[PipelinqEvidenceSourceProvider::class]($evidenceContainer)
+		);
 	}//end testRegisterBindsBerichtenboxAndTheGdprProviderFactories()
 
 	/**
@@ -240,7 +249,7 @@ class ServiceRegistrarCoverageTest extends TestCase {
 	 */
 	public function testBootSurvivesAnEmptyContainer(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(3))->method('get')->willThrowException(new RuntimeException('absent'));
+		$container->expects($this->exactly(count: 3))->method('get')->willThrowException(new RuntimeException('absent'));
 
 		(new ServiceRegistrar())->boot($container);
 	}//end testBootSurvivesAnEmptyContainer()

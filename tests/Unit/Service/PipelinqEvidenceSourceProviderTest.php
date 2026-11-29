@@ -268,10 +268,10 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: new NullLogger(),
 			objectService: $this->objectService,
-			mcp: new McpAnswer(new NullLogger()),
+			mcp: new McpAnswer(logger: new NullLogger()),
 		);
 		$asked = [];
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($tickets, &$asked): object {
 				$asked[] = $id;
@@ -283,7 +283,7 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			}
 		);
 		$lazy = new PipelinqEvidenceSourceProvider(appConfig: $this->appConfig, container: $container, logger: new NullLogger());
-		self::assertSame([], $asked);
+		self::assertSame(expected: [], actual: $asked);
 
 		$lazyIds = array_map(
 			static fn ($i): string => (string)($i->getPayload()['objectId'] ?? ''),
@@ -294,9 +294,9 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 			$this->provider->harvest('case-1', ['subjectId' => 'subject-1', 'subjectType' => 'contact'])
 		);
 
-		self::assertSame($eagerIds, $lazyIds);
-		self::assertContains('req-1', $lazyIds);
-		self::assertContains(TicketService::class, $asked);
+		self::assertSame(expected: $eagerIds, actual: $lazyIds);
+		self::assertContains(needle: 'req-1', haystack: $lazyIds);
+		self::assertContains(needle: TicketService::class, haystack: $asked);
 	}//end testWithoutATicketResolverTheContainersIsUsed()
 
 	/**
