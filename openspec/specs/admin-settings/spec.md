@@ -820,7 +820,7 @@ Deleting a skill or an agent profile SHALL ask in CnDeleteDialog, which names th
 @e2e exclude covered by tests/vitest/adminDeleteDialog.spec.js.
 
 ### Requirement: The admin page splits into tabs
-The Pipelinq admin page MUST draw a tab strip with the tabs Algemeen, Koppelingen, Integraties, Kassa, Marketing en gegevens and Klantportaal, MUST mount only the open tab's sections, and MUST keep every section the page had on one of the tabs. The open tab MUST be in the address fragment (`#<id>`, ADR-004 Settings), a link written as `?tab=<id>` MUST still open that tab, and the title and the path MUST name it.
+The Pipelinq admin page MUST draw a tab strip with the tabs Algemeen, Koppelingen, Integraties, Kassa, Marketing en gegevens and Klantportaal, MUST mount only the open tab's sections, and MUST keep every section the page had on one of the tabs. The open tab MUST be in the address fragment (`#<id>`, ADR-004 Settings), a link written as `?tab=<id>` MUST still open that tab, and the title and the path MUST name it. Each tab MUST be drawn by its own component, and a tab's reads (such as the xWiki status check on Koppelingen) MUST start only when that tab is open.
 
 #### Scenario: An admin opens the Kassa tab
 @e2e exclude Asserted in tests/vitest/adminSettingsTabs.spec.js; the pixel check against board PqBeheerKassa covers the drawn page.
@@ -842,6 +842,13 @@ The Pipelinq admin page MUST draw a tab strip with the tabs Algemeen, Koppelinge
 - **WHEN** the page loads
 - **THEN** the address MUST read /settings/admin/pipelinq#connections
 - **AND** the Koppelingen tab MUST be open and the page MUST scroll to the telephony section once it renders
+
+#### Scenario: Algemeen does not check xWiki
+@e2e exclude Asserted in tests/vitest/adminSettingsMounted.spec.js (a lazy shell that draws only Algemeen) and tests/vitest/adminSettingsLogic.spec.js.
+- **GIVEN** an administrator on /settings/admin/pipelinq
+- **WHEN** the page opens on Algemeen
+- **THEN** the page MUST NOT request /apps/pipelinq/api/xwiki/status
+- **AND** opening Koppelingen MUST check xWiki once and show whether it is reachable
 
 ### Requirement: The Advanced page shows the menu as it is set
 

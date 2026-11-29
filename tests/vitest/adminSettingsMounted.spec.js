@@ -3,13 +3,15 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page (Settings.vue), mounted with every section stubbed: on load
- * it reads the settings, the lead sources and request channels and probes
- * xWiki; the register mapping's save, the lead-source and request-channel
- * managers, the settings sections' saves and the xWiki form are wired to the
- * stores they say they are.
+ * The admin page (Settings.vue and its tab components), mounted with every
+ * tab drawn: on load it reads the settings, the lead sources and request
+ * channels and probes xWiki; the register mapping's save, the lead-source and
+ * request-channel managers, the settings sections' saves and the xWiki form
+ * are wired to the stores they say they are, and what a tab saves reaches
+ * the page's configuration.
  *
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-settings-ui/tasks.md#task-75
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
@@ -169,6 +171,22 @@ describe('the admin page, mounted', () => {
 		expect(wrapper.text()).toContain('(version 16.4)')
 	})
 
+	it('checks xWiki only once the Koppelingen tab is open', async () => {
+		// A lazy shell: only Algemeen, the default slot, is drawn.
+		const LazyShell = { ...Shell, render() { return h('div', this.$slots.default()) } }
+		const wrapper = mount(Settings, {
+			global: {
+				stubs: { CnAdminSettingsShell: LazyShell, NcTextField: TextField, NcButton: Button },
+				mocks: { t: globalThis.t },
+			},
+		})
+		await flushPromises()
+
+		expect(stores.leadSources.fetchSources).toHaveBeenCalledTimes(1)
+		expect(globalThis.fetch).not.toHaveBeenCalled()
+		expect(wrapper.findComponent({ name: 'PipelinqAdminConnectionsTab' }).exists()).toBe(false)
+	})
+
 	it('skips the tag lists without a register and xWiki for a non-admin', async () => {
 		stores.settings.fetchSettings.mockResolvedValue({ config: {} })
 		stores.settings.isAdmin = false
@@ -232,11 +250,12 @@ describe('the admin page, mounted', () => {
 		await flushPromises()
 		expect(stores.settings.saveSettings).toHaveBeenCalledWith(expect.objectContaining({ xwiki_default_space: 'Handboek', xwiki_cache_ttl: '600' }))
 		expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+		expect(wrapper.vm.config).toEqual({ register: 'pipelinq' })
 
 		xwiki({ available: false, source: 'openregister' })
 		button('Test connection').vm.$emit('click')
 		await flushPromises()
-		expect(wrapper.vm.xwikiMessageType).toBe('warning')
+		expect(wrapper.findComponent({ name: 'PipelinqAdminConnectionsTab' }).vm.xwikiMessageType).toBe('warning')
 		expect(wrapper.text()).toContain('The optional xWiki Nextcloud app is not installed.')
 	})
 	it('counts the objects that use a source or channel before one is removed', async () => {
