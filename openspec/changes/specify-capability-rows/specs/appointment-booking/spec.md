@@ -17,6 +17,13 @@ The system SHALL give a user a shareable booking link whose page offers only the
 - THEN Tuesday 11:00 is not offered
 - AND after the recipient picks Tuesday 10:00, an event at that time with the recipient's name is in the user's calendar
 
+#### Scenario: The booking link goes into a ticket reply
+
+- GIVEN a saved reply for the portal with the text "Pick a moment that suits you: {{agent.bookingLink}}"
+- WHEN an agent picks it in the answer to the customer on a ticket
+- THEN the answer holds the agent's own booking link in place of the placeholder
+- @e2e exclude covered by tests/vitest/savedReplyPicker.spec.js (the picker fills the link it reads from GET /api/booking-link)
+
 ### Requirement: A walk-in visitor gets a queue number
 
 A new walk-in ticket SHALL get the next queue number of that day, shown to the visitor when they are added. Call next SHALL show the number of the visitor being called. Numbers start again at 1 each day.
