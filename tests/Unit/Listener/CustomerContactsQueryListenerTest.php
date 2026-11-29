@@ -69,24 +69,28 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 * @return CustomerContactsQueryListener
 	 */
 	private function listener(?string $actingUser='anna', bool $configured=true): CustomerContactsQueryListener {
-		$this->objects = $this->createMock(ObjectServiceInterface::class);
+		$this->objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 
-		$tickets = $this->createMock(TicketServiceInterface::class);
-		$tickets->method('isConfigured')->willReturn($configured);
-		$tickets->method('getRegisterId')->willReturn('7');
-		$tickets->method('getSchemaId')->willReturn('12');
-		$tickets->method('getObjectService')->willReturn($this->objects);
+		$tickets = $this->createMock(originalClassName: TicketServiceInterface::class);
+		$tickets->method('isConfigured')->willReturn(value: $configured);
+		$tickets->method('getRegisterId')->willReturn(value: '7');
+		$tickets->method('getSchemaId')->willReturn(value: '12');
+		$tickets->method('getObjectService')->willReturn(value: $this->objects);
 
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user    = null;
 		if ($actingUser !== null) {
-			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn($actingUser);
+			$user = $this->createMock(originalClassName: IUser::class);
+			$user->method('getUID')->willReturn(value: $actingUser);
 		}
 
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn(value: $user);
 
-		return new CustomerContactsQueryListener(tickets: $tickets, session: $session, logger: $this->createMock(LoggerInterface::class));
+		return new CustomerContactsQueryListener(
+			tickets: $tickets,
+			session: $session,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end listener()
 
 	/**
@@ -105,16 +109,16 @@ class CustomerContactsQueryListenerTest extends TestCase {
 					'order'   => ['occurredAt' => 'DESC'],
 				]
 			)
-			->willReturn([self::MOMENT]);
-		$this->objects->method('count')->willReturn(101);
+			->willReturn(value: [self::MOMENT]);
+		$this->objects->method('count')->willReturn(value: 101);
 
 		$event = new CustomerContactsQueryEvent(userId: 'anna', page: 2, pageSize: 100);
-		$listener->handle($event);
+		$listener->handle(event: $event);
 
 		$answer = $event->getAnswers()['pipelinq'];
-		self::assertSame(101, $answer['count']);
+		self::assertSame(expected: 101, actual: $answer['count']);
 		self::assertSame(
-			[
+			expected: [
 				'uuid'             => 'abc',
 				'nummer'           => 'PQ-2026-0402',
 				'onderwerp'        => 'Vraag over afvalpas',
@@ -124,7 +128,7 @@ class CustomerContactsQueryListenerTest extends TestCase {
 				'taal'             => 'nld',
 				'vertrouwelijk'    => false,
 			],
-			$answer['results'][0]
+			actual: $answer['results'][0]
 		);
 	}//end testALoggedContactMomentIsReadAsAKlantcontact()
 
@@ -135,16 +139,16 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 */
 	public function testOneContactMomentByUuid(): void {
 		$listener = $this->listener();
-		$entity   = $this->createMock(ObjectEntityInterface::class);
-		$entity->method('jsonSerialize')->willReturn(self::MOMENT);
-		$this->objects->method('find')->willReturn($entity);
+		$entity   = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(value: self::MOMENT);
+		$this->objects->method('find')->willReturn(value: $entity);
 		$this->objects->expects($this->never())->method('findAll');
 
 		$event = new CustomerContactsQueryEvent(userId: 'anna', page: 1, pageSize: 1, uuid: 'abc');
-		$listener->handle($event);
+		$listener->handle(event: $event);
 
-		self::assertSame('Vraag over afvalpas', $event->getAnswers()['pipelinq']['results'][0]['onderwerp']);
-		self::assertSame(1, $event->getAnswers()['pipelinq']['count']);
+		self::assertSame(expected: 'Vraag over afvalpas', actual: $event->getAnswers()['pipelinq']['results'][0]['onderwerp']);
+		self::assertSame(expected: 1, actual: $event->getAnswers()['pipelinq']['count']);
 	}//end testOneContactMomentByUuid()
 
 	/**
@@ -154,14 +158,14 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 */
 	public function testAnotherTicketOrAnUnreadableOneIsNotAKlantcontact(): void {
 		$listener = $this->listener();
-		$request  = $this->createMock(ObjectEntityInterface::class);
-		$request->method('jsonSerialize')->willReturn(['id' => 'req', 'ticketType' => 'request']);
+		$request  = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$request->method('jsonSerialize')->willReturn(value: ['id' => 'req', 'ticketType' => 'request']);
 		$this->objects->method('find')->willReturnOnConsecutiveCalls($request, null);
 
 		foreach (['req', 'hidden'] as $uuid) {
 			$event = new CustomerContactsQueryEvent(userId: 'anna', page: 1, pageSize: 1, uuid: $uuid);
-			$listener->handle($event);
-			self::assertSame(['results' => [], 'count' => 0], $event->getAnswers()['pipelinq'], $uuid);
+			$listener->handle(event: $event);
+			self::assertSame(expected: ['results' => [], 'count' => 0], actual: $event->getAnswers()['pipelinq'], message: $uuid);
 		}
 	}//end testAnotherTicketOrAnUnreadableOneIsNotAKlantcontact()
 
@@ -176,8 +180,8 @@ class CustomerContactsQueryListenerTest extends TestCase {
 			$this->objects->expects($this->never())->method('findAll');
 
 			$event = new CustomerContactsQueryEvent(userId: 'anna', page: 1, pageSize: 100);
-			$listener->handle($event);
-			self::assertSame([], $event->getAnswers());
+			$listener->handle(event: $event);
+			self::assertSame(expected: [], actual: $event->getAnswers());
 		}
 	}//end testSilentUnlessTheActingAccountIsTheOneAsked()
 
@@ -188,14 +192,14 @@ class CustomerContactsQueryListenerTest extends TestCase {
 	 */
 	public function testAFailedReadIsSilenceAndOtherEventsAreIgnored(): void {
 		$listener = $this->listener();
-		$this->objects->method('findAll')->willThrowException(new RuntimeException('down'));
+		$this->objects->method('findAll')->willThrowException(exception: new RuntimeException(message: 'down'));
 
 		$event = new CustomerContactsQueryEvent(userId: 'anna', page: 1, pageSize: 100);
-		$listener->handle($event);
-		self::assertSame([], $event->getAnswers());
+		$listener->handle(event: $event);
+		self::assertSame(expected: [], actual: $event->getAnswers());
 
-		$listener->handle(new Event());
-		self::assertSame('OCA\Integriq\Event\CustomerContactsQueryEvent', CustomerContactsQueryListener::EVENT);
-		self::assertSame(CustomerContactsQueryEvent::class, CustomerContactsQueryListener::EVENT);
+		$listener->handle(event: new Event());
+		self::assertSame(expected: 'OCA\Integriq\Event\CustomerContactsQueryEvent', actual: CustomerContactsQueryListener::EVENT);
+		self::assertSame(expected: CustomerContactsQueryEvent::class, actual: CustomerContactsQueryListener::EVENT);
 	}//end testAFailedReadIsSilenceAndOtherEventsAreIgnored()
 }//end class

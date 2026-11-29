@@ -44,6 +44,7 @@ namespace OCA\Pipelinq\Listener;
 use OCA\Integriq\Event\CustomerContactsQueryEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
+use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
@@ -58,6 +59,7 @@ use Throwable;
  * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
  */
 class CustomerContactsQueryListener implements IEventListener {
+	use SerialisedCast;
 
 	/**
 	 * Integriq's query event, named by string so pipelinq boots without integriq.
@@ -194,7 +196,7 @@ class CustomerContactsQueryListener implements IEventListener {
 		);
 
 		$results = array_map(
-			fn (mixed $row): array => self::toCustomerContact(moment: $this->dataOf(row: $row)),
+			fn (mixed $row): array => self::toCustomerContact(moment: $this->asArray(object: $row)),
 			$rows
 		);
 
@@ -217,33 +219,11 @@ class CustomerContactsQueryListener implements IEventListener {
 			return [];
 		}
 
-		$moment = $this->dataOf(row: $row);
+		$moment = $this->asArray(object: $row);
 		if ((string)($moment['ticketType'] ?? '') !== TicketServiceInterface::TYPE_CONTACTMOMENT) {
 			return [];
 		}
 
 		return [self::toCustomerContact(moment: $moment)];
 	}//end one()
-
-	/**
-	 * A stored row as an array.
-	 *
-	 * @param mixed $row An array or a JSON-serialisable object entity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function dataOf(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (($row instanceof \JsonSerializable) === true) {
-			$data = $row->jsonSerialize();
-			if (is_array($data) === true) {
-				return $data;
-			}
-		}
-
-		return [];
-	}//end dataOf()
 }//end class
