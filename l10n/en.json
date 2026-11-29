@@ -10530,6 +10530,9 @@
         "Timer": "Timer",
         "What did you work on?": "What did you work on?",
         "Write down your hours, also without a connection.": "Write down your hours, also without a connection.",
-        "Write down your hours on your phone, also without a connection.": "Write down your hours on your phone, also without a connection."
+        "Write down your hours on your phone, also without a connection.": "Write down your hours on your phone, also without a connection.",
+        "Add my location to the time I write down on this device": "Add my location to the time I write down on this device",
+        "This browser does not keep the choice.": "This browser does not keep the choice.",
+        "Your browser asks once whether Pipelinq may read your location. The coordinates go into the entry's note.": "Your browser asks once whether Pipelinq may read your location. The coordinates go into the entry's note."
     }
 }

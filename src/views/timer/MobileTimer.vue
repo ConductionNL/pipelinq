@@ -53,9 +53,10 @@
 			:schema="kind"
 			:objectId="objectId"
 			queue="pipelinq-time"
-			:note="note"
+			:note="noteToSend"
 			project="Pipelinq"
 			class="mobile-timer__capture"
+			@state="onState"
 			@captured="onCaptured" />
 
 		<p v-if="lastBooked" class="mobile-timer__booked" role="status" data-testid="mobile-timer-booked">
@@ -65,9 +66,10 @@
 </template>
 
 <script>
+import { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import { NcTextField } from '@nextcloud/vue'
-import { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture } from '@conduction/nextcloud-vue'
+import { isLocationOn, locate, noteWithLocation } from '../../services/timerLocation.js'
 
 export default {
 	name: 'MobileTimer',
@@ -80,10 +82,21 @@ export default {
 			objectId: '',
 			note: '',
 			lastBooked: '',
+			position: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * The note with this device's location when the user switched it on (REQ-004).
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+		 */
+		noteToSend() {
+			return noteWithLocation(this.note, this.position, t('pipelinq', 'Location'))
+		},
+
 		kindOptions() {
 			return [
 				{ value: 'client', label: t('pipelinq', 'Client') },
@@ -122,6 +135,21 @@ export default {
 		onCaptured(capture) {
 			this.lastBooked = t('pipelinq', '{minutes} min written down.', { minutes: capture.durationMinutes })
 			this.note = ''
+			this.position = null
+		},
+
+		/**
+		 * When the timer starts and the location is switched on for this device, read it once.
+		 *
+		 * @param {string} state The timer's state.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+		 */
+		async onState(state) {
+			if (state !== 'running' || this.position !== null || !isLocationOn()) {
+				return
+			}
+			this.position = await locate()
 		},
 	},
 }

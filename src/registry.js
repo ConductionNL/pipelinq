@@ -200,7 +200,6 @@ import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
 import BlastMonitorView from './views/blasts/BlastMonitor.vue'
 import BlastPerformanceDashboardView from './views/blasts/PerformanceDashboard.vue'
 import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
-import MobileTimerView from './views/timer/MobileTimer.vue'
 import ResourceDetailView from './views/bookings/ResourceDetail.vue'
 // --- Appointment booking — admin surface (appointment-booking 11 of 12).
 //     Service / Resource / Booking list + detail views; resolved by the v2
@@ -292,6 +291,7 @@ import RetentionReviewView from './views/settings/RetentionReview.vue'
 import SocialAccountsView from './views/social/SocialAccountsView.vue'
 import SocialPerformanceView from './views/social/SocialPerformanceView.vue'
 import SocialPostFormView from './views/social/SocialPostFormView.vue'
+import MobileTimerView from './views/timer/MobileTimer.vue'
 // --- Store — REMOTE objects, which the object-backed index renderer
 //     cannot address (ADR-080). ---
 import WerkplekClientSelect from './views/werkplek/widgets/WerkplekClientSelect.vue'

@@ -12,7 +12,7 @@
  */
 
 import { mount } from '@vue/test-utils'
-import { readFileSync, readdirSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -86,6 +86,31 @@ describe('the mobile timer', () => {
 		await w.vm.$nextTick()
 		expect(w.find('[data-testid="mobile-timer-booked"]').text()).toBe('25 min written down.')
 		expect(capture(w).props('note')).toBe('')
+	})
+
+	it('adds the location to the note when it is switched on for this device, read once at the start', async () => {
+		window.localStorage.setItem('pipelinq-timer-location', 'on')
+		const getCurrentPosition = vi.fn((ok) => ok({ coords: { latitude: 52.0907374, longitude: 5.1214201 } }))
+		Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } })
+		const w = mount(MobileTimer)
+		w.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'Site visit')
+		await w.vm.onState('running')
+		await w.vm.onState('running')
+		await w.vm.$nextTick()
+		expect(getCurrentPosition).toHaveBeenCalledTimes(1)
+		expect(capture(w).props('note')).toBe('Site visit\nLocation: 52.09074, 5.12142')
+		capture(w).vm.$emit('captured', { durationMinutes: 5 })
+		await w.vm.$nextTick()
+		expect(capture(w).props('note')).toBe('')
+		window.localStorage.clear()
+	})
+
+	it('reads no location while it is off', async () => {
+		const getCurrentPosition = vi.fn()
+		Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition } })
+		const w = mount(MobileTimer)
+		await w.vm.onState('running')
+		expect(getCurrentPosition).not.toHaveBeenCalled()
 	})
 
 	it('is a routed page with a menu entry, a registered component and no time entry schema of its own', () => {
