@@ -30,7 +30,7 @@ test.describe('Deliverability panel', () => {
 	test('the admin settings page lists the seeded mail transports with their state', async ({
 		page,
 	}) => {
-		await page.goto('/settings/admin/pipelinq')
+		await page.goto('/settings/admin/pipelinq#marketing')
 		await expect(page.locator('body')).not.toContainText(
 			'Internal Server Error',
 			{
