@@ -134,7 +134,7 @@ describe('what the panel shows of the form', () => {
 describe('the calls', () => {
 	it('checks the form without its metadata and with its id', async () => {
 		http.post.mockResolvedValue({ data: { publishable: false, findings: [{ code: 'key-taken' }] } })
-		const answer = await checkForm(http, (path) => path, CONTACT)
+		const answer = await checkForm(CONTACT, http, (path) => path)
 
 		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/web-forms/check', { form: expect.not.objectContaining({ '@self': expect.anything() }) })
 		expect(http.post.mock.calls[0][1].form.id).toBe('f-contact')
@@ -143,7 +143,7 @@ describe('the calls', () => {
 
 	it('publishes by saving status published on the form', async () => {
 		http.patch.mockResolvedValue({ data: { ...CONTACT, status: 'published' } })
-		await publishForm(http, (path) => path, 'f-contact')
+		await publishForm('f-contact', http, (path) => path)
 		expect(http.patch).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/webForm/f-contact', { status: 'published' })
 	})
 

@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service\WebForm;
 
 use OCA\Pipelinq\Service\WebForm\FormsQuestionReader;
+use OCA\Pipelinq\Service\WebForm\WebFormBindingCheck;
+use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormBindingOptions;
 use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -123,7 +125,14 @@ class WebFormBindingOptionsTest extends TestCase {
 			$services['OCA\OpenRegister\Db\SchemaMapper'] = $mapper;
 		}
 
-		return new WebFormBindingOptions(container: new FakeContainer(services: $services), questions: $reader);
+		$container = new FakeContainer(services: $services);
+		$check = new WebFormBindingCheck(
+			container: $container,
+			finder: $this->createMock(originalClassName: WebFormFinder::class),
+			questions: $reader
+		);
+
+		return new WebFormBindingOptions(check: $check, questions: $reader);
 	}//end options()
 
 	/**

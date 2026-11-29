@@ -49,12 +49,10 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon } from '@nextcloud/vue'
-import { checkForm, findingLines, publishFacts, publishForm, refusalText } from '../utils/webFormPublish.js'
+import { checkForm, findingLines, publishFacts, publishForm, readWebForm, refusalText } from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormPublishModal',
@@ -109,18 +107,14 @@ export default {
 		 */
 		async load() {
 			this.loading = true
+			this.form = await readWebForm(this.formId)
 			try {
-				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(this.formId)}`))
-				this.form = data || null
 				if (this.form) {
-					const answer = await checkForm(axios, generateUrl, this.form)
-					this.findings = findingLines(answer.findings)
+					this.findings = findingLines((await checkForm(this.form)).findings)
 					this.checked = true
 				}
 			} catch (error) {
-				if (this.form) {
-					this.error = refusalText(error)
-				}
+				this.error = refusalText(error)
 			} finally {
 				this.loading = false
 			}
@@ -139,7 +133,7 @@ export default {
 			this.error = ''
 			this.publishing = true
 			try {
-				await publishForm(axios, generateUrl, this.formId)
+				await publishForm(this.formId)
 				showSuccess(t('pipelinq', 'Published. Submits of this form now become what it names.'))
 				this.$emit('close')
 				window.location.reload()

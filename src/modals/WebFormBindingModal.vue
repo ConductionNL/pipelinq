@@ -32,8 +32,12 @@
 			<table class="web-form-binding__table">
 				<thead>
 					<tr>
-						<th>{{ t('pipelinq', 'Question in the form') }}</th>
-						<th>{{ t('pipelinq', 'Field of the destination') }}</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Question in the form') }}
+						</th>
+						<th scope="col">
+							{{ t('pipelinq', 'Field of the destination') }}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -80,13 +84,11 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import { bindingMapping, bindingRows, loadBindingOptions, propertyOptions, saveBinding } from '../utils/webFormBinding.js'
-import { refusalText } from '../utils/webFormPublish.js'
+import { readWebForm, refusalText } from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormBindingModal',
@@ -142,19 +144,16 @@ export default {
 		 */
 		async load() {
 			this.loading = true
+			this.form = await readWebForm(this.formId)
 			try {
-				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(this.formId)}`))
-				this.form = data || null
 				if (this.form) {
-					const offered = await loadBindingOptions(axios, generateUrl, this.form)
+					const offered = await loadBindingOptions(this.form)
 					this.formsAvailable = offered.formsAvailable
 					this.rows = bindingRows(offered.questions, this.form.mapping)
 					this.options = propertyOptions(offered.properties)
 				}
 			} catch (error) {
-				if (this.form) {
-					this.error = refusalText(error)
-				}
+				this.error = refusalText(error)
 			} finally {
 				this.loading = false
 			}
@@ -208,7 +207,7 @@ export default {
 			this.error = ''
 			this.saving = true
 			try {
-				await saveBinding(axios, generateUrl, this.formId, bindingMapping(this.rows, this.form.mapping))
+				await saveBinding(this.formId, bindingMapping(this.rows, this.form.mapping))
 				showSuccess(t('pipelinq', 'The binding is saved.'))
 				this.$emit('close')
 				window.location.reload()

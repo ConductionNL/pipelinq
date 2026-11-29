@@ -9,8 +9,8 @@
  * save of the webForm, checked on every save path (WebFormBindingListener).
  *
  * This class names no class of another app: Forms is read through
- * FormsQuestionReader, OpenRegister's schemas through the container by name,
- * as WebFormBindingCheck does.
+ * FormsQuestionReader, the destination schema through WebFormBindingCheck,
+ * the same schema the check judges the binding against.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\WebForm
@@ -30,8 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\WebForm;
 
-use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * Reads a Forms form's questions and a destination's properties for the binding screen.
@@ -41,22 +39,15 @@ use Throwable;
 class WebFormBindingOptions {
 
 	/**
-	 * OpenRegister's schema mapper, by name: the destination's properties.
-	 *
-	 * @var string
-	 */
-	private const SCHEMA_MAPPER = 'OCA\OpenRegister\Db\SchemaMapper';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface  $container Reaches OpenRegister's schema mapper.
+	 * @param WebFormBindingCheck $check     Resolves the destination schema.
 	 * @param FormsQuestionReader $questions Reads the Forms form's questions.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly WebFormBindingCheck $check,
 		private readonly FormsQuestionReader $questions,
 	) {
 
@@ -114,7 +105,11 @@ class WebFormBindingOptions {
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 	 */
 	public function properties(string $schemaRef): ?array {
-		$schema = $this->schemaOf(schemaRef: $schemaRef);
+		$schema = null;
+		if ($schemaRef !== '') {
+			$schema = $this->check->destinationSchema(schemaRef: $schemaRef);
+		}
+
 		if ($schema === null) {
 			return null;
 		}
@@ -138,26 +133,6 @@ class WebFormBindingOptions {
 		return $list;
 
 	}//end properties()
-
-	/**
-	 * The destination schema, or null when it does not resolve.
-	 *
-	 * @param string $schemaRef The schema reference.
-	 *
-	 * @return object|null
-	 */
-	private function schemaOf(string $schemaRef): ?object {
-		if ($schemaRef === '' || $this->container->has(self::SCHEMA_MAPPER) === false) {
-			return null;
-		}
-
-		try {
-			return $this->container->get(self::SCHEMA_MAPPER)->find($schemaRef, _multitenancy: false);
-		} catch (Throwable) {
-			return null;
-		}
-
-	}//end schemaOf()
 
 	/**
 	 * The schema's properties by name.

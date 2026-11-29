@@ -10,7 +10,9 @@
 //
 // @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 
+import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 
 /** A question's type as the board names it. */
 const TYPES = {
@@ -35,12 +37,21 @@ const TYPES = {
  * @return {string} The line.
  */
 export function questionLine(question) {
-	const type = String(question?.type ?? '')
-	const name = Object.hasOwn(TYPES, type) ? TYPES[type]() : type
-	if (question?.required === true) {
-		return name === '' ? t('pipelinq', 'required') : t('pipelinq', '{type}, required', { type: name })
+	const name = typeName(String(question?.type ?? ''))
+	if (question?.required !== true) {
+		return name
 	}
-	return name
+	return name === '' ? t('pipelinq', 'required') : t('pipelinq', '{type}, required', { type: name })
+}
+
+/**
+ * A question type's name, or the type itself for one the board does not name.
+ *
+ * @param {string} type The question's type.
+ * @return {string} The name.
+ */
+function typeName(type) {
+	return Object.hasOwn(TYPES, type) ? TYPES[type]() : type
 }
 
 /**
@@ -109,12 +120,12 @@ export function propertyOptions(properties) {
  * Read what the binding screen offers for a form: its Forms questions and its destination's properties.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
- * @param {{get: (url: string, config: object) => Promise<object>}} http The HTTP client.
- * @param {(path: string) => string} url Builds an app URL.
  * @param {object} form The webForm.
+ * @param {{get: (url: string, config: object) => Promise<object>}} [http] The HTTP client.
+ * @param {(path: string) => string} [url] Builds an app URL.
  * @return {Promise<{formsAvailable: boolean, questions: Array<object>, properties: Array<object>|null}>} The options.
  */
-export async function loadBindingOptions(http, url, form) {
+export async function loadBindingOptions(form, http = axios, url = generateUrl) {
 	const { data } = await http.get(url('/apps/pipelinq/api/web-forms/binding-options'), {
 		params: { formsFormId: Number(form?.formsFormId) || 0, schema: String(form?.destination?.schema ?? '') },
 	})
@@ -129,13 +140,13 @@ export async function loadBindingOptions(http, url, form) {
  * Save the binding as the form's mapping; the server checks it again.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
- * @param {{patch: (url: string, body: object) => Promise<object>}} http The HTTP client.
- * @param {(path: string) => string} url Builds an app URL.
  * @param {string} formId The webForm's id.
  * @param {object} mapping The mapping to save.
+ * @param {{patch: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
+ * @param {(path: string) => string} [url] Builds an app URL.
  * @return {Promise<object>} The saved form.
  */
-export async function saveBinding(http, url, formId, mapping) {
+export async function saveBinding(formId, mapping, http = axios, url = generateUrl) {
 	const { data } = await http.patch(
 		url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`),
 		{ mapping },
