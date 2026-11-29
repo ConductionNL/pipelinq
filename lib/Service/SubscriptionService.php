@@ -744,12 +744,32 @@ class SubscriptionService implements SubscriptionServiceInterface {
 	/**
 	 * Persist a membership through ObjectService.
 	 *
+	 * The schema's declared lifecycle starts every new membership in `pending`
+	 * and OpenRegister refuses a create in any other state. A membership that is
+	 * born confirmed (a soft opt-in import, a list added from the preference
+	 * centre) is therefore created pending and then moved along the declared
+	 * `confirm` transition in a second write.
+	 *
 	 * @param array<string, mixed> $payload The payload to store.
 	 * @param string|null $id Existing id when updating.
 	 *
 	 * @return array<string, mixed>|null Saved row, or null on failure.
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-soft-opt-in-records-its-ground-and-the-objection-offered
 	 */
 	private function save(array $payload, ?string $id = null): ?array {
+		$state = (string)($payload['state'] ?? self::STATE_PENDING);
+		if (($id === null || $id === '') && $state !== self::STATE_PENDING) {
+			$created = $this->store->save(
+				schemaSlug: $this->getSubscriptionSchemaSlug(),
+				payload: array_merge($payload, ['state' => self::STATE_PENDING]),
+			);
+			$id = $this->idOf(payload: $created);
+			if ($id === '') {
+				return null;
+			}
+		}
+
 		return $this->store->save(
 			schemaSlug: $this->getSubscriptionSchemaSlug(),
 			payload: $payload,
