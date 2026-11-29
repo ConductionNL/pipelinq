@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Repair;
 use OCA\Pipelinq\Service\Time\BillingLineBookingBackfill;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use Override;
 
 /**
  * Moves billing lines onto humaniq bookings.
@@ -55,6 +56,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Book the hours of billing lines in humaniq';
 	}//end getName()
@@ -68,6 +70,7 @@ class BookBillingLinesInHumaniq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/time-entry-core/spec.md#requirement-existing-billing-lines-are-moved-onto-bookings-req-tec-033
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$result = $this->backfill->run();
 		if ($result['status'] !== 'done') {
