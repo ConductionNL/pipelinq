@@ -24,7 +24,9 @@
 //   `$l->t('…')` calls, and also every key PHP translates through a variable,
 //   because in pipelinq each such key is itself written somewhere in that tree:
 //   a refusal sentence a service returns, a status-label constant, the
-//   number words of the worklist, the literal phrases a helper is handed. A plural key
+//   number words of the worklist, the literal phrases a helper is handed.
+//   Literals joined with PHP's `.` count as the one string they make, and in a
+//   template only the code between `<?php` and `?>` is read. A plural key
 //   `_<singular>_::_<plural>_` counts when both forms appear.
 //
 //   What the superset cannot see is a key that reaches `t()` from OUTSIDE the
@@ -71,7 +73,9 @@ function serverFiles(root) {
 		if (!fs.existsSync(path.join(root, dir))) {
 			return
 		}
-		for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+		for (const entry of fs.readdirSync(path.join(root, dir), {
+			withFileTypes: true,
+		})) {
 			const rel = path.join(dir, entry.name)
 			if (entry.isDirectory()) {
 				walk(rel)
@@ -102,26 +106,128 @@ function unescapeSingle(body) {
  */
 function unescapeDouble(body) {
 	try {
-		return JSON.parse(`"${body}"`)
+		// PHP's \$ is no JSON escape; it means a literal dollar sign.
+		return JSON.parse(`"${body.replace(/\\\$/g, '$')}"`)
 	} catch {
 		return body.replace(/\\(["\\$])/g, '$1')
 	}
 }
 
 /**
- * Every string literal in a source text: single- and double-quoted strings,
- * and the text content of XML elements.
+ * Every PHP string literal in a source, in order, read by a small tokenizer
+ * so an apostrophe in a comment (`// the portal's name`) never pairs with a
+ * quote further on. Comments (`//`, `#` but not an attribute `#[`, and
+ * `/* *\/`) are skipped; single- and double-quoted strings are read to their
+ * unescaped closing quote. JSON is read the same way.
  *
  * @param {string} text The source.
+ * @return {Array<{value: string, start: number, end: number}>} The literals.
+ */
+function stringTokens(text) {
+	const tokens = []
+	let i = 0
+	while (i < text.length) {
+		const c = text[i]
+		if (
+			(c === '/' && text[i + 1] === '/')
+			|| (c === '#' && text[i + 1] !== '[')
+		) {
+			const eol = text.indexOf('\n', i)
+			i = eol === -1 ? text.length : eol
+		} else if (c === '/' && text[i + 1] === '*') {
+			const close = text.indexOf('*/', i + 2)
+			i = close === -1 ? text.length : close + 2
+		} else if (c === "'" || c === '"') {
+			let j = i + 1
+			while (j < text.length && text[j] !== c) {
+				j += text[j] === '\\' ? 2 : 1
+			}
+			const body = text.slice(i + 1, j)
+			tokens.push({
+				value: c === "'" ? unescapeSingle(body) : unescapeDouble(body),
+				start: i,
+				end: j + 1,
+			})
+			i = j + 1
+		} else {
+			i++
+		}
+	}
+	return tokens
+}
+
+/**
+ * The value of every chain of string literals joined with PHP's `.`
+ * operator, so a long sentence split over lines (`'We received… ' . 'This
+ * message…'`) counts as the one key it is.
+ *
+ * @param {string} text The source.
+ * @return {string[]} The joined values.
+ */
+function concatenatedLiterals(text) {
+	const tokens = stringTokens(text)
+	const joined = []
+	let chain = []
+	const flush = () => {
+		if (chain.length > 1) {
+			joined.push(chain.map((t) => t.value).join(''))
+		}
+	}
+	tokens.forEach((token, n) => {
+		const glue = n > 0 ? text.slice(tokens[n - 1].end, token.start) : ''
+		if (chain.length > 0 && /^\s*\.\s*$/.test(glue)) {
+			chain.push(token)
+		} else {
+			flush()
+			chain = [token]
+		}
+	})
+	flush()
+	return joined
+}
+
+/**
+ * The PHP code of a file: the parts between `<?php` (or `<?=`) and `?>`, so
+ * in a template the quotes of the HTML around them (`aria-label="<?php
+ * p($l->t('Week')); ?>"`) never pair with a quote inside the code.
+ *
+ * @param {string} text The file.
+ * @return {string[]} The code parts.
+ */
+function phpCode(text) {
+	if (!/<\?(?:php\b|=)/.test(text)) {
+		// A fragment without an opening tag (a test, a snippet) is all code.
+		return [text]
+	}
+	const parts = []
+	for (const m of text.matchAll(/<\?(?:php\b|=)([\s\S]*?)(?:\?>|$(?![\s\S]))/g)) {
+		parts.push(m[1])
+	}
+	return parts
+}
+
+/**
+ * Every string literal in a source text: the quoted strings (and their
+ * concatenations) of PHP and JSON, and for XML the quoted attribute values
+ * and the text content of elements.
+ *
+ * @param {string} text The source.
+ * @param {string} ext  The file type ('.php', '.json' or '.xml').
  * @return {Set<string>} The literals.
  */
-function literalsIn(text) {
+function literalsIn(text, ext = '.php') {
 	const found = new Set()
-	for (const m of text.matchAll(/'((?:[^'\\]|\\.)*)'/gs)) {
-		found.add(unescapeSingle(m[1]))
-	}
-	for (const m of text.matchAll(/"((?:[^"\\]|\\.)*)"/gs)) {
-		found.add(unescapeDouble(m[1]))
+	if (ext === '.xml') {
+		// Element text may hold an apostrophe, so only double quotes delimit here.
+		for (const m of text.matchAll(/"((?:[^"\\]|\\.)*)"/gs)) {
+			found.add(unescapeDouble(m[1]))
+		}
+	} else {
+		const code = ext === '.php' ? phpCode(text) : [text]
+		code.forEach((segment) => {
+			stringTokens(segment).forEach((t) => found.add(t.value))
+			concatenatedLiterals(segment).forEach((l) => found.add(l))
+		})
 	}
 	for (const m of text.matchAll(/>([^<>]+)</g)) {
 		found.add(m[1].trim())
@@ -253,7 +359,10 @@ function siteProblems(found, declared) {
 			problems.push(`declared site no longer in the code: ${site}`)
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
-		} else if (entry.source === 'external' && !(Array.isArray(entry.keys) && entry.keys.length > 0)) {
+		} else if (
+			entry.source === 'external'
+			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
+		) {
 			problems.push(`external site lists no keys: ${site}`)
 		}
 	}
@@ -267,12 +376,14 @@ function siteProblems(found, declared) {
  * @return {{keys: string[], total: number, sites: Array<{site: string, line: number}>, problems: string[]}} The result.
  */
 function scan(root = REPO_ROOT) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8')).translations || {}
+	const catalogue =
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+			.translations || {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
 		const text = fs.readFileSync(path.join(root, rel), 'utf8')
-		literalsIn(text).forEach((l) => literals.add(l))
+		literalsIn(text, path.extname(rel)).forEach((l) => literals.add(l))
 		if (rel.endsWith('.php')) {
 			sites.push(...dynamicSitesIn(rel, text))
 		}
@@ -283,7 +394,12 @@ function scan(root = REPO_ROOT) {
 		.flatMap((entry) => entry.keys || [])
 	external.forEach((k) => literals.add(k))
 	const keys = backendKeys(Object.keys(catalogue), literals)
-	return { keys, total: Object.keys(catalogue).length, sites, problems: siteProblems(sites, declared) }
+	return {
+		keys,
+		total: Object.keys(catalogue).length,
+		sites,
+		problems: siteProblems(sites, declared),
+	}
 }
 
 if (require.main === module) {
@@ -292,16 +408,22 @@ if (require.main === module) {
 		result.keys.forEach((k) => process.stdout.write(`${JSON.stringify(k)}\n`))
 		process.exit(0)
 	}
-	process.stdout.write(`backend keys: ${result.keys.length} of ${result.total}; dynamic t()/n() sites: ${result.sites.length}\n`)
+	process.stdout.write(
+		`backend keys: ${result.keys.length} of ${result.total}; dynamic t()/n() sites: ${result.sites.length}\n`,
+	)
 	result.problems.forEach((p) => process.stdout.write(`  ${p}\n`))
 	if (process.argv.includes('--check') && result.problems.length > 0) {
-		process.stdout.write(`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`)
+		process.stdout.write(
+			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`,
+		)
 		process.exit(1)
 	}
 }
 
 module.exports = {
 	backendKeys,
+	concatenatedLiterals,
+	phpCode,
 	dynamicSitesIn,
 	literalsIn,
 	pluralForms,
