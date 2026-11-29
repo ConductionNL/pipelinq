@@ -33,6 +33,8 @@ namespace OCA\Pipelinq\Service;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
+use OCA\Pipelinq\Util\RowIdOf;
 use OCA\Pipelinq\Util\SerialisedRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -45,6 +47,8 @@ use Throwable;
  * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
  */
 class BillingHoursMigrationService {
+	use ContainerObjectServiceLookup;
+	use RowIdOf;
 	use SerialisedRows;
 
 	/**
@@ -93,7 +97,7 @@ class BillingHoursMigrationService {
 		}
 
 		$target = $this->target();
-		$objects = $this->objectService();
+		$objects = $this->objectServiceOrNull(failure: 'Pipelinq billing hours: OpenRegister is not available', errorKey: 'exception');
 		if ($target === null || $objects === null) {
 			return ['status' => 'store-unavailable'] + $this->counts;
 		}
@@ -149,9 +153,12 @@ class BillingHoursMigrationService {
 		try {
 			$objects->saveObject(object: $line, options: new ObjectSaveOptions(target: $target, uuid: $request['domainObjectRef']));
 		} catch (Throwable $e) {
-			// humaniq answers the same entry on the next run (one entry per object), so the link is retried.
+			// Humaniq answers the same entry on the next run (one entry per object), so the link is retried.
 			$this->counts['refused']++;
-			$this->logger->warning('Pipelinq billing hours: the link to the humaniq booking was not saved', ['line' => $request['domainObjectRef'], 'exception' => $e->getMessage()]);
+			$this->logger->warning(
+				'Pipelinq billing hours: the link to the humaniq booking was not saved',
+				['line' => $request['domainObjectRef'], 'exception' => $e->getMessage()]
+			);
 			return;
 		}
 
@@ -168,7 +175,7 @@ class BillingHoursMigrationService {
 	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
 	 */
 	private function requestFor(array $line): ?array {
-		$uuid = $this->uuidOf(row: $line);
+		$uuid = $this->idOf(object: $line);
 		$user = trim((string)($line['user'] ?? ''));
 		$date = substr(trim((string)($line['date'] ?? '')), 0, 10);
 		$hours = ($line['hours'] ?? null);
@@ -181,11 +188,15 @@ class BillingHoursMigrationService {
 			$description = trim((string)($line['title'] ?? ''));
 		}
 
+		if ($description === '') {
+			$description = null;
+		}
+
 		return [
 			'user' => $user,
 			'date' => $date,
 			'hours' => (float)$hours,
-			'description' => ($description !== '' ? $description : null),
+			'description' => $description,
 			'domainObjectType' => self::DOMAIN_OBJECT_TYPE,
 			'domainObjectRef' => $uuid,
 			'origin' => 'migration',
@@ -229,40 +240,4 @@ class BillingHoursMigrationService {
 
 		return new ObjectFindTarget(register: $register, schema: $schema);
 	}//end target()
-
-	/**
-	 * OpenRegister's ObjectService, or null when OpenRegister is missing.
-	 *
-	 * @return object|null The service.
-	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		return (is_object($service) === true ? $service : null);
-	}//end objectService()
-
-	/**
-	 * The UUID of a record.
-	 *
-	 * @param array<string, mixed> $row The record.
-	 *
-	 * @return string The UUID, or ''.
-	 *
-	 * @spec openspec/changes/billing-hours-live-in-humaniq/specs/time-entry-core/spec.md#REQ-TEC-033
-	 */
-	private function uuidOf(array $row): string {
-		foreach ([$row['id'] ?? null, $row['uuid'] ?? null, $row['@self']['id'] ?? null, $row['@self']['uuid'] ?? null] as $value) {
-			if (is_scalar($value) === true && (string)$value !== '') {
-				return (string)$value;
-			}
-		}
-
-		return '';
-	}//end uuidOf()
 }//end class

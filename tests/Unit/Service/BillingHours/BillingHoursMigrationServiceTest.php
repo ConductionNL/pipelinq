@@ -84,11 +84,15 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 	 *
 	 * @return BillingHoursMigrationService The service.
 	 */
-	private function service(string $event = FakeTimeEntryRequestedEvent::class, string $schema = 'billingTimeEntry', bool $hasOr = true): BillingHoursMigrationService {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+	private function service(
+		string $event = FakeTimeEntryRequestedEvent::class,
+		string $schema = 'billingTimeEntry',
+		bool $hasOr = true
+	): BillingHoursMigrationService {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(fn (FakeTimeEntryRequestedEvent $e) => $this->answer(event: $e));
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
@@ -131,7 +135,7 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 			}//end saveObject()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($objects, $hasOr): object {
 				if ($hasOr === false) {
@@ -143,10 +147,10 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 		);
 
 		return new BillingHoursMigrationService(
-			new HumaniqTimeEntryClient($dispatcher, $event),
-			$container,
-			$appConfig,
-			$this->createMock(LoggerInterface::class)
+			humaniq: new HumaniqTimeEntryClient(dispatcher: $dispatcher, bookEvent: $event),
+			container: $container,
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end service()
 
@@ -158,7 +162,7 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 	 * @return list<array<string, mixed>> The rows.
 	 */
 	public function rows(array $config): array {
-		$this->assertSame(['register' => 'pipelinq', 'schema' => 'billingTimeEntry'], $config['filters']);
+		$this->assertSame(expected: ['register' => 'pipelinq', 'schema' => 'billingTimeEntry'], actual: $config['filters']);
 		return array_values($this->lines);
 	}//end rows()
 
@@ -212,7 +216,15 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function line(string $id, array $extra = []): void {
-		$this->lines[$id] = $extra + ['id' => $id, 'title' => 'Advies '.$id, 'hours' => 4, 'date' => '2026-11-02', 'user' => 'jan', 'client' => 'c-1', 'status' => 'approved'];
+		$this->lines[$id] = $extra + [
+			'id' => $id,
+			'title' => 'Advies '.$id,
+			'hours' => 4,
+			'date' => '2026-11-02',
+			'user' => 'jan',
+			'client' => 'c-1',
+			'status' => 'approved',
+		];
 	}//end line()
 
 	/**
@@ -225,9 +237,9 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 
 		$result = $this->service()->run();
 
-		$this->assertSame(['status' => 'done', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 0, 'refused' => 0], $result);
+		$this->assertSame(expected: ['status' => 'done', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 0, 'refused' => 0], actual: $result);
 		$this->assertSame(
-			[
+			expected: [
 				'user' => 'jan',
 				'date' => '2026-11-02',
 				'hours' => 4.0,
@@ -236,12 +248,12 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 				'domainObjectRef' => 'l-1',
 				'origin' => 'migration',
 			],
-			$this->requests[0]
+			actual: $this->requests[0]
 		);
-		$this->assertSame('te-l-1', $this->lines['l-1']['timeEntry']);
-		$this->assertSame(4, $this->lines['l-1']['hours']);
-		$this->assertSame('jan', $this->lines['l-1']['user']);
-		$this->assertSame('approved', $this->lines['l-1']['status']);
+		$this->assertSame(expected: 'te-l-1', actual: $this->lines['l-1']['timeEntry']);
+		$this->assertSame(expected: 4, actual: $this->lines['l-1']['hours']);
+		$this->assertSame(expected: 'jan', actual: $this->lines['l-1']['user']);
+		$this->assertSame(expected: 'approved', actual: $this->lines['l-1']['status']);
 	}//end testALineWithoutABookingGetsOne()
 
 	/**
@@ -258,12 +270,12 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 
 		$result = $this->service()->run();
 
-		$this->assertSame(['status' => 'done', 'booked' => 0, 'alreadyLinked' => 2, 'incomplete' => 0, 'refused' => 0], $result);
-		$this->assertSame([], $this->requests);
-		$this->assertSame($after, $this->lines);
-		$this->assertCount(2, $this->entries);
-		$this->assertSame('2026-11-03', $this->entries['l-2']['date']);
-		$this->assertSame(1.5, $this->entries['l-2']['hours']);
+		$this->assertSame(expected: ['status' => 'done', 'booked' => 0, 'alreadyLinked' => 2, 'incomplete' => 0, 'refused' => 0], actual: $result);
+		$this->assertSame(expected: [], actual: $this->requests);
+		$this->assertSame(expected: $after, actual: $this->lines);
+		$this->assertCount(expectedCount: 2, haystack: $this->entries);
+		$this->assertSame(expected: '2026-11-03', actual: $this->entries['l-2']['date']);
+		$this->assertSame(expected: 1.5, actual: $this->entries['l-2']['hours']);
 	}//end testASecondRunChangesNothing()
 
 	/**
@@ -280,9 +292,9 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 
 		$result = $this->service()->run();
 
-		$this->assertSame(['status' => 'done', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 4, 'refused' => 0], $result);
-		$this->assertSame('Advies l-1', $this->requests[0]['description']);
-		$this->assertArrayNotHasKey('timeEntry', $this->lines['l-2']);
+		$this->assertSame(expected: ['status' => 'done', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 4, 'refused' => 0], actual: $result);
+		$this->assertSame(expected: 'Advies l-1', actual: $this->requests[0]['description']);
+		$this->assertArrayNotHasKey(key: 'timeEntry', array: $this->lines['l-2']);
 	}//end testIncompleteLinesAreLeftAlone()
 
 	/**
@@ -297,12 +309,12 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 
 		$result = $this->service()->run();
 
-		$this->assertSame(['status' => 'refusals', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 0, 'refused' => 1], $result);
-		$this->assertArrayNotHasKey('timeEntry', $this->lines['l-2']);
+		$this->assertSame(expected: ['status' => 'refusals', 'booked' => 1, 'alreadyLinked' => 0, 'incomplete' => 0, 'refused' => 1], actual: $result);
+		$this->assertArrayNotHasKey(key: 'timeEntry', array: $this->lines['l-2']);
 
 		$this->notEmployees = [];
-		$this->assertSame(1, $this->service()->run()['booked']);
-		$this->assertSame('te-l-2', $this->lines['l-2']['timeEntry']);
+		$this->assertSame(expected: 1, actual: $this->service()->run()['booked']);
+		$this->assertSame(expected: 'te-l-2', actual: $this->lines['l-2']['timeEntry']);
 	}//end testARefusedLineKeepsItsOwnHours()
 
 	/**
@@ -314,13 +326,13 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 		$this->line(id: 'l-1');
 		$this->saveFails = true;
 
-		$this->assertSame('refusals', $this->service()->run()['status']);
-		$this->assertArrayNotHasKey('timeEntry', $this->lines['l-1']);
+		$this->assertSame(expected: 'refusals', actual: $this->service()->run()['status']);
+		$this->assertArrayNotHasKey(key: 'timeEntry', array: $this->lines['l-1']);
 
 		$this->saveFails = false;
-		$this->assertSame(1, $this->service()->run()['booked']);
-		$this->assertSame('te-l-1', $this->lines['l-1']['timeEntry']);
-		$this->assertCount(1, $this->entries);
+		$this->assertSame(expected: 1, actual: $this->service()->run()['booked']);
+		$this->assertSame(expected: 'te-l-1', actual: $this->lines['l-1']['timeEntry']);
+		$this->assertCount(expectedCount: 1, haystack: $this->entries);
 	}//end testAFailedLinkIsRetriedWithoutASecondEntry()
 
 	/**
@@ -332,11 +344,11 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 		$this->line(id: 'l-1');
 		$before = $this->lines;
 
-		$this->assertSame('humaniq-missing', $this->service(event: 'OCA\\Humaniq\\Event\\NoSuchEvent')->run()['status']);
-		$this->assertSame('store-unavailable', $this->service(schema: '')->run()['status']);
-		$this->assertSame('store-unavailable', $this->service(hasOr: false)->run()['status']);
-		$this->assertSame([], $this->requests);
-		$this->assertSame($before, $this->lines);
+		$this->assertSame(expected: 'humaniq-missing', actual: $this->service(event: 'OCA\\Humaniq\\Event\\NoSuchEvent')->run()['status']);
+		$this->assertSame(expected: 'store-unavailable', actual: $this->service(schema: '')->run()['status']);
+		$this->assertSame(expected: 'store-unavailable', actual: $this->service(hasOr: false)->run()['status']);
+		$this->assertSame(expected: [], actual: $this->requests);
+		$this->assertSame(expected: $before, actual: $this->lines);
 	}//end testNothingHappensWithoutItsParts()
 
 	/**
@@ -346,16 +358,17 @@ final class BillingHoursMigrationServiceTest extends TestCase {
 	 */
 	public function testTheRepairStepReportsAndNeverThrows(): void {
 		$this->line(id: 'l-1');
-		$output = $this->createMock(IOutput::class);
-		$output->expects($this->once())->method('info')->with('Billing lines in humaniq done: 1 booked, 0 already linked, 0 without user/date/hours, 0 refused');
-		$step = new BookBillingLinesInHumaniq($this->service(), $this->createMock(LoggerInterface::class));
-		$this->assertSame('Book pipelinq billing lines as humaniq time entries', $step->getName());
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$report = 'Billing lines in humaniq done: 1 booked, 0 already linked, 0 without user/date/hours, 0 refused';
+		$output->expects($this->once())->method('info')->with($report);
+		$step = new BookBillingLinesInHumaniq(migration: $this->service(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->assertSame(expected: 'Book pipelinq billing lines as humaniq time entries', actual: $step->getName());
 		$step->run($output);
 
-		$failing = $this->createMock(BillingHoursMigrationService::class);
+		$failing = $this->createMock(originalClassName: BillingHoursMigrationService::class);
 		$failing->method('run')->willThrowException(new RuntimeException('boom'));
-		$warned = $this->createMock(IOutput::class);
+		$warned = $this->createMock(originalClassName: IOutput::class);
 		$warned->expects($this->once())->method('warning')->with('Booking billing lines in humaniq failed; they keep their own hours: boom');
-		(new BookBillingLinesInHumaniq($failing, $this->createMock(LoggerInterface::class)))->run($warned);
+		(new BookBillingLinesInHumaniq(migration: $failing, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run($warned);
 	}//end testTheRepairStepReportsAndNeverThrows()
 }//end class

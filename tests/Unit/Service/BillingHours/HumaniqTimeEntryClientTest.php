@@ -43,7 +43,7 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return HumaniqTimeEntryClient The client.
 	 */
 	private function client(?callable $listener, string $event = FakeTimeEntryRequestedEvent::class): HumaniqTimeEntryClient {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $e) use ($listener): void {
 				if ($listener !== null) {
@@ -52,7 +52,7 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 			}
 		);
 
-		return new HumaniqTimeEntryClient($dispatcher, $event);
+		return new HumaniqTimeEntryClient(dispatcher: $dispatcher, bookEvent: $event);
 	}//end client()
 
 	/**
@@ -61,14 +61,14 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutHumaniqNothingIsBooked(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$client = new HumaniqTimeEntryClient($dispatcher, 'OCA\\Humaniq\\Event\\NoSuchEvent');
+		$client = new HumaniqTimeEntryClient(dispatcher: $dispatcher, bookEvent: 'OCA\\Humaniq\\Event\\NoSuchEvent');
 
-		$this->assertFalse($client->canBook());
+		$this->assertFalse(condition: $client->canBook());
 		$outcome = $client->book(['user' => 'jan']);
-		$this->assertFalse($outcome['booked']);
-		$this->assertSame('unavailable', $outcome['code']);
+		$this->assertFalse(condition: $outcome['booked']);
+		$this->assertSame(expected: 'unavailable', actual: $outcome['code']);
 	}//end testWithoutHumaniqNothingIsBooked()
 
 	/**
@@ -79,7 +79,7 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	public function testABookingAnswersTheEntryId(): void {
 		$seen = null;
 		$client = $this->client(
-			static function (FakeTimeEntryRequestedEvent $e) use (&$seen): void {
+			listener: static function (FakeTimeEntryRequestedEvent $e) use (&$seen): void {
 				$seen = [$e->sourceApp, $e->request];
 				$e->setAnswer(['entry' => ['id' => 'te-1', 'hours' => 4.0], 'created' => true]);
 			}
@@ -87,8 +87,8 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 
 		$outcome = $client->book(['user' => 'jan', 'hours' => 4.0]);
 
-		$this->assertSame(['pipelinq', ['user' => 'jan', 'hours' => 4.0]], $seen);
-		$this->assertSame(['booked' => true, 'entryId' => 'te-1', 'created' => true, 'code' => '', 'reason' => ''], $outcome);
+		$this->assertSame(expected: ['pipelinq', ['user' => 'jan', 'hours' => 4.0]], actual: $seen);
+		$this->assertSame(expected: ['booked' => true, 'entryId' => 'te-1', 'created' => true, 'code' => '', 'reason' => ''], actual: $outcome);
 	}//end testABookingAnswersTheEntryId()
 
 	/**
@@ -97,11 +97,11 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingEntryAnswersNotCreated(): void {
-		$client = $this->client(static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['entry' => ['id' => 'te-1'], 'created' => false]));
+		$client = $this->client(listener: static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['entry' => ['id' => 'te-1'], 'created' => false]));
 
 		$outcome = $client->book([]);
-		$this->assertTrue($outcome['booked']);
-		$this->assertFalse($outcome['created']);
+		$this->assertTrue(condition: $outcome['booked']);
+		$this->assertFalse(condition: $outcome['created']);
 	}//end testAnExistingEntryAnswersNotCreated()
 
 	/**
@@ -110,13 +110,13 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusalKeepsItsCode(): void {
-		$client = $this->client(static fn (FakeTimeEntryRequestedEvent $e) => $e->refuse('no-employee', 'Geen medewerker.'));
+		$client = $this->client(listener: static fn (FakeTimeEntryRequestedEvent $e) => $e->refuse('no-employee', 'Geen medewerker.'));
 
 		$this->assertSame(
-			['booked' => false, 'entryId' => '', 'created' => false, 'code' => 'no-employee', 'reason' => 'Geen medewerker.'],
-			$this->client(static fn (FakeTimeEntryRequestedEvent $e) => $e->refuse('no-employee', 'Geen medewerker.'))->book([])
+			expected: ['booked' => false, 'entryId' => '', 'created' => false, 'code' => 'no-employee', 'reason' => 'Geen medewerker.'],
+			actual: $this->client(listener: static fn (FakeTimeEntryRequestedEvent $e) => $e->refuse('no-employee', 'Geen medewerker.'))->book([])
 		);
-		$this->assertFalse($client->book([])['booked']);
+		$this->assertFalse(condition: $client->book([])['booked']);
 	}//end testARefusalKeepsItsCode()
 
 	/**
@@ -125,17 +125,19 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoUsableAnswerIsUnavailable(): void {
-		$this->assertSame('unavailable', $this->client(null)->book([])['code']);
-		$this->assertSame('unavailable', $this->client(static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['entry' => ['id' => ' ']]))->book([])['code']);
-		$this->assertSame('unavailable', $this->client(static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['created' => true]))->book([])['code']);
+		$blankId = static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['entry' => ['id' => ' ']]);
+		$noEntry = static fn (FakeTimeEntryRequestedEvent $e) => $e->setAnswer(['created' => true]);
+		$this->assertSame(expected: 'unavailable', actual: $this->client(listener: null)->book([])['code']);
+		$this->assertSame(expected: 'unavailable', actual: $this->client(listener: $blankId)->book([])['code']);
+		$this->assertSame(expected: 'unavailable', actual: $this->client(listener: $noEntry)->book([])['code']);
 
 		$thrown = $this->client(
-			static function (): void {
+			listener: static function (): void {
 				throw new RuntimeException('down');
 			}
 		)->book([]);
-		$this->assertFalse($thrown['booked']);
-		$this->assertSame('the booking failed: down', $thrown['reason']);
+		$this->assertFalse(condition: $thrown['booked']);
+		$this->assertSame(expected: 'the booking failed: down', actual: $thrown['reason']);
 	}//end testNoUsableAnswerIsUnavailable()
 
 	/**
@@ -144,11 +146,11 @@ final class HumaniqTimeEntryClientTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonEventClassIsNotDispatched(): void {
-		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$client = new HumaniqTimeEntryClient($dispatcher, NotAnEvent::class);
+		$client = new HumaniqTimeEntryClient(dispatcher: $dispatcher, bookEvent: NotAnEvent::class);
 
-		$this->assertSame('the time entry event is not an event', $client->book([])['reason']);
+		$this->assertSame(expected: 'the time entry event is not an event', actual: $client->book([])['reason']);
 	}//end testANonEventClassIsNotDispatched()
 }//end class
 
