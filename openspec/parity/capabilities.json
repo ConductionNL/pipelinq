@@ -10222,7 +10222,7 @@
 			"featureConfidence": "medium",
 			"built": {
 				"state": "built",
-				"evidence": "an export job picks any source schemas (lib/Settings/register.d/40-bi-export.json:135 \"sourceSchemas\", so ticket and channelMessage) and ships them on a schedule (lib/BackgroundJob/ExportSchedulerJob.php) to S3, SFTP, GCS, Azure Data Lake, BigQuery, Snowflake or Postgres (lib/Adapter/*ExportAdapter.php via lib/Adapter/ExportSinkRegistry.php)",
+				"evidence": "lib/Adapter/RemoteFileDelivery.php: an export job picks any source schemas (lib/Settings/register.d/40-bi-export.json:135 \"sourceSchemas\", so ticket and channelMessage) and ships them on a schedule (lib/BackgroundJob/ExportSchedulerJob.php). SFTP writes through Integriq's remote-file client (lib/Adapter/SftpExportAdapter.php); the S3, GCS, Azure Data Lake, BigQuery, Snowflake and Postgres sinks (lib/Adapter/*ExportAdapter.php) still ask Integriq's CallService for an upload it does not offer",
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "ExportJobs, ExportJobNew, ExportDestinations, ExportRuns",
 				"readOn": "2026-09-26",
