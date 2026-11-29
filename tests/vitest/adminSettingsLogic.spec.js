@@ -98,12 +98,46 @@ afterEach(() => {
 })
 
 describe('tabs', () => {
-	it('opens the tab named in the address, else the first', () => {
-		window.history.replaceState({}, '', '/?tab=portal')
+	it('opens the tab named in the fragment, else the first', () => {
+		window.history.replaceState({}, '', '/#portal')
 		expect(Settings.data().activeTab).toBe('portal')
+		expect(Settings.data().pendingSection).toBe('')
+		window.history.replaceState({}, '', '/#nope')
+		expect(Settings.data().activeTab).toBe('general')
 		window.history.replaceState({}, '', '/?tab=nope')
 		expect(Settings.data().activeTab).toBe('general')
+		expect(window.location.search).toBe('?tab=nope')
 		expect(Settings.data().appVersion).toBe('1.2.3')
+	})
+
+	it('rewrites an old ?tab= link to the fragment and keeps the section it named', () => {
+		window.history.replaceState({}, '', '/settings/admin/pipelinq?tab=connections#section-cti')
+		const data = Settings.data()
+		expect([data.activeTab, data.pendingSection]).toEqual(['connections', 'section-cti'])
+		expect(window.location.search).toBe('')
+		expect(window.location.hash).toBe('#connections')
+
+		window.history.replaceState({}, '', '/settings/admin/pipelinq?tab=portal&subtab=audit')
+		expect(Settings.data().activeTab).toBe('portal')
+		expect(window.location.search).toBe('?subtab=audit')
+		expect(window.location.hash).toBe('#portal')
+	})
+
+	it('scrolls to the section an old link named once, and drops a missing one', () => {
+		const section = document.createElement('div')
+		section.id = 'section-cti'
+		section.scrollIntoView = vi.fn()
+		document.body.appendChild(section)
+		const p = page({ pendingSection: 'section-cti' })
+		p.scrollToPendingSection()
+		p.scrollToPendingSection()
+		expect(section.scrollIntoView).toHaveBeenCalledTimes(1)
+		expect(p.pendingSection).toBe('')
+		section.remove()
+
+		const q = page({ pendingSection: 'section-gone' })
+		expect(() => q.scrollToPendingSection()).not.toThrow()
+		expect(q.pendingSection).toBe('')
 	})
 
 	it('titles the page and the breadcrumb per tab', () => {
@@ -119,7 +153,7 @@ describe('tabs', () => {
 
 	it('offers the links, connection kinds and register groups the tabs need', () => {
 		const p = page()
-		expect(p.posCustomerLookupUrl).toBe('?tab=pos-lookup')
+		expect(p.posCustomerLookupUrl).toBe('#pos-lookup')
 		expect(p.labelRenameUrl).toMatch(/\/apps\/pipelinq\/api\/labels\/\{id\}\/rename$/)
 		expect(p.integriqUrl).toContain('/apps/integriq/')
 		expect(p.connectionKinds['social-x']).toEqual({ kind: 'Social network', icon: 'ShareVariant' })
