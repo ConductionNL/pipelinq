@@ -94,6 +94,29 @@ class ExportSchemaFields {
 	}//end fieldsOf()
 
 	/**
+	 * The rows with the columns that left the schema emptied, and those columns.
+	 *
+	 * When the schema cannot be read, the rows come back as they were and no
+	 * column is named.
+	 *
+	 * @param array<int, array<string, mixed>> $rows     The extracted rows.
+	 * @param string                           $schemaId The source schema's id.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The rows and the columns.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 */
+	public function emptyFieldsThatLeft(array $rows, string $schemaId): array {
+		$fields = $this->fieldsOf(schemaId: $schemaId);
+		if ($fields === null) {
+			return [$rows, []];
+		}
+
+		$left = $this->leftSchema(rows: $rows, fields: $fields);
+		return [$this->emptied(rows: $rows, left: $left), $left];
+	}//end emptyFieldsThatLeft()
+
+	/**
 	 * The columns of the rows that are not fields of the schema, meta columns aside.
 	 *
 	 * @param array<int, array<string, mixed>> $rows   The extracted rows.
@@ -103,13 +126,13 @@ class ExportSchemaFields {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
-	public static function leftSchema(array $rows, array $fields): array {
+	public function leftSchema(array $rows, array $fields): array {
 		$keep = array_flip(array_merge($fields, self::META_COLUMNS));
 		$left = [];
 		foreach ($rows as $row) {
 			foreach (array_keys($row) as $column) {
 				$column = (string)$column;
-				if (isset($keep[$column]) === true || self::isMeta(column: $column) === true) {
+				if (isset($keep[$column]) === true || $this->isMeta(column: $column) === true) {
 					continue;
 				}
 
@@ -130,7 +153,7 @@ class ExportSchemaFields {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
-	public static function emptied(array $rows, array $left): array {
+	public function emptied(array $rows, array $left): array {
 		foreach ($rows as $index => $row) {
 			foreach ($left as $column) {
 				if (array_key_exists($column, $row) === true) {
@@ -149,7 +172,7 @@ class ExportSchemaFields {
 	 *
 	 * @return bool
 	 */
-	private static function isMeta(string $column): bool {
+	private function isMeta(string $column): bool {
 		return str_starts_with($column, '@') === true || str_starts_with($column, '_') === true;
 	}//end isMeta()
 }//end class

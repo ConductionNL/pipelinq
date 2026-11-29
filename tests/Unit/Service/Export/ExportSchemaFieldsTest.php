@@ -60,8 +60,8 @@ class ExportSchemaFieldsTest extends TestCase {
 	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testTheColumnsThatLeftTheSchemaAreFound(): void {
-		$this->assertSame(expected: ['legacy_field'], actual: ExportSchemaFields::leftSchema(rows: self::ROWS, fields: ['name', 'email']));
-		$this->assertSame(expected: [], actual: ExportSchemaFields::leftSchema(rows: self::ROWS, fields: ['name', 'email', 'legacy_field']));
+		$this->assertSame(expected: ['legacy_field'], actual: $this->fields(properties: null)->leftSchema(rows: self::ROWS, fields: ['name', 'email']));
+		$this->assertSame(expected: [], actual: $this->fields(properties: null)->leftSchema(rows: self::ROWS, fields: ['name', 'email', 'legacy_field']));
 	}//end testTheColumnsThatLeftTheSchemaAreFound()
 
 	/**
@@ -72,7 +72,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testALeftColumnIsEmptiedNotDropped(): void {
-		$rows = ExportSchemaFields::emptied(rows: self::ROWS, left: ['legacy_field']);
+		$rows = $this->fields(properties: null)->emptied(rows: self::ROWS, left: ['legacy_field']);
 
 		$this->assertArrayHasKey(key: 'legacy_field', array: $rows[0]);
 		$this->assertNull(actual: $rows[0]['legacy_field']);
