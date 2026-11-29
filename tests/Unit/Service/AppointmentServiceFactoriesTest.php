@@ -39,6 +39,7 @@ use RuntimeException;
  * The appointment services are built with their seams attached, each seam on its own.
  *
  * @covers \OCA\Pipelinq\Service\AppointmentServiceFactories
+ * @covers \OCA\Pipelinq\Service\AppointmentSeams
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */
@@ -51,19 +52,24 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 */
 	private array $services = [];
 
+	/**
+	 * The collaborators every factory can build.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 		$this->services = [
-			IAppConfig::class => $this->createMock(IAppConfig::class),
-			ICacheFactory::class => $this->createMock(ICacheFactory::class),
-			LoggerInterface::class => $this->createMock(LoggerInterface::class),
-			ObjectServiceInterface::class => $this->createMock(ObjectServiceInterface::class),
-			IUserSession::class => $this->createMock(IUserSession::class),
-			EligibilityService::class => $this->createMock(EligibilityService::class),
-			IJobList::class => $this->createMock(IJobList::class),
-			AppointmentEmailService::class => $this->createMock(AppointmentEmailService::class),
-			AppointmentCalendarLeafProvider::class => $this->createMock(AppointmentCalendarLeafProvider::class),
-			AppointmentPaymentProvider::class => $this->createMock(AppointmentPaymentProvider::class),
+			IAppConfig::class => $this->createMock(originalClassName: IAppConfig::class),
+			ICacheFactory::class => $this->createMock(originalClassName: ICacheFactory::class),
+			LoggerInterface::class => $this->createMock(originalClassName: LoggerInterface::class),
+			ObjectServiceInterface::class => $this->createMock(originalClassName: ObjectServiceInterface::class),
+			IUserSession::class => $this->createMock(originalClassName: IUserSession::class),
+			EligibilityService::class => $this->createMock(originalClassName: EligibilityService::class),
+			IJobList::class => $this->createMock(originalClassName: IJobList::class),
+			AppointmentEmailService::class => $this->createMock(originalClassName: AppointmentEmailService::class),
+			AppointmentCalendarLeafProvider::class => $this->createMock(originalClassName: AppointmentCalendarLeafProvider::class),
+			AppointmentPaymentProvider::class => $this->createMock(originalClassName: AppointmentPaymentProvider::class),
 		];
 	}//end setUp()
 
@@ -75,15 +81,15 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(array $missing = []): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($container, $missing): object {
-				if (in_array($id, $missing, true) === true) {
+				if (in_array(needle: $id, haystack: $missing, strict: true) === true) {
 					throw new RuntimeException('cannot build '.$id);
 				}
 
 				if ($id === AvailabilityService::class) {
-					return AppointmentServiceFactories::availability(container: $container);
+					return (new AppointmentServiceFactories())->availability(container: $container);
 				}
 
 				return $this->services[$id] ?? throw new RuntimeException('cannot build '.$id);
@@ -101,7 +107,7 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function read(object $object, string $name): mixed {
-		return (new \ReflectionProperty($object, $name))->getValue($object);
+		return (new \ReflectionProperty(class: $object, property: $name))->getValue(object: $object);
 	}//end read()
 
 	/**
@@ -111,18 +117,18 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 */
 	public function testRegisterAddsBothFactoriesAndBuildsNothing(): void {
 		$factories = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
 			}
 		);
 
-		AppointmentServiceFactories::register(context: $context);
+		(new AppointmentServiceFactories())->register(context: $context);
 
-		$this->assertSame([AvailabilityService::class, BookingService::class], array_keys($factories));
-		$this->assertInstanceOf(BookingService::class, $factories[BookingService::class]($this->container()));
-		$this->assertInstanceOf(AvailabilityService::class, $factories[AvailabilityService::class]($this->container()));
+		$this->assertSame(expected: [AvailabilityService::class, BookingService::class], actual: array_keys(array: $factories));
+		$this->assertInstanceOf(expected: BookingService::class, actual: $factories[BookingService::class]($this->container()));
+		$this->assertInstanceOf(expected: AvailabilityService::class, actual: $factories[AvailabilityService::class]($this->container()));
 	}//end testRegisterAddsBothFactoriesAndBuildsNothing()
 
 	/**
@@ -131,13 +137,14 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEverySeamIsAttached(): void {
-		$booking = AppointmentServiceFactories::booking(container: $this->container());
+		$booking = (new AppointmentServiceFactories())->booking(container: $this->container());
 
 		$calendar = $this->services[AppointmentCalendarLeafProvider::class];
-		$this->assertSame($this->services[AppointmentEmailService::class], self::read($booking, 'emailProvider'));
-		$this->assertSame($calendar, self::read($booking, 'calendarProvider'));
-		$this->assertSame($this->services[AppointmentPaymentProvider::class], self::read($booking, 'paymentProvider'));
-		$this->assertSame($calendar, self::read(self::read($booking, 'availabilityService'), 'calendarProvider'));
+		$this->assertSame(expected: $this->services[AppointmentEmailService::class], actual: self::read(object: $booking, name: 'emailProvider'));
+		$this->assertSame(expected: $calendar, actual: self::read(object: $booking, name: 'calendarProvider'));
+		$this->assertSame(expected: $this->services[AppointmentPaymentProvider::class], actual: self::read(object: $booking, name: 'paymentProvider'));
+		$availability = self::read(object: $booking, name: 'availabilityService');
+		$this->assertSame(expected: $calendar, actual: self::read(object: $availability, name: 'calendarProvider'));
 	}//end testEverySeamIsAttached()
 
 	/**
@@ -146,12 +153,12 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingCollaboratorLeavesOnlyItsOwnSeamNull(): void {
-		$booking = AppointmentServiceFactories::booking(container: $this->container(missing: [AppointmentCalendarLeafProvider::class]));
+		$booking = (new AppointmentServiceFactories())->booking(container: $this->container(missing: [AppointmentCalendarLeafProvider::class]));
 
-		$this->assertSame($this->services[AppointmentEmailService::class], self::read($booking, 'emailProvider'));
-		$this->assertNull(self::read($booking, 'calendarProvider'));
-		$this->assertSame($this->services[AppointmentPaymentProvider::class], self::read($booking, 'paymentProvider'));
-		$this->assertNull(self::read(self::read($booking, 'availabilityService'), 'calendarProvider'));
+		$this->assertSame(expected: $this->services[AppointmentEmailService::class], actual: self::read(object: $booking, name: 'emailProvider'));
+		$this->assertNull(actual: self::read(object: $booking, name: 'calendarProvider'));
+		$this->assertSame(expected: $this->services[AppointmentPaymentProvider::class], actual: self::read(object: $booking, name: 'paymentProvider'));
+		$this->assertNull(actual: self::read(object: self::read(object: $booking, name: 'availabilityService'), name: 'calendarProvider'));
 	}//end testAMissingCollaboratorLeavesOnlyItsOwnSeamNull()
 
 	/**
@@ -160,12 +167,12 @@ class AppointmentServiceFactoriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSeamsStillBuildsTheServices(): void {
-		$booking = AppointmentServiceFactories::booking(
+		$booking = (new AppointmentServiceFactories())->booking(
 			container: $this->container(missing: [AppointmentEmailService::class, AppointmentCalendarLeafProvider::class, AppointmentPaymentProvider::class])
 		);
 
-		$this->assertNull(self::read($booking, 'emailProvider'));
-		$this->assertNull(self::read($booking, 'calendarProvider'));
-		$this->assertNull(self::read($booking, 'paymentProvider'));
+		$this->assertNull(actual: self::read(object: $booking, name: 'emailProvider'));
+		$this->assertNull(actual: self::read(object: $booking, name: 'calendarProvider'));
+		$this->assertNull(actual: self::read(object: $booking, name: 'paymentProvider'));
 	}//end testNoSeamsStillBuildsTheServices()
 }//end class

@@ -77,7 +77,7 @@ class ServiceRegistrar {
 		);
 
 		$this->registerGdprSeamProviders(context: $context);
-		AppointmentServiceFactories::register(context: $context);
+		(new AppointmentServiceFactories())->register(context: $context);
 
 		// Added to OpenRegister's DSAR registry at every boot, so it is built
 		// without its ticket resolver: that pulls in OpenRegister's object
