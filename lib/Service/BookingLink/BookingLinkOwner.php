@@ -76,6 +76,24 @@ class BookingLinkOwner {
 	}//end zone()
 
 	/**
+	 * The name the owner shows to others: their display name, else their uid.
+	 *
+	 * @param string $owner The owner's uid.
+	 *
+	 * @return string The name.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function displayName(string $owner): string {
+		$name = trim((string)$this->users->getDisplayName($owner));
+		if ($name === '') {
+			return $owner;
+		}
+
+		return $name;
+	}//end displayName()
+
+	/**
 	 * Pipelinq's translations in the owner's language.
 	 *
 	 * @param string $owner The owner's uid.

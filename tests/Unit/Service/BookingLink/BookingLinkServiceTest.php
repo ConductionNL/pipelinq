@@ -145,6 +145,7 @@ class BookingLinkServiceTest extends TestCase {
 		$daan->method('isEnabled')->willReturn(true);
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturnMap([['daan', $daan]]);
+		$users->method('getDisplayName')->willReturnMap([['daan', 'Daan Verbeek']]);
 
 		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => (new DateTimeImmutable($this->now))->getTimestamp());
@@ -253,7 +254,7 @@ class BookingLinkServiceTest extends TestCase {
 	 * @return string The outcome.
 	 */
 	private static function anna(BookingLinkService $service, string $start, string $name = 'Anna', string $token = self::TOKEN): string {
-		return $service->book(token: $token, start: $start, name: $name, email: 'anna@example.org');
+		return $service->book(token: $token, start: $start, booker: ['name' => $name, 'email' => 'anna@example.org']);
 	}//end anna()
 
 	/**
@@ -291,7 +292,8 @@ class BookingLinkServiceTest extends TestCase {
 		$this->assertNotContains(needle: '11:30', haystack: $starts);
 		$this->assertContains(needle: '10:00', haystack: $starts);
 
-		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', name: ' Anna de Boer ', email: 'anna@example.org');
+		$anna = ['name' => ' Anna de Boer ', 'email' => 'anna@example.org'];
+		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::BOOKED, actual: $outcome);
 		$this->assertSame(expected: 'personal', actual: $this->built['calendar']);
@@ -340,7 +342,8 @@ class BookingLinkServiceTest extends TestCase {
 	public function testABusySlotIsRefused(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', name: 'Anna', email: 'anna@example.org');
+		$anna = ['name' => 'Anna', 'email' => 'anna@example.org'];
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::NOT_FREE, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -436,7 +439,7 @@ class BookingLinkServiceTest extends TestCase {
 
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: $start, name: '  '));
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: $start, name: str_repeat('a', 121)));
-		$wrongAddress = $service->book(token: self::TOKEN, start: $start, name: 'Anna', email: 'not an address');
+		$wrongAddress = $service->book(token: self::TOKEN, start: $start, booker: ['name' => 'Anna', 'email' => 'not an address']);
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: $wrongAddress);
 		$this->assertSame(expected: BookingLinkService::INVALID, actual: self::anna(service: $service, start: 'Tuesday'));
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -450,7 +453,8 @@ class BookingLinkServiceTest extends TestCase {
 	public function testNoWritableCalendarWritesNothing(): void {
 		$this->calendars = ['personal' => [false, false], 'team' => [true, true]];
 
-		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', name: 'Anna', email: 'anna@example.org');
+		$anna = ['name' => 'Anna', 'email' => 'anna@example.org'];
+		$outcome = $this->service()->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $anna);
 
 		$this->assertSame(expected: BookingLinkService::NO_CALENDAR, actual: $outcome);
 		$this->assertArrayNotHasKey(key: 'calendar', array: $this->built);
@@ -468,4 +472,94 @@ class BookingLinkServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 16, haystack: $this->service()->slots(token: self::TOKEN, date: '2026-11-24'));
 		$this->assertSame(expected: [], actual: $this->searched);
 	}//end testOnlySharedCalendarsMeanNoSearch()
+
+	/**
+	 * The recipient's page reads a working week: Monday to Friday with each day's free slots, the owner's name and zone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testAWeekListsTheFreeSlotsOfEachWorkingDay(): void {
+		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-25 09:00'), 'DTEND' => self::at(local: '2026-11-25 17:00')]];
+
+		$week = $this->service()->week(token: self::TOKEN, date: '2026-11-26');
+
+		$this->assertSame(expected: 'Daan Verbeek', actual: $week['owner']);
+		$this->assertSame(expected: self::ZONE, actual: $week['zone']);
+		$this->assertSame(expected: 30, actual: $week['slotMinutes']);
+		$this->assertSame(expected: '2026-11-23', actual: $week['monday']);
+		$this->assertNull(actual: $week['previous']);
+		$this->assertSame(expected: '2026-11-30', actual: $week['next']);
+		$this->assertSame(expected: ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'], actual: array_column($week['days'], 'date'));
+		$this->assertCount(expectedCount: 16, haystack: $week['days'][1]['slots']);
+		$this->assertSame(expected: [], actual: $week['days'][2]['slots']);
+	}//end testAWeekListsTheFreeSlotsOfEachWorkingDay()
+
+	/**
+	 * A week before this one reads as this week, one past the horizon as the last bookable week, a malformed day as this week.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testAWeekStaysWithinWhatCanBeBooked(): void {
+		$service = $this->service();
+
+		$this->assertSame(expected: '2026-11-23', actual: $service->week(token: self::TOKEN, date: '2026-11-02')['monday']);
+		$this->assertSame(expected: '2026-11-23', actual: $service->week(token: self::TOKEN, date: 'soon')['monday']);
+		$this->assertSame(expected: '2026-11-23', actual: $service->week(token: self::TOKEN, date: '')['monday']);
+		$last = $service->week(token: self::TOKEN, date: '2027-06-01');
+		$this->assertSame(expected: '2027-01-18', actual: $last['monday']);
+		$this->assertNull(actual: $last['next']);
+		$this->assertSame(expected: '2027-01-11', actual: $last['previous']);
+		$this->assertNull(actual: $service->week(token: str_repeat('q', 32), date: ''));
+	}//end testAWeekStaysWithinWhatCanBeBooked()
+
+	/**
+	 * A start is offered only while it is a free slot.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testOfferedNamesOnlyAFreeSlot(): void {
+		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
+		$service = $this->service();
+
+		$this->assertSame(
+			expected: ['start' => '2026-11-24T10:00:00+01:00', 'end' => '2026-11-24T10:30:00+01:00'],
+			actual: $service->offered(token: self::TOKEN, start: '2026-11-24T09:00:00+00:00')
+		);
+		$this->assertNull(actual: $service->offered(token: self::TOKEN, start: '2026-11-24T11:00:00+01:00'));
+		$this->assertNull(actual: $service->offered(token: self::TOKEN, start: 'Tuesday'));
+		$this->assertNull(actual: $service->offered(token: str_repeat('q', 32), start: '2026-11-24T10:00:00+01:00'));
+	}//end testOfferedNamesOnlyAFreeSlot()
+
+	/**
+	 * What the booker says the meeting is about, and how, lands in the event's description.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	public function testTheSubjectAndHowLandInTheDescription(): void {
+		$service = $this->service();
+
+		$sanne = ['name' => 'Sanne Visser', 'email' => 'sanne@example.org', 'subject' => ' Quote Kerkstraat 12 ', 'channel' => 'video'];
+		$outcome = $service->book(token: self::TOKEN, start: '2026-11-24T10:00:00+01:00', booker: $sanne);
+
+		$this->assertSame(expected: BookingLinkService::BOOKED, actual: $outcome);
+		$this->assertSame(
+			expected: "Booked through your booking link by Sanne Visser (sanne@example.org).\nAbout: Quote Kerkstraat 12\nHow: video call",
+			actual: $this->built['description']
+		);
+
+		$jan = ['name' => 'Jan', 'email' => 'jan@example.org'];
+		$service->book(token: self::TOKEN, start: '2026-11-24T10:30:00+01:00', booker: $jan + ['channel' => 'phone']);
+		$this->assertSame(expected: "Booked through your booking link by Jan (jan@example.org).\nHow: phone call", actual: $this->built['description']);
+
+		$service->book(token: self::TOKEN, start: '2026-11-24T13:00:00+01:00', booker: $jan + ['channel' => 'pigeon']);
+		$this->assertSame(expected: 'Booked through your booking link by Jan (jan@example.org).', actual: $this->built['description']);
+	}//end testTheSubjectAndHowLandInTheDescription()
 }//end class

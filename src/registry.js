@@ -196,6 +196,7 @@ import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
 //     (segment-groups-its-rules). ---
 import BlastMonitorView from './views/blasts/BlastMonitor.vue'
 import BlastPerformanceDashboardView from './views/blasts/PerformanceDashboard.vue'
+import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
 import ResourceDetailView from './views/bookings/ResourceDetail.vue'
 // --- Appointment booking — admin surface (appointment-booking 11 of 12).
 //     Service / Resource / Booking list + detail views; resolved by the v2
@@ -1163,6 +1164,13 @@ const registry = {
 		kind: 'page',
 		component: SearchQueriesView,
 		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
+	},
+
+	// --- Personal booking link (specify-capability-rows 34.1, board PqBoekingslink). ---
+	MyBookingLinkView: {
+		kind: 'page',
+		component: MyBookingLinkView,
+		_note: 'The signed-in user\'s booking link with copy, send by email and switch off; the recipient opens the public /book/{token} page.',
 	},
 
 	// --- Appointment booking — admin views (appointment-booking 11 of 12). ---

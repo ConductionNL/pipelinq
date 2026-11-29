@@ -74,7 +74,7 @@ class BookingLinkControllerTest extends TestCase {
 	}//end own()
 
 	/**
-	 * The signed-in user reads their own link, with the public slots address.
+	 * The signed-in user reads their own link, with the page the recipient opens and the public slots address.
 	 *
 	 * @return void
 	 */
@@ -86,7 +86,11 @@ class BookingLinkControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(
-			expected: ['token' => 'T0K3N', 'slotsUrl' => 'https://cloud.example/pipelinq.publicBookingLink.slots/T0K3N'],
+			expected: [
+				'token' => 'T0K3N',
+				'pageUrl' => 'https://cloud.example/pipelinq.bookingLinkPage.show/T0K3N',
+				'slotsUrl' => 'https://cloud.example/pipelinq.publicBookingLink.slots/T0K3N',
+			],
 			actual: $response->getData()
 		);
 	}//end testTheUserReadsTheirOwnLink()
@@ -188,7 +192,7 @@ class BookingLinkControllerTest extends TestCase {
 	public function testABookingAnswersItsOutcome(string $outcome, int $status): void {
 		$bookings = $this->createMock(originalClassName: BookingLinkService::class);
 		$bookings->expects($this->once())->method('book')
-			->with('good', '2026-11-24T10:00:00+01:00', 'Anna', 'anna@example.org')
+			->with('good', '2026-11-24T10:00:00+01:00', ['name' => 'Anna', 'email' => 'anna@example.org'])
 			->willReturn($outcome);
 		$controller = new PublicBookingLinkController(request: $this->createMock(originalClassName: IRequest::class), bookings: $bookings);
 

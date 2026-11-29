@@ -151,7 +151,7 @@ describe('the full profile', () => {
 		})
 	})
 
-	it('still counts 55 entries: 43 main, 3 footer, 9 settings, 0 integrations', () => {
+	it('still counts 56 entries: 44 main, 3 footer, 9 settings, 0 integrations', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
@@ -165,9 +165,10 @@ describe('the full profile', () => {
 		// group with Clients and Contacts. Call reviews (contact-moments-call-review)
 		// sits under the KCC workplace with My work and the queue. Municipalities
 		// (requests-municipality-per-contact) is a settings entry too. Price lists
-		// (products-price-lists) sits next to Products.
-		expect(flat(menu)).toHaveLength(55)
-		expect(count('main')).toBe(43)
+		// (products-price-lists) sits next to Products. My booking link
+		// (specify-capability-rows 34.1) sits under Appointments.
+		expect(flat(menu)).toHaveLength(56)
+		expect(count('main')).toBe(44)
 		expect(count('footer')).toBe(3)
 		expect(count('settings')).toBe(9)
 		expect(count('integrations')).toBe(0)
@@ -492,11 +493,11 @@ describe('the simple profile', () => {
 		expect(routes).toHaveLength(fullReports.config.cards.length + 1)
 	})
 
-	it('builds the same 110 pages as the full profile, so every route stays', () => {
+	it('builds the same 111 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		const full = build(fullFile)
 		expect(ids(built)).toEqual(ids(full))
-		expect(built.pages).toHaveLength(110)
+		expect(built.pages).toHaveLength(111)
 		expect(built.pages.map((page) => page.route)).toEqual(
 			full.pages.map((page) => page.route),
 		)

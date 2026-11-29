@@ -106,6 +106,15 @@
 						}
 					},
 					{
+						"id": "MyBookingLink",
+						"label": "My booking link",
+						"description": "Send a link, let the other person pick a free slot in your calendar.",
+						"icon": "LinkVariant",
+						"category": "setup",
+						"route": "MyBookingLink",
+						"status": "Only for you"
+					},
+					{
 						"id": "Integrations",
 						"label": "Integrations",
 						"description": "Telephony, social networks, Berichtenbox and bulk mail, on the Nextcloud admin page.",

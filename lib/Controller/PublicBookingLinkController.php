@@ -121,7 +121,7 @@ class PublicBookingLinkController extends Controller {
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function book(string $token, string $start = '', string $name = '', string $email = ''): JSONResponse {
-		$outcome = $this->bookings->book(token: $token, start: $start, name: $name, email: $email);
+		$outcome = $this->bookings->book(token: $token, start: $start, booker: ['name' => $name, 'email' => $email]);
 		$response = new JSONResponse(['outcome' => $outcome], (self::STATUS[$outcome] ?? Http::STATUS_INTERNAL_SERVER_ERROR));
 		if ($outcome === BookingLinkService::UNKNOWN_LINK) {
 			$response->throttle(['action' => self::THROTTLE_ACTION]);

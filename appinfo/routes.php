@@ -128,6 +128,9 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'bookingLink#revoke', 'url' => '/api/booking-link', 'verb' => 'DELETE'],
         ['name' => 'publicBookingLink#slots', 'url' => '/api/booking-links/{token}/slots', 'verb' => 'GET'],
         ['name' => 'publicBookingLink#book', 'url' => '/api/booking-links/{token}/bookings', 'verb' => 'POST'],
+        // The page the recipient of a booking link opens (board PqBoekingslink): the week of free slots, the form, the confirmation.
+        ['name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
+        ['name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
