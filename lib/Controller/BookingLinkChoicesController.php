@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use Closure;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
 use OCP\AppFramework\Controller;
@@ -74,9 +73,12 @@ class BookingLinkChoicesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(): JSONResponse {
-		return $this->forSignedInUser(
-			answer: fn (string $uid): JSONResponse => new JSONResponse(self::named(choices: $this->choices->for(userId: $uid)))
-		);
+		$uid = $this->session->getUser()?->getUID();
+		if ($uid === null) {
+			return self::unauthorized();
+		}
+
+		return new JSONResponse(self::named(choices: $this->choices->for(userId: $uid)));
 	}//end show()
 
 	/**
@@ -91,46 +93,12 @@ class BookingLinkChoicesController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(): JSONResponse {
-		return $this->forSignedInUser(answer: fn (string $uid): JSONResponse => $this->saveSent(uid: $uid));
-	}//end update()
-
-	/**
-	 * Answer for the signed-in user, or 401 when nobody is signed in.
-	 *
-	 * @param Closure $answer Makes the answer from the user's uid.
-	 *
-	 * @return JSONResponse The answer.
-	 */
-	private function forSignedInUser(Closure $answer): JSONResponse {
 		$uid = $this->session->getUser()?->getUID();
 		if ($uid === null) {
-			return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+			return self::unauthorized();
 		}
 
-		return $answer($uid);
-	}//end forSignedInUser()
-
-	/**
-	 * Save the choices the request carries for a user.
-	 *
-	 * @param string $uid The signed-in user.
-	 *
-	 * @return JSONResponse The choices after saving, or 400.
-	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
-	 */
-	private function saveSent(string $uid): JSONResponse {
-		$sent = [];
-		foreach (self::NAMES as $name) {
-			$value = $this->request->getParam($name);
-			if (is_string($value) === true || is_int($value) === true) {
-				$sent[$name] = $value;
-			} elseif ($value !== null) {
-				$sent = [];
-				break;
-			}
-		}
-
+		$sent = $this->sentChoices();
 		$saved = null;
 		if ($sent !== []) {
 			$saved = $this->choices->save(userId: $uid, choices: $sent);
@@ -141,7 +109,37 @@ class BookingLinkChoicesController extends Controller {
 		}
 
 		return new JSONResponse(self::named(choices: $saved));
-	}//end saveSent()
+	}//end update()
+
+	/**
+	 * The choices the request carries; empty when one of them is a list or an object.
+	 *
+	 * @return array<string, string|int> The choices sent, by name.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 */
+	private function sentChoices(): array {
+		$sent = [];
+		foreach (self::NAMES as $name) {
+			$value = $this->request->getParam($name);
+			if (is_string($value) === true || is_int($value) === true) {
+				$sent[$name] = $value;
+			} elseif ($value !== null) {
+				return [];
+			}
+		}
+
+		return $sent;
+	}//end sentChoices()
+
+	/**
+	 * The answer when nobody is signed in.
+	 *
+	 * @return JSONResponse 401.
+	 */
+	private static function unauthorized(): JSONResponse {
+		return new JSONResponse(['message' => 'Unauthorized'], Http::STATUS_UNAUTHORIZED);
+	}//end unauthorized()
 
 	/**
 	 * The three choices the API names, without the window's minutes.
