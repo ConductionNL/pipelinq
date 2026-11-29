@@ -8,7 +8,7 @@
  * the audit tab, the moments in the actions table, and the texts the
  * service account picker is given.
  *
- * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+ * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

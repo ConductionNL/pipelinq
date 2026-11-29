@@ -193,7 +193,7 @@ class PortalAdminController extends Controller {
 	 * @auth admin-only Lists every portal's admin config (domains, status); the body additionally enforces it through adminGuarded().
 	 *
 	 * @return JSONResponse `{tenants}`, or an error.
-		 * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+		 * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
 	 */
 	public function tenants(): JSONResponse {
 		return $this->adminGuarded(

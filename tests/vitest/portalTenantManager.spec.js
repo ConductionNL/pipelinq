@@ -7,7 +7,7 @@
  * install: the portal list, the selected portal's form, adding a portal,
  * a draft status, and the latest portal actions across portals.
  *
- * @spec openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
+ * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/specs/customer-portal/spec.md#requirement-the-admin-tab-lists-every-portal-tenant
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

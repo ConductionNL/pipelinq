@@ -5800,10 +5800,10 @@
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "Administration settings, Pipelinq, Customer portal (tenant field)",
 				"readOn": "2026-09-27",
-				"change": "portal-tenants-on-one-admin-tab",
+				"change": "2026-11-29-portal-tenants-on-one-admin-tab",
 				"requirement": [
-					"openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: The admin tab lists every portal tenant",
-					"openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: A request reaches the portal tenant of its host"
+					"openspec/specs/customer-portal :: The admin tab lists every portal tenant",
+					"openspec/specs/customer-portal :: A request reaches the portal tenant of its host"
 				]
 			},
 			"evidence": {
@@ -5984,7 +5984,7 @@
 				"evidence": "lib/Service/Portal/PortalAuditService.php",
 				"owner": "ConductionNL/pipelinq",
 				"change": "2026-06-14-customer-portal",
-				"requirement": "openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: The admin tab shows the latest portal actions across portals"
+				"requirement": "openspec/specs/customer-portal :: The admin tab shows the latest portal actions across portals"
 			},
 			"evidence": {
 				"hubspot-crm": "not checked: no article describes a log of portal user actions; https://knowledge.hubspot.com/account-management/view-and-export-account-activity-history covers actions of HubSpot users, not portal members, and https://knowledge.hubspot.com/inbox/set-up-a-support-portal names no activity log (read 2026-09-26). Note: Was partial with an Enterprise audit trail source that covers internal users only.",
