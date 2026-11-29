@@ -172,8 +172,13 @@ class ExportDataService extends AbstractExportService {
 		}
 
 		$this->narrowRows(run: $run);
+		// A field removed from the schema keeps its value on the objects: write it
+		// empty and keep it out of the column definitions, so the run records it.
+		[$run->rows, $run->leftSchema] = (new ExportSchemaFields(container: $this->container))
+			->emptyFieldsThatLeft(rows: $run->rows, schemaId: $this->config(schemaKey: $schemaKey)[1]);
 		return $this->describeFile(run: $run, schemaSlug: $schemaSlug);
 	}//end extractSchema()
+
 
 	/**
 	 * The schema key of a slug that is well-formed and configured in this register.
@@ -260,7 +265,7 @@ class ExportDataService extends AbstractExportService {
 			'compression_used' => $compression,
 			'watermark_to' => $run->watermarkTo,
 			'dropped_columns' => $run->droppedColumns,
-			'column_definitions' => $this->columnDefinitions(rows: $run->rows),
+			'column_definitions' => array_diff_key($this->columnDefinitions(rows: $run->rows), array_flip($run->leftSchema)),
 		];
 	}//end describeFile()
 
