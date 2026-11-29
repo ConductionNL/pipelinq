@@ -96,6 +96,27 @@ Each website form SHALL have its own page in the admin settings, reached from th
 
 @e2e exclude needs a live instance with OpenRegister's form destination validator; asserted by Vitest (webFormPublish.spec.js, mounted) and PHPUnit (WebFormCheckControllerTest, WebFormBindingListenerTest), and owed in the live pass (decision 139)
 
+### Requirement: An admin links each question of a Nextcloud Forms form to a field of the destination
+
+The page of a website form bound to a Nextcloud Forms form SHALL offer a binding screen with one row per question as Nextcloud Forms holds it now (its text, type and whether it is required) and the destination field it fills, chosen from the destination's fields that a submit may set (read-only fields left out, required ones marked). A field the binding links to a question that is no longer on the form SHALL show as an unknown question that the admin can remove (board PqIntakeFormulier, "Onbekende vraag: staat niet meer in het formulier"). Saving SHALL write the links as the form's mapping fields, keeping the fixed values and each field's other settings; the server SHALL check the binding again on save and a refusal SHALL be shown. Without Nextcloud Forms the screen SHALL say so and offer no save.
+
+#### Scenario: The binding shows each question with its field
+- **GIVEN** the binding "Melding openbare ruimte" of Nextcloud Forms form 5, whose question "Wat is er aan de hand?" is a required long text linked to `description`
+- **WHEN** an admin opens Link questions on its page
+- **THEN** the row reads "Wat is er aan de hand?", "long text, required", with Description chosen
+
+#### Scenario: A question that is gone can be removed
+- **GIVEN** the binding links the question "Kenteken", which is no longer on form 5
+- **WHEN** an admin opens Link questions
+- **THEN** that row reads as an unknown question, and removing it and saving drops it from the mapping
+
+#### Scenario: Saving keeps the fixed values
+- **GIVEN** a binding whose fixed values set ticket type melding and channel website
+- **WHEN** an admin links the question "Foto" to Attachment and saves
+- **THEN** the mapping holds the new link and the same fixed values
+
+@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormBinding.spec.js, mounted) and PHPUnit (WebFormBindingOptionsTest, WebFormCheckControllerTest), and owed in the live pass (decision 139)
+
 ## MODIFIED Requirements
 
 ### Requirement: Forms are provided by the Forms leaf, not an in-app builder

@@ -224,12 +224,12 @@ describe('the page and the registry', () => {
 		expect(list.config.actions).toEqual([expect.objectContaining({ handler: 'navigate', route: 'IntakeFormDetail' })])
 		const detail = fragment.pages.find((page) => page.id === 'IntakeFormDetail')
 		expect(detail).toMatchObject({ type: 'detail', route: '/intake-forms/:id', config: { register: 'pipelinq', schema: 'webForm' } })
-		expect(detail.config.headerActions).toEqual([expect.objectContaining({
+		expect(detail.config.headerActions.find((action) => action.id === 'publish')).toEqual(expect.objectContaining({
 			type: 'open-modal',
 			target: 'WebFormPublishModal',
 			props: { formId: '@objectId' },
 			visibleWhen: { field: 'status', op: 'neq', value: 'published' },
-		})])
+		}))
 	})
 
 	it('registers the panel as a modal, and its icon', () => {

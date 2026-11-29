@@ -38,7 +38,7 @@
 		},
 		{
 			"id": "IntakeFormDetail",
-			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeFormulier, panel Publiceren. One website form: its fields auto-render read only (no form builder, decision 179); Publish opens WebFormPublishModal, which shows the source, destination, fields and key, runs POST /api/web-forms/check and stays off while there is a finding. Saving status published runs the same check again on the server (WebFormBindingListener).",
+			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeFormulier, panel Publiceren. One website form: its fields auto-render read only (no form builder, decision 179); for a Nextcloud Forms form, Link questions opens WebFormBindingModal (one row per question as Forms holds it now, the destination field it fills, unknown questions to remove; GET /api/web-forms/binding-options); Publish opens WebFormPublishModal, which shows the source, destination, fields and key, runs POST /api/web-forms/check and stays off while there is a finding. Saving status published runs the same check again on the server (WebFormBindingListener).",
 			"route": "/intake-forms/:id",
 			"type": "detail",
 			"title": "Intake form",
@@ -47,6 +47,15 @@
 				"schema": "webForm",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"headerActions": [
+					{
+						"id": "binding",
+						"label": "Link questions",
+						"type": "open-modal",
+						"target": "WebFormBindingModal",
+						"icon": "LinkVariant",
+						"props": { "formId": "@objectId" },
+						"visibleWhen": { "field": "formsFormId", "op": "notEmpty" }
+					},
 					{
 						"id": "publish",
 						"label": "Publish",

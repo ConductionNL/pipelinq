@@ -18239,6 +18239,74 @@
                 }
             }
         },
+        "/web-forms/binding-options": {
+            "get": {
+                "operationId": "web-form-binding-options",
+                "summary": "The questions of a Nextcloud Forms form and the fields of a destination, for the binding screen",
+                "description": "`questions`: the questions of Nextcloud Forms form `formsFormId` as Forms holds them now (`id`, `text`, `type`, `required`), empty without Nextcloud Forms. `properties`: the fields of destination `schema` a submit may set (`name`, `title`, `required`), required first; null for a destination that does not exist. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "parameters": [
+                    {
+                        "name": "formsFormId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The Nextcloud Forms form id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "query",
+                        "required": false,
+                        "description": "The destination schema slug, for example ticket.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "formsAvailable": {
+                                            "type": "boolean"
+                                        },
+                                        "questions": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "properties": {
+                                            "type": "array",
+                                            "nullable": true,
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/web-forms/{key}/submit": {
             "post": {
                 "operationId": "web-form-submit",
