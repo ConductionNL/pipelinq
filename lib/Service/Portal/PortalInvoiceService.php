@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
+use Override;
 
 /**
  * Per-customer invoice read facade.
@@ -104,6 +105,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
+	#[Override]
 	public function pdfForAccount(array $account, string $id): ?array {
 		if ($this->ledgerPdf === null) {
 			return null;
