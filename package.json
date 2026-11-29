@@ -7,6 +7,7 @@
     "build": "NODE_ENV=production webpack --config webpack.config.js --progress",
     "check:e2e-nav": "node scripts/check-e2e-navigation.js",
     "check:l10n-js": "node scripts/build-l10n-js.js --check",
+    "check:backend-l10n": "node scripts/backend-l10n-keys.js --check",
     "check:lib-link": "node scripts/check-lib-link.js",
     "check:manifest": "node scripts/check-manifest.js",
     "check:schema-l10n": "node scripts/check-schema-l10n.js",
