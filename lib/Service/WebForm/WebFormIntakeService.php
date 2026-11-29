@@ -113,7 +113,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 * @param ContainerInterface           $container Reaches OpenRegister's FormSubmitService.
 	 * @param SystemServiceAccount         $account   The account every submit is written as.
 	 * @param LoggerInterface              $logger    Logger. Submitted personal data MUST NOT be written here.
-	 * @param SubmissionTouchRecorder|null $touches   Records the submit's campaign values as a touchpoint.
+	 * @param SubmitFollowUps|null         $followUps The stored submit's campaign touch and its count for the Intake forms list.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
@@ -122,7 +122,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly SystemServiceAccount $account,
 		private readonly LoggerInterface $logger,
-		private readonly ?SubmissionTouchRecorder $touches=null,
+		private readonly ?SubmitFollowUps $followUps=null,
 	) {
 
 	}//end __construct()
@@ -188,6 +188,7 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 * @spec openspec/changes/marketing-campaign-on-client/specs/marketing-origin-on-client/spec.md#requirement-the-website-enquiry-form-keeps-campaign-values-req-moc-003
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function submit(array $form, array $payload, ?string $idempotencyKey = null): array {
 		$writes = $this->destinationWrites(form: $form);
@@ -196,8 +197,8 @@ class WebFormIntakeService implements WebFormIntakeServiceInterface {
 
 		$answer = $this->stored(form: $form, submission: ['writes' => $writes, 'payload' => $answers, 'idempotencyKey' => $idempotencyKey]);
 
-		// The submit is stored; its campaign values become a touchpoint, best effort.
-		$this->touches?->record(form: $form, payload: $payload, idempotencyKey: $idempotencyKey);
+		// The submit is stored; its campaign values become a touchpoint and it is counted, best effort.
+		$this->followUps?->afterStored(form: $form, payload: $payload, idempotencyKey: $idempotencyKey);
 
 		return self::visitorAnswer(answer: $answer);
 

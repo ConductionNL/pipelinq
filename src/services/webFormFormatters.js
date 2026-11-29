@@ -8,6 +8,7 @@
 // @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
 
 import { translate as t } from '@nextcloud/l10n'
+import { webFormOverviewFor } from './webFormOverview.js'
 
 /** What a submit of a ticket type becomes, as the board names it. */
 const TICKET_TYPES = {
@@ -81,8 +82,60 @@ export function webFormDestination(value, row) {
 	return text
 }
 
+/** A form's status, as the list names it. */
+const STATUSES = {
+	draft: () => t('pipelinq', 'Draft'),
+	published: () => t('pipelinq', 'Published'),
+	unpublished: () => t('pipelinq', 'Unpublished'),
+}
+
+/**
+ * A form's status for its badge: "Published, needs a check" when publishing it now would be refused
+ * (board PqIntakeFormulier, "Gekoppeld, controle nodig"). The badge keeps the colour of the stored status.
+ *
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @param {unknown} value The form's `status`.
+ * @param {object} row The form.
+ * @return {string} The status label.
+ */
+export function webFormStatus(value, row) {
+	const status = String(value ?? '')
+	if (!Object.hasOwn(STATUSES, status)) {
+		return status
+	}
+	if (status === 'published' && webFormOverviewFor(row?.id)?.needsCheck === true) {
+		return t('pipelinq', 'Published, needs a check')
+	}
+	return STATUSES[status]()
+}
+
+/**
+ * A form's submits this month ("41 this month"); a form that is not published says so,
+ * and a count still being read shows an ellipsis.
+ *
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @param {unknown} _value The column's value (unused; the row's id and status decide).
+ * @param {object} row The form.
+ * @return {string} The submits this month.
+ */
+export function webFormSubmissions(_value, row) {
+	if (row?.status === 'draft') {
+		return t('pipelinq', 'not yet published')
+	}
+	if (row?.status !== 'published') {
+		return t('pipelinq', 'not published')
+	}
+	const overview = webFormOverviewFor(row?.id)
+	if (overview === null) {
+		return '…'
+	}
+	return t('pipelinq', '{count} this month', { count: Number(overview.submissionsThisMonth) || 0 })
+}
+
 /** The formatters for the Intake forms list. */
 export const WEB_FORM_FORMATTERS = {
 	webFormSource,
 	webFormDestination,
+	webFormStatus,
+	webFormSubmissions,
 }

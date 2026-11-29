@@ -278,6 +278,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'webForm#submit', 'url' => '/api/web-forms/{key}/submit', 'verb' => 'POST', 'requirements' => ['key' => '[a-z0-9][a-z0-9-]{0,99}']],
         // The admin screen checks a form as publishing would, without saving it (board PqIntakeFormulier, task 3.5).
         ['name' => 'webFormCheck#check', 'url' => '/api/web-forms/check', 'verb' => 'POST'],
+        // The Intake forms list: per published form, its submits this month and whether it needs a check.
+        ['name' => 'webFormCheck#overview', 'url' => '/api/web-forms/overview', 'verb' => 'GET'],
 
         // Website chat (requests-web-chat-and-bot). The window and its three routes
         // are public: a visitor has no account and no cookie, and proves a chat by

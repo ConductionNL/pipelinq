@@ -18184,6 +18184,61 @@
                 }
             }
         },
+        "/web-forms/overview": {
+            "get": {
+                "operationId": "web-form-overview",
+                "summary": "Each published website form's submits this month and whether it needs a check",
+                "description": "For the Intake forms list: per published form, keyed by its id, `submissionsThisMonth` (submits stored this calendar month), `needsCheck` (true when publishing the form now would be refused, or the check cannot run) and those `findings`. Drafts and unpublished forms are not listed. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "forms": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "submissionsThisMonth": {
+                                                        "type": "integer"
+                                                    },
+                                                    "needsCheck": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "findings": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/web-forms/{key}/submit": {
             "post": {
                 "operationId": "web-form-submit",

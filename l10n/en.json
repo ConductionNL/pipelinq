@@ -10459,6 +10459,10 @@
         "Your choice could not be saved.": "Your choice could not be saved.",
         "%d minutes · phone call": "%d minutes · phone call",
         "%d minutes · at the desk": "%d minutes · at the desk",
-        "How: at the desk": "How: at the desk"
+        "How: at the desk": "How: at the desk",
+        "Published, needs a check": "Published, needs a check",
+        "not yet published": "not yet published",
+        "not published": "not published",
+        "{count} this month": "{count} this month"
     }
 }

@@ -49,6 +49,32 @@ A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` th
 
 @e2e exclude needs a Nextcloud Forms install on a live instance; asserted by PHPUnit (FormsSubmissionListenerTest, FormsQuestionReaderTest) and owed in the live pass (decision 139)
 
+### Requirement: The intake forms list shows each form's submits this month and whether it needs a check
+
+The Intake forms list SHALL show, for each published form, how many submits it took in the current calendar month, and SHALL mark a published form that would be refused if it were published now as needing a check (board PqIntakeFormulier, "Gekoppeld, controle nodig"), with the findings the publish check gives. A check that cannot run SHALL read as needing one. A draft SHALL read "not yet published" and an unpublished form "not published", without a count. The count SHALL be a tally per form and month, holding nothing of the answers: pipelinq keeps no submission store. A refused submit SHALL NOT be counted, and a count that fails SHALL NOT refuse a submit that was stored.
+
+#### Scenario: A published form shows its submits this month
+- **GIVEN** the published form "Afspraak balie" took 126 submits this month
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its row reads "126 this month"
+
+#### Scenario: A binding whose question is gone needs a check
+- **GIVEN** the published binding "Melding openbare ruimte" maps the question "Kenteken", which is no longer on its Nextcloud Forms form
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its status reads "Published, needs a check"
+
+#### Scenario: A draft has no count
+- **GIVEN** the draft form "Contactformulier website"
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its submits read "not yet published"
+
+#### Scenario: The first submit of a month starts the count again
+- **GIVEN** a form took 41 submits in November
+- **WHEN** it takes its first submit on 1 December
+- **THEN** its count this month is 1
+
+@e2e exclude the counts and the check need published forms with submits on a live instance; asserted by PHPUnit (WebFormSubmissionCountTest, WebFormOverviewTest, WebFormIntakeServiceTest, WebFormCheckControllerTest) and Vitest (intakeForms.spec.js), and owed in the live pass (decision 139)
+
 ## MODIFIED Requirements
 
 ### Requirement: Forms are provided by the Forms leaf, not an in-app builder

@@ -10368,7 +10368,11 @@ OC.L10N.register(
         "Your choice could not be saved.": "Uw keuze kon niet worden opgeslagen.",
         "%d minutes · phone call": "%d minuten · telefonisch",
         "%d minutes · at the desk": "%d minuten · aan de balie",
-        "How: at the desk": "Hoe: aan de balie"
+        "How: at the desk": "Hoe: aan de balie",
+        "Published, needs a check": "Gepubliceerd, controle nodig",
+        "not yet published": "nog niet gepubliceerd",
+        "not published": "niet gepubliceerd",
+        "{count} this month": "{count} deze maand"
     },
     "nplurals=2; plural=(n != 1);"
 )
