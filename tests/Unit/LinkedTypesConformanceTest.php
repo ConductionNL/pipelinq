@@ -269,9 +269,9 @@ class LinkedTypesConformanceTest extends TestCase {
 	public function testTalkIsDeclaredOnClientAndLeadOnly(): void {
 		$schemas = $this->registerSchemas();
 
-		$this->assertContains('talk', $schemas['client']['configuration']['linkedTypes']);
-		$this->assertContains('talk', $schemas['lead']['configuration']['linkedTypes']);
-		$this->assertSame(['email', 'calendar'], $schemas['contact']['configuration']['linkedTypes']);
+		$this->assertContains(needle: 'talk', haystack: $schemas['client']['configuration']['linkedTypes']);
+		$this->assertContains(needle: 'talk', haystack: $schemas['lead']['configuration']['linkedTypes']);
+		$this->assertSame(expected: ['email', 'calendar'], actual: $schemas['contact']['configuration']['linkedTypes']);
 		$this->assertContains('talk', $this->mounted(page: $this->pages()['ClientDetail']));
 	}//end testTalkIsDeclaredOnClientAndLeadOnly()
 
