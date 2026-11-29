@@ -59,6 +59,16 @@
       "client": {
         "x-schema-org": "schema:Organization",
         "configuration": {
+          "linkedTypes": [
+            "flow",
+            "time-tracker",
+            "xwiki",
+            "email",
+            "calendar",
+            "forms",
+            "planninq-projects",
+            "talk"
+          ],
           "x-openregister-archive": {
             "enabled": true
           },
@@ -88,16 +98,6 @@
         "version": "1.2.1",
         "summary": "A client (person or organization) in the CRM",
         "description": "Represents a client entity: either a natural person or an organization. Mapped to Schema.org Person/Organization and vCard (RFC 6350) field conventions. Clients are the primary relationship entity in Pipelinq.",
-        "linkedTypes": [
-          "flow",
-          "time-tracker",
-          "xwiki",
-          "email",
-          "calendar",
-          "forms",
-          "planninq-projects",
-          "talk"
-        ],
         "required": [
           "name",
           "type"
@@ -235,10 +235,12 @@
         "version": "1.0.0",
         "summary": "A contact person linked to a client",
         "description": "Represents a contact person associated with a client organization. Properties align with vCard (RFC 6350) field conventions.",
-        "linkedTypes": [
-          "email",
-          "calendar"
-        ],
+        "configuration": {
+          "linkedTypes": [
+            "email",
+            "calendar"
+          ]
+        },
         "required": [
           "name"
         ],
@@ -400,22 +402,20 @@
         "version": "1.5.1",
         "summary": "A sales lead or business opportunity",
         "description": "Represents a sales lead: a potential deal or business opportunity linked to a client. Tracks value, probability, pipeline stage, and lifecycle status. Mapped to Schema.org Demand.",
-        "linkedTypes": [
-          "deck",
-          "flow",
-          "time-tracker",
-          "xwiki",
-          "email",
-          "calendar",
-          "forms",
-          "talk"
-        ],
         "configuration": {
           "x-openregister-archive": {
             "enabled": true
           },
           "linkedTypes": [
-            "mail"
+            "mail",
+            "deck",
+            "flow",
+            "time-tracker",
+            "xwiki",
+            "email",
+            "calendar",
+            "forms",
+            "talk"
           ],
           "mailObjectTemplate": {
             "title": "{{subject}}",

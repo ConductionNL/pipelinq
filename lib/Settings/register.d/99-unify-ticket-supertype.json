@@ -22,16 +22,16 @@
           "melding": "schema:Message",
           "contactmoment": "schema:CommunicateAction"
         },
-        "linkedTypes": [
-          "deck",
-          "flow",
-          "time-tracker",
-          "xwiki",
-          "email",
-          "calendar",
-          "forms"
-        ],
         "configuration": {
+          "linkedTypes": [
+            "deck",
+            "flow",
+            "time-tracker",
+            "xwiki",
+            "email",
+            "calendar",
+            "forms"
+          ],
           "x-openregister-archive": {
             "enabled": true
           },
