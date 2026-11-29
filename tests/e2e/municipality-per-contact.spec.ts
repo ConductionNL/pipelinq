@@ -126,6 +126,7 @@ test.describe('One desk, several municipalities', () => {
 		ids.client = await seed('client', {
 			name: `E2E-RMC-${RUN} resident`,
 			type: 'person',
+			contactsUid: `e2e-rmc-${RUN}`,
 			municipality: ids.borsele,
 		})
 		ids.ticketGoes = await seed('ticket', {
