@@ -1166,7 +1166,7 @@
 					"openspec/specs/customer-360 :: Notes and Internal Communication"
 				],
 				"change": [
-					"openspec/changes/leaf-integration-broadening",
+					"openspec/changes/archive/2026-11-29-leaf-integration-broadening",
 					"openspec/changes/client-page-as-the-relation-boards",
 					"openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee",
 					"openspec/changes/archive/2026-11-25-tickets-list-by-party"

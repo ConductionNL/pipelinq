@@ -14,9 +14,9 @@
  * Written from the change's scenarios; it waits for a seeded instance and is
  * not run as part of the build.
  *
- * @spec openspec/changes/leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-deck-leaf-widget-on-leaddetail
- * @spec openspec/changes/leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-talk-rooms-on-client-and-lead-detail
- * @spec openspec/changes/leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-forms-leaf-widget-on-leaddetail
+ * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-deck-leaf-widget-on-leaddetail
+ * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-talk-rooms-on-client-and-lead-detail
+ * @spec openspec/changes/archive/2026-11-29-leaf-integration-broadening/specs/collaboration-leaves/spec.md#requirement-forms-leaf-widget-on-leaddetail
  */
 import type { Page } from '@playwright/test'
 
