@@ -39,7 +39,8 @@
   - Files: lib/Service/WebForm/FormsQuestionReader.php, lib/Listener/FormsSubmissionListener.php
   - Test: FormsQuestionReaderTest, tests/Unit/Listener/FormsSubmissionListenerTest.php
 - [ ] 3.5 Admin screen for website forms: list, destination, field mapping, publish with findings (UI waits for board PqIntakeFormulier, design-system #194, decision 162)
-- [ ] 3.6 Live: bind a Nextcloud Forms form, submit it, read the ticket back (live pass, decision 139)
+- [x] 3.6 Live: bind a Nextcloud Forms form, submit it, read the ticket back (live pass, decision 139)
+  - Live 29 Nov 2026 (sandbox NC 34.0.6 + MariaDB, OpenRegister main dc43417a, Nextcloud Forms 6.0.0-dev from git): FIX found live, every binding was refused as "could not be checked": `WebFormBindingCheck` called OpenRegister's `FormDestinationValidator::validate()` with `schema:` and `options:`, which OpenRegister replaced by one `FormDestination` value (Error: unknown named parameter `$schema`). The check now passes a `FormDestination` with audience null (an internal form: the submit is written as pipelinq's system account, never as the visitor); `tests/Stubs/Service/Form/FormDestination.php` mirrors OpenRegister's class and the fake validator takes the new signature. After the fix: a binding without `ticketType` is refused with `required-unmapped`; the form "Melding openbare ruimte" (questions Onderwerp, Toelichting, Naam, E-mail) bound with `fixed` ticketType melding, channel website, status new publishes; user fatima submits it through the Forms API (201) and the ticket "Losliggende stoeptegels Dorpsstraat" exists with ticketType melding, channel website, status new, source nextcloud-forms, description, reporterName and reporterEmail from the answers, owned by pipelinq-system.
 
 ## 4. Drain and remove
 
