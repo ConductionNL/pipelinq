@@ -34,13 +34,11 @@ namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
-use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Http;
-use OCP\Files\IMimeTypeDetector;
-use OCP\IAppConfig;
 use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use finfo;
 use Throwable;
 
 /**
@@ -120,16 +118,12 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * @param PortalRequestServiceInterface $requests  Which requests the account may see.
 	 * @param MainRegisterReader            $reader    The main-register reader/writer.
 	 * @param ContainerInterface            $container Resolves OpenRegister's file service.
-	 * @param IMimeTypeDetector             $mimes     Detects a file's type from its content.
-	 * @param IAppConfig                    $appConfig Names the register the ticket lives in.
 	 * @param LoggerInterface               $logger    The logger.
 	 */
 	public function __construct(
 		private PortalRequestServiceInterface $requests,
 		private MainRegisterReader $reader,
 		private ContainerInterface $container,
-		private IMimeTypeDetector $mimes,
-		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -163,7 +157,8 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
 		$this->assertAllowed(name: $name, content: $content);
 
-		[$fileId, $name] = $this->store(requestId: $requestId, name: $name, content: $content);
+		$register        = (string)($ticket['@self']['register'] ?? '');
+		[$fileId, $name] = $this->store(target: [$requestId, $register], name: $name, content: $content);
 
 		$ids[] = $fileId;
 		$ticket['attachmentIds'] = $ids;
@@ -322,7 +317,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	private function assertAllowed(string $name, string $content): void {
 		$extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 		$allowed   = (self::ALLOWED[$extension] ?? []);
-		$detected  = strtolower(trim(explode(';', $this->mimes->detectString($content))[0]));
+		$detected  = strtolower((string)(new finfo(FILEINFO_MIME_TYPE))->buffer($content));
 		if (in_array($detected, array_map('strtolower', $allowed), true) === true) {
 			return;
 		}
@@ -341,22 +336,23 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 * Tags are not set: OpenRegister cannot create a tag for a caller without
 	 * a Nextcloud user, which a portal client is not.
 	 *
-	 * @param string $requestId The ticket id.
-	 * @param string $name      The file name.
-	 * @param string $content   The content.
+	 * @param array{0: string, 1: string} $target  The ticket id and the register it lives in.
+	 * @param string                      $name    The file name.
+	 * @param string                      $content The content.
 	 *
 	 * @return array{0: string, 1: string} The stored file's id and name.
 	 *
 	 * @throws PortalException When it could not be stored.
 	 */
-	private function store(string $requestId, string $name, string $content): array {
+	private function store(array $target, string $name, string $content): array {
+		[$requestId, $register] = $target;
 		$fileId = '';
 		try {
 			$files = $this->container->get(self::FILE_SERVICE);
 			$name  = self::freeName(name: $name, taken: $this->namesOn(files: $files->getFiles($requestId)));
 			$file  = $files->addFile(
 				objectEntity: $requestId,
-				registerId: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+				registerId: $register,
 				fileName: $name,
 				content: $content,
 				share: false,
