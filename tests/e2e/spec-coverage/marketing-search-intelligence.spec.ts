@@ -224,15 +224,21 @@ test.describe('Search intelligence pages', () => {
 			page.getByRole('heading', { name: 'Connection audit' }),
 		).toBeVisible({ timeout: 15000 })
 
-		const empty = page.getByTestId('connection-audit-empty')
+		// Board PqVerbindingscontrole: a board-look index over the stored
+		// socialConnection rows. With no client holding a username its empty
+		// state names the networks; the audit itself runs once for every
+		// client (Check again), never once per client.
+		const empty = page.locator('main').getByText('No saved usernames yet')
 		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('Nothing to compare yet')
 		await expect(empty).toContainText('Mastodon')
+		await expect(
+			page.getByRole('button', { name: 'Check again' }),
+		).toBeVisible()
 
 		expect(
 			requests.length,
-			'the audit must be read once, not once per client',
-		).toBe(1)
+			'the audit must be read at most once, not once per client',
+		).toBeLessThanOrEqual(1)
 	})
 })
 

@@ -2678,6 +2678,7 @@ OC.L10N.register(
         "No schema snapshots": "Geen schema-momentopnamen",
         "No schemas registered. Run re-import first.": "Geen schema's geregistreerd. Voer eerst een her-import uit.",
         "No search data yet": "Nog geen zoekgegevens",
+        "No saved usernames yet. No client has a username for Mastodon, Bluesky, LinkedIn or X. Add them on the client card; each account then shows here whether the connection holds.": "Zonder opgeslagen gebruikersnamen. Geen klant heeft een gebruikersnaam voor Mastodon, Bluesky, LinkedIn of X. Vul ze in op de klantkaart; daarna staat hier per account of de koppeling klopt.",
         "No send budgets configured yet.": "Nog geen verzendbudgetten geconfigureerd.",
         "No sender domain": "Geen afzenderdomein",
         "No shifts found": "Geen shifts gevonden",

@@ -2740,6 +2740,7 @@
         "No schema snapshots": "No schema snapshots",
         "No schemas registered. Run re-import first.": "No schemas registered. Run re-import first.",
         "No search data yet": "No search data yet",
+        "No saved usernames yet. No client has a username for Mastodon, Bluesky, LinkedIn or X. Add them on the client card; each account then shows here whether the connection holds.": "No saved usernames yet. No client has a username for Mastodon, Bluesky, LinkedIn or X. Add them on the client card; each account then shows here whether the connection holds.",
         "No send budgets configured yet.": "No send budgets configured yet.",
         "No sender domain": "No sender domain",
         "No shifts found": "No shifts found",
