@@ -30,6 +30,7 @@ import {
 	dismissSupportDialog,
 	navClick,
 	openApp,
+	openIndexSearch,
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
@@ -98,13 +99,13 @@ test('request create form exposes a title field', async ({ page }) => {
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Ticket' })
+		.getByRole('button', { name: 'New request' })
 		.click()
 	const dialog = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(dialog).toBeVisible({ timeout: 10000 })
 	// `title` is REQUIRED on the ticket schema, so the create form must offer it.
 	await expect(
-		dialog.getByRole('textbox', { name: /title/i }).first(),
+		dialog.getByRole('textbox', { name: /subject|title/i }).first(),
 	).toBeVisible({ timeout: 10000 })
 })
 
@@ -117,14 +118,16 @@ test('request create form offers the required ticketType discriminator', async (
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Ticket' })
+		.getByRole('button', { name: 'New request' })
 		.click()
 	const dialog = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(dialog).toBeVisible({ timeout: 10000 })
 	// `ticketType` is the second REQUIRED field on the schema. It is what makes
 	// this one form able to create a request, a complaint or a contactmoment,
 	// so its presence is the contract this unified surface stands on.
-	await expect(dialog.getByText(/ticket ?type/i).first()).toBeVisible({
+	// RequestCreateDialog asks it as "What is it?" (request, report,
+	// complaint, contact moment).
+	await expect(dialog.getByText(/what is it|ticket ?type/i).first()).toBeVisible({
 		timeout: 10000,
 	})
 })
@@ -176,7 +179,11 @@ test('requests by status widget on dashboard', async ({ page }) => {
 // @e2e openspec/specs/request-management/spec.md#request-card-displays-key-information
 test('request rows carry the seeded request titles', async ({ page }) => {
 	await openRequests(page)
-	// A concrete seeded record, not merely "a table exists".
+	// A concrete seeded record, not merely "a table exists". The list sorts
+	// newest contact first, so other specs' requests can fill page 1: search
+	// for the demo set rather than rely on its place.
+	const search = await openIndexSearch(page)
+	await search.fill('Demo')
 	await expect(page.locator('#content-vue table tbody')).toContainText('[Demo]', {
 		timeout: 15000,
 	})
