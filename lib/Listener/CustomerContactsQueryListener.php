@@ -48,6 +48,7 @@ use OCA\Pipelinq\Service\Support\SerialisedCast;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -108,6 +109,7 @@ class CustomerContactsQueryListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		// An instanceof on a class that is not loaded is false, never an autoload fatal.
 		if (($event instanceof CustomerContactsQueryEvent) === false || $this->mayAnswer(event: $event) === false) {
