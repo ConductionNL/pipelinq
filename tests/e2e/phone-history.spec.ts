@@ -174,6 +174,12 @@ test.describe('history by phone number', () => {
 		page,
 	}) => {
 		await gotoAppRoute(page, '/tickets')
+		// The list opens on "All open"; the seeded contact moments are finished
+		// (closed), so look through every ticket.
+		await page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'All', exact: true })
+			.click()
 
 		const search = await openIndexSearch(page)
 		await search.fill(TYPED)
