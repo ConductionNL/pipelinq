@@ -7,8 +7,9 @@
  * one of the connections `lib/Settings/connections.json` declares. Integriq
  * owns the rows the Integrations page lists and works out each status itself
  * (hydra change connection-registry, design D4). Pipelinq only reports what
- * it alone can see: whether a CTI adapter loads, and how ready each social
- * network is in OpenRegister's credential broker.
+ * it alone can see: whether a CTI adapter loads, how ready each social
+ * network is in OpenRegister's credential broker, and whether Matomo answered
+ * its last read.
  *
  * The hand-off is a same-instance typed event (ADR-041). The event class is a
  * string constant behind `class_exists()`, because a `use` of an Integriq
@@ -37,9 +38,11 @@ namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ConnectionReportServiceInterface;
+use OCA\Pipelinq\Service\Egress\EgressResult;
 use OCA\Pipelinq\Service\Social\SocialBrokerGateway;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -76,6 +79,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 		'social-threads',
 		'berichtenbox',
 		'mail-provider',
+		'matomo',
 	];
 
 	/**
@@ -117,6 +121,13 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 */
 	public const PREVIEW_MESSAGE = 'You can connect an account, and every post is attempted. '
 		. 'The network may still refuse a post: the credential broker supports it as a preview only.';
+
+	/**
+	 * What the `matomo` row says when every report of a read was answered.
+	 *
+	 * @var string
+	 */
+	public const MATOMO_ANSWERED = 'Matomo answered the campaign, referrer and goal reports.';
 
 	/**
 	 * Constructor.
@@ -276,6 +287,38 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 
 		return $sent;
 	}//end reportSocialReadiness()
+
+	/**
+	 * Report how the last Matomo read went for the `matomo` row.
+	 *
+	 * A read Matomo answered reads `configured`. A read that could not start
+	 * because a setting is missing reads `unconfigured`. Anything else, such as
+	 * a refused token or a credential that needs relinking, reads `error` with
+	 * the reason the read gave.
+	 *
+	 * @param array<string, mixed> $outcome `{connected, failure, reason}` from MatomoReportService.
+	 *
+	 * @return bool True when the report was dispatched.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	#[Override]
+	public function reportMatomoRead(array $outcome): bool {
+		if (($outcome['connected'] ?? false) === true) {
+			return $this->report(key: 'matomo', status: 'configured', message: self::MATOMO_ANSWERED);
+		}
+
+		$reason = trim((string)($outcome['reason'] ?? ''));
+		if (($outcome['failure'] ?? '') === EgressResult::NOT_CONFIGURED) {
+			return $this->report(key: 'matomo', status: 'unconfigured', message: $reason);
+		}
+
+		if ($reason === '') {
+			$reason = 'The Matomo read failed.';
+		}
+
+		return $this->report(key: 'matomo', status: 'error', message: $reason);
+	}//end reportMatomoRead()
 
 	/**
 	 * Report one declared network's readiness; an unknown state or undeclared network sends nothing.
