@@ -10640,7 +10640,8 @@ OC.L10N.register(
         "Request created.": "Verzoek gemaakt.",
         "From the knowledge base": "Uit de kennisbank",
         "Found on the subjects of this conversation": "Gevonden op de onderwerpen van dit gesprek",
-        "The knowledge base is not connected.": "De kennisbank is niet gekoppeld."
+        "The knowledge base is not connected.": "De kennisbank is niet gekoppeld.",
+        "{title}": "{title}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -10,3 +10,5 @@
   without an endpoint of its own. Permission asked is `update` on the case schema. The task form has no assignee:
   OpenRegister's task create takes an assignee only inside `fields`, which the endpoint form cannot nest; the task lands
   on the case, where the handler sees it.
+- The side cards live in the simple overlay, not the full page: the full structure is pinned to today's page (no side
+  column), and the simple page is the one whose side column the boards draw.

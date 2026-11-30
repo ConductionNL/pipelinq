@@ -1,6 +1,6 @@
 # Tasks: call-screen-side-column
 
-- [x] TicketDetail `sideColumn`: caller, organisation, running cases, earlier contact moments
+- [x] simple TicketDetail side column: caller, running cases, earlier contact moments (client card exists)
 - [x] `ticket-kb` suggestions on the conversation's subjects
 - [x] `ticket-quick-add`: note and task on the linked case, new request, each with `requires`
 - [x] Overview tab carries both widgets

@@ -10777,6 +10777,7 @@
         "Request created.": "Request created.",
         "From the knowledge base": "From the knowledge base",
         "Found on the subjects of this conversation": "Found on the subjects of this conversation",
-        "The knowledge base is not connected.": "The knowledge base is not connected."
+        "The knowledge base is not connected.": "The knowledge base is not connected.",
+        "{title}": "{title}"
     }
 }

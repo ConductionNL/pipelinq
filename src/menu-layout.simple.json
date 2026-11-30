@@ -1006,6 +1006,73 @@
 				},
 				"sideColumn": [
 					{
+						"id": "call-person",
+						"type": "facts",
+						"title": "Caller",
+						"icon": "Account",
+						"_note": "Call screen (board PqContactMoment, Ondernemer): the person on the line, found by the address-book UID the call or the agent stamped on the ticket. The phone is masked to its last four digits with Show, as everywhere a phone is shown to a contact-centre agent. The Client card below names the organisation the contact moment is about.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "contactsUid",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"source": {
+								"register": "pipelinq",
+								"schema": "client",
+								"filter": {
+									"contactsUid": "@object.contactsUid",
+									"type": "person"
+								}
+							},
+							"fields": [
+								{
+									"as": "lead",
+									"initialsPath": "name",
+									"title": "name",
+									"subtitle": [
+										{
+											"path": "notes"
+										}
+									]
+								},
+								{
+									"label": "Phone",
+									"path": "phone",
+									"format": "masked",
+									"reveal": true
+								},
+								{
+									"label": "Email",
+									"path": "email",
+									"format": "email"
+								},
+								{
+									"label": "Home address",
+									"path": "address"
+								}
+							],
+							"link": {
+								"label": "Client page",
+								"route": {
+									"name": "ClientDetail",
+									"params": {
+										"id": "{id}"
+									}
+								}
+							},
+							"emptyText": "The caller is not a known client"
+						}
+					},
+					{
 						"id": "side-cm-client",
 						"type": "facts",
 						"title": "Client",
@@ -1207,6 +1274,107 @@
 									"successMessage": "The contact moment is saved with the case."
 								}
 							]
+						}
+					},
+					{
+						"id": "call-cases",
+						"type": "record-list",
+						"title": "Running cases",
+						"icon": "FolderAccountOutline",
+						"_note": "The client's open cases in the installed case app, read through pipelinq's client-cases endpoint (as ClientDetail's Cases card). A row opens the case.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "client",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/clients/@object.client/cases",
+								"params": {
+									"status": "open",
+									"limit": 20
+								},
+								"responsePath": "results"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": {
+								"parts": [
+									"{identifier}",
+									"{caseTypeTitle}",
+									"{assigneeName}"
+								]
+							},
+							"pill": {
+								"field": "statusName",
+								"variant": "purple",
+								"colorField": "statusColour"
+							},
+							"trailing": [
+								"By {deadline|date}"
+							],
+							"rowHrefField": "url",
+							"emptyText": "No running cases"
+						}
+					},
+					{
+						"id": "call-history",
+						"type": "record-list",
+						"title": "Earlier contact moments",
+						"icon": "History",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "client",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"filter": {
+								"client": "@object.client",
+								"ticketType": "interaction",
+								"occurredAt": {
+									"lt": "@object.occurredAt"
+								}
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": {
+								"parts": [
+									"{occurredAt|date}",
+									"{channel}",
+									"{assignee}"
+								]
+							},
+							"rowRoute": {
+								"name": "TicketDetail",
+								"params": {
+									"id": "{id}"
+								}
+							},
+							"emptyText": "No earlier contact moments"
 						}
 					},
 					{
@@ -1698,7 +1866,11 @@
 							"moreLabel": "More",
 							"tabs": [
 								{
-									"widgetId": "contact-overview",
+									"widgetIds": [
+										"contact-overview",
+										"ticket-quick-add",
+										"ticket-kb"
+									],
 									"label": "Overview",
 									"visibleWhen": {
 										"field": "ticketType",

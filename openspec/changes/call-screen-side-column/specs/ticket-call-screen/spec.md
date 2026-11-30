@@ -4,15 +4,16 @@
 
 ### Requirement: The ticket page shows the caller's context beside the ticket
 
-`TicketDetail` SHALL show, in a side column, the client whose `contactsUid` matches the ticket with the phone masked,
-the ticket's client organisation, that client's open cases in the case app and its earlier contact moments. A card
+On a contact moment, `TicketDetail` in the simple structure SHALL show, in its side column, the client whose
+`contactsUid` matches the ticket with the phone masked, the ticket's client, that client's open cases in the case app
+and its earlier contact moments. A card
 SHALL not show while the ticket does not name what it reads.
 
 #### Scenario: A call from a known entrepreneur
 
 - GIVEN contact moment KC-2026-2231 with client Klusbedrijf Tim Bos and Tim Bos's address-book UID
 - WHEN the agent opens it
-- THEN the side column shows Tim Bos with his phone as `••••4471` and Show, the company, its open cases and the three earlier contact moments
+- THEN the side column shows Tim Bos with his phone masked to its last four digits and Show, the company, its open cases and the three earlier contact moments
 
 #### Scenario: A ticket without a client
 
