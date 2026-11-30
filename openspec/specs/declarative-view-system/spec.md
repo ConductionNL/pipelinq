@@ -156,16 +156,16 @@ THE PAGE BODY via `bodyWidgets` (registered host components of `kind:"section"`)
 The page MUST NOT depend on a `ContactDetail.vue` host component or a `registry`
 `kind:page` entry.
 
-#### Scenario: Contact renders the relation-link and in-body sections
+#### Scenario: Contact renders its fields and its panels
 
 - GIVEN the user opens the Pipelinq app
 - WHEN they navigate to a contact detail route `/contacts/{id}`
-- THEN the page MUST render the contact's role / email / phone / client fields
-- AND a "Link to Organisation" relation-link action MUST open a search-and-link
-  modal that patches the contact's `client` foreign key
-- AND the BSN/BRP panel, Relationships and Communication History sub-features
-  MUST render as sections in the page body, each reading the current contact
-  object's context
+- THEN the page MUST render the contact's name / client / email / phone fields
+  in the contact details of the Overview tab, the client shown by its name
+- AND the BSN/BRP panel, Relationships, Channels and Messages MUST render as
+  tabs of the page's tab strip (board PqContactpersoon), each reading the
+  current contact object's context; the board draws no separate
+  "Link to Organisation" action, the client is changed through Edit
 - AND no `ContactDetail.vue` host component MUST be required to render the page
 
 ### Requirement: Detail sub-features kept-with-reason MUST be recorded in the manifest
