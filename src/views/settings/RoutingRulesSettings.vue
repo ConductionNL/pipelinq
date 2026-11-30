@@ -303,6 +303,29 @@ export default {
 		},
 
 		/**
+		 * Adopt the flow when it is still off, and give a published flow a
+		 * draft version, the only kind OpenRegister lets anyone edit.
+		 *
+		 * @param {string} id The flow's encoded uuid.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 */
+		async makeEditable(id) {
+			let lifecycle = this.flow.lifecycleStatus ?? null
+			if (!this.flow.enabled) {
+				const adopted = await axios.post(this.flowUrl(`/${id}/adopt`))
+				lifecycle = adopted?.data?.lifecycleStatus ?? lifecycle
+			}
+			// OpenRegister edits only a draft: a published flow (the shipped
+			// one, or the rules saved before) first gets a draft version; the
+			// published version keeps routing until the draft is published.
+			if (lifecycle !== null && lifecycle !== DRAFT) {
+				await axios.post(this.flowUrl(`/${id}/draft`))
+			}
+		},
+
+		/**
 		 * Adopt the flow when it is still off, store the rules and publish them.
 		 *
 		 * @return {Promise<void>}
@@ -318,17 +341,7 @@ export default {
 			this.saveError = ''
 			const id = encodeURIComponent(String(this.flow.uuid ?? this.flow.id))
 			try {
-				let lifecycle = this.flow.lifecycleStatus ?? null
-				if (!this.flow.enabled) {
-					const adopted = await axios.post(this.flowUrl(`/${id}/adopt`))
-					lifecycle = adopted?.data?.lifecycleStatus ?? lifecycle
-				}
-				// OpenRegister edits only a draft: a published flow (the shipped
-				// one, or the rules saved before) first gets a draft version; the
-				// published version keeps routing until the draft is published.
-				if (lifecycle !== null && lifecycle !== DRAFT) {
-					await axios.post(this.flowUrl(`/${id}/draft`))
-				}
+				await this.makeEditable(id)
 				// Adopting and publishing do not switch a flow on in OpenRegister;
 				// saving the rules does, as the section says.
 				const { data } = await axios.put(this.flowUrl(`/${id}`), { nodes: nodesWithRows(this.flow, this.rows), enabled: true })
