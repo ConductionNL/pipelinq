@@ -218,11 +218,11 @@ test.describe('Social posts page', () => {
 		await gotoAppRoute(page, `${APP}/social-posts/${id}`)
 		await assertNoHardError(page)
 
-		// The section's own testid is the one the shared body-section wrapper
-		// assigns, not the component's name: `social-variants` matches nothing.
+		// The variants are a widget in the Overview tab now (board
+		// PqSocialBericht), which opens with the agent note.
 		await expect(
-			page.getByTestId('cn-body-section-component-social-post-variants'),
-		).toContainText('marketing-agent', { timeout: 15000 })
+			page.locator('#content-vue').getByText('Written by an agent: marketing-agent'),
+		).toBeVisible({ timeout: 15000 })
 	})
 
 	// @e2e marketing-ui::a-marketer-writes-a-variant-for-one-network-only
