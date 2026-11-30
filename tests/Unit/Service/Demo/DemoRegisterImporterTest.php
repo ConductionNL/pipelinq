@@ -60,6 +60,13 @@ class DemoRegisterImporterTest extends TestCase {
 	private array $stored = [];
 
 	/**
+	 * Whether every schema slug resolves (to id 42), not only `product`.
+	 *
+	 * @var boolean
+	 */
+	private bool $anySchema = false;
+
+	/**
 	 * The descriptor the fake OpenRegister received on import.
 	 *
 	 * @var array<string, mixed>
@@ -123,8 +130,8 @@ class DemoRegisterImporterTest extends TestCase {
 		};
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
-			static function (string|int $slug) use ($schema): object {
-				if ($slug !== 'product') {
+			function (string|int $slug) use ($schema): object {
+				if ($slug !== 'product' && $this->anySchema === false) {
 					throw new \RuntimeException('not found');
 				}
 
@@ -316,4 +323,52 @@ class DemoRegisterImporterTest extends TestCase {
 		$this->assertSame([['deleteObject', 'uuid-cappuccino', '7', '42']], array_slice($this->calls, 1));
 		$this->assertSame(['removed' => 3, 'retained' => 0], $result);
 	}//end testRemoveDeletesOnlyUnchangedExampleRecords()
+
+	/**
+	 * A re-run leaves the example records that are already stored out of the
+	 * import, edited or not, and counts them as already present.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function testAReRunLeavesStoredExampleRecordsAlone(): void {
+		$this->stored['42'] = [
+			['id' => 'uuid-cappuccino', 'name' => 'Cappuccino', '@self' => ['slug' => 'product-cappuccino']],
+			// Renamed by its owner: still present, so it is not overwritten.
+			['id' => 'uuid-renamed', 'name' => 'Our house coffee', '@self' => ['slug' => 'product-tshirt-conduction']],
+			['id' => 'uuid-own', 'name' => 'Consultancy day', '@self' => ['slug' => 'consultancy-day']],
+		];
+
+		$result = $this->importer()->import();
+
+		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/pipelinq_example_register.json'), true);
+		$total      = count($descriptor['components']['objects']);
+		$this->assertSame([['importFromApp', 'pipelinq.demo', $total - 2, '0.5.12', true]], $this->calls);
+		$slugs = array_map(static fn (array $object): string => $object['@self']['slug'], $this->importedData['components']['objects']);
+		$this->assertNotContains('product-cappuccino', $slugs);
+		$this->assertNotContains('product-tshirt-conduction', $slugs);
+		$this->assertSame(['imported' => 3, 'skipped' => 3], $result);
+	}//end testAReRunLeavesStoredExampleRecordsAlone()
+
+	/**
+	 * When every example record is stored already, nothing is imported at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function testASecondRunImportsNothingWhenAllArePresent(): void {
+		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/pipelinq_example_register.json'), true);
+		$this->anySchema    = true;
+		$this->stored['42'] = array_map(
+			static fn (array $object): array => ['id' => 'uuid-' . $object['@self']['slug'], '@self' => ['slug' => $object['@self']['slug']]],
+			$descriptor['components']['objects']
+		);
+
+		$result = $this->importer()->import();
+
+		$this->assertSame([], $this->calls);
+		$this->assertSame(['imported' => 0, 'skipped' => count($descriptor['components']['objects'])], $result);
+	}//end testASecondRunImportsNothingWhenAllArePresent()
 }//end class

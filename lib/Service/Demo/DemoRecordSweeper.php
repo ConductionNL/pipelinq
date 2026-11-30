@@ -90,6 +90,44 @@ class DemoRecordSweeper {
 	}//end removeMatching()
 
 	/**
+	 * The descriptor's records that are already stored, by schema slug and
+	 * then record slug, whatever their owner changed on them since.
+	 *
+	 * A re-run of the seed leaves these alone: importing them again would
+	 * overwrite what the administrator edited, and the answer would count them
+	 * as new.
+	 *
+	 * @param array<int, array<string, mixed>> $objects The descriptor's records.
+	 *
+	 * @return array<string, array<string, true>> Empty when no register is provisioned.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function presentSlugs(array $objects): array {
+		$registerId = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		if ($registerId === '') {
+			return [];
+		}
+
+		$present = [];
+		foreach ($this->bySchema(objects: $objects) as $schemaSlug => $wanted) {
+			$scope = $this->scope(registerId: $registerId, schemaSlug: (string) $schemaSlug);
+			if ($scope === null) {
+				continue;
+			}
+
+			foreach ($this->rowsIn(scope: $scope) as $data) {
+				$slug = (string) ($data['@self']['slug'] ?? '');
+				if (isset($wanted[$slug]) === true) {
+					$present[(string) $schemaSlug][$slug] = true;
+				}
+			}
+		}
+
+		return $present;
+	}//end presentSlugs()
+
+	/**
 	 * The descriptor's records keyed by schema slug, then by record slug.
 	 *
 	 * @param array<int, array<string, mixed>> $objects The descriptor's records.
@@ -139,9 +177,7 @@ class DemoRecordSweeper {
 			return $counts;
 		}
 
-		$rows = $this->objectService->findAll(['filters' => $scope, 'limit' => 5000]);
-		foreach ((array) $rows as $row) {
-			$data = $this->rowData(row: $row);
+		foreach ($this->rowsIn(scope: $scope) as $data) {
 			if ($this->isWanted(found: $data, wanted: $wanted) === true) {
 				$counts[$this->delete(scope: $scope, data: $data)]++;
 			}
@@ -149,6 +185,18 @@ class DemoRecordSweeper {
 
 		return $counts;
 	}//end removeFromSchema()
+
+	/**
+	 * The stored records of one schema, as data.
+	 *
+	 * @param array{register: string, schema: string} $scope The register and schema ids.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function rowsIn(array $scope): array {
+		$rows = $this->objectService->findAll(['filters' => $scope, 'limit' => 5000]);
+		return array_map(fn (mixed $row): mixed => $this->rowData(row: $row), array_values((array) $rows));
+	}//end rowsIn()
 
 	/**
 	 * A stored row as data.

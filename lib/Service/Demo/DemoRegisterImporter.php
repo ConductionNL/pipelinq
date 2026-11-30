@@ -76,9 +76,14 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 	/**
 	 * Import the example records descriptor.
 	 *
+	 * Records already stored (same schema and slug) are left out of the import,
+	 * so a re-run creates nothing twice, leaves what the administrator edited
+	 * alone, and counts them as skipped instead of imported.
+	 *
 	 * @return array{imported: int, skipped: int} How many records arrived and how many did not.
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-example-data-out-of-the-register/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
 	 */
 	public function import(): array {
 		$data = $this->descriptor->forImport();
@@ -86,12 +91,27 @@ class DemoRegisterImporter implements DemoRegisterImporterInterface {
 			return ['imported' => 0, 'skipped' => 0];
 		}
 
+		$all     = $data['components']['objects'];
+		$present = $this->sweeper->presentSlugs(objects: $all);
+		$data['components']['objects'] = array_values(
+			array_filter(
+				$all,
+				static fn (array $object): bool => isset($present[(string) $object['@self']['schema']][(string) $object['@self']['slug']]) === false
+			)
+		);
+		$already = count($all) - count($data['components']['objects']);
+		if ($data['components']['objects'] === []) {
+			$summary = ['imported' => 0, 'skipped' => $already];
+			$this->logger->info('Pipelinq example records already present', $summary);
+			return $summary;
+		}
+
 		$version = $this->descriptor->appVersion();
 		$result  = $this->configurationService->importFromApp(appId: self::CONFIG_APP_ID, data: $data, version: $version, force: true);
 		$skipped = (array) ($result['skipped'] ?? []);
 		$summary = [
 			'imported' => count((array) ($result['objects'] ?? [])),
-			'skipped'  => (int) ($skipped['objects'] ?? 0) + (int) ($skipped['seedObjects'] ?? 0),
+			'skipped'  => $already + (int) ($skipped['objects'] ?? 0) + (int) ($skipped['seedObjects'] ?? 0),
 		];
 
 		$this->logger->info('Pipelinq example records imported', $summary);
