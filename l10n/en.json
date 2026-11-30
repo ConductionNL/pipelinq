@@ -10678,6 +10678,8 @@
         "Authentication required.": "Authentication required.",
         "Unexpected error in the audit log.": "Unexpected error in the audit log.",
         "Payment method not configured": "Payment method not configured",
-        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown."
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown.",
+        "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.",
+        "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it."
     }
 }
