@@ -106,6 +106,10 @@ async function statusOf(page: Page, id: string): Promise<string> {
 }
 
 test.describe('the walk-in queue', () => {
+	// Three page loads and three waits of up to 15 s for a status: more than
+	// the default 30 s when the instance is busy (two workers, a job backlog).
+	test.setTimeout(120_000)
+
 	const ids: Record<string, string> = {}
 
 	test.beforeAll(async ({ browser }) => {
