@@ -138,9 +138,11 @@ test.describe('Products — full CRUD with persistence', () => {
 
 		// --- CREATE via the "Create Product" schema dialog --------------------
 		await openProductsList(page)
+		// The board look's page head draws the create action as "New product"
+		// (manifest headerButtons); it opens the same Create Product dialog.
 		await page
 			.locator('#content-vue')
-			.getByRole('button', { name: /Add Product/i })
+			.getByRole('button', { name: /^(New product|Add Product)$/i })
 			.first()
 			.click()
 		const dialog = page

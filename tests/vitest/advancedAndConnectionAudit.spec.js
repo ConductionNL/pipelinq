@@ -119,6 +119,12 @@ describe('the connection audit', () => {
 		expect(nl['Search a client or username']).toBe('Zoek een klant of gebruikersnaam')
 	})
 
+	/** @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons */
+	it('names the Social accounts page when there is nothing to compare, in Dutch too', () => {
+		expect(audit.config.emptyText).toContain('Social accounts')
+		expect(nl[audit.config.emptyText]).toContain('Sociale accounts')
+	})
+
 	it('re-runs the audit through the endpoint', async () => {
 		const http = { get: vi.fn().mockResolvedValue({ data: { rows: [] } }) }
 		const showSuccess = vi.fn()

@@ -212,22 +212,23 @@ test.describe('Search intelligence pages', () => {
 	}) => {
 		await landOnApp(page)
 
+		// The page is the board index over the stored socialConnection rows
+		// (board PqVerbindingscontrole, board-look spec): one read of that
+		// collection, never a network call per client.
 		const requests: string[] = []
 		page.on('request', (request) => {
-			if (request.url().includes('/api/marketing/connection-audit')) {
-				requests.push(request.url())
+			const url = request.url()
+			if (url.includes('/objects/pipelinq/socialConnection') || url.includes('/api/marketing/connection-audit')) {
+				requests.push(url)
 			}
 		})
 
 		await gotoRoute(page, '/marketing/connection-audit')
-		await expect(
-			page.getByRole('heading', { name: 'Connection audit' }),
-		).toBeVisible({ timeout: 15000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveText('Connection audit', { timeout: 15000 })
 
-		const empty = page.getByTestId('connection-audit-empty')
+		const empty = page.getByText('Nothing to compare yet', { exact: false })
 		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('Nothing to compare yet')
-		await expect(empty).toContainText('Mastodon')
+		await expect(empty).toContainText('Social accounts')
 
 		expect(
 			requests.length,

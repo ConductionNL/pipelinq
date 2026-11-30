@@ -94,16 +94,30 @@ async function create(
  */
 async function settledLead(id: string): Promise<Record<string, unknown>> {
 	let lead: Record<string, unknown> = {}
-	await expect
-		.poll(
-			async () => {
-				const read = await admin.get(`${OR}/lead/${id}`)
-				lead = await read.json()
-				return String(lead.assignmentReason ?? '')
-			},
-			{ timeout: 30_000, message: `lead ${id} gets an assignment reason` },
-		)
-		.not.toBe('')
+	// The deferred listener is a background job. Web cron runs one queued job
+	// per call, so keep calling it while we wait rather than depend on a cron
+	// daemon the test rig may not have.
+	let driving = true
+	const driver = (async () => {
+		while (driving) {
+			await admin.get('/cron.php').catch(() => undefined)
+		}
+	})()
+	try {
+		await expect
+			.poll(
+				async () => {
+					const read = await admin.get(`${OR}/lead/${id}`)
+					lead = await read.json()
+					return String(lead.assignmentReason ?? '')
+				},
+				{ timeout: 60_000, message: `lead ${id} gets an assignment reason` },
+			)
+			.not.toBe('')
+	} finally {
+		driving = false
+		await driver
+	}
 	return lead
 }
 
@@ -145,6 +159,22 @@ async function editProfile(
 	await expect(page.locator('#agent-edit-lead-cap')).toHaveCount(0, {
 		timeout: 15_000,
 	})
+	// The editor closes before its save has answered; wait until the profile
+	// holds what was saved, so the next step reads (or assigns on) the new values.
+	await expect
+		.poll(
+			async () => {
+				const stored = await (
+					await admin.get(`${OR}/agentProfile/${profiles[userId]}`)
+				).json()
+				return {
+					cap: cap === null ? null : Number(stored.leadCapPer30Days),
+					pause: stored.pauseLeadAssignment === true,
+				}
+			},
+			{ timeout: 15_000, message: `the profile of ${userId} is saved` },
+		)
+		.toEqual({ cap, pause })
 }
 
 test.beforeAll(async () => {

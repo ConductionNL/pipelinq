@@ -25,8 +25,10 @@ import {
  * installed and synced, and reads the rows from
  * `/apps/openregister/api/objects/integriq/app_connection?app=pipelinq`.
  *
- * NOT RUN when written. It was authored beside the change and has not yet run
- * against an instance with integriq's registry installed (tasks.md 4.1).
+ * Run live on 30 Nov 2026 against NC 34 + MariaDB + OpenRegister main with
+ * integriq development installed (its 11 pipelinq rows synced on enable): 6/6.
+ * Without integriq every test here fails on the rows request; CI installs it
+ * through `additional-apps` in code-quality.yml.
  *
  * Locale: nothing forces the language of the E2E instance, so no assertion
  * reads an English label. Status is read back over the API, and the page is

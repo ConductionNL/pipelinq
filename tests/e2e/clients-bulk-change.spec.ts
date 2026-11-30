@@ -93,23 +93,36 @@ async function industryOf(page: Page, id: string): Promise<unknown> {
 	return res.body.industry
 }
 
+/** How many cron.php callers drive the job queue at once. */
+const CRON_CALLERS = 6
+
+/** How long a committed bulk job may take, a backlog before it included. */
+const JOB_TIMEOUT = 150_000
+
 /**
  * OpenRegister writes a committed bulk job from its background runner. On a
  * Nextcloud in AJAX background-job mode (a fresh install, and the CI stack)
  * the browser drives that runner by calling cron.php, one job per call; do the
  * same while the dialogs wait, so the run does not hang on a cron daemon.
  *
+ * The queue is first in, first out, and the specs before this one leave
+ * hundreds of jobs in it (notifications, text extraction, deferred
+ * listeners), so the bulk job waits its turn. Several callers work through
+ * that backlog at once: each call reserves its own job.
+ *
  * @param page The page whose request context calls cron.php.
  * @return A function that stops the calls.
  */
 function driveBackgroundJobs(page: Page): () => void {
 	let stopped = false
-	void (async () => {
-		while (!stopped) {
-			await page.request.get('/cron.php').catch(() => undefined)
-			await new Promise((resolve) => setTimeout(resolve, 300))
-		}
-	})()
+	for (let caller = 0; caller < CRON_CALLERS; caller++) {
+		void (async () => {
+			while (!stopped) {
+				await page.request.get('/cron.php').catch(() => undefined)
+				await new Promise((resolve) => setTimeout(resolve, 100))
+			}
+		})()
+	}
 	return () => {
 		stopped = true
 	}
@@ -117,8 +130,9 @@ function driveBackgroundJobs(page: Page): () => void {
 
 test.describe('bulk change a field on clients and undo it', () => {
 	test.describe.configure({ mode: 'serial' })
-	// Three register writes, two bulk jobs, and three page loads.
-	test.setTimeout(240_000)
+	// Three register writes, two bulk jobs (each behind the queue's backlog),
+	// and three page loads.
+	test.setTimeout(480_000)
 
 	const ids: string[] = []
 
@@ -188,7 +202,7 @@ test.describe('bulk change a field on clients and undo it', () => {
 
 		const stopDriving = driveBackgroundJobs(page)
 		await dialog.getByTestId('bulk-change-confirm').click()
-		await expect(dialog).toBeHidden({ timeout: 30_000 })
+		await expect(dialog).toBeHidden({ timeout: JOB_TIMEOUT })
 
 		// The table reads the new value, and so does the register.
 		for (let i = 0; i < 3; i++) {
@@ -217,7 +231,7 @@ test.describe('bulk change a field on clients and undo it', () => {
 		await expect(undo).toBeVisible({ timeout: 20_000 })
 		await expect(undo).toContainText('3 records get their old value back.')
 		await undo.getByRole('button', { name: 'Undo' }).click()
-		await expect(undo).toBeHidden({ timeout: 30_000 })
+		await expect(undo).toBeHidden({ timeout: JOB_TIMEOUT })
 		await expect(job).toContainText('Undone', { timeout: 20_000 })
 		stopDriving()
 

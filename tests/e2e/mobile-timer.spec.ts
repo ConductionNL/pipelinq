@@ -18,11 +18,11 @@
  * TimeManager on the instance; without them the flush answers 404 and the
  * test fails, it does not skip.
  *
- * Covers, from openspec/changes/time-entry-mobile-offline (task 3.1):
+ * Covers, from openspec/changes/archive/2026-11-30-time-entry-mobile-offline (task 3.1):
  *   REQ-002 "Pending entries are visible", "Offline buffer + sync queue wrap the leaf capture action"
  *   REQ-003 "Responsive, installable mobile timer"
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-3.1
  */
 import type { APIRequestContext, Request } from '@playwright/test'
 
@@ -63,6 +63,15 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		).toBeTruthy()
 		const body = await made.json()
 		clientId = String(body.id ?? body['@self']?.id ?? body.uuid)
+
+		// The leaf books onto a task under the object's linked TimeManager
+		// client and answers 409 without one (coordinator decision 29 Nov,
+		// option a). Link one the way the client's Time tab does.
+		const linked = await api.post(`${CLIENTS}/${clientId}/time-tracker/new`, { data: { name: clientName } })
+		expect(
+			linked.ok(),
+			`linking a TimeManager client: ${linked.status()} ${(await linked.text()).slice(0, 300)}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -164,5 +173,11 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		)
 		expect(replay.status).toBeLessThan(300)
 		expect(replay.body).toEqual(first)
+
+		// The leaf holds exactly one time entry for the capture.
+		const listed = await api.get(`${CLIENTS}/${clientId}/time-tracker`)
+		expect(listed.ok(), `listing the leaf: ${listed.status()}`).toBeTruthy()
+		const entries = ((await listed.json()).results ?? []).filter((row: { kind?: string }) => row.kind === 'time')
+		expect(entries, 'the leaf does not hold exactly one time entry').toHaveLength(1)
 	})
 })
