@@ -3825,7 +3825,7 @@
         "Show address under accountability": "Show address under accountability",
         "Show all": "Show all",
         "Show completed": "Show completed",
-        "Show product breakdown for {stage}": "Show product breakdown for {stage}",
+        "{total}, show product breakdown for {stage}": "{total}, show product breakdown for {stage}",
         "Showing events from the last 30 days.": "Showing events from the last 30 days.",
         "Sign in": "Sign in",
         "Sign in to the portal": "Sign in to the portal",
