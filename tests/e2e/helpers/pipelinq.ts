@@ -471,9 +471,14 @@ export async function openActionsOverflow(page: Page): Promise<void> {
 	// (set on the NcActions in CnActionsBar) but only survives if NcActions keeps
 	// a single root node to inherit the attribute onto; the accessible name comes
 	// from `menu-name="Actions"` with `force-name`, which is NC's contract.
+	// A detail page draws its menu in the page head (`cn-detail-page-actions`,
+	// labelled "More" under the board look); its tab strip has an "Actions"
+	// menu of its own, so the head menu is matched first.
 	const toggle = page
-		.locator('#content-vue [data-testid="cn-actions"] button')
+		.locator('#content-vue [data-testid="cn-detail-page-actions"] button')
 		.first()
+		.or(page.locator('#content-vue button[data-testid="cn-detail-page-actions"]').first())
+		.or(page.locator('#content-vue [data-testid="cn-actions"] button').first())
 		.or(
 			page
 				.locator('#content-vue')
