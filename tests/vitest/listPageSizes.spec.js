@@ -14,6 +14,7 @@
 import { describe, expect, it } from 'vitest'
 import blasts from '../../src/manifest.d/75-marketing-blasts.json'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
+import social from '../../src/manifest.d/78-social-publishing.json'
 import searchIntelligence from '../../src/manifest.d/79-marketing-search-intelligence.json'
 import bookings from '../../src/manifest.d/80-appointment-booking-admin.json'
 import contracts from '../../src/manifest.d/96-contracts.json'
@@ -31,6 +32,7 @@ describe('list page sizes', () => {
 		['Clients', manifest, 8],
 		['Contracts', contracts, 8],
 		['ConnectionAudit', searchIntelligence, 5],
+		['SocialPosts', social, 4],
 		['Tickets', manifest, 8],
 	])('%s shows the board page size', (id, source, limit) => {
 		expect(page(source, id).config.pagination).toEqual({ limit })
