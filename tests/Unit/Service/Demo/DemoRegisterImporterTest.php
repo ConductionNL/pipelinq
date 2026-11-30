@@ -344,11 +344,11 @@ class DemoRegisterImporterTest extends TestCase {
 
 		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/pipelinq_example_register.json'), true);
 		$total      = count($descriptor['components']['objects']);
-		$this->assertSame([['importFromApp', 'pipelinq.demo', $total - 2, '0.5.12', true]], $this->calls);
+		$this->assertSame(expected: [['importFromApp', 'pipelinq.demo', $total - 2, '0.5.12', true]], actual: $this->calls);
 		$slugs = array_map(static fn (array $object): string => $object['@self']['slug'], $this->importedData['components']['objects']);
-		$this->assertNotContains('product-cappuccino', $slugs);
-		$this->assertNotContains('product-tshirt-conduction', $slugs);
-		$this->assertSame(['imported' => 3, 'skipped' => 3], $result);
+		$this->assertNotContains(needle: 'product-cappuccino', haystack: $slugs);
+		$this->assertNotContains(needle: 'product-tshirt-conduction', haystack: $slugs);
+		$this->assertSame(expected: ['imported' => 3, 'skipped' => 3], actual: $result);
 	}//end testAReRunLeavesStoredExampleRecordsAlone()
 
 	/**
@@ -368,7 +368,7 @@ class DemoRegisterImporterTest extends TestCase {
 
 		$result = $this->importer()->import();
 
-		$this->assertSame([], $this->calls);
-		$this->assertSame(['imported' => 0, 'skipped' => count($descriptor['components']['objects'])], $result);
+		$this->assertSame(expected: [], actual: $this->calls);
+		$this->assertSame(expected: ['imported' => 0, 'skipped' => count($descriptor['components']['objects'])], actual: $result);
 	}//end testASecondRunImportsNothingWhenAllArePresent()
 }//end class
