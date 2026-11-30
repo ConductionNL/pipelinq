@@ -354,7 +354,7 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	).toBe(false)
 
 	// The one declared row action (`handler: "navigate"`, route ZReportDetail).
-	await clickFirstRowAction(page, 'view')
+	await clickFirstRowAction(page, 'open')
 	await expect(page).toHaveURL(/\/pos\/z-reports\/[^/]+$/, { timeout: 15000 })
 })
 
