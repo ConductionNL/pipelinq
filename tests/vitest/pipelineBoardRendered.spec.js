@@ -441,3 +441,18 @@ describe('the pipeline board as drawn', () => {
 		expect(wrapper.find('.pipeline-board__columns').exists()).toBe(false)
 	})
 })
+
+describe('the pipeline header on a phone (WCAG 1.4.10, #4426)', () => {
+	it('wraps the header so the title keeps a row of its own below 512px', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const source = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
+		const style = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
+		const start = style.indexOf('@media (max-width: 512px)')
+		expect(start).toBeGreaterThan(-1)
+		const phone = style.slice(start, style.indexOf('\n}\n', start))
+		expect(phone).toMatch(/\.cn-look-board\.pipeline-board > \.cn-page-header \{\s*display: flex;\s*flex-wrap: wrap;/)
+		expect(phone).toMatch(/:deep\(\.cn-page-header__title\) \{\s*flex: 1 1 100%;/)
+		expect(phone).toMatch(/:deep\(\.cn-page-header__description\) \{\s*flex: 1 1 100%;\s*order: 1;/)
+	})
+})
