@@ -135,6 +135,8 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 * @param string $linkId The link's uuid.
 	 *
 	 * @return array<string, mixed> `status` plus either `partyLink` or `error`.
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
 	 */
 	public function end(string $linkId): array {
 		$linkId = trim($linkId);
@@ -252,7 +254,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 				['exception' => $e->getMessage()]
 			);
 
-			return ValidationRefusal::from(failure: $e) ?? ['status' => 500];
+			return (new ValidationRefusal())->of(failure: $e) ?? ['status' => 500];
 		}
 	}//end write()
 }//end class

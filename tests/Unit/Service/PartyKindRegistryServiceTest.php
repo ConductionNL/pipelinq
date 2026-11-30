@@ -496,10 +496,10 @@ class PartyKindRegistryServiceTest extends TestCase {
 		$objectService->method('saveObject')->willThrowException(exception: $failure);
 
 		$service = new PartyLinkService(
-			$this->appConfig(),
-			$objectService,
-			$this->registry($objectService),
-			$this->createMock(originalClassName: LoggerInterface::class),
+			appConfig: $this->appConfig(),
+			objectService: $objectService,
+			registry: $this->registry(objectService: $objectService),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
 		return $service->link(recordType: 'dossiq:zaak:subsidie', recordId: 'zaak-1', party: 'party-1', kind: 'aanvrager');

@@ -529,6 +529,8 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 * @param string|null $uuid Its uuid, for an update.
 	 *
 	 * @return bool True when the write landed.
+	 *
+	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
 	public function write(string $schemaKey, array $object, ?string $uuid = null): bool {
 		return $this->writeRefusal(schemaKey: $schemaKey, object: $object, uuid: $uuid) === null;
@@ -585,7 +587,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 				['schemaKey' => $schemaKey, 'exception' => $e->getMessage()]
 			);
 
-			return ValidationRefusal::from(failure: $e) ?? ['status' => 500];
+			return (new ValidationRefusal())->of(failure: $e) ?? ['status' => 500];
 		}
 	}//end landed()
 }//end class

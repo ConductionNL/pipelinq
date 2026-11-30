@@ -47,11 +47,11 @@ final class ValidationRefusal {
 	 *
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
-	public static function from(Throwable $failure): ?array {
+	public function of(Throwable $failure): ?array {
 		if ($failure instanceof ValidationException || $failure instanceof CustomValidationException) {
 			return ['status' => 422, 'error' => $failure->getMessage()];
 		}
 
 		return null;
-	}//end from()
+	}//end of()
 }//end class
