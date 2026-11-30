@@ -41,7 +41,7 @@
         "status": 400,
         "body": {
             "errorCode": "doelbinding-missing",
-            "errorMessage": "Verzoekreden en doelbinding zijn verplicht."
+            "errorMessage": "A request reason and a purpose binding are required."
         },
         "calls": [
             {
@@ -73,7 +73,7 @@
         "status": 400,
         "body": {
             "errorCode": "doelbinding-missing",
-            "errorMessage": "Verzoekreden en doelbinding zijn verplicht."
+            "errorMessage": "A request reason and a purpose binding are required."
         },
         "calls": [
             {
@@ -105,7 +105,7 @@
         "status": 403,
         "body": {
             "errorCode": "unauthorized",
-            "errorMessage": "U bent niet bevoegd voor deze lookup."
+            "errorMessage": "You are not authorised for this lookup."
         },
         "calls": [
             {
@@ -164,7 +164,7 @@
         "status": 403,
         "body": {
             "errorCode": "unauthorized",
-            "errorMessage": "U bent niet bevoegd voor deze lookup."
+            "errorMessage": "You are not authorised for this lookup."
         },
         "calls": [
             {
@@ -223,7 +223,7 @@
         "status": 403,
         "body": {
             "errorCode": "unauthorized",
-            "errorMessage": "U bent niet bevoegd voor deze lookup."
+            "errorMessage": "You are not authorised for this lookup."
         },
         "calls": [
             {
@@ -550,7 +550,7 @@
         "status": 403,
         "body": {
             "errorCode": "unauthorized",
-            "errorMessage": "U bent niet bevoegd voor deze lookup."
+            "errorMessage": "You are not authorised for this lookup."
         },
         "calls": [
             {
@@ -2604,7 +2604,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -2707,7 +2707,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -2799,7 +2799,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -3169,7 +3169,7 @@
         "status": 404,
         "body": {
             "errorCode": "not-found",
-            "errorMessage": "BSN niet aangetroffen in BRP — controleer invoer.",
+            "errorMessage": "BSN not found in the BRP; check the input.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -3245,7 +3245,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -3319,7 +3319,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -3396,7 +3396,7 @@
         "status": 503,
         "body": {
             "errorCode": "brp-unavailable",
-            "errorMessage": "BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.",
+            "errorMessage": "The BRP cannot be reached right now; try again in a few minutes.",
             "responseInCache": false,
             "lookupRequestId": "saved-schema-verzoek"
         },
@@ -3484,7 +3484,7 @@
         "status": 403,
         "body": {
             "errorCode": "unauthorized",
-            "errorMessage": "U bent niet bevoegd voor deze actie."
+            "errorMessage": "You are not authorised for this action."
         },
         "calls": [
             {

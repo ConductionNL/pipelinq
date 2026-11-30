@@ -33,6 +33,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -82,11 +83,13 @@ class PosCustomerSettingsController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
+	 * @param IL10N $l10n Translates the refusals.
 	 */
 	public function __construct(
 		IRequest $request,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
+		private IL10N $l10n,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -207,13 +210,13 @@ class PosCustomerSettingsController extends Controller {
 		foreach ($fields as $field) {
 			if (in_array($field, self::ALLOWED_FIELDS, true) === false) {
 				throw new InvalidArgumentException(
-					"Onbekend zoekveld: '" . $field . "'. Toegestaan: name, email, phone."
+					$this->l10n->t("Unknown search field: '%s'. Allowed: name, email, phone.", [$field])
 				);
 			}
 		}
 
 		if (count($fields) === 0) {
-			throw new InvalidArgumentException('Ten minste één zoekveld is verplicht.');
+			throw new InvalidArgumentException($this->l10n->t('At least one search field is required.'));
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, 'customerSearchFields', implode(',', $fields));
@@ -234,7 +237,7 @@ class PosCustomerSettingsController extends Controller {
 
 		$depth = (int)$raw;
 		if (in_array($depth, self::ALLOWED_DEPTHS, true) === false) {
-			throw new InvalidArgumentException('Geschiedenisdiepte moet 5, 10, 20 of 50 zijn.');
+			throw new InvalidArgumentException($this->l10n->t('The history depth must be 5, 10, 20 or 50.'));
 		}
 
 		$this->appConfig->setValueString(AppIdentity::APP_ID, 'customerHistoryDepth', (string)$depth);

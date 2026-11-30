@@ -86,11 +86,11 @@ class BrpLookupWithoutIntegriqTest extends TestCase {
 	 */
 	public function testOtherFailuresSayTheBrpCannotBeReached(): void {
 		self::assertSame(
-			expected: 'BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.',
+			expected: 'The BRP cannot be reached right now; try again in a few minutes.',
 			actual: $this->answerTo(outcome: 'timeout', responseCode: 0)->getData()['errorMessage']
 		);
 		self::assertSame(
-			expected: 'BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.',
+			expected: 'The BRP cannot be reached right now; try again in a few minutes.',
 			actual: $this->answerTo(outcome: 'error', responseCode: 500)->getData()['errorMessage']
 		);
 	}//end testOtherFailuresSayTheBrpCannotBeReached()

@@ -184,6 +184,7 @@ class ProductCatalogControllerTest extends TestCase {
 		$service = new ProductCatalogService($this->createMock(IAppConfig::class),
 			$this->createMock(LoggerInterface::class),
 			objectService: $this->createMock(ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
 		return new ProductCatalogController($request,

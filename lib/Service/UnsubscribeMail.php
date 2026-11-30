@@ -76,7 +76,7 @@ class UnsubscribeMail {
 			return '';
 		}
 
-		return $this->l10n->t('Wilt u deze berichten niet meer ontvangen? Meld u af: %s', [$url]);
+		return $this->l10n->t('No longer want these messages? Unsubscribe: %s', [$url]);
 	}//end bodyLine()
 
 	/**

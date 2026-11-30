@@ -275,7 +275,7 @@ class BrpController extends Controller {
 	private function purposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($query->hasPurpose() === false) {
 			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-missing-purpose', responseCode: Http::STATUS_BAD_REQUEST);
-			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('Verzoekreden en doelbinding zijn verplicht.'));
+			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('A request reason and a purpose binding are required.'));
 		}
 
 		return null;
@@ -328,7 +328,7 @@ class BrpController extends Controller {
 		return new JSONResponse(
 			[
 				'errorCode' => 'unauthorized',
-				'errorMessage' => $this->l10n->t('U bent niet bevoegd voor deze lookup.'),
+				'errorMessage' => $this->l10n->t('You are not authorised for this lookup.'),
 			],
 			Http::STATUS_FORBIDDEN
 		);
@@ -601,7 +601,7 @@ class BrpController extends Controller {
 			return new JSONResponse(
 				[
 					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('BSN niet aangetroffen in BRP — controleer invoer.'),
+					'errorMessage' => $this->l10n->t('BSN not found in the BRP; check the input.'),
 					'responseInCache' => false,
 					'lookupRequestId' => $requestUuid,
 				],
@@ -612,7 +612,7 @@ class BrpController extends Controller {
 		if ($outcome === 'error' || $outcome === 'timeout') {
 			// Without a working integriq source the message names integriq
 			// (brp-monitor-moves-to-integriq); otherwise the BRP is down.
-			$message = $this->l10n->t('BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.');
+			$message = $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
 			if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
 				$message = $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
 			}
@@ -787,7 +787,7 @@ class BrpController extends Controller {
 			return new JSONResponse(
 				[
 					'errorCode' => 'unauthorized',
-					'errorMessage' => $this->l10n->t('U bent niet bevoegd voor deze actie.'),
+					'errorMessage' => $this->l10n->t('You are not authorised for this action.'),
 				],
 				Http::STATUS_FORBIDDEN
 			);

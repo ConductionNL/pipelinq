@@ -80,7 +80,12 @@ class VatRatesTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'vat_rates' ? '{"high": 19, "low": 7.5}' : $default
 		);
-		$service = new ProductCatalogService($appConfig, new NullLogger(), $this->createMock(ObjectServiceInterface::class));
+		$service = new ProductCatalogService(
+			appConfig: $appConfig,
+			logger: new NullLogger(),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
+		);
 
 		$this->assertSame(19, $service->btwClassToRate('high'));
 		$this->assertSame(7.5, $service->btwClassToRate('low'));

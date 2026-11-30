@@ -132,6 +132,7 @@ class PosRoleServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: $objectService,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 	}//end buildService()
 

@@ -472,7 +472,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		}
 
 		if ($this->mailer->validateMailAddress($customerEmail) === false) {
-			throw new OCSBadRequestException('Ongeldig e-mailadres van de klant.');
+			throw new OCSBadRequestException($this->l10n->t("The customer's email address is not valid."));
 		}
 
 		return $customerEmail;
@@ -673,7 +673,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		}
 
 		if ($object === null) {
-			throw new OCSNotFoundException('Transactie niet gevonden.');
+			throw new OCSNotFoundException($this->l10n->t('Transaction not found.'));
 		}
 
 		$transaction = $this->toArray(object: $object);
@@ -783,8 +783,9 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 	private function assertCanAccess(array $transaction, string $userId): void {
 		if ($this->policy->canAccessTransaction(object: $transaction, userId: $userId) === false) {
 			throw new OCSForbiddenException(
-				'U mag het bonnetje van deze transactie niet inzien. Alleen de eigen '
-				. 'kassamedewerker, een lid van de POS-groep of een beheerder is gemachtigd.'
+				$this->l10n->t(
+					'You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.'
+				)
 			);
 		}
 	}//end assertCanAccess()
@@ -802,7 +803,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('POS register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
 		}
 
 		return [$register, $schema];

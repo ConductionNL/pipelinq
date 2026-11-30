@@ -169,7 +169,7 @@ class BookingAdminControllerRescheduleTest extends TestCase {
 			[
 				'sent' => false,
 				'reason' => 'opted-out',
-				'message' => 'De herinnering is niet verstuurd: opted-out',
+				'message' => 'The reminder was not sent: opted-out',
 			],
 			$response->getData()
 		);

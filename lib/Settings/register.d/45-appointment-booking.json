@@ -378,6 +378,9 @@
           "x-openregister-lifecycle": {
             "field": "status",
             "initial": "confirmed",
+            "createStates": [
+              "pending-deposit"
+            ],
             "terminal": [
               "completed",
               "no-show",

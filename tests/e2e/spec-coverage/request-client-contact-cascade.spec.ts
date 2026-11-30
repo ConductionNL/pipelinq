@@ -54,22 +54,39 @@ function pickerInput(dialog: ReturnType<Page['locator']>, testid: string) {
 	return dialog.locator(`[data-testid="${testid}"] input`).first()
 }
 
+// Board PqNieuwVerzoek: the client is a server search ("Search by name") with
+// Look up in the BRP / KVK and New client beside it, so a name that is not
+// found is created through New client, not through an option in the list.
+// Contact sits under More details and stays disabled until a client is set.
+
+/**
+ * The client search box of the dialog. Found by its placeholder: the disabled
+ * contact picker under More details also answers to the name "Client".
+ */
+function clientSearch(dialog: ReturnType<Page['locator']>) {
+	return dialog.getByPlaceholder('Search by name')
+}
+
 // @e2e openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
-test('the request client picker can be browsed and can create', async ({ page }) => {
+test('the request client search finds a client and offers New client for a name it does not know', async ({ page }) => {
 	const dialog = await openNewRequestDialog(page)
-	const input = pickerInput(dialog, 'request-form-client')
-	await input.click()
-
+	const search = clientSearch(dialog)
+	await search.click()
+	await search.pressSequentially('Bakkerij')
 	await expect(
-		page.locator('.vs__dropdown-menu li').first(),
-		'preload must offer clients before anything is typed',
-	).toBeVisible({ timeout: 10000 })
+		page.getByRole('option').filter({ hasText: 'Bakkerij' }).first(),
+		'the server search must find the seeded client',
+	).toBeVisible({ timeout: 15000 })
 
-	await input.pressSequentially('Zzz Onbekend Bedrijf')
+	await search.fill('')
+	await search.pressSequentially('Zzz Onbekend Bedrijf')
+	await expect(page.getByText('No results').first()).toBeVisible({ timeout: 15000 })
+
+	await dialog.getByRole('button', { name: 'New client' }).click()
 	await expect(
-		page.locator('.vs__dropdown-menu li', { hasText: /Create/i }).first(),
-		'an unknown name must offer Create rather than dead-ending on no results',
-	).toBeVisible({ timeout: 10000 })
+		page.locator('[data-testid="client-create-dialog"]'),
+		'a name that is not found is created through New client',
+	).toBeVisible({ timeout: 15000 })
 })
 
 // @e2e openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
@@ -77,37 +94,21 @@ test('the request contact picker unlocks and scopes to the chosen client', async
 	page,
 }) => {
 	const dialog = await openNewRequestDialog(page)
+	await dialog.getByRole('button', { name: 'More details' }).click()
 	const contactField = dialog.locator('[data-testid="request-form-contact"]')
+	await expect(contactField).toBeVisible({ timeout: 10000 })
 
 	await expect(
 		contactField.locator('.vs--disabled'),
 		'contact must be disabled until a client is chosen',
 	).toHaveCount(1, { timeout: 10000 })
 
-	const clientField = dialog.locator('[data-testid="request-form-client"]')
-	const clientInput = pickerInput(dialog, 'request-form-client')
-	await clientInput.click()
-	await clientInput.pressSequentially('Bakkerij')
-
-	// hasNotText is load-bearing: the synthetic Create option also contains the
-	// typed term, so a plain hasText match can open the create dialog instead
-	// of selecting the existing client.
-	const match = page
-		.locator('.vs__dropdown-menu li')
-		.filter({ hasText: 'Bakkerij' })
-		.filter({ hasNotText: /Create/i })
-		.first()
-	await expect(match).toBeVisible({ timeout: 10000 })
-	await expect(
-		page.locator('.vs__dropdown-menu li', { hasText: /Create/i }),
-		'wait for the debounced search to settle',
-	).toHaveCount(1, { timeout: 10000 })
+	const search = clientSearch(dialog)
+	await search.click()
+	await search.pressSequentially('Bakkerij')
+	const match = page.getByRole('option').filter({ hasText: 'Bakkerij' }).first()
+	await expect(match).toBeVisible({ timeout: 15000 })
 	await match.click()
-
-	await expect(
-		clientField.locator('.vs__selected'),
-		'the client must be selected before the cascade can be judged',
-	).toContainText('Bakkerij', { timeout: 10000 })
 
 	await expect(
 		contactField.locator('.vs--disabled'),

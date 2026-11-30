@@ -104,7 +104,12 @@ class PosRoleServiceCoverageTest extends TestCase {
 	 * @return PosRoleService The service.
 	 */
 	private function service(): PosRoleService {
-		return new PosRoleService($this->appConfig, $this->logger, $this->objectService);
+		return new PosRoleService(
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			objectService: $this->objectService,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
+		);
 	}//end service()
 
 	/**
@@ -197,7 +202,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->method('find')->willThrowException(new RuntimeException('db down'));
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS-rol niet gevonden.');
+		$this->expectExceptionMessage(message: 'POS role not found.');
 		$this->service()->getRole('missing');
 	}//end testGetRoleThrowsNotFoundWhenLookupFails()
 
@@ -211,7 +216,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS-rol niet gevonden.');
+		$this->expectExceptionMessage(message: 'POS role not found.');
 		$this->service()->getRole('missing');
 	}//end testGetRoleThrowsNotFoundWhenLookupReturnsNull()
 
@@ -225,7 +230,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('Rolnaam is verplicht.');
+		$this->expectExceptionMessage(message: 'A role name is required.');
 		$this->service()->saveRole(['name' => '   ']);
 	}//end testSaveRoleRejectsEmptyName()
 
@@ -239,7 +244,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('Maximale korting moet tussen 0 en 100 liggen.');
+		$this->expectExceptionMessage(message: 'The maximum discount must be between 0 and 100.');
 		$this->service()->saveRole(['name' => 'Kassa', 'maxDiscountPercent' => 101]);
 	}//end testSaveRoleRejectsDiscountAboveHundred()
 
@@ -375,7 +380,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 			->with('Pipelinq: failed to delete posRole', ['exception' => 'locked']);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS-rol kon niet worden verwijderd.');
+		$this->expectExceptionMessage(message: 'The POS role could not be deleted.');
 		$this->service()->deleteRole('role-uuid');
 	}//end testDeleteRoleMapsDeleteFailureToNotFound()
 

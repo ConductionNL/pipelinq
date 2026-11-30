@@ -280,6 +280,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 		$this->services = [
 			'OCA\OpenRegister\Service\ObjectService' => $this->objects,
 			'OCA\OpenRegister\Service\Lifecycle\TransitionEngine' => $this->engine,
+			\OCP\IL10N::class => \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		];
 		$this->config = [
 			'register' => '16',
@@ -391,7 +392,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			$this->service()->taxReport('settled', 'kassa');
 			$this->fail('Expected OCSForbiddenException');
 		} catch (OCSForbiddenException $e) {
-			$this->assertSame('Alleen een beheerder mag het BTW-rapport opvragen.', $e->getMessage());
+			$this->assertSame(expected: 'Only a manager may request the VAT report.', actual: $e->getMessage());
 		}
 
 		$this->assertSame([], $this->objects->findAllCalls);
@@ -583,7 +584,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			$this->service()->refundTransaction('txn-1', '   ', 'baas');
 			$this->fail('Expected OCSBadRequestException');
 		} catch (OCSBadRequestException $e) {
-			$this->assertSame('Vul een reden in voor de terugboeking.', $e->getMessage());
+			$this->assertSame(expected: 'Enter a reason for the refund.', actual: $e->getMessage());
 		}
 
 		$this->assertSame([], $this->objects->findCalls);
@@ -776,7 +777,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 		$this->config['register'] = '';
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS register of schema is niet geconfigureerd.');
+		$this->expectExceptionMessage(message: 'The POS register or schema is not configured.');
 
 		$this->service()->parkTransaction('txn-1', 'kassa');
 	}//end testUnconfiguredRegisterIsRefused()

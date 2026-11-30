@@ -490,7 +490,7 @@ class BrpControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(
-			['errorCode' => 'unauthorized', 'errorMessage' => 'U bent niet bevoegd voor deze actie.'],
+			['errorCode' => 'unauthorized', 'errorMessage' => 'You are not authorised for this action.'],
 			$response->getData()
 		);
 	}//end testRevealAddressRefusesAnUnauthorisedRole()
