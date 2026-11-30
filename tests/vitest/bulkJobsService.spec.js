@@ -161,3 +161,25 @@ describe('commitJob, reverseJob, listJobs', () => {
 		expect(await svc.listJobs()).toEqual([])
 	})
 })
+
+describe('waitForJob', () => {
+	it('reads a committed job until it has settled', async () => {
+		http.get
+			.mockResolvedValueOnce({ data: { id: 4, state: 'running' } })
+			.mockResolvedValueOnce({ data: { id: 4, state: 'completed', counts: { applied: 3 } } })
+
+		const result = await svc.waitForJob(4, { intervalMs: 0 })
+
+		expect(http.get).toHaveBeenCalledTimes(2)
+		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs/4')
+		expect(result).toEqual({ job: { id: 4, state: 'completed', counts: { applied: 3 } }, settled: true })
+	})
+
+	it('gives up after the timeout and says the job has not settled', async () => {
+		http.get.mockResolvedValue({ data: { id: 4, state: 'running' } })
+
+		const result = await svc.waitForJob(4, { timeoutMs: 0, intervalMs: 0 })
+
+		expect(result).toEqual({ job: { id: 4, state: 'running' }, settled: false })
+	})
+})

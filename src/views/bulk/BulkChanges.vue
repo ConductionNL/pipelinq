@@ -60,6 +60,7 @@
 <script>
 import { NcButton, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import BulkUndoDialog from '../../dialogs/BulkUndoDialog.vue'
+import { waitForJob } from '../../services/bulkJobs.js'
 import { bulkJobsApi } from '../../services/bulkJobsApi.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
 import { changedCount, changedProperties, clientJobs, undoState } from '../../utils/bulkJobs.js'
@@ -125,7 +126,12 @@ export default {
 		async confirmUndo() {
 			this.committing = true
 			try {
-				await bulkJobsApi.commit(this.reversal.id)
+				// The spec and board have Undo then Confirm, with no reason field; the
+				// reason OpenRegister records is that this is the user's own undo.
+				await bulkJobsApi.commit(this.reversal.id, `Undo of bulk change ${this.reversal.reversesJobId}`)
+				// The reversal is written by OpenRegister's background runner; list
+				// the jobs once it has settled so the row reads Undone.
+				await waitForJob(this.reversal.id)
 				this.closeUndo()
 				await this.load()
 			} catch (e) {

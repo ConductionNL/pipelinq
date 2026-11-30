@@ -19,7 +19,7 @@ const http = vi.hoisted(() => ({
 	post: vi.fn(),
 }))
 const bus = vi.hoisted(() => ({ emit: vi.fn() }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
+const toasts = vi.hoisted(() => ({ showError: vi.fn(), showInfo: vi.fn(), showSuccess: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -64,6 +64,7 @@ vi.mock('@nextcloud/vue', async () => ({
 vi.mock('@conduction/nextcloud-vue', async () => ({
 	CnDialog: await standIn('CnDialog'),
 	CnStatusBadge: await standIn('CnStatusBadge'),
+	dispatchObjectsChanged: vi.fn(),
 }))
 
 const BulkFillFromKvkModal = (await import('../../src/modals/BulkFillFromKvkModal.vue')).default
@@ -97,7 +98,10 @@ function open() {
 
 beforeEach(() => {
 	vi.clearAllMocks()
-	http.get.mockResolvedValue({ data: { '@self': { register: '5', schema: '7' } } })
+	// The scope read answers the object; the read after a commit answers the settled job.
+	http.get.mockImplementation((url) => Promise.resolve(/\/bulk-jobs\/\d+$/.test(url)
+		? { data: { state: 'completed', counts: { applied: 8 } } }
+		: { data: { '@self': { register: '5', schema: '7' } } }))
 })
 
 describe('BulkFillFromKvkModal', () => {

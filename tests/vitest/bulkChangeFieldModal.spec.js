@@ -23,10 +23,11 @@ vi.mock('@nextcloud/axios', () => ({
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (...a) => toasts.showError(...a),
+	showInfo: vi.fn(),
 	showSuccess: (...a) => toasts.showSuccess(...a),
 }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (...a) => bus.emit(...a) }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnStatusBadge: {} }))
+vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {}, CnStatusBadge: {}, dispatchObjectsChanged: vi.fn() }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {}, NcCheckboxRadioSwitch: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {},
 }))
@@ -193,13 +194,16 @@ describe('preview', () => {
 
 describe('confirm', () => {
 	it('commits the previewed job, tells the list and closes', async () => {
-		http.post.mockResolvedValue({ data: { id: 9, state: 'applied' } })
+		http.post.mockResolvedValue({ data: { id: 9, state: 'running' } })
+		http.get.mockResolvedValue({ data: { id: 9, state: 'completed', counts: { applied: 5 } } })
 		const form = vm()
 		form.preview = { id: 9, processed: { counts: { applied: 5 } } }
 
 		await form.confirm()
 
 		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs/9/commit')
+		// OpenRegister runs the job in the background: the dialog reads it until it settled.
+		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs/9')
 		expect(toasts.showSuccess).toHaveBeenCalled()
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(form.emitted).toContainEqual(['close', undefined])
