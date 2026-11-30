@@ -896,19 +896,28 @@ export default {
 		/**
 		 * The sale's id, storing the sale first when it is new or its fields changed.
 		 *
+		 * Once the sale is stored its fields are saved onto that sale: a new sale's
+		 * first price sync stores it, and checkout must update that one, not store
+		 * a second, empty sale and confirm it while the lines stay on the first.
+		 *
 		 * @param {boolean} header Whether to store the sale's own fields.
 		 * @return {Promise<string|null>} The id, or null when it could not be stored.
+		 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-3
 		 */
 		async ensureSale(header) {
 			if (!header && !this.headerDirty && !this.isNew) {
 				return this.transactionId
 			}
-			const saved = await this.objectStore.saveObject('posTransaction', headerPayload({
+			const payload = headerPayload({
 				...this.transaction,
 				status: this.transaction.status || 'draft',
 				// `cashier` is schema-required; default it to the signed-in user.
 				cashier: this.transaction.cashier || (window.OC?.getCurrentUser?.()?.uid ?? ''),
-			}))
+			})
+			if (!this.isNew) {
+				payload.id = this.transactionId
+			}
+			const saved = await this.objectStore.saveObject('posTransaction', payload)
 			if (!saved) {
 				showError(t('pipelinq', 'Failed to save transaction.'))
 				return null
