@@ -65,6 +65,11 @@ export default {
 		saveError: { type: String, required: true },
 		/** The group to show before the endpoint answered. */
 		defaultGroup: { type: String, required: true },
+		/**
+		 * A warning about a usable account, given what the endpoint answered
+		 * (such as an account without an addressbook), or '' when there is none.
+		 */
+		usableWarning: { type: Function, default: () => '' },
 	},
 
 	data() {
@@ -103,7 +108,7 @@ export default {
 
 		/**
 		 * The note under the select: a failure, the problem with the account,
-		 * or which account is in use.
+		 * a warning about a usable one, or which account is in use.
 		 *
 		 * @return {{type: string, text: string}|null} The note, or null.
 		 *
@@ -116,6 +121,10 @@ export default {
 			}
 			if (!this.account.usable) {
 				return { type: 'warning', text: this.problem }
+			}
+			const warning = this.account.userId ? this.usableWarning(this.account) : ''
+			if (warning) {
+				return { type: 'warning', text: warning }
 			}
 			if (this.account.userId) {
 				return { type: 'success', text: this.savedMessage(this.account.userId) }

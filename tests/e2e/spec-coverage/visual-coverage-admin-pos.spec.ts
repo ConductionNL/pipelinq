@@ -44,7 +44,8 @@ import { expect, test } from '@playwright/test'
 import { nextcloudErrorPage } from '../helpers/pipelinq.ts'
 
 /**
- * Open `/settings/admin/pipelinq` and wait for the pipelinq settings app to
+ * Open `/settings/admin/pipelinq` on its Point of sale tab (the page is tabbed
+ * and mounts only the open tab) and wait for the pipelinq settings app to
  * mount.
  *
  * `templates/settings/admin.php` renders `<div id="pipelinq-settings">` and
@@ -55,12 +56,16 @@ import { nextcloudErrorPage } from '../helpers/pipelinq.ts'
  * @param page The Playwright page.
  */
 async function openAdminSettings(page: Page): Promise<void> {
-	const response = await page.goto('/settings/admin/pipelinq')
+	const response = await page.goto('/settings/admin/pipelinq#pos')
 	expect(response, 'navigation produced no response').not.toBeNull()
 	expect(response?.status(), 'the admin settings page must be served').toBe(200)
 	await expect(nextcloudErrorPage(page)).toHaveCount(0)
 	await expect(page.locator('#pipelinq-settings')).toBeVisible({ timeout: 20000 })
 }
+
+// Board PqBeheerKassa: the Point of sale tab of the admin page draws two
+// sections, "Till roles" and "Till staff", each with its add button in the
+// section's title row (PosRoleManager / PosStaffManager) above a plain table.
 
 // ── src/views/pos/PosStaffList.vue ───────────────────────────────────────────
 test('PosStaffList: the POS staff admin section mounts src/views/pos/PosStaffList.vue', async ({
@@ -70,16 +75,15 @@ test('PosStaffList: the POS staff admin section mounts src/views/pos/PosStaffLis
 
 	// Precondition: PosStaffManager rendered at all (isAdmin && isConfigured).
 	await expect(
-		page.getByRole('heading', { name: 'POS staff' }).first(),
+		page.getByRole('heading', { name: 'Till staff' }).first(),
 	).toBeVisible({ timeout: 20000 })
 
 	// PosStaffList reads `/api/pos/staff` with plain axios rather than through
-	// the object store, and its root + header sit above the loading `v-if`, so
-	// both render whether the fetch succeeds, fails or returns nothing.
-	const list = page.locator('.pos-staff-list')
-	await expect(list).toBeVisible({ timeout: 15000 })
+	// the object store, and its root sits above the loading `v-if`, so it
+	// renders whether the fetch succeeds, fails or returns nothing.
+	await expect(page.locator('.pos-staff-list')).toBeVisible({ timeout: 15000 })
 	await expect(
-		list.getByRole('button', { name: 'New staff member' }),
+		page.getByRole('button', { name: 'New staff member' }),
 	).toBeVisible()
 })
 
@@ -89,15 +93,13 @@ test('PosStaffForm: the POS staff create dialog mounts src/views/pos/PosStaffFor
 }) => {
 	await openAdminSettings(page)
 	await expect(
-		page.getByRole('heading', { name: 'POS staff' }).first(),
+		page.getByRole('heading', { name: 'Till staff' }).first(),
 	).toBeVisible({ timeout: 20000 })
 
-	const list = page.locator('.pos-staff-list')
-	await expect(list).toBeVisible({ timeout: 15000 })
-	await list.getByRole('button', { name: 'New staff member' }).click()
+	await page.getByRole('button', { name: 'New staff member' }).click()
 
 	// PosStaffFormDialog wraps the form in an NcDialog, which teleports to
-	// document.body — so the form is matched page-wide, not inside the list.
+	// document.body — so the form is matched page-wide.
 	const form = page.locator('.pos-staff-form')
 	await expect(form).toBeVisible({ timeout: 15000 })
 	// `staffId` is '' on the create path, so `isNew` is true and the form's own
@@ -115,20 +117,17 @@ test('PosRoleList: the POS roles admin section mounts src/views/pos/PosRoleList.
 	await openAdminSettings(page)
 
 	await expect(
-		page.getByRole('heading', { name: 'POS roles' }).first(),
+		page.getByRole('heading', { name: 'Till roles' }).first(),
 	).toBeVisible({ timeout: 20000 })
 
-	// PosRoleList is nothing but a CnIndexPage, and the admin page hosts several
-	// of them — so identify THIS one by the title its own component passes.
-	// CnIndexPage's root div and CnPageHeader's <h1> are both unconditional, so
-	// this holds even when the `posRole` collection fetch comes back empty.
-	const roleIndex = page.locator('[data-testid="cn-index-page"]').filter({
-		has: page.locator('[data-testid="cn-page-title"]', {
-			hasText: 'POS roles',
-		}),
-	})
-	await expect(roleIndex).toHaveCount(1, { timeout: 15000 })
-	await expect(roleIndex.first()).toBeVisible()
+	// PosRoleList renders its root unconditionally: a table when roles exist,
+	// an empty line otherwise.
+	const list = page.locator('.pos-role-list')
+	await expect(list).toHaveCount(1, { timeout: 15000 })
+	await expect(list).toBeVisible()
+	await expect(
+		list.locator('.pos-role-list__table, .pos-role-list__empty').first(),
+	).toBeVisible()
 })
 
 // ── src/views/pos/PosRoleForm.vue ────────────────────────────────────────────
@@ -137,30 +136,10 @@ test('PosRoleForm: the POS role create dialog mounts src/views/pos/PosRoleForm.v
 }) => {
 	await openAdminSettings(page)
 	await expect(
-		page.getByRole('heading', { name: 'POS roles' }).first(),
+		page.getByRole('heading', { name: 'Till roles' }).first(),
 	).toBeVisible({ timeout: 20000 })
 
-	const roleIndex = page
-		.locator('[data-testid="cn-index-page"]')
-		.filter({
-			has: page.locator('[data-testid="cn-page-title"]', {
-				hasText: 'POS roles',
-			}),
-		})
-		.first()
-	await expect(roleIndex).toBeVisible({ timeout: 15000 })
-
-	// CnIndexPage's `showAdd` defaults to true, so CnActionsBar always renders
-	// the primary Add button with `data-testid="cn-cta-primary"`; it emits
-	// `add`, which PosRoleList forwards as `create` to PosRoleManager. The
-	// empty-state action is offered as an alternative because on a register with
-	// no roles the operator's real entry point is the one labelled "New role".
-	const addRole = roleIndex
-		.locator('[data-testid="cn-cta-primary"]')
-		.or(roleIndex.getByRole('button', { name: 'New role' }))
-		.first()
-	await expect(addRole).toBeVisible({ timeout: 15000 })
-	await addRole.click()
+	await page.getByRole('button', { name: 'New role' }).click()
 
 	// PosRoleFormDialog's NcDialog teleports to document.body.
 	const form = page.locator('.pos-role-form')

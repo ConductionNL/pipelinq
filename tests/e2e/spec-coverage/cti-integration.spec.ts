@@ -29,7 +29,7 @@
 import { expect, test } from '@playwright/test'
 import { nextcloudErrorPage } from '../helpers/pipelinq.ts'
 
-const ADMIN_SETTINGS = '/settings/admin/pipelinq'
+const ADMIN_SETTINGS = '/settings/admin/pipelinq#connections'
 
 // @e2e openspec/specs/cti-screenpop-adapter/spec.md
 test('CTI integration: the settings section renders on the pipelinq admin page', async ({

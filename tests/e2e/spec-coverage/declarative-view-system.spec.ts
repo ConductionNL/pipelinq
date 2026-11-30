@@ -207,9 +207,13 @@ async function clickFirstRowAction(page: Page, labelSlug: string): Promise<void>
  */
 async function expectDeclarativeIndex(page: Page, heading: string): Promise<void> {
 	const content = page.locator('#content-vue')
-	await expect(
-		content.getByRole('heading', { name: heading }).first(),
-	).toBeVisible({ timeout: 20000 })
+	// The page's <h1> carries the manifest title. CnIndexPage keeps it in the
+	// accessibility tree but clips it out of view unless the page sets
+	// `showTitle` (the board draws a page head), so read its text rather than
+	// require it on screen.
+	await expect(content.getByTestId('cn-page-title').first()).toHaveText(heading, {
+		timeout: 20000,
+	})
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible({
 		timeout: 20000,
 	})
@@ -324,14 +328,14 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	// key. l10n/en.json maps "Boekhoudkundige Afhandeling" -> "Bookkeeping
 	// settlement" and this suite runs in English, so that is the heading on
 	// screen. The Dutch source only rendered while the title went untranslated.
-	await expectDeclarativeIndex(page, 'Bookkeeping settlement')
+	await expectDeclarativeIndex(page, 'Z reports')
 
 	// The manifest `config.columns[]`, addressed by the labels the manifest
 	// declares (`reportDate` → "Datum", `createdAt` → "Aangemaakt"); the
 	// unlabelled entries fall back to their property key. expectColumn resolves
 	// each declared label through pipelinq's own l10n catalogue first, because
 	// CnDataTable render-translates column labels — see renderedColumnLabel().
-	for (const col of ['Datum', 'Status', 'Aangemaakt']) {
+	for (const col of ['Date', 'Status', 'Created']) {
 		await expectColumn(page, col)
 	}
 
@@ -350,7 +354,7 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	).toBe(false)
 
 	// The one declared row action (`handler: "navigate"`, route ZReportDetail).
-	await clickFirstRowAction(page, 'openen')
+	await clickFirstRowAction(page, 'open')
 	await expect(page).toHaveURL(/\/pos\/z-reports\/[^/]+$/, { timeout: 15000 })
 })
 
@@ -360,10 +364,10 @@ test('Bookings renders as a VIEW-ONLY declarative index — no create control', 
 }) => {
 	await gotoPage(page, '/bookings')
 
-	await expectDeclarativeIndex(page, 'Bookings')
+	await expectDeclarativeIndex(page, 'Appointments')
 	// `startAt` is declared with `format: "date-time"` under the label
-	// "Datum/tijd"; `status` carries the colour map.
-	await expectColumn(page, 'Datum/tijd')
+	// "When"; `status` carries the colour map.
+	await expectColumn(page, 'When')
 	await expectColumn(page, 'Status')
 	await expect(
 		page.locator('#content-vue table tbody .cn-status-badge').first(),
@@ -402,7 +406,7 @@ test('Services renders declaratively with currency + duration columns and a crea
 }) => {
 	await gotoPage(page, '/services')
 
-	await expectDeclarativeIndex(page, 'Services')
+	await expectDeclarativeIndex(page, 'Services and resources')
 	// The two format-bearing columns the requirement singles out.
 	await expectColumn(page, 'Duration')
 	await expectColumn(page, 'Price')
@@ -1279,7 +1283,6 @@ const KEPT_CUSTOM_PAGES: Array<{ doc: string; id: string }> = [
 	{ doc: 'src/manifest.json', id: 'Pipeline' },
 	{ doc: 'src/manifest.d/50-forecast.json', id: 'Forecast' },
 	{ doc: 'src/manifest.d/50-forecast.json', id: 'ForecastTrend' },
-	{ doc: 'src/manifest.d/70-loyalty-program.json', id: 'LoyaltyReporting' },
 	{ doc: 'src/manifest.d/75-marketing-blasts.json', id: 'BlastPerformance' },
 ]
 

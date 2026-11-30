@@ -134,11 +134,7 @@
 						"id": "create",
 						"label": "New service",
 						"icon": "Plus",
-						"handler": "navigate",
-						"route": "ServiceDetail",
-						"params": {
-							"id": "new"
-						}
+						"href": "/apps/pipelinq/services/new"
 					}
 				],
 				"actions": [
@@ -305,7 +301,10 @@
 				"sortOrder": "asc",
 				"countText": "{shown} of {total} appointments · sorted by time",
 				"searchPlaceholder": "Filter by customer or service",
-				"headerButtons": [ { "action": "export", "label": "Download" } ],
+				"_headNote": "Board PqAfspraken draws the page head: the title 'Afspraken' without an icon and Downloaden with its icon beside it (live-pipelinq-2, 29 Nov 2026: the head was missing because showTitle was not set).",
+				"showTitle": true,
+				"showTitleIcon": false,
+				"headerButtons": [ { "action": "export", "label": "Download", "icon": "Download" } ],
 				"rowTitle": "plain",
 				"footerNote": "Customers book appointments in the portal. Open one to reschedule or cancel it.",
 				"quickFilters": [

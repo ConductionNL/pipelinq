@@ -496,6 +496,16 @@ export async function clickHeaderAction(
 	page: Page,
 	label: string | RegExp,
 ): Promise<void> {
+	// A page whose manifest declares header buttons draws the action in the
+	// page head (`cn-index-header-button-<action>`); use that when it is there.
+	const headButton = page
+		.locator('#content-vue [data-testid^="cn-index-header-button-"]')
+		.filter({ hasText: label })
+		.first()
+	if (await headButton.isVisible().catch(() => false)) {
+		await headButton.click()
+		return
+	}
 	await openActionsOverflow(page)
 	// NcActionButton renders `<li class="action"><button class="action-button">`,
 	// and NcActions teleports the popover to the document body — so the entry is
@@ -622,4 +632,20 @@ export async function assertAppShellServed(
 	expect(response?.status(), 'app must be served, not an NC error page').toBe(200)
 	await expect(nextcloudErrorPage(page)).toHaveCount(0)
 	await expect(page.locator('#content-vue')).toBeVisible({ timeout: 15000 })
+}
+
+/**
+ * Open one report from the Reports page.
+ *
+ * The Reports page draws each report as a card (`cn-report-card`) with an
+ * Open link (`cn-report-open`); the card body itself does not navigate. Find
+ * the card by its title and follow its Open link.
+ *
+ * @param page  The page, on /reports.
+ * @param title The card's title, as text or pattern.
+ */
+export async function openReportCard(page: Page, title: string | RegExp): Promise<void> {
+	const card = page.getByTestId('cn-report-card').filter({ hasText: title }).first()
+	await expect(card).toBeVisible({ timeout: 15000 })
+	await card.getByTestId('cn-report-open').click()
 }

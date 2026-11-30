@@ -242,7 +242,7 @@ class KassakoppelingAuditController extends Controller {
 		$format = (string)$this->request->getParam('format', 'xml');
 		if ($fromDate === '' || $toDate === '') {
 			return new JSONResponse(
-				['error' => $this->l10n->t('Parameters "from" en "to" zijn verplicht (YYYY-MM-DD).')],
+				['error' => $this->l10n->t('Parameters "from" and "to" are required (YYYY-MM-DD).')],
 				Http::STATUS_BAD_REQUEST
 			);
 		}
@@ -269,7 +269,7 @@ class KassakoppelingAuditController extends Controller {
 
 		if ($this->groupManager->isAdmin($uid) === false) {
 			return new JSONResponse(
-				['error' => $this->l10n->t('Alleen administrators kunnen exporteren naar de Belastingdienst.')],
+				['error' => $this->l10n->t('Only administrators can export to the Belastingdienst.')],
 				Http::STATUS_FORBIDDEN
 			);
 		}
@@ -315,7 +315,7 @@ class KassakoppelingAuditController extends Controller {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(
-				['error' => $this->l10n->t('Authenticatie vereist.')],
+				['error' => $this->l10n->t('Authentication required.')],
 				Http::STATUS_UNAUTHORIZED
 			);
 		}
@@ -350,7 +350,7 @@ class KassakoppelingAuditController extends Controller {
 				['exception' => $e->getMessage()]
 			);
 			return new JSONResponse(
-				['error' => $this->l10n->t('Onverwachte fout in de audit log.')],
+				['error' => $this->l10n->t('Unexpected error in the audit log.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}//end try

@@ -1379,7 +1379,7 @@
 			"route": "/operational",
 			"type": "dashboard",
 			"title": "Operational overview",
-			"_note": "The operational overview as its board draws it (PqOperationeel, round 12): the period is a segmented control under the header, Refresh, New client and New lead stand in the header, the seven counts carry no icon and say what they hold in a caption, the three charts share one row, and the lists and cards pair up two by two as the board orders them. Every widget the page had stays; the survey response rate the board does not draw sits last.",
+			"_note": "The operational overview as its board draws it (PqOperationeel, round 12): the period is a segmented control under the header, Refresh, New client and New lead stand in the header, the seven counts carry no icon and say what they hold in a caption, the three charts share one row, and the lists and cards pair up two by two as the board orders them. Every widget the page had stays; the survey response rate the board does not draw sits last. The customer satisfaction widget stays removed (its data source is permanently empty); the customer-satisfaction-closed-loop change brings it back.",
 			"config": {
 				"showRefresh": false,
 				"widgetShowRefresh": false,
@@ -4581,6 +4581,23 @@
 				"savedViewShare": true,
 				"register": "pipelinq",
 				"createModal": "RequestCreateDialog",
+				"_headNote": "Board PqTickets draws the page head: the title 'Vragen en meldingen' without an icon, Downloaden and the primary Nieuw verzoek beside it, and the Acties menu (live-pipelinq-2, 29 Nov 2026: the title was visually hidden and the create action sat in the toolbar as 'Add Ticket').",
+				"showTitle": true,
+				"showTitleIcon": false,
+				"showActionsMenu": true,
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "Download"
+					},
+					{
+						"action": "add",
+						"variant": "primary",
+						"icon": "Plus",
+						"label": "New request"
+					}
+				],
 				"schema": "ticket",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"_sortNote": "Newest contact first. Without a default the list came in creation order, oldest first, so a new ticket sat on the last page (Woo round 3). The Unassigned lens sorts longest wait first, as PqTickets draws it (decision 321); the other lenses keep newest first.",
@@ -10827,6 +10844,9 @@
 			"title": "Queue",
 			"_note": "The one queue (retire-queue-concept). There is no queue RECORD any more: the queue is every open ticket nobody has picked up, so this page is an index over `ticket` with a base filter, not a schema of its own. `assignee: \"IS NULL\"` is the literal sentinel every OpenRegister condition builder matches by value. The suffix spelling `assignee_isnull=true` was dead when this page shipped and is fixed in openregister `isnull-filter-operator`; the sentinel is kept because it also works on instances that do not yet carry that change, and the two are two spellings of one predicate. `status_notIn` names the CLOSED half of the lifecycle rather than enumerating the open half, so a new open status is in the queue the day it is added instead of being silently missing from an `in` list. CORRECTION 2026-09-04: this note previously claimed OpenRegister has no not-in operator. That was wrong. `notIn` and `ne` both work on object fields, measured over HTTP. Assigning a ticket removes it from here and puts it on the assignee's My Work; All tickets still shows it either way. The ticketType tabs are the same strip the Tickets index uses, so the queue narrows to requests, complaints or contactmomenten without a second page. WHY THIS IS A PAGE AND NOT A `menu[].query` PRESET, which is what gate-68 (ADR-097 Decision 5) proposes for a second index over an already-indexed schema: a preset's values are constrained to string/number/boolean by the manifest schema, so the five-value `status_notIn` list cannot be expressed as one. A preset is also only a link: the target page's own facets sit in the same filter map and can widen it back to every ticket, where a base filter on the page cannot be cleared by the person reading it. gate-68 reports this pair informationally and never blocks.",
 			"config": {
+				"_headNote": "Board PqWachtrij draws the page head: the title 'Wachtrij' (Queue) shown, without an icon, as on PqTickets.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "ticket",
 				"documentationUrl": "https://pipelinq.conduction.nl",
