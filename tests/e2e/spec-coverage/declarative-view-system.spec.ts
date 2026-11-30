@@ -545,6 +545,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 	let fx: FixtureSession
 	let clientId = ''
 	let contactId = ''
+	let contactClientName = ''
 
 	test.beforeAll(async ({ browser }) => {
 		fxPage = await browser.newPage()
@@ -586,12 +587,15 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		).toBeTruthy()
 		clientId = String(populated.id || populated['@self']?.id)
 
-		const contacts = await fx.list('contact', { _limit: 1 })
+		// A contact person of the client above, so the contact page has a
+		// client to show by name.
+		const contacts = await fx.list('contact', { client: clientId, _limit: 1 })
 		expect(
 			contacts.length,
-			'ci-seed.sh must have seeded at least one contact',
+			'ci-seed.sh must have seeded a contact person for the client under test',
 		).toBeGreaterThan(0)
 		contactId = String(contacts[0].id || contacts[0]['@self']?.id)
+		contactClientName = String(populated.name)
 	})
 
 	test.afterAll(async () => {
@@ -756,6 +760,16 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 				`the contact details must render the ${label} field`,
 			).not.toHaveCount(0)
 		}
+
+		// The client is shown by its name. The page reads the contact with
+		// `_extend[]=client`, so the field holds the client object inline; the
+		// data widget printed that object as JSON until nextcloud-vue#2579.
+		const values = content.locator('.cn-object-data-widget__value')
+		await expect(
+			values.filter({ hasText: contactClientName }).first(),
+			'the Client field must read the client\'s name',
+		).toBeVisible({ timeout: 15000 })
+		await expect(values.filter({ hasText: '"@self"' })).toHaveCount(0)
 
 		// BSN/BRP, Relationships, Channels and Messages are tabs of the strip,
 		// each reading the current contact; Relationships and Channels are also
