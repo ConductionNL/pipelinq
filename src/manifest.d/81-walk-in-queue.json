@@ -2,7 +2,7 @@
 	"pages": [
 		{
 			"id": "WalkInQueue",
-			"_note": "The walk-in queue as the PqInloop board draws it: today's walk-in tickets, oldest first, with the waiting, being-helped and helped-today counts above them. Call next calls whoever has waited longest; a row's Call, Help and Left write the ticket's status (createWalkInHandlers in services/walkInQueue.js), because a walk-in ticket is a plain OpenRegister object and the change is the whole action. Not yet: the board's Desks side card (which employee is at which desk) has no record behind it; a desk is not a resource type today.",
+			"_note": "The walk-in queue as the PqWalkIn board draws it: today's walk-in tickets, oldest first, with the waiting, being-helped and helped-today counts above them. Call next calls whoever has waited longest; a row's Call, Help and Left write the ticket's status (createWalkInHandlers in services/walkInQueue.js), because a walk-in ticket is a plain OpenRegister object and the change is the whole action. Not yet: the board's Desks side card (which employee is at which desk) has no record behind it; a desk is not a resource type today.",
 			"route": "/walk-in",
 			"type": "index",
 			"title": "Walk-in queue",

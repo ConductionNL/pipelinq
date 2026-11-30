@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * How an appointment's time reads on the PqAfspraken and PqAfspraak boards
+ * How an appointment's time reads on the PqAppointments and PqAppointment boards
  * (openspec/changes/screens-appointments-board): the list's time range and
  * the page's day plus time range. Dates are built in local time, so the
  * expected times hold in any time zone.

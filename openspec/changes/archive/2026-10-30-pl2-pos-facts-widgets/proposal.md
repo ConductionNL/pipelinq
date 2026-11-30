@@ -19,7 +19,7 @@ manifest, with their actions declared. Two pipelinq components and their two dia
   shift's latest difference by query, shows the amounts as money, the percentage and the tolerance pill, and offers Approve
   and Reject to admins while the difference is pending.
 
-The board PqKassabon draws "Betaling" as exactly such a card: a status pill, the provider and the method.
+The board PqReceipt draws "Betaling" as exactly such a card: a status pill, the provider and the method.
 
 ## Dependency
 

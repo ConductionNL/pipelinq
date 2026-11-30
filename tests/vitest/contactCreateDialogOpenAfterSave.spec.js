@@ -9,6 +9,7 @@
  * contact. Opened from a picker (no values) it stays put.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+ * @spec openspec/specs/my-work/spec.md#requirement-quick-actions-on-my-work-req-mw-100
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -82,6 +83,17 @@ describe('ContactCreateDialog with proposed values', () => {
 		const w = open({ values: { name: 'Bo' } })
 		await w.vm.onSave({ name: 'Bo' })
 		expect(w.emitted('close')).toHaveLength(1)
+	})
+
+	it('closes and opens the new contact when a page header opened it (My work, REQ-MW-100)', async () => {
+		const router = { push: vi.fn(() => Promise.resolve()) }
+		mocks.createWithContact.mockResolvedValue({ id: 'c-10' })
+		const w = open({ openAfterCreate: true }, router)
+		await w.vm.onSave({ name: 'Dirk' })
+		await flushPromises()
+		expect(w.emitted('created')).toHaveLength(1)
+		expect(w.emitted('close')).toHaveLength(1)
+		expect(router.push).toHaveBeenCalledWith({ name: 'ContactDetail', params: { id: 'c-10' } })
 	})
 
 	it('neither closes nor navigates when opened from a picker', async () => {

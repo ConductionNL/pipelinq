@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The operational dashboard's "My work" card as the PqOperationeel board
+ * The operational dashboard's "My work" card as the PqOperations board
  * draws it: rows with the kind and how the due date stands, and a pill that
  * says Late, Today or This week.
  *

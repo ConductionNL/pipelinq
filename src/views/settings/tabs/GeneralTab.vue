@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqBeheer, tab Algemeen: the sections in the board's order,
+	<!-- Board PqAdmin, tab Algemeen: the sections in the board's order,
 	     after the version card the shell draws. -->
 	<!-- Register & Schema Mapping -->
 	<CnRegisterMapping
@@ -138,7 +138,7 @@ import adminSections from '../adminSections.json'
 import adminTab from './adminTab.js'
 
 /**
- * The Algemeen tab of the admin page (board PqBeheer): the register
+ * The Algemeen tab of the admin page (board PqAdmin): the register
  * mapping, the lead sources and request channels, the declared sections and
  * the managers, in the board's order.
  *

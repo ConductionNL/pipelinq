@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The tickets list as the LijstBord board draws it: a board by status, a drop
+ * The tickets list as the ListBoard board draws it: a board by status, a drop
  * that follows the ticket lifecycle, and the work lenses.
  *
  * @spec openspec/changes/tickets-board-view/specs/unify-ticket-supertype/spec.md

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketBewerken: the edit dialog's header names the ticket, with
+ * Board PqEditTicket: the edit dialog's header names the ticket, with
  * "Bewerken · PQ-2026-0417" over the title and "PQ-2026-0417 · Verzoek" under
  * it. `editEyebrow` and the record tokens need nc-vue's
  * feat/bpq3-edit-form-eyebrow-record-tokens; before it the eyebrow is ignored

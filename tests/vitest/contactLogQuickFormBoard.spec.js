@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqKlant's Contactmoment registreren card: an empty Subject does not say
+ * PqCustomer's Contactmoment registreren card: an empty Subject does not say
  * "Onderwerp is verplicht" before the agent has left the field, and the
  * paired fields share the card's width in two columns instead of running
- * past its edge. As drawn on PqKlant and PqOrganisatie, Summary and Notes
+ * past its edge. As drawn on PqCustomer and PqOrganisation, Summary and Notes
  * are three-row text areas and Cancel is the outlined button beside Save at
  * the card's end.
  *
@@ -73,7 +73,7 @@ describe('the contact moment quick log', () => {
 		expect(subject(wrapper).attributes('data-error')).toBe('true')
 	})
 
-	it('runs the duration as a clock from the start and stops it on save (PqContactmoment)', async () => {
+	it('runs the duration as a clock from the start and stops it on save (PqContactMoment)', async () => {
 		const wrapper = await mountForm()
 		const clock = wrapper.findComponent({ name: 'CnDurationField' })
 		expect(clock.props('timer')).toBe(true)

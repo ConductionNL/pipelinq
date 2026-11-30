@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 
 /**
- * Arrange My work (REQ-MW-160, board PqMijnWerkIndelen): the page offers the
+ * Arrange My work (REQ-MW-160, board PqArrangeMyWork): the page offers the
  * library's layout panel, where the user hides and reorders the sections, and
  * the work list itself is locked, so it can be moved but never hidden. Back to
- * default returns to the manifest layout (the board PqMijnWerk order).
+ * default returns to the manifest layout (the board PqMyWork order).
  *
  * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-customisable-layout-req-mw-160
  */

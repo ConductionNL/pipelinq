@@ -3,7 +3,7 @@
 
 /**
  * The calls behind the client lookups of the new request dialog (board
- * PqNieuwVerzoek), kept apart from the form so the form stays free of
+ * PqNewRequest), kept apart from the form so the form stays free of
  * transport.
  *
  * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up

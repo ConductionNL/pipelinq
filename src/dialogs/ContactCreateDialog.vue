@@ -66,6 +66,16 @@ export default {
 			type: Object,
 			default: null,
 		},
+
+		/**
+		 * Opened from a page header (My work's New contact) rather than from a
+		 * form that waits for the contact: after Save it closes and opens the
+		 * new contact, as it does with proposed `values`.
+		 */
+		openAfterCreate: {
+			type: Boolean,
+			default: false,
+		},
 	},
 
 	emits: ['created', 'close'],
@@ -98,6 +108,7 @@ export default {
 		 * @param {object} formData The raw create-form fields.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/lead-management/spec.md#requirement-linked-party-selection-on-the-create-form-mvp
+		 * @spec openspec/specs/my-work/spec.md#requirement-quick-actions-on-my-work-req-mw-100
 		 */
 		async onSave(formData) {
 			try {
@@ -105,8 +116,8 @@ export default {
 				const id = created?.id || created?.['@self']?.id
 				if (id) {
 					this.$emit('created', created)
-					if (this.values) {
-						// Opened from Paste or scan at the app root: no form waits for it.
+					if (this.values || this.openAfterCreate) {
+						// Opened on its own (Paste or scan, or a page header): no form waits for it.
 						this.$emit('close')
 						this.$router?.push({ name: 'ContactDetail', params: { id } })?.catch?.(() => {})
 					}

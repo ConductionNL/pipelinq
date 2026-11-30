@@ -1,5 +1,5 @@
 # Screens
 
-- pipelinq/PqPersoonlijk persoonlijke instellingen https://identity.conduction.nl/screens/board?id=pipelinq/PqPersoonlijk
+- pipelinq/PqPersonal persoonlijke instellingen https://identity.conduction.nl/screens/board?id=pipelinq/PqPersonal
 
 Components: CnSettingsPage

@@ -145,7 +145,7 @@ describe('the full structure', () => {
 	})
 })
 
-describe('the header, as DqZaak draws it', () => {
+describe('the header, as DqCase draws it', () => {
 	it('reads the list as a text breadcrumb, has no type eyebrow, sits in a card and shows the tabs as the folder tabs of the board', () => {
 		const interaction = { field: 'ticketType', op: 'eq', value: 'interaction' }
 		expect(simple.breadcrumb).toEqual([
@@ -350,7 +350,7 @@ describe('the quick actions and the menu', () => {
 		}
 	})
 
-	it('logs a contact moment on this ticket in its own dialog (board PqTicketContactLoggen)', () => {
+	it('logs a contact moment on this ticket in its own dialog (board PqTicketLogContact)', () => {
 		expect(actionsById['ticket-log-contact']).toMatchObject({ type: 'open-modal', target: 'ContactLogDialog' })
 	})
 
@@ -598,12 +598,12 @@ describe('the body', () => {
 })
 
 /**
- * Board PqContactmoment: a contact moment (ticketType interaction) is read on
+ * Board PqContactMoment: a contact moment (ticketType interaction) is read on
  * the same page with its own cards, and a request keeps its own.
  *
  * @spec openspec/specs/ticket-detail-page/spec.md#requirement-a-contact-moment-has-its-own-overview-on-the-ticket-page
  */
-describe('the contact moment (board PqContactmoment)', () => {
+describe('the contact moment (board PqContactMoment)', () => {
 	const MOMENT = { ticketType: 'interaction', status: 'in_progress', client: 'c-1', parentTicket: 't-0' }
 	const REQUEST = { ticketType: 'request', status: 'in_progress' }
 	const widgetById = Object.fromEntries(simple.widgets.map((widget) => [widget.id, widget]))

@@ -143,7 +143,7 @@ test.describe('Contact channels body section', () => {
 
 		await gotoPage(page, `/clients/${clientId}`)
 
-		// Board PqKlant Contactkanalen: one card, one Add menu in its title
+		// Board PqCustomer Contactkanalen: one card, one Add menu in its title
 		// row that offers a list per channel kind.
 		const card = page
 			.locator('.cn-widget-wrapper')

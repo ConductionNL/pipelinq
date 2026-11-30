@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The operational dashboard's lists as the board draws them (pl2
- * PqOperationeel): the complaints table with sort and filter in its column
+ * PqOperations): the complaints table with sort and filter in its column
  * heads, and the client overview's "View all clients" under the table, not
  * in the card header. Read from the manifest.
  */

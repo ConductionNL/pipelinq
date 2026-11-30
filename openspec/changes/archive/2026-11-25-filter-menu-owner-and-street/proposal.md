@@ -2,7 +2,7 @@
 
 ## Why
 
-Three boards draw a filter pipelinq does not offer yet. PqContracten and PqFlows filter on the owner and name the person ("Eigenaar: Pieter Jansen"); no column shows the owner, so the Filter menu built from the columns cannot offer it. On PqEvenement the registrations chip reads "Straat: Lindelaan", while the registration's address field is titled "Adres".
+Three boards draw a filter pipelinq does not offer yet. PqContracts and PqFlows filter on the owner and name the person ("Eigenaar: Pieter Jansen"); no column shows the owner, so the Filter menu built from the columns cannot offer it. On PqEvent the registrations chip reads "Straat: Lindelaan", while the registration's address field is titled "Adres".
 
 ## What changes
 

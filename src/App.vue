@@ -53,7 +53,7 @@
 			<component :is="pageSidebarComponent" v-if="pageSidebarComponent" />
 		</template>
 		<!-- The app's own sections of the user settings dialog (boards
-		     PqPersoonlijk, PqSynchronisatie), between Notifications and
+		     PqPersonal, PqSynchronisation), between Notifications and
 		     Credentials. -->
 		<template #user-settings-sections>
 			<ContactsSyncSettingsSection />
@@ -61,7 +61,7 @@
 			<TimerSettingsSection />
 		</template>
 	</CnAppRoot>
-	<!-- The incoming-call card of board PqInkomendGesprek. It floats over
+	<!-- The incoming-call card of board PqIncomingCall. It floats over
 	     whichever page the agent is on, and renders nothing at all on an
 	     install without a telephony platform. -->
 	<IncomingCallCard />
@@ -289,7 +289,7 @@ export default {
 					assign: (url) => window.location.assign(url),
 				}),
 
-				// Check again on the connection audit (board PqVerbindingscontrole).
+				// Check again on the connection audit (board PqConnectionCheck).
 				...createConnectionAuditHandlers({
 					generateUrl,
 					http: axios,
@@ -308,7 +308,7 @@ export default {
 					translate: ncT,
 				}),
 
-				// The walk-in queue's call, help and left actions (PqInloop).
+				// The walk-in queue's call, help and left actions (PqWalkIn).
 				...createWalkInHandlers({
 					generateUrl,
 					http: axios,

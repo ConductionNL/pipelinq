@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's contact person for Anna de Vries in the Zuiddrecht set. On a client page, 'Bericht versturen' sends to one of the client's contacts, so a resident needs one to be messaged (PqBerichtSturen). Her numbers and addresses are the client's own, from 68-contacts.json.",
+	"$comment": "pipelinq's contact person for Anna de Vries in the Zuiddrecht set. On a client page, 'Bericht versturen' sends to one of the client's contacts, so a resident needs one to be messaged (PqSendMessage). Her numbers and addresses are the client's own, from 68-contacts.json.",
 	"objects": [
 		{
 			"key": "contact-anna-devries",

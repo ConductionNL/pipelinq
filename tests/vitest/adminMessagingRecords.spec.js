@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The messaging section of the admin page lists providers, budgets and
- * templates as tables that fit the card, as the PqBeheerKoppelingen board
+ * templates as tables that fit the card, as the PqAdminConnections board
  * draws them; the mail transports list their records as rows of facts.
  * Neither scrolls sideways.
  *
@@ -267,7 +267,7 @@ describe('deliverability settings', () => {
 		await flushPromises()
 
 		const table = wrapper.get('[data-testid="mail-transports"]')
-		// Every head sorts and filters the rows the table holds (PqBeheerMarketing "Standaard ▾").
+		// Every head sorts and filters the rows the table holds (PqAdminMarketing "Standaard ▾").
 		expect(table.attributes('data-filterable')).toBe('true')
 		expect(table.attributes('data-local-headers')).toBe('true')
 		expect(headsOf(table)).toEqual([

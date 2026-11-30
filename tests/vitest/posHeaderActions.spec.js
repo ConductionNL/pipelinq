@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The POS transaction, refund and cash-shift headers are declared actions, one
- * primary button per state (PL-ABSTRACT Q9, boards PqKassabon and
- * PqKassadienst), instead of three pipelinq components.
+ * primary button per state (PL-ABSTRACT Q9, boards PqReceipt and
+ * PqTillShift), instead of three pipelinq components.
  *
  * @spec openspec/specs/pos-lifecycle-guard-adoption/spec.md#requirement-the-pos-header-shows-one-primary-action-per-state
  */

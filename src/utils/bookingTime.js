@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * How an appointment's time reads on the PqAfspraken and PqAfspraak boards:
+ * How an appointment's time reads on the PqAppointments and PqAppointment boards:
  * "08:45 tot 09:00" in the list, "Donderdag 8 oktober, 14:00 tot 15:00" on
  * the page and in the reschedule dialog.
  *

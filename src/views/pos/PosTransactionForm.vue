@@ -2,11 +2,11 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
   -
-  - A sale at the cash register (PqKassa): the lines, scanned or typed, the
+  - A sale at the cash register (PqPointOfSale): the lines, scanned or typed, the
   - register, price display and payment method, the customer's purchase
   - history, and beside them the totals with how the payment splits, the
   - customer with the marketing consent and a preview of the receipt.
-  - Checking out opens PosPaymentDialog (PqKassaAfrekenen), which splits
+  - Checking out opens PosPaymentDialog (PqPointOfSaleCheckout), which splits
   - the payment over loyalty points, gift cards and the rest.
   -->
 <template>

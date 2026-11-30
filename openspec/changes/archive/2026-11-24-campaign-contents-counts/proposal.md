@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [PqCampagne]
+screens: [PqCampaign]
 ---
 
 ## Why
 
-Board PqCampagne's "In deze campagne" card names how much the campaign holds: "2 nieuwsbrieven", "4 sociale
+Board PqCampaign's "In deze campagne" card names how much the campaign holds: "2 nieuwsbrieven", "4 sociale
 berichten", "1 artikel, de inhoud van de pagina", "208 leads". The live card listed four plain links with no counts.
 
 ## What changes

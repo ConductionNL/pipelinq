@@ -2,7 +2,7 @@
 
 ## Why
 
-The drawn boards are the UI canon. The walk-in queue (PqInloop) had a component but no page, so a desk could not see or call its walk-in customers. The resource page (PqResource) showed raw type and status codes in a two-column block with the schedule underneath.
+The drawn boards are the UI canon. The walk-in queue (PqWalkIn) had a component but no page, so a desk could not see or call its walk-in customers. The resource page (PqResource) showed raw type and status codes in a two-column block with the schedule underneath.
 
 ## What changes
 

@@ -36,7 +36,7 @@ The Log contact dialog MUST show the duration as a clock with Start, Stop and Re
 
 ### Requirement: The ticket's contact dialog keeps a draft
 
-The contact dialog on a ticket SHALL keep what the agent types as a private draft, in the same way and through the same code as the client page's quick log (contact-moments-keep-draft, REQ-CMD2-001 and REQ-CMD2-002): a `ticket` of type `interaction` in OpenRegister's status `draft`, written two seconds after the last change and when the tab goes hidden, visible only to its author, and made definitive on Save under the same id. Opening the dialog on the same ticket again SHALL offer the draft with the time it was last changed, with Restore draft and Discard (board PqTicketContactLoggen). The dialog's preset channel, direction, time and customer SHALL NOT make a draft on their own.
+The contact dialog on a ticket SHALL keep what the agent types as a private draft, in the same way and through the same code as the client page's quick log (contact-moments-keep-draft, REQ-CMD2-001 and REQ-CMD2-002): a `ticket` of type `interaction` in OpenRegister's status `draft`, written two seconds after the last change and when the tab goes hidden, visible only to its author, and made definitive on Save under the same id. Opening the dialog on the same ticket again SHALL offer the draft with the time it was last changed, with Restore draft and Discard (board PqTicketLogContact). The dialog's preset channel, direction, time and customer SHALL NOT make a draft on their own.
 
 #### Scenario: The tab closes halfway through a contact on a ticket
 @e2e exclude unit; tests/vitest/contactLogDialog.spec.js covers the offer, the restore and the finish through the owner action

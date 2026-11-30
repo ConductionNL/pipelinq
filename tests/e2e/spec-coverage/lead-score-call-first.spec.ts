@@ -68,6 +68,8 @@ async function firstId(page: Page, schema: string): Promise<string> {
 
 const RUN = `Score ${Date.now()}`
 const created: string[] = []
+/** The pipeline the three leads are created in. */
+let leadPipeline = ''
 
 /**
  * Create the three scored leads once per worker.
@@ -78,6 +80,7 @@ async function createLeads(page: Page): Promise<void> {
 	if (created.length) return
 	const client = await firstId(page, 'client')
 	const pipeline = await firstId(page, 'pipeline')
+	leadPipeline = pipeline
 	const base = { client, pipeline, status: 'open' }
 	const leads = [
 		{ ...base, title: `${RUN} low` },
@@ -145,6 +148,12 @@ test('the board card carries the score with its band as its accessible name', as
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
 	await gotoAppRoute(page, '/pipeline')
+	// The board opens the busiest default pipeline, which on a demo-seeded
+	// instance is not the one the leads were made in, so pick it.
+	await page
+		.getByTestId('pipeline-select')
+		.locator('select')
+		.selectOption(leadPipeline)
 
 	const card = page.locator('.pipeline-card', { hasText: `${RUN} high` })
 	await expect(card).toBeVisible({ timeout: 20000 })

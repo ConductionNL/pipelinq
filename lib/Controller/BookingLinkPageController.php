@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkPageController.
  *
  * The page a recipient opens from a user's personal booking link (board
- * PqBoekingslink, right half): a working week with only the free slots in
+ * PqBookingLink, right half): a working week with only the free slots in
  * that user's calendar, the chosen slot with name, email, subject and how to
  * meet, and the confirmation. It is a plain server-rendered guest page: every
  * step is a link or a form post, so it works without JavaScript. The token in

@@ -1,7 +1,7 @@
 # The ticket's contact dialog keeps a draft
 
 ## Why
-Board PqTicketContactLoggen (design-system #846) draws the kept draft in the ticket's "Contact vastleggen" dialog: "Je was hier al mee bezig." with Concept herstellen and Weggooien. contact-moments-keep-draft (REQ-CMD2-001/002) built the draft into the client page's quick log only, so a half typed contact moment on a ticket was lost when the tab closed or the session ended.
+Board PqTicketLogContact (design-system #846) draws the kept draft in the ticket's "Contact vastleggen" dialog: "Je was hier al mee bezig." with Concept herstellen and Weggooien. contact-moments-keep-draft (REQ-CMD2-001/002) built the draft into the client page's quick log only, so a half typed contact moment on a ticket was lost when the tab closed or the session ended.
 
 ## What changes
 - The draft keeping of `ContactmomentQuickLog` moves into one mixin, `contactMomentDraftMixin`, which both the quick log and `ContactLogDialog` use. No second draft mechanism: the same `ticket` of type `interaction` in OpenRegister's status `draft`, the same autosave, the same owner action on Save.

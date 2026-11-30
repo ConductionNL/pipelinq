@@ -42,7 +42,7 @@ describe('the cash register audit', () => {
 	})
 })
 
-describe('the cash register audit log (PqKassaAudit)', () => {
+describe('the cash register audit log (PqPointOfSaleAudit)', () => {
 	const list = page('KassakoppelingAuditList')
 
 	it('is a declared index over the audit endpoint, newest first', () => {

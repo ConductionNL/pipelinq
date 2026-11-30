@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin add buttons carry the plus as an icon, not a typed "+", as the
- * board draws them ("Bron toevoegen" with the plus glyph; pl2 PqBeheer
+ * board draws them ("Bron toevoegen" with the plus glyph; pl2 PqAdmin
  * 'icon true>false'). Read as text.
  */
 import { readFileSync } from 'node:fs'

@@ -12,7 +12,7 @@
   - Shows the replies sent from the portal (`portalReplies`), oldest first,
   - and a text area bound to `customerMessage`. "Send answer" writes the
   - message; with "Also set the ticket to waiting for the customer" ticked
-  - (the default, as the PqTicketAntwoord board draws it) it also sets
+  - (the default, as the PqTicketReply board draws it) it also sets
   - `awaiting_customer`, the status a portal reply resumes from. The store's
   - saveObject() is a PUT that
   - replaces the whole object, so the section re-reads the ticket and sends it
@@ -31,7 +31,7 @@
   - "Answer to the customer" frame put the resident's words under the
   - employee's heading (Woo round 5).
   -
-  - With `inDialog` (TicketAnswerDialog, board PqTicketAntwoord) the section
+  - With `inDialog` (TicketAnswerDialog, board PqTicketReply) the section
   - opens with the customer's question, shows portal replies only when there
   - are any, and leaves the send button to the dialog footer: it emits `state`
   - (`{ canSave, busy, waitForCustomer }`) and `saved`, and the dialog calls

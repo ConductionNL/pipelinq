@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The contact page's Nextcloud Contacten card (board PqContactpersoon): the
+ * The contact page's Nextcloud Contacten card (board PqContactPerson): the
  * synced pill, the address book and the last change, and Update in Contacts
  * writing the record to the card again.
  *

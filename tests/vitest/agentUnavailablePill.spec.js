@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqBeheer (Agentprofielen): an agent who is not available carries a
+ * Board PqAdmin (Agentprofielen): an agent who is not available carries a
  * "Niet beschikbaar" pill in the warning tone, the library status badge, not
  * a small red tag.
  *

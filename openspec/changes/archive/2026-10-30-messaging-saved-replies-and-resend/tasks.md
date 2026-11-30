@@ -24,7 +24,7 @@
   - Done: savedReplyPicker.spec.js 'SendMessageModal with saved replies' green.
   - Verify: Vitest mounts the modal on SMS, picks a reply, asserts `body`; the template branch shows no picker
 - [x] 3.3 Add `src/components/CustomerReplySection.vue` (`kind: 'section'`), register it, and mount it in TicketDetail `bodyWidgets` for request and complaint tickets: customer replies, answer text area, Save answer, Save and wait for the customer
-  - Done: CustomerReplySection existed (questions-about-a-citizen-dossier); picker added, and per the PqTicketAntwoord board one Send answer with a waiting checkbox (spec amended, decision 130); dossierQuestionSections.spec.js green. (Playwright leg not run: needs the live instance; written in tests/e2e/messaging-saved-replies.spec.ts, see Still owed)
+  - Done: CustomerReplySection existed (questions-about-a-citizen-dossier); picker added, and per the PqTicketReply board one Send answer with a waiting checkbox (spec amended, decision 130); dossierQuestionSections.spec.js green. (Playwright leg not run: needs the live instance; written in tests/e2e/messaging-saved-replies.spec.ts, see Still owed)
   - Verify: Playwright `tests/e2e/ticket-customer-reply.spec.ts` inserts a saved reply, saves and waits, reads `customerMessage` and status `awaiting_customer`
 - [x] 3.4 Add `mail` as an optional manifest dependency; add `src/modals/WriteEmailModal.vue` (NcDialog) opened from a Write email button in `ContactChannelsSection.vue`; open Mail compose, or a `mailto:` link when Mail is not enabled
   - Done: src/modals/WriteEmailModal.vue (NcModal, kept in src/modals for the modal-isolation gate), Write email in ContactChannelsSection, `mail` optional dependency; composeUrl asserted in savedReplyPicker.spec.js.

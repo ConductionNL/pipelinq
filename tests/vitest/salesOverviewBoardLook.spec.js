@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The sales overview as the PqVerkoopoverzicht board draws it.
+ * The sales overview as the PqSalesOverview board draws it.
  *
  * @spec openspec/specs/dashboard/spec.md
  */

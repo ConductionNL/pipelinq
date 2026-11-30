@@ -9,6 +9,14 @@
  * on the list is new and fails the sweep; a listed one that no longer occurs
  * fails it too, so the list cannot keep issues that are already fixed.
  *
+ * axe's node targets carry parts that change without the page changing: the
+ * generated id @nextcloud/vue gives some controls (`#nc-vue-58`, numbered in
+ * mount order), Vue's scoped-style attribute (`[data-v-48ce1194=""]`, a hash
+ * of the component file) and the position among siblings (`:nth-child(3)`,
+ * which follows the seeded data). Targets are compared without them, so the
+ * list names a kind of node (`#nc-vue-*`, `.kanban-column > .pipeline-card`)
+ * and one entry covers every node of that kind on the page.
+ *
  * @spec openspec/changes/platform-accessibility-statement
  */
 
@@ -37,7 +45,7 @@ export function validateKnownIssues(list) {
 				errors.push(`issue ${index} needs a non-empty "${key}"`)
 			}
 		}
-		const id = issueKey(entry.page, entry.rule, entry.target)
+		const id = issueKey(entry.page, entry.rule, normaliseTarget(entry.target))
 		if (seen.has(id)) {
 			errors.push(
 				`issue ${index} repeats ${entry.page} ${entry.rule} at ${entry.target}`,
@@ -64,9 +72,11 @@ export function compareWithKnownIssues(page, violations, list) {
 	const found = new Map()
 	for (const violation of violations || []) {
 		for (const node of violation.nodes || []) {
-			const target = Array.isArray(node.target)
-				? node.target.join(' ')
-				: String(node.target)
+			const target = normaliseTarget(
+				Array.isArray(node.target)
+					? node.target.join(' ')
+					: String(node.target),
+			)
 			found.set(issueKey(page, violation.id, target), {
 				rule: violation.id,
 				target,
@@ -74,7 +84,9 @@ export function compareWithKnownIssues(page, violations, list) {
 		}
 	}
 	const listedKeys = new Set(
-		listed.map((entry) => issueKey(page, entry.rule, entry.target)),
+		listed.map((entry) =>
+			issueKey(page, entry.rule, normaliseTarget(entry.target)),
+		),
 	)
 	const unexpected = []
 	for (const [key, hit] of found) {
@@ -83,12 +95,32 @@ export function compareWithKnownIssues(page, violations, list) {
 		}
 	}
 	const resolved = listed
-		.filter((entry) => !found.has(issueKey(page, entry.rule, entry.target)))
+		.filter(
+			(entry) =>
+				!found.has(issueKey(page, entry.rule, normaliseTarget(entry.target))),
+		)
 		.map(
 			(entry) =>
 				`${page}: ${entry.rule} at ${entry.target} no longer occurs (fixed by ${entry.change}); remove it from a11y-known-issues.json`,
 		)
 	return { unexpected, resolved }
+}
+
+/**
+ * A node target without the parts that change while the page does not: the
+ * number of a generated @nextcloud/vue id becomes `*` (`#nc-vue-58` becomes
+ * `#nc-vue-*`), and Vue scoped-style attributes and `:nth-child()` positions
+ * are dropped.
+ *
+ * @spec openspec/changes/platform-accessibility-statement
+ * @param {string} target The axe node target, or a listed one.
+ * @return {string} The stable form of the target.
+ */
+export function normaliseTarget(target) {
+	return String(target)
+		.replace(/#nc-vue-\d+/g, '#nc-vue-*')
+		.replace(/\[data-v-[0-9a-f]+(="")?\]/g, '')
+		.replace(/:nth-child\(\d+\)/g, '')
 }
 
 /**

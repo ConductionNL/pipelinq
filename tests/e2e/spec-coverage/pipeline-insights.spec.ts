@@ -12,7 +12,7 @@ import { expect, test } from '@playwright/test'
 // @e2e openspec/specs/pipeline-insights/spec.md#pipeline-value-kpi-widget
 test('pipeline value KPI tile visible on dashboard', async ({ page }) => {
 	// The open pipeline's value is the 'Value of the pipeline' tile of the
-	// Operational overview (board PqOperationeel); the Sales overview names it
+	// Operational overview (board PqOperations); the Sales overview names it
 	// only in the Weighted forecast caption.
 	await page.goto('/apps/pipelinq/operational')
 	await expect(

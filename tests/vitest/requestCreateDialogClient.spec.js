@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The client page's New request opens the request dialog with that client
- * picked already (PqKlant / PqOrganisatie header "Nieuw verzoek").
+ * picked already (PqCustomer / PqOrganisation header "Nieuw verzoek").
  */
 
 import { mount } from '@vue/test-utils'

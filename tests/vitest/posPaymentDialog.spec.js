@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Payment received dialog (PqKassaAfrekenen): the total split over
+ * The Payment received dialog (PqPointOfSaleCheckout): the total split over
  * loyalty points, gift cards and the rest, checking out once the parts add
  * up, and selling a gift card onto the sale.
  *

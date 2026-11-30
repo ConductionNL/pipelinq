@@ -21,7 +21,7 @@ section says so, because a setting that seems to do nothing gets changed back.
 			)
 		"
 		data-testid="menu-structure">
-		<!-- Board PqBeheer: the structure choice left, the modules right. -->
+		<!-- Board PqAdmin: the structure choice left, the modules right. -->
 		<div class="menu-structure__columns">
 			<fieldset class="menu-structure__choices" :disabled="saving">
 				<legend class="hidden-visually">

@@ -219,7 +219,7 @@ test.describe('Social posts page', () => {
 		await assertNoHardError(page)
 
 		// The variants are a widget in the Overview tab now (board
-		// PqSocialBericht), which opens with the agent note.
+		// PqSocialPost), which opens with the agent note.
 		await expect(
 			page.locator('#content-vue').getByText('Written by an agent: marketing-agent'),
 		).toBeVisible({ timeout: 15000 })

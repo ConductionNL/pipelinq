@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The appointments list and page as the PqAfspraken and PqAfspraak boards draw them. A booking gains what the boards show and the schema lacked: a subject (what the appointment is about, the row title and the page name), a location (the desk, room or address) and a handler (the employee who sees the customer, a Nextcloud user, so the list can narrow to Mine). All three are optional, so every existing booking stays valid. The status and source values get labels, so the list reads Bevestigd and Telefonisch geboekt instead of the stored codes. Named 99-zz so it merges after 45-appointment-booking, which declares the schema."
+		"description": "The appointments list and page as the PqAppointments and PqAppointment boards draw them. A booking gains what the boards show and the schema lacked: a subject (what the appointment is about, the row title and the page name), a location (the desk, room or address) and a handler (the employee who sees the customer, a Nextcloud user, so the list can narrow to Mine). All three are optional, so every existing booking stays valid. The status and source values get labels, so the list reads Bevestigd and Telefonisch geboekt instead of the stored codes. Named 99-zz so it merges after 45-appointment-booking, which declares the schema."
 	},
 	"components": {
 		"schemas": {

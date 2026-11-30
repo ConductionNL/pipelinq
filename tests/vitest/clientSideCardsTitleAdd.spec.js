@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqKlant / PqOrganisatie side cards: a section widget passes on the title
+ * PqCustomer / PqOrganisation side cards: a section widget passes on the title
  * row its section reports, and Notities keeps its composer behind the
  * "Notitie toevoegen" header button, so the first note opens under a rule.
  * Contactkanalen and Relaties are library widgets (clientSideCardsLibraryWidgets).

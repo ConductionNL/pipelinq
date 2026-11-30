@@ -73,7 +73,7 @@ export default {
 		/**
 		 * `buttons` draws each link as an outlined button with a verb (Call
 		 * them, Email them, Directions) and the value as its tooltip, as the
-		 * client page's contact strip draws them (PqKlant).
+		 * client page's contact strip draws them (PqCustomer).
 		 */
 		variant: {
 			type: String,

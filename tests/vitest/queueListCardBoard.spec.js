@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The queue's list card and tiles as board PqWachtrij draws them: the kind
- * lenses stay above the card as on DqTeamwachtrij (Dq wins), the rows have no
+ * The queue's list card and tiles as board PqQueue draws them: the kind
+ * lenses stay above the card as on DqTeamQueue (Dq wins), the rows have no
  * column heads, and the third tile counts the tickets within
  * their deadline out of all waiting ones.
  *
@@ -26,8 +26,8 @@ const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.jso
 const simple = built.pages.find((page) => page.id === 'Queue').config
 const l10n = (lang) => readJson('l10n', `${lang}.json`).translations
 
-describe('the queue list card (PqWachtrij)', () => {
-	it('keeps the lenses above the card as DqTeamwachtrij does, the channel strip under them', () => {
+describe('the queue list card (PqQueue)', () => {
+	it('keeps the lenses above the card as DqTeamQueue does, the channel strip under them', () => {
 		expect(simple.quickFilterPlacement).toBeUndefined()
 		expect(simple.quickFilterCaption).toBeUndefined()
 		expect(simple.filterStrip.field).toBe('channel')
@@ -38,7 +38,7 @@ describe('the queue list card (PqWachtrij)', () => {
 	})
 })
 
-describe('the queue tiles (PqWachtrij)', () => {
+describe('the queue tiles (PqQueue)', () => {
 	it('reads Unassigned, Longest waiting, Within the deadline', () => {
 		expect(simple.statRow.map((tile) => tile.id)).toEqual(['queue-unassigned', 'queue-longest-waiting', 'queue-within-deadline'])
 	})

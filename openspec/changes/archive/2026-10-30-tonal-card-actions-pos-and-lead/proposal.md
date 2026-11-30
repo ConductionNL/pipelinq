@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on boards PqKassadienst (13-15) and PqLead (15): the board draws the card actions as light-blue tonal pills
+pl4 on boards PqTillShift (13-15) and PqLead (15): the board draws the card actions as light-blue tonal pills
 (Goedkeuren, Afwijzen, Afstorting toevoegen, Product toevoegen); live drew white outlined buttons. nc-vue now carries
 the tonal look for facts card `actions[]` (`variant: "tonal"`, 2.160.0) and for an object list's add button
 (`addVariant: "tonal"`, feat/board-tonal-card-actions).

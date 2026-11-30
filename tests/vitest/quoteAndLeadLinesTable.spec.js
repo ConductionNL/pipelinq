@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The quote and lead forms edit their lines as a table (PqOfferte, PqLead):
+ * The quote and lead forms edit their lines as a table (PqQuote, PqLead):
  * the lines property is an inverse relation the library turns into
  * CnChildRecordsField, and the quote's line totals add up as the board says.
  *

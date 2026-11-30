@@ -2,7 +2,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   - SPDX-License-Identifier: EUPL-1.2
   -
-  - Link a ticket to a client and a contact person (PqAanvraagOmzetten). Shows
+  - Link a ticket to a client and a contact person (PqConvertRequest). Shows
   - the submission as the visitor sent it, offers a new or an existing client
   - and contact (suggesting the client with the typed organisation name and the
   - contact with the typed e-mail), and can create a lead. The writes run as

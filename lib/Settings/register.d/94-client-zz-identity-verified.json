@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "Whether the customer's identity was verified, how and when (PqWerkplekKlant 'Wie is het': Gecontroleerd, Bron). Sorted after 94-client-number-and-source, so its client version (1.4.0) wins."
+		"description": "Whether the customer's identity was verified, how and when (PqWorkspaceCustomer 'Wie is het': Gecontroleerd, Bron). Sorted after 94-client-number-and-source, so its client version (1.4.0) wins."
 	},
 	"components": {
 		"schemas": {

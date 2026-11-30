@@ -4,7 +4,7 @@ kind: code
 
 ## Why
 
-The board PqKassaAfrekenen draws the receipt preview as the receipt text in a fixed-width column. pipelinq drew it with its own `<pre>` and styling. nextcloud-vue now offers this as `CnTextWidget` with `content.monospace` and `content.textField`.
+The board PqPointOfSaleCheckout draws the receipt preview as the receipt text in a fixed-width column. pipelinq drew it with its own `<pre>` and styling. nextcloud-vue now offers this as `CnTextWidget` with `content.monospace` and `content.textField`.
 
 ## What Changes
 
@@ -14,4 +14,4 @@ The board PqKassaAfrekenen draws the receipt preview as the receipt text in a fi
 ## Impact
 
 - Needs a nextcloud-vue release that contains `CnTextWidget` `monospace` and `textField` (nextcloud-vue development, merge #2088). The dependency bump follows that release.
-- PqKassabon, the receipt on the transaction page, is not built yet: the receipt text comes from the preview endpoint, not from a field on the transaction, and a text widget reads a field. It stays open.
+- PqReceipt, the receipt on the transaction page, is not built yet: the receipt text comes from the preview endpoint, not from a field on the transaction, and a text widget reads a field. It stays open.

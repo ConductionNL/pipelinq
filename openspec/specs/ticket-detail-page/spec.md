@@ -7,9 +7,9 @@ The ticket page per ticket type, starting with the contact moment overview on th
 
 ### Requirement: A contact moment has its own overview on the ticket page
 
-The ticket page SHALL show a contact moment (ticketType interaction) with the cards of board PqContactmoment and hide the request cards. A request, complaint or report SHALL keep its own cards.
+The ticket page SHALL show a contact moment (ticketType interaction) with the cards of board PqContactMoment and hide the request cards. A request, complaint or report SHALL keep its own cards.
 
-#### Scenario: PqContactmoment
+#### Scenario: PqContactMoment
 
 - **GIVEN** contact moment PQ-2026-0423
 - **THEN** the overview shows Contactgegevens, Gespreksnotities with Uitkomst noteren, and Over dit verzoek
@@ -36,7 +36,7 @@ The ticket's edit dialog MUST draw Description as a three-line text field and th
 The ticket edit dialog SHALL show "Bewerken · {reference}" over its title and "{reference} · {type}" under it, the type
 in the reader's language.
 
-#### Scenario: Board PqTicketBewerken
+#### Scenario: Board PqEditTicket
 
 - **WHEN** the agent opens Bewerken on request PQ-2026-0417
 - **THEN** the dialog reads "Bewerken · PQ-2026-0417" over "Ticket bewerken" and "PQ-2026-0417 · Verzoek" under it

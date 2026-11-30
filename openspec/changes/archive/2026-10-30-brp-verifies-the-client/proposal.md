@@ -1,7 +1,7 @@
 # A BRP lookup can verify a client's identity
 
 ## Why
-Board PqWerkplekKlant's "Wie is het" card shows "Gecontroleerd: Geboortedatum en adres gevraagd" and "Bron: BRP, opgezocht 10:24", with an "Opzoeken in de BRP" button. The client record held no check, and the BRP lookup could not be started from the call.
+Board PqWorkspaceCustomer's "Wie is het" card shows "Gecontroleerd: Geboortedatum en adres gevraagd" and "Bron: BRP, opgezocht 10:24", with an "Opzoeken in de BRP" button. The client record held no check, and the BRP lookup could not be started from the call.
 
 ## What changes
 - Client 1.3.0 -> 1.4.0 gains the optional fields `identityVerifiedAt` (date-time), `identityVerifiedVia` and `identityCheck`.

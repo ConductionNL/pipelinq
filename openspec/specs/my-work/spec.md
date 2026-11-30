@@ -312,7 +312,7 @@ My work's three lists MUST read this endpoint. On a phone the page MUST draw one
 
 **Feature tier**: V1
 
-My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMijnWerk`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
+My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMyWork`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
 
 #### Scenario: The tiles show the user's own week
 - **GIVEN** the agent answered 14 tickets this week, 4 of them today, and 13 of the 14 within their deadline
@@ -335,7 +335,7 @@ My work SHALL show a row of four tiles headed "Your week so far", taken from boa
 
 **Feature tier**: V1
 
-My work SHALL offer "New ticket" and "New contact" in its header, as on board `PqMijnWerk`, and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
+My work SHALL offer "New ticket" and "New contact" in its header, as on board `PqMyWork`, and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
 
 #### Scenario: A ticket created from My work lands on My work
 - **GIVEN** the agent is on My work
@@ -384,7 +384,7 @@ My work SHALL include a collapsible "Recent activity" section listing the 10 mos
 
 **Feature tier**: V1
 
-A follow-up is a `crmTask` assigned to the current user; My work already lists them under the "Follow-ups" filter. A follow-up row SHALL show when it is planned, as on board `PqMijnWerk`: the time for a follow-up planned today ("planned 14:00"), and a relative day otherwise ("Tomorrow", "In 3 days"). A follow-up planned today MUST be marked "Follow-up today". An open follow-up past its deadline MUST sit in the Overdue group with "N days overdue". The system MUST NOT add a second follow-up date to the lead schema.
+A follow-up is a `crmTask` assigned to the current user; My work already lists them under the "Follow-ups" filter. A follow-up row SHALL show when it is planned, as on board `PqMyWork`: the time for a follow-up planned today ("planned 14:00"), and a relative day otherwise ("Tomorrow", "In 3 days"). A follow-up planned today MUST be marked "Follow-up today". An open follow-up past its deadline MUST sit in the Overdue group with "N days overdue". The system MUST NOT add a second follow-up date to the lead schema.
 
 #### Scenario: A call-back planned this afternoon
 - **GIVEN** a follow-up task "Call back about the parking permit" with deadline today 14:00, assigned to the agent
@@ -447,9 +447,9 @@ My work SHALL show a badge in its header with the number of unread Pipelinq noti
 
 **Feature tier**: Enterprise
 
-`pipelinq/PqMijnWerkIndelen` draws this panel.
+`pipelinq/PqArrangeMyWork` draws this panel.
 
-The user SHALL be able to hide and reorder the sections of My work ("Your week so far", "Saved views", the work list, "Upcoming meetings", "Recent activity") from a layout panel, stored per user through `/api/settings/user`. "Terug naar de standaardindeling" MUST restore the order of board `PqMijnWerk`. The work list itself MUST NOT be hideable. No board draws the layout panel yet.
+The user SHALL be able to hide and reorder the sections of My work ("Your week so far", "Saved views", the work list, "Upcoming meetings", "Recent activity") from a layout panel, stored per user through `/api/settings/user`. "Terug naar de standaardindeling" MUST restore the order of board `PqMyWork`. The work list itself MUST NOT be hideable. No board draws the layout panel yet.
 
 #### Scenario: Hide a section
 - **GIVEN** the agent opens the layout panel
@@ -539,7 +539,7 @@ Next to the type filter, My work SHALL offer a priority filter (urgent, high, no
 
 **Feature tier**: Enterprise
 
-My work SHALL show a "Saved views" panel, as on board `PqMijnWerk`, listing the user's saved views with the number of items each holds ("Mine, all statuses (9)"). A saved view MUST store the type filter, Show completed, the priority and pipeline filters (REQ-MW-200) and the scope (REQ-MW-180). Saved views MUST be OpenRegister saved views through nextcloud-vue's `CnSavedViewsControl`; Pipelinq MUST NOT keep its own store of them.
+My work SHALL show a "Saved views" panel, as on board `PqMyWork`, listing the user's saved views with the number of items each holds ("Mine, all statuses (9)"). A saved view MUST store the type filter, Show completed, the priority and pipeline filters (REQ-MW-200) and the scope (REQ-MW-180). Saved views MUST be OpenRegister saved views through nextcloud-vue's `CnSavedViewsControl`; Pipelinq MUST NOT keep its own store of them.
 
 #### Scenario: Save the current filters
 - **GIVEN** the agent filtered My work to urgent tickets
@@ -565,7 +565,7 @@ My work SHALL show a "Saved views" panel, as on board `PqMijnWerk`, listing the 
 
 **Feature tier**: MVP
 
-On top of REQ-MOB-002 (one column, today first, no horizontal scroll, already built), My work at a width below 768 px SHALL show the type filters as a row of chips with their counts, as on board `PqMobiel` ("All 9", "Tickets 7", "Leads 1", "Follow-ups 1"). Group headers MUST stay at the top of the scroll area while their group scrolls. Every control MUST keep at least the size board `PqMobiel` draws (34 px pills, a 40 px Actions button), well above the 24 px of WCAG 2.5.8. When quick actions (REQ-MW-100) are present they MUST fold into one "Actions" button in the header, as on board `PqMobiel`, and the header MUST hold nothing else beside the title.
+On top of REQ-MOB-002 (one column, today first, no horizontal scroll, already built), My work at a width below 768 px SHALL show the type filters as a row of chips with their counts, as on board `PqMobile` ("All 9", "Tickets 7", "Leads 1", "Follow-ups 1"). Group headers MUST stay at the top of the scroll area while their group scrolls. Every control MUST keep at least the size board `PqMobile` draws (34 px pills, a 40 px Actions button), well above the 24 px of WCAG 2.5.8. When quick actions (REQ-MW-100) are present they MUST fold into one "Actions" button in the header, as on board `PqMobile`, and the header MUST hold nothing else beside the title.
 
 #### Scenario: Chips with counts
 - **GIVEN** the agent has 7 tickets, 1 lead and 1 follow-up
@@ -617,7 +617,7 @@ Subheader: "Leads (5) . Requests (3)  --  8 items total"
 - Full `MyWork.vue` view exists at `src/views/MyWork.vue` with route `/my-work` (name `MyWork`) in `src/router/index.js`.
 - **REQ-MW-010 (Personal Workload View):** Fully implemented. Fetches leads and requests assigned to `OC.currentUser` via OpenRegister API. Shows entity type badge (LEAD/REQ), title, stage/status, pipeline name, value (leads only), due date, and priority badge.
 - **REQ-MW-020 (Sorting):** Implemented within each group -- items sorted by priority (urgent > high > normal > low), then by due date ascending.
-- **REQ-MW-030 (Grouping by what to do):** Not built. The code groups by due date (Overdue, Due This Week, Upcoming, No Due Date); `pipelinq/PqMijnWerk` draws the three groups this spec now names.
+- **REQ-MW-030 (Grouping by what to do):** Not built. The code groups by due date (Overdue, Due This Week, Upcoming, No Due Date); `pipelinq/PqMyWork` draws the three groups this spec now names.
 - **REQ-MW-040 (Filtering):** Implemented. Filter buttons for All, Leads, Requests. Item counts update with filter.
 - **REQ-MW-050 (Overdue Highlighting):** Implemented. Overdue items have red left border (`work-card--overdue`), red text showing "N days overdue". "Due today" warning is shown.
 - **REQ-MW-060 (Item Navigation):** Implemented. Clicking a card navigates to `LeadDetail` or `RequestDetail` via `$router.push`. Cards are keyboard accessible with `tabindex="0"` and `@keydown.enter`.

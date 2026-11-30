@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - The BookingDetail page's `actionsComponent`: the booking admin actions as
-  - the row of buttons the PqAfspraak board draws under the title. The five
+  - the row of buttons the PqAppointment board draws under the title. The five
   - status actions are always there and disabled while they do not apply, so
   - the row keeps its place. Send reminder lives on the When and where card
   - (BookingDetailSection part `when`), where the board puts it.

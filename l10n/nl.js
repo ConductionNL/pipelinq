@@ -3765,7 +3765,7 @@ OC.L10N.register(
         "Show address under accountability": "Toon adres onder verantwoording",
         "Show all": "Alles tonen",
         "Show completed": "Toon afgerond",
-        "Show product breakdown for {stage}": "Toon productuitsplitsing voor {stage}",
+        "{total}, show product breakdown for {stage}": "{total}, toon productuitsplitsing voor {stage}",
         "Showing events from the last 30 days.": "Gebeurtenissen van de afgelopen 30 dagen worden getoond.",
         "Sign in": "Inloggen",
         "Sign in to the portal": "Inloggen op het portaal",

@@ -1,5 +1,5 @@
 {
-	"$comment": "The five labels board PqBeheerMarketing draws in its Labels card. They live in the Zuiddrecht set only: a fresh install starts with an empty label list (shared-label-list, Ruben 29 Oct).",
+	"$comment": "The five labels board PqAdminMarketing draws in its Labels card. They live in the Zuiddrecht set only: a fresh install starts with an empty label list (shared-label-list, Ruben 29 Oct).",
 	"objects": [
 		{
 			"key": "label-afval",

@@ -154,7 +154,7 @@ export default {
 		partyId: { type: String, required: true },
 		/**
 		 * Draw the panel as a line inside another card (the client page's
-		 * contact strip, PqKlant): no card of its own, and "No warnings on
+		 * contact strip, PqCustomer): no card of its own, and "No warnings on
 		 * this resident." with an Add a warning link when there are none.
 		 */
 		compact: { type: Boolean, default: false },

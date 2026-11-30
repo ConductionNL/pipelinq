@@ -1,8 +1,8 @@
 # Screens
 
-- pipelinq/PqKlant inwoner https://identity.conduction.nl/screens/board?id=pipelinq/PqKlant
-- pipelinq/PqOrganisatie organisatie https://identity.conduction.nl/screens/board?id=pipelinq/PqOrganisatie
+- pipelinq/PqCustomer inwoner https://identity.conduction.nl/screens/board?id=pipelinq/PqCustomer
+- pipelinq/PqOrganisation organisatie https://identity.conduction.nl/screens/board?id=pipelinq/PqOrganisation
 - pipelinq/PqLead lead https://identity.conduction.nl/screens/board?id=pipelinq/PqLead
-- pipelinq/PqAfspraak afspraak https://identity.conduction.nl/screens/board?id=pipelinq/PqAfspraak
+- pipelinq/PqAppointment afspraak https://identity.conduction.nl/screens/board?id=pipelinq/PqAppointment
 
 Components: CnActionButtons, CnActionsMenu, CnAppNav, CnAuditTrailCard, CnBreadcrumbs, CnBuildiqEditButton, CnConversationThread, CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage, CnFormDialog, CnLockedBanner, CnNextStepCard, CnNoteCard, CnNotesCard, CnRelatedCollections, CnStatusBadge, CnTabs, CnTimelineStages, CnTreeView

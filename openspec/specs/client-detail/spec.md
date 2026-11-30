@@ -60,7 +60,7 @@ The contact strip SHALL end with "Send a message". It opens the Messages section
 The ClientDetail band SHALL be compact, so its six figures stand in one row above the tabs as the client boards draw
 them.
 
-#### Scenario: PqKlant figures
+#### Scenario: PqCustomer figures
 
 - **THEN** "Openstaande zaken" through "Laatste activiteit" stand side by side in one row of 67px tiles
 
@@ -69,12 +69,12 @@ them.
 In the board look the client page's "Contactmoment registreren" and "Berichten" cards SHALL draw their labels 14/600
 above 40px fields and their labelled buttons 40px, and "Berichten" SHALL be titled as a 17/700 card title.
 
-#### Scenario: PqKlant Contactmoment registreren
+#### Scenario: PqCustomer Contactmoment registreren
 
 - **THEN** "Onderwerp", "Kanaal" and "Samenvatting" stand above their fields
 - **AND** "Annuleren" and "Opslaan" are 40px
 
-#### Scenario: PqKlant Berichten
+#### Scenario: PqCustomer Berichten
 
 - **THEN** "Berichten" is 17/700 and "Bericht versturen" is 40px
 
@@ -83,7 +83,7 @@ above 40px fields and their labelled buttons 40px, and "Berichten" SHALL be titl
 The ClientDetail tab strip SHALL take the height of the open tab, so no card in it is cut off and the body sections
 start right under it.
 
-#### Scenario: PqKlant Activiteit
+#### Scenario: PqCustomer Activiteit
 
 - **THEN** Sanne de Vries's Activity card shows its entries and its bottom edge
 - **AND** Berichten and Contactmoment registreren start 20px under it

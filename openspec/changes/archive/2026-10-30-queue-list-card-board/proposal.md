@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqWachtrij: the list card opens with the kind lenses as a segmented control (Alle 12, Verzoeken 6,
+pl4 on board PqQueue: the list card opens with the kind lenses as a segmented control (Alle 12, Verzoeken 6,
 Klachten 1, Contactmomenten 5) and "Soort, dan kanaal" beside them, the channel strip under them; the rows have no
 column heads; the third tile reads "Binnen de termijn 9 van 12, pak de rode eerst". Live drew the lenses as pills above
 the card, a table with sortable heads, and "Over de termijn 2".
@@ -18,6 +18,6 @@ the card, a table with sortable heads, and "Over de termijn 2".
 
 ## Not in this change
 
-- The lenses inside the list card: DqTeamwachtrij draws its lenses as chips above the card and Dq wins, so the
-  PqWachtrij board is amended to match instead.
-- The footer: the card already ends in the count, the note and the pager, as DqTeamwachtrij draws its queue footer.
+- The lenses inside the list card: DqTeamQueue draws its lenses as chips above the card and Dq wins, so the
+  PqQueue board is amended to match instead.
+- The footer: the card already ends in the count, the note and the pager, as DqTeamQueue draws its queue footer.

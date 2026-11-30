@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for PqOrganisatie: Buurtvereniging Oost's Activiteit card lists
+ * Example data for PqOrganisation: Buurtvereniging Oost's Activiteit card lists
  * Fatma Yildiz's task to check the subsidy documents, dated 6 okt, below the
  * linked mail of 16:05 that day.
  *

@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [PqEvenement]
+screens: [PqEvent]
 ---
 
 ## Why
 
-The PqEvenement board draws an event a campaign holds (an information evening): when and where, the places and how
+The PqEvent board draws an event a campaign holds (an information evening): when and where, the places and how
 many are taken, the waiting list, where the registrations came from, the registrations themselves with their status,
 the sign-up form and the history. pipelinq had campaigns but no event and no registration, so there was nothing to
 open.

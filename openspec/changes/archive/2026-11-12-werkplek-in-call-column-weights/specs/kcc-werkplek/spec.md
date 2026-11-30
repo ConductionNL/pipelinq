@@ -2,7 +2,7 @@
 
 ### Requirement: The in-call columns are drawn at the board's widths
 
-In a call the contact centre page SHALL draw its three columns as board PqWerkplekKlant does: 332px, 415px and 332px wide on the 1120px content width. Outside a call the page SHALL keep its twelve equal shares.
+In a call the contact centre page SHALL draw its three columns as board PqWorkspaceCustomer does: 332px, 415px and 332px wide on the 1120px content width. Outside a call the page SHALL keep its twelve equal shares.
 
 #### Scenario: A call is on
 - **GIVEN** the simple profile's contact centre page while `callActive` holds

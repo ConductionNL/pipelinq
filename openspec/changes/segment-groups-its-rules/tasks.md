@@ -5,7 +5,7 @@
 - [x] 1.1 `CnConditionGroupEditor`: `v-model` group tree, `fields`, `operators` by field type, `maxDepth` (default 1), `errors` by node path; rows reuse `CnConditionListEditor`'s field, operator and value row
   - Files: src/components/CnConditionGroupEditor/ (new), src/components/CnConditionListEditor/ (extract the row)
   - Test: vitest for add and remove condition and group, the AND/OR radio, the caption, Add group only above `maxDepth`, a deeper tree rendering, a NOT node as a locked row
-- [x] 1.2 The board look: legend and radios as PqSegmentBouwer draws them, connector column, indented inner card, written Remove group, icon pill for Remove condition (PL5-C items 9 to 11 ride on this)
+- [x] 1.2 The board look: legend and radios as PqSegmentBuilder draws them, connector column, indented inner card, written Remove group, icon pill for Remove condition (PL5-C items 9 to 11 ride on this)
 - [x] 1.3 Strings in nc-vue's l10n: How the conditions combine, Match all conditions, Match any condition, Where, and, or, all of these, one of these, Add condition, Add group, Remove group, Remove condition, These conditions are kept as written
 - [x] 1.4 Export it, document it in the nc-vue docs beside `CnConditionListEditor`
 - [ ] 1.5 Follow-up, not this change: a `conditionGroup` field in nc-vue's form dialog plus posting to a named endpoint, so `SegmentFormDialog` can become manifest config
@@ -45,8 +45,8 @@
 
 ## 5. Board and live
 
-- [ ] 5.1 The PqSegmentBouwer capture builds the board's tree: Place equals Zuiddrecht, Add group, Match any condition, Industry horeca and detailhandel, then Last contact after a date. Then re-triage PL5-C items 2 to 7 and 12 to 17 against it
-- [x] 5.2 Live: build the board's segment on PqSegmentBouwer and read its size (shares the open live task 1.3 of `segment-last-contact-signal`)
+- [ ] 5.1 The PqSegmentBuilder capture builds the board's tree: Place equals Zuiddrecht, Add group, Match any condition, Industry horeca and detailhandel, then Last contact after a date. Then re-triage PL5-C items 2 to 7 and 12 to 17 against it
+- [x] 5.2 Live: build the board's segment on PqSegmentBuilder and read its size (shares the open live task 1.3 of `segment-last-contact-signal`)
   - Done with segment-last-contact-signal 1.3 (25 Nov 2026, evidence there): the board's tree is valid live, estimatedSize 0 on the Zuiddrecht set (no Horeca/Detailhandel client), 1 without the Branche group.
 
 ## 6. Specs

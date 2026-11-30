@@ -1,6 +1,6 @@
 # Screens
 
-- pipelinq/PqKlant inwoner https://identity.conduction.nl/screens/board?id=pipelinq/PqKlant
+- pipelinq/PqCustomer inwoner https://identity.conduction.nl/screens/board?id=pipelinq/PqCustomer
 - pipelinq/PqLead lead https://identity.conduction.nl/screens/board?id=pipelinq/PqLead
 - pipelinq/PqTicket ticket https://identity.conduction.nl/screens/board?id=pipelinq/PqTicket
 

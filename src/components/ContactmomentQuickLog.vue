@@ -491,7 +491,7 @@ export default {
 	font-size: 13px;
 }
 
-/* Board look (PqKlant, PqOrganisatie "Contactmoment registreren"): the
+/* Board look (PqCustomer, PqOrganisation "Contactmoment registreren"): the
    inline form's own labels are 14/600 in the main ink, 6px above their
    field, the fields 14px apart and the buttons 10px apart; nc-vue's
    `cn-board-form` raises the text fields' labels the same way. */

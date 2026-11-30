@@ -8,7 +8,7 @@ A sales contract MAY carry `contactRef`, the uuid of a contact person. It MUST N
 
 #### Scenario: Joke Smit's contract
 
-@e2e exclude Asserted in tests/Unit/Settings/SalesContractContactRefSchemaTest.php and tests/vitest/contactPersonPage.spec.js; the pixel check against board PqContactpersoon covers the card.
+@e2e exclude Asserted in tests/Unit/Settings/SalesContractContactRefSchemaTest.php and tests/vitest/contactPersonPage.spec.js; the pixel check against board PqContactPerson covers the card.
 
 - GIVEN contract CON-2026-0031 with `contactRef` Joke Smit
 - WHEN the user opens Joke Smit's contact page

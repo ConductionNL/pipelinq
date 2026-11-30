@@ -85,7 +85,7 @@ describe('the ticket page declares a Decisions tab', () => {
 		expect(leaf.props).toEqual({ collapsible: false })
 	})
 
-	it("gives the leaf the ticket's words for its empty state (board PqTicketBesluitvorming)", () => {
+	it("gives the leaf the ticket's words for its empty state (board PqTicketDecisions)", () => {
 		// nextcloud-vue translates `labels` in pipelinq's language and hands
 		// them to the leaf (leaf-labels-in-the-host-language); decidiq draws
 		// them (decisions-leaf-speaks-the-hosts-words).

@@ -9,4 +9,4 @@
 - [x] 4.2 PHPUnit for the rename pass, red first
 - [x] 5.1 Zuiddrecht example set: the five board labels (not the product register)
   - Built: `lib/Settings/example-sets/zuiddrecht.d/84-shared-labels.json` holds afval, duurzaam, parkeren, ondernemers and evenementen as `itemLabel` objects in the pipelinq register; PHPUnit `tests/Unit/Settings/ZuiddrechtBoardLabelsTest.php`.
-- [ ] 5.2 Live: PqBeheerMarketing Labels card
+- [ ] 5.2 Live: PqAdminMarketing Labels card

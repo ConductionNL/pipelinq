@@ -8,7 +8,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a tenant with categories
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNieuwVerzoek covers the drawn select.
+@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNewRequest covers the drawn select.
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
 - WHEN the handler opens "Nieuw verzoek" and picks "Vergunningen" under Categorie

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Mijn werk as board PqMijnWerk draws its lists: a rule under each list's
+ * Mijn werk as board PqMyWork draws its lists: a rule under each list's
  * header, the kind pills in the board's tones (Opvolging violet, Lead
  * teal), a chevron at the end of every bucket row, the priority as words in
  * its tone beside the kind pill, and "Show completed" as a checkbox in the

@@ -2,10 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The list boards' page sizes and row shape: PqCampagnes and PqContacten
- * show 5 rows a page, PqAfspraken and PqOrganisaties 8, PqSjablonen lists
- * its templates by name, PqKassadiensten draws a row actions button on
- * every shift, and PqOrganisaties fits its table in the card.
+ * The list boards' page sizes and row shape: PqCampaigns and PqContacts
+ * show 5 rows a page, PqAppointments and PqOrganisations 8, PqTemplates lists
+ * its templates by name, PqTillShifts draws a row actions button on
+ * every shift, and PqOrganisations fits its table in the card.
  *
  * @spec openspec/specs/declarative-view-system/spec.md
  */
@@ -42,7 +42,7 @@ describe('list page sizes', () => {
 		expect(simpleConfig('CashShifts').actions).toBeUndefined()
 	})
 
-	it('draws the organisations with the columns DqOrganisaties draws, so the table fits its card', () => {
+	it('draws the organisations with the columns DqOrganisations draws, so the table fits its card', () => {
 		const preset = simpleConfig('Clients').queryPresets.find((p) => p.id === 'organisations')
 		expect(preset.columns.map((c) => c.key)).toEqual(['name', 'kvkNumber', 'legalForm', 'place', 'openCases', 'openTickets', 'lastContact'])
 	})

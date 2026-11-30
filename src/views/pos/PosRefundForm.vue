@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
   -
-  - A refund against a cash register transaction (PqKassaRetour): the
+  - A refund against a cash register transaction (PqPointOfSaleReturn): the
   - transaction, reason and notes, the items to take back with their
   - quantity, reason and restock, and beside them the refund total, what
   - happens after saving and the original receipt.

@@ -4,7 +4,7 @@
 
 ClientDetail and ProductDetail showed it on pl6 (bpq5/client-band-compact, bpq5/product-panels-fit-content): a tab
 strip in a fixed-height grid cell is cut off when the open tab is taller than the cell, and leaves a stretched card or
-a gap when it is shorter. The same layout is on eleven more detail pages. pl6 drew PqContactpersoon's and PqLead's
+a gap when it is shorter. The same layout is on eleven more detail pages. pl6 drew PqContactPerson's and PqLead's
 Overview as a card running far past its last field, and every other page can clip as soon as a record has more to show.
 
 ## What changes

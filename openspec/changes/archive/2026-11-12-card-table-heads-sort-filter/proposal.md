@@ -2,7 +2,7 @@
 
 ## Why
 
-pl8 on boards PqLoyaliteit, PqOperationeel, PqOfferte and PqKassa (1 Nov): the framed card tables draw a head row of
+pl8 on boards PqLoyalty, PqOperations, PqQuote and PqPointOfSale (1 Nov): the framed card tables draw a head row of
 37.5px, the boards 42.5px. The boards draw a sort button and a filter button in every head cell; live heads are text
 only. Probed on :8080: the Klantoverzicht head with the library's sort and filter buttons measures 42.5px, as the
 Klachten table next to it, which already sorts and filters.

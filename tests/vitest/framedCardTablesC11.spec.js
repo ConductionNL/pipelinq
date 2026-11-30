@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqKassabon "Regels", PqKassadienst "Afstortingen" and PqLead
+ * Boards PqReceipt "Regels", PqTillShift "Afstortingen" and PqLead
  * "Producten" draw the card's list as a framed table: a 1px frame inside the
  * card, a white head with a rule, 18px outer insets. The lists ask for it with
  * `tableFrame: true` (nc-vue feat/pq-c11-object-list-table-frame). The receipt

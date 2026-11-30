@@ -4,7 +4,7 @@
 
 **Feature tier**: V1
 
-My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMijnWerk`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
+My work SHALL show a row of four tiles headed "Your week so far", taken from board `PqMyWork`: "Answered", "Within the deadline", "Average answer time" and "Converted to a case". Each tile MUST count only the current user's own tickets over the current calendar week, and MUST carry a one-line note under the value (answered today, the team's figure, the agreed answer time, where converted cases went). The tiles MUST NOT show team or organisation totals unless the user switched scope (REQ-MW-180).
 
 #### Scenario: The tiles show the user's own week
 - **GIVEN** the agent answered 14 tickets this week, 4 of them today, and 13 of the 14 within their deadline
@@ -27,7 +27,7 @@ My work SHALL show a row of four tiles headed "Your week so far", taken from boa
 
 **Feature tier**: V1
 
-My work SHALL offer "New ticket" and "New contact" in its header, as on board `PqMijnWerk`, and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
+My work SHALL offer "New ticket" and "New contact" in its header, as on board `PqMyWork`, and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
 
 #### Scenario: A ticket created from My work lands on My work
 - **GIVEN** the agent is on My work
@@ -76,7 +76,7 @@ My work SHALL include a collapsible "Recent activity" section listing the 10 mos
 
 **Feature tier**: V1
 
-A follow-up is a `crmTask` assigned to the current user; My work already lists them under the "Follow-ups" filter. A follow-up row SHALL show when it is planned, as on board `PqMijnWerk`: the time for a follow-up planned today ("planned 14:00"), and a relative day otherwise ("Tomorrow", "In 3 days"). A follow-up planned today MUST be marked "Follow-up today". An open follow-up past its deadline MUST sit in the Overdue group with "N days overdue". The system MUST NOT add a second follow-up date to the lead schema.
+A follow-up is a `crmTask` assigned to the current user; My work already lists them under the "Follow-ups" filter. A follow-up row SHALL show when it is planned, as on board `PqMyWork`: the time for a follow-up planned today ("planned 14:00"), and a relative day otherwise ("Tomorrow", "In 3 days"). A follow-up planned today MUST be marked "Follow-up today". An open follow-up past its deadline MUST sit in the Overdue group with "N days overdue". The system MUST NOT add a second follow-up date to the lead schema.
 
 #### Scenario: A call-back planned this afternoon
 - **GIVEN** a follow-up task "Call back about the parking permit" with deadline today 14:00, assigned to the agent
@@ -139,9 +139,9 @@ My work SHALL show a badge in its header with the number of unread Pipelinq noti
 
 **Feature tier**: Enterprise
 
-`pipelinq/PqMijnWerkIndelen` draws this panel.
+`pipelinq/PqArrangeMyWork` draws this panel.
 
-The user SHALL be able to hide and reorder the sections of My work ("Your week so far", "Saved views", the work list, "Upcoming meetings", "Recent activity") from a layout panel, stored per user through `/api/settings/user`. "Terug naar de standaardindeling" MUST restore the order of board `PqMijnWerk`. The work list itself MUST NOT be hideable. No board draws the layout panel yet.
+The user SHALL be able to hide and reorder the sections of My work ("Your week so far", "Saved views", the work list, "Upcoming meetings", "Recent activity") from a layout panel, stored per user through `/api/settings/user`. "Terug naar de standaardindeling" MUST restore the order of board `PqMyWork`. The work list itself MUST NOT be hideable. No board draws the layout panel yet.
 
 #### Scenario: Hide a section
 - **GIVEN** the agent opens the layout panel
