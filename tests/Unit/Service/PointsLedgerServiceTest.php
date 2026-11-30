@@ -143,10 +143,24 @@ class PointsLedgerServiceTest extends TestCase {
 			accountService: $accounts,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-			aggregationRunner: ($runner ?? new AggregationRunner()),
+			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			locking: $locking
 		);
 	}//end ledger()
+
+	/**
+	 * An aggregation runner that answers no value, as OpenRegister's stub does.
+	 *
+	 * A double, not `new AggregationRunner()`: OpenRegister main's runner takes five
+	 * collaborators, so a bare construction dies against the real class.
+	 *
+	 * @return AggregationRunner The double.
+	 */
+	private function nullAggregationRunner(): AggregationRunner {
+		$runner = $this->createStub(originalClassName: AggregationRunner::class);
+		$runner->method('runAdhocByRef')->willReturn(['value' => null, 'backend' => 'stub', 'cached' => false]);
+		return $runner;
+	}//end nullAggregationRunner()
 
 	/**
 	 * A credit writes a ledger row and raises balance and lifetime points, under the account lock.

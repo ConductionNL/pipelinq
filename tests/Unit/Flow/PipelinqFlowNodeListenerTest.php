@@ -38,6 +38,29 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Flow\PipelinqFlowNodeListener
  */
 class PipelinqFlowNodeListenerTest extends TestCase {
+	/**
+	 * The nodes the listener registered on the event.
+	 *
+	 * @var array<int, IFlowNode>
+	 */
+	private array $registered = [];
+
+	/**
+	 * A RegisterFlowNodesEvent that records each registered node.
+	 *
+	 * A double: OpenRegister main's event wraps a FlowNodeRegistry and has no nodes() read.
+	 *
+	 * @return RegisterFlowNodesEvent The double.
+	 */
+	private function recordingEvent(): RegisterFlowNodesEvent {
+		$this->registered = [];
+		$event = $this->createMock(originalClassName: RegisterFlowNodesEvent::class);
+		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
+			$this->registered[] = $node;
+		});
+		return $event;
+	}//end recordingEvent()
+
 
 	/**
 	 * The three nodes, in registration order.
@@ -66,11 +89,11 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 		$container->expects($this->exactly(3))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		$event = new RegisterFlowNodesEvent();
+		$event = $this->recordingEvent();
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame(array_values($nodes), $event->nodes());
+		$this->assertSame(expected: array_values($nodes), actual: $this->registered);
 	}//end testRegistersEveryNode()
 
 	/**
@@ -96,11 +119,11 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 			'pipelinq: flow node ' . JourneyActionNode::class . ' could not be registered: missing dependency',
 			['app' => 'pipelinq']
 		);
-		$event = new RegisterFlowNodesEvent();
+		$event = $this->recordingEvent();
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame([$first, $third], $event->nodes());
+		$this->assertSame(expected: [$first, $third], actual: $this->registered);
 	}//end testSkipsANodeThatCannotBeBuilt()
 
 	/**

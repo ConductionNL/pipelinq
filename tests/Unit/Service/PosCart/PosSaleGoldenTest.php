@@ -22,6 +22,7 @@ use OCA\Pipelinq\Service\PosCart\PosCartObjects;
 use OCA\Pipelinq\Service\PosCart\PosCartRepricer;
 use OCA\Pipelinq\Service\PosCart\PosLinePricer;
 use OCA\Pipelinq\Service\PosTransactionService;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -237,7 +238,12 @@ class PosSaleGoldenTest extends TestCase {
 	 */
 	private function webhook(): WebhookService {
 		$webhook = $this->createMock(WebhookService::class);
-		$webhook->method('dispatchEvent')->willReturnCallback(function ($event, string $name, array $payload): void {
+		// OpenRegister main's order: (eventName, payload, positionalPayload, _event); the services call it by name.
+		$webhook->method('dispatchEvent')->willReturnCallback(function ($eventName, $payload, $positionalPayload = null): void {
+			if ($eventName instanceof Event) {
+				$payload = $positionalPayload;
+			}
+
 			$this->booked[] = $payload;
 		});
 		return $webhook;

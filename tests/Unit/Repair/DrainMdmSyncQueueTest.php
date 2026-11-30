@@ -91,13 +91,24 @@ final class DrainMdmSyncQueueTest extends TestCase {
 			/**
 			 * Record the dispatch, or throw for the configured failing target.
 			 *
-			 * @param Event $_event The event.
-			 * @param string $eventName The event name.
-			 * @param array<string, mixed> $payload The payload.
+			 * @param string|Event|null $eventName The event name (an Event here is the published positional form).
+			 * @param array<string, mixed>|string|null $payload The payload (the event name in the positional form).
+			 * @param array<string, mixed>|null $positionalPayload The payload in the positional form.
+			 * @param Event|null $_event The originating event; not read.
 			 *
 			 * @return void
 			 */
-			public function dispatchEvent(Event $_event, string $eventName, array $payload): void {
+			public function dispatchEvent(
+				string|Event|null $eventName = null,
+				array|string|null $payload = null,
+				?array $positionalPayload = null,
+				?Event $_event = null,
+			): void {
+				if ($eventName instanceof Event) {
+					$eventName = $payload;
+					$payload   = $positionalPayload;
+				}
+
 				if ($this->failTarget !== null && ($payload['targetSystem'] ?? '') === $this->failTarget) {
 					throw new \RuntimeException('delivery failed');
 				}

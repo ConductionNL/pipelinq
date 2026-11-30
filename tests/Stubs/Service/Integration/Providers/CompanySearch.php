@@ -36,9 +36,9 @@ final class CompanySearch {
 	 * @param int    $page  The 1-based page.
 	 */
 	public function __construct(
-		public readonly string $query,
-		public readonly int $limit,
-		public readonly int $page,
+		private readonly string $query,
+		private readonly int $limit,
+		private readonly int $page,
 	) {
 	}//end __construct()
 
@@ -54,4 +54,24 @@ final class CompanySearch {
 		$narrowed->criteria = array_merge($this->criteria, $criteria);
 		return $narrowed;
 	}//end narrowedBy()
+
+	/**
+	 * The free text, trimmed (OpenRegister main's read).
+	 *
+	 * @return string The text.
+	 */
+	public function text(): string {
+		return trim($this->query);
+	}//end text()
+
+	/**
+	 * The run of one operation with this search's page, as OpenRegister main builds it.
+	 *
+	 * @param string $operation The leaf operation.
+	 *
+	 * @return CompanyLookupRun The run.
+	 */
+	public function run(string $operation): CompanyLookupRun {
+		return new CompanyLookupRun(operation: $operation, limit: max(1, min(100, $this->limit)), page: max(1, $this->page));
+	}//end run()
 }//end class
