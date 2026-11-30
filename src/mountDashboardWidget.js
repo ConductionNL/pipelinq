@@ -3,7 +3,11 @@
  *
  * Every `pipelinq-*Widget.js` entry point registers one widget with
  * `OCA.Dashboard.register()` and mounts a single SFC into the element the
- * dashboard hands the callback. The six entries were byte-identical apart from
+ * dashboard hands the callback. Nextcloud runs every enabled widget's load()
+ * on every Dashboard, shown or not, so this file and the entries import
+ * nothing heavy: Vue, pinia, the widget's SFC (with nextcloud-vue) and the
+ * library stylesheet load (dashboardWidgetApp.js) only when the Dashboard
+ * draws the widget. The six entries were byte-identical apart from
  * the widget id and the component, so the shape lives here once.
  *
  * Vue 3 notes that this file encodes, all of which are silent if got wrong:
@@ -23,21 +27,35 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp } from 'vue'
-import pinia from './pinia.js'
+/**
+ * The `v` cache key the entry script was served with, for the stylesheet link.
+ * Read while the entry runs: `document.currentScript` is null afterwards.
+ */
+const version = (() => {
+	try {
+		return new URL(document.currentScript.src).searchParams.get('v') || ''
+	} catch {
+		return ''
+	}
+})()
 
 /**
  * Register one Nextcloud dashboard widget backed by a Vue 3 SFC.
  *
  * @param {string} widgetId The dashboard widget id registered in PHP.
- * @param {object} Component The single-file component to mount.
+ * @param {(() => Promise<object>)|object} loadComponent `() => import('./views/widgets/X.vue')`, loaded when the widget is drawn; a component object is mounted as is.
+ * @return {void}
+ * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
  */
-export function registerDashboardWidget(widgetId, Component) {
+export function registerDashboardWidget(widgetId, loadComponent) {
 	OCA.Dashboard.register(widgetId, (el, { widget }) => {
-		const app = createApp(Component, { title: widget.title })
-		app.mixin({ methods: { t, n } })
-		app.use(pinia)
-		app.mount(el)
+		const component = typeof loadComponent === 'function'
+			? Promise.resolve(loadComponent()).then((module) => (module && module.default) || module)
+			: Promise.resolve(loadComponent)
+		return Promise.all([import(/* webpackChunkName: "dashboard-widget-app" */ './dashboardWidgetApp.js'), component])
+			.then(([app, Component]) => app.mountWidget(el, Component, widget.title, version))
+			.catch((error) => {
+				console.error('[pipelinq] dashboard widget failed to load', widgetId, error)
+			})
 	})
 }
