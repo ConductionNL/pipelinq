@@ -19,8 +19,10 @@
 					:title="accessibleName"
 					aria-haspopup="dialog">
 					<span class="lead-score-badge__value">{{ score }}</span>
+					<!-- The leading space keeps "92 High" one phrase for WCAG 2.5.3;
+					the flex layout does not draw it. -->
 					<span v-if="!compact" class="lead-score-badge__band">{{
-						bandLabel
+						` ${bandLabel}`
 					}}</span>
 				</button>
 			</template>
@@ -39,9 +41,13 @@ import { normaliseScore, scoreBand } from '../../services/leadScore.js'
  * (High, Medium, Low), so the band is never conveyed by colour alone.
  * Opens the explanation of the score. Shows a dash for a lead that was
  * saved before the score existed. `compact` hides the band word for the
- * board card; the accessible name still carries it.
+ * board card; the accessible name still carries it. The number and the
+ * band word are separated by a space in the text itself, not only by the
+ * flex gap, so the visible label "92 High" is part of the accessible name
+ * "Score 92, high" (WCAG 2.5.3 Label in name, issue #4427).
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
+ * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
  */
 export default {
 	name: 'LeadScoreBadge',
