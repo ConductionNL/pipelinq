@@ -45,7 +45,7 @@ const version = (() => {
  * @param {string} widgetId The dashboard widget id registered in PHP.
  * @param {(() => Promise<object>)|object} loadComponent `() => import('./views/widgets/X.vue')`, loaded when the widget is drawn; a component object is mounted as is.
  * @return {void}
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function registerDashboardWidget(widgetId, loadComponent) {
 	OCA.Dashboard.register(widgetId, (el, { widget }) => {
