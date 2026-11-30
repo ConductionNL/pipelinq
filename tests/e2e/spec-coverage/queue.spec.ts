@@ -11,6 +11,8 @@
  * healthy-looking table of every ticket in the app, which is exactly the failure
  * `assignee_isnull=true` produced before the sentinel spelling replaced it.
  */
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
@@ -18,6 +20,25 @@ import {
 	openApp,
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
+
+/**
+ * The total the ticket index request reports while `open` navigates to it.
+ *
+ * @param page The page.
+ * @param open Navigates to the index.
+ * @return The `total` of the index's first list request.
+ */
+async function indexTotal(page: Page, open: () => Promise<unknown>): Promise<number> {
+	const listed = page.waitForResponse(
+		(res) => /\/objects\/pipelinq\/ticket\?/.test(res.url())
+			&& res.url().includes('_page=')
+			&& res.request().method() === 'GET',
+		{ timeout: 30000 },
+	)
+	await open()
+	const body = await (await listed).json()
+	return Number(body.total)
+}
 
 // @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#the-queue-holds-unassigned-open-tickets
 test('Queue: navigates from the sidebar and renders its index surface', async ({
@@ -43,23 +64,25 @@ test('Queue: holds strictly fewer rows than the unfiltered ticket index', async 
 
 	// The seeded register carries assigned tickets, so a queue that returned the
 	// same count as All tickets means the base filter never reached the query.
-	await navClick(page, 'All tickets', /\/tickets/)
+	// Compared on the TOTAL each index request reports, not on the rows drawn:
+	// both lists are paged at 20, so once the instance holds more than a page
+	// of either, the drawn rows are 20 and 20 whatever the filter did.
 	const content = page.locator('#content-vue')
+	const allTotal = await indexTotal(page, () => navClick(page, 'All tickets', /\/tickets/))
 	await expect(content.locator('table tbody tr').first()).toBeVisible({
 		timeout: 15000,
 	})
-	const allRows = await content.locator('table tbody tr').count()
 
-	await navClick(page, 'Queue', /\/queue/)
+	const queueTotal = await indexTotal(page, () => navClick(page, 'Queue', /\/queue/))
 	await expect(
 		content.locator('table tbody tr, .cn-index-page__empty').first(),
 	).toBeVisible({ timeout: 15000 })
-	const queueRows = await content.locator('table tbody tr').count()
 
+	expect(allTotal, 'the instance holds tickets').toBeGreaterThan(0)
 	expect(
-		queueRows,
+		queueTotal,
 		'the queue is a filtered slice of the ticket index, never the whole of it',
-	).toBeLessThan(allRows)
+	).toBeLessThan(allTotal)
 })
 
 // @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#the-queue-narrows-by-ticket-type
