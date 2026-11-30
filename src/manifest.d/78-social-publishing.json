@@ -61,6 +61,10 @@
       "type": "index",
       "title": "Social posts",
       "config": {
+        "_paginationNote": "PqSocial draws four posts a page (\"4 van 24 berichten\") with the pager under them.",
+        "pagination": {
+          "limit": 4
+        },
         "register": "pipelinq",
         "schema": "socialPost",
         "columnOverrides": {

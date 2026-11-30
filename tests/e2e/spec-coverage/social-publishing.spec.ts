@@ -41,6 +41,7 @@ import {
 	gotoAppRoute,
 	navClick,
 	openApp,
+	openIndexSearch,
 	revealNavEntry,
 } from '../helpers/pipelinq.ts'
 
@@ -191,13 +192,16 @@ test.describe('Social posts page', () => {
 		await gotoAppRoute(page, `${APP}/social-posts`)
 		await assertNoHardError(page)
 
-		await expect(page.locator('#content-vue')).toContainText(
-			'Aankondiging OpenRegister 3.0',
-			{ timeout: 15000 },
-		)
-		await expect(page.locator('#content-vue')).toContainText(
-			'Uitnodiging Common Ground meetup',
-		)
+		// The list shows four posts a page (board PqSocial) and the two seeded
+		// posts carry no publishedAt, so on a list sorted newest first they
+		// leave page one as soon as other runs publish posts. Find each one
+		// through the list's own search, as a user would.
+		const search = await openIndexSearch(page)
+		for (const title of ['Aankondiging OpenRegister 3.0', 'Uitnodiging Common Ground meetup']) {
+			await search.fill('')
+			await search.fill(title)
+			await expect(page.locator('#content-vue table').first()).toContainText(title, { timeout: 15000 })
+		}
 	})
 
 	// @e2e marketing-ui::the-social-posts-page-lists-the-seeded-posts
