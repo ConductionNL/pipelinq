@@ -229,7 +229,7 @@ class BookingAdminController extends Controller {
 					return [
 						'sent' => false,
 						'reason' => $refusal['code'],
-						'message' => $this->l10n->t('De herinnering is niet verstuurd: %s', [$refusal['code']]),
+						'message' => $this->l10n->t('The reminder was not sent: %s', [$refusal['code']]),
 					];
 				}
 
