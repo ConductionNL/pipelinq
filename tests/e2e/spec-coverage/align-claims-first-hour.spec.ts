@@ -71,11 +71,12 @@ test.describe('Operational dashboard — no permanently-null widgets', () => {
 			page.getByRole('heading', { name: /Operational overview/i }),
 		).toBeVisible({ timeout: 15000 })
 
-		// The live KPI widgets are present…
-		await expect(page.getByText('Lead Conversion Rate').first()).toBeVisible({
+		// The live KPI tiles are present, by the titles board PqOperationeel draws…
+		const content = page.locator('#content-vue')
+		await expect(content.getByRole('region', { name: 'Lead conversion', exact: true })).toBeVisible({
 			timeout: 15000,
 		})
-		await expect(page.getByText(/Avg Request Resol/).first()).toBeVisible()
+		await expect(content.getByRole('region', { name: 'Average request turnaround', exact: true })).toBeVisible()
 
 		// …but no Customer Satisfaction widget renders anywhere on the page.
 		await expect(page.getByText(/Customer Satisfaction/i)).toHaveCount(0)
