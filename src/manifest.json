@@ -5281,6 +5281,9 @@
 			"type": "index",
 			"title": "Contacts",
 			"config": {
+				"_headNote": "Board PqContacten draws the page head: the title 'Contacten' (Contacts) shown, without an icon, as on PqWachtrij.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "contact",
 				"selectable": true,
