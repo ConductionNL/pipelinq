@@ -122,14 +122,13 @@
 				"address": "{{cast:goudenkorst.address.street}} {{cast:goudenkorst.address.number}}, {{cast:goudenkorst.address.postcode}} {{cast:goudenkorst.address.city}}",
 				"place": "{{cast:goudenkorst.address.city}}",
 				"contactsUid": "{{cast:goudenkorst.contactsUid}}",
-				"kvkNumber": "{{cast:goudenkorst.kvk}}",
 				"legalForm": "eenmanszaak",
-				"lifecycleStage": "customer",
+				"lifecycleStage": "prospect",
 				"accountStatus": "active",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Eenmanszaak van Fenna Roelofs. Opent binnenkort een tweede winkel."
+				"notes": "Eenmanszaak van Fenna Roelofs in oprichting. De inschrijving loopt (HR-2026-0412), de bakkerij start morgen."
 			}
 		},
 		{
@@ -309,12 +308,12 @@
 				"address": "{{cast:fenna.address.street}} {{cast:fenna.address.number}}, {{cast:fenna.address.postcode}} {{cast:fenna.address.city}}",
 				"place": "{{cast:fenna.address.city}}",
 				"contactsUid": "{{cast:fenna.contactsUid}}",
-				"lifecycleStage": "customer",
+				"lifecycleStage": "prospect",
 				"accountStatus": "active",
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Eigenaar van Bakkerij De Gouden Korst. Bestelt uittreksels voor haar bank."
+				"notes": "Start morgen met Bakkerij De Gouden Korst. Haar inschrijving loopt (HR-2026-0412)."
 			}
 		},
 		{
@@ -1047,24 +1046,24 @@
 			}
 		},
 		{
-			"key": "kvk-vraag-fenna-uittreksel",
+			"key": "kvk-vraag-fenna-afspraak",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
-				"title": "Gewaarmerkt uittreksel niet ontvangen",
+				"title": "Wat neem ik mee naar de afspraak voor mijn inschrijving?",
 				"reference": "KC-2026-2214",
-				"description": "Mevrouw Roelofs heeft een digitaal gewaarmerkt uittreksel besteld voor haar bank, maar het niet per e-mail ontvangen.",
+				"description": "Mevrouw Roelofs heeft het inschrijfformulier ingevuld en een afspraak gemaakt. Zij vraagt welke documenten zij moet meenemen.",
 				"client": "{{object:kvk-client-goudenkorst.id}}",
 				"contactsUid": "{{cast:fenna.contactsUid}}",
 				"assignee": "{{cast:esmee.uid}}",
 				"status": "resolved",
 				"priority": "normal",
 				"channel": "website",
-				"category": "producten",
+				"category": "inschrijven",
 				"occurredAt": "{{datetime:-1 16:30}}",
 				"resolvedAt": "{{datetime:-1 16:41}}",
-				"resolution": "De e-mail stond in de map ongewenste e-mail. Het uittreksel is opnieuw verstuurd. Het blijft alleen geldig zolang het digitaal wordt doorgestuurd."
+				"resolution": "Een geldig identiteitsbewijs en de huurovereenkomst van het bezoekadres. Het KVK-nummer krijgt zij aan de balie als de start binnen een week valt. De inschrijfvergoeding is 85,15 euro."
 			}
 		},
 		{
@@ -1073,9 +1072,9 @@
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
-				"title": "Chat met Fenna Roelofs over haar uittreksel",
+				"title": "Chat met Fenna Roelofs over haar afspraak",
 				"reference": "KC-2026-2215",
-				"description": "Chatgesprek via de website. Uittreksel opnieuw verstuurd.",
+				"description": "Chatgesprek via de website. Lijst met mee te nemen documenten gegeven.",
 				"direction": "inbound",
 				"channel": "chat",
 				"outcome": "resolved",
@@ -1085,7 +1084,7 @@
 				"assignee": "{{cast:esmee.uid}}",
 				"occurredAt": "{{datetime:-1 16:30}}",
 				"duration": "PT11M",
-				"parentTicket": "{{object:kvk-vraag-fenna-uittreksel.id}}"
+				"parentTicket": "{{object:kvk-vraag-fenna-afspraak.id}}"
 			}
 		},
 		{
@@ -1177,25 +1176,25 @@
 			}
 		},
 		{
-			"key": "kvk-klacht-fenna-factuur",
+			"key": "kvk-klacht-fenna-afspraak",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "complaint",
-				"title": "Factuur inschrijfvergoeding twee keer ontvangen",
-				"reference": "KC-2026-1870",
-				"description": "Mevrouw Roelofs heeft de factuur voor de inschrijfvergoeding twee keer per e-mail gekregen en wil zeker weten dat zij maar één keer betaalt.",
+				"title": "Geen afspraak vrij vlak voor mijn startdatum",
+				"reference": "KC-2026-2201",
+				"description": "Mevrouw Roelofs kon online geen afspraak vinden binnen een week voor haar startdatum en vindt dat KVK te weinig plekken heeft.",
 				"client": "{{object:kvk-client-fenna.id}}",
 				"contactsUid": "{{cast:fenna.contactsUid}}",
 				"assignee": "{{cast:esmee.uid}}",
 				"status": "resolved",
-				"priority": "low",
+				"priority": "normal",
 				"channel": "email",
 				"category": "klacht",
-				"occurredAt": "{{datetime:-30 15:10}}",
-				"complaintCategory": "billing",
-				"resolvedAt": "{{datetime:-29 10:00}}",
-				"resolution": "De tweede factuur is ingetrokken. Excuses aangeboden."
+				"occurredAt": "{{datetime:-5 15:10}}",
+				"complaintCategory": "service",
+				"resolvedAt": "{{datetime:-4 10:00}}",
+				"resolution": "Afspraak ingepland op een vrijgekomen plek. Excuses aangeboden."
 			}
 		},
 		{
