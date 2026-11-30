@@ -10753,6 +10753,7 @@
         "Whether the assistant answers a visitor before a colleague is asked.": "Whether the assistant answers a visitor before a colleague is asked.",
         "Whether the chat runs on the channel's websites. A new channel is off.": "Whether the chat runs on the channel's websites. A new channel is off.",
         "Whether the contact stands on its own or was merged into another contact record.": "Whether the contact stands on its own or was merged into another contact record.",
-        "Whether the visitor sees the first name of the colleague who answers.": "Whether the visitor sees the first name of the colleague who answers."
+        "Whether the visitor sees the first name of the colleague who answers.": "Whether the visitor sees the first name of the colleague who answers.",
+        "Nothing to compare yet. Connect an account under Social accounts and give a client a handle on the same network.": "Nothing to compare yet. Connect an account under Social accounts and give a client a handle on the same network."
     }
 }
