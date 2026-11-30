@@ -15,6 +15,10 @@
 			"type": "index",
 			"title": "Contracts",
 			"config": {
+				"_paginationNote": "PqContracts draws eight contracts a page (\"8 van 23 contracten\") with the pager under them.",
+				"pagination": {
+					"limit": 8
+				},
 				"register": "pipelinq",
 				"schema": "salesContract",
 				"columns": [
