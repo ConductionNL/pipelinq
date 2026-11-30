@@ -51,7 +51,6 @@ const root = resolve(__dirname, '../..')
 const fragment = JSON.parse(readFileSync(resolve(root, 'src/manifest.d/87-mobile-timer.json'), 'utf8'))
 const registry = readFileSync(resolve(root, 'src/registry.js'), 'utf8')
 const webManifest = JSON.parse(readFileSync(resolve(root, 'img/manifest.webmanifest'), 'utf8'))
-const template = readFileSync(resolve(root, 'templates/index.php'), 'utf8')
 
 const capture = (w) => w.findComponent({ name: 'CnTimeCapture' })
 const picker = (w) => w.findComponent({ name: 'CnResourceSelect' })
@@ -125,7 +124,21 @@ describe('the mobile timer', () => {
 		expect(webManifest).toMatchObject({ display: 'standalone', short_name: 'Timer' })
 		expect(webManifest.start_url).toMatch(/index\.php\/apps\/pipelinq\/timer$/)
 		expect(webManifest.icons.length).toBeGreaterThan(0)
-		expect(template).toContain("'rel' => 'manifest'")
-		expect(template).toContain("'img/manifest.webmanifest'")
+	})
+
+	it('makes the timer manifest the one the browser reads while it is open, and puts the theming one back', () => {
+		document.head.querySelectorAll('link[rel="manifest"]').forEach((link) => link.remove())
+		const theming = document.createElement('link')
+		theming.rel = 'manifest'
+		theming.href = '/apps/theming/manifest/pipelinq'
+		document.head.appendChild(theming)
+
+		const w = mount(MobileTimer)
+		const first = document.head.querySelector('link[rel="manifest"]')
+		expect(first.getAttribute('href')).toMatch(/\/img\/manifest\.webmanifest$/)
+
+		w.unmount()
+		expect(document.head.querySelector('link[rel="manifest"]').getAttribute('href')).toBe('/apps/theming/manifest/pipelinq')
+		theming.remove()
 	})
 })

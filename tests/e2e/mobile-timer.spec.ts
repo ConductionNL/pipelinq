@@ -89,7 +89,9 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 			expect(box!.height, `${id} height`).toBeGreaterThanOrEqual(48)
 		}
 
-		const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href')
+		// A browser reads only the FIRST manifest link; Nextcloud's theming app
+		// puts its own there, so the timer must be the one in that place.
+		const manifestHref = await page.locator('link[rel="manifest"]').first().getAttribute('href')
 		expect(manifestHref, 'the page links no web app manifest').toBeTruthy()
 		const manifest = await page.request.get(new URL(manifestHref!, BASE_URL).toString())
 		expect(manifest.ok()).toBeTruthy()

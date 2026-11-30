@@ -15,9 +15,6 @@ Util::addScript($appId, $appId . '-shared-nc-vue');
 // nextcloud-vue's stylesheet, copied to css/ by the build (webpack.config.js).
 Util::addStyle($appId, 'nextcloud-vue');
 Util::addScript($appId, $appId . '-main');
-// The web app manifest, so the mobile timer (/timer, board PqMobiel) can be
-// added to a phone's home screen (time-entry-mobile-offline 2.3).
-Util::addHeader('link', ['rel' => 'manifest', 'href' => link_to($appId, 'img/manifest.webmanifest')]);
 ?>
 <?php
 // The mount host is DELIBERATELY NOT `#content`.

@@ -68,8 +68,10 @@
 <script>
 import { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import { generateFilePath } from '@nextcloud/router'
 import { NcTextField } from '@nextcloud/vue'
 import { isLocationOn, locate, noteWithLocation } from '../../services/timerLocation.js'
+import { pointManifestAtTimer } from '../../services/timerManifest.js'
 
 export default {
 	name: 'MobileTimer',
@@ -109,6 +111,29 @@ export default {
 				{ value: 'lead', label: t('pipelinq', 'Lead') },
 			]
 		},
+	},
+
+	/**
+	 * While the timer is open, the page's home screen manifest is the timer's
+	 * own, so adding the page to a phone's home screen opens the timer (REQ-003).
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 */
+	mounted() {
+		this.restoreManifest = pointManifestAtTimer(generateFilePath('pipelinq', 'img', 'manifest.webmanifest'))
+	},
+
+	/**
+	 * Put the app's own manifest back when the timer closes.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 */
+	beforeUnmount() {
+		if (this.restoreManifest) {
+			this.restoreManifest()
+		}
 	},
 
 	methods: {
