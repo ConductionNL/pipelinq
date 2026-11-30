@@ -10701,6 +10701,17 @@
         "Unexpected error in the audit log.": "Unexpected error in the audit log.",
         "Payment method not configured": "Payment method not configured",
         "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown.",
+        "Enter a barcode.": "Enter a barcode.",
+        "The barcode is not valid.": "The barcode is not valid.",
+        "A search needs at least 2 characters.": "A search needs at least 2 characters.",
+        "A customer can only be linked to an open transaction.": "A customer can only be linked to an open transaction.",
+        "A customer can only be unlinked from an open transaction.": "A customer can only be unlinked from an open transaction.",
+        "The maximum discount must be between 0 and 100.": "The maximum discount must be between 0 and 100.",
+        "The customer's email address is not valid.": "The customer's email address is not valid.",
+        "Only a manager may request the VAT report.": "Only a manager may request the VAT report.",
+        "Enter a reason for the refund.": "Enter a reason for the refund.",
+        "The history depth must be 5, 10, 20 or 50.": "The history depth must be 5, 10, 20 or 50.",
+        "Unknown search field: '%s'. Allowed: name, email, phone.": "Unknown search field: '%s'. Allowed: name, email, phone.",
         "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.",
         "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it."
     }

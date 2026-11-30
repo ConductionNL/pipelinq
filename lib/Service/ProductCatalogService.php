@@ -683,11 +683,11 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	public function lookupByBarcode(string $barcode): ?array {
 		$barcode = trim($barcode);
 		if ($barcode === '') {
-			throw new OCSBadRequestException('Geef een barcode op.');
+			throw new OCSBadRequestException($this->l10n->t('Enter a barcode.'));
 		}
 
 		if ($this->isValidBarcode(barcode: $barcode) === false) {
-			throw new OCSBadRequestException('Ongeldige barcode.');
+			throw new OCSBadRequestException($this->l10n->t('The barcode is not valid.'));
 		}
 
 		[$register, $schema] = $this->config();

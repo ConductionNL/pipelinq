@@ -751,7 +751,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->mailer->method('validateMailAddress')->with('klant@example.nl')->willReturn(false);
 
 		$this->expectException(exception: OCSBadRequestException::class);
-		$this->expectExceptionMessage(message: 'Ongeldig e-mailadres van de klant.');
+		$this->expectExceptionMessage(message: "The customer's email address is not valid.");
 		$this->service->emailReceipt(transactionId: 'tx-1', templateId: null, requestedRecipient: null, userId: 'pieter');
 	}//end testAnInvalidCustomerEmailIsRefused()
 

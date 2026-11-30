@@ -43,6 +43,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -609,7 +610,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 */
 	public function taxReport(?string $status = null, string $userId = ''): array {
 		if ($this->policy->isManager(userId: $userId) === false) {
-			throw new OCSForbiddenException('Alleen een beheerder mag het BTW-rapport opvragen.');
+			throw new OCSForbiddenException($this->l10n()->t('Only a manager may request the VAT report.'));
 		}
 
 		$transactions = $this->fetchAllTransactions(status: $status);
@@ -1023,7 +1024,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 */
 	public function refundTransaction(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
-			throw new OCSBadRequestException('Vul een reden in voor de terugboeking.');
+			throw new OCSBadRequestException($this->l10n()->t('Enter a reason for the refund.'));
 		}
 
 		// Manager authorization is enforced by PosTransactionRefundGuard inside
@@ -1646,7 +1647,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		}
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('POS register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n()->t('The POS register or schema is not configured.'));
 		}
 
 		return [$register, $schema];
@@ -1742,6 +1743,18 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			throw new RuntimeException('OpenRegister TransitionEngine is not available.');
 		}
 	}//end getTransitionEngine()
+
+	/**
+	 * The app's translator, read from the container the service already holds
+	 * so the refusals are translated without a sixth constructor parameter.
+	 *
+	 * @return IL10N The translator.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function l10n(): IL10N {
+		return $this->container->get(IL10N::class);
+	}//end l10n()
 
 	/**
 	 * Current time as an ISO 8601 string.

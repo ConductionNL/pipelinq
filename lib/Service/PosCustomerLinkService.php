@@ -134,7 +134,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	public function searchCustomers(string $query, int $limit = self::DEFAULT_SEARCH_LIMIT): array {
 		$needle = trim($query);
 		if (mb_strlen($needle) < 2) {
-			throw new OCSBadRequestException('Zoekopdracht moet minimaal 2 tekens zijn.');
+			throw new OCSBadRequestException($this->l10n->t('A search needs at least 2 characters.'));
 		}
 
 		$cap = max(1, min(self::MAX_SEARCH_LIMIT, $limit));
@@ -301,7 +301,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$status = (string)($transaction['status'] ?? 'draft');
 		if (in_array($status, ['draft', 'parked'], true) === false) {
-			throw new OCSBadRequestException('Klant kan alleen aan een open transactie gekoppeld worden.');
+			throw new OCSBadRequestException($this->l10n->t('A customer can only be linked to an open transaction.'));
 		}
 
 		return $transaction;
@@ -330,7 +330,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 
 		$status = (string)($transaction['status'] ?? 'draft');
 		if (in_array($status, ['draft', 'parked'], true) === false) {
-			throw new OCSBadRequestException('Klant kan alleen van een open transactie ontkoppeld worden.');
+			throw new OCSBadRequestException($this->l10n->t('A customer can only be unlinked from an open transaction.'));
 		}
 
 		$transaction['customer'] = null;

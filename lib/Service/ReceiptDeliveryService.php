@@ -472,7 +472,7 @@ class ReceiptDeliveryService implements ReceiptDeliveryServiceInterface {
 		}
 
 		if ($this->mailer->validateMailAddress($customerEmail) === false) {
-			throw new OCSBadRequestException('Ongeldig e-mailadres van de klant.');
+			throw new OCSBadRequestException($this->l10n->t("The customer's email address is not valid."));
 		}
 
 		return $customerEmail;

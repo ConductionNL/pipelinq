@@ -154,7 +154,7 @@ class PosRoleService implements PosRoleServiceInterface {
 
 		$max = (int)($data['maxDiscountPercent'] ?? 0);
 		if ($max < 0 || $max > 100) {
-			throw new OCSBadRequestException('Maximale korting moet tussen 0 en 100 liggen.');
+			throw new OCSBadRequestException($this->l10n->t('The maximum discount must be between 0 and 100.'));
 		}
 
 		$payload = [
