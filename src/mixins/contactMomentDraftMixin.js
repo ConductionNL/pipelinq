@@ -45,6 +45,19 @@ function draftError(error) {
 }
 
 /**
+ * The draftable form without the duration the clock keeps writing.
+ *
+ * @param {object} form The draftable form.
+ * @return {object} The form without `duration`.
+ * @spec openspec/specs/contact-moment-drafts/spec.md#requirement-a-manual-contact-moment-is-kept-as-a-private-draft-req-cmd2-001
+ */
+function withoutClock(form) {
+	const content = { ...(form || {}) }
+	delete content.duration
+	return content
+}
+
+/**
  * The headers of a write OpenRegister accepts from this page.
  *
  * @return {object}
@@ -69,6 +82,8 @@ export default {
 			// Off until the restore question is answered, so a draft that is
 			// still being offered is never overwritten by the opening form.
 			draftWatching: false,
+			// The form's content, without the clock, as last scheduled.
+			draftContentKey: null,
 		}
 	},
 
@@ -183,11 +198,22 @@ export default {
 				return
 			}
 			const form = this.draftableForm()
-			this.autosaver.schedule(
-				isDraftFormEmpty(form, { ...this.draftContext, defaults: this.draftDefaults })
-					? null
-					: buildDraftTicket(form),
-			)
+			// The duration clock writes the running time into the form every
+			// second. Those ticks are not typing: they must not restart the quiet
+			// time (the draft would never be written while the clock runs) and a
+			// running clock alone is not worth a draft. The draft still carries
+			// the latest time.
+			const content = withoutClock(form)
+			const payload = isDraftFormEmpty(content, { ...this.draftContext, defaults: this.draftDefaults })
+				? null
+				: buildDraftTicket(form)
+			const contentKey = JSON.stringify(content)
+			if (contentKey === this.draftContentKey) {
+				this.autosaver.refresh(payload)
+				return
+			}
+			this.draftContentKey = contentKey
+			this.autosaver.schedule(payload)
 		},
 
 		/**
