@@ -11328,6 +11328,7 @@
 							"writes": "@workspace.scope",
 							"urlKey": "scope",
 							"default": "mine",
+							"seedDefault": true,
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/my-work/team",
 								"responsePath": "scopes"
