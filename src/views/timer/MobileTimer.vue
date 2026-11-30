@@ -68,8 +68,10 @@
 <script>
 import { CnPageHeader, CnResourceSelect, CnSegmentedControl, CnTimeCapture } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import { generateFilePath } from '@nextcloud/router'
 import { NcTextField } from '@nextcloud/vue'
 import { isLocationOn, locate, noteWithLocation } from '../../services/timerLocation.js'
+import { pointManifestAtTimer } from '../../services/timerManifest.js'
 
 export default {
 	name: 'MobileTimer',
@@ -109,6 +111,29 @@ export default {
 				{ value: 'lead', label: t('pipelinq', 'Lead') },
 			]
 		},
+	},
+
+	/**
+	 * While the timer is open, the page's home screen manifest is the timer's
+	 * own, so adding the page to a phone's home screen opens the timer (REQ-003).
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 */
+	mounted() {
+		this.restoreManifest = pointManifestAtTimer(generateFilePath('pipelinq', 'img', 'manifest.webmanifest'))
+	},
+
+	/**
+	 * Put the app's own manifest back when the timer closes.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 */
+	beforeUnmount() {
+		if (this.restoreManifest) {
+			this.restoreManifest()
+		}
 	},
 
 	methods: {
@@ -179,6 +204,17 @@ export default {
 .mobile-timer__note {
 	width: 100%;
 	max-width: 100%;
+}
+
+/*
+ * Start, Pause and Stop are touch targets of at least 48 x 48 px (REQ-003,
+ * board PqMobiel). CnTimeCapture declares that floor, but NcButton's own
+ * `.button-vue` rule has the same specificity, loads later and wins (live at
+ * 375 px: 65 x 34 px), so the page restates it one level deeper.
+ */
+.mobile-timer__capture :deep(.cn-time-capture__button) {
+	min-width: 96px;
+	min-height: 48px;
 }
 
 .mobile-timer__booked {
