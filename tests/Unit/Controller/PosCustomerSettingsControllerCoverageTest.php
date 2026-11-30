@@ -87,7 +87,7 @@ class PosCustomerSettingsControllerCoverageTest extends TestCase {
 			}
 		);
 
-		return new PosCustomerSettingsController($request, $config, $this->logger);
+		return new PosCustomerSettingsController($request, $config, $this->logger, \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this));
 	}//end controller()
 
 	/**
@@ -144,11 +144,11 @@ class PosCustomerSettingsControllerCoverageTest extends TestCase {
 	public function testUpdateRefusesUnknownOrNoSearchFields(): void {
 		$unknown = $this->controller(['customerSearchFields' => 'name,iban'])->update();
 		$this->assertSame(422, $unknown->getStatus());
-		$this->assertSame(['error' => "Onbekend zoekveld: 'iban'. Toegestaan: name, email, phone."], $unknown->getData());
+		$this->assertSame(['error' => "Unknown search field: 'iban'. Allowed: name, email, phone."], $unknown->getData());
 
 		$none = $this->controller(['customerSearchFields' => ' , '])->update();
 		$this->assertSame(422, $none->getStatus());
-		$this->assertSame(['error' => 'Ten minste één zoekveld is verplicht.'], $none->getData());
+		$this->assertSame(['error' => 'At least one search field is required.'], $none->getData());
 		$this->assertSame([], $this->stored);
 	}//end testUpdateRefusesUnknownOrNoSearchFields()
 

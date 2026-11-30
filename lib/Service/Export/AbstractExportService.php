@@ -41,6 +41,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
@@ -88,7 +89,7 @@ abstract class AbstractExportService {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('Export register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->container->get(IL10N::class)->t('The export register or schema is not configured.'));
 		}
 
 		return [$register, $schema];

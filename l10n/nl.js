@@ -10552,7 +10552,19 @@ OC.L10N.register(
         "Authentication required.": "Authenticatie vereist.",
         "Unexpected error in the audit log.": "Onverwachte fout in de audit log.",
         "Payment method not configured": "Betaalmethode niet geconfigureerd",
-        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond."
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.",
+        "Enter a barcode.": "Geef een barcode op.",
+        "The barcode is not valid.": "Ongeldige barcode.",
+        "A search needs at least 2 characters.": "Zoekopdracht moet minimaal 2 tekens zijn.",
+        "A customer can only be linked to an open transaction.": "Klant kan alleen aan een open transactie gekoppeld worden.",
+        "A customer can only be unlinked from an open transaction.": "Klant kan alleen van een open transactie ontkoppeld worden.",
+        "The maximum discount must be between 0 and 100.": "Maximale korting moet tussen 0 en 100 liggen.",
+        "The customer's email address is not valid.": "Ongeldig e-mailadres van de klant.",
+        "Only a manager may request the VAT report.": "Alleen een beheerder mag het BTW-rapport opvragen.",
+        "Enter a reason for the refund.": "Vul een reden in voor de terugboeking.",
+        "The export register or schema is not configured.": "Export register of schema is niet geconfigureerd.",
+        "The history depth must be 5, 10, 20 or 50.": "Geschiedenisdiepte moet 5, 10, 20 of 50 zijn.",
+        "Unknown search field: '%s'. Allowed: name, email, phone.": "Onbekend zoekveld: '%s'. Toegestaan: name, email, phone."
     },
     "nplurals=2; plural=(n != 1);"
 )

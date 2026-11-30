@@ -244,7 +244,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('Maximale korting moet tussen 0 en 100 liggen.');
+		$this->expectExceptionMessage('The maximum discount must be between 0 and 100.');
 		$this->service()->saveRole(['name' => 'Kassa', 'maxDiscountPercent' => 101]);
 	}//end testSaveRoleRejectsDiscountAboveHundred()
 
