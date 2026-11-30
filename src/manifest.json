@@ -5297,6 +5297,12 @@
 				],
 				"pagination": { "limit": 5 },
 				"createOverride": "createContactContactAware",
+				"_headNote": "Board PqContacten draws the page head: the title 'Contacten', Downloaden and the primary Nieuw contact beside it (live-pipelinq-1, 30 Nov 2026: the title was visually hidden and the create action sat in the toolbar as 'Add Contact'). The board's 'Importeren uit Nextcloud Contacten' button and its count line are not built yet.",
+				"showTitle": true,
+				"headerButtons": [
+					{ "action": "export", "label": "Download", "icon": "Download" },
+					{ "action": "add", "variant": "primary", "icon": "Plus", "label": "New contact" }
+				],
 				"_headerActionsNote": "Paste or scan (clients-contact-capture REQ-CCC-001/002): pasted text or a business card photo becomes proposed fields, and Use these fields opens ContactCreateDialog prefilled; it saves through the same contact-first create as Add. Nothing is saved before Save.",
 				"headerActions": [
 					{
