@@ -392,7 +392,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			$this->service()->taxReport('settled', 'kassa');
 			$this->fail('Expected OCSForbiddenException');
 		} catch (OCSForbiddenException $e) {
-			$this->assertSame('Only a manager may request the VAT report.', $e->getMessage());
+			$this->assertSame(expected: 'Only a manager may request the VAT report.', actual: $e->getMessage());
 		}
 
 		$this->assertSame([], $this->objects->findAllCalls);
@@ -584,7 +584,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 			$this->service()->refundTransaction('txn-1', '   ', 'baas');
 			$this->fail('Expected OCSBadRequestException');
 		} catch (OCSBadRequestException $e) {
-			$this->assertSame('Enter a reason for the refund.', $e->getMessage());
+			$this->assertSame(expected: 'Enter a reason for the refund.', actual: $e->getMessage());
 		}
 
 		$this->assertSame([], $this->objects->findCalls);
@@ -777,7 +777,7 @@ class PosTransactionServiceCoverageTest extends TestCase {
 		$this->config['register'] = '';
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('The POS register or schema is not configured.');
+		$this->expectExceptionMessage(message: 'The POS register or schema is not configured.');
 
 		$this->service()->parkTransaction('txn-1', 'kassa');
 	}//end testUnconfiguredRegisterIsRefused()

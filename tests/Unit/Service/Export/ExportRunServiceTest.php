@@ -87,7 +87,7 @@ class ExportRunServiceTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
-		$this->service = new ExportRunService($this->translatingContainer(), $appConfig, $this->objects);
+		$this->service = new ExportRunService(container: $this->translatingContainer(), appConfig: $appConfig, objectService: $this->objects);
 	}//end setUp()
 
 	/**
@@ -176,10 +176,10 @@ class ExportRunServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->objects->expects($this->never())->method('find');
-		$service = new ExportRunService($this->translatingContainer(), $appConfig, $this->objects);
+		$service = new ExportRunService(container: $this->translatingContainer(), appConfig: $appConfig, objectService: $this->objects);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('The export register or schema is not configured.');
+		$this->expectExceptionMessage(message: 'The export register or schema is not configured.');
 		$service->getRun(runId: 'r1');
 	}//end testUnconfiguredSchemaIsRefused()
 
@@ -362,9 +362,16 @@ class ExportRunServiceTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function translatingContainer(): ContainerInterface {
-		$container = $this->createMock(ContainerInterface::class);
+		$l10n = \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => ($id === \OCP\IL10N::class ? \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this) : null)
+			static function (string $id) use ($l10n) {
+				if ($id === \OCP\IL10N::class) {
+					return $l10n;
+				}
+
+				return null;
+			}
 		);
 
 		return $container;
