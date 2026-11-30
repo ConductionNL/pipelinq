@@ -2158,8 +2158,7 @@
 						"key": "municipality",
 						"label": "Municipality",
 						"labelField": "name",
-						"sortable": false,
-						"hidden": true
+						"sortable": false
 					},
 					{
 						"key": "partyKind",

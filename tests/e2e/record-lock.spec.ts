@@ -224,7 +224,8 @@ test.describe('Lock and unlock a record', () => {
 		const form = page.locator('[data-testid-modal="cn-form-dialog"]')
 		await expect(form).toBeVisible()
 		await form.locator('[data-cn-field="phone"] input').fill(NEW_PHONE)
-		await form.getByRole('button', { name: 'Save', exact: true }).click()
+		// The dialog's footer sits outside the form body cn-form-dialog marks.
+		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 		expect((await read('client', clientId)).phone).toBe(NEW_PHONE)
 	})
@@ -289,14 +290,16 @@ test.describe('Lock and unlock a record', () => {
 	test('an edit to a locked ticket is refused, names who locked it, and changes nothing', async ({
 		page,
 	}) => {
-		const oldTitle = `E2E-PRL-${RUN} resolved ticket`
+		const oldTitle = `E2E-PRL-${RUN} closed ticket`
 		const ticketId = await seed('ticket', {
 			title: oldTitle,
 			ticketType: 'request',
 			status: 'new',
 			channel: 'phone',
 		})
-		await update('ticket', ticketId, { status: 'resolved' })
+		// The ticket lifecycle reaches a final state from `new` only by `close`
+		// (`resolve` needs in_progress, and `start` an assignee).
+		await update('ticket', ticketId, { status: 'closed' })
 		const locked = await api.post(`${OBJECTS}/ticket/${ticketId}/freeze`)
 		expect(
 			locked.ok(),
@@ -316,7 +319,8 @@ test.describe('Lock and unlock a record', () => {
 		await form
 			.locator('[data-cn-field="title"] input')
 			.fill(`${oldTitle} changed`)
-		await form.getByRole('button', { name: 'Save', exact: true }).click()
+		// The dialog's footer sits outside the form body cn-form-dialog marks.
+		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
 
 		await expect(form.getByTestId('cn-form-dialog-error')).toBeVisible({
 			timeout: 20_000,

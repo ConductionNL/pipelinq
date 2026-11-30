@@ -90,6 +90,16 @@ async function showMunicipalityColumn(page: Page): Promise<void> {
 	if (await header.isVisible()) {
 		return
 	}
+	// The board look offers the columns as a "Columns" menu over the table;
+	// the plain look keeps them on a tab of the index sidebar.
+	const columnsMenu = page.locator('#content-vue').getByRole('button', { name: 'Columns', exact: true }).first()
+	if (await columnsMenu.isVisible()) {
+		await columnsMenu.click()
+		await page.getByRole('menuitemcheckbox', { name: 'Municipality' }).click()
+		await page.keyboard.press('Escape')
+		await expect(header).toBeVisible({ timeout: 10_000 })
+		return
+	}
 	const toggle = page.locator('.app-sidebar__toggle').first()
 	if (await toggle.isVisible()) {
 		await toggle.click()
@@ -203,7 +213,8 @@ test.describe('One desk, several municipalities', () => {
 		await picker.click()
 		await picker.fill(REIMERSWAAL)
 		await page.getByRole('option', { name: REIMERSWAAL }).click()
-		await form.getByRole('button', { name: 'Save', exact: true }).click()
+		// The dialog's footer sits outside the form body cn-form-dialog marks.
+		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 
 		await expect(page.getByTestId('cn-detail-page')).toContainText(REIMERSWAAL, {
