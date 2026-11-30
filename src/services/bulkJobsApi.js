@@ -63,6 +63,7 @@ export const bulkJobsApi = {
 	 * @param {number} id The job id.
 	 * @param {string|null} [justification] The reason recorded with the commit.
 	 * @return {Promise<object>}
+	 * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
 	commit(id, justification = null) {
 		return request(`/${id}/commit`, 'POST', justification ? { justification } : undefined)

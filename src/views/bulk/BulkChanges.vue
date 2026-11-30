@@ -123,6 +123,13 @@ export default {
 			this.undoError = ''
 		},
 
+		/**
+		 * Commit the previewed reversal with its reason, wait until OpenRegister
+		 * wrote it, then list the jobs again.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
+		 */
 		async confirmUndo() {
 			this.committing = true
 			try {
