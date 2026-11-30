@@ -47,7 +47,9 @@ test('Features & roadmap: exposes roadmap + suggest-feature actions', async ({
 	await navClick(page, 'Features & roadmap', /\/features-roadmap/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Show roadmap' })).toBeVisible()
+	// Features and roadmap are two tabs of one tablist now; the roadmap is the
+	// Roadmap tab, not a Show roadmap toggle.
+	await expect(content.getByRole('tab', { name: 'Roadmap' })).toBeVisible()
 	await expect(
 		// A LINK, not a button. nextcloud-vue 2.36.4 removed the in-product
 		// suggestion modal (team decision 2026-09-04: the forge is where the
@@ -65,13 +67,12 @@ test('Features & roadmap: Show roadmap reveals roadmap content', async ({
 	await navClick(page, 'Features & roadmap', /\/features-roadmap/)
 	await dismissSupportDialog(page)
 
-	await page
-		.locator('#content-vue')
-		.getByRole('button', { name: 'Show roadmap' })
-		.click()
-	// After toggling, the view should still be intact and not error.
+	const roadmap = page.locator('#content-vue').getByRole('tab', { name: 'Roadmap' })
+	await roadmap.click()
+	await expect(roadmap).toHaveAttribute('aria-selected', 'true')
+	// After switching, the view should still be intact and not error.
 	await assertNoHardError(page)
-	await expect(page.locator('#content-vue').first()).toBeVisible()
+	await expect(page.locator('#content-vue').getByRole('tabpanel').first()).toBeVisible()
 })
 
 /*
