@@ -25,6 +25,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { openApp } from './helpers/pipelinq.ts'
 
 /** Distinctive enough that finding it proves the read, not a coincidence. */
@@ -109,17 +110,18 @@ test.describe('the programme above the cases', () => {
 	}) => {
 		await openApp(page)
 
-		const first = await seed(page, 'programme', {
+		const first = await seed(page, 'deliveryProgramme', {
 			name: `E2E Omgevingswet ${STAMP}`,
 			status: 'active',
 			progressMode: 'fromTasks',
 		})
-		const second = await seed(page, 'programme', {
+		const second = await seed(page, 'deliveryProgramme', {
 			name: `E2E Verkiezingen ${STAMP}`,
 			status: 'active',
 		})
 
-		const zaak = `zaak-${STAMP}`
+		// A work item references its object by uuid, as the schema declares.
+		const zaak = randomUUID()
 
 		const linked = await api(
 			page,
@@ -155,7 +157,7 @@ test.describe('the programme above the cases', () => {
 	}) => {
 		await openApp(page)
 
-		const programme = await seed(page, 'programme', {
+		const programme = await seed(page, 'deliveryProgramme', {
 			name: `E2E Sloop Kerkstraat ${STAMP}`,
 			status: 'active',
 		})
@@ -166,7 +168,7 @@ test.describe('the programme above the cases', () => {
 			`/index.php/apps/pipelinq/api/programmes/${programme}/work-items`,
 			{
 				domainObjectType: 'anapp:thatisnotinstalled',
-				domainObjectRef: `obj-${STAMP}`,
+				domainObjectRef: randomUUID(),
 				title: `E2E onbereikbaar item ${STAMP}`,
 			},
 		)
@@ -191,7 +193,7 @@ test.describe('the programme above the cases', () => {
 	}) => {
 		await openApp(page)
 
-		const programme = await seed(page, 'programme', {
+		const programme = await seed(page, 'deliveryProgramme', {
 			name: `E2E voortgang ${STAMP}`,
 			status: 'active',
 			progressMode: 'manual',
@@ -208,7 +210,7 @@ test.describe('the programme above the cases', () => {
 		expect(typed.body.mode).toBe('manual')
 		expect(typed.body.progress).toBe(40)
 
-		const derived = await seed(page, 'programme', {
+		const derived = await seed(page, 'deliveryProgramme', {
 			name: `E2E afgeleide voortgang ${STAMP}`,
 			status: 'active',
 			progressMode: 'fromTasks',

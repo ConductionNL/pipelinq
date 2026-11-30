@@ -68,7 +68,10 @@ test.describe('Blast wizard transport step', () => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
 		await page
-			.locator('#content-vue [data-testid="cn-cta-primary"]')
+			// New newsletter stands in the page head beside the title (board
+			// PqNieuwsbrieven), not in the actions bar.
+			.locator('#content-vue')
+			.getByRole('button', { name: 'New newsletter' })
 			.first()
 			.click()
 

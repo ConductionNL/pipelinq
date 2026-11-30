@@ -161,6 +161,22 @@ describe('PosTransactionForm sync', () => {
 		expect(ctx.headerDirty).toBe(true)
 	})
 
+	it('stores a new sale without an id', async () => {
+		const objectStore = { saveObject: vi.fn().mockResolvedValue({ id: 'tx-1' }) }
+		const ctx = context({ objectStore, isNew: true, transactionId: null, transaction: { cashier: 'kim' } })
+		expect(await ctx.ensureSale(true)).toBe('tx-1')
+		expect(objectStore.saveObject.mock.calls[0][1]).not.toHaveProperty('id')
+		expect(ctx.createdId).toBe('tx-1')
+	})
+
+	it('saves checkout\'s fields onto the sale the cart already stored, not onto a new one', async () => {
+		const objectStore = { saveObject: vi.fn().mockResolvedValue({ id: 'tx-1' }) }
+		const ctx = context({ objectStore, isNew: false, transactionId: 'tx-1', transaction: { cashier: 'kim', total: 24.2 } })
+		expect(await ctx.ensureSale(true)).toBe('tx-1')
+		expect(objectStore.saveObject).toHaveBeenCalledTimes(1)
+		expect(objectStore.saveObject).toHaveBeenCalledWith('posTransaction', expect.objectContaining({ id: 'tx-1', cashier: 'kim' }))
+	})
+
 	it('deletes the removed lines once, and stores only the changed storable ones', async () => {
 		const objectStore = {
 			deleteObject: vi.fn().mockResolvedValue(),
