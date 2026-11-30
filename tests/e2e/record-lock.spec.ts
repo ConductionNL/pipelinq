@@ -32,6 +32,7 @@ import {
 	clickHeaderAction,
 	gotoAppRoute,
 	openActionsOverflow,
+	openIndexSearch,
 } from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
@@ -351,7 +352,10 @@ test.describe('Lock and unlock a record', () => {
 		const locked = await api.post(`${OBJECTS}/client/${clientId}/freeze`)
 		expect(locked.ok()).toBeTruthy()
 
+		// The list shows one page of clients and the instance holds more than
+		// that: narrow it to this run's client first.
 		await gotoAppRoute(page, '/clients')
+		await (await openIndexSearch(page)).fill(name)
 		const row = page.getByRole('row').filter({ hasText: name })
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await row.getByRole('button', { name: /actions/i }).click()
@@ -366,6 +370,7 @@ test.describe('Lock and unlock a record', () => {
 			timeout: 20_000,
 		})
 		await page.reload()
+		await (await openIndexSearch(page)).fill(name)
 		await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible({
 			timeout: 20_000,
 		})
