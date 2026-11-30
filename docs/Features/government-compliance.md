@@ -119,10 +119,10 @@
 
 | # | Eis | Status | Toelichting |
 |---|-----|--------|-------------|
-| A-01 | WCAG 2.1 AA | Gepland (MVP) | Nextcloud-componenten |
-| A-02 | EN 301 549 | Gepland (MVP) | Via WCAG AA |
-| A-03 | Toetsenbordnavigatie | Gepland (MVP) | Volledig navigeerbaar |
-| A-04 | Screenreader | Gepland (MVP) | ARIA-labels |
+| A-01 | WCAG 2.1 AA | Gedeeltelijk | 22 criteria voldoen, 5 nog niet, 16 nog niet onderzocht; zie het [toegankelijkheidsrapport](../compliance/accessibility-conformance-report.md) |
+| A-02 | EN 301 549 | Gedeeltelijk | Clausule 9 is WCAG 2.1 AA; zie het [toegankelijkheidsrapport](../compliance/accessibility-conformance-report.md) |
+| A-03 | Toetsenbordnavigatie | Beschikbaar | Elke bediening bereikbaar met Tab, zichtbare focus, geen toetsenbordval; zie het [toegankelijkheidsrapport](../compliance/accessibility-conformance-report.md) |
+| A-04 | Screenreader | Nog niet onderzocht | De controle met NVDA en Orca staat nog open; zie het [toegankelijkheidsrapport](../compliance/accessibility-conformance-report.md) |
 | A-05 | NL Design System | Gepland (V1) | Via NL Design app |
 | A-06 | Meertalig (NL/EN) | Gepland (MVP) | Volledige vertaling |
 

@@ -33,6 +33,9 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Service\WorklistService;
@@ -120,6 +123,40 @@ class WorklistServiceTest extends TestCase {
 			}
 
 			/**
+			 * Captured find() ids, in call order.
+			 *
+			 * @var array<int, int|string>
+			 */
+			public array $finds = [];
+
+			/**
+			 * When true, a findAll() that reads by `ids` throws.
+			 *
+			 * @var boolean
+			 */
+			public bool $failIdReads = false;
+
+			/**
+			 * Records the id; the record is never found.
+			 *
+			 * @param int|string                                            $id            The id.
+			 * @param ObjectFindOptions|PublishedObjectFindOptions|null      $options       The options.
+			 * @param boolean                                               $_rbac         Whether to enforce RBAC checks.
+			 * @param boolean                                               $_multitenancy Whether to enforce tenant scoping.
+			 *
+			 * @return ObjectEntityInterface|null
+			 */
+			public function find(
+				int|string $id,
+				ObjectFindOptions|PublishedObjectFindOptions|null $options = null,
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ?ObjectEntityInterface {
+				$this->finds[] = $id;
+				return null;
+			}
+
+			/**
 			 * @param array{filters?: array<string, mixed>, limit?: int} $config
 			 * @param boolean                                           $_rbac         Whether to enforce RBAC checks.
 			 * @param boolean                                           $_multitenancy Whether to enforce tenant scoping.
@@ -132,7 +169,7 @@ class WorklistServiceTest extends TestCase {
 				bool $_multitenancy = true,
 			): array {
 				$this->calls[] = $config;
-				if ($this->throwAlways === true) {
+				if ($this->throwAlways === true || ($this->failIdReads === true && isset($config['ids']) === true)) {
 					throw new \RuntimeException('boom');
 				}
 				$filters = ($config['filters'] ?? []);
@@ -989,4 +1026,86 @@ class WorklistServiceTest extends TestCase {
 			$this->assertSame([], $this->ticketCalls);
 		}
 	}//end testWeekStatsRefuseAnotherScope()
+
+	/**
+	 * The client names of the items come from ONE query by their ids, not one
+	 * read per client (ADR-124: an API answers within 100 ms).
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testItemsReadTheirClientNamesInOneQuery(): void {
+		$service = $this->buildService(byCollection: [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'client' => 'c1', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
+			'ticket_schema:request' => [
+				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2'],
+				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
+			],
+			'client_schema' => [['uuid' => 'c1', 'name' => 'Bakkerij De Graaf'], ['uuid' => 'c2', 'name' => 'Café De Kroon']],
+		]);
+
+		$items = $service->items(userId: 'pieter')['items'];
+
+		self::assertSame(
+			expected: ['l1' => 'Bakkerij De Graaf', 't1' => 'Café De Kroon', 't2' => 'Bakkerij De Graaf'],
+			actual: array_column($items, 'clientName', 'id')
+		);
+		$byIds = array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])));
+		self::assertCount(expectedCount: 1, haystack: $byIds);
+		self::assertSame(expected: ['c1', 'c2'], actual: $byIds[0]['ids']);
+		self::assertSame(expected: 'client_schema', actual: $byIds[0]['filters']['schema']);
+		self::assertSame(expected: [], actual: $this->objectService->finds);
+	}//end testItemsReadTheirClientNamesInOneQuery()
+
+	/**
+	 * A client the query does not return (deleted, or not readable) has no
+	 * name, and is not looked up again one by one.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testAClientTheQueryDoesNotReturnHasNoName(): void {
+		$service = $this->buildService(byCollection: [
+			'ticket_schema:request' => [
+				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'gone'],
+				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
+				['id' => 't3', 'title' => 'Zonder klant', 'ticketType' => 'request', 'status' => 'new'],
+			],
+			'client_schema' => [['uuid' => 'c1', 'name' => 'Bakkerij De Graaf']],
+		]);
+
+		$items = $service->items(userId: 'pieter')['items'];
+
+		self::assertSame(
+			expected: ['t1' => '', 't2' => 'Bakkerij De Graaf', 't3' => ''],
+			actual: array_column($items, 'clientName', 'id')
+		);
+		self::assertSame(expected: [], actual: $this->objectService->finds);
+	}//end testAClientTheQueryDoesNotReturnHasNoName()
+
+	/**
+	 * When the query by ids fails, each client is read on its own and the
+	 * worklist still answers.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 *
+	 * @return void
+	 */
+	public function testAFailedClientQueryReadsEachClientOnItsOwn(): void {
+		$service = $this->buildService(byCollection: [
+			'ticket_schema:request' => [
+				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
+				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
+				['id' => 't3', 'title' => 'Geluid', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2'],
+			],
+		]);
+		$this->objectService->failIdReads = true;
+
+		$items = $service->items(userId: 'pieter')['items'];
+
+		self::assertCount(expectedCount: 3, haystack: $items);
+		self::assertSame(expected: ['c1', 'c2'], actual: $this->objectService->finds);
+	}//end testAFailedClientQueryReadsEachClientOnItsOwn()
 }

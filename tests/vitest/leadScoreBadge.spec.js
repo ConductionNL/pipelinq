@@ -63,6 +63,29 @@ describe('LeadScoreBadge', () => {
 		expect(button.attributes('aria-label')).toBe('Score 92, high')
 	})
 
+	it('keeps the visible "92 High" inside the accessible name (WCAG 2.5.3, #4427)', () => {
+		// axe's label-content-name-mismatch: lowercase, punctuation out,
+		// whitespace collapsed, then the visible text must be contained.
+		const curate = (text) =>
+			text
+				.toLowerCase()
+				.replace(/[^\p{L}\p{N}\s]/gu, '')
+				.replace(/\s+/g, ' ')
+				.trim()
+		const w = mount(LeadScoreBadge, {
+			props: { lead: { qualificationScore: 92 } },
+			global: globalMixin,
+		})
+		const button = w.find('button')
+		// The DOM text, not a trimmed join: the space must be in the markup.
+		expect(button.element.textContent.replace(/\s+/g, ' ').trim()).toBe(
+			'92 High',
+		)
+		expect(curate(button.attributes('aria-label'))).toContain(
+			curate(button.element.textContent),
+		)
+	})
+
 	it.each([
 		[85, 'High'],
 		[40, 'Medium'],
