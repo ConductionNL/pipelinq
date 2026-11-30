@@ -33,6 +33,12 @@ describe('the appointments list', () => {
 describe('the appointments list (pl2 PqAfspraken)', () => {
 	const config = page('Bookings').config
 
+	it('draws the board\'s page head: the title without an icon and Download with its icon', () => {
+		expect(config.showTitle).toBe(true)
+		expect(config.showTitleIcon).toBe(false)
+		expect(config.headerButtons).toEqual([{ action: 'export', label: 'Download', icon: 'Download' }])
+	})
+
 	it('offers the board\'s Filter button, a menu of the status values', () => {
 		expect(config.filterMenu).toBe(true)
 		expect(config.columns.find((c) => c.key === 'status').widget).toBe('badge')
