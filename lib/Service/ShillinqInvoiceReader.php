@@ -44,6 +44,8 @@ use OCA\Pipelinq\Util\ContainerObjectServiceLookup;
 use OCA\Pipelinq\Util\PayloadToArray;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Throwable;
 
 /**
@@ -162,9 +164,10 @@ class ShillinqInvoiceReader {
 				return false;
 			}
 
-			return $this->container->get('OCA\OpenRegister\Service\ObjectService')
-				->getPermissionHandler()
-				->hasPermission(schema: $schema, action: 'read');
+			return $this->mayRead(
+				handler: $this->container->get('OCA\OpenRegister\Service\ObjectService')->getPermissionHandler(),
+				schema: $schema
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ShillinqInvoiceReader: the invoice read right could not be checked',
@@ -173,6 +176,35 @@ class ShillinqInvoiceReader {
 			return false;
 		}//end try
 	}//end callerMayRead()
+
+	/**
+	 * Ask the handler for read on the schema, in the shape it takes.
+	 *
+	 * OpenRegister main's hasPermission() takes one PermissionAsk; older
+	 * releases took named arguments. Calling the new handler the old way
+	 * throws, and the catch in callerMayRead() would answer no for everyone,
+	 * so the handler's own first parameter decides the shape.
+	 *
+	 * @param object $handler The permission handler.
+	 * @param object $schema  The AR invoice schema.
+	 *
+	 * @return bool True only when OpenRegister grants read.
+	 *
+	 * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-says-what-the-client-does-business-on
+	 */
+	private function mayRead(object $handler, object $schema): bool {
+		$first = ((new ReflectionMethod($handler, 'hasPermission'))->getParameters()[0] ?? null);
+		$type  = $first?->getType();
+		if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true) {
+			$askClass = $type->getName();
+			$ask      = (new $askClass(schema: $schema, action: 'read'))
+				->askedBy(userId: null, objectOwner: null)
+				->about(object: null, register: null);
+			return $handler->hasPermission($ask) === true;
+		}
+
+		return $handler->hasPermission(schema: $schema, action: 'read') === true;
+	}//end mayRead()
 
 	/**
 	 * Whether shillinq is installed. Protected so a test can answer for it.

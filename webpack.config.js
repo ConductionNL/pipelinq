@@ -247,12 +247,18 @@ webpackConfig.resolve.fallback = {
 // mean each widget's `Util::addScript` PHP call can reference the chunk
 // directly without a manifest. The vendor chunk is loaded once and cached
 // across every widget/page in the app.
+// Entries whose pages load no shared chunk: the web chat embed runs on somebody
+// else's page and its window in a frame of it; the Outlook add-in's task pane
+// (templates/mail-add-in.php) loads its own bundle only.
+const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn']
+
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
 	splitChunks: {
 		...(webpackConfig.optimization?.splitChunks || {}),
-		// The web chat entries stand alone: their pages load no shared chunk.
-		chunks: (chunk) => !['webChat', 'webChatWindow'].includes(chunk.name),
+		// The web chat entries and the Outlook add-in stand alone: their pages
+		// load no shared chunk.
+		chunks: (chunk) => !STANDALONE_ENTRIES.includes(chunk.name),
 		cacheGroups: {
 			default: false,
 			defaultVendors: false,
@@ -263,8 +269,12 @@ webpackConfig.optimization = {
 				// eager chunk and destroying the code-splitting they exist for —
 				// nc-vue's RVO icon set (~1.9 MB) landed here in full, loaded on
 				// every page, instead of being fetched when its picker tab is
-				// opened. 'initial' leaves async imports in their own chunks.
-				chunks: 'initial',
+				// opened. Initial chunks leave async imports in their own chunks;
+				// withLeanBundles (below) narrows this function to initial chunks.
+				// A string 'initial' here would also take the standalone entries:
+				// the add-in's bundle then waited for -shared-nc-vue, which its
+				// task pane never loads, and the pane stayed on "Loading…".
+				chunks: (chunk) => !STANDALONE_ENTRIES.includes(chunk.name),
 				test: /[\\/]node_modules[\\/](@nextcloud[\\/]vue|@conduction[\\/]nextcloud-vue)[\\/]/,
 				priority: 30,
 				reuseExistingChunk: true,
