@@ -34,7 +34,7 @@ test('Tasks: list table and primary actions render', async ({ page }) => {
 	await navClick(page, 'Tasks', /\/tasks/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Task' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'Plan a callback' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -50,7 +50,7 @@ test('Tasks: Add Task opens a create modal with a form', async ({ page }) => {
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Task' })
+		.getByRole('button', { name: 'Plan a callback' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })
