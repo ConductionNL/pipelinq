@@ -224,8 +224,10 @@ test('dashboard KPI tiles rendered in grid', async ({ page }) => {
 		timeout: 15000,
 	})
 	await expect(content.getByText('Open Requests').first()).toBeVisible()
-	await expect(content.getByText('Pipeline Value').first()).toBeVisible()
-	await expect(content.getByText('Overdue').first()).toBeVisible()
+	// The labels the PqOperationeel board draws ("Waarde pijplijn", "Te laat"),
+	// in the manifest's English source keys.
+	await expect(content.getByText('Value of the pipeline').first()).toBeVisible()
+	await expect(content.getByText('Late', { exact: true }).first()).toBeVisible()
 })
 
 // @e2e openspec/specs/dashboard/spec.md#kpi-cards-with-zero-values
@@ -266,8 +268,10 @@ test('dashboard widget sections visible', async ({ page }) => {
 // @e2e openspec/specs/dashboard/spec.md#no-requests-exist
 test('dashboard shows no-requests empty state', async ({ page }) => {
 	await gotoOperational(page)
+	// Inside the app content: page-wide, the "0" matched the first hidden
+	// header notification ("10 minutes ago") whenever the user had one.
 	await expect(
-		page.getByText(/No requests yet|No items found|0/).first(),
+		page.locator('#content-vue').getByText(/No requests yet|No items found|0/).first(),
 	).toBeVisible({ timeout: 15000 })
 })
 
@@ -298,11 +302,15 @@ test('dashboard client overview section renders', async ({ page }) => {
 })
 
 // @e2e openspec/specs/dashboard/spec.md#view-all-clients-link
-test('dashboard client overview has actions button', async ({ page }) => {
-	await page.goto('/apps/pipelinq/')
-	// Each widget has an Actions button
-	const actionsButtons = page.getByRole('button', { name: /Actions/i })
-	await expect(actionsButtons.first()).toBeVisible({ timeout: 15000 })
+test('dashboard client overview links to all clients', async ({ page }) => {
+	// The client overview sits on the Operational overview, and the board
+	// (PqOperationeel) draws no per-widget Actions menu: both dashboards set
+	// showWidgetActions false. What the scenario asks for is the way on to the
+	// full list: the widget's "View all clients" footer link.
+	await gotoOperational(page)
+	const overview = page.getByRole('group', { name: 'client-overview' })
+	await expect(overview).toBeVisible({ timeout: 15000 })
+	await expect(overview.getByText('View all clients').first()).toBeVisible({ timeout: 15000 })
 })
 
 // @e2e openspec/specs/dashboard/spec.md#interactive-element-accessibility
@@ -711,16 +719,13 @@ test('Analytics: the cross-module KPIs are fetched from /api/analytics/overview 
 
 	const content = page.locator('#content-vue')
 	// The KPIs the requirement enumerates, by the labels the manifest declares.
-	await expect(content.getByText('Lead Conversion Rate').first()).toBeVisible({
+	// The labels the PqOperationeel board draws ("Conversie van leads",
+	// "Gemiddelde doorlooptijd verzoek", "Contacten").
+	await expect(content.getByText('Lead conversion').first()).toBeVisible({
 		timeout: 20000,
 	})
-	await expect(content.getByText('Avg Request Resolution').first()).toBeVisible()
-	// This widget's manifest `title` is "Contact Moment Volume" while the only
-	// text it paints is its stat `label`, "Contacts" — so it is matched by the
-	// accessible name the title becomes, not by text.
-	await expect(
-		content.getByRole('region', { name: 'Contact Moment Volume' }),
-	).toBeVisible()
+	await expect(content.getByText('Average request turnaround').first()).toBeVisible()
+	await expect(content.getByRole('region', { name: 'Contacts' })).toBeVisible()
 
 	// POPULATED, not merely labelled: CnStatWidget swaps the value for
 	// `.cn-stat-widget__error` (an em dash) when its endpoint call fails.
@@ -762,8 +767,11 @@ test('Analytics: the period control offers four windows and re-queries the overv
 	const presets = operationalPage().config.dateRange.presets.map((p: any) => p.id)
 	expect(presets).toEqual(['week', 'month', 'quarter', 'year'])
 
-	const chip = page.getByTestId('cn-dashboard-page-date-chip-avg-resolution')
-	await expect(chip).toBeVisible({ timeout: 20000 })
+	// The board (PqOperationeel round 12) draws one segmented period control
+	// under the header, not a date chip per widget.
+	const period = page.getByRole('group', { name: 'Period' })
+	await expect(period).toBeVisible({ timeout: 20000 })
+	await expect(period.getByRole('button')).toHaveCount(4)
 
 	const requery = page.waitForRequest(
 		(req) =>
@@ -771,8 +779,7 @@ test('Analytics: the period control offers four windows and re-queries the overv
 			&& req.url().includes('period=week'),
 		{ timeout: 20000 },
 	)
-	await chip.getByRole('button').click()
-	await page.getByRole('button', { name: 'Last 7 days' }).click()
+	await period.getByRole('button', { name: 'Last 7 days' }).click()
 	await requery
 })
 
