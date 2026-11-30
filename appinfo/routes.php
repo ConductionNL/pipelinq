@@ -169,7 +169,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Customer 360 consolidated summary (klantbeeld-360-activation) — cross-ticketType/status
         // aggregation the declarative layer can't express; per-object read guard on the client in the body.
         ['name' => 'customer360#summary', 'url' => '/api/customer-360/summary', 'verb' => 'GET'],
-        // The client's cases from dossiq's case leaf, by the client's master entity (PqCustomer / PqOrganisation Zaken).
+        // The client's cases from dossiq's case leaf, by the client's master entity
+        // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
