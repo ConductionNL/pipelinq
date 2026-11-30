@@ -394,6 +394,28 @@ export class DraftAutosaver {
 	}
 
 	/**
+	 * Remember the form's latest state WITHOUT restarting the quiet timer.
+	 *
+	 * For a change that is not typing, such as the duration clock writing the
+	 * running time every second: a write already waiting carries the new state
+	 * when its timer fires, and a draft with content keeps the latest state for
+	 * the next write or the flush when the page closes. Nothing is written
+	 * because of it on its own.
+	 *
+	 * @param {object|null} payload The draft to write, or null for an empty form.
+	 * @return {void}
+	 * @spec openspec/specs/contact-moment-drafts/spec.md#requirement-a-manual-contact-moment-is-kept-as-a-private-draft-req-cmd2-001
+	 */
+	refresh(payload) {
+		if (this.stopped) {
+			return
+		}
+		if (this.timer !== null || payload !== null) {
+			this.pending = payload
+		}
+	}
+
+	/**
 	 * Write what is pending now.
 	 *
 	 * @param {{keepalive: boolean}} [options] Send with keepalive, for a closing tab.
