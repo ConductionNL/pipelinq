@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({ list: vi.fn(), reverse: vi.fn(), commit: vi.fn()
 const settings = vi.hoisted(() => ({ config: null, fetchSettings: vi.fn() }))
 
 vi.mock('../../src/services/bulkJobsApi.js', () => ({ bulkJobsApi: api }))
+vi.mock('../../src/services/bulkJobs.js', () => ({ waitForJob: vi.fn(async () => ({ job: { state: 'completed' }, settled: true })) }))
 vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settings }))
 vi.mock('../../src/dialogs/BulkUndoDialog.vue', async () => {
 	const { h } = await import('vue')
@@ -152,7 +153,7 @@ describe('the Bulk changes page', () => {
 
 	it('previews the reversal on Undo, commits it on confirm and reloads', async () => {
 		api.list.mockResolvedValueOnce([job()]).mockResolvedValueOnce([job({ reversedByJobId: 50 })])
-		api.reverse.mockResolvedValue({ id: 50, total: 3 })
+		api.reverse.mockResolvedValue({ id: 50, total: 3, reversesJobId: 1 })
 		api.commit.mockResolvedValue({})
 
 		const wrapper = await page()
@@ -166,7 +167,7 @@ describe('the Bulk changes page', () => {
 		dialog.vm.$emit('confirm')
 		await flushPromises()
 
-		expect(api.commit).toHaveBeenCalledWith(50)
+		expect(api.commit).toHaveBeenCalledWith(50, 'Undo of bulk change 1')
 		expect(api.list).toHaveBeenCalledTimes(2)
 		expect(wrapper.findComponent({ name: 'BulkUndoDialog' }).exists()).toBe(false)
 		expect(wrapper.find('tbody td:last-child').text()).toBe('Undone')

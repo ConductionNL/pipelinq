@@ -14,16 +14,18 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} path The path below /apps/openregister/api/bulk-jobs.
  * @param {string} method The HTTP method.
+ * @param {object} [body] The JSON body, when there is one.
  * @return {Promise<object>} The JSON answer.
  * @throws {Error} With the refusal reason or error when the call fails.
  */
-async function request(path, method) {
+async function request(path, method, body = undefined) {
 	const response = await fetch(generateUrl(`/apps/openregister/api/bulk-jobs${path}`), {
 		method,
 		headers: {
 			'Content-Type': 'application/json',
 			requesttoken: OC.requestToken,
 		},
+		body: body === undefined ? undefined : JSON.stringify(body),
 	})
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
@@ -55,10 +57,15 @@ export const bulkJobsApi = {
 	/**
 	 * Commit a previewed job.
 	 *
+	 * OpenRegister refuses to commit a reversal without a written reason
+	 * (`justification-required`); the Undo dialog passes one.
+	 *
 	 * @param {number} id The job id.
+	 * @param {string|null} [justification] The reason recorded with the commit.
 	 * @return {Promise<object>}
+	 * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-a-user-can-undo-their-own-bulk-change-req-cbe-002
 	 */
-	commit(id) {
-		return request(`/${id}/commit`, 'POST')
+	commit(id, justification = null) {
+		return request(`/${id}/commit`, 'POST', justification ? { justification } : undefined)
 	},
 }

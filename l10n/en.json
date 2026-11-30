@@ -10713,6 +10713,7 @@
         "The history depth must be 5, 10, 20 or 50.": "The history depth must be 5, 10, 20 or 50.",
         "Unknown search field: '%s'. Allowed: name, email, phone.": "Unknown search field: '%s'. Allowed: name, email, phone.",
         "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.",
-        "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it."
+        "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.",
+        "The change is still running. Bulk changes shows when it is done.": "The change is still running. Bulk changes shows when it is done."
     }
 }

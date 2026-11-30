@@ -93,6 +93,28 @@ async function industryOf(page: Page, id: string): Promise<unknown> {
 	return res.body.industry
 }
 
+/**
+ * OpenRegister writes a committed bulk job from its background runner. On a
+ * Nextcloud in AJAX background-job mode (a fresh install, and the CI stack)
+ * the browser drives that runner by calling cron.php, one job per call; do the
+ * same while the dialogs wait, so the run does not hang on a cron daemon.
+ *
+ * @param page The page whose request context calls cron.php.
+ * @return A function that stops the calls.
+ */
+function driveBackgroundJobs(page: Page): () => void {
+	let stopped = false
+	void (async () => {
+		while (!stopped) {
+			await page.request.get('/cron.php').catch(() => undefined)
+			await new Promise((resolve) => setTimeout(resolve, 300))
+		}
+	})()
+	return () => {
+		stopped = true
+	}
+}
+
 test.describe('bulk change a field on clients and undo it', () => {
 	test.describe.configure({ mode: 'serial' })
 	// Three register writes, two bulk jobs, and three page loads.
@@ -140,7 +162,9 @@ test.describe('bulk change a field on clients and undo it', () => {
 		for (let i = 0; i < 3; i++) {
 			await rows.nth(i).getByRole('checkbox', { name: /select row/i }).check({ force: true })
 		}
-		await expect(page.getByTestId('cn-selection-strip')).toBeVisible()
+		// The board look draws the selection as its own bulk band (cn-bulk-band);
+		// the plain look keeps the inline selection strip.
+		await expect(page.getByTestId('cn-selection-strip').or(page.getByTestId('cn-bulk-band'))).toBeVisible()
 		await page.getByTestId('cn-bulk-action-change-field').click()
 
 		// The dialog: pick Industry, type Healthcare, preview, confirm.
@@ -150,7 +174,8 @@ test.describe('bulk change a field on clients and undo it', () => {
 		await field.click()
 		await field.fill('Industry')
 		await page.getByRole('option', { name: 'Industry', exact: true }).click()
-		await dialog.getByTestId('bulk-change-value-text').locator('input').fill(NEW_INDUSTRY)
+		// NcTextField puts the test id on the <input> itself.
+		await dialog.locator('input[data-testid="bulk-change-value-text"], [data-testid="bulk-change-value-text"] input').fill(NEW_INDUSTRY)
 
 		await dialog.getByTestId('bulk-change-preview').click()
 		await expect(dialog.getByTestId('bulk-change-summary')).toBeVisible({ timeout: 20_000 })
@@ -161,6 +186,7 @@ test.describe('bulk change a field on clients and undo it', () => {
 			expect(await industryOf(page, id)).toEqual(OLD_INDUSTRY)
 		}
 
+		const stopDriving = driveBackgroundJobs(page)
 		await dialog.getByTestId('bulk-change-confirm').click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
@@ -193,6 +219,7 @@ test.describe('bulk change a field on clients and undo it', () => {
 		await undo.getByRole('button', { name: 'Undo' }).click()
 		await expect(undo).toBeHidden({ timeout: 30_000 })
 		await expect(job).toContainText('Undone', { timeout: 20_000 })
+		stopDriving()
 
 		for (const id of ids) {
 			expect(await industryOf(page, id)).toEqual(OLD_INDUSTRY)

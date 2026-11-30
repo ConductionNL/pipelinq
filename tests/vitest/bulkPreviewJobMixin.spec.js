@@ -12,12 +12,14 @@ import { describe, expect, it, vi } from 'vitest'
 
 const scopes = vi.fn()
 
-vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
+vi.mock('@nextcloud/dialogs', () => ({ showInfo: vi.fn(), showSuccess: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', () => ({ dispatchObjectsChanged: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('../../src/services/bulkJobs.js', () => ({
 	commitJob: vi.fn(),
 	refusalReason: (error, fallback) => error.reason ?? fallback,
 	resolveScope: (...a) => scopes(...a),
+	waitForJob: vi.fn(async () => ({ job: { state: 'completed', counts: { applied: 1 } }, settled: true })),
 }))
 
 const mixin = (await import('../../src/mixins/bulkPreviewJobMixin.js')).default
