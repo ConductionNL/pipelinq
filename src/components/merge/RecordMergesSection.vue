@@ -8,7 +8,7 @@ merge is inside its reversal window it offers Undo, which asks OpenRegister to
 reverse it; after the window it shows the date the merge became final and no
 Undo. A record that never survived a merge shows nothing but a sentence.
 
-@spec openspec/changes/clients-reversible-merge
+@spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 -->
 <template>
 	<div class="record-merges">
@@ -106,7 +106,7 @@ export default {
 		 * The record id from the prop or the section context.
 		 *
 		 * @return {string} The id.
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		resolvedId() {
 			return this.recordId || sectionObjectId(this.cnSectionContext)
@@ -116,7 +116,7 @@ export default {
 		 * Each merge with what to show for it.
 		 *
 		 * @return {Array<object>} The rows.
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		rows() {
 			return this.merges.map((operation) => {
@@ -137,7 +137,7 @@ export default {
 
 	watch: {
 		/**
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		resolvedId() {
 			this.load()
@@ -155,7 +155,7 @@ export default {
 		 * @param {object} operation The merge operation.
 		 * @param {string} state Its state.
 		 * @return {string} The line.
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		statusText(operation, state) {
 			if (state === 'reversed') {
@@ -175,7 +175,7 @@ export default {
 		 * Read the merges this record survived.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		async load() {
 			if (!this.resolvedId) {
@@ -200,7 +200,7 @@ export default {
 		 *
 		 * @param {string} operationId The merge operation's uuid.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/clients-reversible-merge
+		 * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 		 */
 		async undo(operationId) {
 			this.busy = true

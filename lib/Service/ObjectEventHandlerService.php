@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
+ * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
  * @spec openspec/changes/archive/2026-06-14-migrate-automation-to-flow-leaf/tasks.md#task-1.1
  */
 
@@ -67,7 +67,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
 	public function handleCreated(object $objectEntity): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $objectEntity->getSchema());
@@ -94,7 +94,7 @@ class ObjectEventHandlerService implements ObjectEventHandlerServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
 	public function handleUpdated(object $newObject, ?object $oldObject): void {
 		$entityType = $this->schemaMapService->resolveEntityType(schemaId: $newObject->getSchema());

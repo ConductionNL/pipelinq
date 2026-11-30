@@ -79,7 +79,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @var array<int, string>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 * @spec openspec/specs/commercial-dashboard/spec.md
 	 */
 	public const ALLOWED_TREND_METRICS = [
@@ -127,7 +127,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @var array<int, string>
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
 	public const ALLOWED_OVERVIEW_PERIODS = ['week', 'month', 'quarter', 'year'];
 
@@ -243,7 +243,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @throws InvalidArgumentException When the period is not recognised.
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 * @spec openspec/specs/report-periods-and-delivery/spec.md#REQ-RPD-001
 	 */
 	public function getOverview(string $period = self::DEFAULT_PERIOD): array {
@@ -447,7 +447,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @throws InvalidArgumentException When metric or period unsupported.
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
 	public function getTrends(string $metric, string $period = self::DEFAULT_PERIOD): array {
 		if (in_array($metric, self::ALLOWED_TREND_METRICS, true) === false) {
@@ -608,7 +608,7 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @throws RuntimeException When OpenRegister is unreachable.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-22-create-analyticsservice
 	 */
 	public function getFunnels(): array {
 		$leads = $this->findObjects(schemaKey: 'lead_schema');
