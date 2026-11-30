@@ -18,10 +18,9 @@
 					:aria-label="accessibleName"
 					:title="accessibleName"
 					aria-haspopup="dialog">
-					<span class="lead-score-badge__value">{{ score }}</span>
-					<span v-if="!compact" class="lead-score-badge__band">{{
-						bandLabel
-					}}</span>
+					<!-- One space between number and band word (flex hides it), so
+						the text reads "92 High", not "92High" (WCAG 2.5.3). -->
+					<span class="lead-score-badge__value">{{ score }}</span>{{ compact ? '' : ' ' }}<span v-if="!compact" class="lead-score-badge__band">{{ bandLabel }}</span>
 				</button>
 			</template>
 			<LeadScoreExplanation :lead="lead" />

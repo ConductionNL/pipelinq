@@ -69,8 +69,7 @@ describe('LeadScoreBadge', () => {
 			global: globalMixin,
 		})
 		const button = w.find('button')
-		expect(button.find('.lead-score-badge__value').text()).toBe('92')
-		expect(button.find('.lead-score-badge__band').text()).toBe('High')
+		expect(button.text()).toBe('92 High')
 		expect(button.attributes('aria-label')).toBe('Score 92 High')
 	})
 

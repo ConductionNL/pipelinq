@@ -159,7 +159,7 @@ test('the explanation lists what added points and the total', async ({ page }) =
 
 	const row = page.locator('tr', { hasText: `${RUN} medium` })
 	await expect(row).toBeVisible({ timeout: 20000 })
-	await row.getByRole('button', { name: 'Score 40, medium' }).click()
+	await row.getByRole('button', { name: 'Score 40 Medium' }).click()
 
 	const panel = page.locator('.lead-score-explanation')
 	await expect(panel).toBeVisible()
