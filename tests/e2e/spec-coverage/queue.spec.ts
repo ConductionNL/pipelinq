@@ -73,10 +73,12 @@ test('Queue: the ticket-type tabs narrow the queue', async ({ page }) => {
 	})
 	const before = await content.locator('table tbody tr').count()
 
-	// role=tab, NOT button. CnIndexPage renders the quickFilters strip as a
-	// tablist; targeting a button here timed out for 60s against a page that was
-	// rendering perfectly.
-	await content.getByRole('tab', { name: 'Complaints' }).first().click()
+	// CnIndexPage renders the quickFilters strip as toggle buttons
+	// (aria-pressed), as the Tickets lenses are; it was a tablist before. The
+	// name carries the count (showCount), so it is matched from its start.
+	const complaints = content.getByRole('button', { name: /^Complaints/ }).first()
+	await complaints.click()
+	await expect(complaints).toHaveAttribute('aria-pressed', 'true')
 	await expect(
 		content.locator('table tbody tr, .cn-index-page__empty').first(),
 	).toBeVisible({ timeout: 15000 })
