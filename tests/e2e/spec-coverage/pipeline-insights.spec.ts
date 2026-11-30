@@ -11,10 +11,13 @@ import { expect, test } from '@playwright/test'
 
 // @e2e openspec/specs/pipeline-insights/spec.md#pipeline-value-kpi-widget
 test('pipeline value KPI tile visible on dashboard', async ({ page }) => {
-	await page.goto('/apps/pipelinq/')
-	await expect(page.getByText(/Pipeline V/i).first()).toBeVisible({
-		timeout: 10000,
-	})
+	// The open pipeline's value is the 'Value of the pipeline' tile of the
+	// Operational overview (board PqOperationeel); the Sales overview names it
+	// only in the Weighted forecast caption.
+	await page.goto('/apps/pipelinq/operational')
+	await expect(
+		page.locator('#content-vue').getByRole('region', { name: 'Value of the pipeline', exact: true }),
+	).toContainText('€', { timeout: 20000 })
 })
 
 // @e2e openspec/specs/pipeline-insights/spec.md#empty-pipeline-analytics

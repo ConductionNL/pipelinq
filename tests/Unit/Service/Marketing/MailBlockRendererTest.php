@@ -227,4 +227,22 @@ class MailBlockRendererTest extends TestCase {
 		);
 		$this->assertSame(['blocks' => []], $renderer->storedFields(input: ['blocks' => 'not a list']));
 	}//end testStoredFieldsKeepOnlyTheKeysTheInputCarries()
+
+	/**
+	 * A block without properties is stored with `props` as an object, which
+	 * OpenRegister's `props: object` accepts; an empty array it refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
+	 */
+	public function testABlockWithoutPropertiesIsStoredWithAnObject(): void {
+		$stored = (new MailBlockRenderer())->storedFields(
+			input: ['blocks' => [['id' => 'd', 'type' => 'divider', 'props' => []], ['id' => 'h', 'type' => 'heading', 'props' => ['text' => 'Hi']]]]
+		);
+
+		$this->assertInstanceOf(expected: \stdClass::class, actual: $stored['blocks'][0]['props']);
+		$this->assertSame(expected: '{}', actual: json_encode(value: $stored['blocks'][0]['props']));
+		$this->assertSame(expected: ['text' => 'Hi'], actual: $stored['blocks'][1]['props']);
+	}//end testABlockWithoutPropertiesIsStoredWithAnObject()
 }//end class
