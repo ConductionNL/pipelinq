@@ -92,12 +92,22 @@ export default {
 		},
 
 		/**
-		 * "Score 92, high": the number and the band, for screen readers.
+		 * The name a screen reader announces. On the board card, which shows
+		 * only the number, "Score 92, high". Where the band word is shown too,
+		 * "Score 92 High": the name contains the visible "92 High" as it reads,
+		 * so a speech-input user can say what they see (WCAG 2.5.3).
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
+		 * @spec openspec/changes/platform-accessibility-statement
 		 */
 		accessibleName() {
+			if (!this.compact) {
+				return t('pipelinq', 'Score {score} {band}', {
+					score: this.score,
+					band: this.bandLabel,
+				})
+			}
 			return t('pipelinq', 'Score {score}, {band}', {
 				score: this.score,
 				band: this.bandLabel.toLowerCase(),

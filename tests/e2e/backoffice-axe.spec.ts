@@ -44,15 +44,46 @@ const RUN = Date.now().toString(36)
  * Wait until the content root shows no loading state, so the check sees the
  * rendered page. Nextcloud keeps polling, so the network never goes idle.
  *
+ * Widgets show their own loading state while they fetch (`cn-table-loading`,
+ * `cn-timeline-widget__loading`, `cn-note-composer__input--loading`,
+ * `loading-icon`, ...); a sweep run before those are gone checks a page that
+ * is still filling in, and a control that renders late, such as the note
+ * composer on a detail page, is then found in one run and missed in the next.
+ *
  * @param page The page.
  */
 async function settle(page: Page): Promise<void> {
-	await expect(
-		page.locator(
-			`${CONTENT_ROOT} .icon-loading, ${CONTENT_ROOT} [aria-busy="true"]`,
-		),
-	)
-		.toHaveCount(0, { timeout: 20_000 })
+	// The content root counts as settled once it has rendered a heading and
+	// has shown no loading state for a full second; checking only for "no
+	// loading state" passes at once, before the widgets have even started.
+	await page
+		.waitForFunction(
+			({ root, busy, quietMs }) => {
+				const w = window as unknown as { __a11yQuietSince?: number }
+				const content = document.querySelector(root)
+				const loading
+					= !content
+					|| !content.querySelector('h1, h2')
+					|| document.querySelectorAll(busy).length > 0
+				if (loading) {
+					w.__a11yQuietSince = undefined
+					return false
+				}
+				w.__a11yQuietSince ??= performance.now()
+				return performance.now() - w.__a11yQuietSince >= quietMs
+			},
+			{
+				root: CONTENT_ROOT,
+				busy: [
+					`${CONTENT_ROOT} .icon-loading`,
+					`${CONTENT_ROOT} [aria-busy="true"]`,
+					`${CONTENT_ROOT} [class*="loading"]`,
+					`${CONTENT_ROOT} [class*="skeleton"]`,
+				].join(', '),
+				quietMs: 1000,
+			},
+			{ timeout: 20_000, polling: 100 },
+		)
 		.catch(() => {})
 }
 

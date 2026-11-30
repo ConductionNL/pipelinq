@@ -303,7 +303,8 @@
 							type="button"
 							class="column-value column-value--clickable"
 							:aria-label="
-								t('pipelinq', 'Show product breakdown for {stage}', {
+								t('pipelinq', '{value}, show product breakdown for {stage}', {
+									value: stageTotalText(stage.name),
 									stage: stage.name,
 								})
 							"
@@ -311,8 +312,7 @@
 								String(expandedBreakdownStage === stage.name)
 							"
 							@click.stop="toggleStageBreakdown(stage.name)">
-							{{ selectedPipeline.totalsLabel || '' }}
-							{{ getStageTotalValue(stage.name).toLocaleString() }}
+							{{ stageTotalText(stage.name) }}
 						</button>
 						<span
 							v-if="isBoard && stage.probability !== undefined && stage.probability !== null"
@@ -1346,6 +1346,24 @@ export default {
 						? compareCallFirst(a, b)
 						: (a.stageOrder || 0) - (b.stageOrder || 0),
 				)
+		},
+
+		/**
+		 * The stage total as the column header shows it, "EUR 350": the totals
+		 * label and the formatted sum. The total button's accessible name starts
+		 * with it, so the name contains the visible text (WCAG 2.5.3).
+		 *
+		 * @param {string} stageName The stage (column) name
+		 * @return {string}
+		 * @spec openspec/changes/platform-accessibility-statement
+		 */
+		stageTotalText(stageName) {
+			return [
+				this.selectedPipeline?.totalsLabel || '',
+				this.getStageTotalValue(stageName).toLocaleString(),
+			]
+				.join(' ')
+				.trim()
 		},
 
 		/**
