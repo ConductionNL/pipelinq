@@ -122,8 +122,9 @@ test.describe('My work quick actions', () => {
 		await headerButton(page, 'New ticket').click()
 		const dialog = page.getByTestId('request-create-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		// @nextcloud/vue puts the switch's test id on its <input>, so read it by role.
 		await expect(
-			dialog.getByTestId('request-create-open-after').locator('input'),
+			dialog.getByRole('checkbox', { name: 'Open after creating' }),
 		).not.toBeChecked()
 
 		await dialog.getByLabel('Subject').fill(subject)
