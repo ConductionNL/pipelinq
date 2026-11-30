@@ -18,11 +18,11 @@
  * TimeManager on the instance; without them the flush answers 404 and the
  * test fails, it does not skip.
  *
- * Covers, from openspec/changes/time-entry-mobile-offline (task 3.1):
+ * Covers, from openspec/changes/archive/2026-11-30-time-entry-mobile-offline (task 3.1):
  *   REQ-002 "Pending entries are visible", "Offline buffer + sync queue wrap the leaf capture action"
  *   REQ-003 "Responsive, installable mobile timer"
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-3.1
  */
 import type { APIRequestContext, Request } from '@playwright/test'
 
