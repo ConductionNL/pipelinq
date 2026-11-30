@@ -19,7 +19,12 @@ $appId = OCA\Pipelinq\AppInfo\Application::APP_ID;
 Util::addTranslations($appId);
 Util::addScript($appId, $appId . '-mailAddIn');
 ?>
-<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<?php
+// Nextcloud's policy carries 'strict-dynamic', under which a browser ignores
+// host allowances: Office.js only loads with this page's nonce on its tag.
+// Office.js loads its own parts after that, which 'strict-dynamic' admits.
+?>
+<script nonce="<?php p($_['cspNonce'] ?? ''); ?>" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <main id="pipelinq-mail-add-in" class="pq-mail-pane" aria-live="polite">
 	<p><?php p($l->t('Loading…')); ?></p>
 </main>

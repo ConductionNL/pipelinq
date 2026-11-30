@@ -322,4 +322,27 @@ class MailAddInControllerTest extends TestCase {
 		preg_match('/script-src ([^;]+)/', $policy, $script);
 		$this->assertContains('https://appsforoffice.microsoft.com', explode(' ', trim($script[1])));
 	}//end testThePaneIsFramedByOutlookOnly()
+
+	/**
+	 * Office.js carries the page's CSP nonce. Nextcloud's policy has
+	 * 'strict-dynamic', under which a browser ignores the host allowance, so
+	 * without the nonce Office.js was blocked and the pane never left
+	 * "Loading…" (found live, mail-add-in e2e).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/mail-add-in/spec.md#requirement-pipelinq-serves-an-outlook-add-in-req-mai-001
+	 */
+	public function testOfficeJsCarriesThePageNonce(): void {
+		$template = (string)file_get_contents(__DIR__ . '/../../../templates/mail-add-in.php');
+
+		$found = preg_match(
+			pattern: '#<script ([^\n]*?)src="https://appsforoffice\.microsoft\.com/[^"]+"#',
+			subject: $template,
+			matches: $tag
+		);
+
+		$this->assertSame(expected: 1, actual: $found, message: 'the template loads Office.js');
+		$this->assertStringContainsString(needle: 'nonce="<?php p($_[\'cspNonce\']', haystack: $tag[1]);
+	}//end testOfficeJsCarriesThePageNonce()
 }//end class
