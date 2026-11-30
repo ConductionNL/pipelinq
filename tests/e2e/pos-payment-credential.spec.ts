@@ -81,6 +81,9 @@ test.describe('POS payment provider credentials', () => {
 		await page.goto('/settings/admin/pipelinq')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
+		// The admin page is tabbed (admin-settings-tabs); the payment providers
+		// are on the Point of sale tab.
+		await page.getByRole('tab', { name: 'Point of sale', exact: true }).click({ timeout: 30_000 })
 
 		const row = page.getByTestId('payment-provider-row').filter({ hasText: 'Mollie' })
 		await expect(row).toBeVisible({ timeout: 30_000 })
@@ -97,7 +100,7 @@ test.describe('POS payment provider credentials', () => {
 		await form.getByText('API credential').click()
 		await page.getByRole('option', { name: CREDENTIAL_NAME }).click()
 		await form.getByRole('button', { name: 'Save' }).click()
-		await expect(page.getByText('Provider Mollie saved')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Provider Mollie saved', { exact: true })).toBeVisible({ timeout: 30_000 })
 
 		const stored = await mollie()
 		expect(stored.credentialId).toBe(credentialId)
