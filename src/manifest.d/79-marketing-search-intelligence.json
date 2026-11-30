@@ -77,6 +77,7 @@
 				"countText": "Which social accounts of our clients we follow and which follow us back",
 				"selectable": false,
 				"searchPlaceholder": "Search a client or username",
+				"emptyText": "Nothing to compare yet. Connect an account under Social accounts and give a client a handle on the same network.",
 				"headerButtons": [
 					{
 						"action": "export",
