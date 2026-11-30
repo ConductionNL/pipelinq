@@ -10562,7 +10562,6 @@ OC.L10N.register(
         "The customer's email address is not valid.": "Ongeldig e-mailadres van de klant.",
         "Only a manager may request the VAT report.": "Alleen een beheerder mag het BTW-rapport opvragen.",
         "Enter a reason for the refund.": "Vul een reden in voor de terugboeking.",
-        "The export register or schema is not configured.": "Export register of schema is niet geconfigureerd.",
         "The history depth must be 5, 10, 20 or 50.": "Geschiedenisdiepte moet 5, 10, 20 of 50 zijn.",
         "Unknown search field: '%s'. Allowed: name, email, phone.": "Onbekend zoekveld: '%s'. Toegestaan: name, email, phone."
     },

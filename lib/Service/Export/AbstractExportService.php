@@ -41,7 +41,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
-use OCP\IL10N;
 use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
@@ -83,16 +82,13 @@ abstract class AbstractExportService {
 	 * @return array{0: string, 1: string} The [register, schema] IDs.
 	 *
 	 * @throws OCSNotFoundException If the register or schema is not configured.
-	 *
-	 * @spec openspec/changes/archive/2026-06-14-bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-001
-	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	protected function config(string $schemaKey): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException($this->container->get(IL10N::class)->t('The export register or schema is not configured.'));
+			throw new OCSNotFoundException('Export register of schema is niet geconfigureerd.');
 		}
 
 		return [$register, $schema];

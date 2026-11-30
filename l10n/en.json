@@ -10699,7 +10699,6 @@
         "The customer's email address is not valid.": "The customer's email address is not valid.",
         "Only a manager may request the VAT report.": "Only a manager may request the VAT report.",
         "Enter a reason for the refund.": "Enter a reason for the refund.",
-        "The export register or schema is not configured.": "The export register or schema is not configured.",
         "The history depth must be 5, 10, 20 or 50.": "The history depth must be 5, 10, 20 or 50.",
         "Unknown search field: '%s'. Allowed: name, email, phone.": "Unknown search field: '%s'. Allowed: name, email, phone."
     }
