@@ -7,7 +7,7 @@
   - (time-entry-mobile-offline 2.4, REQ-004). Per device, like the browser's
   - location permission itself.
   -
-  - @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+  - @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
   -->
 <template>
 	<NcAppSettingsSection
@@ -54,7 +54,7 @@ export default {
 		 *
 		 * @param {boolean} on Whether to add the location.
 		 * @return {void}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
 		 */
 		setOn(on) {
 			this.notKept = !setLocationOn(on === true)

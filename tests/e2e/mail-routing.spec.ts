@@ -21,7 +21,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoAppRoute, openApp } from './helpers/pipelinq.ts'
+import { gotoAppRoute, openApp, openIndexSearch } from './helpers/pipelinq.ts'
 
 const STAMP = Date.now()
 const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
@@ -93,21 +93,33 @@ test.describe('routing rules', () => {
 			priority: 'normal',
 			channel: 'email',
 			inboundThreadKey: `mail:e2e:${STAMP}`,
-			channelMetadata: { fromAddress: 'someone@kadaster.nl', fromDomain: 'kadaster.nl', mailbox: 'service@example.org' },
+			// The shape InboundTicketService writes: every routing input present,
+			// empty when unknown (an absent input fails the decision table).
+			channelMetadata: { fromAddress: 'someone@kadaster.nl', fromDomain: 'kadaster.nl', mailbox: 'service@example.org', clientSegment: '' },
 		})
 		expect(created.status, JSON.stringify(created.body).slice(0, 300)).toBeLessThan(400)
 		const id = (created.body?.id ?? (created.body?.['@self'] as Record<string, unknown>)?.id) as string
 
+		// The flow runs as a background job. In AJAX mode (a fresh install and
+		// the CI stack) a job only runs when cron.php is called, one job per
+		// call, behind whatever the earlier specs queued: drive the queue while
+		// waiting, as a browser on a page would.
 		await expect.poll(async () => {
+			await Promise.all(
+				Array.from({ length: 6 }, () => page.request.get('/cron.php').catch(() => undefined)),
+			)
 			const read = await api(page, 'GET', `${OBJECTS}/ticket/${id}`)
 			return [read.body?.category, read.body?.priority]
-		}, { timeout: 120000, intervals: [2000, 5000, 10000] }).toEqual(['Registratie', 'high'])
+		}, { timeout: 120000, intervals: [500, 1000, 2000] }).toEqual(['Registratie', 'high'])
 
 		const routed = await api(page, 'GET', `${OBJECTS}/ticket/${id}`)
 		const routing = (routed.body?.channelMetadata as Record<string, unknown>)?.routing
 		expect(routing, 'the ticket does not record which rule matched').toBeTruthy()
 
+		// The Queue lists oldest first, 20 a page: find the new ticket by its title.
 		await gotoAppRoute(page, '/queue')
-		await expect(page.getByText(title).first()).toBeVisible({ timeout: 20000 })
+		const search = await openIndexSearch(page)
+		await search.fill(title)
+		await expect(page.locator('#content-vue').getByText(title).first()).toBeVisible({ timeout: 20000 })
 	})
 })

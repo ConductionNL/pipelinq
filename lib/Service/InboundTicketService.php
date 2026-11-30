@@ -81,6 +81,17 @@ class InboundTicketService {
 	private const METADATA_KEYS = ['fromAddress', 'fromDomain', 'fromName', 'mailbox', 'clientSegment', 'sourceLink'];
 
 	/**
+	 * The metadata keys the routing rules read (the decision table's text
+	 * inputs, see register.d/99-inbound-ticket-intake.json). Each is written on
+	 * every new ticket, empty when unknown: OpenRegister refuses a decision
+	 * input that is absent (null) as a type mismatch, which failed the routing
+	 * of every ticket without, say, a client segment.
+	 *
+	 * @var list<string>
+	 */
+	private const ROUTING_KEYS = ['fromAddress', 'fromDomain', 'mailbox', 'clientSegment'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TicketService   $tickets     The ticket register.
@@ -252,7 +263,7 @@ class InboundTicketService {
 		$metadata = ['messages' => [$entry], 'lastMessageAt' => $entry['at']];
 		foreach (self::METADATA_KEYS as $key) {
 			$value = trim((string) ($message[$key] ?? ''));
-			if ($value !== '') {
+			if ($value !== '' || in_array($key, self::ROUTING_KEYS, true) === true) {
 				$metadata[$key] = $value;
 			}
 		}

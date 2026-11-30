@@ -276,7 +276,10 @@ test.describe('Clients — full CRUD with persistence', () => {
 		await dismissSupportDialog(page)
 
 		const GEN_NAME = `${TEST_PREFIX}-Generic Surface BV`
-		const GEN_EMAIL = 'generic-surface@example.test'
+		// Unique per run: the contact-first create links to an addressbook
+		// contact that already has this email, so a fixed address would tie a
+		// re-run's client to the previous run's vCard (named after that run).
+		const GEN_EMAIL = `generic-surface-${Date.now()}@example.test`
 		const GEN_PHONE = '+31 20 765 4321'
 
 		// Open the Clients list and click the generic CnIndexPage "Add Client".
