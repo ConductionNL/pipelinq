@@ -52,6 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ProgrammePortfolioServiceInterface;
 use OCA\Pipelinq\Service\Support\JsonSerializableRows;
+use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -457,15 +458,19 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	}//end linkWork()
 
 	/**
-	 * Write a work item: 201 with the item, or 500 when it could not be saved.
+	 * Write a work item: 201 with the item, 422 naming the field when it fails
+	 * its schema, or 500 when it could not be saved.
 	 *
 	 * @param array<string, string> $workItem The trimmed work item.
 	 *
 	 * @return array{status: int, error?: string, workItem?: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
 	 */
 	private function savedWorkItem(array $workItem): array {
-		if ($this->write(schemaKey: 'programmeWorkItem_schema', object: $workItem) === false) {
-			return ['status' => 500, 'error' => 'The work item could not be saved.'];
+		$refusal = $this->writeRefusal(schemaKey: 'programmeWorkItem_schema', object: $workItem);
+		if ($refusal !== null) {
+			return $refusal + ['error' => 'The work item could not be saved.'];
 		}
 
 		return ['status' => 201, 'workItem' => $workItem];
@@ -526,10 +531,27 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 	 * @return bool True when the write landed.
 	 */
 	public function write(string $schemaKey, array $object, ?string $uuid = null): bool {
+		return $this->writeRefusal(schemaKey: $schemaKey, object: $object, uuid: $uuid) === null;
+	}//end write()
+
+	/**
+	 * Save one object of a programme schema; what refused it, if anything.
+	 *
+	 * @param string $schemaKey The app-config key holding the schema id.
+	 * @param array<string, mixed> $object The object.
+	 * @param string|null $uuid Its uuid, for an update.
+	 *
+	 * @return array{status: int, error?: string}|null Null when the write landed;
+	 *     422 with OpenRegister's message when the object failed its schema;
+	 *     500 without an error otherwise.
+	 *
+	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
+	 */
+	private function writeRefusal(string $schemaKey, array $object, ?string $uuid = null): ?array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, $schemaKey, '');
 		if ($register === '' || $schema === '') {
-			return false;
+			return ['status' => 500];
 		}
 
 		return $this->landed(
@@ -542,28 +564,28 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 			),
 			schemaKey: $schemaKey
 		);
-	}//end write()
+	}//end writeRefusal()
 
 	/**
-	 * Run a save; a failure is logged and answers false.
+	 * Run a save; a failure is logged and answers its refusal.
 	 *
 	 * @param callable(): mixed $save      The save.
 	 * @param string            $schemaKey The app-config key of the schema, for the log.
 	 *
-	 * @return bool True when the write landed.
+	 * @return array{status: int, error?: string}|null Null when the write landed.
 	 */
-	private function landed(callable $save, string $schemaKey): bool {
+	private function landed(callable $save, string $schemaKey): ?array {
 		try {
 			$save();
 
-			return true;
+			return null;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'ProgrammePortfolioService: the write failed',
 				['schemaKey' => $schemaKey, 'exception' => $e->getMessage()]
 			);
 
-			return false;
+			return ValidationRefusal::from(failure: $e) ?? ['status' => 500];
 		}
 	}//end landed()
 }//end class

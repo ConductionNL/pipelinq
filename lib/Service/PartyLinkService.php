@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PartyLinkServiceInterface;
+use OCA\Pipelinq\Service\Support\ValidationRefusal;
 use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -117,9 +118,9 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	private function saveLink(array $draft): array {
 		$link = $draft + ['validFrom' => (new DateTimeImmutable('today'))->format('Y-m-d')];
 
-		$saved = $this->write(object: $link);
-		if ($saved === false) {
-			return ['status' => 500, 'error' => 'The party link could not be saved.'];
+		$refusal = $this->write(object: $link);
+		if ($refusal !== null) {
+			return $refusal + ['error' => 'The party link could not be saved.'];
 		}
 
 		return ['status' => 201, 'partyLink' => $link];
@@ -148,8 +149,9 @@ class PartyLinkService implements PartyLinkServiceInterface {
 
 		$data['validUntil'] = (new DateTimeImmutable('today'))->format('Y-m-d');
 
-		if ($this->write(object: $data, uuid: $linkId) === false) {
-			return ['status' => 500, 'error' => 'The party link could not be ended.'];
+		$refusal = $this->write(object: $data, uuid: $linkId);
+		if ($refusal !== null) {
+			return $refusal + ['error' => 'The party link could not be ended.'];
 		}
 
 		return ['status' => 200, 'partyLink' => $data];
@@ -203,7 +205,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 		$landed = [];
 		foreach ($accepted as $row) {
 			$link = ['party' => $row['party'], 'kind' => $row['kind']] + $record + ['validFrom' => (new DateTimeImmutable('today'))->format('Y-m-d')];
-			if ($this->write(object: $link) === true) {
+			if ($this->write(object: $link) === null) {
 				$landed[] = $link;
 			}
 		}
@@ -214,18 +216,24 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	/**
 	 * Save one party link.
 	 *
+	 * A link that fails its schema is refused with 422 and OpenRegister's
+	 * message, which names the field; any other failure is a 500 without an
+	 * error, which the caller words.
+	 *
 	 * @param array<string, mixed> $object The link.
 	 * @param string|null $uuid The link's uuid, for an update.
 	 *
-	 * @return bool True when the write landed.
+	 * @return array{status: int, error?: string}|null Null when the write landed.
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
-	private function write(array $object, ?string $uuid = null): bool {
+	private function write(array $object, ?string $uuid = null): ?array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyLink_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('PartyLinkService: the party link surface is not configured');
 
-			return false;
+			return ['status' => 500];
 		}
 
 		try {
@@ -237,14 +245,14 @@ class PartyLinkService implements PartyLinkServiceInterface {
 				)
 			);
 
-			return true;
+			return null;
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'PartyLinkService: the party link could not be saved',
 				['exception' => $e->getMessage()]
 			);
 
-			return false;
+			return ValidationRefusal::from(failure: $e) ?? ['status' => 500];
 		}
 	}//end write()
 }//end class

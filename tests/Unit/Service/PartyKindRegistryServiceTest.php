@@ -24,11 +24,14 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\Pipelinq\Service\PartyKindRegistryService;
 use OCA\Pipelinq\Service\PartyLinkService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
+use Throwable;
 
 /**
  * Tests for the party kind vocabulary, the acceptance and the refusals.
@@ -461,4 +464,44 @@ class PartyKindRegistryServiceTest extends TestCase {
 			$registry->judgeBatch(recordType: 'dossiq:zaak:subsidie', recordId: 'zaak-9', rows: [['party' => ' party-3 ', 'kind' => 'aanvrager'], ['party' => 'party-4', 'kind' => 'aanvrager']])
 		);
 	}//end testTheExactAnswersOfALink()
+
+	/**
+	 * A link that fails its schema is refused with 422 and the message that
+	 * names the field, not a 500 that says nothing; any other failure stays 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
+	 */
+	public function testALinkFailingItsSchemaIsRefusedNamingTheField(): void {
+		$this->acceptances = [];
+
+		$refused = $this->linkWithSaveFailing(failure: new ValidationException(message: "The required properties (recordId) are missing"));
+		$this->assertSame(expected: ['status' => 422, 'error' => 'The required properties (recordId) are missing'], actual: $refused);
+
+		$failed = $this->linkWithSaveFailing(failure: new RuntimeException(message: 'database gone'));
+		$this->assertSame(expected: ['status' => 500, 'error' => 'The party link could not be saved.'], actual: $failed);
+	}//end testALinkFailingItsSchemaIsRefusedNamingTheField()
+
+	/**
+	 * Link one party through a service whose save throws.
+	 *
+	 * @param Throwable $failure What the save throws.
+	 *
+	 * @return array<string, mixed> The service's answer.
+	 */
+	private function linkWithSaveFailing(Throwable $failure): array {
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->method('saveObject')->willThrowException(exception: $failure);
+
+		$service = new PartyLinkService(
+			$this->appConfig(),
+			$objectService,
+			$this->registry($objectService),
+			$this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		return $service->link(recordType: 'dossiq:zaak:subsidie', recordId: 'zaak-1', party: 'party-1', kind: 'aanvrager');
+	}//end linkWithSaveFailing()
 }//end class
