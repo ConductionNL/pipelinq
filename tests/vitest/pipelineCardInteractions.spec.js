@@ -104,9 +104,10 @@ describe('opening the card', () => {
 	it('is not a button around other controls: its title is the button (WCAG 4.1.2, #4428)', async () => {
 		const w = await mountCard()
 
-		// axe nested-interactive: a role=button may not hold the menu and the badge.
-		expect(w.attributes('role')).toBeUndefined()
-		expect(w.attributes('tabindex')).toBeUndefined()
+		// axe nested-interactive: a role=button may not hold the menu and the
+		// badge. A group may, and tabindex -1 keeps it out of the Tab order.
+		expect(w.attributes('role')).toBe('group')
+		expect(w.attributes('tabindex')).toBe('-1')
 		const title = w.find('.pipeline-card__title')
 		expect(title.element.tagName).toBe('BUTTON')
 		expect(title.attributes('type')).toBe('button')

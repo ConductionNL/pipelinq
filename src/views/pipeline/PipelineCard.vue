@@ -9,13 +9,15 @@
 			'pipeline-card--board': boardLook,
 			'pipeline-card--stale': boardLook && isStaleItem,
 		}"
+		role="group"
+		tabindex="-1"
 		@click="$emit('open', item, $event)"
 		@auxclick="$emit('open', item, $event)"
 		@keydown.enter="openOnEnter"
 		@keydown.space="openOnSpace">
-		<!-- The card is not itself a button: it holds the menu and the score
+		<!-- The card is a group, not a button: it holds the menu and the score
 		     badge, and a button may not hold other controls (WCAG 4.1.2,
-		     #4428). Its title is the one control that opens it; a click
+		     #4428). Its title is the one Tab stop that opens it; a click
 		     anywhere else on the card still opens it for the mouse. -->
 		<!-- Header: what it is and what it is called, with its menu in the row
 		     so nothing can slide underneath it. -->
