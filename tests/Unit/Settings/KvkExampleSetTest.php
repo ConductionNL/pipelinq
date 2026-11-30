@@ -134,4 +134,42 @@ class KvkExampleSetTest extends TestCase {
 			self::assertNotSame(expected: 'interaction', actual: $tickets[$parent]['ticketType'], message: $key);
 		}
 	}//end testEveryContactMomentHasAParentQuestion()
+
+	/**
+	 * A ticket's case links each name a lookup of that ticket that finds one dossiq case by its identifier,
+	 * and a contact moment keeps its primary case in its set and mirrors it onto caseReference.
+	 *
+	 * @return void
+	 */
+	public function testEveryCaseLinkFindsItsCaseByIdentifier(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+		self::assertContains(needle: 'dossiq', haystack: ($set['after'] ?? []));
+
+		$linked = [];
+		foreach ($set['objects'] as $object) {
+			if ($object['schema'] !== 'ticket' || isset($object['data']['caseReference']) === false) {
+				continue;
+			}
+
+			$data  = $object['data'];
+			$refs  = ($data['caseReferences'] ?? [$data['caseReference']]);
+			$cases = [];
+			foreach ($refs as $ref) {
+				self::assertMatchesRegularExpression(pattern: '/^\{\{lookup:[a-z0-9]+\}\}$/', string: $ref, message: $object['key']);
+				$lookup = $object['lookups'][substr($ref, 9, -2)];
+				self::assertSame(expected: ['dossiq', 'case'], actual: [$lookup['register'], $lookup['schema']], message: $object['key']);
+				self::assertMatchesRegularExpression(pattern: '/^HR-\d{4}-\d{4}$/', string: $lookup['where']['identifier'], message: $object['key']);
+				$cases[] = $lookup['where']['identifier'];
+			}
+
+			if ($data['ticketType'] === 'interaction') {
+				self::assertSame(expected: $data['primaryCaseReference'], actual: $data['caseReference'], message: $object['key']);
+				self::assertContains(needle: $data['primaryCaseReference'], haystack: $refs, message: $object['key']);
+			}
+
+			$linked[$data['reference']] = $cases;
+		}//end foreach
+
+		self::assertSame(expected: ['HR-2026-0388', 'HR-2026-0393'], actual: ($linked['KC-2026-2231'] ?? []));
+	}//end testEveryCaseLinkFindsItsCaseByIdentifier()
 }//end class
