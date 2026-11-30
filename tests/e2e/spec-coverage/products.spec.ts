@@ -39,7 +39,7 @@ test('Products: list table and primary actions render', async ({ page }) => {
 	await navClick(page, 'Products', /\/products/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Product' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'New product' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -55,7 +55,7 @@ test('Products: Add Product opens a create modal with a form', async ({ page }) 
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Product' })
+		.getByRole('button', { name: 'New product' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })
