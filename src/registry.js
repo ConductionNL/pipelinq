@@ -291,6 +291,7 @@ import RetentionReviewView from './views/settings/RetentionReview.vue'
 import SocialAccountsView from './views/social/SocialAccountsView.vue'
 import SocialPerformanceView from './views/social/SocialPerformanceView.vue'
 import SocialPostFormView from './views/social/SocialPostFormView.vue'
+import MobileTimerView from './views/timer/MobileTimer.vue'
 // --- Store — REMOTE objects, which the object-backed index renderer
 //     cannot address (ADR-080). ---
 import WerkplekClientSelect from './views/werkplek/widgets/WerkplekClientSelect.vue'
@@ -1167,6 +1168,13 @@ const registry = {
 		kind: 'page',
 		component: SearchQueriesView,
 		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
+	},
+
+	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobiel). ---
+	MobileTimerView: {
+		kind: 'page',
+		component: MobileTimerView,
+		_note: 'Start, Pause and Stop on a client or a lead, also offline: nextcloud-vue CnTimeCapture books a TimeManager time entry through OpenRegister and keeps it in the offline queue pipelinq-time until there is a connection.',
 	},
 
 	// --- Personal booking link (specify-capability-rows 34.1, board PqBoekingslink). ---
