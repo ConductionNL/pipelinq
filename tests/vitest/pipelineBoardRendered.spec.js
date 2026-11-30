@@ -232,7 +232,8 @@ describe('the pipeline board as drawn', () => {
 
 		const total = wrapper.findAll('.column-value--clickable')[0]
 		expect(total.text()).toBe(`EUR ${(350).toLocaleString()}`)
-		// The accessible name starts with the visible total (WCAG 2.5.3).
+		// WCAG 2.5.3 Label in name (#4427): the accessible name starts with
+		// the amount the button shows.
 		expect(total.attributes('aria-label')).toBe(
 			`EUR ${(350).toLocaleString()}, show product breakdown for New`,
 		)

@@ -12,12 +12,6 @@
 			"rule": "color-contrast",
 			"target": ".cn-related-objects-widget__link",
 			"change": "#4425 (1.4.3): nextcloud-vue CnRelatedObjectsWidget link colour on Nextcloud 34"
-		},
-		{
-			"page": "Pipeline",
-			"rule": "nested-interactive",
-			"target": ".kanban-column > .kanban-column__body.kanban-drop--target > .pipeline-card.pipeline-card--board[data-draggable=\"true\"]",
-			"change": "#4428 (4.1.2): the board card is a button that holds its own actions"
 		}
 	]
 }

@@ -169,7 +169,12 @@ test.describe('My work quick actions', () => {
 			.first()
 			.click()
 		await page.keyboard.type(clientName)
-		await page.getByRole('option', { name: clientName }).first().click()
+		// Exact: while the search has not answered, the picker's only option is
+		// the one that creates a new client with the typed name.
+		await page
+			.getByRole('option', { name: clientName, exact: true })
+			.first()
+			.click({ timeout: 30_000 })
 		await dialog
 			.getByRole('button', { name: /^(Save|Create)/ })
 			.first()
