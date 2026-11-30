@@ -50,6 +50,12 @@ async function openQuickLog(page: Page) {
 	expect(id, 'the client row must carry its id').toBeTruthy()
 	await page.goto(`/apps/pipelinq/clients/${id}`)
 
+	// The quick log is a card on top of the Contact moments tab.
+	await page
+		.locator('#content-vue')
+		.getByRole('tab', { name: /^Contact moments/ })
+		.click({ timeout: 30000 })
+
 	const client = page.locator('[data-testid="contactmoment-form-client"]')
 	await expect(
 		client,
