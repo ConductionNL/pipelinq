@@ -64,6 +64,10 @@
 			"type": "index",
 			"title": "Connection audit",
 			"config": {
+				"_paginationNote": "PqConnectionCheck draws five accounts a page (\"5 van 42\") with the pager under them.",
+				"pagination": {
+					"limit": 5
+				},
 				"register": "pipelinq",
 				"schema": "socialConnection",
 				"documentationUrl": "https://pipelinq.conduction.nl",
