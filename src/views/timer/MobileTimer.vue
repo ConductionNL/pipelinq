@@ -206,17 +206,6 @@ export default {
 	max-width: 100%;
 }
 
-/*
- * Start, Pause and Stop are touch targets of at least 48 x 48 px (REQ-003,
- * board PqMobiel). CnTimeCapture declares that floor, but NcButton's own
- * `.button-vue` rule has the same specificity, loads later and wins (live at
- * 375 px: 65 x 34 px), so the page restates it one level deeper.
- */
-.mobile-timer__capture :deep(.cn-time-capture__button) {
-	min-width: 96px;
-	min-height: 48px;
-}
-
 .mobile-timer__booked {
 	margin: 0;
 	text-align: center;

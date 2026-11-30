@@ -868,8 +868,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.268.1",
-      "bom-ref": "pipelinq@0.1.0|@conduction/nextcloud-vue@2.268.1",
+      "version": "2.269.1",
+      "bom-ref": "pipelinq@0.1.0|@conduction/nextcloud-vue@2.269.1",
       "licenses": [
         {
           "license": {
@@ -877,15 +877,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.268.1",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.269.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.268.1.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.269.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "bb6959d5a2ec3767f1e742fdbe6db988d02ccd4d00f0bc90cd7d159d4d2fdcb3f13ffc987d9bca80c812d86f5d27c240a4166173b69e64d9e8c9c9880686626f"
+              "content": "8f1910ab17eb0eeae4b4c20f8d259c945afbddcf1735fdb5ebea7d386f8c27cc3beefdc55a2b11e1683cfb63e768d26df3ed374c9c05548bdc4c25d923f2c1c3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -902,7 +902,7 @@
           "type": "library",
           "name": "commander",
           "version": "14.0.3",
-          "bom-ref": "pipelinq@0.1.0|@conduction/nextcloud-vue@2.268.1|commander@14.0.3",
+          "bom-ref": "pipelinq@0.1.0|@conduction/nextcloud-vue@2.269.1|commander@14.0.3",
           "licenses": [
             {
               "license": {
