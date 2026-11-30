@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\PosTransactionService;
@@ -146,24 +147,24 @@ class Phase0FakeObjectService {
 /**
  * Fake OR Schema entity exposing the magic getId() the slug-resolver calls.
  */
-class Phase0FakeSchema {
+class Phase0FakeSchema extends Schema {
 	/**
 	 * Constructor.
 	 *
-	 * @param int|string $id The numeric schema id.
+	 * @param int $fakeId The numeric schema id.
 	 */
 	public function __construct(
-		private int|string $id,
+		private int $fakeId,
 	) {
 	}//end __construct()
 
 	/**
 	 * The numeric schema id.
 	 *
-	 * @return int|string The id.
+	 * @return int The id.
 	 */
-	public function getId(): int|string {
-		return $this->id;
+	public function getId(): int {
+		return $this->fakeId;
 	}//end getId()
 }//end class
 
@@ -201,7 +202,7 @@ class Phase0FakeSchemaMapper extends SchemaMapper {
 		?array $_extend = [],
 		bool $_rbac = true,
 		bool $_multitenancy = true,
-	): Phase0FakeSchema {
+	): Schema {
 		if (isset($this->idsBySlug[(string)$id]) === false) {
 			throw new \RuntimeException('unknown schema slug ' . $id);
 		}
