@@ -168,3 +168,15 @@ describe('the card menu', () => {
 		expect(w.vm.priorityMenuOpen).toBe(false)
 	})
 })
+
+describe('the board-look card', () => {
+	it('carries the lead score, as board PqPipeline draws it under the chance', async () => {
+		const w = shallowMount(PipelineCard, {
+			props: { item: { ...item, value: 18000 }, boardLook: true },
+			global: { mocks: { t: globalThis.t, n: globalThis.n }, stubs: { NcActions: false } },
+		})
+		await flushPromises()
+		expect(w.classes()).toContain('pipeline-card--board')
+		expect(w.findComponent({ name: 'LeadScoreBadge' }).exists()).toBe(true)
+	})
+})

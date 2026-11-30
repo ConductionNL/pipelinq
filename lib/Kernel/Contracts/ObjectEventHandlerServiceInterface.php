@@ -42,7 +42,7 @@ interface ObjectEventHandlerServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
 	public function handleCreated(object $objectEntity): void;
 
@@ -54,7 +54,7 @@ interface ObjectEventHandlerServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-crm-automation-triggers
 	 */
 	public function handleUpdated(object $newObject, ?object $oldObject): void;
 }//end interface
