@@ -154,10 +154,14 @@ test.describe('the walk-in queue', () => {
 		await gotoAppRoute(page, '/walk-in')
 		const thirdRow = page.getByRole('row').filter({ hasText: `${STAMP} third` })
 		const left = thirdRow.getByRole('button', { name: 'Left' }).first()
-			.or(thirdRow.getByRole('menuitem', { name: 'Left' }).first())
+		const overflow = thirdRow.getByRole('button', { name: /actions/i }).first()
+		// Wait for the row to render first: right after the page load the
+		// table is still empty, so an immediate isVisible() reads false and the
+		// test went looking for an overflow menu the row does not have.
+		await expect(left.or(overflow)).toBeVisible({ timeout: 15000 })
 		if (!(await left.isVisible())) {
 			// Past the inline actions, Left sits in the row's overflow menu.
-			await thirdRow.getByRole('button', { name: /actions/i }).first().click()
+			await overflow.click()
 		}
 		await page.getByRole('menuitem', { name: 'Left' }).first()
 			.or(thirdRow.getByRole('button', { name: 'Left' }).first())
