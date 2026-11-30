@@ -8,7 +8,7 @@
  * offline queue `pipelinq-time`, and the page can be added to a phone's home
  * screen. Pipelinq keeps no time entry schema of its own.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1
  */
 
 import { mount } from '@vue/test-utils'
