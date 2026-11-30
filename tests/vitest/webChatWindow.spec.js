@@ -63,6 +63,42 @@ async function mount(answers, storage = fakeStorage()) {
 }
 
 describe('the website chat window', () => {
+	it('keeps a message sent before the chat has started, and posts it once the chat is there', async () => {
+		const root = document.createElement('main')
+		document.body.append(root)
+		let answerStart
+		const calls = []
+		const fetch = vi.fn((url, init) => {
+			calls.push({ url, body: JSON.parse(init.body) })
+			if (url === '/start') {
+				return new Promise((resolve) => {
+					answerStart = () => resolve({ ok: true, status: 201, json: async () => ({ conversation: 'c-1', secret: 's-1', mode: 'person' }) })
+				})
+			}
+			return Promise.resolve({ ok: true, status: 200, json: async () => ({ state: 'waiting', messages: [{ id: 'm1', author: 'visitor', body: 'Paspoort?', at: '2026-11-17T10:00:00+00:00' }] }) })
+		})
+		const chat = createChatWindow(root, config, {
+			fetch,
+			storage: fakeStorage(),
+			texts: windowTexts((text) => text),
+			locale: 'nl',
+			setInterval: vi.fn(() => 7),
+			clearInterval: vi.fn(),
+		})
+
+		chat.elements.input.value = 'Paspoort?'
+		chat.elements.form.dispatchEvent(new Event('submit', { cancelable: true }))
+		await Promise.resolve()
+		expect(calls.map((call) => call.url)).toEqual(['/start'])
+
+		answerStart()
+		await chat.ready
+		await vi.waitFor(() => expect(calls.map((call) => call.url)).toEqual(['/start', '/send']))
+		expect(calls[1].body).toMatchObject({ conversation: 'c-1', secret: 's-1', text: 'Paspoort?' })
+		await vi.waitFor(() => expect(root.querySelector('.pipelinq-web-chat__message--visitor').textContent).toContain('Paspoort?'))
+		expect(chat.elements.input.value).toBe('')
+	})
+
 	it('starts a chat, keeps its secret in sessionStorage only, and sends no cookie', async () => {
 		const { root, fetch, storage } = await mount({ '/start': [{ status: 201, body: { conversation: 'c-1', secret: 's-1', mode: 'assistant', greeting: 'Hallo!' } }] })
 

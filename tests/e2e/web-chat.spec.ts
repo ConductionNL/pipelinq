@@ -37,7 +37,7 @@ import type { APIRequestContext, Browser, BrowserContext, FrameLocator, Page } f
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { gotoAppRoute } from './helpers/pipelinq.ts'
+import { clickHeaderAction, gotoAppRoute } from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -162,6 +162,18 @@ async function useMessagingAccount(): Promise<void> {
 	expect(savedBody.usable, 'the messaging service account is usable').toBe(true)
 }
 
+/**
+ * Open the Queue narrowed to one question: the Queue lists the oldest first, so
+ * a fresh chat ticket is not on the first page of a seeded instance.
+ *
+ * @param page The colleague's page.
+ * @param text The visitor's question.
+ */
+async function queueSearch(page: Page, text: string): Promise<void> {
+	await gotoAppRoute(page, '/queue')
+	await page.getByPlaceholder('Search in this list').fill(text)
+}
+
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
@@ -227,6 +239,10 @@ test.describe('website chat', () => {
 		const chatCookies = cookies.filter((cookie) => /chat/i.test(cookie.name))
 		expect(chatCookies, 'the chat sets no cookie of its own').toEqual([])
 		await context.close()
+
+		// With the assistant off the first message went to a person: clean up its ticket.
+		await expect.poll(async () => (await chatTicket(`E2E-WCH-${RUN} Can I pick up`))?.id ?? '', { timeout: 15_000 }).not.toBe('')
+		tickets.push((await chatTicket(`E2E-WCH-${RUN} Can I pick up`))!.id)
 	})
 
 	test('another site cannot frame the chat (REQ-WCH-001)', async ({ browser }) => {
@@ -265,8 +281,12 @@ test.describe('website chat', () => {
 			'no agent profile is available on this instance, so the chat starts in offline mode (REQ-WCH-005)',
 		)
 
+		// The assistant is off, so the first message already goes to a person:
+		// the window says a colleague is coming and shows no 'talk to a person'
+		// button (that button is for an assistant chat).
 		await say(chat, question)
-		await chat.locator('.pipelinq-web-chat__person').click()
+		await expect(chat.locator('.pipelinq-web-chat__status')).toHaveText(/colleague will be with you|collega/i, { timeout: 15_000 })
+		await expect(chat.locator('.pipelinq-web-chat__person')).toBeHidden()
 
 		// Handover: one chat ticket without an assignee, in the Queue.
 		let ticket: Awaited<ReturnType<typeof chatTicket>> = null
@@ -277,22 +297,28 @@ test.describe('website chat', () => {
 		tickets.push(ticket!.id)
 		expect(ticket!.assignee).toBe('')
 
-		await gotoAppRoute(page, '/queue')
+		await queueSearch(page, question)
 		await expect(page.getByText(question).first()).toBeVisible({ timeout: 30_000 })
 
 		// The colleague takes the chat on the ticket and answers.
+		// Take this chat is a header action of the ticket; the reply box is the
+		// ticket's Website chat tab (the library's conversation widget), as
+		// decided on #3943.
 		await gotoAppRoute(page, `/tickets/${ticket!.id}`)
-		await page.getByTestId('web-chat-take').click()
-		const reply = page.getByTestId('web-chat-reply').locator('textarea, input').first()
-		await reply.fill('I will check that for you')
-		await page.getByTestId('web-chat-send').click()
+		await clickHeaderAction(page, 'Take this chat')
+		await expect.poll(async () => (await chatTicket(question))?.assignee ?? '', { timeout: 15_000 }).toBe(ADMIN.username)
+		await page.getByRole('tab', { name: 'Website chat' }).click()
+		const thread = page.getByTestId('cn-conversation-thread')
+		await expect(thread.getByTestId('cn-conversation-message').filter({ hasText: question })).toBeVisible({ timeout: 30_000 })
+		await thread.getByTestId('cn-conversation-input').fill('I will check that for you')
+		await thread.getByTestId('cn-conversation-send').click()
 
 		// The visitor's window shows the colleague's answer.
 		await expect(chat.locator('.pipelinq-web-chat__message--agent', { hasText: 'I will check that for you' })).toBeVisible({ timeout: 30_000 })
 
 		// The ticket is the colleague's and has left the Queue.
 		await expect.poll(async () => (await chatTicket(question))?.assignee ?? '', { timeout: 15_000 }).toBe(ADMIN.username)
-		await gotoAppRoute(page, '/queue')
+		await queueSearch(page, question)
 		await expect(page.getByText(question)).toHaveCount(0, { timeout: 30_000 })
 
 		await context.close()

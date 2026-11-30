@@ -251,11 +251,18 @@ export function createChatWindow(root, config, deps) {
 	 *
 	 * @param {boolean} handover Whether the visitor asks for a person.
 	 * @return {Promise<void>}
+	 * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-a-visitor-chats-without-an-account-req-wch-002
 	 */
 	async function send(handover) {
 		const text = input.value.trim()
 		const address = email.hidden ? '' : email.value.trim()
 		if (text === '' && address === '' && !handover) {
+			return
+		}
+		// A visitor can type and send before the chat has started; wait for it,
+		// so the first message is not posted without a conversation and lost.
+		await ready
+		if (state.chat === null) {
 			return
 		}
 		const answer = await post(config.sendUrl, { ...state.chat, text, email: address, handover, locale: deps.locale })
@@ -336,5 +343,7 @@ export function createChatWindow(root, config, deps) {
 		state.timer = deps.setInterval(poll, POLL_MS)
 	}
 
-	return { ready: begin(), render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
+	const ready = begin()
+
+	return { ready, render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
 }
