@@ -73,6 +73,8 @@
 				data-testid="pipeline-card-chance">
 				{{ t('pipelinq', '{percent}% chance', { percent: chance }) }}
 			</span>
+			<!-- The board draws the lead's score band and points under the chance. -->
+			<LeadScoreBadge v-if="entityType === 'lead'" :lead="item" compact />
 			<div class="pipeline-card__foot">
 				<span class="pipeline-card__age" :class="{ 'pipeline-card__age--stale': isStaleItem }">
 					{{ n('pipelinq', '%n day in stage', '%n days in stage', daysAge) }}
