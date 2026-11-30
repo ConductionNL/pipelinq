@@ -64,15 +64,13 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
+	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
-		// Shared vendor chunks emitted by webpack splitChunks. Util::addScript
-		// dedupes by (app, file), so the order across widgets settles on:
-		// vendor → nc-vue → widget JS, which is the dependency order.
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-vendor');
-		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-shared-nc-vue');
-		// nextcloud-vue's stylesheet, copied to css/ by the build (webpack.config.js).
-		Util::addStyle(AppIdentity::APP_ID, 'nextcloud-vue');
+		// Only the widget's small registrar: Nextcloud runs load() for every enabled
+		// widget on every Dashboard, shown or not. Vue, pinia, the widget component,
+		// the shared nextcloud-vue code and its stylesheet load when the Dashboard
+		// draws the widget (src/mountDashboardWidget.js).
 		Util::addScript(AppIdentity::APP_ID, AppIdentity::APP_ID . '-' . $this->scriptEntry());
 		Util::addStyle(AppIdentity::APP_ID, 'dashboardWidgets');
 	}//end load()
