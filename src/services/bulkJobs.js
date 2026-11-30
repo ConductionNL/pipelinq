@@ -187,6 +187,35 @@ export async function commitJob(id) {
 	return data
 }
 
+/** The states a committed job ends in; `running` and `cancelling` are still under way. */
+const SETTLED_STATES = ['completed', 'failed', 'cancelled', 'paused']
+
+/**
+ * Read a job until it has settled. OpenRegister answers a commit with the job
+ * still `running` and writes it from its background runner, so the list only
+ * reads the new values once the job has settled.
+ *
+ * @param {string|number} id The job id.
+ * @param {object} [options] Polling options.
+ * @param {number} [options.timeoutMs] How long to wait before giving up.
+ * @param {number} [options.intervalMs] How long to wait between reads.
+ * @return {Promise<{job: object|null, settled: boolean}>} The last job read, and whether it settled.
+ * @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md#requirement-clients-and-contacts-can-be-changed-in-bulk-req-cbe-001
+ */
+export async function waitForJob(id, { timeoutMs = 60000, intervalMs = 1500 } = {}) {
+	const deadline = Date.now() + timeoutMs
+	for (;;) {
+		const { data: job } = await axios.get(generateUrl(`${JOBS_BASE}/${id}`))
+		if (SETTLED_STATES.includes(job?.state)) {
+			return { job, settled: true }
+		}
+		if (Date.now() >= deadline) {
+			return { job, settled: false }
+		}
+		await new Promise((resolve) => setTimeout(resolve, intervalMs))
+	}
+}
+
 /**
  * Ask OpenRegister for the reversal of a job: a new previewed job that writes
  * the prior values back, not yet committed.

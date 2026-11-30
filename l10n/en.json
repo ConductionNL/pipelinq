@@ -10714,6 +10714,7 @@
         "Unknown search field: '%s'. Allowed: name, email, phone.": "Unknown search field: '%s'. Allowed: name, email, phone.",
         "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.",
         "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.",
+        "The change is still running. Bulk changes shows when it is done.": "The change is still running. Bulk changes shows when it is done.",
         "App": "App",
         "Elsewhere": "Elsewhere",
         "How long a handed-over chat waits for a colleague before the visitor is asked for an email address.": "How long a handed-over chat waits for a colleague before the visitor is asked for an email address.",

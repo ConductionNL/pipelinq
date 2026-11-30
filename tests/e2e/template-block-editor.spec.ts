@@ -24,31 +24,36 @@ import { gotoAppRoute } from './helpers/pipelinq.ts'
 
 const STAMP = Date.now().toString(36)
 const NAME = `E2E round trip ${STAMP}`
-const BLOCK_TYPES = [
-	'heading',
-	'text',
-	'image',
-	'button',
-	'articles',
-	'divider',
-	'spacer',
-]
-
 /**
- * The block types in the editor's list, top to bottom, leaving out the palette
- * buttons and the fixed footer.
+ * The block types in the editor, top to bottom. The editor is nextcloud-vue
+ * CnBlockListEditor: each block's row starts with a button named after its
+ * type ("Heading", "Text", ...), which opens its properties.
  *
  * @param editor The block editor.
+ * @return The types, lower case.
  */
 async function blockOrder(editor: Locator): Promise<string[]> {
-	const ids = await editor
-		.locator('[data-testid^="mail-block-"]')
-		.evaluateAll((nodes) =>
-			nodes.map((node) => node.getAttribute('data-testid') ?? ''),
-		)
-	return ids
-		.map((id) => id.replace(/^mail-block-/, ''))
-		.filter((type) => BLOCK_TYPES.includes(type))
+	const names = await editor
+		.getByRole('list', { name: 'Blocks' })
+		.getByTestId('cn-block-list-toggle')
+		.allTextContents()
+	return names.map((name) => name.trim().toLowerCase())
+}
+
+/**
+ * Open a block's properties unless they are open already.
+ *
+ * @param editor The block editor.
+ * @param type The block's visible type, e.g. "Heading".
+ */
+async function openBlock(editor: Locator, type: string): Promise<void> {
+	const toggle = editor
+		.getByRole('list', { name: 'Blocks' })
+		.getByRole('button', { name: type, exact: true })
+		.last()
+	if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+		await toggle.click()
+	}
 }
 
 test.describe('template block editor round trip', () => {
@@ -65,26 +70,22 @@ test.describe('template block editor round trip', () => {
 		await page.getByLabel('Template name').fill(NAME)
 
 		// A new template starts with a heading, a text and the footer.
-		await editor
-			.getByTestId('mail-block-heading')
-			.locator('.mail-block-editor__select')
-			.click()
+		await openBlock(editor, 'Heading')
 		await page.getByLabel('Heading text').fill(`Autumn news ${STAMP}`)
 
 		// It also starts with a text block, below the heading.
-		await editor
-			.getByTestId('mail-block-text')
-			.locator('.mail-block-editor__select')
-			.click()
+		await openBlock(editor, 'Text')
 		const text = page.getByLabel('Text', { exact: true })
 		await text.click()
 		await page.keyboard.type(`Our opening hours change ${STAMP}`)
 
-		await editor.getByTestId('mail-block-add-button').click()
+		const palette = editor.getByRole('group', { name: 'Add a block' })
+		await palette.getByRole('button', { name: 'Button', exact: true }).click()
+		await openBlock(editor, 'Button')
 		await page.getByLabel('Button text').fill('Read more')
 		await page.getByLabel('Link (https://)').fill('https://www.example.nl')
 
-		await editor.getByTestId('mail-block-add-articles').click()
+		await palette.getByRole('button', { name: 'Articles', exact: true }).click()
 
 		const before = await blockOrder(editor)
 		expect(before).toEqual(['heading', 'text', 'button', 'articles'])
@@ -103,23 +104,19 @@ test.describe('template block editor round trip', () => {
 		await expect(page.getByText(NAME).first()).toBeVisible({ timeout: 30_000 })
 
 		// Reopen and read the same blocks back, in the same order.
-		await page.getByText(NAME).first().click()
-		await page.getByRole('button', { name: 'Edit' }).first().click()
+		// A press on the row selects it in the board-look table; Edit is in
+		// the row's Actions menu.
+		await page.getByRole('button', { name: `Actions for ${NAME}` }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const reopened = page.getByTestId('template-block-editor')
 		await expect(reopened).toBeVisible({ timeout: 30_000 })
 		expect(await blockOrder(reopened)).toEqual(before)
 
-		await reopened
-			.getByTestId('mail-block-heading')
-			.locator('.mail-block-editor__select')
-			.click()
+		await openBlock(reopened, 'Heading')
 		await expect(page.getByLabel('Heading text')).toHaveValue(
 			`Autumn news ${STAMP}`,
 		)
-		await reopened
-			.getByTestId('mail-block-button')
-			.locator('.mail-block-editor__select')
-			.click()
+		await openBlock(reopened, 'Button')
 		await expect(page.getByLabel('Button text')).toHaveValue('Read more')
 		await expect(page.getByLabel('Link (https://)')).toHaveValue(
 			'https://www.example.nl',
