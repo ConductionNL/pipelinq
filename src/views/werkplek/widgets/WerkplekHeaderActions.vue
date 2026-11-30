@@ -258,7 +258,7 @@ export default {
 	gap: 8px;
 }
 
-/* The call's running time as its own amber chip (PqWerkplekKlant). */
+/* The call's running time as its own amber chip (PqWorkspaceCustomer). */
 .werkplek-header-actions__timer {
 	display: inline-flex;
 	align-items: center;

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The client page's Activity card as PqKlant and PqOrganisatie draw it: the
+ * The client page's Activity card as PqCustomer and PqOrganisation draw it: the
  * last card of the overview, with Link email and Compose in Mail in its
  * header, a chip per kind, the internal-note box and the feed rows. The
  * library's timeline widget draws it from /api/timeline; pipelinq's own

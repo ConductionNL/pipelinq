@@ -3,7 +3,7 @@
 
 /**
  * Linking a ticket a website form made to a client and a contact person
- * (PqAanvraagOmzetten, decision 179): what the visitor typed, the plan the
+ * (PqConvertRequest, decision 179): what the visitor typed, the plan the
  * colleague's choices make, and running it through injected writes so the
  * dialog stays thin and the order is testable.
  *

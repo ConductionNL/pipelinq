@@ -8,7 +8,7 @@ In the board look the open tab's panel on the newsletter results page MUST be a 
 
 #### Scenario: the Overview tab
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against board PqNieuwsbriefPrestaties covers the drawn tab.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against board PqNewsletterPerformance covers the drawn tab.
 
 - GIVEN the board look
 - WHEN the user opens the newsletter results page
@@ -34,7 +34,7 @@ On the A/B testing tab each variant card MUST show the subject of the template i
 
 #### Scenario: a decided A/B test
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against boards PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving covers the drawn cards.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against boards PqNewsletterABTest and PqNewsletterAttribution covers the drawn cards.
 
 - GIVEN an A/B pair with 500 or more delivered per variant, sent more than a day ago
 - WHEN the user opens the A/B testing tab

@@ -2,10 +2,10 @@
 
 ## Why
 
-pl4 on boards PqKassabon (7) and PqKassadienst (4): the side History card lists what happened in words ("Aangemaakt door
+pl4 on boards PqReceipt (7) and PqTillShift (4): the side History card lists what happened in words ("Aangemaakt door
 Pieter Jansen", "Bevestigd", "Gesloten en geteld"). Live printed the raw audit action, "update", with "System" under
 it. The Dq history cards solve this with the audit-trail card's `actionLabels` and `changeLabels`, drawn stacked and
-compact (DqTaak, the LHS recommendation).
+compact (DqTask, the LHS recommendation).
 
 ## What changes
 

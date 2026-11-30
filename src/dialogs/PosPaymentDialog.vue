@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - PosPaymentDialog (PqKassaAfrekenen): receives the payment for a sale. The
+  - PosPaymentDialog (PqPointOfSaleCheckout): receives the payment for a sale. The
   - total is split over the customer's loyalty points, gift cards and the
   - rest at the chosen payment method; checking out is possible once the
   - parts add up. A gift card can be added, its balance checked, or a new

@@ -11,7 +11,7 @@ The transaction card on a POS receipt SHALL show Identifier, Status, Cashier, Ti
 Settled in that order, three to a row. Created and Settled SHALL be read-only. The Totals side card SHALL draw each
 label beside its value, at the start of the column. The receipt card's print and email buttons SHALL be tonal pills.
 
-#### Scenario: Board PqKassabon
+#### Scenario: Board PqReceipt
 
 - **WHEN** a user opens a settled POS transaction
 - **THEN** the Transactie card reads Kenmerk, Status, Kassamedewerker, Kassa, Prijsweergave, Klant, Aangemaakt, Afgerekend

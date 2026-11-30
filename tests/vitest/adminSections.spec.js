@@ -116,7 +116,7 @@ describe('the admin surfaces that were in-app routes', () => {
 	})
 })
 
-describe('the PqBeheer labels as the board draws them', () => {
+describe('the PqAdmin labels as the board draws them', () => {
 	it('saves the lead management section with "Lead-instellingen opslaan"', () => {
 		expect(sections.leadManagement.saveLabel).toBe('Save lead settings')
 		expect(nl.translations['Save lead settings']).toBe('Lead-instellingen opslaan')

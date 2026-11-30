@@ -4,7 +4,7 @@ kind: code
 
 ## Why
 
-The boards PqOfferte and PqLead draw the lines of a quote and of a lead as a table you edit in place: pick a product, change the quantity, price and discount, and see the line total and the sum. nextcloud-vue now offers this as `CnChildRecordsField` (the `child-records` form widget), with computed columns, totals and adding rows from a product search.
+The boards PqQuote and PqLead draw the lines of a quote and of a lead as a table you edit in place: pick a product, change the quantity, price and discount, and see the line total and the sum. nextcloud-vue now offers this as `CnChildRecordsField` (the `child-records` form widget), with computed columns, totals and adding rows from a product search.
 
 ## What Changes
 

@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The contact page as board PqContactpersoon draws it: one strip with every
+ * The contact page as board PqContactPerson draws it: one strip with every
  * list and panel the person has (History last), Overview as one card of
  * headed sections (details, deals, relationships, channels), and a short side
  * column (open deals, related, the three newest changes).

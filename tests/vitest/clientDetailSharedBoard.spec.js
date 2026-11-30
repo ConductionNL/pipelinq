@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The parts boards PqKlant and PqOrganisatie share on ClientDetail: Log
+ * The parts boards PqCustomer and PqOrganisation share on ClientDetail: Log
  * contact and New request as header buttons, the contact strip and the six
  * figures in a band across the page (the side column starts at the tabs),
  * the type pill in teal, and the contact channels and relations compact in

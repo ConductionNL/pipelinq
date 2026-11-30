@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqOrganisatie Hoofdcontact: the side card under KvK and address shows the
+ * PqOrganisation Hoofdcontact: the side card under KvK and address shows the
  * organisation's main contact (initials, name, role, e-mail) and links to the
  * Contact persons tab.
  */

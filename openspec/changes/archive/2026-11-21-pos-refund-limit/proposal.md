@@ -27,5 +27,5 @@ so a till user cannot hand back two euros without calling one.
 
 ## Impact
 
-- `lib/Lifecycle/PosRefundManagerGuard.php`, the POS settings (board PqBeheerKassa), the refund
-  screen (board PqKassaRetour). Not built yet: the matrix row moves to `specified`.
+- `lib/Lifecycle/PosRefundManagerGuard.php`, the POS settings (board PqAdminPointOfSale), the refund
+  screen (board PqPointOfSaleReturn). Not built yet: the matrix row moves to `specified`.

@@ -2,7 +2,7 @@
 SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
-Look a caller up in the BRP from the new request dialog (board PqNieuwVerzoek,
+Look a caller up in the BRP from the new request dialog (board PqNewRequest,
 "Opzoeken in de BRP"). The handler gives the BSN, the reason and the purpose
 binding the law asks for; POST /api/brp/lookup checks the handler's BRP access,
 asks the BRP and writes the audit record. The found person is handed to the

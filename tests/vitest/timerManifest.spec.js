@@ -7,7 +7,7 @@
  * theming app already puts one there, so the timer points that link at its
  * own manifest while it is open and puts it back after.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
  */
 
 import { afterEach, describe, expect, it } from 'vitest'

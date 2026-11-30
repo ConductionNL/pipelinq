@@ -182,7 +182,7 @@ export default {
 	},
 
 	props: {
-		/** Drawn as a section of the search insight page: no own header (board PqZoekinzicht). */
+		/** Drawn as a section of the search insight page: no own header (board PqSearchInsights). */
 		embedded: {
 			type: Boolean,
 			default: false,
@@ -205,7 +205,7 @@ export default {
 	computed: {
 		/**
 		 * The watch columns: every data column sorts and filters the rows the
-		 * section holds, as board PqZoekinzicht draws the heads; cells wrap.
+		 * section holds, as board PqSearchInsights draws the heads; cells wrap.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads
@@ -546,7 +546,7 @@ export default {
 }
 
 /* On the search insight page the watches sit flush in the section card, as
-   board PqZoekinzicht draws them. */
+   board PqSearchInsights draws them. */
 .competitors--embedded {
 	padding: 0;
 

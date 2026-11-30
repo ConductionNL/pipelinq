@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's links between the Nieuwsbrief ondernemers and the people and businesses on it, in the Zuiddrecht set. Each of the six subscriptions names its client or contact, so PqMailinglijst's subscriber rows read by name, and Joke Smit is one contact person (Sportclub Zuiddrecht 1958) for her newsletter subscription and her two Sportclub deals. These are changes, because the subscriptions and one deal are declared before the records they name. Mohammed El Amrani, who unsubscribed in June, gets a contact person here.",
+	"$comment": "pipelinq's links between the Nieuwsbrief ondernemers and the people and businesses on it, in the Zuiddrecht set. Each of the six subscriptions names its client or contact, so PqMailingList's subscriber rows read by name, and Joke Smit is one contact person (Sportclub Zuiddrecht 1958) for her newsletter subscription and her two Sportclub deals. These are changes, because the subscriptions and one deal are declared before the records they name. Mohammed El Amrani, who unsubscribed in June, gets a contact person here.",
 	"objects": [
 		{
 			"key": "contact-mohammed-elamrani",

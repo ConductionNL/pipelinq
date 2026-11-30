@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The "Contacts" section of the user settings dialog (board PqPersoonlijk),
+ * The "Contacts" section of the user settings dialog (board PqPersonal),
  * mounted with axios and the Nextcloud components replaced: it shows the
  * sync status, saves the write-back switch, runs a full sync and names the
  * records that failed, and App.vue places it before "Email and calendar".

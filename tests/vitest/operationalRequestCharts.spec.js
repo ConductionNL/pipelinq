@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The operational dashboard's request charts as the board draws them (pl2
- * PqOperationeel): requests by status as a bar list of named statuses, and
+ * PqOperations): requests by status as a bar list of named statuses, and
  * requests by category as the three largest plus "Other". Needs nc-vue's
  * groupBy labels/otherBucket (24t2l). Read from the manifest.
  */

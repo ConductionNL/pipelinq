@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqContactmoment draws the detail of a contact moment (a ticket of type `interaction`). Live showed the generic ticket overview (Ticketgegevens, Gesprek, Zaak) on it.
+Board PqContactMoment draws the detail of a contact moment (a ticket of type `interaction`). Live showed the generic ticket overview (Ticketgegevens, Gesprek, Zaak) on it.
 
 ## What changes
 

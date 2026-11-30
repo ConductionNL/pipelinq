@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-pl3 PqNieuwsbriefPrestaties, PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving: the newsletter results page (`/blasts/performance`) in the board look, as the three boards draw it.
+pl3 PqNewsletterPerformance, PqNewsletterABTest and PqNewsletterAttribution: the newsletter results page (`/blasts/performance`) in the board look, as the three boards draw it.
 
 - **Back link:** "Back to blasts" is a plain link (14px/600 with a 16px arrow), not a tertiary button. The button was 34px high and put the title 13px under the board's.
 - **Header:** the header is padded 4px 0 8px with no margin of its own, so the title sits where the board draws it and the page's 20px gap follows. Download and the buildiq square are 40px high.

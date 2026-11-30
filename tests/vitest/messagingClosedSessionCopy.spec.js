@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqKlant's Berichten card says a closed WhatsApp session needs a template
+ * PqCustomer's Berichten card says a closed WhatsApp session needs a template
  * with a comma, as the board writes it ("Gesloten, sjabloon vereist"): app
  * copy carries no em-dashes.
  *

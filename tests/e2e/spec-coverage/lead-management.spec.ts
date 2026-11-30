@@ -39,7 +39,7 @@ test('leads page main content accessible', async ({ page }) => {
 // @e2e openspec/specs/lead-management/spec.md#pipeline-value-summary-by-stage
 test('leads dashboard KPI tile reflects pipeline value', async ({ page }) => {
 	// The open pipeline's value is the 'Value of the pipeline' tile of the
-	// Operational overview (board PqOperationeel); the Sales overview names it
+	// Operational overview (board PqOperations); the Sales overview names it
 	// only in the Weighted forecast caption.
 	await page.goto('/apps/pipelinq/operational')
 	await expect(

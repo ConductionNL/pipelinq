@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassadiensten as configuration (the simple structure's list of
+ * Board PqTillShifts as configuration (the simple structure's list of
  * cash shifts): Download and Open shift in the header, the All / Open /
  * To check lenses with counts, the Filter menu, the board's columns with
  * times and money, and the count line with the blind-count note.

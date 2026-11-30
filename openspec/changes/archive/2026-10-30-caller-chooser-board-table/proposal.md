@@ -2,7 +2,7 @@
 
 ## Why
 
-pl5 on board PqInkomendGesprek 1-3: the caller chooser ("Inkomend gesprek: kies contact") drew its matches 695px wide
+pl5 on board PqIncomingCall 1-3: the caller chooser ("Inkomend gesprek: kies contact") drew its matches 695px wide
 in a 592px content area, so the Select buttons ran past the dialog edge and were cut off. A board-look table rule keeps
 cells on one line, so a long address pushed the table wider. The head drew in main ink on a grey ground, the cells
 started 12px in from the content edge, and the names were regular weight.

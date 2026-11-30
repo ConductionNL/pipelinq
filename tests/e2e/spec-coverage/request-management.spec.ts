@@ -226,7 +226,7 @@ test('the ticket list paginates and page 2 shows different rows', async ({
 	// contract is genuinely exercisable; asserting it on a smaller index (one
 	// page of rows) asserted a control the component correctly does not render.
 	const content = page.locator('#content-vue')
-	// The list opens on the "All open" lens (board LijstBord), which holds only
+	// The list opens on the "All open" lens (board ListBoard), which holds only
 	// the new, in-progress and waiting tickets: one page on the seeded data. The
 	// "All" lens after the work lenses is the one that holds every subtype.
 	const allLens = content.getByRole('button', { name: 'All', exact: true })

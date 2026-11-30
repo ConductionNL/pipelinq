@@ -100,7 +100,11 @@ test('a client number is a call link that keeps the number as typed', async ({
 	const link = page.locator('[data-testid="contact-link-phone"]')
 	await expect(link).toBeVisible({ timeout: 20000 })
 	await expect(link).toHaveAttribute('href', 'tel:0612345678')
-	await expect(link).toContainText('06 12 34 56 78')
+	// The client boards (PqCustomer, PqOrganisation) draw the number as the
+	// "Call them" button (ContactLinks `buttons`), not as a card line; the
+	// button keeps the number as typed in its title.
+	await expect(link).toContainText('Call them')
+	await expect(link).toHaveAttribute('title', '06 12 34 56 78')
 	await expectNoHorizontalScroll(page)
 })
 
@@ -128,11 +132,14 @@ test('My work shows today first and does not scroll sideways', async ({ page }) 
 	}
 	await gotoAppRoute(page, '/my-work')
 
-	const firstGroup = page.locator('.work-group').first()
-	await expect(firstGroup.locator('.work-group__header')).toContainText('Today', {
-		timeout: 20000,
-	})
-	await expect(firstGroup.locator('.work-card', { hasText: RUN })).toHaveCount(2)
+	// The phone list groups by due date in the board's order: Overdue (when
+	// something is late, as in the demo seed), then Today, This week, Later.
+	// Today's two follow-ups lead every group after Overdue.
+	const headings = page.locator('[data-testid="cn-record-list-group-heading"]')
+	await expect(headings.filter({ hasText: 'Today' })).toHaveCount(1, { timeout: 20000 })
+	const order = (await headings.allTextContents()).map((text) => text.trim())
+	expect(order.filter((name) => name !== 'Overdue')[0]).toBe('Today')
+	await expect(page.getByRole('list', { name: 'Today' }).getByText(RUN)).toHaveCount(2)
 	await expectNoHorizontalScroll(page)
 })
 
@@ -165,9 +172,18 @@ test('Log a visit records the visit and a follow-up task', async ({ page }) => {
 			{ timeout: 20000 },
 		)
 		.toContain('wants a quote for two ovens')
-	const tasks = await api(page, 'GET', `${OR}/crmTask?clientId=${client}`)
-	const task = (tasks.json?.results ?? [])[0]
-	expect(task?.deadline?.slice(0, 10)).toBe(friday)
+	// The follow-up task is written after the visit; wait for it too.
+	let task: any
+	await expect
+		.poll(
+			async () => {
+				const tasks = await api(page, 'GET', `${OR}/crmTask?clientId=${client}`)
+				task = (tasks.json?.results ?? [])[0]
+				return task?.deadline?.slice(0, 10)
+			},
+			{ timeout: 20000 },
+		)
+		.toBe(friday)
 	for (const row of (await api(page, 'GET', `${OR}/ticket?client=${client}`)).json
 		?.results ?? []) {
 		created.push(['ticket', idOf(row)])

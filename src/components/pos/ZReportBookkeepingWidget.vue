@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - Detail-grid widget for ZReportDetail (board PqZRapport, the Boekhouding
+  - Detail-grid widget for ZReportDetail (board PqZReport, the Boekhouding
   - card): a note that shillinq keeps the books, the bookkeeping status and
   - the shillinq journal entry id, the manager-gated button that passes the
   - day on again (POST /api/pos-bookkeeping/post, same idempotency key), and
@@ -324,7 +324,7 @@ export default {
 	font-weight: 700;
 }
 
-/* As board PqZRapport draws its card tables: 14px on the normal line, rows
+/* As board PqZReport draws its card tables: 14px on the normal line, rows
    12px with 18px outer insets and a rule under every row. */
 .z-bookkeeping__table {
 	width: 100%;

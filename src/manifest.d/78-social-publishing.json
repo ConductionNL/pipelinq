@@ -398,7 +398,7 @@
             "type": "record-list",
             "title": "Approvals",
             "icon": "CheckDecagramOutline",
-            "_note": "Board PqSocialBericht: Goedkeuringen in the side column, one line per decision (when, what and who), with the rule under it. The rows are the post's own approvals list.",
+            "_note": "Board PqSocialPost: Goedkeuringen in the side column, one line per decision (when, what and who), with the rule under it. The rows are the post's own approvals list.",
             "content": {
               "objectRows": {
                 "path": "approvals"
@@ -468,7 +468,7 @@
         "extend": [
           "campaignId"
         ],
-        "_headerMetaNote": "Board PqSocialBericht: \"3 netwerken · campagne Afvalvrije week 2026\". The networks are the post's publications (one per account it went to); the campaign is read through _extend, so its name shows rather than its id.",
+        "_headerMetaNote": "Board PqSocialPost: \"3 netwerken · campagne Afvalvrije week 2026\". The networks are the post's publications (one per account it went to); the campaign is read through _extend, so its name shows rather than its id.",
         "headerMeta": {
           "count": "networks",
           "zero": "campaign {campaignId.name}",
@@ -506,7 +506,7 @@
             "failed": "error"
           }
         },
-        "_boardNote": "Board PqSocialBericht: the text per network and where it went in an Overview tab beside History, the post details in the side column, the status as a coloured pill."
+        "_boardNote": "Board PqSocialPost: the text per network and where it went in an Overview tab beside History, the post details in the side column, the status as a coloured pill."
       }
     },
     {

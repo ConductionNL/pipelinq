@@ -367,7 +367,7 @@ export default {
 	props: {
 		/**
 		 * Drawn as a section of the search insight page: no own header or
-		 * period picker, and no ranking buckets (board PqZoekinzicht).
+		 * period picker, and no ranking buckets (board PqSearchInsights).
 		 */
 		embedded: {
 			type: Boolean,
@@ -410,7 +410,7 @@ export default {
 
 		/**
 		 * The "one push from page one" columns: every data column sorts and
-		 * filters the rows the section holds, as board PqZoekinzicht draws the
+		 * filters the rows the section holds, as board PqSearchInsights draws the
 		 * heads; the confirm column carries no head controls.
 		 *
 		 * @return {Array<object>}
@@ -748,7 +748,7 @@ export default {
 	color: var(--color-error);
 	margin-top: 12px;
 }
-/* On the search insight page the sections read as board PqZoekinzicht's
+/* On the search insight page the sections read as board PqSearchInsights's
    sub-headings, flush with the card. */
 .keyword-intel--embedded {
 	padding: 0;

@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The detail pages that put their tab strip in a fixed-height grid cell
- * (PqContactpersoon, PqLead, PqContract, PqAfspraak, PqTicket, PqProject and
+ * (PqContactPerson, PqLead, PqContract, PqAppointment, PqTicket, PqProject and
  * the POS, task and social pages): every cell is as tall as its content, so
  * a long tab is not cut off and a short one leaves no stretched card or gap.
- * pl6 drew PqContactpersoon's and PqLead's Overview as a card running far
+ * pl6 drew PqContactPerson's and PqLead's Overview as a card running far
  * past its last field. `gridFloat: false` gives the grid 1px rows, so a
  * fitted cell ends at its content and not on the next 80px row.
  *

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * 'Requests by category' names each category code by the ticketCategory
- * vocabulary (pl2 PqOperationeel drew raw slugs such as afval). Needs nc-vue
+ * vocabulary (pl2 PqOperations drew raw slugs such as afval). Needs nc-vue
  * groupBy.reference.keyField (24t2l). Read from the manifest.
  */
 import { readFileSync } from 'node:fs'

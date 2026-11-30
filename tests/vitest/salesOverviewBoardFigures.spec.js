@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The sales overview's figures as board PqVerkoopoverzicht draws them: a
+ * The sales overview's figures as board PqSalesOverview draws them: a
  * meta line under each KPI, amounts as toned pills, won against open as two
  * figures, the pipeline cover as a multiple, matching prospects, and the
  * stage, source and customer charts as labelled bars.
@@ -20,7 +20,7 @@ const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
 const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
 const placed = (id) => dashboard.config.layout.find((item) => item.widgetId === id)
 
-describe('sales overview figures (PqVerkoopoverzicht)', () => {
+describe('sales overview figures (PqSalesOverview)', () => {
 	it('gives every KPI tile a meta line built from the overview', () => {
 		expect(widget('revenue').content.caption).toBe('till and won deals')
 		expect(widget('won-value').content.caption).toBe('{wonCount} won')

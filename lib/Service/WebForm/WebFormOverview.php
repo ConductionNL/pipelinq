@@ -1,7 +1,7 @@
 <?php
 
 /**
- * What the Intake forms list shows next to each published form (board PqIntakeFormulier).
+ * What the Intake forms list shows next to each published form (board PqIntakeForm).
  *
  * Per published form: its submits this month ("41 deze maand") and whether it
  * needs a check ("Gekoppeld, controle nodig"). A published form needs a check

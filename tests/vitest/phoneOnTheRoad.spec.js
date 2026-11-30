@@ -182,7 +182,7 @@ describe('callers', () => {
 
 	it('client, contact and lead pages declare them', () => {
 		const pages = JSON.parse(read('src/manifest.json')).pages
-		// The client page draws them in its contact strip (PqKlant), in the band.
+		// The client page draws them in its contact strip (PqCustomer), in the band.
 		const client = pages.find((p) => p.id === 'ClientDetail').config
 		const stripId = client.widgets.find((w) => w.type === 'PartyContactStripWidget').id
 		expect(client.band.map((entry) => entry.widgetId)).toContain(stripId)
@@ -190,7 +190,7 @@ describe('callers', () => {
 		expect(strip).toContain('<ContactLinks')
 		expect(strip).toContain('<LogVisitAction')
 		// The contact person page calls and mails from its header instead
-		// (PqContactpersoon on the shared relation frame): tel: and mailto:
+		// (PqContactPerson on the shared relation frame): tel: and mailto:
 		// links, quick actions, so a phone still reaches them in one tap.
 		const contact = pages.find((p) => p.id === 'ContactDetail').config
 		const targets = contact.headerActions

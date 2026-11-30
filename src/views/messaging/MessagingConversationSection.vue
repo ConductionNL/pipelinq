@@ -782,7 +782,7 @@ export default {
 	gap: 8px;
 }
 
-/* Board look (PqKlant, PqOrganisatie "Berichten"): the title is a card
+/* Board look (PqCustomer, PqOrganisation "Berichten"): the title is a card
    title, 17/700 on its normal line, and `cn-board-form` draws the contact
    picker's label above a 40px field and "Send message" 40px. */
 .cn-look-board .messaging-conversation h3 {

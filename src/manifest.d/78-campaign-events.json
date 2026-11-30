@@ -2,7 +2,7 @@
 	"pages": [
 		{
 			"id": "CampaignEvents",
-			"_note": "campaign-events (PqEvenement). The events every campaign holds, newest first. Reached from a campaign's Events card; not a menu entry, because the board keeps Marketing to campaigns and newsletters.",
+			"_note": "campaign-events (PqEvent). The events every campaign holds, newest first. Reached from a campaign's Events card; not a menu entry, because the board keeps Marketing to campaigns and newsletters.",
 			"route": "/campaign-events",
 			"type": "index",
 			"title": "Campaign events",
@@ -29,7 +29,7 @@
 		},
 		{
 			"id": "CampaignEventDetail",
-			"_note": "campaign-events (PqEvenement). One event: four counts over its registrations (registered against the places, waiting list, from the newsletter, new in pipelinq), the registrations as a list, and the form, the place and the history beside it. The registrations are their own schema, so the counts and the list are queries on eventRegistration filtered on this event, not numbers kept on the event.",
+			"_note": "campaign-events (PqEvent). One event: four counts over its registrations (registered against the places, waiting list, from the newsletter, new in pipelinq), the registrations as a list, and the form, the place and the history beside it. The registrations are their own schema, so the counts and the list are queries on eventRegistration filtered on this event, not numbers kept on the event.",
 			"route": "/campaign-events/:id",
 			"type": "detail",
 			"title": "Campaign event",
@@ -50,7 +50,7 @@
 				},
 				"actionsMenu": { "label": "More" },
 				"quickActions": ["send-reminder", "check-in"],
-				"_headerActionsNote": "PqEvenement: Herinnering versturen mails everyone with a confirmed place (POST /api/campaign-events/{id}/reminder, which stamps reminderSentAt as the caller first); Inchecken bij de deur opens the event's check-in list, where each confirmed registration is checked in with one press. Add attendee (marketing-events REQ-MEV-004, in the More menu because the board draws no add button in the Registrations tab) adds someone who signed up by phone or at the desk through pipelinq's registrations endpoint, so the seat count, the waiting list, the same-address check and the confirmation mail apply as for a form sign-up.",
+				"_headerActionsNote": "PqEvent: Herinnering versturen mails everyone with a confirmed place (POST /api/campaign-events/{id}/reminder, which stamps reminderSentAt as the caller first); Inchecken bij de deur opens the event's check-in list, where each confirmed registration is checked in with one press. Add attendee (marketing-events REQ-MEV-004, in the More menu because the board draws no add button in the Registrations tab) adds someone who signed up by phone or at the desk through pipelinq's registrations endpoint, so the seat count, the waiting list, the same-address check and the confirmation mail apply as for a form sign-up.",
 				"headerActions": [
 					{
 						"id": "send-reminder",
@@ -184,7 +184,7 @@
 						"id": "event-registrations",
 						"type": "index-list",
 						"title": "Registrations",
-						"_note": "PqEvenement's Aanmeldingen tab: the registrations list with its own toolbar (status lenses with counts, Filter, the view switch, a search on name or street, the pager), as the Registrations list page has it, narrowed to this event. The party size and the waiting list position stay on the cards and the list page.",
+						"_note": "PqEvent's Aanmeldingen tab: the registrations list with its own toolbar (status lenses with counts, Filter, the view switch, a search on name or street, the pager), as the Registrations list page has it, narrowed to this event. The party size and the waiting list position stay on the cards and the list page.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "eventRegistration",
@@ -241,7 +241,7 @@
 							"emptyText": "No registrations yet.",
 							"countValues": { "allRegistrations": { "metric": "count", "unfiltered": true } },
 							"footerNote": "{allRegistrations} registrations in total",
-							"_toolbarNote": "Board PqEvenement draws no add button and no Actions menu in the tab: a registration comes in through the form, and the tab strip carries the page's Acties.",
+							"_toolbarNote": "Board PqEvent draws no add button and no Actions menu in the tab: a registration comes in through the form, and the tab strip carries the page's Acties.",
 							"showAdd": false,
 							"showActionsMenu": false
 						}
@@ -290,7 +290,7 @@
 						"id": "event-form",
 						"type": "facts",
 						"title": "Registration form",
-						"_note": "PqEvenement: the portaliq form people register with, the page it is on (a link) and when it closes, with the line that every sign-up arrives here as a registration.",
+						"_note": "PqEvent: the portaliq form people register with, the page it is on (a link) and when it closes, with the line that every sign-up arrives here as a registration.",
 						"content": {
 							"fields": [
 								{ "label": "Form", "path": "formTitle" },
@@ -327,7 +327,7 @@
 						"content": { "auditTrail": true, "order": "desc", "limit": 4, "excludeActions": ["read"], "actionLabels": { "create": [{ "when": { "field": "campaign", "op": "notEmpty" }, "text": "Event created in campaign {object.campaign}" }, { "text": "Event created" }] }, "resolve": { "campaign": { "schema": "campaign" } }, "changeLabels": [{ "field": "capacity", "label": "Places raised from {changed.capacity.old} to {changed.capacity.new}" }], "related": [{ "schema": "eventRegistration", "field": "event", "dateField": "registeredAt", "label": "{name} is on the waiting list", "when": { "field": "status", "value": "waitlist" } }, { "schema": "blast", "field": "event", "dateField": "sentAt", "label": "{name} sent with the invitation", "when": { "field": "status", "value": "sent" } }] }
 					}
 				],
-				"_bandNote": "PqEvenement: the four counts stand in a row across the page, above the tabs and the side column.",
+				"_bandNote": "PqEvent: the four counts stand in a row across the page, above the tabs and the side column.",
 				"band": [
 					{ "widgetId": "event-kpi-registered", "span": 3 },
 					{ "widgetId": "event-kpi-waitlist", "span": 3 },
@@ -342,7 +342,7 @@
 		},
 		{
 			"id": "EventRegistrations",
-			"_note": "campaign-events (PqEvenement). Every registration over all events, with the lenses the event's Registrations tab draws (confirmed, waiting list, cancelled) and a board by status, for the colleague who works the waiting list.",
+			"_note": "campaign-events (PqEvent). Every registration over all events, with the lenses the event's Registrations tab draws (confirmed, waiting list, cancelled) and a board by status, for the colleague who works the waiting list.",
 			"route": "/event-registrations",
 			"type": "index",
 			"title": "Registrations",
@@ -365,7 +365,7 @@
 		},
 		{
 			"id": "EventCheckIn",
-			"_note": "event-reminder-and-check-in (PqEvenement: Inchecken bij de deur). The confirmed registrations of one event, for the colleague at the door: who is not in yet first, and one press checks someone in (checkedInAt is stamped with the moment). The Results tab of the event counts from it.",
+			"_note": "event-reminder-and-check-in (PqEvent: Inchecken bij de deur). The confirmed registrations of one event, for the colleague at the door: who is not in yet first, and one press checks someone in (checkedInAt is stamped with the moment). The Results tab of the event counts from it.",
 			"route": "/campaign-events/:id/check-in",
 			"type": "index",
 			"title": "Check in at the door",

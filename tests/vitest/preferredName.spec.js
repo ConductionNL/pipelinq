@@ -64,7 +64,7 @@ function page(id) {
 	return manifest.pages.find((p) => p.id === id)
 }
 
-describe('the screen pop as board PqInkomendGesprek draws it', () => {
+describe('the screen pop as board PqIncomingCall draws it', () => {
 	it('names the number as read, each match\'s client line and kind, and offers a new contact', () => {
 		const wrapper = mount(ScreenPopModal, {
 			props: {
@@ -129,7 +129,7 @@ describe('the detail headers carry the preferred name', () => {
 		},
 	)
 
-	it('the contact details name the fields board PqContactpersoon draws, the preferred name among them', () => {
+	it('the contact details name the fields board PqContactPerson draws, the preferred name among them', () => {
 		const details = page('ContactDetail').config.widgets.find(
 			(w) => w.id === 'contact-data',
 		)

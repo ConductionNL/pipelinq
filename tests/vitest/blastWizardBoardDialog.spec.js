@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The new-newsletter wizard is the board dialog of PqNieuwsbriefWizard: the
+ * The new-newsletter wizard is the board dialog of PqNewsletterWizard: the
  * step over the title ("Nieuwe nieuwsbrief, stap 6 van 6") and what it asks
  * under it, 720 wide, with Annuleren, Terug and Blast aanmaken.
  */

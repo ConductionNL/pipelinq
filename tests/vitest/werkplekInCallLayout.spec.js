@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * In a call the contact centre page draws board PqWerkplekKlant's three
+ * In a call the contact centre page draws board PqWorkspaceCustomer's three
  * columns: who is it on the left, this contact moment and the client's open
  * requests in the middle, the knowledge base, tasks and callback requests
  * and earlier contact on the right. Without a call the page keeps its own
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 
-describe('werkplek in-call layout (PqWerkplekKlant)', () => {
+describe('werkplek in-call layout (PqWorkspaceCustomer)', () => {
 	const entry = (page.config.layoutWhen || [])[0]
 
 	it('switches layout while a call is on', () => {

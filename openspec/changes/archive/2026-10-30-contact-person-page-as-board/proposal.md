@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqContactpersoon draws the contact page with one tab strip holding every list and panel the person has (Overzicht
+Board PqContactPerson draws the contact page with one tab strip holding every list and panel the person has (Overzicht
 through Geschiedenis, 14 tabs), Overzicht as one card of headed sections (Contactgegevens, Deals, Relaties, Kanalen), and a
 short side column (Openstaande deals, Gerelateerd, Geschiedenis with three changes). Live had seven tabs, the deals as a
 second card, and channels, relationships, subscriptions, BRP, mail, messages and meetings as a long side column (pl2: 17

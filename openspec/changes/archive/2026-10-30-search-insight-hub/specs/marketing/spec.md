@@ -8,7 +8,7 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: open search insight
 
-@e2e exclude Asserted in tests/vitest/searchInsightHub.spec.js; the pixel check against board PqZoekinzicht covers the drawn page, and the heading Search queries stays covered by marketing-campaign-attribution.spec.ts.
+@e2e exclude Asserted in tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn page, and the heading Search queries stays covered by marketing-campaign-attribution.spec.ts.
 
 - GIVEN imported search queries, keyword proposals, two competitor watches and a stored connection audit
 - WHEN the user opens Search insight under Marketing
@@ -17,7 +17,7 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: the competitor watches as one table
 
-@e2e exclude Asserted in tests/vitest/competitorWatchesDutch.spec.js and tests/vitest/searchInsightHub.spec.js; the pixel check against board PqZoekinzicht covers the drawn section.
+@e2e exclude Asserted in tests/vitest/competitorWatchesDutch.spec.js and tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn section.
 
 - GIVEN two competitor watches, one read and one that could not be reached, and one seen item
 - WHEN the user opens Search insight

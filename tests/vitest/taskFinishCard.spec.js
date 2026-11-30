@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTaak: "Deze taak afronden" between the task and its documents, a
+ * Board PqTask: "Deze taak afronden" between the task and its documents, a
  * Resultaat text area with Poging vastleggen and Afronden, both through the
  * callback endpoints, which check the user may change the task.
  *

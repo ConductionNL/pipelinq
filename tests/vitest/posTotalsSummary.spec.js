@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassabon "Totalen": the receipt totals as one short list. The
+ * Board PqReceipt "Totalen": the receipt totals as one short list. The
  * number of lines, the amount without VAT, the VAT per rate (highest first)
  * and the total; the full tax return and the invoice split stay one click
  * away. Also the shortDateTime cell formatter the transaction card uses.

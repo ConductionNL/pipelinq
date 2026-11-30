@@ -10616,7 +10616,8 @@ OC.L10N.register(
         "Whether the assistant answers a visitor before a colleague is asked.": "Of de assistent een bezoeker antwoordt voordat een collega wordt gevraagd.",
         "Whether the chat runs on the channel's websites. A new channel is off.": "Of de chat op de websites van het kanaal draait. Een nieuw kanaal staat uit.",
         "Whether the contact stands on its own or was merged into another contact record.": "Of het contact op zichzelf staat of is samengevoegd met een ander contactrecord.",
-        "Whether the visitor sees the first name of the colleague who answers.": "Of de bezoeker de voornaam ziet van de collega die antwoordt."
+        "Whether the visitor sees the first name of the colleague who answers.": "Of de bezoeker de voornaam ziet van de collega die antwoordt.",
+        "Nothing to compare yet. Connect an account under Social accounts and give a client a handle on the same network.": "Nog niets te vergelijken. Koppel een account onder Sociale accounts en geef een klant een gebruikersnaam op hetzelfde netwerk."
     },
     "nplurals=2; plural=(n != 1);"
 )

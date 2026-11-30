@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's client for Joke Smit's flower shop on the Markt in the Zuiddrecht set: a one-person business under her own name, the ondernemer the Nieuwsbrief ondernemers already lists as joke@smitbloemen.example. It has no e-mail consent record, so the segment 'Ondernemers centrum' counts her among the seven businesses PqNieuwsbriefWizard's step 6 names. Her consent as Sportclub Zuiddrecht 1958's contact person is a separate record and stays.",
+	"$comment": "pipelinq's client for Joke Smit's flower shop on the Markt in the Zuiddrecht set: a one-person business under her own name, the ondernemer the Nieuwsbrief ondernemers already lists as joke@smitbloemen.example. It has no e-mail consent record, so the segment 'Ondernemers centrum' counts her among the seven businesses PqNewsletterWizard's step 6 names. Her consent as Sportclub Zuiddrecht 1958's contact person is a separate record and stays.",
 	"objects": [
 		{
 			"key": "client-joke-smit-bloemen",

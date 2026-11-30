@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The newsletter results page drawn in the board look: header, tab panel,
- * tables and variant cards as boards PqNieuwsbriefPrestaties,
- * PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving draw them, and the
+ * tables and variant cards as boards PqNewsletterPerformance,
+ * PqNewsletterABTest and PqNewsletterAttribution draw them, and the
  * site-traffic reads that fill the Toeschrijving tab.
  *
  * @spec openspec/specs/marketing/spec.md
@@ -152,7 +152,7 @@ describe('readTrafficRows', () => {
 })
 
 describe('section titles in the board look', () => {
-	it('sets the A/B card and attribution titles on a 1.2 line, as PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving draw them', () => {
+	it('sets the A/B card and attribution titles on a 1.2 line, as PqNewsletterABTest and PqNewsletterAttribution draw them', () => {
 		expect(rule('.cn-look-board .performance-dashboard__section-title')).toMatch(/line-height:\s*1\.2/)
 	})
 })

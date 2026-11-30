@@ -1,7 +1,7 @@
 # ticket-decisions Specification
 
 ## Purpose
-A ticket shows the formal decisions on it, including those on the case it became, and a decision can be prepared from it. Follows board PqTicketBesluitvorming. Covers row req-decisions (decision 99). decidiq owns the decisions and the leaf; pipelinq places them.
+A ticket shows the formal decisions on it, including those on the case it became, and a decision can be prepared from it. Follows board PqTicketDecisions. Covers row req-decisions (decision 99). decidiq owns the decisions and the leaf; pipelinq places them.
 
 ## Requirements
 

@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's extra for Buurtvereniging Oost in the Zuiddrecht set: Fatma Yildiz's task to check the subsidy documents when they come in, as PqOrganisatie's Activiteit card draws it between the 2 okt e-mail and the 6 okt linked mail. The feed dates a task by its deadline, so the deadline sits before the 16:05 mail. Done once the documents arrived, so it adds no expired task to PqTaken.",
+	"$comment": "pipelinq's extra for Buurtvereniging Oost in the Zuiddrecht set: Fatma Yildiz's task to check the subsidy documents when they come in, as PqOrganisation's Activiteit card draws it between the 2 okt e-mail and the 6 okt linked mail. The feed dates a task by its deadline, so the deadline sits before the 16:05 mail. Done once the documents arrived, so it adds no expired task to PqTasks.",
 	"objects": [
 		{
 			"key": "taak-buurtoost-subsidiedocumenten-controleren",

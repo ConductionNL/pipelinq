@@ -7,7 +7,7 @@
  * user settings, the position read once when the timer starts, and the
  * coordinates in the capture's note, never in a schema field.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 
 import { mount } from '@vue/test-utils'

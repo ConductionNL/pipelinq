@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page as tabs (boards PqBeheer, PqBeheerKoppelingen,
- * PqBeheerKassa, PqBeheerMarketing, PqBeheerPortaal): the shell draws an
+ * The admin page as tabs (boards PqAdmin, PqAdminConnections,
+ * PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal): the shell draws an
  * underline tab strip, mounts only the open tab, and every section sits on
  * the tab its board draws it on.
  *
@@ -156,7 +156,7 @@ describe('the admin page tabs', () => {
 		expect(order).toEqual([...order].sort((a, b) => a - b))
 	})
 
-	it('draws the shared label list last on Marketing, as board PqBeheerMarketing', () => {
+	it('draws the shared label list last on Marketing, as board PqAdminMarketing', () => {
 		const markup = tab('marketing')
 		const card = markup.slice(markup.indexOf('<CnChipListManager'))
 		expect(card).toContain('v-if="isAdmin && isConfigured"')

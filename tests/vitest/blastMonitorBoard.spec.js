@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqVerzendmonitor: the blast name as a bold page title, "Verzending
+ * Board PqDeliveryMonitor: the blast name as a bold page title, "Verzending
  * annuleren" as an outlined button in the error ink, and the recent events
  * stamped to the minute ("10:02").
  *
@@ -49,7 +49,7 @@ async function mountMonitor() {
 	return wrapper
 }
 
-describe('the send monitor as board PqVerzendmonitor', () => {
+describe('the send monitor as board PqDeliveryMonitor', () => {
 	it('stamps a recent event to the minute', async () => {
 		const wrapper = await mountMonitor()
 		expect(wrapper.find('.blast-monitor__timeline time').text()).toBe('10:02')
@@ -84,7 +84,7 @@ describe('the send monitor as board PqVerzendmonitor', () => {
 })
 
 describe('the send monitor\'s recent events', () => {
-	// Board PqVerzendmonitor: eight events stamped the same minute, in the
+	// Board PqDeliveryMonitor: eight events stamped the same minute, in the
 	// order the deliveries come (a***@ziggo first, r***@sportcentrum last).
 	it('keeps events of the same moment in the order they come', () => {
 		const at = '2026-10-29T10:02:00Z'
@@ -102,7 +102,7 @@ describe('the send monitor\'s recent events', () => {
 	})
 })
 
-describe('the send monitor header as board PqVerzendmonitor', () => {
+describe('the send monitor header as board PqDeliveryMonitor', () => {
 	// The board draws "Terug naar blasts" as a 14px text link with a 16px
 	// arrow, 20px above a header band padded 4px over and 8px under, with the
 	// status line 6px under the title in 14px text: the title sits at y 133.

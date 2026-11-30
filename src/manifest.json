@@ -1370,7 +1370,7 @@
 				"showWidgetActions": false,
 				"showActionsMenu": false,
 				"gridFloat": false,
-				"_boardNote": "Board look (PqVerkoopoverzicht, round 12): the period as one segmented control, six KPI tiles in an auto-fit row above the grid, then revenue per month beside the open pipeline by stage, the deals closing soon beside the recently won and lost ones, and revenue by source, the largest customers, pipeline coverage and won against open on the last row. No widget carries its own date chip or Actions menu."
+				"_boardNote": "Board look (PqSalesOverview, round 12): the period as one segmented control, six KPI tiles in an auto-fit row above the grid, then revenue per month beside the open pipeline by stage, the deals closing soon beside the recently won and lost ones, and revenue by source, the largest customers, pipeline coverage and won against open on the last row. No widget carries its own date chip or Actions menu."
 			},
 			"slots": {}
 		},
@@ -1379,7 +1379,7 @@
 			"route": "/operational",
 			"type": "dashboard",
 			"title": "Operational overview",
-			"_note": "The operational overview as its board draws it (PqOperationeel, round 12): the period is a segmented control under the header, Refresh, New client and New lead stand in the header, the seven counts carry no icon and say what they hold in a caption, the three charts share one row, and the lists and cards pair up two by two as the board orders them. Every widget the page had stays; the survey response rate the board does not draw sits last. The customer satisfaction widget stays removed (its data source is permanently empty); the customer-satisfaction-closed-loop change brings it back.",
+			"_note": "The operational overview as its board draws it (PqOperations, round 12): the period is a segmented control under the header, Refresh, New client and New lead stand in the header, the seven counts carry no icon and say what they hold in a caption, the three charts share one row, and the lists and cards pair up two by two as the board orders them. Every widget the page had stays; the survey response rate the board does not draw sits last. The customer satisfaction widget stays removed (its data source is permanently empty); the customer-satisfaction-closed-loop change brings it back.",
 			"config": {
 				"showRefresh": false,
 				"widgetShowRefresh": false,
@@ -1619,7 +1619,7 @@
 						"id": "leads-over-time",
 						"type": "chart",
 						"title": "Leads over time",
-						"_note": "PqOperationeel: the count on each bar, short month names, no value axis or grid.",
+						"_note": "PqOperations: the count on each bar, short month names, no value axis or grid.",
 						"content": {
 							"chartKind": "bar",
 							"categoryFormat": "month",
@@ -1648,7 +1648,7 @@
 						"id": "requests-by-category",
 						"type": "chart",
 						"title": "Requests by category",
-						"_note": "PqOperationeel: the ring 150px with the total in the middle, the legend on the right naming each category with its count, no percentages on the ring.",
+						"_note": "PqOperations: the ring 150px with the total in the middle, the legend on the right naming each category with its count, no percentages on the ring.",
 						"content": {
 							"chartKind": "donut",
 							"height": 150,
@@ -2055,8 +2055,11 @@
 			"id": "Clients",
 			"route": "/clients",
 			"type": "index",
-			"title": "Clients",
+			"title": "Residents and businesses",
 			"config": {
+				"_headNote": "Board PqCustomersSelection draws the page head: the title 'Inwoners en bedrijven' (Residents and businesses) shown, without an icon, as on PqContacts.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "client",
 				"selectable": true,
@@ -2180,7 +2183,7 @@
 				},
 				"rowIcon": "OfficeBuildingOutline",
 				"countText": "{shown} of {total} clients",
-				"_bulkActionsNote": "Board PqOrganisatiesVerrijken: selected organisations are looked up in the KvK and their empty registry fields filled (OrganisationEnrichDialog). People are never looked up; the server skips them.",
+				"_bulkActionsNote": "Board PqEnrichOrganisations: selected organisations are looked up in the KvK and their empty registry fields filled (OrganisationEnrichDialog). People are never looked up; the server skips them.",
 				"bulkActions": [
 					{
 						"id": "enrich",
@@ -2368,7 +2371,7 @@
 						"type": "banner",
 						"title": "Merged",
 						"showTitle": false,
-						"_note": "PqKlant merged-into notice (decision 288, REQ-MDM-013, REQ-CRM-001): one line on a client OpenRegister merged into another record, with a link to the surviving record. MergedAwayRecordListener writes mergedInto, mergedIntoLabel and mergedAt on the merge; MergedAwayRecordGuard refuses every other change while they are set.",
+						"_note": "PqCustomer merged-into notice (decision 288, REQ-MDM-013, REQ-CRM-001): one line on a client OpenRegister merged into another record, with a link to the surviving record. MergedAwayRecordListener writes mergedInto, mergedIntoLabel and mergedAt on the merge; MergedAwayRecordGuard refuses every other change while they are set.",
 						"visibleWhen": { "field": "mergedInto", "op": "notEmpty" },
 						"content": {
 							"variant": "warning",
@@ -2848,7 +2851,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqKlant Inwoner: two columns, label above value, as dossiq's DqContact Contact card. Fields the client does not carry are left out.",
+						"_note": "PqCustomer Inwoner: two columns, label above value, as dossiq's DqContact Contact card. Fields the client does not carry are left out.",
 						"content": {
 							"columns": 2,
 							"fields": [
@@ -2899,7 +2902,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie Organisatie: as dossiq's DqOrganisatie card.",
+						"_note": "PqOrganisation Organisatie: as dossiq's DqOrganisation card.",
 						"content": {
 							"columns": 2,
 							"fields": [
@@ -2956,7 +2959,7 @@
 						"type": "record-list",
 						"title": "Cases",
 						"icon": "FolderAccountOutline",
-						"_note": "PqKlant/PqOrganisatie Zaken: the client's cases from dossiq, read by the client's master entity (GET /api/clients/{id}/cases over dossiq's CaseLeafProvider), open first, then closed newest first. A row opens the case in dossiq (rowHrefField, nextcloud-vue record-list-row-href).",
+						"_note": "PqCustomer/PqOrganisation Zaken: the client's cases from dossiq, read by the client's master entity (GET /api/clients/{id}/cases over dossiq's CaseLeafProvider), open first, then closed newest first. A row opens the case in dossiq (rowHrefField, nextcloud-vue record-list-row-href).",
 						"content": {
 							"ruleAbove": true,
 							"endpointSource": {
@@ -3036,7 +3039,7 @@
 						"type": "record-list",
 						"title": "Tickets",
 						"icon": "TicketOutline",
-						"_note": "PqKlant/PqOrganisatie Tickets: every ticket of the client as a ruled row, as dossiq's DqContact draws the client's tickets: reference, kind and handler, the status pill, and done or due at the end.",
+						"_note": "PqCustomer/PqOrganisation Tickets: every ticket of the client as a ruled row, as dossiq's DqContact draws the client's tickets: reference, kind and handler, the status pill, and done or due at the end.",
 						"content": {
 							"ruleAbove": true,
 							"register": "pipelinq",
@@ -3108,7 +3111,7 @@
 						"type": "timeline",
 						"title": "Activity",
 						"icon": "TimelineTextOutline",
-						"_note": "PqKlant / PqOrganisatie Activiteit: the merged timeline of /api/timeline (contact moments, notes, tasks, mail, calendar, WhatsApp/SMS messages) as feed rows, newest first, a chip per kind, the internal-note box (an OpenRegister note on the client) and Link email / Compose in Mail in the header.",
+						"_note": "PqCustomer / PqOrganisation Activiteit: the merged timeline of /api/timeline (contact moments, notes, tasks, mail, calendar, WhatsApp/SMS messages) as feed rows, newest first, a chip per kind, the internal-note box (an OpenRegister note on the client) and Link email / Compose in Mail in the header.",
 						"headerActions": [
 							{
 								"label": "Link email",
@@ -3193,7 +3196,7 @@
 						"type": "record-list",
 						"title": "Latest contact moments",
 						"icon": "PhoneLogOutline",
-						"_note": "PqKlant/PqOrganisatie Laatste contactmomenten: the three newest interactions as a feed, as dossiq's DqContact draws them.",
+						"_note": "PqCustomer/PqOrganisation Laatste contactmomenten: the three newest interactions as a feed, as dossiq's DqContact draws them.",
 						"content": {
 							"ruleAbove": true,
 							"register": "pipelinq",
@@ -3259,14 +3262,14 @@
 						"id": "client-contact-strip",
 						"type": "PartyContactStripWidget",
 						"title": "Contact strip",
-						"_note": "PqKlant / PqOrganisatie: the warnings line (an aggression registration or a death is read before contact is made, pipelinq#2036) and the call, mail, directions, log-a-visit and message buttons in one card, in the band across the page (platform-phone-on-the-road)."
+						"_note": "PqCustomer / PqOrganisation: the warnings line (an aggression registration or a death is read before contact is made, pipelinq#2036) and the call, mail, directions, log-a-visit and message buttons in one card, in the band across the page (platform-phone-on-the-road)."
 					},
 					{
 						"id": "client-channels",
 						"type": "field-groups",
 						"title": "Contact channels",
 						"icon": "CardAccountPhoneOutline",
-						"_note": "PqKlant / PqOrganisatie Contactkanalen: the client's emails, phones and social profiles as label and value pairs, one Add menu in the title row. Each list saves as one PATCH of its own field; the plain email and phone follow the primary entry, and the change goes on to Nextcloud Contacts.",
+						"_note": "PqCustomer / PqOrganisation Contactkanalen: the client's emails, phones and social profiles as label and value pairs, one Add menu in the title row. Each list saves as one PATCH of its own field; the plain email and phone follow the primary entry, and the change goes on to Nextcloud Contacts.",
 						"content": {
 							"add": {
 								"label": "Add",
@@ -3566,7 +3569,7 @@
 						"type": "object-links",
 						"title": "Relationships",
 						"icon": "AccountMultipleOutline",
-						"_note": "PqKlant / PqOrganisatie Relaties: the relationship objects from this client, the type in words and the other party as a link; Add writes the relationship and its inverse, Remove deletes both. The types and their inverses are the ones the contact page's relationships tab offers.",
+						"_note": "PqCustomer / PqOrganisation Relaties: the relationship objects from this client, the type in words and the other party as a link; Add writes the relationship and its inverse, Remove deletes both. The types and their inverses are the ones the contact page's relationships tab offers.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "relationship",
@@ -3830,7 +3833,7 @@
 						"type": "tabs",
 						"title": "Client",
 						"icon": "OfficeBuilding",
-						"_note": "The tab strip as PqKlant and PqOrganisatie draw it: Overview, Tickets (requests and complaints), Contact persons (an organisation only), Contact moments, Sales (a resident only: leads, contracts, projects), Documents and History. Children stay out of layout, or the tabs widget and the grid would each render them once.",
+						"_note": "The tab strip as PqCustomer and PqOrganisation draw it: Overview, Tickets (requests and complaints), Contact persons (an organisation only), Contact moments, Sales (a resident only: leads, contracts, projects), Documents and History. Children stay out of layout, or the tabs widget and the grid would each render them once.",
 						"content": {
 							"ariaLabel": "Client",
 							"tabs": [
@@ -3913,7 +3916,7 @@
 						}
 					}
 				],
-				"_layoutNote": "PqKlant and PqOrganisatie: the contact strip and one row of six figures as label and value (open matters, new requests, term passed, term at risk, open leads, last activity) stand in the band across the page; the tab strip and the side column start under it. The sales figures moved from the side column into the Sales tab, the files into the Documents tab. The band is compact (bandDensity), so the six figures fit one row of 67px tiles as drawn. The tab strip's cell sizes to the open tab, so a long Overview is not cut off and a short one leaves no gap above the body sections.",
+				"_layoutNote": "PqCustomer and PqOrganisation: the contact strip and one row of six figures as label and value (open matters, new requests, term passed, term at risk, open leads, last activity) stand in the band across the page; the tab strip and the side column start under it. The sales figures moved from the side column into the Sales tab, the files into the Documents tab. The band is compact (bandDensity), so the six figures fit one row of 67px tiles as drawn. The tab strip's cell sizes to the open tab, so a long Overview is not cut off and a short one leaves no gap above the body sections.",
 				"gridFloat": false,
 				"bandDensity": "compact",
 				"band": [
@@ -4057,7 +4060,7 @@
 						}
 					]
 				},
-				"_sideColumnNote": "The side column in the boards' order with the cards dossiq's DqContact and DqOrganisatie draw: a resident reads Reachable via, Identity and Home address, an organisation KvK and address and Open tickets; both then Contact channels, Relations and Record history. Related, Emails, Meetings (the calendar leaf, calendar-deepening) and Notes stay under them until the Activity card carries mail and notes.",
+				"_sideColumnNote": "The side column in the boards' order with the cards dossiq's DqContact and DqOrganisation draw: a resident reads Reachable via, Identity and Home address, an organisation KvK and address and Open tickets; both then Contact channels, Relations and Record history. Related, Emails, Meetings (the calendar leaf, calendar-deepening) and Notes stay under them until the Activity card carries mail and notes.",
 				"sideColumn": [
 					{
 						"id": "side-reach",
@@ -4068,7 +4071,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqKlant Bereikbaar via, as dossiq's DqContact card: the preferred channel first, then the e-mail and phone on file, and Log contact.",
+						"_note": "PqCustomer Bereikbaar via, as dossiq's DqContact card: the preferred channel first, then the e-mail and phone on file, and Log contact.",
 						"content": {
 							"fields": [
 								{
@@ -4127,7 +4130,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqKlant Identiteit: the client number and where the data comes from, as dossiq's DqContact Identity card.",
+						"_note": "PqCustomer Identiteit: the client number and where the data comes from, as dossiq's DqContact Identity card.",
 						"content": {
 							"fields": [
 								{
@@ -4170,7 +4173,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie KVK en adres, as dossiq's DqOrganisatie card.",
+						"_note": "PqOrganisation KVK en adres, as dossiq's DqOrganisation card.",
 						"content": {
 							"fields": [
 								{
@@ -4205,7 +4208,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie Hoofdcontact: the contact person flagged mainContact (else the first), with initials, role and e-mail, and the link to the Contact persons tab. Card layout as dossiq's DqOrganisatie Main contact.",
+						"_note": "PqOrganisation Hoofdcontact: the contact person flagged mainContact (else the first), with initials, role and e-mail, and the link to the Contact persons tab. Card layout as dossiq's DqOrganisation Main contact.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "contact",
@@ -4247,7 +4250,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie Open zaken: the open case due first, from dossiq by the client's master entity, as dossiq's DqOrganisatie card.",
+						"_note": "PqOrganisation Open zaken: the open case due first, from dossiq by the client's master entity, as dossiq's DqOrganisation card.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/clients/@objectId/cases",
@@ -4286,7 +4289,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie Open tickets: the open ticket due first, as dossiq's DqOrganisatie card.",
+						"_note": "PqOrganisation Open tickets: the open ticket due first, as dossiq's DqOrganisation card.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
@@ -4347,7 +4350,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqKlant Afspraken: the resident's coming appointment as a linked line, its status and handler under it.",
+						"_note": "PqCustomer Afspraken: the resident's coming appointment as a linked line, its status and handler under it.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "appointmentBooking",
@@ -4395,7 +4398,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqKlant Projecten en facturering: the resident's projects in planninq and invoices in shillinq, as the sentences GET /api/clients/{id}/business builds; a sentence whose app is missing is left out.",
+						"_note": "PqCustomer Projecten en facturering: the resident's projects in planninq and invoices in shillinq, as the sentences GET /api/clients/{id}/business builds; a sentence whose app is missing is left out.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/clients/@objectId/business"
@@ -4428,7 +4431,7 @@
 							"op": "eq",
 							"value": "organization"
 						},
-						"_note": "PqOrganisatie Verkoop, contracten en facturering: the open leads, running contracts, projects and invoices of the organisation, as the sentences GET /api/clients/{id}/business builds.",
+						"_note": "PqOrganisation Verkoop, contracten en facturering: the open leads, running contracts, projects and invoices of the organisation, as the sentences GET /api/clients/{id}/business builds.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/clients/@objectId/business"
@@ -4497,7 +4500,7 @@
 						"id": "side-knowledge",
 						"type": "kb-search",
 						"title": "Knowledge base",
-						"_note": "PqKlant/PqOrganisatie Kennisbank: the knowledge base search as a side card (board look: placeholder and search icon), with the two best articles for the subject of the client's most recent open ticket or contact moment (nc-vue suggestFrom); nothing shows without a match.",
+						"_note": "PqCustomer/PqOrganisation Kennisbank: the knowledge base search as a side card (board look: placeholder and search icon), with the two best articles for the subject of the client's most recent open ticket or contact moment (nc-vue suggestFrom); nothing shows without a match.",
 						"content": {
 							"endpoint": "/apps/openregister/api/integrations/xwiki/search",
 							"queryParam": "q",
@@ -4575,7 +4578,7 @@
 			"title": "Questions and reports",
 			"_note": "Unified ticket workspace (unify-ticket-supertype). One index over the ticket schema replacing the former Requests/Complaints/Contactmomenten pages; a ticketType quickFilter tab strip narrows to each subtype. Type-specific columns (complaintCategory, outcome) are omitted from the shared table — they surface on the detail page.",
 			"config": {
-				"_savedViewShareNote": "Board PqTicketsSelectie (design-system #826): an open saved view of the tickets list (\"Klachten deze week\") is shared from the toolbar, \"Delen: <view>\" beside Weergave opslaan, through the same share dialog as dossiq (nextcloud-vue saved-view-share-from-toolbar). Only the reader's own stored view gets the button.",
+				"_savedViewShareNote": "Board PqTicketsSelection (design-system #826): an open saved view of the tickets list (\"Klachten deze week\") is shared from the toolbar, \"Delen: <view>\" beside Weergave opslaan, through the same share dialog as dossiq (nextcloud-vue saved-view-share-from-toolbar). Only the reader's own stored view gets the button.",
 				"allowSavedViews": true,
 				"savedViewShare": true,
 				"register": "pipelinq",
@@ -4604,7 +4607,7 @@
 				"sortOrder": "desc",
 				"searchHandler": "ticketPhoneSearch",
 				"showViewAction": false,
-				"_bulkActionsNote": "Board PqTicketsSelectie: \"Toewijzen aan\" hands the selected tickets to one handler. The library's CnAssignDialog starts OpenRegister's openregister:assign job on `assignee`: OpenRegister checks each ticket's update rule for the user before it writes, refuses the rest and keeps the reason on every ticket. No pipelinq endpoint or loop.",
+				"_bulkActionsNote": "Board PqTicketsSelection: \"Toewijzen aan\" hands the selected tickets to one handler. The library's CnAssignDialog starts OpenRegister's openregister:assign job on `assignee`: OpenRegister checks each ticket's update rule for the user before it writes, refuses the rest and keeps the reason on every ticket. No pipelinq endpoint or loop.",
 				"bulkActions": [
 					{
 						"id": "assign",
@@ -4624,7 +4627,7 @@
 					}
 				],
 				"viewModes": ["table", "cards", "board"],
-				"_boardNote": "tickets-board-view (LijstBord). The board's columns are the ticket status; the switch also offers type, channel and handler. A drop runs moveTicketStatus, which checks the move against the ticket lifecycle (requestStatus.js) and writes the status, and ticketStatusTargets fades the columns the lifecycle does not allow. Type and channel are read-only: a drag does not change what a ticket is or how it came in. The enum's legacy and closing statuses show as columns until nextcloud-vue board.states (board-declared-states) is released.",
+				"_boardNote": "tickets-board-view (ListBoard). The board's columns are the ticket status; the switch also offers type, channel and handler. A drop runs moveTicketStatus, which checks the move against the ticket lifecycle (requestStatus.js) and writes the status, and ticketStatusTargets fades the columns the lifecycle does not allow. Type and channel are read-only: a drag does not change what a ticket is or how it came in. The enum's legacy and closing statuses show as columns until nextcloud-vue board.states (board-declared-states) is released.",
 				"board": {
 					"statusField": "status",
 					"wrap": true,
@@ -4652,7 +4655,7 @@
 					]
 				},
 				"countSuffixByFilter": { "Unassigned": "longest waiting first" },
-				"_quickFiltersNote": "The work lenses the LijstBord board draws come first; All and the ticket type lenses stay after them, so nobody loses a filter.",
+				"_quickFiltersNote": "The work lenses the ListBoard board draws come first; All and the ticket type lenses stay after them, so nobody loses a filter.",
 				"quickFilters": [
 					{ "label": "All open", "filter": { "status": ["new", "in_progress", "awaiting_customer"] }, "default": true },
 					{ "label": "Mine", "filter": { "assignee": "@me", "status": ["new", "in_progress", "awaiting_customer"] } },
@@ -4950,7 +4953,7 @@
 						"integrationId": "decidesk-decisions",
 						"title": "On this ticket",
 						"icon": "Gavel",
-						"_labelsNote": "Board PqTicketBesluitvorming: the leaf's empty state in the ticket's words. nextcloud-vue translates `labels` in pipelinq's language and hands them to decidiq's leaf (leaf-labels-in-the-host-language); the leaf draws them as its empty-state panel (decidiq decisions-leaf-speaks-the-hosts-words).",
+						"_labelsNote": "Board PqTicketDecisions: the leaf's empty state in the ticket's words. nextcloud-vue translates `labels` in pipelinq's language and hands them to decidiq's leaf (leaf-labels-in-the-host-language); the leaf draws them as its empty-state panel (decidiq decisions-leaf-speaks-the-hosts-words).",
 						"labels": {
 							"emptyTitle": "No decision linked",
 							"emptyText": "A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here.",
@@ -5139,7 +5142,7 @@
 						"type": "tabs",
 						"title": "Ticket panels",
 						"icon": "ViewDashboard",
-						"_note": "Board PqTicketBesluitvorming: the decisions are a tab beside the overview, not a card at the foot of it. The children stay in `widgets` and are absent from `layout`, because the tabs widget renders them. Without decidiq the Decisions tab is absent.",
+						"_note": "Board PqTicketDecisions: the decisions are a tab beside the overview, not a card at the foot of it. The children stay in `widgets` and are absent from `layout`, because the tabs widget renders them. Without decidiq the Decisions tab is absent.",
 						"content": {
 							"ariaLabel": "Ticket details",
 							"tabs": [
@@ -5281,6 +5284,9 @@
 			"type": "index",
 			"title": "Contacts",
 			"config": {
+				"_headNote": "Board PqContacts draws the page head: the title 'Contacten' (Contacts) shown, without an icon, as on PqQueue.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "contact",
 				"selectable": true,
@@ -5381,14 +5387,14 @@
 				"schema": "contact",
 				"readOnlyWhen": { "field": "mergedInto", "op": "notEmpty" },
 				"documentationUrl": "https://pipelinq.conduction.nl",
-				"_note": "Contact person page on the shared relation frame (nextcloud-vue screens-relation-pages, PqContactpersoon, Ruben 11 Oct 2026: at most seven tabs, Kanalen and Relaties as side cards). Header: the type pill, the breadcrumb back to Contacts, the meta line 'role at client' (the page extends client), and Call and Mail as tel:/mailto: links. One tab strip fills the body: Overview (the contact data card and the deals table, as the board draws them), Deals, Requests, Contact moments, Bookings, Files, History. Mail, Messages, Meetings, Subscriptions and BSN and BRP moved to the side column with Channels and Relationships, before History. Children of the tabs widget stay out of layout, or the tabs widget and the grid would each render them once.",
+				"_note": "Contact person page on the shared relation frame (nextcloud-vue screens-relation-pages, PqContactPerson, Ruben 11 Oct 2026: at most seven tabs, Kanalen and Relaties as side cards). Header: the type pill, the breadcrumb back to Contacts, the meta line 'role at client' (the page extends client), and Call and Mail as tel:/mailto: links. One tab strip fills the body: Overview (the contact data card and the deals table, as the board draws them), Deals, Requests, Contact moments, Bookings, Files, History. Mail, Messages, Meetings, Subscriptions and BSN and BRP moved to the side column with Channels and Relationships, before History. Children of the tabs widget stay out of layout, or the tabs widget and the grid would each render them once.",
 				"widgets": [
 					{
 						"id": "contact-merged-away",
 						"type": "banner",
 						"title": "Merged",
 						"showTitle": false,
-						"_note": "PqKlant merged-into notice (decision 288, REQ-MDM-013, REQ-CRM-001): one line on a contact OpenRegister merged into another record, with a link to the surviving record. MergedAwayRecordListener writes mergedInto, mergedIntoLabel and mergedAt on the merge; MergedAwayRecordGuard refuses every other change while they are set.",
+						"_note": "PqCustomer merged-into notice (decision 288, REQ-MDM-013, REQ-CRM-001): one line on a contact OpenRegister merged into another record, with a link to the surviving record. MergedAwayRecordListener writes mergedInto, mergedIntoLabel and mergedAt on the merge; MergedAwayRecordGuard refuses every other change while they are set.",
 						"visibleWhen": { "field": "mergedInto", "op": "notEmpty" },
 						"content": {
 							"variant": "warning",
@@ -5403,7 +5409,7 @@
 						"type": "tabs",
 						"title": "Contact",
 						"icon": "AccountBoxOutline",
-						"_note": "The board's strip (PqContactpersoon): Overview, then every list and panel the person has, History last. Overview holds the details, the deals, the relationships and the channels as headed sections of one card.",
+						"_note": "The board's strip (PqContactPerson): Overview, then every list and panel the person has, History last. Overview holds the details, the deals, the relationships and the channels as headed sections of one card.",
 						"content": {
 							"ariaLabel": "Contact",
 							"tabs": [
@@ -7318,7 +7324,7 @@
 			"type": "index",
 			"title": "Tasks and callback requests",
 			"config": {
-				"_boardNote": "Board PqTaken: four counted tiles over the list, the lenses Mine, Team, Unassigned, Callback requests and Expired with their counts, and the subject with the customer under it. Plan a callback opens the create dialog with the kind already set.",
+				"_boardNote": "Board PqTasks: four counted tiles over the list, the lenses Mine, Team, Unassigned, Callback requests and Expired with their counts, and the subject with the customer under it. Plan a callback opens the create dialog with the kind already set.",
 				"register": "pipelinq",
 				"schema": "crmTask",
 				"fieldOverrides": {
@@ -7528,7 +7534,7 @@
 						"type": "record-notes",
 						"title": "Finish this task",
 						"icon": "Check",
-						"_note": "Board PqTaak \"Deze taak afronden\": the result is sent with an attempt (on the task's attempt log) or with Finish, through the callback endpoints, which check the user may change the task. The lifecycle completes from in_progress only, so on an open task Finish first runs the lifecycle's claim transition (OpenRegister checks the user may update the task), then completes it, in one click. Nothing is written while typing.",
+						"_note": "Board PqTask \"Deze taak afronden\": the result is sent with an attempt (on the task's attempt log) or with Finish, through the callback endpoints, which check the user may change the task. The lifecycle completes from in_progress only, so on an open task Finish first runs the lifecycle's claim transition (OpenRegister checks the user may update the task), then completes it, in one click. Nothing is written while typing.",
 						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] },
 						"content": {
 							"field": "resultText",
@@ -7762,7 +7768,7 @@
 						}
 					}
 				},
-				"_boardNote": "Board PqTaak: the subject as the title, kind and status pills, the deadline on the meta line, Call and Finish in the header, the next step per stage with a call button that names the number (primaryLabel, nc-vue 2.161+), the task and its documents in an Overview tab beside History, and the related records over the latest history in the side column."
+				"_boardNote": "Board PqTask: the subject as the title, kind and status pills, the deadline on the meta line, Call and Finish in the header, the next step per stage with a call button that names the number (primaryLabel, nc-vue 2.161+), the task and its documents in an Overview tab beside History, and the related records over the latest history in the side column."
 			}
 		},
 		{
@@ -7836,7 +7842,7 @@
 						"key": "publishFrom",
 						"label": "Published from",
 						"formatter": "date",
-						"_note": "product-service-catalogue-public task 3.2 (PqProducten): the day a service enters the public catalogue; empty for goods and unpublished services."
+						"_note": "product-service-catalogue-public task 3.2 (PqProducts): the day a service enters the public catalogue; empty for goods and unpublished services."
 					},
 					{
 						"key": "onDeals",
@@ -7856,7 +7862,7 @@
 					"enabled": true,
 					"showMetadata": true
 				},
-				"_boardNote": "Board look (PqProducten, round 12): count line, quick filters by type and status, the name with its category and unit under it, the status as a pill and how many deals carry the product.",
+				"_boardNote": "Board look (PqProducts, round 12): count line, quick filters by type and status, the name with its category and unit under it, the status as a pill and how many deals carry the product.",
 				"showTitle": true,
 				"showTitleIcon": false,
 				"rowTitle": "plain",
@@ -9286,7 +9292,7 @@
 						}
 					]
 				},
-				"_boardNote": "Board PqKassadienst: the shift name, the status pill, the Kassalade breadcrumb and a meta line with the cashier and the hours; Approve difference as a secondary header button (with its check icon) of a counted shift; the shift, its cash difference and its drops in an Overview tab beside History; the opening float, related records and a short history in the side column.",
+				"_boardNote": "Board PqTillShift: the shift name, the status pill, the Kassalade breadcrumb and a meta line with the cashier and the hours; Approve difference as a secondary header button (with its check icon) of a counted shift; the shift, its cash difference and its drops in an Overview tab beside History; the opening float, related records and a short history in the side column.",
 				"follow": false,
 				"showEditAction": false,
 				"breadcrumb": {
@@ -9321,7 +9327,7 @@
 			"type": "index",
 			"title": "Z reports",
 			"config": {
-				"_boardNote": "Board PqZRapporten: the count line, the lenses All, Not posted and Failed with their counts, Download, and the reference, date, till, transactions, total, status and created columns.",
+				"_boardNote": "Board PqZReports: the count line, the lenses All, Not posted and Failed with their counts, Download, and the reference, date, till, transactions, total, status and created columns.",
 				"register": "pipelinq",
 				"schema": "posZReport",
 				"documentationUrl": "https://pipelinq.conduction.nl",
@@ -9552,7 +9558,7 @@
 					}
 				],
 				"titleField": "reference",
-				"_headerActionsNote": "Board PqZRapport: \"Journaalpost opnieuw doorgeven\" in the header beside Meer, on a day whose journal entry is pending or failed and that has takings. It posts to the same manager-gated endpoint as the Boekhouding card's button; the server refuses anyone else.",
+				"_headerActionsNote": "Board PqZReport: \"Journaalpost opnieuw doorgeven\" in the header beside Meer, on a day whose journal entry is pending or failed and that has takings. It posts to the same manager-gated endpoint as the Boekhouding card's button; the server refuses anyone else.",
 				"headerActions": [
 					{
 						"id": "raise-journal-entry",
@@ -9604,7 +9610,7 @@
 						"reconciled": "success"
 					}
 				},
-				"_boardNote": "Board PqZRapport: the reference as the title, the till, day and transactions on the meta line, the status pill, \"Journaalpost opnieuw doorgeven\" as a header button and no Edit (the day-close job writes the report), the report over its Boekhouding card (ZReportBookkeepingWidget) in an Overview tab with History beside it, and the day total over the latest history in the side column.",
+				"_boardNote": "Board PqZReport: the reference as the title, the till, day and transactions on the meta line, the status pill, \"Journaalpost opnieuw doorgeven\" as a header button and no Edit (the day-close job writes the report), the report over its Boekhouding card (ZReportBookkeepingWidget) in an Overview tab with History beside it, and the day total over the latest history in the side column.",
 				"sideColumn": [
 					"z-day-total",
 					"z-day-tax",
@@ -9623,7 +9629,7 @@
 		},
 		{
 			"id": "KassakoppelingAuditList",
-			"_note": "The cash register audit log (PqKassaAudit): a declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/kassakoppeling/audit), newest first. The lenses ask the endpoint for invalid signatures and entries not exported yet; the sidebar narrows by date, register, operator and action; a row opens beside the list in KassakoppelingAuditDetail. Amounts are stored in cents. Only administrators see the tax authority export.",
+			"_note": "The cash register audit log (PqPointOfSaleAudit): a declared index over the app's own endpoint (entitySource \"endpoint\", GET /api/kassakoppeling/audit), newest first. The lenses ask the endpoint for invalid signatures and entries not exported yet; the sidebar narrows by date, register, operator and action; a row opens beside the list in KassakoppelingAuditDetail. Amounts are stored in cents. Only administrators see the tax authority export.",
 			"route": "/cash-register-audit",
 			"type": "index",
 			"title": "Cash register audit log",
@@ -10799,7 +10805,7 @@
 						}
 					]
 				},
-				"_boardNote": "Board PqKassabon: the reference as the title, the status pill, the Transactions breadcrumb and a meta line with the amount, the client and the moment; the transaction, its lines and the payment in an Overview tab with History beside it; totals, the receipt, related records and a short history in the side column.",
+				"_boardNote": "Board PqReceipt: the reference as the title, the status pill, the Transactions breadcrumb and a meta line with the amount, the client and the moment; the transaction, its lines and the payment in an Overview tab with History beside it; totals, the receipt, related records and a short history in the side column.",
 				"titleField": "reference",
 				"follow": false,
 				"showEditAction": false,
@@ -10843,7 +10849,7 @@
 			"title": "Queue",
 			"_note": "The one queue (retire-queue-concept). There is no queue RECORD any more: the queue is every open ticket nobody has picked up, so this page is an index over `ticket` with a base filter, not a schema of its own. `assignee: \"IS NULL\"` is the literal sentinel every OpenRegister condition builder matches by value. The suffix spelling `assignee_isnull=true` was dead when this page shipped and is fixed in openregister `isnull-filter-operator`; the sentinel is kept because it also works on instances that do not yet carry that change, and the two are two spellings of one predicate. `status_notIn` names the CLOSED half of the lifecycle rather than enumerating the open half, so a new open status is in the queue the day it is added instead of being silently missing from an `in` list. CORRECTION 2026-09-04: this note previously claimed OpenRegister has no not-in operator. That was wrong. `notIn` and `ne` both work on object fields, measured over HTTP. Assigning a ticket removes it from here and puts it on the assignee's My Work; All tickets still shows it either way. The ticketType tabs are the same strip the Tickets index uses, so the queue narrows to requests, complaints or contactmomenten without a second page. WHY THIS IS A PAGE AND NOT A `menu[].query` PRESET, which is what gate-68 (ADR-097 Decision 5) proposes for a second index over an already-indexed schema: a preset's values are constrained to string/number/boolean by the manifest schema, so the five-value `status_notIn` list cannot be expressed as one. A preset is also only a link: the target page's own facets sit in the same filter map and can widen it back to every ticket, where a base filter on the page cannot be cleared by the person reading it. gate-68 reports this pair informationally and never blocks.",
 			"config": {
-				"_headNote": "Board PqWachtrij draws the page head: the title 'Wachtrij' (Queue) shown, without an icon, as on PqTickets.",
+				"_headNote": "Board PqQueue draws the page head: the title 'Wachtrij' (Queue) shown, without an icon, as on PqTickets.",
 				"showTitle": true,
 				"showTitleIcon": false,
 				"register": "pipelinq",
@@ -10860,7 +10866,7 @@
 						"closed"
 					]
 				},
-				"_extendNote": "The customer of a ticket is a reference to a client. Extending it gives the row the client's name, which the title column draws as its second line, as the PqWachtrij board does. A ticket without a client shows the title alone.",
+				"_extendNote": "The customer of a ticket is a reference to a client. Extending it gives the row the client's name, which the title column draws as its second line, as the PqQueue board does. A ticket without a client shows the title alone.",
 				"extend": [
 					"client"
 				],
@@ -11029,11 +11035,11 @@
 			"route": "/my-work",
 			"type": "dashboard",
 			"title": "My work",
-			"_note": "My work as a manifest page (PqMijnWerk). A bar holds the lens chips with counts (All, Tickets, Leads, Follow-ups), the Show completed switch and the sort select; the lists listen to them (visibleWhen on the lens, pageControls for sort and toggle). Three ticket lists for the signed-in user (@me): answer today (deadline today or past), waiting on me, waiting on the customer; then the user's open leads and follow-up tasks. The start-here banner names the first ticket of the same urgent query. Rows carry a priority badge (urgent and high), the due date as text with a tone (`due`), and a meta line of parts that skips an empty customer; leads add a stale badge on `@self.updated` (14 days, the same field and threshold as the Leads list's Out of date chip) and the value in the lead's own currency, else the reporting currency. Priority first sorts by the enum rank, then by the due date. The \"Your week so far\" tiles read GET /api/my-work/week-stats (REQ-MW-090). Not here: the customer's name on the banner (the ticket stores a client reference, the banner reads no extended object).",
+			"_note": "My work as a manifest page (PqMyWork). A bar holds the lens chips with counts (All, Tickets, Leads, Follow-ups), the Show completed switch and the sort select; the lists listen to them (visibleWhen on the lens, pageControls for sort and toggle). Three ticket lists for the signed-in user (@me): answer today (deadline today or past), waiting on me, waiting on the customer; then the user's open leads and follow-up tasks. The start-here banner names the first ticket of the same urgent query. Rows carry a priority badge (urgent and high), the due date as text with a tone (`due`), and a meta line of parts that skips an empty customer; leads add a stale badge on `@self.updated` (14 days, the same field and threshold as the Leads list's Out of date chip) and the value in the lead's own currency, else the reporting currency. Priority first sorts by the enum rank, then by the due date. The \"Your week so far\" tiles read GET /api/my-work/week-stats (REQ-MW-090). Not here: the customer's name on the banner (the ticket stores a client reference, the banner reads no extended object).",
 			"config": {
 				"showRefresh": true,
 				"layoutPanel": true,
-				"_layoutPanelNote": "Arrange page (REQ-MW-160, board PqMijnWerkIndelen): the user hides and reorders My work's sections in the library's layout panel, stored per user (nextcloud-vue user layout). The work list (the three ticket lists, My leads, My follow-ups and the phone list) is locked: it can be moved, never hidden. Back to default returns to this layout.",
+				"_layoutPanelNote": "Arrange page (REQ-MW-160, board PqArrangeMyWork): the user hides and reorders My work's sections in the library's layout panel, stored per user (nextcloud-vue user layout). The work list (the three ticket lists, My leads, My follow-ups and the phone list) is locked: it can be moved, never hidden. Back to default returns to this layout.",
 				"layoutPanelLocked": ["my-answer-today", "my-waiting-on-me", "my-waiting-on-customer", "my-leads", "my-follow-ups", "my-items-phone"],
 				"notificationsBadge": true,
 				"_notificationsBadgeNote": "REQ-MW-140: the header badge counts the user's unread pipelinq notifications (assignments, stage and status changes, notes; lib/Notification/Notifier.php) from the Nextcloud notifications API; it lists them with icon, summary, relative time and link, opening one marks it read and lowers the count, and at 0 there is no badge (nextcloud-vue notificationsBadge, schema 2.203.0, 2.230.0).",
@@ -11046,7 +11052,7 @@
 				"descriptionSource": {
 					"url": "/apps/pipelinq/api/worklist/summary"
 				},
-				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMijnWerk): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws.",
+				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMyWork): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws.",
 				"headerActions": [
 					{
 						"id": "my-work-new-ticket",
@@ -11063,7 +11069,10 @@
 						"label": "New contact",
 						"type": "open-modal",
 						"target": "ContactCreateDialog",
-						"icon": "AccountPlusOutline"
+						"icon": "AccountPlusOutline",
+						"props": {
+							"openAfterCreate": true
+						}
 					},
 					{
 						"id": "my-work-download",
@@ -11251,6 +11260,8 @@
 						"showTitle": false,
 						"viewport": "narrow",
 						"content": {
+							"_limitNote": "REQ-MOB-002: the phone list is the whole day's list, not the record list's default of five rows (which showed five overdue leads and never today's follow-ups).",
+							"limit": 100,
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/worklist/items?lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline",
 								"responsePath": "items"
@@ -11320,6 +11331,7 @@
 							"writes": "@workspace.scope",
 							"urlKey": "scope",
 							"default": "mine",
+							"seedDefault": true,
 							"endpointSource": {
 								"url": "/apps/pipelinq/api/my-work/team",
 								"responsePath": "scopes"
@@ -11816,7 +11828,7 @@
 						"titleTone": "side",
 						"type": "saved-views",
 						"title": "Saved views",
-						"_note": "REQ-MW-150 (board PqMijnWerk): My work's own saved views, OpenRegister views through nextcloud-vue's saved-views widget (workspace mode, nextcloud-vue#2389); pipelinq keeps no store of them. A view stores the bar's type (lens), Show completed (showDone), priority, pipeline and the scope (scope, member); clicking one applies them to the page, Save view stores the current bar under a name, the user's own views delete after a confirmation. Each row counts its items through the worklist endpoint with the view's values.",
+						"_note": "REQ-MW-150 (board PqMyWork): My work's own saved views, OpenRegister views through nextcloud-vue's saved-views widget (workspace mode, nextcloud-vue#2389); pipelinq keeps no store of them. A view stores the bar's type (lens), Show completed (showDone), priority, pipeline and the scope (scope, member); clicking one applies them to the page, Save view stores the current bar under a name, the user's own views delete after a confirmation. Each row counts its items through the worklist endpoint with the view's values.",
 						"content": {
 							"scope": "pipelinq/my-work",
 							"limit": 10,
@@ -11944,7 +11956,7 @@
 					},
 					{
 						"id": "my-follow-ups",
-						"_note": "REQ-MW-120 (board PqMijnWerk): a follow-up planned today reads \"planned 14:00\" in its meta line (a meta case on a deadline from @today to @today+1d, the time through the template's time format) and carries \"Follow-up today\" as its due text; one still to come reads \"Tomorrow\" or \"In 3 days\", one past its deadline \"2 days overdue\" in the danger tone. The phone list groups overdue follow-ups under Overdue (dueGroup late).",
+						"_note": "REQ-MW-120 (board PqMyWork): a follow-up planned today reads \"planned 14:00\" in its meta line (a meta case on a deadline from @today to @today+1d, the time through the template's time format) and carries \"Follow-up today\" as its due text; one still to come reads \"Tomorrow\" or \"In 3 days\", one past its deadline \"2 days overdue\" in the danger tone. The phone list groups overdue follow-ups under Overdue (dueGroup late).",
 						"type": "record-list",
 						"title": "My follow-ups",
 						"viewport": "wide",

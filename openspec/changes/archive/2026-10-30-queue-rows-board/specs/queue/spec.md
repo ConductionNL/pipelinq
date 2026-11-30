@@ -7,7 +7,7 @@
 In the simple profile the queue SHALL show Take it on and View in each row, View as an eye, with no row menu, and SHALL
 offer no search field, no add button and no column filters.
 
-#### Scenario: Board PqWachtrij
+#### Scenario: Board PqQueue
 
 - **WHEN** an agent opens the queue
 - **THEN** each row ends in "In behandeling nemen" and an eye named "Bekijken"

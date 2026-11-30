@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassabon as configuration: the reference names the receipt, the
+ * Board PqReceipt as configuration: the reference names the receipt, the
  * meta line carries the amount, the client and the moment, the status is a
  * pill, the transaction, its lines and the payment sit in an Overview tab
  * beside History, and the totals, the receipt, the related records and a

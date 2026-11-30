@@ -2,7 +2,7 @@
 
 ## Why
 
-Boards PqKassadiensten and PqKassadienst draw per shift what the shift record does not hold: the number of drops, the
+Boards PqTillShifts and PqTillShift draw per shift what the shift record does not hold: the number of drops, the
 cash difference, an outcome pill (Open, Goedgekeurd, Binnen de marge, Buiten de marge), the margin, the amount taken out
 of the drawer, the sales booked in the shift and the Z report of its till on its day.
 

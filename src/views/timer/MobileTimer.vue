@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - The mobile timer (board PqMobiel, row work-time-on-phone): write down
+  - The mobile timer (board PqMobile, row work-time-on-phone): write down
   - hours on a phone, also without a connection. Pick a client or a lead,
   - then Start, Pause and Stop. The timer is the time-tracker leaf's capture
   - widget (nextcloud-vue CnTimeCapture): Stop books the time on the picked
@@ -11,7 +11,7 @@
   - until there is a connection, under one idempotency key. Pipelinq keeps no
   - time entry of its own (REQ-001).
   -
-  - @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+  - @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1
   -->
 <template>
 	<div class="mobile-timer" data-testid="mobile-timer">
@@ -93,17 +93,17 @@ export default {
 		 * The note with this device's location when the user switched it on (REQ-004).
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
 		 */
 		noteToSend() {
 			return noteWithLocation(this.note, this.position, t('pipelinq', 'Location'))
 		},
 
 		/**
-		 * The two kinds of record the hours can be booked on, as PqMobiel draws them.
+		 * The two kinds of record the hours can be booked on, as PqMobile draws them.
 		 *
 		 * @return {Array<{value: string, label: string}>}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1
 		 */
 		kindOptions() {
 			return [
@@ -118,7 +118,7 @@ export default {
 	 * own, so adding the page to a phone's home screen opens the timer (REQ-003).
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
 	 */
 	mounted() {
 		this.restoreManifest = pointManifestAtTimer(generateFilePath('pipelinq', 'img', 'manifest.webmanifest'))
@@ -128,7 +128,7 @@ export default {
 	 * Put the app's own manifest back when the timer closes.
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
 	 */
 	beforeUnmount() {
 		if (this.restoreManifest) {
@@ -144,7 +144,7 @@ export default {
 		 *
 		 * @param {string} kind `client` or `lead`.
 		 * @return {void}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1
 		 */
 		setKind(kind) {
 			if (kind !== 'client' && kind !== 'lead') {
@@ -161,7 +161,7 @@ export default {
 		 *
 		 * @param {{durationMinutes: number}} capture The capture CnTimeCapture kept.
 		 * @return {void}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.2
 		 */
 		onCaptured(capture) {
 			this.lastBooked = t('pipelinq', '{minutes} min written down.', { minutes: capture.durationMinutes })
@@ -174,7 +174,7 @@ export default {
 		 *
 		 * @param {string} state The timer's state.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
 		 */
 		async onState(state) {
 			if (state !== 'running' || this.position !== null || !isLocationOn()) {

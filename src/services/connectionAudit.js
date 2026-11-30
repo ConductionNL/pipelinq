@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The connection audit page (board PqVerbindingscontrole): the verdict
+ * The connection audit page (board PqConnectionCheck): the verdict
  * formatter its two follow columns use, and its Check again handler.
  *
  * Pure: the URL builder, the HTTP client, the toasts and the translate

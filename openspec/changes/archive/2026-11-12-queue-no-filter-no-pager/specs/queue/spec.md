@@ -7,7 +7,7 @@
 In the simple profile the queue SHALL draw no Filter button, and while its tickets fit on one page the list card SHALL
 end in its note alone, without a count and without page links.
 
-#### Scenario: Board PqWachtrij
+#### Scenario: Board PqQueue
 
 - **WHEN** the agent opens Wachtrij with nine waiting tickets
 - **THEN** the lenses have no Filter button beside them

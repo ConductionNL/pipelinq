@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * "Importeren uit Nextcloud Contacten" is a secondary button beside "Nu
- * synchroniseren", as the board draws both (pl2 PqPersoonlijk: tertiary drew
+ * synchroniseren", as the board draws both (pl2 PqPersonal: tertiary drew
  * it without an edge in the link ink). Read as text.
  */
 import { readFileSync } from 'node:fs'

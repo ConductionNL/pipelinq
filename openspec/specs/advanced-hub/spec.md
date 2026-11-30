@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Advanced page (board PqGeavanceerdHub) groups the app's advanced areas as link cards and ends its administrator group with a personal settings card that opens the user settings dialog.
+The Advanced page (board PqAdvancedHub) groups the app's advanced areas as link cards and ends its administrator group with a personal settings card that opens the user settings dialog.
 
 ## Requirements
 

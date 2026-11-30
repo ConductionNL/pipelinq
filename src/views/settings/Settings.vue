@@ -1,6 +1,6 @@
 <template>
-	<!-- Boards PqBeheer, PqBeheerKoppelingen, PqBeheerKassa,
-	     PqBeheerMarketing and PqBeheerPortaal: the library admin shell draws
+	<!-- Boards PqAdmin, PqAdminConnections, PqAdminPointOfSale,
+	     PqAdminMarketing and PqAdminPortal: the library admin shell draws
 	     the title, the path and the Documentatie button, then a tab strip.
 	     Algemeen holds the version card and the sections in the board's
 	     order; each other tab holds one part of the page. `lazyTabs` mounts
@@ -59,7 +59,7 @@
 				@sectionSaved="onSectionSaved" />
 		</template>
 
-		<!-- Board PqKassaKlantzoeken: the till's customer lookup settings. -->
+		<!-- Board PqPointOfSaleCustomerSearch: the till's customer lookup settings. -->
 		<template #tab-pos-lookup>
 			<PosCustomerSettings v-if="isAdmin && isConfigured" />
 		</template>
@@ -96,8 +96,8 @@ import manifest from '../../manifest.json'
 import { useSettingsStore } from '../../store/modules/settings.js'
 
 /**
- * The admin page's tabs (boards PqBeheer, PqBeheerKoppelingen,
- * PqBeheerKassa, PqBeheerMarketing, PqBeheerPortaal): the strip label, the
+ * The admin page's tabs (boards PqAdmin, PqAdminConnections,
+ * PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal): the strip label, the
  * page title and the line after the path while the tab is open. The strings
  * are catalogue keys, translated where they are read.
  */

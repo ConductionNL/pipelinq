@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The agent profiles in the admin settings (board PqBeheer) show each agent's availability, so an administrator sees at a glance who takes no new work.
+The agent profiles in the admin settings (board PqAdmin) show each agent's availability, so an administrator sees at a glance who takes no new work.
 
 ## Requirements
 

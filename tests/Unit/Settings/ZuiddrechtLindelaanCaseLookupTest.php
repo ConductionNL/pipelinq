@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for DqZaak Gekoppeld: the request that became case 2026-0110
+ * Example data for DqCase Gekoppeld: the request that became case 2026-0110
  * finds that case and not the closed Woo request with the same title.
  *
  * @category Test

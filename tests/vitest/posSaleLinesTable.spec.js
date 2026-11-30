@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A sale's lines read as the board PqKassa draws them (product with its
+ * A sale's lines read as the board PqPointOfSale draws them (product with its
  * description under it, quantity, unit price, discount, VAT and line total)
  * and keep their editor: the pencil opens the inputs, the check closes them.
  *
@@ -58,7 +58,7 @@ function mountRow(props) {
 	return mount({ render: () => h('table', [h('tbody', [h(PosLineItemRow, props)])]) }, { global: { mocks: { t: globalThis.t } } })
 }
 
-describe('a sale line (PqKassa Regels)', () => {
+describe('a sale line (PqPointOfSale Regels)', () => {
 	it('reads as a table row: product name over its description, then the amounts', () => {
 		const wrapper = mountRow({ line, products })
 		const cells = wrapper.findAll('td').map((cell) => cell.text().replace(/\s+/g, ' ').trim())

@@ -155,7 +155,7 @@ describe('the full profile', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
-		// Website submissions sits in the settings, as PqAanvraagOmzetten draws it,
+		// Website submissions sits in the settings, as PqConvertRequest draws it,
 		// and so does Retention review (platform-client-retention).
 		// The sixth settings entry is the Integrations caption above Connections
 		// and BI export, which settingsSection moves there. nextcloud-vue before
@@ -168,8 +168,8 @@ describe('the full profile', () => {
 		// (products-price-lists) sits next to Products. My booking link
 		// (specify-capability-rows 34.1) sits under Appointments. Intake forms
 		// (website-forms-submit-into-tickets 3.5) sits in the settings next to
-		// Website submissions, as PqIntakeFormulier draws it. The mobile timer
-		// (time-entry-mobile-offline 2.1, board PqMobiel) is a main entry of its own.
+		// Website submissions, as PqIntakeForm draws it. The mobile timer
+		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
 		expect(flat(menu)).toHaveLength(58)
 		expect(count('main')).toBe(45)
 		expect(count('footer')).toBe(3)

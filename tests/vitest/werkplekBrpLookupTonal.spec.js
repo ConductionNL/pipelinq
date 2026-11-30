@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqWerkplekKlant draws "Look up in the BRP" on the werkplek's
+ * Board PqWorkspaceCustomer draws "Look up in the BRP" on the werkplek's
  * "Who is it" card as the light-blue tonal pill. A facts card's actions
  * take `variant: "tonal"` through the library's CnActionButtons.
  *

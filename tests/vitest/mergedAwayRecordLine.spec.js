@@ -4,7 +4,7 @@
  *
  * A client or contact merged into another record shows one line that says
  * where it went, with a link to the surviving record (decision 288, board
- * PqKlant), and its own work actions step aside.
+ * PqCustomer), and its own work actions step aside.
  *
  * @spec openspec/specs/master-data-management/spec.md#requirement-req-mdm-013-mdm-steward-ui-deep-linked-to-openregister
  */

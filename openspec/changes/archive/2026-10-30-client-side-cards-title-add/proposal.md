@@ -2,10 +2,10 @@
 
 ## Why
 
-COMPDIFF pl4 measured the PqKlant and PqOrganisatie side cards Contactkanalen and Relaties without a button in their
+COMPDIFF pl4 measured the PqCustomer and PqOrganisation side cards Contactkanalen and Relaties without a button in their
 title row (`header.actions 1>0`): the page drew "Kanaal toevoegen" and "Relatie toevoegen" under the list. Notities
 opened on its composer, so it had no "Notitie toevoegen" in the title row and no rule above the first note. The boards
-draw all three in the title row, as the outlined card button of the Dq boards (DqTaak "Notitie toevoegen").
+draw all three in the title row, as the outlined card button of the Dq boards (DqTask "Notitie toevoegen").
 
 ## What changes
 

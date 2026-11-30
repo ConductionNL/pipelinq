@@ -9,7 +9,7 @@
  * note, which is the TimeManager entry's description; pipelinq adds no
  * schema field for them.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 
 const KEY = 'pipelinq-timer-location'
@@ -31,7 +31,7 @@ function storage() {
  * Whether the user switched the location on for this device.
  *
  * @return {boolean}
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 export function isLocationOn() {
 	try {
@@ -46,7 +46,7 @@ export function isLocationOn() {
  *
  * @param {boolean} on Whether to attach the location.
  * @return {boolean} Whether the choice was kept.
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 export function setLocationOn(on) {
 	const store = storage()
@@ -71,7 +71,7 @@ export function setLocationOn(on) {
  *
  * @param {Geolocation|undefined} geo The geolocation API (default the browser's).
  * @return {Promise<{latitude: number, longitude: number}|null>}
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 export function locate(geo = (typeof navigator !== 'undefined' ? navigator.geolocation : undefined)) {
 	if (!geo || typeof geo.getCurrentPosition !== 'function') {
@@ -93,7 +93,7 @@ export function locate(geo = (typeof navigator !== 'undefined' ? navigator.geolo
  * @param {{latitude: number, longitude: number}|null} position The position, if any.
  * @param {string} label The translated word for the line, "Location".
  * @return {string}
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.4
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.4
  */
 export function noteWithLocation(note, position, label) {
 	const text = (note || '').trim()

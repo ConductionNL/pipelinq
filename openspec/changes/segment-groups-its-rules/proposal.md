@@ -2,7 +2,7 @@
 
 ## Why
 
-The board PqSegmentBouwer draws a customer segment whose rules are grouped:
+The board PqSegmentBuilder draws a customer segment whose rules are grouped:
 "Plaats is gelijk aan Zuiddrecht", and one of two Branche values, and
 "Laatste contact na" a date. The root and the inner group each carry a
 "Hoe de voorwaarden samengaan" choice, the inner group has "Groep

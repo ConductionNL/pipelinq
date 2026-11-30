@@ -3,12 +3,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The mobile timer as board PqMobiel draws it: book on a client or a lead,
+ * The mobile timer as board PqMobile draws it: book on a client or a lead,
  * the timer is the time-tracker leaf's capture widget (CnTimeCapture) on the
  * offline queue `pipelinq-time`, and the page can be added to a phone's home
  * screen. Pipelinq keeps no time entry schema of its own.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1
  */
 
 import { mount } from '@vue/test-utils'

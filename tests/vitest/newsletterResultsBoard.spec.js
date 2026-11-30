@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The newsletter results page as boards PqNieuwsbriefPrestaties (Overzicht),
- * PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving draw it.
+ * The newsletter results page as boards PqNewsletterPerformance (Overzicht),
+ * PqNewsletterABTest and PqNewsletterAttribution draw it.
  *
  * @spec openspec/specs/marketing/spec.md
  */
@@ -69,7 +69,7 @@ describe('A/B arithmetic', () => {
 	})
 })
 
-describe('the page header (board PqNieuwsbriefPrestaties)', () => {
+describe('the page header (board PqNewsletterPerformance)', () => {
 	it('is a CnPageHeader titled as the board, with Download and buildiq beside it', () => {
 		expect(view).toMatch(/<CnPageHeader[\s\S]*?'Results of your sends'/)
 		expect(view).toMatch(/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/)
@@ -91,7 +91,7 @@ describe('the page header (board PqNieuwsbriefPrestaties)', () => {
 	})
 })
 
-describe('the A/B-test tab (board PqNieuwsbriefABTest)', () => {
+describe('the A/B-test tab (board PqNewsletterABTest)', () => {
 	it('draws the variant cards with the subject and the higher-click-rate pill', () => {
 		expect(view).toMatch(/performance-dashboard__ab-variant--winner/)
 		expect(view).toMatch(/'Higher click rate'/)
@@ -115,7 +115,7 @@ describe('the A/B-test tab (board PqNieuwsbriefABTest)', () => {
 	})
 })
 
-describe('the Toeschrijving tab (board PqNieuwsbriefToeschrijving)', () => {
+describe('the Toeschrijving tab (board PqNewsletterAttribution)', () => {
 	it('titles the attribution table and explains the traffic table', () => {
 		expect(view).toMatch(/performance-dashboard__section-title[\s\S]*?'Attribution to deals'/)
 		expect(view).toMatch(/'Portal sessions that came in through a link in the mail'/)

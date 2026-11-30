@@ -11,7 +11,7 @@
  * `img/manifest.webmanifest`, which starts on the timer, and puts the old
  * address back when the page closes.
  *
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
  */
 
 /**
@@ -21,7 +21,7 @@
  * @param {string} href The address of the timer's web app manifest.
  * @param {Document} doc The document to change (the page's own by default).
  * @return {() => void} Restores the previous manifest link.
- * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.3
  */
 export function pointManifestAtTimer(href, doc = document) {
 	const existing = doc.head.querySelector('link[rel="manifest"]')

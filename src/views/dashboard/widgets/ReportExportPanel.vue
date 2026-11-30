@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
 <!--
   Report export card on the operational dashboard (openspec/specs/dashboard,
-  REQ-DASH-020 / REQ-DASH-021), as the PqOperationeel board draws it: one line
+  REQ-DASH-020 / REQ-DASH-021), as the PqOperations board draws it: one line
   of explanation and a CSV and a PDF button. Both export the dashboard's
   figures for the period chosen at the top of the page: CSV as the overview
   figures with the period before, PDF through the browser's print dialog.

@@ -8,11 +8,11 @@ the outlined card button labelled "Add", named "Add channel" and "Add relationsh
 of e-mail address, phone number and social profile. The Client notes card SHALL keep its composer behind its header
 button.
 
-#### Scenario: Relationships on PqKlant
+#### Scenario: Relationships on PqCustomer
 - GIVEN Sanne de Vries's client page
 - THEN the Relaties card shows "Toevoegen" beside its title, and choosing it opens the add-relationship dialog
 
-#### Scenario: Contact channels on PqOrganisatie
+#### Scenario: Contact channels on PqOrganisation
 - GIVEN Buurtvereniging Oost's client page
 - THEN the Contactkanalen card shows "Toevoegen" beside its title, a menu of E-mailadres, Telefoonnummer and Sociaal profiel
 

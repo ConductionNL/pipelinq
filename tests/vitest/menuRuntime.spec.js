@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The menu facts the Advanced page reads from `runtime.menu` (board PqGeavanceerdHub).
+ * The menu facts the Advanced page reads from `runtime.menu` (board PqAdvancedHub).
  *
  * @spec openspec/changes/advanced-hub-status-panel/specs/admin-settings/spec.md#requirement-the-advanced-page-shows-the-menu-as-it-is-set
  */

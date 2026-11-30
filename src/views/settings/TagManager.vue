@@ -358,7 +358,7 @@ export default {
 }
 
 /* A tag is a 34px pill, 12px in, its name 14/600 in the light primary ink,
-   the remove button a 26px round target at its end (PqBeheer). */
+   the remove button a 26px round target at its end (PqAdmin). */
 .tag-chip {
 	display: inline-flex;
 	align-items: center;
@@ -421,7 +421,7 @@ export default {
 }
 
 /* Save and Cancel while a tag is renamed or added: 26px round pills, Save
-   in the success tint, Cancel in grey (PqBeheer). */
+   in the success tint, Cancel in grey (PqAdmin). */
 .tag-chip__action {
 	display: inline-flex;
 	align-items: center;

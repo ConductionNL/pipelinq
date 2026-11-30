@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board PqOfferte draws the Offerte card with all eight fields. Live folded two of them behind "Alle 8 velden tonen", because the card's grid cell was one row too short. The History card printed the raw audit action ("update") on full rows, where the Dq history cards say what happened on compact rows.
+Board PqQuote draws the Offerte card with all eight fields. Live folded two of them behind "Alle 8 velden tonen", because the card's grid cell was one row too short. The History card printed the raw audit action ("update") on full rows, where the Dq history cards say what happened on compact rows.
 
 ## What changes
 

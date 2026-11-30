@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqOrganisatie: Buurtvereniging Oost is a client with three open tickets,
+ * Example data for DqOrganisation: Buurtvereniging Oost is a client with three open tickets,
  * linked to the dossiq company by its master entity.
  *
  * @category Test
@@ -32,8 +32,8 @@ class ZuiddrechtBuurtoostTicketsTest extends TestCase {
 
 	/**
 	 * Four tickets on the association's client, which shares dossiq's master entity: the collection permit in
-	 * progress with Fatma Yildiz, the two older ones resolved by Pieter and Fatma, as DqOrganisatie draws them, and
-	 * the new question about subsidy documents with Fatma that PqNieuwVerzoek draws.
+	 * progress with Fatma Yildiz, the two older ones resolved by Pieter and Fatma, as DqOrganisation draws them, and
+	 * the new question about subsidy documents with Fatma that PqNewRequest draws.
 	 *
 	 * @return void
 	 */
@@ -71,7 +71,7 @@ class ZuiddrechtBuurtoostTicketsTest extends TestCase {
 	}//end testTheAssociationHasItsFourTickets()
 
 	/**
-	 * DqOrganisatie and the ticket leaf draw the three tickets by their references; a declared reference is kept
+	 * DqOrganisation and the ticket leaf draw the three tickets by their references; a declared reference is kept
 	 * (TicketReferenceCreatingListener stamps only a ticket without one).
 	 *
 	 * @return void

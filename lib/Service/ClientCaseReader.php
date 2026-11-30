@@ -3,8 +3,8 @@
 /**
  * Pipelinq ClientCaseReader.
  *
- * The cases of a client, as the client page lists them (boards PqKlant and
- * PqOrganisatie: the Zaken card, Open zaken and the Zaken tab). Cases live in
+ * The cases of a client, as the client page lists them (boards PqCustomer and
+ * PqOrganisation: the Zaken card, Open zaken and the Zaken tab). Cases live in
  * dossiq. Pipelinq holds no dossiq party uuid; the client and dossiq's party
  * share a master entity (`masterEntityRef`), and dossiq's case leaf answers on
  * that key, as pipelinq's TicketLeafProvider answers dossiq.

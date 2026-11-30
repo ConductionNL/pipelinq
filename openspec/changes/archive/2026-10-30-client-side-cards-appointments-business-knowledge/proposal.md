@@ -1,7 +1,7 @@
 # The client page's side cards: appointments, business and the knowledge base
 
 ## Why
-PqKlant and PqOrganisatie draw three side cards the client page does not have: a resident's appointments, what the client does business on (projects and invoicing for a resident; sales, contracts and invoicing for an organisation, with a link to shillinq), and a knowledge base search.
+PqCustomer and PqOrganisation draw three side cards the client page does not have: a resident's appointments, what the client does business on (projects and invoicing for a resident; sales, contracts and invoicing for an organisation, with a link to shillinq), and a knowledge base search.
 
 ## What changes
 - Side column, after Relations: Appointments (resident), Projects and invoicing (resident) or Sales, contracts and invoicing (organisation), then Record history, then Knowledge base.

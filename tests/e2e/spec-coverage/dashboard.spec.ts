@@ -64,7 +64,7 @@ async function gotoOperational(page) {
  *
  * The tests above assert the Operational overview's chrome. The ones below
  * DRIVE it: they type into the Navi widget and read what the real NaviService
- * answers, expand the Report Export panel and open its export dialog, flip the
+ * answers, download the Report Export card's CSV and print its PDF, flip the
  * period and watch the analytics endpoints re-query, and hold the rendered grid
  * to the layout the manifest declares.
  *
@@ -162,10 +162,11 @@ async function naviWidget(page: Page) {
 async function askNavi(page: Page, question: string): Promise<void> {
 	const widget = await naviWidget(page)
 	await widget.locator('input').first().fill(question)
-	await widget.getByRole('button', { name: 'Send' }).click()
+	// Board PqOperations labels the submit button "Vragen" (Ask).
+	await widget.getByRole('button', { name: /^(Ask|Vragen)$/ }).click()
 }
 
-/** The Report Export panel host (a `bodyWidget`-less custom grid widget). */
+/** The Report Export card (a `bodyWidget`-less custom grid widget, board PqOperations). */
 async function reportExportPanel(page: Page) {
 	const panel = page.locator('.report-export')
 	await expect(panel).toBeVisible({ timeout: 25000 })
@@ -224,7 +225,7 @@ test('dashboard KPI tiles rendered in grid', async ({ page }) => {
 		timeout: 15000,
 	})
 	await expect(content.getByText('Open Requests').first()).toBeVisible()
-	// The labels the PqOperationeel board draws ("Waarde pijplijn", "Te laat"),
+	// The labels the PqOperations board draws ("Waarde pijplijn", "Te laat"),
 	// in the manifest's English source keys.
 	await expect(content.getByText('Value of the pipeline').first()).toBeVisible()
 	await expect(content.getByText('Late', { exact: true }).first()).toBeVisible()
@@ -304,7 +305,7 @@ test('dashboard client overview section renders', async ({ page }) => {
 // @e2e openspec/specs/dashboard/spec.md#view-all-clients-link
 test('dashboard client overview links to all clients', async ({ page }) => {
 	// The client overview sits on the Operational overview, and the board
-	// (PqOperationeel) draws no per-widget Actions menu: both dashboards set
+	// (PqOperations) draws no per-widget Actions menu: both dashboards set
 	// showWidgetActions false. What the scenario asks for is the way on to the
 	// full list: the widget's "View all clients" footer link.
 	await gotoOperational(page)
@@ -574,7 +575,7 @@ test.describe('Navi widget', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#navi-widget-in-dashboard-layout
-	test('Navi: the widget is a full-width, registered widget of the dashboard grid', async ({
+	test('Navi: the widget is a half-width, registered widget of the dashboard grid', async ({
 		page,
 	}) => {
 		await openOperationalInteractive(page)
@@ -587,12 +588,12 @@ test.describe('Navi widget', () => {
 		)
 		await expect(slot).toHaveCount(1)
 		await expect(slot.locator('.navi-widget')).toHaveCount(1)
-		// 12 of 12 columns.
-		await expect(slot).toHaveAttribute('gs-w', '12')
+		// 6 of 12 columns, beside the knowledge base, as board PqOperations draws it.
+		await expect(slot).toHaveAttribute('gs-w', '6')
 
 		// The widget's manifest title is the chrome the grid paints around it.
 		await expect(
-			page.locator('#content-vue').getByText('Ask Navi').first(),
+			page.locator('#content-vue').getByText(/^(Ask Navi|Vraag het Navi)$/).first(),
 		).toBeVisible({ timeout: 20000 })
 	})
 
@@ -719,7 +720,7 @@ test('Analytics: the cross-module KPIs are fetched from /api/analytics/overview 
 
 	const content = page.locator('#content-vue')
 	// The KPIs the requirement enumerates, by the labels the manifest declares.
-	// The labels the PqOperationeel board draws ("Conversie van leads",
+	// The labels the PqOperations board draws ("Conversie van leads",
 	// "Gemiddelde doorlooptijd verzoek", "Contacten").
 	await expect(content.getByText('Lead conversion').first()).toBeVisible({
 		timeout: 20000,
@@ -767,7 +768,7 @@ test('Analytics: the period control offers four windows and re-queries the overv
 	const presets = operationalPage().config.dateRange.presets.map((p: any) => p.id)
 	expect(presets).toEqual(['week', 'month', 'quarter', 'year'])
 
-	// The board (PqOperationeel round 12) draws one segmented period control
+	// The board (PqOperations round 12) draws one segmented period control
 	// under the header, not a date chip per widget.
 	const period = page.getByRole('group', { name: 'Period' })
 	await expect(period).toBeVisible({ timeout: 20000 })
@@ -970,113 +971,80 @@ test('GET /api/analytics/trends rejects an unsupported metric with a static 400'
 })
 
 // ---------------------------------------------------------------------------
-// Requirement: Funder Reporting Export Panel (REQ-DASH-020)
+// Requirement: Report export card (REQ-DASH-020), as board PqOperations draws it
 // ---------------------------------------------------------------------------
 
-// @e2e openspec/specs/dashboard/spec.md#panel-collapsed-by-default
-test('Report Export: the panel starts collapsed, showing only its title and description', async ({
+// @e2e openspec/specs/dashboard/spec.md#the-card-shows-one-line-and-two-exports
+test('Report Export: the card shows one line and a CSV and a PDF button', async ({
 	page,
 }) => {
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
 
-	const header = panel.locator('.report-export__header')
-	await expect(header).toHaveAttribute('aria-expanded', 'false')
-	await expect(panel.getByText('Report Export').first()).toBeVisible()
 	await expect(
-		panel.getByText(/Download CSV \/ Excel \/ JSON reports/),
-	).toBeVisible()
-	// The body is not merely hidden by CSS — it is not rendered at all (`v-if`).
-	await expect(panel.locator('#report-export-body')).toHaveCount(0)
-
-	// Clicking the header expands it.
-	await header.click()
-	await expect(header).toHaveAttribute('aria-expanded', 'true')
-	await expect(panel.locator('#report-export-body')).toBeVisible()
+		panel.locator('.report-export__text'),
+	).toHaveText(/Export these figures for the chosen period\.|Exporteer deze cijfers voor de gekozen periode\./)
+	const buttons = panel.locator('.report-export__buttons').getByRole('button')
+	await expect(buttons).toHaveCount(2)
+	await expect(buttons.nth(0)).toHaveText(/CSV/)
+	await expect(buttons.nth(1)).toHaveText(/PDF/)
+	// Nothing to configure first: the card exports what the page shows.
+	await expect(panel.locator('input, select, [role="combobox"]')).toHaveCount(0)
 })
 
-// @e2e openspec/specs/dashboard/spec.md#configure-and-download-a-report
-test('Report Export: configuring a report opens the shared mass-export dialog', async ({
+// @e2e openspec/specs/dashboard/spec.md#csv-exports-the-figures-for-the-chosen-period
+test('Report Export: CSV downloads the overview figures for the chosen period', async ({
 	page,
 }) => {
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
-	await panel.locator('.report-export__header').click()
 
-	// Entity type: Requests.
-	await panel.locator('.report-export__field').first().click()
-	await page
-		.locator('li[role="option"], .vs__dropdown-option')
-		.filter({ hasText: 'Requests' })
-		.first()
-		.click()
-	// Period: This quarter.
-	await panel.locator('.report-export__field').nth(1).click()
-	await page
-		.locator('li[role="option"], .vs__dropdown-option')
-		.filter({ hasText: 'This quarter' })
-		.first()
-		.click()
+	const overview = page.waitForResponse(
+		(res) => res.url().includes('/apps/pipelinq/api/analytics/overview') && res.request().method() === 'GET',
+	)
+	const [download] = await Promise.all([
+		page.waitForEvent('download', { timeout: 20000 }),
+		panel.getByRole('button', { name: /CSV/ }).click(),
+	])
+	const answered = await overview
+	expect(answered.status()).toBe(200)
+	const period = new URL(answered.url()).searchParams.get('period')
+	expect(period, 'the export asks for the period the page shows').toBeTruthy()
 
-	await panel.getByRole('button', { name: 'Download Report' }).click()
+	expect(download.suggestedFilename()).toBe(`pipelinq-report-${period}.csv`)
+	const file = await download.path()
+	const csv = fs.readFileSync(file as string, 'utf8')
+	// One header row and one row per overview figure, this period and the one before.
+	const lines = csv.trim().split(/\r?\n/)
+	expect(lines).toHaveLength(5)
+	expect(lines[0]).toMatch(/Figure|Cijfer/)
+	expect(lines[0]).toMatch(/This period|Deze periode/)
+	expect(lines[0]).toMatch(/The period before|De periode ervoor/)
+	await expect(panel.locator('.report-export__error')).toHaveCount(0)
+})
 
-	// "the frontend MUST open CnMassExportDialog with the appropriate entity
-	// type and applied period filter" — the dialog is the shared component, and
-	// its title/description are built from the two selections above, so the
-	// assertion proves the configuration was carried across rather than just
-	// that a dialog appeared.
-	const dialog = page.locator('.modal-container, [role="dialog"]').first()
-	await expect(dialog).toBeVisible({ timeout: 15000 })
-	await expect(dialog).toContainText('Requests')
-	await expect(dialog).toContainText('This quarter')
-	// "the export MUST be performed by ExportService — no custom export
-	// controller is permitted": the app ships no export route of its own for
-	// this panel, which is why the dialog is the only download path.
+// @e2e openspec/specs/dashboard/spec.md#pdf-goes-through-the-browsers-print-dialog
+test('Report Export: PDF opens the browser print dialog', async ({ page }) => {
+	await openOperationalInteractive(page)
+	const panel = await reportExportPanel(page)
+
+	await page.evaluate(() => {
+		const w = window as unknown as { __printed: number, print: () => void }
+		w.__printed = 0
+		w.print = () => { w.__printed += 1 }
+	})
+	await panel.getByRole('button', { name: /PDF/ }).click()
+	await expect
+		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.toBe(1)
+	// The export is the browser's own: no export route of the app is called.
 	expect(
 		fs.readFileSync(path.join(APP_ROOT, 'appinfo', 'routes.php'), 'utf8'),
 	).not.toMatch(/reportExport#|report-export/)
 })
 
-/*
- * SPEC/IMPLEMENTATION MISMATCH — reported, not fixed. The scenario lists the
- * entity types under Dutch labels ("Verzoeken", "Contactmomenten",
- * "Tevredenheidsscores"). ReportExportPanel ships them in English ("Requests",
- * "Contact moments", "Satisfaction scores"), which is what the fleet's
- * all-code-is-English rule requires — so the spec wording is the stale half.
- * The four ENTITIES are the ones the scenario enumerates.
- */
-// @e2e openspec/specs/dashboard/spec.md#supported-entity-types-in-report
-test('Report Export: the entity selector offers all four reportable entities', async ({
-	page,
-}) => {
-	await openOperationalInteractive(page)
-	const panel = await reportExportPanel(page)
-	await panel.locator('.report-export__header').click()
-
-	await panel.locator('.report-export__field').first().click()
-	const options = page.locator('li[role="option"], .vs__dropdown-option')
-	for (const label of [
-		'Leads',
-		'Requests',
-		'Contact moments',
-		'Satisfaction scores',
-	]) {
-		await expect(
-			options.filter({ hasText: label }).first(),
-			`entity "${label}" must be offered`,
-		).toBeVisible({ timeout: 10000 })
-	}
-
-	// Selecting an entity changes what the export dialog is opened for.
-	await options.filter({ hasText: 'Contact moments' }).first().click()
-	await panel.getByRole('button', { name: 'Download Report' }).click()
-	await expect(
-		page.locator('.modal-container, [role="dialog"]').first(),
-	).toContainText('Contact moments', { timeout: 15000 })
-})
-
 // @e2e openspec/specs/dashboard/spec.md#report-export-widget-registration
-test('Report Export: the panel is a full-width grid slot below the analytics widgets', async ({
+test('Report Export: the card is a half-width grid slot below the analytics figures', async ({
 	page,
 }) => {
 	await openOperationalInteractive(page)
@@ -1086,11 +1054,8 @@ test('Report Export: the panel is a full-width grid slot below the analytics wid
 	)
 	await expect(slot).toHaveCount(1)
 	await expect(slot.locator('.report-export')).toHaveCount(1)
-	await expect(slot).toHaveAttribute('gs-w', '12')
+	await expect(slot).toHaveAttribute('gs-w', '6')
 
-	// "the widget MUST appear below the Analytics panel in the default layout" —
-	// compared against the analytics widgets' own rows rather than a hard-coded
-	// gridY, since the row numbers moved when the mega-panel was decomposed.
 	const layout = operationalPage().config.layout
 	const rowOf = (widgetId: string) =>
 		layout.find((l: any) => l.widgetId === widgetId).gridY
@@ -1111,46 +1076,41 @@ test('Report Export: the panel is a full-width grid slot below the analytics wid
 // ---------------------------------------------------------------------------
 
 // @e2e openspec/specs/dashboard/spec.md#keyboard-navigable-controls
-test('Report Export: the panel is operable from the keyboard alone', async ({
+test('Report Export: both exports are reached and used from the keyboard', async ({
 	page,
 }) => {
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
-	const header = panel.locator('.report-export__header')
+	const csv = panel.getByRole('button', { name: /CSV/ })
+	const pdf = panel.getByRole('button', { name: /PDF/ })
 
-	// The toggle is a real control for assistive tech: it exposes a button role,
-	// is in the tab order, and describes its own state.
-	await expect(header).toHaveAttribute('role', 'button')
-	await expect(header).toHaveAttribute('tabindex', '0')
-	await expect(header).toHaveAttribute('aria-controls', 'report-export-body')
+	await page.evaluate(() => {
+		const w = window as unknown as { __printed: number, print: () => void }
+		w.__printed = 0
+		w.print = () => { w.__printed += 1 }
+	})
 
-	// Enter expands…
-	await header.focus()
-	await expect(header).toBeFocused()
-	await page.keyboard.press('Enter')
-	await expect(header).toHaveAttribute('aria-expanded', 'true')
-	await expect(panel.locator('#report-export-body')).toBeVisible()
+	// Tab goes from CSV to PDF and on out of the card: focus is not trapped.
+	await csv.focus()
+	await expect(csv).toBeFocused()
+	await page.keyboard.press('Tab')
+	await expect(pdf).toBeFocused()
+	await page.keyboard.press('Tab')
+	await expect(pdf).not.toBeFocused()
+	await expect(csv).not.toBeFocused()
 
-	// …and Space collapses. Both are required; a panel wired to only one of them
-	// would still pass a click-only test.
+	// Enter on CSV downloads, Space on PDF prints.
+	await csv.focus()
+	const [download] = await Promise.all([
+		page.waitForEvent('download', { timeout: 20000 }),
+		page.keyboard.press('Enter'),
+	])
+	expect(download.suggestedFilename()).toMatch(/^pipelinq-report-.+\.csv$/)
+	await pdf.focus()
 	await page.keyboard.press('Space')
-	await expect(header).toHaveAttribute('aria-expanded', 'false')
-
-	// Every control in the expanded body can take focus. (The FORMAT picker the
-	// scenario also lists is not in this panel — CnMassExportDialog owns it, see
-	// `exportFormats` passed to the dialog — so it is reachable only once the
-	// dialog is open, and is that component's contract.)
-	await page.keyboard.press('Enter')
-	const body = panel.locator('#report-export-body')
-	await expect(body).toBeVisible()
-	for (const control of [
-		body.locator('.report-export__field').first().locator('input').first(),
-		body.locator('.report-export__field').nth(1).locator('input').first(),
-		body.getByRole('button', { name: 'Download Report' }),
-	]) {
-		await control.focus()
-		await expect(control).toBeFocused()
-	}
+	await expect
+		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.toBe(1)
 })
 
 // ---------------------------------------------------------------------------

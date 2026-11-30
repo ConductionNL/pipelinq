@@ -127,6 +127,16 @@ async function reachableControls(page: Page): Promise<string[]> {
 				) {
 					continue
 				}
+				// A composite widget with a roving tabindex (a radio group such as
+				// the segmented control, a tab list, a toolbar) is one Tab stop:
+				// its other options carry tabindex -1 and are reached with the
+				// arrow keys (WAI-ARIA Authoring Practices), not with Tab.
+				if (
+					el.getAttribute('tabindex') === '-1'
+					&& el.closest('[role="radiogroup"],[role="tablist"],[role="toolbar"]')
+				) {
+					continue
+				}
 				const path: string[] = []
 				for (
 					let node: Element | null = el;
@@ -145,6 +155,26 @@ async function reachableControls(page: Page): Promise<string[]> {
 		},
 		{ root: CONTENT_ROOT, selector: INTERACTIVE },
 	)
+}
+
+/**
+ * The reachable controls once the page stops changing: settle() waits for
+ * loading marks, but widgets that read their data later still add and move
+ * controls. Read until two reads a second apart agree (at most ten seconds).
+ *
+ * @param page The page.
+ */
+async function stableControls(page: Page): Promise<string[]> {
+	let previous = await reachableControls(page)
+	for (let i = 0; i < 10; i++) {
+		await page.waitForTimeout(1000)
+		const current = await reachableControls(page)
+		if (current.join('|') === previous.join('|')) {
+			return current
+		}
+		previous = current
+	}
+	return previous
 }
 
 /**
@@ -215,7 +245,7 @@ test.describe('back office keyboard walk', () => {
 
 			await gotoAppRoute(page, target.route)
 			await settle(page)
-			const expected = await reachableControls(page)
+			const before = await stableControls(page)
 
 			await page.locator('body').focus()
 			const { stops, exhausted } = await walk(page)
@@ -224,6 +254,11 @@ test.describe('back office keyboard walk', () => {
 				`${name}: more than ${MAX_TABS} Tab stops, or a focus trap`,
 			).toBe(false)
 
+			// Keys are DOM positions: a control counts only when it stood at the
+			// same place before and after the walk, so a widget that rendered or
+			// re-rendered meanwhile is not read as a control Tab skipped.
+			const after = new Set(await reachableControls(page))
+			const expected = before.filter((key) => after.has(key))
 			const reached = new Set(stops.map((stop) => stop.key))
 			const missed = expected.filter((key) => !reached.has(key))
 			expect(missed, `${name}: controls Tab never reaches`).toEqual([])
@@ -247,18 +282,38 @@ test.describe('back office keyboard walk', () => {
 
 		// Tab until the ticket's own link or row has focus.
 		await page.locator('body').focus()
+		// Whether the focus is on the ticket and visibly marked is read in one
+		// go: the list refreshes itself, and a second read can land after it.
 		let found = false
+		let marked = false
 		for (let i = 0; i < MAX_TABS && !found; i++) {
 			await page.keyboard.press('Tab')
-			found = await page.evaluate(
-				(title) =>
-					(document.activeElement?.textContent ?? '').includes(title),
-				ticketTitle,
-			)
+			// The row opens through its row link, an overlay without text of its
+			// own; so the ticket is the focused link of the row that holds the
+			// title (never the page body, whose text holds it too).
+			const focus = await page.evaluate((title) => {
+				const el = document.activeElement as HTMLElement | null
+				const row = el?.closest('tr')
+				if (
+					!el
+					|| el.tagName !== 'A'
+					|| !row
+					|| !(row.textContent ?? '').includes(title)
+				) {
+					return null
+				}
+				const style = getComputedStyle(el)
+				return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0)
+					|| (style.boxShadow !== 'none' && style.boxShadow !== '')
+					|| el.matches(':focus-visible')
+			}, ticketTitle)
+			if (focus !== null) {
+				found = true
+				marked = focus
+			}
 		}
 		expect(found, 'Tab reaches the ticket on the Tickets list').toBe(true)
-		const stop = await focusStop(page)
-		expect(stop?.marked, 'the focused ticket is visibly marked').toBe(true)
+		expect(marked, 'the focused ticket is visibly marked').toBe(true)
 
 		await page.keyboard.press('Enter')
 		await expect(page).toHaveURL(/\/tickets\/[^/]+$/, { timeout: 30_000 })

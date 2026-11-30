@@ -1,5 +1,5 @@
 {
-  "_note": "PqOfferte (round 12): the quote a salesperson makes from a lead, with its lines. New schemas only; nothing existing changes.",
+  "_note": "PqQuote (round 12): the quote a salesperson makes from a lead, with its lines. New schemas only; nothing existing changes.",
   "components": {
     "registers": {
       "pipelinq": {
@@ -22,7 +22,7 @@
           "title",
           "lead"
         ],
-        "x-notes": "PqOfferte (round 12). The client and contact are references, never copies. Totals are stored as the editor last computed them, so a list can sum them without reading every line. The slug is salesQuote because shillinq already owns Quote, and a schema slug is global per organisation (matched without case).",
+        "x-notes": "PqQuote (round 12). The client and contact are references, never copies. Totals are stored as the editor last computed them, so a list can sum them without reading every line. The slug is salesQuote because shillinq already owns Quote, and a schema slug is global per organisation (matched without case).",
         "configuration": {
           "x-openregister-lifecycle": {
             "field": "status",
