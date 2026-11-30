@@ -587,7 +587,7 @@ class ProgrammePortfolioService implements ProgrammePortfolioServiceInterface {
 				['schemaKey' => $schemaKey, 'exception' => $e->getMessage()]
 			);
 
-			return (new ValidationRefusal())->of(failure: $e) ?? ['status' => 500];
+			return (new ValidationRefusal())->forFailure(failure: $e) ?? ['status' => 500];
 		}
 	}//end landed()
 }//end class

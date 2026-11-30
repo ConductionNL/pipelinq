@@ -254,7 +254,7 @@ class PartyLinkService implements PartyLinkServiceInterface {
 				['exception' => $e->getMessage()]
 			);
 
-			return (new ValidationRefusal())->of(failure: $e) ?? ['status' => 500];
+			return (new ValidationRefusal())->forFailure(failure: $e) ?? ['status' => 500];
 		}
 	}//end write()
 }//end class
