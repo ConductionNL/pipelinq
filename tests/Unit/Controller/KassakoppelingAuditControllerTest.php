@@ -389,7 +389,14 @@ class KassakoppelingAuditControllerTest extends TestCase {
 			],
 			'no end date' => ['admin', true, ['from' => '2026-05-01'], null, [400, ['error' => 'Parameters "from" and "to" are required (YYYY-MM-DD).']], []],
 			'bad input' => ['admin', true, ['from' => '2026-05-01', 'to' => 'x'], new \OCP\AppFramework\OCS\OCSBadRequestException('Invalid date'), [422, ['error' => 'Invalid date']], []],
-			'failure' => ['admin', true, ['from' => '2026-05-01', 'to' => '2026-05-31'], new \RuntimeException('disk full'), [500, ['error' => 'The Belastingdienst export failed.']], [['KassakoppelingAuditController::export failed', ['exception' => 'disk full']]]],
+			'failure' => [
+				'admin',
+				true,
+				['from' => '2026-05-01', 'to' => '2026-05-31'],
+				new \RuntimeException('disk full'),
+				[500, ['error' => 'The Belastingdienst export failed.']],
+				[['KassakoppelingAuditController::export failed', ['exception' => 'disk full']]],
+			],
 		];
 		foreach ($cases as $name => [$uid, $isAdmin, $params, $thrown, $answer, $logs]) {
 			[$controller, $service, $lines] = $this->exportController(uid: $uid, isAdmin: $isAdmin, params: $params);
