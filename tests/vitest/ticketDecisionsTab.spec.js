@@ -60,7 +60,7 @@ describe('the ticket page declares a Decisions tab', () => {
 			'Website chat',
 			'History',
 		])
-		expect(panels.content.tabs[0].widgetId).toBe('ticket-data')
+		expect(panels.content.tabs[0].widgetIds[0]).toBe('ticket-data')
 	})
 
 	it("stacks the head, the ticket's decisions and the case's decisions in that tab", () => {
