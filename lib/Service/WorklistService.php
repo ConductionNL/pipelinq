@@ -72,6 +72,8 @@ use RuntimeException;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Verbatim port of the client
  * union/overdue/sort rules; the complexity is the mirrored spec, not accidental.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Wires the worklist's small
+ * collaborators (scope, buckets, week stats, client names), each a class of its own.
  */
 class WorklistService implements WorklistServiceInterface {
 	use PayloadToArray;
