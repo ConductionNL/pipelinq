@@ -75,6 +75,14 @@
 			</span>
 			<!-- The board draws the lead's score band and points under the chance. -->
 			<LeadScoreBadge v-if="entityType === 'lead'" :lead="item" compact />
+			<!-- The board draws when the deal is expected to close ("sluit 30 nov"). -->
+			<span
+				v-if="item.expectedCloseDate"
+				class="pipeline-card__close"
+				:class="{ 'pipeline-card__close--overdue': isOverdue }"
+				data-testid="pipeline-card-close">
+				{{ t('pipelinq', 'closes {date}', { date: formatDate(item.expectedCloseDate) }) }}
+			</span>
 			<div class="pipeline-card__foot">
 				<span class="pipeline-card__age" :class="{ 'pipeline-card__age--stale': isStaleItem }">
 					{{ n('pipelinq', '%n day in stage', '%n days in stage', daysAge) }}
@@ -804,6 +812,15 @@ export default {
 	color: color-mix(in srgb, var(--pipeline-stage-color) 70%, var(--color-main-text));
 	font-size: 13px;
 	font-weight: 600;
+}
+
+.pipeline-card__close {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
+}
+
+.pipeline-card__close--overdue {
+	color: var(--color-error-text);
 }
 
 .pipeline-card__foot {

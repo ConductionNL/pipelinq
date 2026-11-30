@@ -180,3 +180,17 @@ describe('the board-look card', () => {
 		expect(w.findComponent({ name: 'LeadScoreBadge' }).exists()).toBe(true)
 	})
 })
+
+describe('the board-look card close date', () => {
+	it('names when the deal is expected to close, as board PqPipeline draws it', async () => {
+		const w = shallowMount(PipelineCard, {
+			props: { item: { ...item, expectedCloseDate: '2099-11-30' }, boardLook: true },
+			global: { mocks: { t: globalThis.t, n: globalThis.n }, stubs: { NcActions: false } },
+		})
+		await flushPromises()
+		const close = w.find('[data-testid="pipeline-card-close"]')
+		expect(close.exists()).toBe(true)
+		expect(close.text()).toMatch(/^closes /)
+		expect(close.classes()).not.toContain('pipeline-card__close--overdue')
+	})
+})
