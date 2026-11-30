@@ -72,7 +72,7 @@ export function createChatWindow(root, config, deps) {
 	const doc = root.ownerDocument
 	const texts = deps.texts
 	const storageKey = 'pipelinq-web-chat:' + config.startUrl
-	const state = { chat: null, messages: [], since: '', mode: 'person', status: '', disclosureShown: false, offlineText: '', timer: null }
+	const state = { chat: null, messages: [], since: '', mode: 'person', status: '', disclosureShown: false, offlineText: '', timer: null, ready: null }
 
 	root.textContent = ''
 	const header = el(doc, 'h1', 'pipelinq-web-chat__title', config.name || texts.title)
@@ -251,11 +251,18 @@ export function createChatWindow(root, config, deps) {
 	 *
 	 * @param {boolean} handover Whether the visitor asks for a person.
 	 * @return {Promise<void>}
+	 * @spec openspec/specs/web-chat-and-handover/spec.md#requirement-a-visitor-chats-without-an-account-req-wch-002
 	 */
 	async function send(handover) {
 		const text = input.value.trim()
 		const address = email.hidden ? '' : email.value.trim()
 		if (text === '' && address === '' && !handover) {
+			return
+		}
+		// A visitor can type and send before the chat has started; wait for it,
+		// so the first message is not posted without a conversation and lost.
+		await state.ready
+		if (state.chat === null) {
 			return
 		}
 		const answer = await post(config.sendUrl, { ...state.chat, text, email: address, handover, locale: deps.locale })
@@ -336,5 +343,7 @@ export function createChatWindow(root, config, deps) {
 		state.timer = deps.setInterval(poll, POLL_MS)
 	}
 
-	return { ready: begin(), render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
+	state.ready = begin()
+
+	return { ready: state.ready, render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
 }
