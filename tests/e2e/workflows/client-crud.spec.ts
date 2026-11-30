@@ -10,8 +10,9 @@
  *
  * UI-reachability of each CRUD surface in the current manifest-driven shell
  * (verified live 2026-06-10):
- *   - CREATE  — "Add Client" opens a generic "Create Client" schema dialog
- *               (CnSchemaFormDialog). Fully driven here.
+ *   - CREATE  — "Add Client" and the dashboard's "New client" open the board's
+ *               New client dialog (ClientCreateDialog, contact-first; verified
+ *               live 2026-11-30). Fully driven here.
  *   - READ    — the new object renders as a LIST ROW (name/type/industry/email/
  *               phone columns). Asserted against the row cells.
  *   - UPDATE  — edited value asserted as PERSISTED (OR API) AND reflected in the
@@ -150,10 +151,17 @@ test.describe('Clients — full CRUD with persistence', () => {
 
 		// NcTextField forwards data-testid onto the <input> element itself.
 		await dialog.locator('[data-testid="client-name-input"]').fill(NAME)
-		await pickOption(
-			dialog.locator('[data-testid="client-type-select"]'),
-			'organi',
-		) // organization
+		// The board look (PqNieuweKlant) draws Type as Person / Organisation
+		// radios; the plain look keeps the NcSelect.
+		const typeRadio = dialog.getByRole('radio', { name: /Organi[sz]ation/ })
+		if (await typeRadio.count()) {
+			await typeRadio.check({ force: true })
+		} else {
+			await pickOption(
+				dialog.locator('[data-testid="client-type-select"]'),
+				'organi',
+			) // organization
+		}
 		await dialog.locator('[data-testid="client-email-input"]').fill(EMAIL)
 		await dialog.locator('[data-testid="client-phone-input"]').fill(PHONE)
 		await dialog.locator('[data-testid="client-form-save"]').click()
@@ -278,23 +286,23 @@ test.describe('Clients — full CRUD with persistence', () => {
 			.first()
 			.click()
 
-		// The generic CnFormDialog. fieldOverrides un-skip name/email/phone (which
-		// are schema-readOnly mirrors) so they can be collected on create.
-		const dialog = page
-			.locator('.modal-container')
-			.filter({ hasText: /Create Client/i })
-			.first()
+		// The index's Add button opens the board's New client dialog
+		// (manifest createModal, registry ClientCreateDialog), the same
+		// contact-first form the dashboard's New client opens.
+		const dialog = page.locator('[data-testid="client-create-dialog"]').first()
 		await expect(dialog).toBeVisible({ timeout: 10000 })
-		await dialog.getByRole('textbox', { name: /^Name/i }).fill(GEN_NAME)
-		await dialog.getByRole('textbox', { name: /Email/i }).fill(GEN_EMAIL)
-		await dialog.getByRole('textbox', { name: /Phone/i }).fill(GEN_PHONE)
-		await pickOption(
-			dialog
-				.locator('.v-select')
-				.filter({ hasText: /Client type/i })
-				.first(),
-			'organi',
-		)
+		await dialog.locator('[data-testid="client-name-input"]').fill(GEN_NAME)
+		await dialog.locator('[data-testid="client-email-input"]').fill(GEN_EMAIL)
+		await dialog.locator('[data-testid="client-phone-input"]').fill(GEN_PHONE)
+		const typeRadio = dialog.getByRole('radio', { name: /Organi[sz]ation/ })
+		if (await typeRadio.count()) {
+			await typeRadio.check({ force: true })
+		} else {
+			await pickOption(
+				dialog.locator('[data-testid="client-type-select"]'),
+				'organi',
+			)
+		}
 
 		// Submit and capture the contact-aware POST — it MUST hit the contacts-sync
 		// create endpoint (not a straight OR object POST) and return 201.
@@ -304,7 +312,7 @@ test.describe('Clients — full CRUD with persistence', () => {
 				&& r.request().method() === 'POST',
 			{ timeout: 15000 },
 		)
-		await dialog.getByRole('button', { name: /^Create$/i }).click()
+		await dialog.locator('[data-testid="client-form-save"]').click()
 		const resp = await createResp
 		expect(resp.status(), 'contact-aware create returns 201').toBe(201)
 		const payload = await resp.json()
