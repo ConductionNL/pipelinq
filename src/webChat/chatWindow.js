@@ -72,7 +72,7 @@ export function createChatWindow(root, config, deps) {
 	const doc = root.ownerDocument
 	const texts = deps.texts
 	const storageKey = 'pipelinq-web-chat:' + config.startUrl
-	const state = { chat: null, messages: [], since: '', mode: 'person', status: '', disclosureShown: false, offlineText: '', timer: null }
+	const state = { chat: null, messages: [], since: '', mode: 'person', status: '', disclosureShown: false, offlineText: '', timer: null, ready: null }
 
 	root.textContent = ''
 	const header = el(doc, 'h1', 'pipelinq-web-chat__title', config.name || texts.title)
@@ -261,7 +261,7 @@ export function createChatWindow(root, config, deps) {
 		}
 		// A visitor can type and send before the chat has started; wait for it,
 		// so the first message is not posted without a conversation and lost.
-		await ready
+		await state.ready
 		if (state.chat === null) {
 			return
 		}
@@ -343,7 +343,7 @@ export function createChatWindow(root, config, deps) {
 		state.timer = deps.setInterval(poll, POLL_MS)
 	}
 
-	const ready = begin()
+	state.ready = begin()
 
-	return { ready, render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
+	return { ready: state.ready, render, poll, stop, state, elements: { log, status, input, email, form, personButton, sendButton } }
 }
