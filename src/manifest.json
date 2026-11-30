@@ -2287,6 +2287,14 @@
 						"successMessage": "Contact moment logged."
 					},
 					{
+						"id": "open-organisation",
+						"visibleWhen": { "field": "type", "op": "eq", "value": "organization" },
+						"label": "Organisation page",
+						"icon": "OfficeBuildingOutline",
+						"type": "navigate",
+						"target": "/organisations/{objectId}"
+					},
+					{
 						"id": "new-request",
 						"visibleWhen": { "field": "mergedInto", "op": "empty" },
 						"label": "New request",
