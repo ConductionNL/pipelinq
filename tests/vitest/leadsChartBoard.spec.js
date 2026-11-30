@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * 'Leads over time' as the PqOperationeel board draws it: the count on each
+ * 'Leads over time' as the PqOperations board draws it: the count on each
  * bar, short month names, and no value axis or grid. Read from the manifest.
  *
  * @spec openspec/specs/dashboard/spec.md

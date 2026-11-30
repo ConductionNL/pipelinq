@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's receipt print log in the Zuiddrecht set: receipt POS-2026-1043 was printed once at Balie 2 and not e-mailed, as PqKassabon draws it.",
+	"$comment": "pipelinq's receipt print log in the Zuiddrecht set: receipt POS-2026-1043 was printed once at Balie 2 and not e-mailed, as PqReceipt draws it.",
 	"objects": [
 		{
 			"key": "bonlog-1043-print",

@@ -164,6 +164,11 @@ function expectGenericError(message: unknown): void {
  * BlastPerformance) and reachable from the Marketing nav group.
  * ══════════════════════════════════════════════════════════════════════════ */
 test.describe('Blast performance dashboard', () => {
+	// The A/B tab draws only the newest pair in full (p-value included) and the
+	// others as one summary line. The two A/B tests each mint a pair; run side
+	// by side, the pending pair (2 h ago) is newer than the significant one
+	// (30 h ago) and the p-value test finds its pair as a summary line.
+	test.describe.configure({ mode: 'serial' })
 	// @e2e openspec/specs/marketing-analytics/spec.md#overview-lists-blasts-with-rates
 	test('the Overview tab lists blasts with delivery rates in sortable columns', async ({
 		page,
@@ -645,7 +650,7 @@ test.describe('Blasts ledger and wizard', () => {
 		await navClick(page, 'Blasts', /\/blasts/)
 
 		const content = page.locator('#content-vue')
-		// The page head reads "Newsletters", as board PqNieuwsbrieven draws it.
+		// The page head reads "Newsletters", as board PqNewsletters draws it.
 		await expect(
 			content.getByRole('heading', { name: 'Newsletters' }).first(),
 		).toBeVisible({ timeout: 20000 })
@@ -668,7 +673,7 @@ test.describe('Blasts ledger and wizard', () => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
 		// The page head shows its title and, beside it, Download and the
-		// primary New newsletter, as board PqNieuwsbrieven draws them.
+		// primary New newsletter, as board PqNewsletters draws them.
 		await page
 			.locator('#content-vue')
 			.getByRole('button', { name: 'New newsletter' })
@@ -788,7 +793,7 @@ test.describe('Segments', () => {
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#build-a-group
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#mix-and-and-or
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
-	test('the Segment builder groups its rules as PqSegmentBouwer draws them', async ({
+	test('the Segment builder groups its rules as PqSegmentBuilder draws them', async ({
 		page,
 	}) => {
 		await openApp(page)
@@ -952,15 +957,24 @@ test.describe('Marketing API contract', () => {
 			)
 		}
 
-		// And a status nothing is in returns an empty page rather than everything —
-		// the assertion that makes the filter meaningful.
-		const none = await api(
+		// And a rarer status narrows the list rather than returning everything:
+		// the assertion that makes the filter meaningful. It is not asserted
+		// empty: on a shared instance a real send that could not be delivered
+		// (no mail server) is a failed blast, and that is valid data.
+		const failed = await api(
 			page,
 			'GET',
 			`${APP}/api/blasts?status=failed&page=1&limit=20`,
 		)
-		expect(none.status, none.text).toBe(200)
-		expect(none.json.data.length).toBe(0)
+		expect(failed.status, failed.text).toBe(200)
+		for (const b of failed.json.data) {
+			expect(b.status, `blast ${b.name} leaked past the status filter`).toBe(
+				'failed',
+			)
+		}
+		expect(failed.json.pagination.total).toBeLessThan(
+			all.json.pagination.total,
+		)
 
 		// The seeded deliveries carry the realistic mixed event sequence.
 		const first = sent.json.data[0]

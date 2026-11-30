@@ -7,8 +7,8 @@
  *
  * Both documents are pages on the docs site, so a release updates them
  * without a code change. `lastAuditDate` is the ISO date (YYYY-MM-DD) of the
- * last manual WCAG-EM audit recorded in docs/compliance/wcag-audit-<date>.md;
- * it stays null until the first audit is recorded.
+ * last manual WCAG-EM audit recorded in docs/compliance/wcag-audit-<date>.md,
+ * or null when none is recorded. Update it with each new audit record.
  *
  * @spec openspec/changes/platform-accessibility-statement
  */
@@ -17,7 +17,7 @@ export const accessibilityStatement = {
 		'https://pipelinq.conduction.nl/docs/compliance/accessibility-conformance-report',
 	statementUrl:
 		'https://pipelinq.conduction.nl/docs/compliance/toegankelijkheidsverklaring-concept',
-	lastAuditDate: null,
+	lastAuditDate: '2026-11-30',
 }
 
 /**

@@ -27,7 +27,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Board PqGesprekAfronden offers "Vergunningen, tweede lijn"; every seeded
+ * Board PqCallOutcome offers "Vergunningen, tweede lijn"; every seeded
  * queue routes to a group the set creates.
  *
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up

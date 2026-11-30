@@ -124,7 +124,7 @@ describe('the dashboard', () => {
 	)
 
 	it('keeps every widget it had, unchanged', () => {
-		// The in-call state (board PqWerkplekKlant) hides a widget by a
+		// The in-call state (board PqWorkspaceCustomer) hides a widget by a
 		// workspace flag; nothing else about a kept widget may change.
 		const withoutInCall = ({ visibleWhen, ...rest }) => rest
 		for (const widget of before.widgets) {
@@ -675,7 +675,7 @@ describe('the words', () => {
 	})
 })
 
-describe('the werkplek in a call (board PqWerkplekKlant)', () => {
+describe('the werkplek in a call (board PqWorkspaceCustomer)', () => {
 	const page = () => simpleFile.pages.find((item) => item.id === 'KccWerkplek')
 	const who = () => page().configAppend.widgets.find((widget) => widget.id === 'simple-call-who')
 

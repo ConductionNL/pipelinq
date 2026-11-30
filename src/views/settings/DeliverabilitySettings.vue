@@ -6,7 +6,7 @@
   - it lists every mailTransport (instance mail server, a sender's Mail
   - account, or a bulk provider), lets an admin toggle active/default, and
   - shows a cached SPF/DKIM/DMARC verdict per sender domain, one table row
-  - per transport as the PqBeheerMarketing board draws it. It manages the
+  - per transport as the PqAdminMarketing board draws it. It manages the
   - mailTransport OpenRegister object directly via useObjectStore — only the
   - DNS check itself (POST .../check-deliverability) is a custom endpoint,
   - mirroring MessagingSettings.vue's channelProvider pattern.

@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
 Verify the identity of the customer in a call against the BRP (board
-PqWerkplekKlant, "Wie is het": "Opzoeken in de BRP"). The employee notes what
+PqWorkspaceCustomer, "Wie is het": "Opzoeken in de BRP"). The employee notes what
 they checked with the customer, gives the BSN and the purpose binding the
 law asks for, and looks the person up through POST /api/brp/lookup with
 `verifiedClient`, so the server records on the client when, via what and

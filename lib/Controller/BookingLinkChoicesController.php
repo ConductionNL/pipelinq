@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkChoicesController.
  *
  * What the signed-in user lets the other person choose behind their booking
- * link (board PqBoekingslink, "What the other person can choose"): read the
+ * link (board PqBookingLink, "What the other person can choose"): read the
  * choices or save one or more of them. The uid comes from the session, never
  * from the request, so a user only ever reads and changes their own.
  *

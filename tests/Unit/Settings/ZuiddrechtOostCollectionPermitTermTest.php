@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for DqOrganisatie: Buurtvereniging Oost's open ticket, the
+ * Example data for DqOrganisation: Buurtvereniging Oost's open ticket, the
  * collection permit request PQ-2026-0402, is due three days after the install
  * day, as the board's "termijn 10 okt" reads against its 7 okt.
  *

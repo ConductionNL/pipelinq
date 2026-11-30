@@ -75,7 +75,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 
 ### Requirement: Users MUST be able to manually link emails to pipeline items
 
-Mail on a client, contact, lead or request SHALL be read through the mail leaf on the detail page (requirement "Enable email + calendar leaves on CRM detail pages"); the content is read in Nextcloud Mail. Pipelinq SHALL NOT keep an EmailLink timeline of its own. Board: pipelinq/PqSynchronisatie.
+Mail on a client, contact, lead or request SHALL be read through the mail leaf on the detail page (requirement "Enable email + calendar leaves on CRM detail pages"); the content is read in Nextcloud Mail. Pipelinq SHALL NOT keep an EmailLink timeline of its own. Board: pipelinq/PqSynchronisation.
 
 #### Scenario: A user reads mail from the detail page
 - WHEN a user opens the E-mails tab of a client
@@ -132,7 +132,7 @@ Follow-ups and meetings created in Pipelinq MUST appear in Nextcloud Calendar an
 
 ### Requirement: Email sync MUST respect privacy and scope controls
 
-The matching job SHALL only read the mailboxes the user enabled in their own settings (requirement "Per-user matching-job settings"); nobody else's mailbox is read. The leaf SHALL show only what the current user may read in Nextcloud Mail; there are no per-mail privacy toggles. Board: pipelinq/PqSynchronisatie.
+The matching job SHALL only read the mailboxes the user enabled in their own settings (requirement "Per-user matching-job settings"); nobody else's mailbox is read. The leaf SHALL show only what the current user may read in Nextcloud Mail; there are no per-mail privacy toggles. Board: pipelinq/PqSynchronisation.
 
 #### Scenario: A colleague does not see another user's mail
 - GIVEN user A enabled matching for their mailbox

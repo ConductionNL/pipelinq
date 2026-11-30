@@ -569,7 +569,7 @@ export default {
 	margin: 0;
 }
 
-/* On the campaign page (board PqCampagne) the report is a card of its own:
+/* On the campaign page (board PqCampaign) the report is a card of its own:
    the hairline frame, 20px 22px inside, the tiles and the channel table
    inset with it. */
 .campaign-report--embedded {

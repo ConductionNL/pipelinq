@@ -348,7 +348,7 @@ describe('CustomerReplySection', () => {
 		)
 	})
 
-	it('in the Answer dialog opens with the question and leaves sending to the footer (PqTicketAntwoord)', async () => {
+	it('in the Answer dialog opens with the question and leaves sending to the footer (PqTicketReply)', async () => {
 		storeMock.fetchObject.mockResolvedValue({ ...question, portalReplies: [] })
 		const wrapper = mount(CustomerReplySection, {
 			props: { objectId: 't-9', inDialog: true },

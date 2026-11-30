@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * The signed-in user reads and saves what the other person can choose (board PqBoekingslink).
+ * The signed-in user reads and saves what the other person can choose (board PqBookingLink).
  *
  * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */

@@ -6,7 +6,7 @@ status: done
 
 ## Purpose
 
-The Filter menus and Active chips the boards PqContracten, PqFlows and PqEvenement draw: the Contracts list and the Flows page filter on the owner by name ("Eigenaar: Pieter Jansen"), and the registrations of an event name their address filter "Straat". Manifest configuration over nextcloud-vue's Filter menu (`filterMenuFields`) and chip labels (`filterLabels`).
+The Filter menus and Active chips the boards PqContracts, PqFlows and PqEvent draw: the Contracts list and the Flows page filter on the owner by name ("Eigenaar: Pieter Jansen"), and the registrations of an event name their address filter "Straat". Manifest configuration over nextcloud-vue's Filter menu (`filterMenuFields`) and chip labels (`filterLabels`).
 
 ## Requirements
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketsSelectie (#826): a saved view of the tickets list is shared
+ * Board PqTicketsSelection (#826): a saved view of the tickets list is shared
  * from the toolbar through nextcloud-vue's saved-view share dialog.
  *
  * @spec openspec/changes/tickets-share-saved-view/specs/ticket-list/spec.md#requirement-a-saved-view-of-the-tickets-list-can-be-shared

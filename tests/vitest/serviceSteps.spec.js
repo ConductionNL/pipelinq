@@ -71,7 +71,7 @@ describe('the booking page', () => {
 			expect(fields).toContain(field)
 		}
 		// Status changes come from the statusHistory list. The audit trail,
-		// read events included, is the History tab (PqAfspraak).
+		// read events included, is the History tab (PqAppointment).
 		expect(timeline.content.auditTrail).toBe(false)
 		const [history] = timeline.content.lists
 		const item =

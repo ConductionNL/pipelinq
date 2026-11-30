@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-pl2 PqNieuwsbriefPrestaties, PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving: the newsletter results page (`/blasts/performance`) now matches the three boards, one board per tab.
+pl2 PqNewsletterPerformance, PqNewsletterABTest and PqNewsletterAttribution: the newsletter results page (`/blasts/performance`) now matches the three boards, one board per tab.
 
 - **Header:** the page header is a CnPageHeader titled "Results of your sends", with Download and the buildiq square beside it, and the page takes the page look.
 - **Tab strip:** an Actions menu sits at the end of the tab strip, outside the tablist.

@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkConfirmation.
  *
  * The confirmation to both sides of an appointment booked through a booking
- * link (board PqBoekingslink: "De afspraak komt in uw agenda ... met een
+ * link (board PqBookingLink: "De afspraak komt in uw agenda ... met een
  * bevestiging aan u beiden"). The booker gets a mail with the moment, how the
  * meeting takes place and what it is about, and the appointment as a calendar
  * invitation (.ics); the owner gets a mail naming who booked. Both are written

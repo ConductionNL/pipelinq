@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's bookings in the Zuiddrecht set: this week's appointments at the desks, a meeting room and on location, as PqAfspraken, PqAfspraak and PqAfspraakVerplaatsen draw them. Sanne's site visit on the Parkstraat lives here, not in the main file, because it names Joris Bakker's resource from 41-appointments.json and the service car below. The extra desks, the meeting room and the car are the resources the rows are booked on. 'Gesprek met een medewerker' is the general service for the rows that name no specific product; the row text is the booking's subject.",
+	"$comment": "pipelinq's bookings in the Zuiddrecht set: this week's appointments at the desks, a meeting room and on location, as PqAppointments, PqAppointment and PqRescheduleAppointment draw them. Sanne's site visit on the Parkstraat lives here, not in the main file, because it names Joris Bakker's resource from 41-appointments.json and the service car below. The extra desks, the meeting room and the car are the resources the rows are booked on. 'Gesprek met een medewerker' is the general service for the rows that name no specific product; the row text is the booking's subject.",
 	"objects": [
 		{
 			"key": "resource-balie-3",

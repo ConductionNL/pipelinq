@@ -4,7 +4,7 @@
  * Pipelinq TeamLoadController.
  *
  * GET /api/routing/team-load: per agent the open items against their
- * capacity, for the queue's Team today card (board PqWachtrij).
+ * capacity, for the queue's Team today card (board PqQueue).
  *
  * @category Controller
  * @package  OCA\Pipelinq\Controller

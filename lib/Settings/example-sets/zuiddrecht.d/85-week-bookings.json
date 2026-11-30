@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's other bookings this week in the Zuiddrecht set, after the rows PqAfspraken draws on its first page: the board counts 23 appointments this week and shows 8 per page, so these sixteen fill pages two and three. They start after Friday 15:30, the last row the board draws, so the first page keeps the board's rows in its order. Their customers are residents no other board opens (not Sanne de Vries, whose PqKlant lists her own appointments), and one of them is Pieter's and two wait for a deposit, so the Mine and Unconfirmed chips read the board's 4 and 3.",
+	"$comment": "pipelinq's other bookings this week in the Zuiddrecht set, after the rows PqAppointments draws on its first page: the board counts 23 appointments this week and shows 8 per page, so these sixteen fill pages two and three. They start after Friday 15:30, the last row the board draws, so the first page keeps the board's rows in its order. Their customers are residents no other board opens (not Sanne de Vries, whose PqCustomer lists her own appointments), and one of them is Pieter's and two wait for a deposit, so the Mine and Unconfirmed chips read the board's 4 and 3.",
 	"objects": [
 		{
 			"key": "booking-week-01",

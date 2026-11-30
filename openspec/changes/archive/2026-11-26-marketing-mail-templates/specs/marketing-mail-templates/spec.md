@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A marketing mail is written once as a template and reused for many mailings, personalised per recipient. Covers row mkt-template. Boards PqSjablonen and PqNieuwsbriefWizard.
+A marketing mail is written once as a template and reused for many mailings, personalised per recipient. Covers row mkt-template. Boards PqTemplates and PqNewsletterWizard.
 
 ## ADDED Requirements
 

@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-Board PqOrganisatiesVerrijken: select organisations on the list and choose "Ontbrekende gegevens aanvullen".
+Board PqEnrichOrganisations: select organisations on the list and choose "Ontbrekende gegevens aanvullen".
 
 - Pipelinq looks each one up in the KvK Handelsregister through OpenRegister's KvK source: by its KvK number when it has one, else by its exact name.
 - It proposes the KvK number, the legal form and the place where the organisation lacks them. Where its value differs, the proposal is flagged ("wijkt af") and starts unticked.

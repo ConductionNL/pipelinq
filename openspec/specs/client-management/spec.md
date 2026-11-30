@@ -205,7 +205,7 @@ The system MUST validate client data according to schema rules and field format 
 - GIVEN a user creating or editing a client
 - WHEN they enter invalid data in any field
 - THEN validation errors MUST appear inline next to the relevant field
-- AND no error shows before the first save; saving with an empty required field shows the error at that field and saves nothing, as on board `PqKlantNieuw`
+- AND no error shows before the first save; saving with an empty required field shows the error at that field and saves nothing, as on board `PqNewCustomer`
 - AND that board draws the e-mail error ("Ongeldig e-mailadres"); the website and name length errors use the same inline pattern
 
 ---
@@ -850,7 +850,7 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 
 ### Requirement: Client Deduplication and Merge
 
-Merging two clients SHALL happen in OpenRegister (REQ-MDM-013), with its field-by-field preview and its reversal. Pipelinq SHALL NOT offer a merge screen of its own; the client page SHALL show one line that the record was merged into another, with a link to that record, and SHALL be read-only from then on. Board: pipelinq/PqKlant (decision 288).
+Merging two clients SHALL happen in OpenRegister (REQ-MDM-013), with its field-by-field preview and its reversal. Pipelinq SHALL NOT offer a merge screen of its own; the client page SHALL show one line that the record was merged into another, with a link to that record, and SHALL be read-only from then on. Board: pipelinq/PqCustomer (decision 288).
 
 #### Scenario: A merged client is read on its page
 - GIVEN client K-2019-01184 was merged into Sanne J. de Vries in OpenRegister
@@ -1578,7 +1578,7 @@ A client MAY carry a customer number and the source of its data. The client page
 
 The Clients list SHALL open sorted by client name, ascending, until the user sorts by another column.
 
-#### Scenario: Board PqOrganisaties
+#### Scenario: Board PqOrganisations
 
 - **WHEN** a user opens Organisaties
 - **THEN** the rows run alphabetically by name
@@ -1589,7 +1589,7 @@ The Clients list SHALL open sorted by client name, ascending, until the user sor
 The new-client dialog SHALL draw its possible-duplicate warning as a bordered warning notice with a warning icon before
 its title and the links to open that client or save anyway under it.
 
-#### Scenario: Board PqKlantNieuw
+#### Scenario: Board PqNewCustomer
 
 - **WHEN** a user types the e-mail address of an existing client in the new-client dialog
 - **THEN** a bordered notice with a warning icon names the existing client

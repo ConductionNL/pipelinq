@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The link-to-a-client dialog as board PqAanvraagOmzetten: 720 wide, the
+ * The link-to-a-client dialog as board PqConvertRequest: 720 wide, the
  * submission as a grey card with its facts in columns (label over value,
  * the message across the card, the page without its scheme), and the
  * client, contact person and lead choices as bordered sections.
@@ -32,7 +32,7 @@ vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.f
 const source = readFileSync(resolve(__dirname, '../../src/modals/LinkSubmissionToClientModal.vue'), 'utf8')
 const style = source.slice(source.indexOf('<style'))
 
-describe('LinkSubmissionToClientModal as board PqAanvraagOmzetten', () => {
+describe('LinkSubmissionToClientModal as board PqConvertRequest', () => {
 	it('opens at the wizard width (720)', () => {
 		expect(source).toMatch(/<CnDialog[\s\S]*?width="wizard"/)
 	})

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqMailinglijst draws the mailing list page with every list detail in the Lijstgegevens card, Geschiedenis on top of
+Board PqMailingList draws the mailing list page with every list detail in the Lijstgegevens card, Geschiedenis on top of
 the side column with three changes, the sign-up form and the subscriber preview as titled cards, and the Abonnees card
 with its subtitle and buttons in its header and each subscriber as a name above the address (pl2: 18 items). Live showed
 one detail behind "Alle 7 velden tonen", untitled side content, a History card at the bottom full of reads, and bare

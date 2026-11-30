@@ -45,13 +45,13 @@ be named after its product, so the Related widget lists it by that name.
 In the simple profile the client page (a person or an organisation) and the contact person page SHALL draw no follow
 row under the page header. The full profile SHALL keep the follow row on those pages.
 
-#### Scenario: Board PqKlant
+#### Scenario: Board PqCustomer
 
 - **WHEN** the agent opens the client "Sanne de Vries" in the simple profile
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
 - **AND** the warning card starts directly under the header
 
-#### Scenario: Board PqContactpersoon
+#### Scenario: Board PqContactPerson
 
 - **WHEN** the agent opens a contact person in the simple profile
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
@@ -66,7 +66,7 @@ row under the page header. The full profile SHALL keep the follow row on those p
 In the simple profile the task, Z report and social post pages SHALL draw no follow row under the page header, as the
 ticket page. The full profile SHALL keep the follow row on those pages.
 
-#### Scenario: Board PqTaak
+#### Scenario: Board PqTask
 
 - **WHEN** the agent opens the task "M. de Graaf terugbellen" in the simple profile
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
@@ -82,7 +82,7 @@ ticket page. The full profile SHALL keep the follow row on those pages.
 A pipelinq detail page that lays out its tab strip and figures in the body grid SHALL size each cell to its content on
 1px rows, so no card in the open tab is cut off and no card stretches past its content.
 
-#### Scenario: PqContactpersoon Overzicht
+#### Scenario: PqContactPerson Overzicht
 
 - **THEN** the Overview card ends under "Kanalen", its last section
 
@@ -91,7 +91,7 @@ A pipelinq detail page that lays out its tab strip and figures in the body grid 
 In the simple profile the ticket edit form SHALL close on a note that the status is not edited there and moves
 through the ticket's steps, naming only steps the ticket page offers.
 
-#### Scenario: Board PqTicketBewerken
+#### Scenario: Board PqEditTicket
 
 - **WHEN** the agent opens "Ticket bewerken"
 - **THEN** the form ends on "De status wijzig je hier niet: die verandert via de stappen van het ticket, ..."

@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqSegmentBouwer's "Geschat aantal leden" note titles as the Dq boards title
+ * PqSegmentBuilder's "Geschat aantal leden" note titles as the Dq boards title
  * a tonal note in a dialog: 14px bold on a 1.5 line, 12px after the icon
- * (DqArchiveren "Daarna alleen lezen"). Live drew it 15px at 600 on a 22.5px
+ * (DqArchive "Daarna alleen lezen"). Live drew it 15px at 600 on a 22.5px
  * line, 6px after the icon (COMPDIFF pl6). Read as text.
  *
  * @spec openspec/changes/segment-estimate-note-title/specs/segment-estimate-note-title/spec.md

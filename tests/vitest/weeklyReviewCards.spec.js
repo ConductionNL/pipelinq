@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqWeekoverzicht: card titles sit on a normal line (20.4px, live
+ * Board PqWeekOverview: card titles sit on a normal line (20.4px, live
  * drew 24.75), and the missing-sources notice is a plain tinted card with
  * the board's 8px corners and no warning stripe.
  *

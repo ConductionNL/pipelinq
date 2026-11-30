@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The tables that sit straight in a card on the POS boards are framed, as
- * the boards draw them (PqKassa "Aankoopgeschiedenis" and the payments under
- * Totalen, PqKassaRetour's lines, PqLoyaliteit's tier table): nc-vue's
+ * the boards draw them (PqPointOfSale "Aankoopgeschiedenis" and the payments under
+ * Totalen, PqPointOfSaleReturn's lines, PqLoyalty's tier table): nc-vue's
  * CnDataTable `framed` (a 1px frame, 18px outer insets, ruled rows).
  *
  * @spec openspec/specs/pos-transactions/spec.md#requirement-the-sale-page-reads-as-the-board

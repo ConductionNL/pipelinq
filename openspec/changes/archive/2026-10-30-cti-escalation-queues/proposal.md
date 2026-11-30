@@ -1,7 +1,7 @@
 # The agent chooses the escalation queue at wrap-up
 
 ## Why
-Board PqGesprekAfronden draws an "Escalatiewachtrij" choice in the after-call wrap-up: when the outcome is Escalated, the agent picks where the follow-up goes ("Vergunningen, tweede lijn"). The dialog already has the field, but nothing feeds it and nothing carries the choice: `ctiApi.submitDisposition` drops `queue`, the endpoint has no `queue` parameter, and the follow-up task is written with a `queueName` the task schema doesn't have, so it reaches nobody.
+Board PqCallOutcome draws an "Escalatiewachtrij" choice in the after-call wrap-up: when the outcome is Escalated, the agent picks where the follow-up goes ("Vergunningen, tweede lijn"). The dialog already has the field, but nothing feeds it and nothing carries the choice: `ctiApi.submitDisposition` drops `queue`, the endpoint has no `queue` parameter, and the follow-up task is written with a `queueName` the task schema doesn't have, so it reaches nobody.
 
 ## What changes
 - **A queue is configuration, not a schema.** App config `cti_escalation_queues` is a JSON list of `{ id, label, groupId }`. Each queue routes to a Nextcloud group, which the task schema already carries as `assigneeGroupId` (team assignment). There is no new schema and no procedure name in code.

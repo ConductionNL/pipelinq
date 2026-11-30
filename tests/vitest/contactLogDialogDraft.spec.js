@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketContactLoggen (#846): the ticket's contact dialog keeps what
+ * Board PqTicketLogContact (#846): the ticket's contact dialog keeps what
  * the agent types as the same private draft as the client page's quick log,
  * and offers it again with Restore draft and Discard.
  *

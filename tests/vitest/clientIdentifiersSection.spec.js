@@ -208,3 +208,16 @@ describe('clientIdentifiers helpers', () => {
 		expect(refusalMessage({ response: { data: { message: 'Validation failed' } } }, 'x')).toBe('Validation failed')
 	})
 })
+
+describe('ClientIdentifiersSection at 320px (WCAG 1.4.10, #4426)', () => {
+	it('lets the scheme select shrink to its column instead of NcSelect\'s 260px minimum', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const source = readFileSync(resolve(__dirname, '../../src/components/clients/ClientIdentifiersSection.vue'), 'utf8')
+		const style = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
+		const rule = style.match(/\.client-identifiers__add \.client-identifiers__scheme\.client-identifiers__scheme\s*\{([^}]*)\}/)
+		expect(rule).not.toBeNull()
+		expect(rule[1]).toMatch(/min-width:\s*min\(180px,\s*100%\)/)
+		expect(rule[1]).toMatch(/max-width:\s*100%/)
+	})
+})

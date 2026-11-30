@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqSocialBericht as configuration: the meta line names the networks
+ * Board PqSocialPost as configuration: the meta line names the networks
  * and the campaign, the approvals stand in a side card, and the texts card
  * leaves them out.
  *

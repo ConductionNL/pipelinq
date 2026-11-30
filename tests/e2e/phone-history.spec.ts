@@ -82,6 +82,12 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 	).toBeTruthy()
 }
 
+// The tests share one seed. Under fullyParallel each worker that takes a
+// test of this file runs beforeAll; two workers loading the file in the same
+// millisecond stamp the same RUN and phone number, so every contact moment
+// was seeded twice and the list showed each row twice. One worker, one seed.
+test.describe.configure({ mode: 'serial' })
+
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,

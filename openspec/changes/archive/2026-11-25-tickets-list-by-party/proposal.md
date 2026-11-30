@@ -3,7 +3,7 @@
 ## Why
 
 Dossiq's contact and organisation pages show a party's open pipelinq tickets (through the ticket leaf, by master
-entity). Boards DqContact and DqOrganisatie head that card with "Alle 2 tickets bekijken", a link to the party's tickets
+entity). Boards DqContact and DqOrganisation head that card with "Alle 2 tickets bekijken", a link to the party's tickets
 in pipelinq. Dossiq knows the party by its master entity, not by pipelinq's client uuid, and pipelinq had no address
 that opens the ticket list for a master entity.
 

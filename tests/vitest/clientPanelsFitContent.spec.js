@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqKlant / PqOrganisatie: the tab strip's cell is as tall as the open tab.
+ * PqCustomer / PqOrganisation: the tab strip's cell is as tall as the open tab.
  * pl6 on :8080 held it at 18 grid rows: Sanne de Vries's Overview ran past
  * it, so the Activity card was cut off under its note field, and Buurtvereniging
  * Oost's shorter Overview left a gap above Berichten and Contactmoment registreren.

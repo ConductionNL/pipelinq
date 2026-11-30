@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassabonnen: the transactions list has Download and New
+ * Board PqReceipts: the transactions list has Download and New
  * transaction as its header buttons (no Actions menu) and the Filter menu
  * beside the lenses.
  *

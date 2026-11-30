@@ -140,7 +140,7 @@ The dashboard MUST include a complaints widget showing key metrics.
 
 ### Requirement: Complaints on Client Detail
 
-A complaint SHALL appear on the client page as a ticket of kind Klacht in the Tickets card, with its status and deadline; the card's "Nieuw verzoek" action registers a complaint by choosing the kind Klacht. There SHALL be no separate Complaints section. Boards: pipelinq/PqKlant (Tickets card), pipelinq/PqNieuwVerzoek.
+A complaint SHALL appear on the client page as a ticket of kind Klacht in the Tickets card, with its status and deadline; the card's "Nieuw verzoek" action registers a complaint by choosing the kind Klacht. There SHALL be no separate Complaints section. Boards: pipelinq/PqCustomer (Tickets card), pipelinq/PqNewRequest.
 
 #### Scenario: A client's complaints are listed as tickets
 - GIVEN a client with one open complaint

@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqKassadienst: a counted shift showed "Verschil goedkeuren" as the primary (blue) header button without an
+pl4 on board PqTillShift: a counted shift showed "Verschil goedkeuren" as the primary (blue) header button without an
 icon. The board draws it as a secondary header button with its check icon.
 
 ## What changes

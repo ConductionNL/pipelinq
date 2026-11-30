@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqGesprekNieuwContact: every intake field has a visible label above
+ * Board PqCallNewContact: every intake field has a visible label above
  * it, tied to its input, with "(optional)" in a lighter weight; the dialog
  * takes the app's look although the incoming-call card renders beside
  * CnAppRoot, so it opens at the board's form width.

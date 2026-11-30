@@ -2,7 +2,7 @@
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 
-  Search insight (board PqZoekinzicht): where residents find us in search
+  Search insight (board PqSearchInsights): where residents find us in search
   engines, and what others publish, on one page. Four sections, each over an
   endpoint that already serves its own page:
   - Search queries: the top queries by clicks over a window, aggregated from
@@ -263,7 +263,7 @@ export default {
 
 		/**
 		 * The connection audit columns: every one sorts and filters the rows
-		 * the section holds, as board PqZoekinzicht draws the heads.
+		 * the section holds, as board PqSearchInsights draws the heads.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/specs/marketing/spec.md#requirement-the-search-insight-tables-are-framed-and-sort-and-filter-from-their-heads

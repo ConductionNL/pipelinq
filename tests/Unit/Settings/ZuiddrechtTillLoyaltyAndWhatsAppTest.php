@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqKassaAfrekenen and PqBerichtSturen: the till finds Sanne's loyalty account through the parked
+ * Example data for PqPointOfSaleCheckout and PqSendMessage: the till finds Sanne's loyalty account through the parked
  * sale's customer, and Anna de Vries can be sent a WhatsApp message with an approved template.
  *
  * @category Test

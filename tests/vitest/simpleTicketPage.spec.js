@@ -145,7 +145,7 @@ describe('the full structure', () => {
 	})
 })
 
-describe('the header, as DqZaak draws it', () => {
+describe('the header, as DqCase draws it', () => {
 	it('reads the list as a text breadcrumb, has no type eyebrow, sits in a card and shows the tabs as the folder tabs of the board', () => {
 		const interaction = { field: 'ticketType', op: 'eq', value: 'interaction' }
 		expect(simple.breadcrumb).toEqual([
@@ -350,7 +350,7 @@ describe('the quick actions and the menu', () => {
 		}
 	})
 
-	it('logs a contact moment on this ticket in its own dialog (board PqTicketContactLoggen)', () => {
+	it('logs a contact moment on this ticket in its own dialog (board PqTicketLogContact)', () => {
 		expect(actionsById['ticket-log-contact']).toMatchObject({ type: 'open-modal', target: 'ContactLogDialog' })
 	})
 
@@ -390,9 +390,12 @@ describe('the pills and the side column', () => {
 				typeof card === 'string' ? card : card.id,
 			),
 		).toEqual([
+			'call-person',
 			'side-cm-client',
 			'side-cm-handling',
 			'side-cm-case',
+			'call-cases',
+			'call-history',
 			'side-cm-colleagues',
 			'side-cm-follow-up',
 			'side-customer',
@@ -595,12 +598,12 @@ describe('the body', () => {
 })
 
 /**
- * Board PqContactmoment: a contact moment (ticketType interaction) is read on
+ * Board PqContactMoment: a contact moment (ticketType interaction) is read on
  * the same page with its own cards, and a request keeps its own.
  *
  * @spec openspec/specs/ticket-detail-page/spec.md#requirement-a-contact-moment-has-its-own-overview-on-the-ticket-page
  */
-describe('the contact moment (board PqContactmoment)', () => {
+describe('the contact moment (board PqContactMoment)', () => {
 	const MOMENT = { ticketType: 'interaction', status: 'in_progress', client: 'c-1', parentTicket: 't-0' }
 	const REQUEST = { ticketType: 'request', status: 'in_progress' }
 	const widgetById = Object.fromEntries(simple.widgets.map((widget) => [widget.id, widget]))
@@ -618,7 +621,8 @@ describe('the contact moment (board PqContactmoment)', () => {
 
 	it('shows the contact details, the notes and the request it was about in the Overview, and none of the request\'s cards', () => {
 		expect(overviewOf(MOMENT)).toHaveLength(1)
-		expect(overviewOf(MOMENT)[0].widgetId).toBe('contact-overview')
+		// Under the board's one panel: the quick adds into the case and the knowledge base on the call's subjects (call-screen-side-column).
+		expect(overviewOf(MOMENT)[0].widgetIds).toEqual(['contact-overview', 'ticket-quick-add', 'ticket-kb'])
 		expect(overviewOf(REQUEST)).toHaveLength(1)
 		expect(overviewOf(REQUEST)[0].widgetIds.filter((id) => shows(widgetById[id], REQUEST))).toEqual(['ticket-data', 'ticket-conversation', 'ticket-dossier', 'ticket-woo', 'ticket-case'])
 	})
@@ -643,7 +647,9 @@ describe('the contact moment (board PqContactmoment)', () => {
 
 	it('draws the side cards of the board, and a request keeps its own', () => {
 		const ids = (ticket) => simple.sideColumn.map(cardOf).filter((card) => shows(card, ticket)).map((card) => card.id)
-		expect(ids(MOMENT)).toEqual(['side-cm-client', 'side-cm-handling', 'side-cm-case', 'side-cm-colleagues', 'side-cm-follow-up'])
+		expect(ids(MOMENT)).toEqual(['side-cm-client', 'side-cm-handling', 'side-cm-case', 'call-cases', 'call-history', 'side-cm-colleagues', 'side-cm-follow-up'])
+		// The caller's card shows once the contact moment names the caller's address-book UID (call-screen-side-column).
+		expect(ids({ ...MOMENT, contactsUid: 'u-1' })[0]).toBe('call-person')
 		expect(ids(REQUEST)).toEqual(['side-customer', 'side-deadline', 'side-case', 'side-related', 'ticket-resident-view'])
 	})
 

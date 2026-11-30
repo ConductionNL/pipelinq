@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqWeekoverzicht, PqZoekinzicht and PqForecast draw the page title at 96,
+ * PqWeekOverview, PqSearchInsights and PqForecast draw the page title at 96,
  * 28px under the content top, as the Dq page headers stand (Dq wins); the
  * three views started their header 24px down, so the title read 92.
  *

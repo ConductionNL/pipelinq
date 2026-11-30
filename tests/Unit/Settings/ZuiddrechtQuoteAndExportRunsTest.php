@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqOfferte and PqBiExport: offerte OFF-2026-0042's contact,
+ * Example data for PqQuote and PqBiExport: offerte OFF-2026-0042's contact,
  * expiry and history, and the export jobs' last and next runs.
  *
  * @category Test

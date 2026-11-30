@@ -159,6 +159,22 @@ async function editProfile(
 	await expect(page.locator('#agent-edit-lead-cap')).toHaveCount(0, {
 		timeout: 15_000,
 	})
+	// The editor closes before its save has answered; wait until the profile
+	// holds what was saved, so the next step reads (or assigns on) the new values.
+	await expect
+		.poll(
+			async () => {
+				const stored = await (
+					await admin.get(`${OR}/agentProfile/${profiles[userId]}`)
+				).json()
+				return {
+					cap: cap === null ? null : Number(stored.leadCapPer30Days),
+					pause: stored.pauseLeadAssignment === true,
+				}
+			},
+			{ timeout: 15_000, message: `the profile of ${userId} is saved` },
+		)
+		.toEqual({ cap, pause })
 }
 
 test.beforeAll(async () => {

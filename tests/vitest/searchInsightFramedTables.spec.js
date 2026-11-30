@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqZoekinzicht draws its four tables alike (pl8 1-12): framed in the
+ * Board PqSearchInsights draws its four tables alike (pl8 1-12): framed in the
  * card (1px edge, 8px radius, 18px outer insets), the head on the board head
  * ground, and a sort and a filter button in every data column head. The
  * search queries table was a CnDataTable without the frame or head controls;

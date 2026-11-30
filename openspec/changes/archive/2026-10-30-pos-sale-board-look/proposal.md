@@ -1,7 +1,7 @@
 # The sale at the cash register reads as the board
 
 ## Why
-The new-sale page (PqKassa) and its check-out (PqKassaAfrekenen) were a bare form: a Back to list button, a row of fields, a lines table and a Checkout button. The board draws a record page with the lines, the transaction and the customer's purchase history beside the totals, the customer and a receipt preview, and checks out through a Payment received dialog that splits the payment over loyalty points, gift cards and the rest.
+The new-sale page (PqPointOfSale) and its check-out (PqPointOfSaleCheckout) were a bare form: a Back to list button, a row of fields, a lines table and a Checkout button. The board draws a record page with the lines, the transaction and the customer's purchase history beside the totals, the customer and a receipt preview, and checks out through a Payment received dialog that splits the payment over loyalty points, gift cards and the rest.
 
 ## What changes
 - PosTransactionForm becomes a board-look record page; every existing control stays (lines, register, price display, payment method, client for on-account sales, notes, customer with consent, payment provider method).

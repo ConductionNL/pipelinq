@@ -2,7 +2,7 @@
 
 ## Why
 
-pl6 on board PqTicketBewerken (30 Oct): the ticket edit dialog shows "Ticket bewerken" alone. The board names the
+pl6 on board PqEditTicket (30 Oct): the ticket edit dialog shows "Ticket bewerken" alone. The board names the
 ticket in the header: "Bewerken · PQ-2026-0417" over the title and "PQ-2026-0417 · Verzoek" under it.
 
 ## What changes

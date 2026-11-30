@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * A campaign's events and their registrations, as the PqEvenement board draws
+ * A campaign's events and their registrations, as the PqEvent board draws
  * one event.
  *
  * @spec openspec/specs/marketing-campaigns/spec.md
@@ -112,7 +112,7 @@ describe('the event page', () => {
 		expect(list.content.filterMenu).toBe(true)
 	})
 
-	it('ends the registrations list with the event\'s whole count, however narrowed (PqEvenement "73 aanmeldingen in totaal")', () => {
+	it('ends the registrations list with the event\'s whole count, however narrowed (PqEvent "73 aanmeldingen in totaal")', () => {
 		const list = widget(detail, 'event-registrations')
 		// nextcloud-vue footer-unfiltered-total: read under the event filter only.
 		expect(list.content.countValues).toEqual({ allRegistrations: { metric: 'count', unfiltered: true } })
@@ -134,7 +134,7 @@ describe('the event page', () => {
 		expect(reminder.url).toBe('/apps/pipelinq/api/campaign-events/@objectId/reminder')
 		expect(reminder.confirm).toBe(true)
 		expect(actions.find((action) => action.id === 'check-in').target).toBe('/campaign-events/@objectId/check-in')
-		// Board PqEvenement draws both as buttons before Bewerken, not in Meer.
+		// Board PqEvent draws both as buttons before Bewerken, not in Meer.
 		expect(detail.config.quickActions).toEqual(['send-reminder', 'check-in'])
 	})
 

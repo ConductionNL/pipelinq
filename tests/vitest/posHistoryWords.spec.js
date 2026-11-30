@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The side History cards of a POS receipt (PqKassabon) and a cash shift
- * (PqKassadienst) say what happened in words, as the Dq history cards do
+ * The side History cards of a POS receipt (PqReceipt) and a cash shift
+ * (PqTillShift) say what happened in words, as the Dq history cards do
  * (`actionLabels`, `changeLabels`, stacked and compact): "Aangemaakt door
  * Pieter Jansen", "Bevestigd", "Afgerekend", "Gesloten en geteld", not the
  * raw "update" with "System" under it.

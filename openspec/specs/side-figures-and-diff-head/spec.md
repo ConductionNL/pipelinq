@@ -11,7 +11,7 @@ The opening float on a cash shift and the win chance on a lead MUST be drawn as 
 
 #### Scenario: open a counted shift
 
-@e2e exclude Asserted in tests/vitest/sideFiguresAndDiffHead.spec.js; the pixel check against boards PqKassadienst and PqLead covers the drawn size.
+@e2e exclude Asserted in tests/vitest/sideFiguresAndDiffHead.spec.js; the pixel check against boards PqTillShift and PqLead covers the drawn size.
 
 - GIVEN a cash shift with an opening float of 100 euro
 - WHEN the shift page opens

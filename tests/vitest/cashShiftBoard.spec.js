@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassadienst as configuration: the shift's name, its status as a
+ * Board PqTillShift as configuration: the shift's name, its status as a
  * pill, the Kassalade breadcrumb and a meta line with the cashier and the
  * hours; Approve difference as a secondary header button of a counted shift; the
  * shift, its cash difference and its drops in an Overview tab beside
@@ -32,7 +32,7 @@ describe('cash shift page', () => {
 		expect(nl[config.headerMeta]).toBe('{operator|user} · {floatAt|time} tot {closedAt|time}')
 	})
 
-	// Board PqKassadienst draws "Verschil goedkeuren" as a secondary button with its check icon.
+	// Board PqTillShift draws "Verschil goedkeuren" as a secondary button with its check icon.
 	it('offers Approve difference as a secondary header button of a counted shift', () => {
 		expect(config.primaryActionByStage.closed).toBeUndefined()
 		expect(config.quickActions).toContain('shift-approve-diff')

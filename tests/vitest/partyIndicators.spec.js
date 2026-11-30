@@ -63,7 +63,7 @@ describe('party warnings are mounted', () => {
 			)
 			expect(widget, `${pageId} mounts PartyIndicatorPanel`).toBeTruthy()
 			expect(widget.placement).toBe('before-body')
-			// Board PqContactpersoon: one framed line with the shield, "No
+			// Board PqContactPerson: one framed line with the shield, "No
 			// warnings on this contact person." and the Add a warning link.
 			expect(widget.props).toEqual({ partyId: '@objectId', compact: true, framed: true, partyKind: 'contact' })
 		},

@@ -100,7 +100,7 @@ test('a client number is a call link that keeps the number as typed', async ({
 	const link = page.locator('[data-testid="contact-link-phone"]')
 	await expect(link).toBeVisible({ timeout: 20000 })
 	await expect(link).toHaveAttribute('href', 'tel:0612345678')
-	// The client boards (PqKlant, PqOrganisatie) draw the number as the
+	// The client boards (PqCustomer, PqOrganisation) draw the number as the
 	// "Call them" button (ContactLinks `buttons`), not as a card line; the
 	// button keeps the number as typed in its title.
 	await expect(link).toContainText('Call them')

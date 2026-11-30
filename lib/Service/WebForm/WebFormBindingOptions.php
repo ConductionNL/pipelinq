@@ -1,7 +1,7 @@
 <?php
 
 /**
- * What the binding screen offers (board PqIntakeFormulier, "Koppeling: per vraag het veld van het verzoek").
+ * What the binding screen offers (board PqIntakeForm, "Koppeling: per vraag het veld van het verzoek").
  *
  * The questions of the bound Nextcloud Forms form as Forms holds them now
  * (text, type, required), and the properties of the destination a question

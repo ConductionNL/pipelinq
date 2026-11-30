@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The mailing list page as board PqMailinglijst draws it: every list detail in
+ * The mailing list page as board PqMailingList draws it: every list detail in
  * the Lijstgegevens card (none behind "Show all", none edited inline), the
  * side column with History on top and two titled cards under it, and the
  * Subscribers card with its subtitle and Refresh in the header, each row the
@@ -154,7 +154,7 @@ describe('the Subscribers table and header line', () => {
 /**
  * @spec openspec/specs/marketing-lists/spec.md#requirement-the-subscribers-table-fits-its-card
  */
-describe('the PqMailinglijst board look (pl4)', () => {
+describe('the PqMailingList board look (pl4)', () => {
 	const sfc = fs.readFileSync(path.join(ROOT, 'src/components/marketing/SubscriptionsSection.vue'), 'utf8')
 	const style = sfc.slice(sfc.indexOf('<style'))
 

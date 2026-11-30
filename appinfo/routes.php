@@ -131,7 +131,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'],
         ['name' => 'publicBookingLink#slots', 'url' => '/api/booking-links/{token}/slots', 'verb' => 'GET'],
         ['name' => 'publicBookingLink#book', 'url' => '/api/booking-links/{token}/bookings', 'verb' => 'POST'],
-        // The page the recipient of a booking link opens (board PqBoekingslink): the week of free slots, the form, the confirmation.
+        // The page the recipient of a booking link opens (board PqBookingLink): the week of free slots, the form, the confirmation.
         ['name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
         ['name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
         // The booker's own appointment, from the address in the confirmation: cancel it, or cancel and pick a new moment.
@@ -169,7 +169,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Customer 360 consolidated summary (klantbeeld-360-activation) — cross-ticketType/status
         // aggregation the declarative layer can't express; per-object read guard on the client in the body.
         ['name' => 'customer360#summary', 'url' => '/api/customer-360/summary', 'verb' => 'GET'],
-        // The client's cases from dossiq's case leaf, by the client's master entity (PqKlant / PqOrganisatie Zaken).
+        // The client's cases from dossiq's case leaf, by the client's master entity
+        // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
@@ -289,7 +290,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // form maps reach the object. See WebFormIntakeService's class docblock.
         ['name' => 'webForm#submitBySource', 'url' => '/api/enquiry', 'verb' => 'POST'],
         ['name' => 'webForm#submit', 'url' => '/api/web-forms/{key}/submit', 'verb' => 'POST', 'requirements' => ['key' => '[a-z0-9][a-z0-9-]{0,99}']],
-        // The admin screen checks a form as publishing would, without saving it (board PqIntakeFormulier, task 3.5).
+        // The admin screen checks a form as publishing would, without saving it (board PqIntakeForm, task 3.5).
         ['name' => 'webFormCheck#check', 'url' => '/api/web-forms/check', 'verb' => 'POST'],
         // The Intake forms list: per published form, its submits this month and whether it needs a check.
         ['name' => 'webFormCheck#overview', 'url' => '/api/web-forms/overview', 'verb' => 'GET'],

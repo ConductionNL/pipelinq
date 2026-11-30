@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The werkplek's in-call state (board PqWerkplekKlant). The header reads the
+ * The werkplek's in-call state (board PqWorkspaceCustomer). The header reads the
  * call from the address, `client=<id>&call=active` or `inCallPreview=<number>`
  * (looked up like a real call), and writes the client in focus and the call
  * flag into the page workspace; the dashboard cards hide on that flag and the
@@ -66,7 +66,7 @@ describe('werkplek in-call state', () => {
 		const { w, workspace } = await mountOn('?client=c-1&call=active')
 		expect(workspace.value.selectedClient).toBe('c-1')
 		expect(workspace.value.callActive).toBe(true)
-		// The page title reads "Gesprek met Sanne de Vries" (PqWerkplekKlant).
+		// The page title reads "Gesprek met Sanne de Vries" (PqWorkspaceCustomer).
 		expect(workspace.value.selectedClientName).toBe('Sanne de Vries')
 		expect(w.find('[data-testid="werkplek-call-timer"]').exists()).toBe(true)
 	})

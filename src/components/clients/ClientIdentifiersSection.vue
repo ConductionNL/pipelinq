@@ -414,8 +414,13 @@ export default {
 	margin-top: 12px;
 }
 
-.client-identifiers__scheme {
-	min-width: 180px;
+/* NcSelect brings its own 260px minimum, which at a 320px viewport pushed the
+   select 370px past the narrow value column it sits in (WCAG 1.4.10 Reflow,
+   #4426). The doubled class outranks it: 180px, or the column when that is
+   narrower, and never wider than the column. */
+.client-identifiers__add .client-identifiers__scheme.client-identifiers__scheme {
+	min-width: min(180px, 100%);
+	max-width: 100%;
 }
 
 .client-identifiers__number {

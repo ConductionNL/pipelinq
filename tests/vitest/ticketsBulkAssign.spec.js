@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketsSelectie: "Toewijzen aan" in the bulk band hands the
+ * Board PqTicketsSelection: "Toewijzen aan" in the bulk band hands the
  * selected tickets to one handler through OpenRegister's assign job.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-the-tickets-list-assigns-a-selection-to-one-handler

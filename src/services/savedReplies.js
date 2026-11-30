@@ -68,7 +68,7 @@ export function fillPlaceholders(body, values = {}) {
 
 /**
  * Whether a reply carries the agent's own booking link (`{{agent.bookingLink}}`,
- * board PqBoekingslink "In een ticketantwoord zetten"). The picker reads the
+ * board PqBookingLink "In een ticketantwoord zetten"). The picker reads the
  * link only then, because reading it makes the agent a link on first use.
  *
  * @param {string} body The reply text.

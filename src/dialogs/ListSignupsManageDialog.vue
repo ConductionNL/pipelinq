@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - Manage a mailing list's sign-ups from the list (board PqMailinglijst,
+  - Manage a mailing list's sign-ups from the list (board PqMailingList,
   - "Aanmeldingen beheren"): take a member off the list, or send someone the
   - list's own confirmation link. Adding never skips the confirmation: the
   - person is pending until they open the link, as with the public form.

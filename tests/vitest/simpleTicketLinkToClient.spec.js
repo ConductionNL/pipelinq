@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAanvraagOmzetten: in the simple menu the ticket page offers "Aan een klant
+ * PqConvertRequest: in the simple menu the ticket page offers "Aan een klant
  * koppelen" while the ticket has no client, as the full profile does.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step

@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's deliveries of the Subsidieronde voor buurtinitiatieven mailing to Buurtnieuws, the recent events PqVerzendmonitor draws. The blast's totals (1.040 recipients) are on the blast in 40-marketing.json; these are the eight newest delivery rows. The loader sets minutes, not seconds, so all eight are at 10:02.",
+	"$comment": "pipelinq's deliveries of the Subsidieronde voor buurtinitiatieven mailing to Buurtnieuws, the recent events PqDeliveryMonitor draws. The blast's totals (1.040 recipients) are on the blast in 40-marketing.json; these are the eight newest delivery rows. The loader sets minutes, not seconds, so all eight are at 10:02.",
 	"objects": [
 		{
 			"key": "bezorging-subsidieronde-1",

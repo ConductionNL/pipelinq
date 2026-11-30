@@ -8,7 +8,7 @@ kind: code
 
 The POS transaction, POS refund and cash shift pages drew their header buttons with three pipelinq components
 (PosTransactionHeaderActions, PosRefundHeaderActions, CashShiftHeaderActions) and three dialogs. They become declared
-`headerActions`, following Ruben's answer to PL-ABSTRACT question 9 and the boards PqKassabon and PqKassadienst: one
+`headerActions`, following Ruben's answer to PL-ABSTRACT question 9 and the boards PqReceipt and PqTillShift: one
 primary button per state, the receipts and Register refund as quick actions, the rest in the Actions menu.
 
 | Page | Primary by state | Quick actions | In the menu |

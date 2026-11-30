@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Intake forms list of board PqIntakeFormulier: one row per website form
+ * The Intake forms list of board PqIntakeForm: one row per website form
  * with its name, where its questions live, what a submit becomes, its key and
  * its status, under the settings next to Website submissions.
  *
@@ -104,7 +104,7 @@ describe('what a submit becomes', () => {
 	})
 })
 
-describe('submits this month and the check (board PqIntakeFormulier)', () => {
+describe('submits this month and the check (board PqIntakeForm)', () => {
 	const melding = { id: 'f-melding', status: 'published' }
 	const afspraak = { id: 'f-afspraak', status: 'published' }
 	const contact = { id: 'f-contact', status: 'draft' }

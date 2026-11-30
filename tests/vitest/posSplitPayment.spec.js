@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * How a sale's payment splits into loyalty points, gift cards and the rest
- * (PqKassaAfrekenen).
+ * (PqPointOfSaleCheckout).
  *
  * @spec openspec/specs/pos-transactions/spec.md#requirement-a-payment-can-be-split
  */

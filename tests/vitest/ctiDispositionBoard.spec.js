@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The call wrap-up dialog (board PqGesprekAfronden): the outcome choices read
+ * The call wrap-up dialog (board PqCallOutcome): the outcome choices read
  * in Dutch, the subject is not marked invalid before it is touched, and the
  * facts list keeps its labels beside their values.
  */
@@ -26,7 +26,7 @@ const root = resolve(__dirname, '../..')
 const source = readFileSync(resolve(root, 'src/modals/CtiDispositionModal.vue'), 'utf8')
 const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
 
-describe('CtiDispositionModal as board PqGesprekAfronden', () => {
+describe('CtiDispositionModal as board PqCallOutcome', () => {
 	it('names the six outcomes with the board words in Dutch', async () => {
 		const { OUTCOMES } = await import('../../src/modals/CtiDispositionModal.vue')
 		expect(OUTCOMES.map((o) => o.value)).toEqual(['resolved', 'callback', 'escalated', 'wrong-number', 'no-answer', 'abandoned'])

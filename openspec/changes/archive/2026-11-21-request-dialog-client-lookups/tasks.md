@@ -1,6 +1,6 @@
 # Tasks: request-dialog-client-lookups
 
-- [x] RequestForm: Klant as a search field with the result list (initials, kind, address) on CnSearchSelect, the DqNieuweZaak "Aanvrager" field
+- [x] RequestForm: Klant as a search field with the result list (initials, kind, address) on CnSearchSelect, the DqNewCase "Aanvrager" field
 - [x] Each row also names the open tickets and marks a known client "Bekend"
   - Built: the found clients' open tickets are counted in one `ticket` search (`client[]` of the found ids; a ticket counts while its status is not final, `openTicketCounts` in `src/services/clientLookups.js`), and every row, being an existing client, ends in "Known" ("Bekend"). The library's CnSearchSelect has one secondary line and no badge, so both stand in that line.
 - [x] BRP pill: lookup dialog on POST /api/brp/lookup; select or create a resident client; offered only to brp.allowed_groups

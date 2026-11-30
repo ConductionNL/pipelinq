@@ -8,7 +8,7 @@ The mailing list page SHALL show every list detail in its details card without a
 top of the side column with the three newest changes and no reads, SHALL draw the sign-up form and the subscriber
 preview as titled cards, and SHALL head the Subscribers card with its subtitle and Refresh.
 
-#### Scenario: PqMailinglijst
+#### Scenario: PqMailingList
 
 - **WHEN** a user opens a mailing list
 - **THEN** the page shows the Lijstgegevens card with seven details, Geschiedenis first in the side column, and the

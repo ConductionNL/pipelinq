@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketContactmomenten draws a sort and a filter button in every head
+ * Board PqTicketContactMoments draws a sort and a filter button in every head
  * of the ticket's contact moments table (head row 42.5, live 37.5, pl8 4).
- * Board PqZRapport draws the VAT and payment tables at 14px on the normal
+ * Board PqZReport draws the VAT and payment tables at 14px on the normal
  * line, 12px row padding with 18px outer insets, and a rule under every row
  * (pl8 7/8: live 15px on a 1.5 line with a rule between rows only). Read as
  * text.

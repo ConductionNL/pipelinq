@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The send-message composer as the PqBerichtSturen board draws it: the
+ * The send-message composer as the PqSendMessage board draws it: the
  * recipient in the header, the channel as a two-option switch with the
  * consent state under it, the consent fields only while consent is missing,
  * an optional template next to an optional message, and the note that the

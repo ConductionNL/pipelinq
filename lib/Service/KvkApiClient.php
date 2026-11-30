@@ -274,6 +274,13 @@ class KvkApiClient implements KvkApiClientInterface {
 		);
 	}//end getViaLeaf()
 
+	/**
+	 * The HTTP client the lookups share.
+	 *
+	 * @return CompanyRegistryHttp The client.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 */
 	private function http(): CompanyRegistryHttp {
 		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
 	}//end http()

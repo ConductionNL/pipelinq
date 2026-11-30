@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqInstellen draws the first-time setup as seven steps: Welkom, Voorbeeldgegevens, Valuta, Organisatie, Kassa, Integraties, Klaar. Live had five (no Kassa, no Integraties), and the organisation step had no "(optioneel)" labels, no "Deze stap overslaan" and no note that each field is saved as you continue. The board is canon (coordinator, 28 Oct).
+Board PqSetup draws the first-time setup as seven steps: Welkom, Voorbeeldgegevens, Valuta, Organisatie, Kassa, Integraties, Klaar. Live had five (no Kassa, no Integraties), and the organisation step had no "(optioneel)" labels, no "Deze stap overslaan" and no note that each field is saved as you continue. The board is canon (coordinator, 28 Oct).
 
 ## What changes
 

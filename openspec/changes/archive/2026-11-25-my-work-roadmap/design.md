@@ -6,8 +6,8 @@ The twelve requirements come from the second copy in `de95e6def^:openspec/specs/
 
 ## Boards
 
-- `PqMijnWerk` (canvas 5NkFW28vZUUij43xzxHg5a): the type filter with counts (All, Tickets, Leads, Follow-ups), Show completed, a Sort control ("Deadline first"), grouped rows with type pill, priority and due text, the "Your week so far" tiles, a "Start here" card and a "Saved views" panel.
-- `PqMobiel`, panel a: My work on a phone, filter chips with counts on top, rows grouped Overdue, Today, Due this week.
+- `PqMyWork` (canvas 5NkFW28vZUUij43xzxHg5a): the type filter with counts (All, Tickets, Leads, Follow-ups), Show completed, a Sort control ("Deadline first"), grouped rows with type pill, priority and due text, the "Your week so far" tiles, a "Start here" card and a "Saved views" panel.
+- `PqMobile`, panel a: My work on a phone, filter chips with counts on top, rows grouped Overdue, Today, Due this week.
 
 What follows the board:
 
@@ -16,8 +16,8 @@ What follows the board:
 | REQ-MW-090 tiles | "Your week so far": Answered, Within the deadline, Average answer time, Converted to a case. This replaces the old tiles (Open leads, Open requests, Overdue, Pipeline value), which were a copy of the dashboard's. |
 | REQ-MW-120 follow-ups | Follow-up rows in the list with "planned 14:00". The old separate Follow-ups section from a lead `followUpDate` is dropped. |
 | REQ-MW-150 saved views | "Saved views" panel with counts per view. |
-| REQ-MW-170 phone | Chips with counts on `PqMobiel`. The old dropdown filter bar is dropped. |
-| REQ-MW-180 scope | The saved view "Permits, whole team" on `PqMijnWerk` carries a team scope. |
+| REQ-MW-170 phone | Chips with counts on `PqMobile`. The old dropdown filter bar is dropped. |
+| REQ-MW-180 scope | The saved view "Permits, whole team" on `PqMyWork` carries a team scope. |
 
 Not drawn on any board: recent activity (REQ-MW-110), meetings (REQ-MW-130), the notification badge (REQ-MW-140), the layout panel (REQ-MW-160), the refresh button (REQ-MW-190) and the priority and pipeline filters (REQ-MW-200). For those the recovered behaviour stands, placed in the header next to the existing filter buttons.
 
