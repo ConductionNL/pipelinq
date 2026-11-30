@@ -242,11 +242,21 @@ class StageLimitGuard implements IEventListener {
 	/**
 	 * The pipeline's mappings, each with a slug and a column property.
 	 *
+	 * A pipeline without propertyMappings boards what the board shows for it
+	 * (pipelineEntitySlugs, UNSCOPED_SLUGS in PipelineBoard.vue): its legacy
+	 * entityType, or leads and requests, each on `stage`.
+	 *
 	 * @param array<string, mixed> $pipeline The pipeline.
 	 *
 	 * @return array<int, array{schemaSlug: string, columnProperty: string}> The mappings.
+	 *
+	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
 	 */
 	private function mappings(array $pipeline): array {
+		if (empty($pipeline['propertyMappings']) === true) {
+			return $this->unscopedMappings(entityType: (string)($pipeline['entityType'] ?? ''));
+		}
+
 		$mappings = [];
 		foreach ((array)($pipeline['propertyMappings'] ?? []) as $mapping) {
 			$slug = (string)(((array)$mapping)['schemaSlug'] ?? '');
@@ -264,6 +274,27 @@ class StageLimitGuard implements IEventListener {
 
 		return $mappings;
 	}//end mappings()
+
+	/**
+	 * The mappings of a pipeline that declares none, on the `stage` column.
+	 *
+	 * @param string $entityType The pipeline's legacy entityType, or ''.
+	 *
+	 * @return array<int, array{schemaSlug: string, columnProperty: string}> The mappings.
+	 *
+	 * @spec openspec/changes/pipeline-stage-limit/specs/pipeline-stage-limits/spec.md#requirement-no-write-puts-an-item-into-a-full-stage-req-psl-002
+	 */
+	private function unscopedMappings(string $entityType): array {
+		$slugs = ['lead', 'request'];
+		if ($entityType !== '' && $entityType !== 'both') {
+			$slugs = [$entityType];
+		}
+
+		return array_map(
+			static fn (string $slug): array => ['schemaSlug' => $slug, 'columnProperty' => 'stage'],
+			$slugs
+		);
+	}//end unscopedMappings()
 
 	/**
 	 * The limit of an open stage, or null when it has none.
