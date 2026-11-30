@@ -265,6 +265,9 @@
 				"form-dialog": "BlastWizardDialog"
 			},
 			"config": {
+				"_headNote": "Board PqNieuwsbrieven draws the page head: the title 'Nieuwsbrieven' (Newsletters) shown, without an icon, beside Downloaden and Nieuwe nieuwsbrief.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "blast",
 				"columnOverrides": {

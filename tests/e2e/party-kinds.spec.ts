@@ -21,6 +21,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { openApp } from './helpers/pipelinq.ts'
 
 /** Distinctive enough that finding it proves the read, not a coincidence. */
@@ -141,7 +142,7 @@ test.describe('party kinds accepted per record type', () => {
 			'/index.php/apps/pipelinq/api/party-links',
 			{
 				recordType: RECORD_TYPE,
-				recordId: `zaak-${STAMP}`,
+				recordId: randomUUID(),
 				party,
 				kind: 'vergunninghouder',
 			},
@@ -154,7 +155,8 @@ test.describe('party kinds accepted per record type', () => {
 	test('one aanvrager, and the refusal names who holds it', async ({ page }) => {
 		await openApp(page)
 
-		const recordId = `zaak-single-${STAMP}`
+		// The record a party links to is declared `format: uuid` (a case id).
+		const recordId = randomUUID()
 		const first = await seed(page, 'client', {
 			name: `E2E eerste aanvrager ${STAMP}`,
 			type: 'person',

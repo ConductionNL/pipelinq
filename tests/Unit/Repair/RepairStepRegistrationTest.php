@@ -185,4 +185,28 @@ class RepairStepRegistrationTest extends TestCase {
 			$this->assertGreaterThanOrEqual(self::MIN_REASON_CHARS, strlen((string) $reason));
 		}
 	}//end testEveryAbstractBaseCarriesAHeldMarker()
+
+	/**
+	 * A fresh install seeds the party kind vocabulary after it imports the register.
+	 *
+	 * Nextcloud runs only the install block on a first install, so a
+	 * baseline-creating step named only under post-migration never runs there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md
+	 */
+	public function testThePartyKindVocabularyIsSeededOnInstall(): void {
+		$install = $this->registered(block: 'install');
+		$seed    = array_search('OCA\\Pipelinq\\Repair\\SeedPartyKinds', $install, true);
+		$import  = array_search('OCA\\Pipelinq\\Repair\\InitializeSettings', $install, true);
+
+		$this->assertNotFalse(condition: $seed, message: 'SeedPartyKinds does not run on a fresh install.');
+		$this->assertNotFalse(condition: $import, message: 'InitializeSettings does not run on a fresh install.');
+		$this->assertGreaterThan(
+			expected: $import,
+			actual: $seed,
+			message: 'SeedPartyKinds must run after the register is imported.'
+		);
+	}//end testThePartyKindVocabularyIsSeededOnInstall()
 }//end class
