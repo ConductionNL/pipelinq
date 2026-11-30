@@ -97,6 +97,12 @@ export default {
 			return noteWithLocation(this.note, this.position, t('pipelinq', 'Location'))
 		},
 
+		/**
+		 * The two kinds of record the hours can be booked on, as PqMobiel draws them.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/changes/time-entry-mobile-offline/tasks.md#task-2.1
+		 */
 		kindOptions() {
 			return [
 				{ value: 'client', label: t('pipelinq', 'Client') },
