@@ -172,4 +172,23 @@ class KvkExampleSetTest extends TestCase {
 
 		self::assertSame(expected: ['HR-2026-0388', 'HR-2026-0393'], actual: ($linked['KC-2026-2231'] ?? []));
 	}//end testEveryCaseLinkFindsItsCaseByIdentifier()
+
+	/**
+	 * The KCC group works the CRM; every KvK colleague reads its parties and contact moments.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/kvk-set-staff-read-parties/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
+	 */
+	public function testTheStaffReadTheCrmAndTheKccWorksIt(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$config = [];
+		foreach ($set['appConfig'] as $entry) {
+			$config[$entry['key']] = $entry['value'];
+		}
+
+		self::assertSame(expected: '{{cast:kcc.gid}}', actual: ($config['crm_group'] ?? null));
+		self::assertSame(expected: '{{cast:medewerkers.gid}}', actual: ($config['crm_read_group'] ?? null));
+	}//end testTheStaffReadTheCrmAndTheKccWorksIt()
 }//end class
