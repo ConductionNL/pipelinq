@@ -11,13 +11,20 @@
  *   @e2e requests-web-chat-and-bot::a-visitor-asks-a-question
  *   @e2e requests-web-chat-and-bot::a-colleague-answers-in-the-visitors-window
  *
+ * A visitor has no account, so the chat writes as the messaging service
+ * account (WebChatVisitorWrites); without a usable one `start` answers 503 by
+ * design. The spec makes sure one is set, as inbound-to-queue does, and puts
+ * the instance's previous choice back afterwards.
+ *
  * One run-unique `webChatChannel` is seeded through OpenRegister's object API,
  * switched on, with one allowed origin and the assistant off, so the first
  * message goes to a person. The host websites are not real: Playwright answers
  * `https://www.gemeente.test` and `https://other.example` itself with a page
  * that frames the chat window, so the browser applies the window's real
  * `frame-ancestors` header. The visitor runs in a fresh browser context without
- * the admin's session; the colleague is the signed-in admin.
+ * the admin's session and with Local Network Access allowed (a public host
+ * page framing a localhost instance is otherwise refused by Chromium before
+ * any header is read); the colleague is the signed-in admin.
  *
  * When the instance keeps agent profiles and none is available, the chat starts
  * in offline mode (REQ-WCH-005) and the handover test is skipped with that reason.
@@ -48,8 +55,12 @@ const TOKEN = `e2e${RUN}${'x'.repeat(32)}`.slice(0, 32)
 const WINDOW_PATH = `/index.php/apps/pipelinq/chat/${TOKEN}`
 const API = `/index.php/apps/pipelinq/api/web-chat/${TOKEN}`
 
+const SERVICE_ACCOUNT = '/index.php/apps/pipelinq/api/messaging/service-account'
+
 let admin: APIRequestContext
 let channelId = ''
+/** The messaging service account the instance had before this spec, restored afterwards. */
+let previousMessagingAccount: string | null = null
 const tickets: string[] = []
 
 /**
@@ -70,7 +81,12 @@ function idOf(body: { id?: string; uuid?: string; '@self'?: { id?: string } }): 
  * @return The visitor's context.
  */
 async function visitorContext(browser: Browser): Promise<BrowserContext> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	// The host sites are public origins framing the local instance; Chromium's
+	// Local Network Access check blocks that frame unless the context allows it.
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+		permissions: ['local-network-access'],
+	})
 	for (const origin of [ALLOWED_ORIGIN, OTHER_ORIGIN]) {
 		await context.route(`${origin}/**`, (route) => route.fulfill({
 			status: 200,
@@ -118,12 +134,41 @@ async function chatTicket(title: string): Promise<{ id: string; assignee: string
 	}
 }
 
+/**
+ * Make sure the visitor's writes have a messaging service account to run as:
+ * a dedicated account in the messaging group, picked in the admin setting.
+ *
+ * @return Nothing.
+ */
+async function useMessagingAccount(): Promise<void> {
+	const current = await admin.get(SERVICE_ACCOUNT)
+	expect(current.ok(), `reading the messaging service account: ${current.status()}`).toBeTruthy()
+	const body = await current.json()
+	previousMessagingAccount = String(body.userId ?? '')
+	if (body.usable === true) {
+		return
+	}
+
+	const userId = 'e2e-messaging-service'
+	const group = String(body.group ?? 'pipelinq-messaging-service')
+	await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: group } })
+	await admin.post('/ocs/v2.php/cloud/users', { form: { userid: userId, password: `E2e-${RUN}-Messaging!` } })
+	await admin.put(`/ocs/v2.php/cloud/users/${userId}/enable`)
+	const grouped = await admin.post(`/ocs/v2.php/cloud/users/${userId}/groups`, { form: { groupid: group } })
+	expect(grouped.status(), 'adding the service account to the messaging group').toBeLessThan(400)
+	const saved = await admin.put(SERVICE_ACCOUNT, { data: { userId } })
+	const savedBody = await saved.json().catch(() => ({}))
+	expect(saved.status(), JSON.stringify(savedBody).slice(0, 300)).toBeLessThan(400)
+	expect(savedBody.usable, 'the messaging service account is usable').toBe(true)
+}
+
 test.beforeAll(async () => {
 	admin = await request.newContext({
 		baseURL: BASE_URL,
 		httpCredentials: ADMIN,
 		extraHTTPHeaders: HEADERS,
 	})
+	await useMessagingAccount()
 	const created = await admin.post(CHANNELS, {
 		data: {
 			name: `E2E-WCH-${RUN} Website`,
@@ -148,6 +193,9 @@ test.afterAll(async () => {
 	}
 	if (channelId !== '') {
 		await admin.delete(`${CHANNELS}/${channelId}`).catch(() => undefined)
+	}
+	if (previousMessagingAccount !== null) {
+		await admin.put(SERVICE_ACCOUNT, { data: { userId: previousMessagingAccount } }).catch(() => undefined)
 	}
 	await admin.dispose()
 })
