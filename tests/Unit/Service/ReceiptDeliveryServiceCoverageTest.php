@@ -465,7 +465,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->transaction = null;
 
 		$this->expectException(exception: OCSNotFoundException::class);
-		$this->expectExceptionMessage(message: 'Transactie niet gevonden.');
+		$this->expectExceptionMessage(message: 'Transaction not found.');
 		$this->service->preview(transactionId: 'tx-1', userId: 'pieter');
 	}//end testPreviewOfAnAbsentTransactionIsNotFound()
 
@@ -478,7 +478,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->readFails = ['s-tx'];
 
 		$this->expectException(exception: OCSNotFoundException::class);
-		$this->expectExceptionMessage(message: 'Transactie niet gevonden.');
+		$this->expectExceptionMessage(message: 'Transaction not found.');
 		$this->service->preview(transactionId: 'tx-1', userId: 'pieter');
 	}//end testPreviewOfAnUnreadableTransactionIsNotFound()
 
@@ -492,7 +492,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 
 		$this->expectException(exception: OCSNotFoundException::class);
-		$this->expectExceptionMessage(message: 'POS register of schema is niet geconfigureerd.');
+		$this->expectExceptionMessage(message: 'The POS register or schema is not configured.');
 		$this->service->preview(transactionId: 'tx-1', userId: 'pieter');
 	}//end testAnUnconfiguredRegisterIsNotFound()
 
@@ -503,7 +503,7 @@ class ReceiptDeliveryServiceCoverageTest extends TestCase {
 	 */
 	public function testPreviewRefusesAStranger(): void {
 		$this->expectException(exception: OCSForbiddenException::class);
-		$this->expectExceptionMessage(message: 'U mag het bonnetje van deze transactie niet inzien.');
+		$this->expectExceptionMessage(message: 'You may not see the receipt of this transaction.');
 		$this->service->preview(transactionId: 'tx-1', userId: 'stranger');
 	}//end testPreviewRefusesAStranger()
 

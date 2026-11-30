@@ -292,7 +292,7 @@ class KassakoppelingAuditController extends Controller {
 		} catch (\Throwable $e) {
 			$this->logger->error('KassakoppelingAuditController::export failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(
-				['error' => $this->l10n->t('Belastingdienst export mislukt.')],
+				['error' => $this->l10n->t('The Belastingdienst export failed.')],
 				Http::STATUS_INTERNAL_SERVER_ERROR
 			);
 		}
