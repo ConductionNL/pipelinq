@@ -124,6 +124,55 @@ describe('RoutingRulesSettings', () => {
 		expect(axios.post.mock.calls.map((call) => call[0])).toEqual(['/index.php/apps/openregister/api/flows/flow-uuid/publish'])
 	})
 
+	it('drafts a published flow before storing the rules, and again on the next save', async () => {
+		const self = section()
+		self.flow = { ...shippedFlow(), enabled: true, lifecycleStatus: 'published' }
+		self.rows = [{ id: 'rule-1', channel: 'sms', fromAddress: '', fromDomain: '', mailbox: '', clientSegment: '', category: 'Belastingen', priority: 'normal' }]
+		axios.post.mockResolvedValue({ data: {} })
+		axios.put.mockImplementation(async () => ({ data: { lifecycleStatus: 'draft' } }))
+
+		await self.save()
+		await self.save()
+
+		expect(axios.post.mock.calls.map((call) => call[0])).toEqual([
+			'/index.php/apps/openregister/api/flows/flow-uuid/draft',
+			'/index.php/apps/openregister/api/flows/flow-uuid/publish',
+			'/index.php/apps/openregister/api/flows/flow-uuid/draft',
+			'/index.php/apps/openregister/api/flows/flow-uuid/publish',
+		])
+		expect(axios.put).toHaveBeenCalledTimes(2)
+		expect(self.flow.lifecycleStatus).toBe('published')
+		expect(self.saved).toBe(true)
+	})
+
+	it('drafts a shipped flow that adoption leaves published', async () => {
+		const self = section()
+		self.flow = shippedFlow()
+		self.rows = [{ id: 'rule-1', channel: 'sms', fromAddress: '', fromDomain: '', mailbox: '', clientSegment: '', category: 'Belastingen', priority: 'normal' }]
+		axios.post.mockImplementation(async (url) => ({ data: url.endsWith('/adopt') ? { lifecycleStatus: 'published' } : {} }))
+		axios.put.mockResolvedValue({ data: {} })
+
+		await self.save()
+
+		expect(axios.post.mock.calls.map((call) => call[0])).toEqual([
+			'/index.php/apps/openregister/api/flows/flow-uuid/adopt',
+			'/index.php/apps/openregister/api/flows/flow-uuid/draft',
+			'/index.php/apps/openregister/api/flows/flow-uuid/publish',
+		])
+	})
+
+	it('edits a draft flow without drafting it again', async () => {
+		const self = section()
+		self.flow = { ...shippedFlow(), enabled: true, lifecycleStatus: 'draft' }
+		self.rows = [{ id: 'rule-1', channel: 'sms', fromAddress: '', fromDomain: '', mailbox: '', clientSegment: '', category: 'Belastingen', priority: 'normal' }]
+		axios.post.mockResolvedValue({ data: {} })
+		axios.put.mockResolvedValue({ data: {} })
+
+		await self.save()
+
+		expect(axios.post.mock.calls.map((call) => call[0])).toEqual(['/index.php/apps/openregister/api/flows/flow-uuid/publish'])
+	})
+
 	it('shows the refusal OpenRegister gives', async () => {
 		const self = section()
 		self.flow = { ...shippedFlow(), enabled: true }

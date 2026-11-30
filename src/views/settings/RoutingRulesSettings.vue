@@ -151,6 +151,12 @@ import {
 	tableOf,
 } from '../../services/routingRules.js'
 
+/** OpenRegister's lifecycle status of a flow version that can be edited. */
+const DRAFT = 'draft'
+
+/** OpenRegister's lifecycle status of the version that routes. */
+const PUBLISHED = 'published'
+
 export default {
 	name: 'RoutingRulesSettings',
 	components: {
@@ -312,12 +318,20 @@ export default {
 			this.saveError = ''
 			const id = encodeURIComponent(String(this.flow.uuid ?? this.flow.id))
 			try {
+				let lifecycle = this.flow.lifecycleStatus ?? null
 				if (!this.flow.enabled) {
-					await axios.post(this.flowUrl(`/${id}/adopt`))
+					const adopted = await axios.post(this.flowUrl(`/${id}/adopt`))
+					lifecycle = adopted?.data?.lifecycleStatus ?? lifecycle
+				}
+				// OpenRegister edits only a draft: a published flow (the shipped
+				// one, or the rules saved before) first gets a draft version; the
+				// published version keeps routing until the draft is published.
+				if (lifecycle !== null && lifecycle !== DRAFT) {
+					await axios.post(this.flowUrl(`/${id}/draft`))
 				}
 				const { data } = await axios.put(this.flowUrl(`/${id}`), { nodes: nodesWithRows(this.flow, this.rows) })
 				await axios.post(this.flowUrl(`/${id}/publish`))
-				this.flow = { ...this.flow, ...(data && typeof data === 'object' ? data : {}), enabled: true }
+				this.flow = { ...this.flow, ...(data && typeof data === 'object' ? data : {}), enabled: true, lifecycleStatus: PUBLISHED }
 				this.rows = rowsFromTable(tableOf(this.flow))
 				this.saved = true
 			} catch (error) {
