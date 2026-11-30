@@ -101,6 +101,31 @@ describe('opening the card', () => {
 		expect(event.defaultPrevented).toBe(true)
 	})
 
+	it('is not a button around other controls: its title is the button (WCAG 4.1.2, #4428)', async () => {
+		const w = await mountCard()
+
+		// axe nested-interactive: a role=button may not hold the menu and the badge.
+		expect(w.attributes('role')).toBeUndefined()
+		expect(w.attributes('tabindex')).toBeUndefined()
+		const title = w.find('.pipeline-card__title')
+		expect(title.element.tagName).toBe('BUTTON')
+		expect(title.attributes('type')).toBe('button')
+		expect(title.text()).toBe('Fleet renewal')
+
+		await title.trigger('click')
+		expect(w.emitted('open')).toEqual([[item, expect.objectContaining({ type: 'click' })]])
+	})
+
+	it('opens once on Enter on the title: the native click of the button is prevented', async () => {
+		const w = await mountCard()
+		const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+
+		w.find('.pipeline-card__title').element.dispatchEvent(event)
+
+		expect(w.emitted('open')).toEqual([[item, event]])
+		expect(event.defaultPrevented).toBe(true)
+	})
+
 	it('does not open when the card menu is used', async () => {
 		const w = await mountCard()
 		const menu = w.find('.pipeline-card__menu')
