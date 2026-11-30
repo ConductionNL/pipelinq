@@ -440,7 +440,7 @@ The dashboard MUST include a Navi AI Analytics widget backed by `NaviController`
 
 - WHEN the user views the dashboard
 - THEN the Navi widget MUST appear in the dashboard grid registered as `widget-id: "navi-analytics"`
-- AND the widget MUST span 12 columns (full width) by default in the layout
+- AND the widget MUST span 6 columns by default, beside the knowledge base card, as board PqOperationeel draws "Vraag het Navi"
 - AND the widget MUST be reorderable via the `CnDashboardPage` drag-drop interface
 
 ---
@@ -634,7 +634,7 @@ The existing default dashboard layout MUST be extended to include the three new 
 - GIVEN a user has not customized their dashboard layout
 - WHEN the dashboard renders
 - THEN the default layout MUST include (in addition to existing widgets):
-  - `navi-analytics` widget at gridY: 4, 12 columns, gridHeight: 6
+  - `navi-analytics` widget below the analytics figures, 6 columns (board PqOperationeel)
   - `unified-analytics` widget at gridY: 3, 12 columns, gridHeight: 5
   - `report-export` widget below the analytics figures, 6 columns (board PqOperationeel)
 - AND all existing widget positions (KPI cards at row 1, chart + My Work at row 2, Client Overview at row 3) MUST remain unchanged

@@ -162,7 +162,8 @@ async function naviWidget(page: Page) {
 async function askNavi(page: Page, question: string): Promise<void> {
 	const widget = await naviWidget(page)
 	await widget.locator('input').first().fill(question)
-	await widget.getByRole('button', { name: 'Send' }).click()
+	// Board PqOperationeel labels the submit button "Vragen" (Ask).
+	await widget.getByRole('button', { name: /^(Ask|Vragen)$/ }).click()
 }
 
 /** The Report Export card (a `bodyWidget`-less custom grid widget, board PqOperationeel). */
@@ -574,7 +575,7 @@ test.describe('Navi widget', () => {
 	})
 
 	// @e2e openspec/specs/dashboard/spec.md#navi-widget-in-dashboard-layout
-	test('Navi: the widget is a full-width, registered widget of the dashboard grid', async ({
+	test('Navi: the widget is a half-width, registered widget of the dashboard grid', async ({
 		page,
 	}) => {
 		await openOperationalInteractive(page)
@@ -587,12 +588,12 @@ test.describe('Navi widget', () => {
 		)
 		await expect(slot).toHaveCount(1)
 		await expect(slot.locator('.navi-widget')).toHaveCount(1)
-		// 12 of 12 columns.
-		await expect(slot).toHaveAttribute('gs-w', '12')
+		// 6 of 12 columns, beside the knowledge base, as board PqOperationeel draws it.
+		await expect(slot).toHaveAttribute('gs-w', '6')
 
 		// The widget's manifest title is the chrome the grid paints around it.
 		await expect(
-			page.locator('#content-vue').getByText('Ask Navi').first(),
+			page.locator('#content-vue').getByText(/^(Ask Navi|Vraag het Navi)$/).first(),
 		).toBeVisible({ timeout: 20000 })
 	})
 
