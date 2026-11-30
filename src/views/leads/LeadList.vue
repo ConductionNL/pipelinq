@@ -55,13 +55,17 @@
 
 <script>
 import { CnIndexPage, openRowTarget } from '@conduction/nextcloud-vue'
+import { generateUrl } from '@nextcloud/router'
 import { CALL_FIRST_SORT, isCallFirstSort } from '../../services/leadScore.js'
+import { choosePipeline } from '../../services/pipelineOrphans.js'
 import {
 	defaultPipelineFor,
 	getOverdueDays,
 	getStaleThreshold,
 	isLeadOverdue,
+	pipelineAppliesTo,
 } from '../../services/pipelineUtils.js'
+import { jsonRequestHeaders } from '../../services/requestHeaders.js'
 import { STAGE_COLORS } from '../../services/stageColors.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
@@ -371,7 +375,7 @@ export default {
 					'pipeline',
 					{ _limit: 50 },
 				)
-				const defaultPipeline = defaultPipelineFor(pipelines, 'lead')
+				const defaultPipeline = await this.openingPipeline(pipelines)
 				if (defaultPipeline && defaultPipeline.id) {
 					this.defaultPipelineId = String(defaultPipeline.id)
 				}
@@ -381,6 +385,52 @@ export default {
 			} catch {
 				// Non-fatal — overdue calc falls back to the date check
 				// without stage isClosed information.
+			}
+		},
+
+		/**
+		 * The lead pipeline the list opens on: where the pipeline board opens
+		 * (REQ-RAF-021), the default pipeline when it has open leads, else the
+		 * one with the most. With one lead pipeline no leads are read.
+		 *
+		 * Found live: with the shipped default Sales pipeline (no leads) next to
+		 * the demo seed's default pipeline, Leads opened on '0 of 0 open leads'
+		 * while the board showed the seeded leads.
+		 *
+		 * @param {Array<object>} pipelines The pipelines.
+		 * @return {Promise<object|null>} The pipeline, or null when no lead pipeline exists.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
+		 */
+		async openingPipeline(pipelines) {
+			const fallback = defaultPipelineFor(pipelines, 'lead')
+			const leadPipelines = (Array.isArray(pipelines) ? pipelines : [])
+				.filter((p) => p && p.id && pipelineAppliesTo(p, 'lead'))
+			if (leadPipelines.length < 2) return fallback
+			const leads = await this.fetchOpenLeadPipelines()
+			const id = choosePipeline(leadPipelines, leads)
+			return leadPipelines.find((p) => String(p.id) === String(id)) || fallback
+		},
+
+		/**
+		 * The open leads, read for their pipeline only (at most 500), so the list
+		 * can open where they are. A failed read answers none.
+		 *
+		 * @return {Promise<Array<object>>} The leads, each with its `pipeline`.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
+		 */
+		async fetchOpenLeadPipelines() {
+			const config = this.objectStore?.objectTypeRegistry?.lead
+			if (!config) return []
+			try {
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${config.register}/${config.schema}?status=open&_fields=pipeline&_limit=500`,
+				)
+				const response = await fetch(url, { headers: jsonRequestHeaders() })
+				if (!response.ok) return []
+				const data = await response.json()
+				return Array.isArray(data.results) ? data.results : []
+			} catch {
+				return []
 			}
 		},
 	},
