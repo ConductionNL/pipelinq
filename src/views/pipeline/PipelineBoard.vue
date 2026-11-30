@@ -303,7 +303,8 @@
 							type="button"
 							class="column-value column-value--clickable"
 							:aria-label="
-								t('pipelinq', 'Show product breakdown for {stage}', {
+								t('pipelinq', '{total}, show product breakdown for {stage}', {
+									total: stageTotalText(stage.name),
 									stage: stage.name,
 								})
 							"
@@ -311,8 +312,7 @@
 								String(expandedBreakdownStage === stage.name)
 							"
 							@click.stop="toggleStageBreakdown(stage.name)">
-							{{ selectedPipeline.totalsLabel || '' }}
-							{{ getStageTotalValue(stage.name).toLocaleString() }}
+							{{ stageTotalText(stage.name) }}
 						</button>
 						<span
 							v-if="isBoard && stage.probability !== undefined && stage.probability !== null"
@@ -1346,6 +1346,22 @@ export default {
 						? compareCallFirst(a, b)
 						: (a.stageOrder || 0) - (b.stageOrder || 0),
 				)
+		},
+
+		/**
+		 * The stage total as the column header shows it, "EUR 350" or "350"
+		 * without a totals label. The total button's accessible name starts
+		 * with this same text, so a speech-input user can say what they see
+		 * (WCAG 2.5.3 Label in name, issue #4427).
+		 *
+		 * @param {string} stageName The stage (column) name
+		 * @return {string}
+		 * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+		 */
+		stageTotalText(stageName) {
+			const amount = this.getStageTotalValue(stageName).toLocaleString()
+			const label = this.selectedPipeline?.totalsLabel || ''
+			return label ? `${label} ${amount}` : amount
 		},
 
 		/**
