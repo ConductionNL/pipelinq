@@ -10544,7 +10544,9 @@ OC.L10N.register(
         "Authentication required.": "Authenticatie vereist.",
         "Unexpected error in the audit log.": "Onverwachte fout in de audit log.",
         "Payment method not configured": "Betaalmethode niet geconfigureerd",
-        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond."
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.",
+        "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s heeft nog geen adresboek, dus openbare formulieren slaan leads op zonder hun contact. Meld u één keer aan als %1$s om het aan te maken.",
+        "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} heeft nog geen adresboek, dus openbare formulieren slaan leads op zonder hun contact. Meld u één keer aan als {user} om het aan te maken."
     },
     "nplurals=2; plural=(n != 1);"
 )

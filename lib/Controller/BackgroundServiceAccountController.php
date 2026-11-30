@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\AppInfo\Application;
-use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Service\BackgroundServiceAccountStatus;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -42,14 +42,14 @@ class BackgroundServiceAccountController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                 $request        The request.
-	 * @param BackgroundServiceAccount $serviceAccount The account background work writes as.
-	 * @param IUserSession             $userSession    The caller.
-	 * @param IGroupManager            $groupManager   Answers whether the caller is an admin.
+	 * @param IRequest                       $request        The request.
+	 * @param BackgroundServiceAccountStatus $serviceAccount The account background work writes as, with its addressbook.
+	 * @param IUserSession                   $userSession    The caller.
+	 * @param IGroupManager                  $groupManager   Answers whether the caller is an admin.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BackgroundServiceAccount $serviceAccount,
+		private readonly BackgroundServiceAccountStatus $serviceAccount,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
 	) {
@@ -61,7 +61,7 @@ class BackgroundServiceAccountController extends Controller {
 	 *
 	 * @auth admin-only Names the account background writes run as; the body additionally checks the caller is an admin.
 	 *
-	 * @return JSONResponse `{userId, usable, reason, group}`, or 403.
+	 * @return JSONResponse `{userId, usable, reason, group, addressBook}`, or 403.
 	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function show(): JSONResponse {
@@ -69,7 +69,7 @@ class BackgroundServiceAccountController extends Controller {
 			return new JSONResponse(['errorCode' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse($this->body(status: $this->serviceAccount->status()), Http::STATUS_OK);
+		return new JSONResponse($this->serviceAccount->show(), Http::STATUS_OK);
 	}//end show()
 
 	/**
@@ -92,7 +92,7 @@ class BackgroundServiceAccountController extends Controller {
 			return new JSONResponse(['errorCode' => 'badRequest', 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($this->body(status: $status), Http::STATUS_OK);
+		return new JSONResponse($status, Http::STATUS_OK);
 	}//end save()
 
 	/**
@@ -104,15 +104,4 @@ class BackgroundServiceAccountController extends Controller {
 		$user = $this->userSession->getUser();
 		return $user !== null && $this->groupManager->isAdmin($user->getUID()) === true;
 	}//end isAdmin()
-
-	/**
-	 * The status with the group the account must be in.
-	 *
-	 * @param array{userId: string, usable: bool, reason: string|null} $status The status.
-	 *
-	 * @return array<string, mixed> The response body.
-	 */
-	private function body(array $status): array {
-		return array_merge($status, ['group' => BackgroundServiceAccount::GROUP]);
-	}//end body()
 }//end class

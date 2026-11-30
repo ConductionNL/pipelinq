@@ -153,7 +153,8 @@ class DashboardWidgetLoadTest extends TestCase {
 
 	/**
 	 * load() queues vendor, nc-vue and the widget's own entry in that order,
-	 * with the app's translations, after core, plus the widget stylesheet.
+	 * with the app's translations, after core, plus nextcloud-vue's linked
+	 * stylesheet (#4199) and the widget stylesheet.
 	 *
 	 * @param string $class The widget class.
 	 * @param string $entry The widget's script entry.
@@ -182,7 +183,7 @@ class DashboardWidgetLoadTest extends TestCase {
 		$this->assertArrayHasKey('pipelinq', $deps);
 		$this->assertSame(['core'], array_values($deps['pipelinq']->getDeps()));
 
-		$this->assertSame(['pipelinq/css/dashboardWidgets'], \OC_Util::$styles);
+		$this->assertSame(expected: ['pipelinq/css/nextcloud-vue', 'pipelinq/css/dashboardWidgets'], actual: \OC_Util::$styles);
 	}//end testLoadQueuesSharedChunksThenTheWidgetEntry()
 
 	/**
@@ -206,7 +207,7 @@ class DashboardWidgetLoadTest extends TestCase {
 			$this->queuedScripts()
 		);
 		$this->assertSame(
-			['pipelinq/css/dashboardWidgets', 'pipelinq/css/dashboardWidgets'],
+			['pipelinq/css/nextcloud-vue', 'pipelinq/css/dashboardWidgets', 'pipelinq/css/nextcloud-vue', 'pipelinq/css/dashboardWidgets'],
 			\OC_Util::$styles
 		);
 	}//end testTwoWidgetsQueueTheSharedChunksForEachAndBothEntries()

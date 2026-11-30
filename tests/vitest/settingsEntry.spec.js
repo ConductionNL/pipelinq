@@ -53,7 +53,7 @@ describe('settings entry', () => {
 		expect(mocks.createApp).toHaveBeenCalledWith({ name: 'Settings' })
 		expect(mocks.registerTranslations).toHaveBeenCalledTimes(1)
 		expect(Object.keys(mocks.registerIcons.mock.calls[0][0]).sort()).toEqual(
-			['EmailFastOutline', 'EmailOutline', 'Headset', 'PowerPlugOutline', 'ShareVariant'],
+			['ChartLine', 'EmailFastOutline', 'EmailOutline', 'Headset', 'PowerPlugOutline', 'ShareVariant'],
 		)
 		const { methods } = app.mixin.mock.calls[0][0]
 		expect(Object.keys(methods).sort()).toEqual(['n', 't'])
