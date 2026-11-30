@@ -4918,6 +4918,153 @@
 						}
 					},
 					{
+						"id": "ticket-quick-add",
+						"type": "party-actions",
+						"title": "Quick add",
+						"showTitle": false,
+						"_note": "Call screen Snel toevoegen: things the agent adds in another app without leaving the call. Every write names its target through configuration (the installed case app via @config.caseRegister/caseSchema and the ticket's caseReference, ADR-048) and is checked against the agent's rights first (`requires`, nextcloud-vue cross-app-quick-actions). The note and the task land on the linked case through OpenRegister's notes and tasks endpoints; the request is a pipelinq request for the same client, linked to this contact moment.",
+						"content": {
+							"emptyText": "",
+							"actions": [
+								{
+									"id": "note-on-case",
+									"label": "Note on the case",
+									"icon": "NoteTextOutline",
+									"type": "open-form",
+									"visibleWhen": {
+										"field": "caseReference",
+										"op": "notEmpty"
+									},
+									"endpoint": {
+										"url": "/apps/openregister/api/objects/@config.caseRegister/@config.caseSchema/@object.caseReference/notes",
+										"method": "POST"
+									},
+									"formTitle": "Note on the case",
+									"formProperties": {
+										"message": {
+											"type": "string",
+											"format": "textarea",
+											"title": "Note",
+											"required": true,
+											"maxLength": 4000
+										}
+									},
+									"requires": {
+										"register": "@config.caseRegister",
+										"schema": "@config.caseSchema",
+										"action": "update"
+									},
+									"requiresReason": "You may not add notes to this case.",
+									"successMessage": "Note added to the case.",
+									"errorMessage": "Could not add the note to the case."
+								},
+								{
+									"id": "task-on-case",
+									"label": "Task for the case handler",
+									"icon": "ClipboardCheckOutline",
+									"type": "open-form",
+									"visibleWhen": {
+										"field": "caseReference",
+										"op": "notEmpty"
+									},
+									"endpoint": {
+										"url": "/apps/openregister/api/objects/@config.caseRegister/@config.caseSchema/@object.caseReference/tasks",
+										"method": "POST"
+									},
+									"formTitle": "Task on the case",
+									"formProperties": {
+										"summary": {
+											"type": "string",
+											"title": "Task",
+											"required": true,
+											"maxLength": 255
+										},
+										"description": {
+											"type": "string",
+											"format": "textarea",
+											"title": "Details",
+											"maxLength": 2000
+										},
+										"due": {
+											"type": "string",
+											"format": "date",
+											"title": "Due"
+										}
+									},
+									"requires": {
+										"register": "@config.caseRegister",
+										"schema": "@config.caseSchema",
+										"action": "update"
+									},
+									"requiresReason": "You may not add tasks to this case.",
+									"successMessage": "Task added to the case.",
+									"errorMessage": "Could not add the task to the case."
+								},
+								{
+									"id": "new-request",
+									"label": "New request",
+									"icon": "TicketOutline",
+									"type": "open-form",
+									"register": "pipelinq",
+									"schema": "ticket",
+									"formTitle": "New request",
+									"includeFields": [
+										"title",
+										"category",
+										"description"
+									],
+									"props": {
+										"ticketType": "request",
+										"client": "@object.client",
+										"contactsUid": "@object.contactsUid",
+										"channel": "@object.channel",
+										"parentTicket": "@objectId"
+									},
+									"requires": true,
+									"requiresReason": "You may not create requests.",
+									"successMessage": "Request created."
+								}
+							]
+						}
+					},
+					{
+						"id": "ticket-kb",
+						"type": "kb-search",
+						"title": "From the knowledge base",
+						"icon": "BookOpenVariantOutline",
+						"_note": "Call screen Uit de kennisbank: articles found on the subjects of this conversation before the agent types (nextcloud-vue kb-suggest-on-subjects): the ticket's title and disposition subject, and the title of the client's open request. The search box stays for anything else.",
+						"content": {
+							"suggestFrom": [
+								"@object.title",
+								"@object.disposition_subject",
+								{
+									"register": "pipelinq",
+									"schema": "ticket",
+									"filter": {
+										"client": "@object.client",
+										"ticketType": "request",
+										"status": {
+											"in": [
+												"new",
+												"in_progress"
+											]
+										}
+									},
+									"sort": {
+										"field": "occurredAt",
+										"dir": "desc"
+									},
+									"path": "title"
+								}
+							],
+							"suggestLimit": 4,
+							"suggestCaption": "Found on the subjects of this conversation",
+							"suggestSnippets": true,
+							"placeholder": "Search the knowledge base",
+							"unavailableFallback": "The knowledge base is not connected."
+						}
+					},
+					{
 						"id": "ticket-related",
 						"type": "related",
 						"title": "Related",
@@ -5151,7 +5298,11 @@
 							"ariaLabel": "Ticket details",
 							"tabs": [
 								{
-									"widgetId": "ticket-data",
+									"widgetIds": [
+										"ticket-data",
+										"ticket-quick-add",
+										"ticket-kb"
+									],
 									"label": "Overview"
 								},
 								{
