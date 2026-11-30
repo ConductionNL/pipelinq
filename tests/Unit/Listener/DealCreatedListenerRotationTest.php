@@ -36,6 +36,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 
 require_once __DIR__.'/RecordingDeferralService.php';
 
@@ -58,6 +59,13 @@ class DealCreatedListenerRotationTest extends TestCase {
 	 * @var array<int, array<string, mixed>>
 	 */
 	private array $saves = [];
+
+	/**
+	 * Whether each save ran with assignmentReason stamped.
+	 *
+	 * @var list<bool>
+	 */
+	private array $stamps = [];
 
 	/**
 	 * The forecast service mock.
@@ -138,6 +146,7 @@ class DealCreatedListenerRotationTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->test->recordSave(save: ['object' => $object, 'uuid' => $uuid]);
+				$this->test->recordStamp(stamped: ReadOnlyStamp::allows(uuid: $uuid, property: 'assignmentReason'));
 			}//end saveObject()
 		};
 		$container = $this->createMock(ContainerInterface::class);
@@ -174,6 +183,52 @@ class DealCreatedListenerRotationTest extends TestCase {
 	public function recordSave(array $save): void {
 		$this->saves[] = $save;
 	}//end recordSave()
+
+	/**
+	 * Record whether a save ran with assignmentReason stamped.
+	 *
+	 * @param bool $stamped Whether ReadOnlyStamp let the field through.
+	 *
+	 * @return void
+	 */
+	public function recordStamp(bool $stamped): void {
+		$this->stamps[] = $stamped;
+	}//end recordStamp()
+
+	/**
+	 * A rotated lead's save stamps its readOnly assignment reason, so
+	 * OpenRegister does not refuse the save run as the acting user; a save
+	 * without rotation stamps nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
+	 */
+	public function testARotatedLeadIsSavedWithItsReasonStamped(): void {
+		$this->deals->method('applyDefaultCategory')->willReturn(null);
+		$this->rotation->method('isEnabled')->willReturn(true);
+		$this->rotation->method('assign')->willReturn(['title' => 'Roof', 'assignee' => 'bram', 'assignmentReason' => 'rotation']);
+
+		$this->listener(data: ['title' => 'Roof'])->runDeferredWork(entry: ['uuid' => 'lead-1']);
+
+		$this->assertSame([true], $this->stamps);
+		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'lead-1', property: 'assignmentReason'), 'the stamp ends with the save');
+	}//end testARotatedLeadIsSavedWithItsReasonStamped()
+
+	/**
+	 * Without rotation the forecast default saves unstamped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
+	 */
+	public function testAnUnrotatedSaveStampsNothing(): void {
+		$this->deals->method('applyDefaultCategory')->willReturn(['title' => 'Roof', 'forecast_category' => 'pipeline']);
+
+		$this->listener(data: ['title' => 'Roof'], rotation: false)->runDeferredWork(entry: ['uuid' => 'lead-1']);
+
+		$this->assertSame([false], $this->stamps);
+	}//end testAnUnrotatedSaveStampsNothing()
 
 	/**
 	 * Switched off, the lead is not assigned and nothing is saved when the
