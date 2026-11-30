@@ -51,6 +51,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
+use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
@@ -71,6 +72,8 @@ use RuntimeException;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Verbatim port of the client
  * union/overdue/sort rules; the complexity is the mirrored spec, not accidental.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Wires the worklist's small
+ * collaborators (scope, buckets, week stats, client names), each a class of its own.
  */
 class WorklistService implements WorklistServiceInterface {
 	use PayloadToArray;
@@ -699,44 +702,23 @@ class WorklistService implements WorklistServiceInterface {
 	}//end withNumberWord()
 
 	/**
-	 * Each item with the name of its client (`clientName`), read once per
-	 * client; '' when the item has none or the client cannot be read.
+	 * Each item with the name of its client (`clientName`), every client of
+	 * the list read in one query ({@see WorkClientNames}).
 	 *
 	 * @param array<int, array<string, mixed>> $items The items.
 	 *
 	 * @return array<int, array<string, mixed>> The items with names.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	private function withClientNames(array $items): array {
-		$names = [];
-		foreach ($items as $index => $item) {
-			$record   = $item['record'];
-			$clientId = (string)($record['client'] ?? ($record['clientId'] ?? ''));
-			if ($clientId !== '' && array_key_exists($clientId, $names) === false) {
-				$names[$clientId] = $this->clientName(clientId: $clientId);
-			}
-
-			$items[$index]['clientName'] = ($names[$clientId] ?? '');
-		}
-
-		return $items;
+		$names = new WorkClientNames(
+			objectService: $this->ticketService->getObjectService(),
+			appConfig: $this->appConfig,
+			logger: $this->logger
+		);
+		return $names->named(items: $items);
 	}//end withClientNames()
-
-	/**
-	 * A client's name, or '' when it cannot be read.
-	 *
-	 * @param string $clientId The client's id.
-	 *
-	 * @return string The name.
-	 */
-	private function clientName(string $clientId): string {
-		try {
-			$client = $this->toArray(value: $this->ticketService->getObjectService()->find($clientId));
-		} catch (\Throwable $e) {
-			return '';
-		}
-
-		return (string)($client['name'] ?? ($client['title'] ?? ''));
-	}//end clientName()
 
 	/**
 	 * One work item before it is sorted into a list.
