@@ -130,11 +130,25 @@ class LoyaltyReportingServiceTest extends TestCase {
 			programmeService: $programmes,
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $objects,
-			aggregationRunner: ($runner ?? new AggregationRunner()),
+			aggregationRunner: ($runner ?? $this->nullAggregationRunner()),
 			tierService: $tiers,
 			reportingService: $reporting
 		);
 	}//end service()
+
+	/**
+	 * An aggregation runner that answers no value, as OpenRegister's stub does.
+	 *
+	 * A double, not `new AggregationRunner()`: OpenRegister main's runner takes five
+	 * collaborators, so a bare construction dies against the real class.
+	 *
+	 * @return AggregationRunner The double.
+	 */
+	private function nullAggregationRunner(): AggregationRunner {
+		$runner = $this->createStub(AggregationRunner::class);
+		$runner->method('runAdhocByRef')->willReturn(['value' => null, 'backend' => 'stub', 'cached' => false]);
+		return $runner;
+	}//end nullAggregationRunner()
 
 	/**
 	 * The KPIs count active accounts, tiers, outstanding points, movements and their rates.

@@ -110,7 +110,7 @@ class CompanyRegistryLeafTest extends TestCase {
 
 		$this->assertSame(expected: [['kvkNummer' => '69599084', 'naam' => 'Conduction B.V.']], actual: $rows);
 		$search = $this->asked[0][1];
-		$this->assertSame(expected: ['Conduction', 10, 1], actual: [$search->query, $search->limit, $search->page]);
+		$this->assertSame(expected: ['Conduction', 10, 1], actual: [$search->text(), $search->run(operation: 'search')->limit, $search->run(operation: 'search')->page]);
 		$this->assertSame(expected: ['plaats' => 'Veenendaal'], actual: $search->criteria);
 	}//end testAKvkSearchReturnsTheLeafsRows()
 

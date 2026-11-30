@@ -74,6 +74,6 @@ class FakeValidator {
 			throw new RuntimeException('Schema not found');
 		}
 
-		return (object)['slug' => $reference];
+		return new FakeSchema(slug: $reference);
 	}//end find()
 }//end class
