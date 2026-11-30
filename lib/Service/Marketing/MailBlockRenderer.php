@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
+use stdClass;
+
 /**
  * Renders template blocks to mail-safe HTML and text.
  *
@@ -116,7 +118,7 @@ class MailBlockRenderer {
 	 */
 	private static function withObjectProps(mixed $block): mixed {
 		if (is_array($block) === true && ($block['props'] ?? null) === []) {
-			$block['props'] = new \stdClass();
+			$block['props'] = new stdClass();
 		}
 
 		return $block;
