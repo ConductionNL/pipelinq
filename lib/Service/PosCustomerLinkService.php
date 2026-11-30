@@ -50,6 +50,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -100,11 +101,13 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	 * @param IAppConfig $appConfig The app config (register + schema IDs + admin settings).
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param IL10N                  $l10n          Translates the refusals.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -218,7 +221,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	public function getCustomer(string $contactUuid): array {
 		$data = $this->fetchObject(id: $contactUuid, scope: $this->configContact());
 		if ($data === null) {
-			throw new OCSNotFoundException('Klant niet gevonden.');
+			throw new OCSNotFoundException($this->l10n->t('Customer not found.'));
 		}
 
 		return $this->decorateContact(data: $data);
@@ -751,7 +754,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 	private function fetchTransaction(string $id): array {
 		$data = $this->fetchObject(id: $id, scope: $this->configTransaction());
 		if ($data === null) {
-			throw new OCSNotFoundException('Transactie niet gevonden.');
+			throw new OCSNotFoundException($this->l10n->t('Transaction not found.'));
 		}
 
 		return $data;
@@ -816,7 +819,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'contact_schema', '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('Contact register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n->t('The contact register or schema is not configured.'));
 		}
 
 		return [$register, $schema];
@@ -834,7 +837,7 @@ class PosCustomerLinkService implements PosCustomerLinkServiceInterface {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'posTransaction_schema', '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('POS register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n->t('The POS register or schema is not configured.'));
 		}
 
 		return [$register, $schema];

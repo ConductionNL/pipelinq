@@ -158,9 +158,10 @@ class QuoteServiceTest extends TestCase {
 		);
 
 		$catalog = new ProductCatalogService(
-			$appConfig,
-			$this->createMock(LoggerInterface::class),
-			objectService: $this->createMock(ObjectServiceInterface::class)
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 
 		$this->sequence = new QuoteServiceTestSequence(

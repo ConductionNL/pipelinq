@@ -35,6 +35,7 @@ use OCA\Pipelinq\Util\InjectedObjectService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -80,11 +81,13 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param IL10N                  $l10n          Translates the refusals.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -489,11 +492,11 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 	private function resolveVariantPrice(array $product, string $sku, float $basePrice): array {
 		$variant = $this->findVariant(product: $product, sku: $sku);
 		if ($variant === null) {
-			throw new OCSNotFoundException('Variant niet gevonden.');
+			throw new OCSNotFoundException($this->l10n->t('Variant not found.'));
 		}
 
 		if (($variant['status'] ?? 'active') === 'inactive') {
-			throw new OCSBadRequestException('Variant is niet beschikbaar.');
+			throw new OCSBadRequestException($this->l10n->t('The variant is not available.'));
 		}
 
 		if (isset($variant['unitPrice']) === true) {
@@ -746,7 +749,7 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'product_schema', '');
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('Productregister of -schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n->t('The product register or schema is not configured.'));
 		}
 
 		return [$register, $schema];
