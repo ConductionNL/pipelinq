@@ -68,6 +68,21 @@ async function stampedCount(
 }
 
 /**
+ * The input of one read field of the dialog. NcTextField and NcTextArea hand
+ * their data-testid to the input itself (it used to sit on a wrapper), so the
+ * testid is matched on the input or on a wrapper around it.
+ *
+ * @param modal The Paste or scan dialog.
+ * @param testid The field's data-testid.
+ * @return The input.
+ */
+function captureInput(modal: ReturnType<Page['getByTestId']>, testid: string) {
+	return modal
+		.locator(`input[data-testid="${testid}"], [data-testid="${testid}"] input`)
+		.first()
+}
+
+/**
  * Open Paste or scan, paste the signature and read it.
  *
  * @param page The page, on a list that offers Paste or scan.
@@ -76,13 +91,14 @@ async function pasteSignature(page: Page): Promise<ReturnType<Page['getByTestId'
 	await clickHeaderAction(page, 'Paste or scan')
 	const modal = page.getByTestId('contact-capture-modal')
 	await expect(modal).toBeVisible()
+	// NcTextArea hands its data-testid to the <textarea> itself, so there is no
+	// textarea inside the testid: the box is found by its accessible name.
 	await modal
-		.getByTestId('contact-capture-text')
-		.locator('textarea')
+		.getByRole('textbox', { name: 'Signature or card text' })
 		.fill(SIGNATURE)
 	await modal.getByTestId('contact-capture-read').click()
 	await expect(
-		modal.getByTestId('contact-capture-field-email').locator('input'),
+		captureInput(modal, 'contact-capture-field-email'),
 	).toHaveValue(EMAIL, { timeout: 20_000 })
 	return modal
 }
@@ -98,9 +114,7 @@ async function placeName(
 	page: Page,
 	modal: ReturnType<Page['getByTestId']>,
 ): Promise<void> {
-	const nameInput = modal
-		.getByTestId('contact-capture-field-name')
-		.locator('input')
+	const nameInput = captureInput(modal, 'contact-capture-field-name')
 	if ((await nameInput.inputValue()) === NAME) {
 		return
 	}
@@ -155,14 +169,15 @@ test.describe('Paste or scan turns a signature into a prefilled create form', ()
 
 		// The phone comes back in international format.
 		await expect(
-			modal.getByTestId('contact-capture-field-phone').locator('input'),
+			captureInput(modal, 'contact-capture-field-phone'),
 		).toHaveValue(/^\+31\s?6/)
 		await placeName(page, modal)
 
 		await modal.getByTestId('contact-capture-use').click()
 		const create = page.getByTestId('contact-create-dialog')
 		await expect(create).toBeVisible({ timeout: 15_000 })
-		await expect(create.getByLabel('Name', { exact: true })).toHaveValue(NAME)
+		// The required Name field is labelled "Name *".
+		await expect(create.getByRole('textbox', { name: /^Name( \*)?$/ })).toHaveValue(NAME)
 		await expect(create.getByLabel('Email', { exact: true })).toHaveValue(EMAIL)
 		await expect(create.getByLabel('Phone', { exact: true })).toHaveValue(
 			/6\s?1234\s?5678|612345678/,
@@ -220,7 +235,7 @@ test.describe('Paste or scan turns a signature into a prefilled create form', ()
 		await expect(modal.getByTestId('contact-capture-no-photo')).toBeVisible()
 		await expect(modal.getByTestId('contact-capture-photo')).toHaveCount(0)
 		await expect(
-			modal.getByTestId('contact-capture-text').locator('textarea'),
+			modal.getByRole('textbox', { name: 'Signature or card text' }),
 		).toBeEditable()
 	})
 })
