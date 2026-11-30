@@ -19,11 +19,11 @@
 					:title="accessibleName"
 					aria-haspopup="dialog">
 					<span class="lead-score-badge__value">{{ score }}</span>
-					<template v-if="!compact">
-						{{ ' ' }}<span class="lead-score-badge__band">{{
-							bandLabel
-						}}</span>
-					</template>
+					<!-- The leading space keeps "92 High" one phrase for WCAG 2.5.3;
+					the flex layout does not draw it. -->
+					<span v-if="!compact" class="lead-score-badge__band">{{
+						` ${bandLabel}`
+					}}</span>
 				</button>
 			</template>
 			<LeadScoreExplanation :lead="lead" />
