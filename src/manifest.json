@@ -11069,7 +11069,10 @@
 						"label": "New contact",
 						"type": "open-modal",
 						"target": "ContactCreateDialog",
-						"icon": "AccountPlusOutline"
+						"icon": "AccountPlusOutline",
+						"props": {
+							"openAfterCreate": true
+						}
 					},
 					{
 						"id": "my-work-download",
