@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
@@ -20,7 +20,7 @@ import pinia from './pinia.js'
  *
  * @param {string} version The `v` cache key of the entry script.
  * @return {void}
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function linkLibraryStylesheet(version = '') {
 	if (document.querySelector('link[data-pipelinq-library-css]') || document.querySelector('link[href*="/pipelinq/css/nextcloud-vue.css"]')) {
@@ -44,7 +44,7 @@ export function linkLibraryStylesheet(version = '') {
  * @param {string} title The widget title.
  * @param {string} [version] The `v` cache key, for the stylesheet link.
  * @return {object} The mounted Vue app.
- * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function mountWidget(el, Component, title, version = '') {
 	linkLibraryStylesheet(version)

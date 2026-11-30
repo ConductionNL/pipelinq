@@ -127,9 +127,14 @@ test.describe('Index pages with a primary action', () => {
 					.first(),
 				`${route} must offer its primary create action`,
 			).toBeVisible()
+			// `cn-index-header-buttons` is also drawn for the board look's buildiq
+			// square alone, and stays an empty, hidden box where buildiq is not
+			// installed (Queue). `.first()` then picked that box over the
+			// visible `cn-actions` menu, so pick the first VISIBLE one.
 			await expect(
 				page
 					.locator('[data-testid="cn-actions"], [data-testid="cn-index-header-buttons"]')
+					.filter({ visible: true })
 					.first(),
 			).toBeVisible()
 		})
