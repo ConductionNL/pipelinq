@@ -58,6 +58,7 @@
 		<template #user-settings-sections>
 			<ContactsSyncSettingsSection />
 			<EmailCalendarSettingsSection />
+			<TimerSettingsSection />
 		</template>
 	</CnAppRoot>
 	<!-- The incoming-call card of board PqInkomendGesprek. It floats over
@@ -79,6 +80,7 @@ import { computed, defineAsyncComponent, reactive } from 'vue'
 import IncomingCallCard from './components/IncomingCallCard.vue'
 import ContactsSyncSettingsSection from './components/settings/ContactsSyncSettingsSection.vue'
 import EmailCalendarSettingsSection from './components/settings/EmailCalendarSettingsSection.vue'
+import TimerSettingsSection from './components/settings/TimerSettingsSection.vue'
 import LeadCloseDateCell from './views/leads/cells/LeadCloseDateCell.vue'
 import LeadProbabilityCell from './views/leads/cells/LeadProbabilityCell.vue'
 import LeadScoreCell from './views/leads/cells/LeadScoreCell.vue'
@@ -119,6 +121,7 @@ export default {
 		CnObjectSidebar,
 		ContactsSyncSettingsSection,
 		EmailCalendarSettingsSection,
+		TimerSettingsSection,
 		IncomingCallCard,
 	},
 
