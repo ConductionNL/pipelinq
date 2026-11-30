@@ -91,12 +91,36 @@ class MailBlockRenderer {
 		if (array_key_exists('blocks', $input) === true) {
 			$fields['blocks'] = [];
 			if (is_array($input['blocks']) === true) {
-				$fields['blocks'] = array_values($input['blocks']);
+				$fields['blocks'] = array_map(
+					static fn (mixed $block): mixed => self::withObjectProps(block: $block),
+					array_values($input['blocks'])
+				);
 			}
 		}
 
 		return $fields;
 	}//end storedFields()
+
+	/**
+	 * A block whose `props` is empty, with `props` as an empty object.
+	 *
+	 * A divider or articles block has no properties: the editor sends
+	 * `"props": {}`, which PHP decodes to an empty array, and OpenRegister then
+	 * refuses the whole template because `props` is declared an object.
+	 *
+	 * @param mixed $block The block as sent.
+	 *
+	 * @return mixed The block, with an empty `props` as an object.
+	 *
+	 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-a-marketer-builds-an-email-template-from-blocks-req-mbe-001
+	 */
+	private static function withObjectProps(mixed $block): mixed {
+		if (is_array($block) === true && ($block['props'] ?? null) === []) {
+			$block['props'] = new \stdClass();
+		}
+
+		return $block;
+	}//end withObjectProps()
 
 	/**
 	 * Keep the known blocks, in order, with exactly one footer, last.
