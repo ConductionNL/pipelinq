@@ -202,7 +202,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->method('find')->willThrowException(new RuntimeException('db down'));
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS role not found.');
+		$this->expectExceptionMessage(message: 'POS role not found.');
 		$this->service()->getRole('missing');
 	}//end testGetRoleThrowsNotFoundWhenLookupFails()
 
@@ -216,7 +216,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('POS role not found.');
+		$this->expectExceptionMessage(message: 'POS role not found.');
 		$this->service()->getRole('missing');
 	}//end testGetRoleThrowsNotFoundWhenLookupReturnsNull()
 
@@ -230,7 +230,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(OCSBadRequestException::class);
-		$this->expectExceptionMessage('A role name is required.');
+		$this->expectExceptionMessage(message: 'A role name is required.');
 		$this->service()->saveRole(['name' => '   ']);
 	}//end testSaveRoleRejectsEmptyName()
 
@@ -380,7 +380,7 @@ class PosRoleServiceCoverageTest extends TestCase {
 			->with('Pipelinq: failed to delete posRole', ['exception' => 'locked']);
 
 		$this->expectException(OCSNotFoundException::class);
-		$this->expectExceptionMessage('The POS role could not be deleted.');
+		$this->expectExceptionMessage(message: 'The POS role could not be deleted.');
 		$this->service()->deleteRole('role-uuid');
 	}//end testDeleteRoleMapsDeleteFailureToNotFound()
 
