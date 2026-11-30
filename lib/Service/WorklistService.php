@@ -661,7 +661,7 @@ class WorklistService implements WorklistServiceInterface {
 
 	/**
 	 * A counted phrase with the count written as a word from one to twenty
-	 * ("negen items", board PqMijnWerk), as digits above.
+	 * ("negen items", board PqMyWork), as digits above.
 	 *
 	 * @param string $singular The phrase for one, with `%n`.
 	 * @param string $plural   The phrase for more, with `%n`.

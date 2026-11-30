@@ -1,7 +1,7 @@
 # The werkplek in a call names the caller
 
 ## Why
-Board PqWerkplekKlant titles the in-call werkplek "Gesprek met Sanne de Vries" and shows a "Wie is het" card about the caller. Live kept "My customer contact" and had no caller card.
+Board PqWorkspaceCustomer titles the in-call werkplek "Gesprek met Sanne de Vries" and shows a "Wie is het" card about the caller. Live kept "My customer contact" and had no caller card.
 
 ## What changes
 - The header writes `@workspace.selectedClientName` (from the screen-pop match, or the client record), and the page title follows it through nc-vue `titleWhen` while `callActive` holds.

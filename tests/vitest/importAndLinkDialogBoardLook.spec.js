@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * pl6 residuals of two dialogs, read from their stylesheets.
- * PqContactenImporteren: result rows are 57px as drawn (name and meta at
+ * PqImportContacts: result rows are 57px as drawn (name and meta at
  * normal line height), divided by a hairline above each row with none under
  * the last, "Al gekoppeld" is the board's 13px pill at the top of its row, and
  * the note has the board's padding, gap and 18px icon.
- * PqAanvraagOmzetten: the sent card sits on the board's sunken ground, its
+ * PqConvertRequest: the sent card sits on the board's sunken ground, its
  * eyebrow muted even under a theme that colours every h3, and the section
  * headings at normal line height.
  */

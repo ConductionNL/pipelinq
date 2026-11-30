@@ -3,10 +3,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The new sale reads as the board PqKassa (a record page with Lines,
+ * The new sale reads as the board PqPointOfSale (a record page with Lines,
  * Transaction and Purchase history beside Totals, Customer and Receipt
  * preview; a barcode adds the product it finds), and checking out goes
- * through the Payment received dialog (PqKassaAfrekenen): the points are
+ * through the Payment received dialog (PqPointOfSaleCheckout): the points are
  * spent, the gift cards redeemed and every part booked as a tender.
  *
  * @spec openspec/specs/pos-transactions/spec.md#requirement-the-sale-page-reads-as-the-board
@@ -120,7 +120,7 @@ async function mountNew() {
 	return wrapper
 }
 
-describe('the new sale (PqKassa)', () => {
+describe('the new sale (PqPointOfSale)', () => {
 	it('is a record page with a Draft pill, the Transactions breadcrumb and the register and cashier', async () => {
 		const wrapper = await mountNew()
 		const page = wrapper.findComponent({ name: 'CnDetailPage' })
@@ -234,7 +234,7 @@ describe('the new sale (PqKassa)', () => {
 	})
 })
 
-describe('the sale as the board draws it (PqKassa, PQB-7)', () => {
+describe('the sale as the board draws it (PqPointOfSale, PQB-7)', () => {
 	it('has no More menu in its header, only Check out', async () => {
 		const wrapper = await mountNew()
 		const page = wrapper.findComponent({ name: 'CnDetailPage' })

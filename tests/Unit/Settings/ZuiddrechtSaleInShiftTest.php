@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqKassabon: POS-2026-1043 belongs to the Balie 2 shift that was open when it was sold.
+ * Example data for PqReceipt: POS-2026-1043 belongs to the Balie 2 shift that was open when it was sold.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Settings

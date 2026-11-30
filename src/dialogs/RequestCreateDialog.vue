@@ -2,7 +2,7 @@
 SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
-New request, laid out as board PqNieuwVerzoek: the kind of ticket, the client,
+New request, laid out as board PqNewRequest: the kind of ticket, the client,
 the subject and the question, channel and category, priority and handler, then
 "Open after creating" and Create in the footer. Status, requested at, contact,
 pipeline and stage stay one click away under More details.

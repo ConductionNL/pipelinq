@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The weekly review's "What moved" lines carry an arrow for the direction of
- * their figure against the week before, as board PqWeekoverzicht draws them.
+ * their figure against the week before, as board PqWeekOverview draws them.
  *
  * @spec openspec/changes/marketing-integrated-campaigns/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
  */
@@ -29,7 +29,7 @@ describe('highlight lines', () => {
 	})
 })
 
-describe('the What moved card (board PqWeekoverzicht 8-10)', () => {
+describe('the What moved card (board PqWeekOverview 8-10)', () => {
 	it('draws an up or down arrow before a line that rose or fell', () => {
 		expect(view).toMatch(/v-for="\(line, index\) in highlights"/)
 		expect(view).toMatch(/<ArrowUp\s+v-if="line\.direction === 'up'"/)

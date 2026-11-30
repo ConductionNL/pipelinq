@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - CtiDispositionModal collects the post-call disposition (subject, outcome
-  - and notes) when a call has ended, laid out as board PqGesprekAfronden:
+  - and notes) when a call has ended, laid out as board PqCallOutcome:
   - the number over the title, the subject, the outcome as six choices, the
   - escalation queue when the call was escalated, notes, and what the call
   - was: the client, how long it took and the contact moment it is on.

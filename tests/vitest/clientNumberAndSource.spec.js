@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The client's identity card names the customer number and the source of
- * the customer's data, as the PqKlant board draws them.
+ * the customer's data, as the PqCustomer board draws them.
  *
  * @spec openspec/specs/client-management/spec.md
  */

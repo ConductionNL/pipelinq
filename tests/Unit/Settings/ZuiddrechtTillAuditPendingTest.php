@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqKassaAudit: today's four till audit entries are all still
+ * Example data for PqPointOfSaleAudit: today's four till audit entries are all still
  * to be checked and none is exported.
  *
  * @category Test

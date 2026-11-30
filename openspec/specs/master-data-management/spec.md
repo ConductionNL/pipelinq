@@ -336,7 +336,7 @@ app-local MDM dashboard, list, merge wizard or conflict-resolution modal may rem
 
 #### Scenario: A merged-away client says where it went
 
-`@e2e exclude` needs a merge run in OpenRegister, which the CI seed does not set up; `pipelinq/PqKlant` draws the line.
+`@e2e exclude` needs a merge run in OpenRegister, which the CI seed does not set up; `pipelinq/PqCustomer` draws the line.
 
 - GIVEN a client merged into another record in OpenRegister
 - WHEN a user opens the merged-away client in pipelinq

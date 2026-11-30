@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Payment received dialog (PqKassaAfrekenen) as the cashier drives it:
+ * The Payment received dialog (PqPointOfSaleCheckout) as the cashier drives it:
  * the buttons and forms of the dialog, a gift card that cannot be used or
  * cannot be checked, the same card twice, and removing a card again.
  *

@@ -257,7 +257,7 @@
 		},
 		{
 			"id": "Blasts",
-			"_note": "Marketing blast list as a declarative type:index page (pipelinq-declarative-pages-round1). A row click and the built-in View open the live monitor (BlastMonitor, via rowRoute); Add opens BlastWizardDialog in the form-dialog slot: a multi-step wizard with a compliance gate (conditional advancing, an optional A/B split, template validation and a consent preflight that holds the create back pending the marketer's decision), which no declarative form expresses. Rows can be selected, as board PqNieuwsbrieven draws, and a selection downloaded.",
+			"_note": "Marketing blast list as a declarative type:index page (pipelinq-declarative-pages-round1). A row click and the built-in View open the live monitor (BlastMonitor, via rowRoute); Add opens BlastWizardDialog in the form-dialog slot: a multi-step wizard with a compliance gate (conditional advancing, an optional A/B split, template validation and a consent preflight that holds the create back pending the marketer's decision), which no declarative form expresses. Rows can be selected, as board PqNewsletters draws, and a selection downloaded.",
 			"route": "/blasts",
 			"type": "index",
 			"title": "Newsletters",
@@ -265,7 +265,7 @@
 				"form-dialog": "BlastWizardDialog"
 			},
 			"config": {
-				"_headNote": "Board PqNieuwsbrieven draws the page head: the title 'Nieuwsbrieven' (Newsletters) shown, without an icon, beside Downloaden and Nieuwe nieuwsbrief.",
+				"_headNote": "Board PqNewsletters draws the page head: the title 'Nieuwsbrieven' (Newsletters) shown, without an icon, beside Downloaden and Nieuwe nieuwsbrief.",
 				"showTitle": true,
 				"showTitleIcon": false,
 				"register": "pipelinq",

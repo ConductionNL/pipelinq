@@ -2,7 +2,7 @@
 
 ## Why
 
-The board PqSegmentBouwer (design-system #760) draws a customer segment "Winkels en restaurants in Zuiddrecht die we de afgelopen 12 maanden spraken" with the rules Plaats is gelijk aan Zuiddrecht, Branche is one of two values, and Laatste contact Na a date. Neither audience offers "Laatste contact", and a client stores no last-contact date. Storing one would be a second source of truth that goes stale with every new contact moment.
+The board PqSegmentBuilder (design-system #760) draws a customer segment "Winkels en restaurants in Zuiddrecht die we de afgelopen 12 maanden spraken" with the rules Plaats is gelijk aan Zuiddrecht, Branche is one of two values, and Laatste contact Na a date. Neither audience offers "Laatste contact", and a client stores no last-contact date. Storing one would be a second source of truth that goes stale with every new contact moment.
 
 ## What changes
 

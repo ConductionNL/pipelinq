@@ -5,7 +5,7 @@
  * The admin managers' lists opt into the board look's flat list rows with
  * `cn-settings-list` and `cn-settings-row` (nc-vue board-settings-list-rows):
  * rows flush with the card title and a hairline below, not a box per row
- * (pl6 PqBeheer Vaardigheden, Medewerkerprofielen insets 38 vs 25). A row
+ * (pl6 PqAdmin Vaardigheden, Medewerkerprofielen insets 38 vs 25). A row
  * being edited keeps its box. Read as text.
  */
 import { readFileSync } from 'node:fs'

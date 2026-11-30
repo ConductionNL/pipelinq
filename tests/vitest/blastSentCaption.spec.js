@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The "Sent this month" tile's caption counts the messages handed to the
- * provider this month ("3.912 berichten" on board PqNieuwsbrieven), one
+ * provider this month ("3.912 berichten" on board PqNewsletters), one
  * short line instead of a sentence that wraps.
  *
  * @spec openspec/specs/marketing-ui/spec.md

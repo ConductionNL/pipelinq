@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAfspraak's Toegewezen resources as the board draws it: a titled card with
+ * PqAppointment's Toegewezen resources as the board draws it: a titled card with
  * Resource, Type, Van, Aan and Status, the times as "14:00", and a status pill
  * (a person is assigned, a room or equipment is reserved). The booking's
  * status history reads in words.

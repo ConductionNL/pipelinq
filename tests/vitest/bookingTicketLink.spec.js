@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAfspraak's Gekoppeld verzoek: the booking page reads the ticket the
+ * PqAppointment's Gekoppeld verzoek: the booking page reads the ticket the
  * booking names and opens it.
  *
  * @spec openspec/changes/booking-ticket-link/specs/appointment-booking/spec.md#requirement-a-booking-can-name-its-request

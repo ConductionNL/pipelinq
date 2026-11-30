@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The New request dialog's footer (board PqNieuwVerzoek): Cancel and the
+ * The New request dialog's footer (board PqNewRequest): Cancel and the
  * dialog close it, Create runs the form's own save, "Open after creating"
  * decides between opening the ticket and staying, a request is the ticket
  * type when none is picked, and a failed save says why.

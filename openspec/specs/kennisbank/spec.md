@@ -39,8 +39,8 @@ pipelinq stores no knowledge content. A linked page is the leaf's own reference 
 >
 > The requirements below describe what a user sees of the leaf. No bespoke
 > kennisbank UI or store is to be re-introduced in this app (hydra ADR-022:
-> consume the OR abstraction). The boards draw this: `pipelinq/PqOperationeel`,
-> `pipelinq/PqWerkplekKlant` and the Kennispagina card on `pipelinq/PqKlant`.
+> consume the OR abstraction). The boards draw this: `pipelinq/PqOperations`,
+> `pipelinq/PqWorkspaceCustomer` and the Kennispagina card on `pipelinq/PqCustomer`.
 ## Requirements
 
 ---

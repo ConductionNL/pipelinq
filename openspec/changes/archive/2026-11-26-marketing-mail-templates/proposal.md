@@ -14,7 +14,7 @@ This change writes the requirement down, and plans the two parts the boards draw
 
 Source: pipelinq `openspec/parity/capabilities.json`.
 
-- **mkt-template** Write a mail once and reuse it as a template (built: `lib/Service/TemplateRenderer.php`, Templates pages). Boards: PqSjablonen, PqNieuwsbriefWizard.
+- **mkt-template** Write a mail once and reuse it as a template (built: `lib/Service/TemplateRenderer.php`, Templates pages). Boards: PqTemplates, PqNewsletterWizard.
 
 ## What changes
 
@@ -24,7 +24,7 @@ Source: pipelinq `openspec/parity/capabilities.json`.
 
 ## Screens
 
-PqSjablonen, PqNieuwsbriefWizard (see `screens.md`).
+PqTemplates, PqNewsletterWizard (see `screens.md`).
 
 ## Out of scope
 

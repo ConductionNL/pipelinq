@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqOrganisatiesVerrijken: selected organisations are looked up in the
+ * Board PqEnrichOrganisations: selected organisations are looked up in the
  * KvK; an empty field's proposal starts ticked, a different value unticked,
  * and only the ticked ones are written. The Clients list offers it as a bulk
  * action.

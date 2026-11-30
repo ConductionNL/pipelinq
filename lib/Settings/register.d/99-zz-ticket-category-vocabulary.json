@@ -1,5 +1,5 @@
 {
-  "_note": "pl2 PqOperationeel. A ticket's category is a code (afval, websiteaanvraag); the categories a tenant uses are its own data, so they live as ticketCategory objects that name each code. Charts and lists read the name by the code (groupBy.reference.keyField). A code with no entry still shows as the code.",
+  "_note": "pl2 PqOperations. A ticket's category is a code (afval, websiteaanvraag); the categories a tenant uses are its own data, so they live as ticketCategory objects that name each code. Charts and lists read the name by the code (groupBy.reference.keyField). A code with no entry still shows as the code.",
   "components": {
     "registers": {
       "pipelinq": {

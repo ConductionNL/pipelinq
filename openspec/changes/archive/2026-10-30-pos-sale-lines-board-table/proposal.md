@@ -1,7 +1,7 @@
 # The sale's lines read as the board's table and keep their editor
 
 ## Why
-The board PqKassa draws a sale's lines as a read table: the product in bold with its description under it, then quantity, unit price, discount, VAT and line total. The live page drew every line as a row of inputs, a Description column beside the product, unlabelled fields in the Transaction card and a More menu the board does not draw. Cashiers still need to change a line, so the editor stays.
+The board PqPointOfSale draws a sale's lines as a read table: the product in bold with its description under it, then quantity, unit price, discount, VAT and line total. The live page drew every line as a row of inputs, a Description column beside the product, unlabelled fields in the Transaction card and a More menu the board does not draw. Cashiers still need to change a line, so the editor stays.
 
 ## What changes
 - A line reads as a table row and opens its inputs with a pencil; the check closes them. A new empty line opens for editing; a scanned product reads.

@@ -261,7 +261,7 @@ The weekly review MUST store, for each highlight line, whether its figure rose, 
 
 #### Scenario: clicks fell, views rose
 
-@e2e exclude Asserted in tests/Unit/Service/Marketing/WeeklyReviewServiceTest.php and tests/vitest/weeklyReviewDirection.spec.js; the pixel check against board PqWeekoverzicht covers the drawn arrows.
+@e2e exclude Asserted in tests/Unit/Service/Marketing/WeeklyReviewServiceTest.php and tests/vitest/weeklyReviewDirection.spec.js; the pixel check against board PqWeekOverview covers the drawn arrows.
 
 - GIVEN last week's mailings drew 2 clicks and the week before drew 3
 - AND last week's posts were seen 120 times and the week before not at all

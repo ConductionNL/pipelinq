@@ -2,7 +2,7 @@
 
 ## Why
 
-The admin page at /settings/admin/pipelinq was one long page of about thirty cards, and every card fetched its data on load. The boards PqBeheer, PqBeheerKoppelingen, PqBeheerKassa, PqBeheerMarketing, PqBeheerPortaal and PqIntegrations draw it as six parts. With every read fired at once, several lists (register configuration, lead sources, request channels, product categories, skills, agent profiles) still showed a spinner when the page was read: no request failed, the page was simply still loading.
+The admin page at /settings/admin/pipelinq was one long page of about thirty cards, and every card fetched its data on load. The boards PqAdmin, PqAdminConnections, PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal and PqIntegrations draw it as six parts. With every read fired at once, several lists (register configuration, lead sources, request channels, product categories, skills, agent profiles) still showed a spinner when the page was read: no request failed, the page was simply still loading.
 
 ## What changes
 

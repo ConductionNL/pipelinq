@@ -7,7 +7,7 @@
 The tickets list opened as contact moments SHALL offer Log contact as its primary header button, opening the ticket
 form for a contact moment. The requests list SHALL keep its own buttons and Actions menu.
 
-#### Scenario: Board PqContactmomenten
+#### Scenario: Board PqContactMoments
 
 - **WHEN** an agent opens Contactmomenten
 - **THEN** the primary button reads "Contact vastleggen" and opens the contact moment form

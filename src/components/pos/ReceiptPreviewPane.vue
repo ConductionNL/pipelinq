@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
   -->
 <!--
-The receipt preview in the print and email dialogs (PqKassaAfrekenen): a label,
+The receipt preview in the print and email dialogs (PqPointOfSaleCheckout): a label,
 a spinner while the preview loads, then the receipt text as typed in a
 fixed-width font through nextcloud-vue CnTextWidget `monospace`.
 -->

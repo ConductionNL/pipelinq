@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's social connections in the Zuiddrecht set, the rows PqVerbindingscontrole and PqZoekinzicht draw: whether we follow a client's account and whether it follows us, checked today at 07:00. The board's Zuiddrecht Sportcentrum, Bakkerij De Gouden Korst and Installatiebedrijf Verbeek are the cast's Sportclub Zuiddrecht 1958, Bakkerij De Molen and Installatiebedrijf Van Dam. The totals (48 handles at 31 clients) follow from what is seeded.",
+	"$comment": "pipelinq's social connections in the Zuiddrecht set, the rows PqConnectionCheck and PqSearchInsights draw: whether we follow a client's account and whether it follows us, checked today at 07:00. The board's Zuiddrecht Sportcentrum, Bakkerij De Gouden Korst and Installatiebedrijf Verbeek are the cast's Sportclub Zuiddrecht 1958, Bakkerij De Molen and Installatiebedrijf Van Dam. The totals (48 handles at 31 clients) follow from what is seeded.",
 	"objects": [
 		{
 			"key": "verbinding-dekroon-mastodon",

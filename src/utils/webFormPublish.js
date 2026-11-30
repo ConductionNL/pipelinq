@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
-// Publishing a website form from its page (board PqIntakeFormulier, panel
+// Publishing a website form from its page (board PqIntakeForm, panel
 // "Publiceren"): what the panel shows of the form, and the two calls it makes.
 // The check (POST /api/web-forms/check) answers the findings publishing would
 // give, without saving; Publish is a plain save of status `published`, which

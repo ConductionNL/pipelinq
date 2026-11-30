@@ -14,7 +14,7 @@ This change writes both down and plans the missing part: a scheduled report deli
 
 Source: pipelinq `openspec/parity/capabilities.json`.
 
-- **rep-compare-periods** Compare this month with the last one (built: `lib/Service/AnalyticsService.php:465`, `getOverview()`). Boards: PqVerkoopoverzicht, PqOperationeel.
+- **rep-compare-periods** Compare this month with the last one (built: `lib/Service/AnalyticsService.php:465`, `getOverview()`). Boards: PqSalesOverview, PqOperations.
 - **rep-scheduled-export** Have a report land in your inbox on a schedule (built for warehouse destinations; mail delivery not built). Board: PqBiExport.
 
 ## What changes
@@ -25,7 +25,7 @@ Source: pipelinq `openspec/parity/capabilities.json`.
 
 ## Screens
 
-PqVerkoopoverzicht, PqOperationeel, PqBiExport (see `screens.md`).
+PqSalesOverview, PqOperations, PqBiExport (see `screens.md`).
 
 ## Out of scope
 

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The rest of boards PqKassabon, PqKassadienst and PqKassadiensten as
+ * The rest of boards PqReceipt, PqTillShift and PqTillShifts as
  * configuration over the summary endpoints: the receipt card's print, mail
  * and layout rows, related records as plain links with Show all, the
  * reversal as an outlined red button, the cash difference as figures with a

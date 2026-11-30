@@ -619,11 +619,11 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		const content = page.locator('#content-vue')
 
 		/*
-		 * The page follows boards PqKlant / PqOrganisatie (live-pipelinq-2,
+		 * The page follows boards PqCustomer / PqOrganisation (live-pipelinq-2,
 		 * 30 Nov 2026; the assertions below used to name the retired Identity
 		 * data widget, the Sales stats-block and a Records strip). The subject
 		 * picked above is "[Demo] Bakkerij De Gouden Korst", an organisation, so
-		 * PqOrganisatie applies: the Organisation facts card on the Overview tab,
+		 * PqOrganisation applies: the Organisation facts card on the Overview tab,
 		 * label above value, rendered declaratively from the manifest with no
 		 * ClientDetail.vue. The card leaves out fields the client does not carry,
 		 * so only the two the seed fills are asserted.
@@ -639,7 +639,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		}
 
 		// The cross-schema KPI figures the scenario calls "chips": the band of
-		// stat tiles PqKlant draws under the contact strip, all @objectId-scoped.
+		// stat tiles PqCustomer draws under the contact strip, all @objectId-scoped.
 		for (const kpi of [
 			'Open matters',
 			'New requests',
@@ -654,7 +654,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 			).toBeVisible({ timeout: 15000 })
 		}
 
-		// The related lists (FK `client`) sit behind the tab strip PqOrganisatie
+		// The related lists (FK `client`) sit behind the tab strip PqOrganisation
 		// draws, one panel at a time. A tab with a count carries it in its name
 		// ("Tickets 1"), so the name is matched from its start. Sales (leads,
 		// contracts, projects) is a resident-only tab and is absent here.
@@ -701,7 +701,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 	test("Client 360: clicking a related row navigates to that object's detail route", async ({
 		page,
 	}) => {
-		// PqOrganisatie draws an organisation's related lists as tabs; its leads
+		// PqOrganisation draws an organisation's related lists as tabs; its leads
 		// sit in the resident-only Sales tab, so the row clicked here is one of
 		// the organisation's contact persons (`rowRoute: "ContactDetail"` on
 		// client-quick-contacts). Read from the seed, which gives this client two
@@ -742,7 +742,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		await gotoPage(page, `/contacts/${contactId}`)
 		const content = page.locator('#content-vue')
 
-		// The page follows board PqContactpersoon (live-pipelinq-2, 30 Nov 2026):
+		// The page follows board PqContactPerson (live-pipelinq-2, 30 Nov 2026):
 		// the Overview tab holds the contact details (the default data widget,
 		// label above value) with the client as one of its fields, and every
 		// other list and panel is a tab of the strip. The board draws no

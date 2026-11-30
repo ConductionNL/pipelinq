@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for PqWeekoverzicht and PqZRapport: the weekly review carries a
+ * Example data for PqWeekOverview and PqZReport: the weekly review carries a
  * direction per highlight, and the failed Z-report Z-2026-0279 carries why and
  * when its raise to shillinq failed.
  *

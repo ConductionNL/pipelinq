@@ -2,7 +2,7 @@
 
 ## Why
 
-PqEvenement draws the registration form card with two buttons: "Pagina openen" and "Formulier bewerken". The event only knew the form's title and page URL, not which portaliq form binding publishes it, so there was nothing to edit the form through.
+PqEvent draws the registration form card with two buttons: "Pagina openen" and "Formulier bewerken". The event only knew the form's title and page URL, not which portaliq form binding publishes it, so there was nothing to edit the form through.
 
 ## What changes
 

@@ -520,7 +520,7 @@ export default {
 			default: true,
 		},
 
-		/** Lay the form out as board PqKlantNieuw draws it, and warn about a likely duplicate. */
+		/** Lay the form out as board PqNewCustomer draws it, and warn about a likely duplicate. */
 		boardLayout: {
 			type: Boolean,
 			default: false,
@@ -851,7 +851,7 @@ export default {
 	grid-column: 1 / -1;
 }
 
-/* The label above the field, as board PqKlantNieuw draws it. */
+/* The label above the field, as board PqNewCustomer draws it. */
 .client-form__field {
 	display: flex;
 	flex-direction: column;

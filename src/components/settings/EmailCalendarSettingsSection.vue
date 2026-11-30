@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - The "Email and calendar" section of pipelinq's user settings dialog
-  - (board PqSynchronisatie): the per-user email matching settings, read and
+  - (board PqSynchronisation): the per-user email matching settings, read and
   - saved through /api/sync/email/*. The account choice lists only the
   - user's own Nextcloud Mail accounts; the server refuses any other.
   -

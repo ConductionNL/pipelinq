@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Link a form from Nextcloud Forms, board PqIntakeFormulier button
+ * Link a form from Nextcloud Forms, board PqIntakeForm button
  * "Formulier uit Nextcloud Forms koppelen": the reader's Forms forms are
  * offered, picking one names the website form and its key, and Link saves a
  * draft bound to it (into a ticket of the chosen type, channel website) and

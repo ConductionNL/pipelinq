@@ -9,7 +9,7 @@ ADR-004 Settings (amended 29 Nov 2026, hydra change `admin-settings-tabs`, row 3
 - The admin shell gets `tabInFragment`; `@conduction/nextcloud-vue` is raised to `^2.259.0`.
 - The page reads the open tab from the fragment. A link written before (`?tab=<id>`, optionally `#<section>`, such as the section links in `lib/Settings/connections.json` that integriq shows) is rewritten in place to `#<id>` before the shell reads the address, so it still opens its tab, and the page scrolls to the section it named once that renders.
 - The till's link to the customer lookup tab becomes `#pos-lookup`.
-- The seven tabs, their ids and their sections stay as they are (boards PqBeheer*).
+- The seven tabs, their ids and their sections stay as they are (boards PqAdmin*).
 
 ## Not in this change
 

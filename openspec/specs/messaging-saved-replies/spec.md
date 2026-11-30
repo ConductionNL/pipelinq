@@ -63,7 +63,7 @@ message to the customer. Send answer SHALL write the ticket's
 `customerMessage`. With "Also set the ticket to waiting for the customer"
 ticked, which is the default, it SHALL also set the status to
 `awaiting_customer`. portaliq SHALL receive `customerMessage` for the
-customer's requests and complaints. (Amended to the PqTicketAntwoord board,
+customer's requests and complaints. (Amended to the PqTicketReply board,
 decision 130: one Send answer button with a waiting checkbox instead of two
 save buttons.)
 

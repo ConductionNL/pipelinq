@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * What the Advanced page reads about the menu (board PqGeavanceerdHub): the
+ * What the Advanced page reads about the menu (board PqAdvancedHub): the
  * structure profile, the modules in and out of the menu by their translated
  * labels, and how many reports the Reports page offers. It goes into the
  * manifest's `runtime.menu`, where the page's status pills and its menu

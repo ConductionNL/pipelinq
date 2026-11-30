@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's contracts and campaigns in the Zuiddrecht set besides 43-contract-and-campaigns.json, as PqContracten, PqContract, PqCampagnes and PqCampagne draw them: seven more contracts with the board's status, billing period, value and end date, and the client Installatiebedrijf Verhoef BV for one of them; four more campaigns; and the Afvalvrije week's two newsletters and a third social post that carry its campaignId. The newsletters are new rather than the Afvalkalender one, because 40-marketing.json loads before the campaign and an object can only point back. KPI tiles and list totals are measurements and are recounted from the set.",
+	"$comment": "pipelinq's contracts and campaigns in the Zuiddrecht set besides 43-contract-and-campaigns.json, as PqContracts, PqContract, PqCampaigns and PqCampaign draw them: seven more contracts with the board's status, billing period, value and end date, and the client Installatiebedrijf Verhoef BV for one of them; four more campaigns; and the Afvalvrije week's two newsletters and a third social post that carry its campaignId. The newsletters are new rather than the Afvalkalender one, because 40-marketing.json loads before the campaign and an object can only point back. KPI tiles and list totals are measurements and are recounted from the set.",
 	"objects": [
 		{
 			"key": "client-verhoef",

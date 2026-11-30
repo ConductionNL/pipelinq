@@ -2,11 +2,11 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Boards PqTicket, PqTicketBesluitvorming, PqTicketContactmomenten and
- * PqTicketGerelateerd draw the ticket's "Gerelateerd" side card as one
+ * Boards PqTicket, PqTicketDecisions, PqTicketContactMoments and
+ * PqTicketRelated draw the ticket's "Gerelateerd" side card as one
  * compact link to the appointment that belongs to the ticket ("Afspraak:
  * locatiebezoek Parkstraat, 15 oktober"); every relation stays on the
- * Gerelateerd tab and behind "Show all". Board PqTaak keeps its related rows.
+ * Gerelateerd tab and behind "Show all". Board PqTask keeps its related rows.
  *
  * @spec openspec/changes/ticket-related-compact-links/specs/detail-pages/spec.md#requirement-the-ticket-side-card-lists-its-appointments-as-links
  */
@@ -43,7 +43,7 @@ describe('the ticket related side card (PqTicket)', () => {
 		expect(readJson('l10n', 'en.json').translations[label]).toBe(label)
 	})
 
-	it('leaves the task\'s related rows as they are (board PqTaak draws rows)', () => {
+	it('leaves the task\'s related rows as they are (board PqTask draws rows)', () => {
 		expect(widget('task-related').content?.layout).toBeUndefined()
 	})
 })

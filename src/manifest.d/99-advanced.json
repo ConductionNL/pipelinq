@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The Advanced page (board PqGeavanceerdHub): one page of link cards for everything that sets the app up and the overviews read now and then, grouped as the Advanced foldout in the navigation groups them. A `links` page (CnLinkCardsPage), so it is configuration only. The library leaves out a card whose route does not resolve."
+		"description": "The Advanced page (board PqAdvancedHub): one page of link cards for everything that sets the app up and the overviews read now and then, grouped as the Advanced foldout in the navigation groups them. A `links` page (CnLinkCardsPage), so it is configuration only. The library leaves out a card whose route does not resolve."
 	},
 	"menu": [],
 	"pages": [

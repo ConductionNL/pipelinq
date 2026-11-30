@@ -2,7 +2,7 @@
 
 /**
  * Unit tests for ReceiptDeliveryService::receiptLog(): what the receipt card
- * on a transaction page shows (board PqKassabon "Bon").
+ * on a transaction page shows (board PqReceipt "Bon").
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service

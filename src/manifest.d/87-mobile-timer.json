@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The mobile timer (openspec/changes/archive/2026-11-30-time-entry-mobile-offline 2.1, board PqMobiel, row work-time-on-phone). Custom because the page is the time-tracker leaf's capture widget (nextcloud-vue CnTimeCapture) beside a client-or-lead picker; Stop books a TimeManager time entry on the picked record through OpenRegister (POST .../time-tracker/time), kept in the offline queue pipelinq-time until there is a connection. Pipelinq keeps no time entry schema of its own (REQ-001). img/manifest.webmanifest starts on this page, so it can be added to a phone's home screen."
+		"description": "The mobile timer (openspec/changes/archive/2026-11-30-time-entry-mobile-offline 2.1, board PqMobile, row work-time-on-phone). Custom because the page is the time-tracker leaf's capture widget (nextcloud-vue CnTimeCapture) beside a client-or-lead picker; Stop books a TimeManager time entry on the picked record through OpenRegister (POST .../time-tracker/time), kept in the offline queue pipelinq-time until there is a connection. Pipelinq keeps no time entry schema of its own (REQ-001). img/manifest.webmanifest starts on this page, so it can be added to a phone's home screen."
 	},
 	"pages": [
 		{
@@ -12,7 +12,7 @@
 			"title": "Timer",
 			"component": "MobileTimerView",
 			"config": {},
-			"_note": "Board PqMobiel: a client-or-lead picker beside the time-tracker leaf's capture widget (nextcloud-vue CnTimeCapture), which keeps each capture in the offline queue pipelinq-time and books it as a TimeManager time entry through OpenRegister once there is a connection. Custom because a running timer with Start, Pause and Stop is no declarative primitive."
+			"_note": "Board PqMobile: a client-or-lead picker beside the time-tracker leaf's capture widget (nextcloud-vue CnTimeCapture), which keeps each capture in the offline queue pipelinq-time and books it as a TimeManager time entry through OpenRegister once there is a connection. Custom because a running timer with Start, Pause and Stop is no declarative primitive."
 		}
 	],
 	"menu": [

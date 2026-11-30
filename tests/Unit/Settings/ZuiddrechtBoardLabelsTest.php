@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Zuiddrecht example set brings the five labels board PqBeheerMarketing draws.
+ * The Zuiddrecht example set brings the five labels board PqAdminMarketing draws.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Settings

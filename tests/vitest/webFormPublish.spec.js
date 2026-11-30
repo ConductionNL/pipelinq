@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Publishing a website form from its page, board PqIntakeFormulier panel
+ * Publishing a website form from its page, board PqIntakeForm panel
  * "Publiceren": the panel shows the source, destination, fields and key, runs
  * the check and lists its findings, keeps Publish off while there is one, and
  * publishing saves status published (the server checks again). HTTP and the

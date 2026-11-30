@@ -3,8 +3,8 @@
 ## Why
 
 dossiq's organisation list and organisation page draw a party's open
-pipelinq tickets ("Open tickets" on DqOrganisaties, the tickets card on
-DqOrganisatie). dossiq's party is its own record (a `kvkCompany` or
+pipelinq tickets ("Open tickets" on DqOrganisations, the tickets card on
+DqOrganisation). dossiq's party is its own record (a `kvkCompany` or
 `brpPerson`), not a pipelinq client, so dossiq cannot name the client a ticket
 points at. Both records can carry the master entity they describe:
 `masterEntityRef`, the designed cross-app join. This adds a leaf that answers

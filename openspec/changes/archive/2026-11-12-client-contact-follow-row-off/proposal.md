@@ -2,9 +2,9 @@
 
 ## Why
 
-PQ-NEXT baseline (3 Nov) on boards PqKlant, PqOrganisatie and PqContactpersoon: live draws a "Volgen 0" follow row
+PQ-NEXT baseline (3 Nov) on boards PqCustomer, PqOrganisation and PqContactPerson: live draws a "Volgen 0" follow row
 under the page header (header 113 vs 79), so the warning card, the stat tiles, the tabs and every card below sit 34px
-lower than drawn. None of the three boards draws a follow row, and neither does DqContact or DqOrganisatie, the
+lower than drawn. None of the three boards draws a follow row, and neither does DqContact or DqOrganisation, the
 dossiq boards these pages share their cards with (dossiq wins).
 
 ## What changes

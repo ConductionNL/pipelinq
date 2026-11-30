@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The Filter menus and chips the boards draw: PqContracten and PqFlows
+ * The Filter menus and chips the boards draw: PqContracts and PqFlows
  * filter on the owner by name ("Eigenaar: Pieter Jansen"), and the
- * PqEvenement registrations chip names the street ("Straat: Lindelaan").
+ * PqEvent registrations chip names the street ("Straat: Lindelaan").
  *
  * @spec openspec/specs/filter-menu-owner-and-street/spec.md
  */
@@ -26,7 +26,7 @@ const nl = read('l10n/nl.json').translations
 const page = (pages, id) => pages.find((p) => p.id === id)
 const ownerEntry = { key: 'ownerId', label: 'Owner', referenceType: 'nextcloud-user' }
 
-describe('PqContracten owner filter', () => {
+describe('PqContracts owner filter', () => {
 	const list = page(contracts.pages, 'Contracts')
 
 	it('offers the owner in the Filter menu by display name', () => {
@@ -59,7 +59,7 @@ describe('PqFlows owner filter', () => {
 	})
 })
 
-describe('PqEvenement registrations chip', () => {
+describe('PqEvent registrations chip', () => {
 	const detail = events.pages.find((p) => (p.config?.widgets || []).some((w) => w.id === 'event-registrations'))
 	const registrations = detail.config.widgets.find((w) => w.id === 'event-registrations')
 

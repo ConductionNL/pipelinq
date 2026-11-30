@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The quote a salesperson makes from a lead (PqOfferte): its schemas and
+ * The quote a salesperson makes from a lead (PqQuote): its schemas and
  * its page.
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md
@@ -74,7 +74,7 @@ describe('quote page', () => {
 	})
 })
 
-describe('quote page as the PqOfferte board draws it', () => {
+describe('quote page as the PqQuote board draws it', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 
 	it('names the quote by its number and title', () => {
@@ -101,7 +101,7 @@ describe('quote page as the PqOfferte board draws it', () => {
 	})
 })
 
-describe('quote page parts as the PqOfferte board draws them', () => {
+describe('quote page parts as the PqQuote board draws them', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
 
@@ -220,7 +220,7 @@ describe('the Product cell of a line without a name', () => {
 	})
 })
 
-describe('the quote page leftovers against PqOfferte', () => {
+describe('the quote page leftovers against PqQuote', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 	const cell = (id) => detail.config.layout.find((item) => item.widgetId === id)
 	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations

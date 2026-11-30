@@ -27,9 +27,9 @@ use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Board PqMijnWerk sorts every item of the user's work, ticket, lead or
+ * Board PqMyWork sorts every item of the user's work, ticket, lead or
  * follow-up, into "Vandaag beantwoorden", "Wacht op mij" or "Wacht op de
- * klant"; board PqMobiel groups the same items by when they are due.
+ * klant"; board PqMobile groups the same items by when they are due.
  *
  * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
  */

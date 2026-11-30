@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqKassadienst and PqLead as configuration: the opening float and the
+ * Boards PqTillShift and PqLead as configuration: the opening float and the
  * win chance stand as 26px figures in their side cards, and the cash
  * difference card carries the "Afstemming" line under its title with no
  * pill while the difference waits for a manager.

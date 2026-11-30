@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Board PqBeheerPortaal lists three portals, two with a Live pill and one
+ * Board PqAdminPortal lists three portals, two with a Live pill and one
  * with a Concept pill; every seeded status is one the schema allows.
  *
  * @spec openspec/changes/archive/2026-11-29-portal-tenants-on-one-admin-tab/tasks.md#t5

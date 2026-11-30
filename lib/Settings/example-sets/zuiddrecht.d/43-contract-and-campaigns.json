@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's contract, campaigns, social post and event in the Zuiddrecht set, as PqContract, PqCampagne, PqSocialBericht and PqEvenement draw them.",
+	"$comment": "pipelinq's contract, campaigns, social post and event in the Zuiddrecht set, as PqContract, PqCampaign, PqSocialPost and PqEvent draw them.",
 	"objects": [
 		{
 			"key": "lead-sportvelden-verlenging",

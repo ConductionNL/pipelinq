@@ -2,7 +2,7 @@
 
 ## Why
 
-pl8 on boards PqTaak, PqZRapport and PqSocialBericht (1 Nov): live draws a "Volgen 0" follow row under the page
+pl8 on boards PqTask, PqZReport and PqSocialPost (1 Nov): live draws a "Volgen 0" follow row under the page
 header, so the tabs and every card below sit 33px lower than drawn. The boards have no follow row, and the simple
 profile's ticket page already turns it off (`follow: false`).
 

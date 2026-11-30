@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [PqGeavanceerdHub]
+screens: [PqAdvancedHub]
 ---
 
 ## Why
 
-Board PqGeavanceerdHub puts a status pill on every card of the Advanced page, such as "7 actief, 2 gepauzeerd" on
+Board PqAdvancedHub puts a status pill on every card of the Advanced page, such as "7 actief, 2 gepauzeerd" on
 Flows or "1 koppeling heeft een fout" on Integrations. It closes with a panel for administrators that shows how the
 menu is set: the profile, and which modules are in or out of the menu.
 

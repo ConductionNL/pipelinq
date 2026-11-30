@@ -162,11 +162,11 @@ async function naviWidget(page: Page) {
 async function askNavi(page: Page, question: string): Promise<void> {
 	const widget = await naviWidget(page)
 	await widget.locator('input').first().fill(question)
-	// Board PqOperationeel labels the submit button "Vragen" (Ask).
+	// Board PqOperations labels the submit button "Vragen" (Ask).
 	await widget.getByRole('button', { name: /^(Ask|Vragen)$/ }).click()
 }
 
-/** The Report Export card (a `bodyWidget`-less custom grid widget, board PqOperationeel). */
+/** The Report Export card (a `bodyWidget`-less custom grid widget, board PqOperations). */
 async function reportExportPanel(page: Page) {
 	const panel = page.locator('.report-export')
 	await expect(panel).toBeVisible({ timeout: 25000 })
@@ -225,7 +225,7 @@ test('dashboard KPI tiles rendered in grid', async ({ page }) => {
 		timeout: 15000,
 	})
 	await expect(content.getByText('Open Requests').first()).toBeVisible()
-	// The labels the PqOperationeel board draws ("Waarde pijplijn", "Te laat"),
+	// The labels the PqOperations board draws ("Waarde pijplijn", "Te laat"),
 	// in the manifest's English source keys.
 	await expect(content.getByText('Value of the pipeline').first()).toBeVisible()
 	await expect(content.getByText('Late', { exact: true }).first()).toBeVisible()
@@ -305,7 +305,7 @@ test('dashboard client overview section renders', async ({ page }) => {
 // @e2e openspec/specs/dashboard/spec.md#view-all-clients-link
 test('dashboard client overview links to all clients', async ({ page }) => {
 	// The client overview sits on the Operational overview, and the board
-	// (PqOperationeel) draws no per-widget Actions menu: both dashboards set
+	// (PqOperations) draws no per-widget Actions menu: both dashboards set
 	// showWidgetActions false. What the scenario asks for is the way on to the
 	// full list: the widget's "View all clients" footer link.
 	await gotoOperational(page)
@@ -588,7 +588,7 @@ test.describe('Navi widget', () => {
 		)
 		await expect(slot).toHaveCount(1)
 		await expect(slot.locator('.navi-widget')).toHaveCount(1)
-		// 6 of 12 columns, beside the knowledge base, as board PqOperationeel draws it.
+		// 6 of 12 columns, beside the knowledge base, as board PqOperations draws it.
 		await expect(slot).toHaveAttribute('gs-w', '6')
 
 		// The widget's manifest title is the chrome the grid paints around it.
@@ -720,7 +720,7 @@ test('Analytics: the cross-module KPIs are fetched from /api/analytics/overview 
 
 	const content = page.locator('#content-vue')
 	// The KPIs the requirement enumerates, by the labels the manifest declares.
-	// The labels the PqOperationeel board draws ("Conversie van leads",
+	// The labels the PqOperations board draws ("Conversie van leads",
 	// "Gemiddelde doorlooptijd verzoek", "Contacten").
 	await expect(content.getByText('Lead conversion').first()).toBeVisible({
 		timeout: 20000,
@@ -768,7 +768,7 @@ test('Analytics: the period control offers four windows and re-queries the overv
 	const presets = operationalPage().config.dateRange.presets.map((p: any) => p.id)
 	expect(presets).toEqual(['week', 'month', 'quarter', 'year'])
 
-	// The board (PqOperationeel round 12) draws one segmented period control
+	// The board (PqOperations round 12) draws one segmented period control
 	// under the header, not a date chip per widget.
 	const period = page.getByRole('group', { name: 'Period' })
 	await expect(period).toBeVisible({ timeout: 20000 })
@@ -971,7 +971,7 @@ test('GET /api/analytics/trends rejects an unsupported metric with a static 400'
 })
 
 // ---------------------------------------------------------------------------
-// Requirement: Report export card (REQ-DASH-020), as board PqOperationeel draws it
+// Requirement: Report export card (REQ-DASH-020), as board PqOperations draws it
 // ---------------------------------------------------------------------------
 
 // @e2e openspec/specs/dashboard/spec.md#the-card-shows-one-line-and-two-exports

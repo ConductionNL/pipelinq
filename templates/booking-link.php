@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Public page behind a personal booking link (board PqBoekingslink).
+ * Public page behind a personal booking link (board PqBookingLink).
  *
  * States: `week` (the free slots of a working week), `form` (one chosen slot
  * with name, email, subject and how to meet), `done` (the confirmation) and

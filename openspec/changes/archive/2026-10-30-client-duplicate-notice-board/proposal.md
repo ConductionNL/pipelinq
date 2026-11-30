@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqKlantNieuw: the new-client dialog's duplicate warning drew as a borderless tint 10px in, with no icon,
+pl4 on board PqNewCustomer: the new-client dialog's duplicate warning drew as a borderless tint 10px in, with no icon,
 where the board draws a bordered warning notice 12px in with a warning icon before its title. The notes field was 76px
 tall where the board draws it 89.5px.
 

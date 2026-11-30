@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [PqAfspraak]
+screens: [PqAppointment]
 ---
 
 ## Why
 
-Board PqAfspraak shows the request an appointment belongs to, in a "Gekoppeld verzoek" card: Sanne's site visit is
+Board PqAppointment shows the request an appointment belongs to, in a "Gekoppeld verzoek" card: Sanne's site visit is
 for her permit request PQ-2026-0417. A booking had no field for that, so the link could not be stored.
 
 ## What changes

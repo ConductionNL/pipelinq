@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The binding of a Nextcloud Forms form, board PqIntakeFormulier "Koppeling:
+ * The binding of a Nextcloud Forms form, board PqIntakeForm "Koppeling:
  * Melding openbare ruimte (Nextcloud Forms), per vraag het veld van het
  * verzoek": one row per question as Forms holds it now with the field it
  * fills, an unknown question that can be removed, and Save binding writing

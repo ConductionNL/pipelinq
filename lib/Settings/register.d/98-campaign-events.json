@@ -3,7 +3,7 @@
 		"change": "campaign-events",
 		"license": "EUPL-1.2",
 		"copyright": "2026 Conduction B.V. <info@conduction.nl>",
-		"description": "An event a campaign holds (an information evening, a webinar, an open day) and the registrations for it. The PqEvenement board draws one event: when and where, how many places, the registrations with their status, where they came from and the form they used. Additive: two new schemas, nothing existing changes."
+		"description": "An event a campaign holds (an information evening, a webinar, an open day) and the registrations for it. The PqEvent board draws one event: when and where, how many places, the registrations with their status, where they came from and the form they used. Additive: two new schemas, nothing existing changes."
 	},
 	"components": {
 		"registers": {

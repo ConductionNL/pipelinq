@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The setup wizard as board PqInstellen draws it: seven steps (Welkom,
+ * The setup wizard as board PqSetup draws it: seven steps (Welkom,
  * Voorbeeldgegevens, Valuta, Organisatie, Kassa, Integraties, Klaar), the
  * field steps with "(optioneel)" labels, "Deze stap overslaan" and the note
  * that each field is saved as you continue.
