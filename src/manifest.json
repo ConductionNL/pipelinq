@@ -4578,6 +4578,10 @@
 			"title": "Questions and reports",
 			"_note": "Unified ticket workspace (unify-ticket-supertype). One index over the ticket schema replacing the former Requests/Complaints/Contactmomenten pages; a ticketType quickFilter tab strip narrows to each subtype. Type-specific columns (complaintCategory, outcome) are omitted from the shared table — they surface on the detail page.",
 			"config": {
+				"_paginationNote": "Boards PqTickets and PqContactMoments draw eight rows a page (\"8 van 46\", \"8 van 21\"), with the pager under them.",
+				"pagination": {
+					"limit": 8
+				},
 				"_savedViewShareNote": "Board PqTicketsSelection (design-system #826): an open saved view of the tickets list (\"Klachten deze week\") is shared from the toolbar, \"Delen: <view>\" beside Weergave opslaan, through the same share dialog as dossiq (nextcloud-vue saved-view-share-from-toolbar). Only the reader's own stored view gets the button.",
 				"allowSavedViews": true,
 				"savedViewShare": true,
