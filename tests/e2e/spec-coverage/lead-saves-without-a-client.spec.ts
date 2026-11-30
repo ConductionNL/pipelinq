@@ -62,8 +62,10 @@ test('a lead is saved with a title and no client', async ({ page }) => {
 
 	// The save answers 2xx: the schema on this instance accepts the lead.
 	const answer = page.waitForResponse(
+		// The store posts to OpenRegister's versioned path (/api/v1/objects/);
+		// the unversioned one is deprecated.
 		(response) =>
-			response.url().includes('/apps/openregister/api/objects/')
+			/\/apps\/openregister\/api\/(v1\/)?objects\/pipelinq\/lead$/.test(new URL(response.url()).pathname)
 			&& response.request().method() === 'POST',
 		{ timeout: 20000 },
 	)
