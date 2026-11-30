@@ -2055,8 +2055,11 @@
 			"id": "Clients",
 			"route": "/clients",
 			"type": "index",
-			"title": "Clients",
+			"title": "Residents and businesses",
 			"config": {
+				"_headNote": "Board PqKlantenSelectie draws the page head: the title 'Inwoners en bedrijven' (Residents and businesses) shown, without an icon, as on PqContacten.",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"register": "pipelinq",
 				"schema": "client",
 				"selectable": true,
