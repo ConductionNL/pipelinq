@@ -94,16 +94,30 @@ async function create(
  */
 async function settledLead(id: string): Promise<Record<string, unknown>> {
 	let lead: Record<string, unknown> = {}
-	await expect
-		.poll(
-			async () => {
-				const read = await admin.get(`${OR}/lead/${id}`)
-				lead = await read.json()
-				return String(lead.assignmentReason ?? '')
-			},
-			{ timeout: 30_000, message: `lead ${id} gets an assignment reason` },
-		)
-		.not.toBe('')
+	// The deferred listener is a background job. Web cron runs one queued job
+	// per call, so keep calling it while we wait rather than depend on a cron
+	// daemon the test rig may not have.
+	let driving = true
+	const driver = (async () => {
+		while (driving) {
+			await admin.get('/cron.php').catch(() => undefined)
+		}
+	})()
+	try {
+		await expect
+			.poll(
+				async () => {
+					const read = await admin.get(`${OR}/lead/${id}`)
+					lead = await read.json()
+					return String(lead.assignmentReason ?? '')
+				},
+				{ timeout: 60_000, message: `lead ${id} gets an assignment reason` },
+			)
+			.not.toBe('')
+	} finally {
+		driving = false
+		await driver
+	}
 	return lead
 }
 

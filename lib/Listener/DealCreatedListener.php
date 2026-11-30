@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
 use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
@@ -103,6 +104,12 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 * @var string
 	 */
 	private const PERSIST_FAILURE_MESSAGE = 'Pipelinq: failed to default forecast_category on new deal';
+
+	/**
+	 * The readOnly lead fields rotation is the only author of. A client may not
+	 * write them; the rotation's own save stamps them (OpenRegister ReadOnlyStamp).
+	 */
+	private const ROTATION_STAMPED_FIELDS = ['assignmentReason'];
 
 	/**
 	 * Constructor.
@@ -196,8 +203,44 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
+		if ($rotated !== null) {
+			$this->persistRotated(uuid: $uuid, data: $mutated);
+			return;
+		}
+
 		$this->persist(uuid: $uuid, data: $mutated);
 	}//end runDeferredWork()
+
+	/**
+	 * Save a rotated lead, stamping its readOnly assignment reason.
+	 *
+	 * `assignmentReason` is readOnly so nobody can write it by hand, and the
+	 * deferred save runs as the acting user, so OpenRegister refused the whole
+	 * save ("Cannot modify readOnly property: assignmentReason") and neither the
+	 * owner nor the forecast default landed. ReadOnlyStamp lets exactly this
+	 * field of exactly this lead through; RBAC and every other rule still hold.
+	 *
+	 * @param string               $uuid The lead.
+	 * @param array<string, mixed> $data The rotated lead.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is OpenRegister's scope frame; there is no instance to inject.
+	 *
+	 * @spec openspec/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
+	 */
+	private function persistRotated(string $uuid, array $data): void {
+		if (class_exists(ReadOnlyStamp::class) === false) {
+			$this->persist(uuid: $uuid, data: $data);
+			return;
+		}
+
+		ReadOnlyStamp::run(
+			uuid: $uuid,
+			properties: self::ROTATION_STAMPED_FIELDS,
+			operation: fn () => $this->persist(uuid: $uuid, data: $data)
+		);
+	}//end persistRotated()
 
 	/**
 	 * Assign a new lead without an assignee in turn, when an administrator
