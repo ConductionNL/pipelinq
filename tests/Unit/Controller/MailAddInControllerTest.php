@@ -343,6 +343,7 @@ class MailAddInControllerTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 1, actual: $found, message: 'the template loads Office.js');
-		$this->assertStringContainsString(needle: 'nonce="<?php p($_[\'cspNonce\']', haystack: $tag[1]);
+		$this->assertStringContainsString(needle: 'nonce="<?php p($nonce); ?>"', haystack: $tag[1]);
+		$this->assertStringContainsString(needle: '$nonce = $_[\'cspNonce\']', haystack: $template);
 	}//end testOfficeJsCarriesThePageNonce()
 }//end class
