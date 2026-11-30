@@ -688,7 +688,7 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	public function testLinkWorkFailingItsSchemaIsRefusedNamingTheField(): void {
 		$this->objectService->method('findAll')->willReturn([]);
 		$this->objectService->method('saveObject')->willThrowException(
-			new CustomValidationException(message: 'Field not editable: domainObjectRef')
+			new CustomValidationException(message: 'Field not editable: domainObjectRef', errors: [])
 		);
 
 		$result = $this->service()->linkWork(programmeId: 'prog-1', domainObjectType: 'procest:case', domainObjectRef: 'uuid-1');

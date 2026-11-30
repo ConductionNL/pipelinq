@@ -90,21 +90,19 @@ async function showMunicipalityColumn(page: Page): Promise<void> {
 	if (await header.isVisible()) {
 		return
 	}
-	// The board look offers the columns as a "Columns" menu over the table;
-	// the plain look keeps them on a tab of the index sidebar.
-	const columnsMenu = page.locator('#content-vue').getByRole('button', { name: 'Columns', exact: true }).first()
-	if (await columnsMenu.isVisible()) {
-		await columnsMenu.click()
-		await page.getByRole('menuitemcheckbox', { name: 'Municipality' }).click()
-		await page.keyboard.press('Escape')
-		await expect(header).toBeVisible({ timeout: 10_000 })
-		return
+	const columns = page.getByRole('tab', { name: /columns/i })
+	if (!(await columns.isVisible())) {
+		// The board look opens the Search / Columns / Views sidebar from the
+		// actions bar's Filter button; the classic look from the sidebar toggle.
+		const filter = page.locator('#content-vue').getByRole('button', { name: 'Filter', exact: true }).first()
+		const toggle = page.locator('.app-sidebar__toggle').first()
+		if (await filter.isVisible()) {
+			await filter.click()
+		} else if (await toggle.isVisible()) {
+			await toggle.click()
+		}
 	}
-	const toggle = page.locator('.app-sidebar__toggle').first()
-	if (await toggle.isVisible()) {
-		await toggle.click()
-	}
-	await page.getByRole('tab', { name: /columns/i }).click()
+	await columns.click()
 	await page
 		.locator('.cn-sidebar-columns__group-content')
 		.getByText('Municipality', { exact: true })
@@ -213,8 +211,8 @@ test.describe('One desk, several municipalities', () => {
 		await picker.click()
 		await picker.fill(REIMERSWAAL)
 		await page.getByRole('option', { name: REIMERSWAAL }).click()
-		// The dialog's footer sits outside the form body cn-form-dialog marks.
-		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
+		// Cancel and Save sit in the dialog's footer, outside the form element.
+		await page.getByRole('dialog', { name: 'Edit' }).getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 
 		await expect(page.getByTestId('cn-detail-page')).toContainText(REIMERSWAAL, {

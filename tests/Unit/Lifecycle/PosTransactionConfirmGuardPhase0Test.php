@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Lifecycle;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Lifecycle\PosTransactionConfirmGuard;
@@ -74,14 +75,14 @@ class ConfirmGuardCapturingObjectService {
 /**
  * Fake schema entity with a magic getId().
  */
-class ConfirmGuardFakeSchema {
+class ConfirmGuardFakeSchema extends Schema {
 	/**
 	 * Constructor.
 	 *
-	 * @param int $id The numeric id.
+	 * @param int $fakeId The numeric id.
 	 */
 	public function __construct(
-		private int $id,
+		private int $fakeId,
 	) {
 	}//end __construct()
 
@@ -91,7 +92,7 @@ class ConfirmGuardFakeSchema {
 	 * @return int The id.
 	 */
 	public function getId(): int {
-		return $this->id;
+		return $this->fakeId;
 	}//end getId()
 }//end class
 
@@ -129,7 +130,7 @@ class ConfirmGuardFakeSchemaMapper extends SchemaMapper {
 		?array $_extend = [],
 		bool $_rbac = true,
 		bool $_multitenancy = true,
-	): ConfirmGuardFakeSchema {
+	): Schema {
 		if (isset($this->idsBySlug[(string)$id]) === false) {
 			throw new \RuntimeException('unknown slug ' . $id);
 		}

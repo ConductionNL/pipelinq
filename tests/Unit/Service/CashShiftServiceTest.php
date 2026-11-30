@@ -282,9 +282,22 @@ class CashFakeWebhookService extends WebhookService {
 	}//end __construct()
 
 	/**
-	 * @param array<string, mixed> $payload
+	 * @param string|Event|null $eventName The event name (an Event here is the published positional form).
+	 * @param array<string, mixed>|string|null $payload The payload (the event name in the positional form).
+	 * @param array<string, mixed>|null $positionalPayload The payload in the positional form.
+	 * @param Event|null $_event The originating event; not read.
 	 */
-	public function dispatchEvent(Event $_event, string $eventName, array $payload): void {
+	public function dispatchEvent(
+		string|Event|null $eventName = null,
+		array|string|null $payload = null,
+		?array $positionalPayload = null,
+		?Event $_event = null,
+	): void {
+		if ($eventName instanceof Event) {
+			$eventName = $payload;
+			$payload   = $positionalPayload;
+		}
+
 		$this->events[] = ['eventName' => $eventName, 'payload' => $payload];
 	}
 }

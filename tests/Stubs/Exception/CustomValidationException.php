@@ -29,4 +29,25 @@ use Exception;
  * Stub: an object failed validation on a save.
  */
 class CustomValidationException extends Exception {
+	/**
+	 * Constructor, in OpenRegister main's shape.
+	 *
+	 * @param string               $message The validation message.
+	 * @param array<string, mixed> $errors  The validation errors.
+	 */
+	public function __construct(
+		string $message,
+		private array $errors = [],
+	) {
+		parent::__construct(message: $message);
+	}//end __construct()
+
+	/**
+	 * The validation errors.
+	 *
+	 * @return array<string, mixed> The errors.
+	 */
+	public function getErrors(): array {
+		return $this->errors;
+	}//end getErrors()
 }//end class
