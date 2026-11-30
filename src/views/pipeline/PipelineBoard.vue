@@ -1098,8 +1098,12 @@ export default {
 			// Open where the open leads are: the default pipeline when it has
 			// any, else the pipeline with the most (see choosePipeline).
 			this.allLeads = await this.fetchAllLeads()
-			this.selectedPipelineId = choosePipeline(this.pipelines, this.allLeads)
-			await this.fetchPipelineItems()
+			// The select is live while the leads load: a pipeline chosen in the
+			// meantime stays chosen (found live: the opening choice overwrote it).
+			if (!this.selectedPipelineId) {
+				this.selectedPipelineId = choosePipeline(this.pipelines, this.allLeads)
+				await this.fetchPipelineItems()
+			}
 		}
 		this.loading = false
 		this.syncLiveSubscriptions()
