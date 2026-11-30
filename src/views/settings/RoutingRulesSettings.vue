@@ -329,7 +329,9 @@ export default {
 				if (lifecycle !== null && lifecycle !== DRAFT) {
 					await axios.post(this.flowUrl(`/${id}/draft`))
 				}
-				const { data } = await axios.put(this.flowUrl(`/${id}`), { nodes: nodesWithRows(this.flow, this.rows) })
+				// Adopting and publishing do not switch a flow on in OpenRegister;
+				// saving the rules does, as the section says.
+				const { data } = await axios.put(this.flowUrl(`/${id}`), { nodes: nodesWithRows(this.flow, this.rows), enabled: true })
 				await axios.post(this.flowUrl(`/${id}/publish`))
 				this.flow = { ...this.flow, ...(data && typeof data === 'object' ? data : {}), enabled: true, lifecycleStatus: PUBLISHED }
 				this.rows = rowsFromTable(tableOf(this.flow))

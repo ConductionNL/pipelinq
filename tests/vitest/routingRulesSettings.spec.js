@@ -105,6 +105,8 @@ describe('RoutingRulesSettings', () => {
 		])
 		const [url, body] = axios.put.mock.calls[0]
 		expect(url).toBe('/index.php/apps/openregister/api/flows/flow-uuid')
+		// Adoption and publishing leave a flow off in OpenRegister; the save switches it on.
+		expect(body.enabled).toBe(true)
 		expect(body.nodes[0].config.table.rules.map((rule) => rule.inputEntries[2])).toEqual(['"kadaster.nl"', '-'])
 		expect(body.nodes[0].config.table.rules[0].outputEntries).toEqual(['Registratie', 'high'])
 		expect(self.flow.enabled).toBe(true)
