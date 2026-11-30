@@ -29,7 +29,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import path from 'path'
 import { dismissSupportDialog, dismissWalkthrough } from './helpers/pipelinq.ts'
 
@@ -94,6 +94,23 @@ const simpleLayout = JSON.parse(
 		'utf8',
 	),
 ) as { settingsSection?: string[] }
+/**
+ * The menu entries the manifest fragments put in the settings foldout
+ * themselves (`section: "settings"`), such as Connections, which shows only
+ * when integriq is installed. They are not in the layout's settingsSection.
+ *
+ * @return The entry ids.
+ */
+function fragmentSettingsEntries(): string[] {
+	const dir = path.join(__dirname, '..', '..', 'src', 'manifest.d')
+	return readdirSync(dir)
+		.filter((file) => file.endsWith('.json'))
+		.flatMap((file) => {
+			const fragment = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as { menu?: Array<{ id?: string, section?: string }> }
+			return (fragment.menu ?? []).filter((entry) => entry.section === 'settings' && entry.id).map((entry) => String(entry.id))
+		})
+}
+
 const BELOW_MAIN = [
 	'Documentation',
 	'ModulesMenu',
@@ -104,6 +121,7 @@ const BELOW_MAIN = [
 	'saved-views-caption',
 	'edit-saved-views-caption',
 	...(simpleLayout.settingsSection ?? []),
+	...fragmentSettingsEntries(),
 ]
 
 /**
@@ -167,8 +185,13 @@ test.describe('The simple structure', () => {
 
 		const ids = await mainMenuIds(page)
 		expect(ids).not.toContain('Leads')
-		// Modules and more sits in the Advanced foldout, so open it first.
-		await page.getByTestId('cn-nav').getByTestId('cn-nav-settings').click()
+		// Modules and more sits in the Advanced foldout. cn-nav-settings is the
+		// whole foldout, and a click on its middle lands on an entry inside it
+		// once it is open, so press its header button, and only when closed.
+		const advanced = page.getByTestId('cn-nav').getByTestId('cn-nav-settings').locator('button[aria-controls]').first()
+		if ((await advanced.getAttribute('aria-expanded')) !== 'true') {
+			await advanced.click()
+		}
 		await expect(
 			page.getByTestId('cn-nav').getByTestId('cn-nav-entry-ModulesMenu'),
 		).toBeVisible()
