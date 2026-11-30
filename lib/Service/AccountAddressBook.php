@@ -31,7 +31,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -85,7 +84,7 @@ class AccountAddressBook {
 				->where(
 					$query->expr()->eq(
 						'principaluri',
-						$query->createNamedParameter(self::PRINCIPAL_PREFIX.$userId, IQueryBuilder::PARAM_STR)
+						$query->createNamedParameter(self::PRINCIPAL_PREFIX.$userId)
 					)
 				)
 				->setMaxResults(1);

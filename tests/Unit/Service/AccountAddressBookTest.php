@@ -43,21 +43,19 @@ class AccountAddressBookTest extends TestCase {
 	private ?string $askedTable = null;
 
 	/**
-	 * Build the reader over a table that holds rows for these principals.
+	 * Build the reader over a table that holds addressbooks for these principals.
 	 *
-	 * @param array<int, string> $principals The owners of the addressbooks in the table.
-	 * @param bool               $fails      Whether the read throws.
-	 * @param LoggerInterface    $logger     The logger.
+	 * @param array<int, string>   $principals The owners of the addressbooks in the table.
+	 * @param bool                 $fails      Whether the read throws.
+	 * @param LoggerInterface|null $logger     The logger.
 	 *
 	 * @return AccountAddressBook The reader.
 	 */
 	private function reader(array $principals, bool $fails = false, ?LoggerInterface $logger = null): AccountAddressBook {
-		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('eq')->willReturnCallback(
-			static fn (string $column, string $value): string => $column.' = '.$value
-		);
+		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr->method('eq')->willReturn('principaluri = :principal');
 
-		$query = $this->createMock(IQueryBuilder::class);
+		$query = $this->createMock(originalClassName: IQueryBuilder::class);
 		$query->method('expr')->willReturn($expr);
 		$query->method('createNamedParameter')->willReturnCallback(
 			function (mixed $value): string {
@@ -74,25 +72,27 @@ class AccountAddressBookTest extends TestCase {
 		);
 		$query->method('where')->willReturnSelf();
 		$query->method('setMaxResults')->willReturnSelf();
-
-		if ($fails === true) {
-			$query->method('executeQuery')->willThrowException(new RuntimeException('no such table'));
-		} else {
-			$query->method('executeQuery')->willReturnCallback(
-				function () use ($principals): IResult {
-					$result = $this->createMock(IResult::class);
-					$result->method('fetch')->willReturn(
-						in_array($this->askedPrincipal, $principals, true) === true ? ['id' => 7] : false
-					);
-					return $result;
+		$query->method('executeQuery')->willReturnCallback(
+			function () use ($principals, $fails): IResult {
+				if ($fails === true) {
+					throw new RuntimeException('no such table');
 				}
-			);
-		}
 
-		$db = $this->createMock(IDBConnection::class);
+				$row = false;
+				if (in_array(needle: $this->askedPrincipal, haystack: $principals, strict: true) === true) {
+					$row = ['id' => 7];
+				}
+
+				$result = $this->createMock(originalClassName: IResult::class);
+				$result->method('fetch')->willReturn($row);
+				return $result;
+			}
+		);
+
+		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
 
-		return new AccountAddressBook($db, $logger ?? $this->createMock(LoggerInterface::class));
+		return new AccountAddressBook(db: $db, logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)));
 	}//end reader()
 
 	/**
@@ -103,12 +103,12 @@ class AccountAddressBookTest extends TestCase {
 	public function testAnAccountOwnsAnAddressbookOnlyWhenTheTableHasOneForIt(): void {
 		$reader = $this->reader(principals: ['principals/users/anna']);
 
-		$this->assertTrue($reader->owns(userId: 'anna'));
-		$this->assertSame('addressbooks', $this->askedTable);
-		$this->assertSame('principals/users/anna', $this->askedPrincipal);
+		$this->assertTrue(condition: $reader->owns(userId: 'anna'));
+		$this->assertSame(expected: 'addressbooks', actual: $this->askedTable);
+		$this->assertSame(expected: 'principals/users/anna', actual: $this->askedPrincipal);
 
-		$this->assertFalse($reader->owns(userId: 'form-bot'));
-		$this->assertSame('principals/users/form-bot', $this->askedPrincipal);
+		$this->assertFalse(condition: $reader->owns(userId: 'form-bot'));
+		$this->assertSame(expected: 'principals/users/form-bot', actual: $this->askedPrincipal);
 	}//end testAnAccountOwnsAnAddressbookOnlyWhenTheTableHasOneForIt()
 
 	/**
@@ -117,10 +117,11 @@ class AccountAddressBookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUidOwnsNone(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
+		$reader = new AccountAddressBook(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$this->assertFalse((new AccountAddressBook($db, $this->createMock(LoggerInterface::class)))->owns(userId: ''));
+		$this->assertFalse(condition: $reader->owns(userId: ''));
 	}//end testAnEmptyUidOwnsNone()
 
 	/**
@@ -129,9 +130,9 @@ class AccountAddressBookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsUnknown(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$this->assertNull($this->reader(principals: [], fails: true, logger: $logger)->owns(userId: 'anna'));
+		$this->assertNull(actual: $this->reader(principals: [], fails: true, logger: $logger)->owns(userId: 'anna'));
 	}//end testAFailedReadIsUnknown()
 }//end class

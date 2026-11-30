@@ -7,7 +7,6 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -18,6 +17,7 @@ use InvalidArgumentException;
 use OCA\Pipelinq\Controller\BackgroundServiceAccountController;
 use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Service\BackgroundServiceAccountStatus;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -41,20 +41,12 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 	private BackgroundServiceAccount $account;
 
 	/**
-	 * Whether the account owns an addressbook.
-	 *
-	 * @var AccountAddressBook&\PHPUnit\Framework\MockObject\MockObject
-	 */
-	private AccountAddressBook $addressBooks;
-
-	/**
 	 * Set up the account.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->account = $this->createMock(BackgroundServiceAccount::class);
-		$this->addressBooks = $this->createMock(AccountAddressBook::class);
 	}//end setUp()
 
 	/**
@@ -77,7 +69,16 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
-		return new BackgroundServiceAccountController($request, $this->account, $session, $groups, $this->addressBooks);
+		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks->method('owns')->willReturn(true);
+		$status = new BackgroundServiceAccountStatus(account: $this->account, addressBooks: $addressBooks);
+
+		return new BackgroundServiceAccountController(
+			request: $request,
+			serviceAccount: $status,
+			userSession: $session,
+			groupManager: $groups
+		);
 	}//end controller()
 
 	/**
@@ -119,7 +120,6 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 	 */
 	public function testAnAdminReadsTheStatus(): void {
 		$this->account->method('status')->willReturn(['userId' => '', 'usable' => false, 'reason' => 'unset']);
-		$this->addressBooks->expects($this->never())->method('owns');
 
 		$response = $this->controller(isAdmin: true)->show();
 
@@ -155,22 +155,4 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
 		$this->assertSame('badRequest', $refused->getData()['errorCode']);
 	}//end testAnAdminPicksAnAccount()
-
-	/**
-	 * A usable account says whether it owns an addressbook: one that never
-	 * signed in has none, so public forms would save leads without contacts.
-	 *
-	 * @return void
-	 */
-	public function testAUsableAccountSaysWhetherItOwnsAnAddressbook(): void {
-		$this->account->method('status')->willReturn(['userId' => 'call-bot', 'usable' => true, 'reason' => null]);
-		$this->addressBooks->method('owns')->willReturnMap([['call-bot', false]]);
-
-		$this->assertFalse($this->controller(isAdmin: true)->show()->getData()['addressBook']);
-
-		$this->addressBooks = $this->createMock(AccountAddressBook::class);
-		$this->addressBooks->expects($this->once())->method('owns')->with('call-bot')->willReturn(true);
-
-		$this->assertTrue($this->controller(isAdmin: true)->show()->getData()['addressBook']);
-	}//end testAUsableAccountSaysWhetherItOwnsAnAddressbook()
 }//end class

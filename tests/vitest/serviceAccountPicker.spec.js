@@ -209,7 +209,7 @@ describe('ServiceAccountPicker', () => {
 		const warning = BackgroundServiceAccountSettings.methods.addressBookWarning
 
 		expect(warning({ userId: 'form-bot', addressBook: false })).toBe(
-			'form-bot has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as form-bot once to create it.',
+			'form-bot has no addressbook yet, so public forms save leads without their contact. Sign in as form-bot once to create it.',
 		)
 		expect(warning({ userId: 'form-bot', addressBook: true })).toBe('')
 		// Unknown (the read failed) or an older server: no claim either way.

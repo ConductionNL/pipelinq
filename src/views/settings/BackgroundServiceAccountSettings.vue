@@ -96,7 +96,7 @@ export default {
 			}
 			return t(
 				'pipelinq',
-				'{user} has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as {user} once to create it.',
+				'{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.',
 				{ user: account.userId },
 			)
 		},

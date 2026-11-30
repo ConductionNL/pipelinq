@@ -44,17 +44,15 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('status')->willReturn($status);
 		$account->method('configuredUserId')->willReturn($status['userId']);
-		$addressBooks = $this->createMock(AccountAddressBook::class);
-		$addressBooks->method('owns')->willReturnCallback(
-			static fn (string $userId): ?bool => ($userId === $status['userId'] ? $addressBook : null)
-		);
+		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks->method('owns')->willReturnMap([[$status['userId'], $addressBook]]);
 		$account->method('group')->willReturn(BackgroundServiceAccount::GROUP);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return new BackgroundServiceAccountCheck($account, $l10n, $addressBooks);
+		return new BackgroundServiceAccountCheck(account: $account, l10n: $l10n, addressBooks: $addressBooks);
 	}//end check()
 
 	/**
@@ -123,12 +121,12 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUsableAccountWithoutAnAddressbookWarns(): void {
-		$result = $this->check(['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: false)->run();
+		$result = $this->check(status: ['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: false)->run();
 
-		$this->assertSame(SetupResult::WARNING, $result->getSeverity());
+		$this->assertSame(expected: SetupResult::WARNING, actual: $result->getSeverity());
 		$this->assertSame(
-			'The account call-bot has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as call-bot once to create it.',
-			(string)$result->getDescription()
+			expected: 'call-bot has no addressbook yet, so public forms save leads without their contact. Sign in as call-bot once to create it.',
+			actual: (string)$result->getDescription()
 		);
 	}//end testAUsableAccountWithoutAnAddressbookWarns()
 
@@ -138,8 +136,8 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableAddressbookDoesNotWarn(): void {
-		$result = $this->check(['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: null)->run();
+		$result = $this->check(status: ['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: null)->run();
 
-		$this->assertSame(SetupResult::SUCCESS, $result->getSeverity());
+		$this->assertSame(expected: SetupResult::SUCCESS, actual: $result->getSeverity());
 	}//end testAnUnreadableAddressbookDoesNotWarn()
 }//end class

@@ -41,9 +41,9 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	/**
 	 * Constructor.
 	 *
-	 * @param BackgroundServiceAccount $serviceAccount The account to check.
-	 * @param IL10N                    $l10n           The localisation service.
-	 * @param AccountAddressBook       $addressBooks   Answers whether the account owns an addressbook.
+	 * @param BackgroundServiceAccount $account      The account to check.
+	 * @param IL10N                    $l10n         The localisation service.
+	 * @param AccountAddressBook       $addressBooks Answers whether the account owns an addressbook.
 	 */
 	public function __construct(
 		private readonly BackgroundServiceAccount $account,
@@ -74,7 +74,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 
 		return SetupResult::warning(
 			$this->l10n->t(
-				'The account %1$s has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as %1$s once to create it.',
+				'%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.',
 				[$userId]
 			)
 		);

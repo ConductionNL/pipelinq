@@ -25,8 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\AppInfo\Application;
-use OCA\Pipelinq\Service\AccountAddressBook;
-use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Service\BackgroundServiceAccountStatus;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -43,18 +42,16 @@ class BackgroundServiceAccountController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                 $request        The request.
-	 * @param BackgroundServiceAccount $serviceAccount The account background work writes as.
-	 * @param IUserSession             $userSession    The caller.
-	 * @param IGroupManager            $groupManager   Answers whether the caller is an admin.
-	 * @param AccountAddressBook       $addressBooks   Answers whether the account owns an addressbook.
+	 * @param IRequest                       $request        The request.
+	 * @param BackgroundServiceAccountStatus $serviceAccount The account background work writes as, with its addressbook.
+	 * @param IUserSession                   $userSession    The caller.
+	 * @param IGroupManager                  $groupManager   Answers whether the caller is an admin.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BackgroundServiceAccount $serviceAccount,
+		private readonly BackgroundServiceAccountStatus $serviceAccount,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
-		private readonly AccountAddressBook $addressBooks,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -72,7 +69,7 @@ class BackgroundServiceAccountController extends Controller {
 			return new JSONResponse(['errorCode' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return new JSONResponse($this->body(status: $this->serviceAccount->status()), Http::STATUS_OK);
+		return new JSONResponse($this->serviceAccount->show(), Http::STATUS_OK);
 	}//end show()
 
 	/**
@@ -95,7 +92,7 @@ class BackgroundServiceAccountController extends Controller {
 			return new JSONResponse(['errorCode' => 'badRequest', 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($this->body(status: $status), Http::STATUS_OK);
+		return new JSONResponse($status, Http::STATUS_OK);
 	}//end save()
 
 	/**
@@ -107,25 +104,4 @@ class BackgroundServiceAccountController extends Controller {
 		$user = $this->userSession->getUser();
 		return $user !== null && $this->groupManager->isAdmin($user->getUID()) === true;
 	}//end isAdmin()
-
-	/**
-	 * The status with the group the account must be in, and whether it owns
-	 * an addressbook: a public form's contact is written there, so without one
-	 * the lead is saved without its contact (null when that is unknown or the
-	 * account cannot be used at all).
-	 *
-	 * @param array{userId: string, usable: bool, reason: string|null} $status The status.
-	 *
-	 * @return array<string, mixed> The response body.
-	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
-	 */
-	private function body(array $status): array {
-		$addressBook = null;
-		if ($status['usable'] === true) {
-			$addressBook = $this->addressBooks->owns(userId: $status['userId']);
-		}
-
-		return array_merge($status, ['group' => BackgroundServiceAccount::GROUP, 'addressBook' => $addressBook]);
-	}//end body()
 }//end class
