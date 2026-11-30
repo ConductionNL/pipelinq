@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions: registering as a zzp'er, shielding an address, a letter about dissolution, a missing uittreksel, UBO, the status of a notary filing, turboliquidatie and an urgent shielding request after a threat, plus two complaints. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). The tickets carry no caseReference yet: dossiq's kvk cases are not in a set to look up. appConfig makes the cast's KCC group the CRM group and the BRP group. Install with `occ openregister:example-set:install kvk`.",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Zuiddrecht B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). The HR-2026 case numbers appear in the text only: the tickets carry no caseReference until dossiq ships a kvk set whose cases a lookup can find. appConfig makes the cast's KCC group the CRM group and the BRP group. Install with `occ openregister:example-set:install kvk`.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -343,8 +343,8 @@
 			"data": {
 				"name": "{{cast:gerrit.displayName}}",
 				"email": "{{cast:gerrit.email}}",
-				"role": "Vennoot",
-				"client": "{{object:kvk-client-groenwerkvof.id}}",
+				"role": "Bestuurder",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
 				"contactsUid": "{{cast:gerrit.contactsUid}}",
 				"mainContact": true,
 				"preferredChannel": "email",
@@ -359,8 +359,8 @@
 			"data": {
 				"name": "{{cast:mila.displayName}}",
 				"email": "{{cast:mila.email}}",
-				"role": "Vennoot",
-				"client": "{{object:kvk-client-groenwerkvof.id}}",
+				"role": "Bestuurder",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
 				"contactsUid": "{{cast:mila.contactsUid}}",
 				"mainContact": false,
 				"preferredChannel": "email",
@@ -512,35 +512,35 @@
 			}
 		},
 		{
-			"key": "kvk-relatie-gerrit-groenwerkbv",
+			"key": "kvk-relatie-gerrit-groenwerkvof",
 			"register": "pipelinq",
 			"schema": "relationship",
 			"data": {
 				"fromContact": "{{object:kvk-contact-gerrit.id}}",
 				"fromType": "contact",
-				"toContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"toContact": "{{object:kvk-client-groenwerkvof.id}}",
 				"toType": "client",
-				"type": "Bestuurder van",
-				"inverseType": "Bestuurder",
+				"type": "Vennoot van",
+				"inverseType": "Vennoot",
 				"category": "organisation",
 				"provenance": "declared",
-				"notes": "Na de oprichting van de bv."
+				"notes": "Tot de voortzetting in de bv op 9 november."
 			}
 		},
 		{
-			"key": "kvk-relatie-mila-groenwerkbv",
+			"key": "kvk-relatie-mila-groenwerkvof",
 			"register": "pipelinq",
 			"schema": "relationship",
 			"data": {
 				"fromContact": "{{object:kvk-contact-mila.id}}",
 				"fromType": "contact",
-				"toContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"toContact": "{{object:kvk-client-groenwerkvof.id}}",
 				"toType": "client",
-				"type": "Bestuurder van",
-				"inverseType": "Bestuurder",
+				"type": "Vennoot van",
+				"inverseType": "Vennoot",
 				"category": "organisation",
 				"provenance": "declared",
-				"notes": "Na de oprichting van de bv."
+				"notes": "Tot de voortzetting in de bv op 9 november."
 			}
 		},
 		{
@@ -621,12 +621,331 @@
 			}
 		},
 		{
-			"key": "kvk-ticket-sem-inschrijven",
+			"key": "kvk-vraag-tim-deregistratie",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Deregistratie: brief ontvangen",
+				"reference": "KC-2026-2229",
+				"description": "Tim kreeg een brief dat KVK zijn eenmanszaak wil uitschrijven omdat er geen activiteit meer zou zijn. Hij werkt nog gewoon als klusser en heeft facturen van oktober en november. Hij wil weten wat hij moet doen en voor wanneer. Zaak HR-2026-0388 bij Petra Kwakman.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "in_progress",
+				"priority": "high",
+				"channel": "phone",
+				"category": "uitschrijven",
+				"occurredAt": "{{datetime:0 09:14}}",
+				"slaDeadline": "{{datetime:14 17:00}}",
+				"handoverNote": "Notitie op zaak HR-2026-0388: ondernemer reageert, bewijs volgt. Tim stuurt de facturen van oktober en november uiterlijk 14 december via Mijn KVK."
+			}
+		},
+		{
+			"key": "kvk-vraag-tim-woonadres",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Afschermen woonadres",
+				"reference": "KC-2026-2230",
+				"description": "Tim werkt vanuit huis en vraagt of zijn woonadres uit het register kan.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "in_progress",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "afscherming",
+				"occurredAt": "{{datetime:0 09:14}}",
+				"resolution": "Woonadres is sinds 2022 niet meer openbaar. Het bezoekadres kan op verzoek worden afgeschermd als dat gelijk is aan het woonadres. Verzoek afschermen bezoekadres maken na akkoord van Tim."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-tim-gesprek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoongesprek met Tim Bos over de brief deregistratie en zijn woonadres",
+				"reference": "KC-2026-2231",
+				"description": "Herkend aan het telefoonnummer uit het Handelsregister. Uitgelegd dat hij binnen 4 weken na de brief kan reageren, dus uiterlijk 14 december, met bewijs van activiteit (facturen, website, btw-aangifte) via Mijn KVK of per post. Woonadres: sinds 2022 niet meer openbaar; het bezoekadres kan op verzoek worden afgeschermd als dat gelijk is aan het woonadres. Tim stuurt vandaag de facturen in.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "followUpAction",
+				"status": "in_progress",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:0 09:14}}",
+				"duration": "PT4M12S",
+				"parentTicket": "{{object:kvk-vraag-tim-deregistratie.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-tim-handelsnaam",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Tweede handelsnaam toevoegen",
+				"reference": "KC-2026-2104",
+				"description": "Tim vraagt per mail hoe hij een tweede handelsnaam toevoegt. Doorgezet als wijziging HR-2026-0393.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "converted",
+				"priority": "normal",
+				"channel": "email",
+				"category": "wijzigen",
+				"occurredAt": "{{datetime:-18 11:30}}"
+			}
+		},
+		{
+			"key": "kvk-contactmoment-tim-handelsnaam",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Mail: vraag over het toevoegen van een tweede handelsnaam",
+				"reference": "KC-2026-2105",
+				"description": "Doorgezet als wijziging HR-2026-0393 naar Sanne Verhoeven.",
+				"direction": "inbound",
+				"channel": "email",
+				"outcome": "transferred",
+				"status": "resolved",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-18 11:30}}",
+				"duration": "PT6M",
+				"parentTicket": "{{object:kvk-vraag-tim-handelsnaam.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-tim-uittreksel",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Bestelling digitaal gewaarmerkt uittreksel",
+				"reference": "KC-2026-1402",
+				"description": "Tim wil een digitaal gewaarmerkt uittreksel voor de bank.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "producten",
+				"occurredAt": "{{datetime:-180 10:05}}",
+				"resolvedAt": "{{datetime:-180 10:12}}",
+				"resolution": "Uittreksel besteld, 9,60 euro."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-tim-uittreksel",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoon: bestelling digitaal gewaarmerkt uittreksel voor de bank",
+				"reference": "KC-2026-1403",
+				"description": "Bestelling doorgenomen, 9,60 euro.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:-180 10:05}}",
+				"duration": "PT7M",
+				"parentTicket": "{{object:kvk-vraag-tim-uittreksel.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-tim-inschrijving",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Inschrijving eenmanszaak",
+				"reference": "KC-2021-0611",
+				"description": "Tim schrijft zijn klusbedrijf in aan de balie.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "counter",
+				"category": "inschrijven",
+				"occurredAt": "{{datetime:-2058 10:00}}",
+				"resolvedAt": "{{datetime:-2058 10:30}}",
+				"resolution": "KVK-nummer uitgereikt aan de balie."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-tim-inschrijving",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Balie: inschrijving eenmanszaak, KVK-nummer uitgereikt",
+				"reference": "KC-2021-0612",
+				"description": "Identiteit gecontroleerd, inschrijving afgerond.",
+				"direction": "inbound",
+				"channel": "balie",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"occurredAt": "{{datetime:-2058 10:00}}",
+				"duration": "PT30M",
+				"parentTicket": "{{object:kvk-vraag-tim-inschrijving.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-daphne-ubo-status",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Status van de UBO-opgave van Groenwerk Zuiddrecht B.V.",
+				"reference": "KC-2026-2218",
+				"description": "Daphne Kroes van het notariskantoor vraagt naar de status van de UBO-opgave (HR-2026-0399).",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-daphne.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "in_progress",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "ubo",
+				"occurredAt": "{{datetime:-1 15:40}}",
+				"slaDeadline": "{{datetime:4 17:00}}",
+				"handoverNote": "Doorgezet naar Iris Brouwer, UBO-register."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-daphne-ubo-status",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Daphne Kroes vraagt naar de status van de UBO-opgave",
+				"reference": "KC-2026-2219",
+				"description": "Inkomend gesprek. Doorgezet naar Iris Brouwer.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "transferred",
+				"status": "resolved",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-daphne.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:-1 15:40}}",
+				"duration": "PT5M",
+				"parentTicket": "{{object:kvk-vraag-daphne-ubo-status.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-gerrit-vof-uitgeschreven",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Wanneer is de vof uitgeschreven?",
+				"reference": "KC-2026-2160",
+				"description": "Gerrit van Dijk vraagt per mail wanneer Groenwerk Van Dijk & Zn. VOF is uitgeschreven.",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-gerrit.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "email",
+				"category": "uitschrijven",
+				"occurredAt": "{{datetime:-6 09:20}}",
+				"resolvedAt": "{{datetime:-6 11:00}}",
+				"resolution": "Beantwoord: per 9 november, bevestiging volgt (HR-2026-0401)."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-gerrit-vof",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Gerrit van Dijk: wanneer is de vof uitgeschreven?",
+				"reference": "KC-2026-2161",
+				"description": "Beantwoord: per 9 november, bevestiging volgt.",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "resolved",
+				"status": "resolved",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-gerrit.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-6 11:00}}",
+				"duration": "PT6M",
+				"parentTicket": "{{object:kvk-vraag-gerrit-vof-uitgeschreven.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-mila-kopie-id",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Kopie ID met afgeschermd BSN",
+				"reference": "KC-2026-2108",
+				"description": "Bij de inschrijving van de bv was op de kopie van het identiteitsbewijs van Mila van Dijk het BSN afgeschermd. Zij brengt een nieuwe kopie langs (HR-2026-0398).",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-mila.id}}",
+				"contactsUid": "{{cast:mila.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "counter",
+				"category": "notariele-opgaven",
+				"occurredAt": "{{datetime:-18 14:00}}",
+				"resolvedAt": "{{datetime:-18 14:15}}",
+				"resolution": "Nieuwe kopie ontvangen en bij de zaak gevoegd."
+			}
+		},
+		{
+			"key": "kvk-contactmoment-mila-kopie-id",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Mila van Dijk: kopie ID met afgeschermd BSN",
+				"reference": "KC-2026-2109",
+				"description": "Nieuwe kopie ontvangen aan de balie.",
+				"direction": "inbound",
+				"channel": "balie",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-mila.id}}",
+				"contactsUid": "{{cast:mila.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"occurredAt": "{{datetime:-18 14:00}}",
+				"duration": "PT15M",
+				"parentTicket": "{{object:kvk-vraag-mila-kopie-id.id}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-sem-inschrijven",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
 				"title": "Vraag over inschrijven als zzp'er",
+				"reference": "KC-2026-2195",
 				"description": "De heer De Bruijn wil als zelfstandige klusjes en fietsreparaties gaan doen. Hij vraagt of hij zich moet inschrijven, wat het kost en hoe hij een afspraak maakt.",
 				"client": "{{object:kvk-client-sem.id}}",
 				"contactsUid": "{{cast:sem.contactsUid}}",
@@ -641,13 +960,14 @@
 			}
 		},
 		{
-			"key": "kvk-interactie-sem-inschrijven",
+			"key": "kvk-contactmoment-sem-inschrijven",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "Telefoongesprek met Sem de Bruijn over inschrijven",
-				"description": "Inkomend gesprek. Vraag over inschrijven als zzp'er beantwoord, link naar het inschrijfformulier gemaild.",
+				"reference": "KC-2026-2196",
+				"description": "Inkomend gesprek. Link naar het inschrijfformulier gemaild.",
 				"direction": "inbound",
 				"channel": "telefoon",
 				"outcome": "handled",
@@ -657,56 +977,17 @@
 				"assignee": "{{cast:esmee.uid}}",
 				"occurredAt": "{{datetime:-3 09:12}}",
 				"duration": "PT12M",
-				"parentTicket": "{{object:kvk-ticket-sem-inschrijven.id}}"
+				"parentTicket": "{{object:kvk-vraag-sem-inschrijven.id}}"
 			}
 		},
 		{
-			"key": "kvk-ticket-tim-afschermen",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "request",
-				"title": "Vraag over afschermen woonadres",
-				"description": "De heer Bos werkt vanuit huis. Hij wil niet dat zijn woonadres als bezoekadres van zijn klusbedrijf zichtbaar is.",
-				"client": "{{object:kvk-client-tim.id}}",
-				"contactsUid": "{{cast:tim.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"status": "resolved",
-				"priority": "normal",
-				"channel": "counter",
-				"category": "afscherming",
-				"occurredAt": "{{datetime:-6 14:05}}",
-				"resolvedAt": "{{datetime:-6 14:20}}",
-				"resolution": "Uitgelegd dat een woonadres nooit openbaar is en dat hij het bezoekadres van zijn eenmanszaak kan laten afschermen in Mijn KVK als hij een openbaar postadres opgeeft."
-			}
-		},
-		{
-			"key": "kvk-interactie-tim-afschermen",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "interaction",
-				"title": "Baliegesprek met Tim Bos over afschermen",
-				"description": "Bezoek aan de balie. Uitleg over afschermen van het bezoekadres gegeven.",
-				"direction": "inbound",
-				"channel": "balie",
-				"outcome": "handled",
-				"status": "resolved",
-				"client": "{{object:kvk-client-tim.id}}",
-				"contactsUid": "{{cast:tim.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"occurredAt": "{{datetime:-6 14:05}}",
-				"duration": "PT15M",
-				"parentTicket": "{{object:kvk-ticket-tim-afschermen.id}}"
-			}
-		},
-		{
-			"key": "kvk-ticket-joris-brief-ontbinding",
+			"key": "kvk-vraag-joris-brief-ontbinding",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
 				"title": "Brief over ontbinding van Stichting Buurtkracht",
+				"reference": "KC-2026-2207",
 				"description": "De heer Meulenbelt heeft een brief ontvangen dat KVK van plan is de stichting te ontbinden. Hij wil weten wat er moet gebeuren om dat te voorkomen. Er is een nieuw bestuur en een nieuw adres.",
 				"client": "{{object:kvk-client-buurtkracht.id}}",
 				"contact": "{{object:kvk-contact-joris.id}}",
@@ -722,12 +1003,13 @@
 			}
 		},
 		{
-			"key": "kvk-interactie-joris-mail",
+			"key": "kvk-contactmoment-joris-mail",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "E-mail van Joris Meulenbelt over de brief",
+				"reference": "KC-2026-2208",
 				"description": "Inkomende e-mail met een kopie van de brief en de namen van het nieuwe bestuur.",
 				"direction": "inbound",
 				"channel": "email",
@@ -739,16 +1021,17 @@
 				"assignee": "{{cast:bas.uid}}",
 				"occurredAt": "{{datetime:-2 08:40}}",
 				"duration": "PT10M",
-				"parentTicket": "{{object:kvk-ticket-joris-brief-ontbinding.id}}"
+				"parentTicket": "{{object:kvk-vraag-joris-brief-ontbinding.id}}"
 			}
 		},
 		{
-			"key": "kvk-interactie-joris-terugbellen",
+			"key": "kvk-contactmoment-joris-terugbellen",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "Teruggebeld naar Joris Meulenbelt",
+				"reference": "KC-2026-2212",
 				"description": "Uitgelegd dat het nieuwe bestuur en het nieuwe adres met de juiste formulieren worden ingeschreven en dat Handhaving de brief dan intrekt.",
 				"direction": "outbound",
 				"channel": "telefoon",
@@ -760,16 +1043,17 @@
 				"assignee": "{{cast:bas.uid}}",
 				"occurredAt": "{{datetime:-1 10:15}}",
 				"duration": "PT8M",
-				"parentTicket": "{{object:kvk-ticket-joris-brief-ontbinding.id}}"
+				"parentTicket": "{{object:kvk-vraag-joris-brief-ontbinding.id}}"
 			}
 		},
 		{
-			"key": "kvk-ticket-fenna-uittreksel",
+			"key": "kvk-vraag-fenna-uittreksel",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
 				"title": "Gewaarmerkt uittreksel niet ontvangen",
+				"reference": "KC-2026-2214",
 				"description": "Mevrouw Roelofs heeft een digitaal gewaarmerkt uittreksel besteld voor haar bank, maar het niet per e-mail ontvangen.",
 				"client": "{{object:kvk-client-goudenkorst.id}}",
 				"contactsUid": "{{cast:fenna.contactsUid}}",
@@ -784,12 +1068,13 @@
 			}
 		},
 		{
-			"key": "kvk-interactie-fenna-chat",
+			"key": "kvk-contactmoment-fenna-chat",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "Chat met Fenna Roelofs over haar uittreksel",
+				"reference": "KC-2026-2215",
 				"description": "Chatgesprek via de website. Uittreksel opnieuw verstuurd.",
 				"direction": "inbound",
 				"channel": "chat",
@@ -800,99 +1085,17 @@
 				"assignee": "{{cast:esmee.uid}}",
 				"occurredAt": "{{datetime:-1 16:30}}",
 				"duration": "PT11M",
-				"parentTicket": "{{object:kvk-ticket-fenna-uittreksel.id}}"
+				"parentTicket": "{{object:kvk-vraag-fenna-uittreksel.id}}"
 			}
 		},
 		{
-			"key": "kvk-ticket-gerrit-ubo",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "request",
-				"title": "Vraag over UBO-opgave na de oprichting van de bv",
-				"description": "De heer Van Dijk vraagt of hij en zijn vrouw allebei als UBO worden ingeschreven, nu zij ieder de helft van de aandelen hebben.",
-				"client": "{{object:kvk-client-groenwerkbv.id}}",
-				"contact": "{{object:kvk-contact-gerrit.id}}",
-				"contactsUid": "{{cast:gerrit.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"status": "resolved",
-				"priority": "normal",
-				"channel": "email",
-				"category": "ubo",
-				"occurredAt": "{{datetime:-12 11:02}}",
-				"resolvedAt": "{{datetime:-11 09:30}}",
-				"resolution": "Beiden worden ingeschreven met een belang van meer dan 25 tot en met 50 procent. De notaris dient de opgave in."
-			}
-		},
-		{
-			"key": "kvk-interactie-gerrit-mail",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "interaction",
-				"title": "E-mail aan Gerrit van Dijk over de UBO-opgave",
-				"description": "Uitgaande e-mail met uitleg over de belangklassen in het UBO-register.",
-				"direction": "outbound",
-				"channel": "email",
-				"outcome": "resolved",
-				"status": "resolved",
-				"client": "{{object:kvk-client-groenwerkbv.id}}",
-				"contact": "{{object:kvk-contact-gerrit.id}}",
-				"contactsUid": "{{cast:gerrit.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"occurredAt": "{{datetime:-11 09:30}}",
-				"duration": "PT6M",
-				"parentTicket": "{{object:kvk-ticket-gerrit-ubo.id}}"
-			}
-		},
-		{
-			"key": "kvk-ticket-daphne-status",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "request",
-				"title": "Status inschrijving Groenwerk Zuiddrecht B.V.",
-				"description": "Mevrouw Kroes van het notariskantoor vraagt hoe ver de inschrijving van Groenwerk Zuiddrecht B.V. is. De backoffice heeft om een nieuwe kopie van een identiteitsbewijs gevraagd.",
-				"client": "{{object:kvk-client-notariskantoor.id}}",
-				"contact": "{{object:kvk-contact-daphne.id}}",
-				"contactsUid": "{{cast:daphne.contactsUid}}",
-				"assignee": "{{cast:esmee.uid}}",
-				"status": "awaiting_customer",
-				"priority": "normal",
-				"channel": "phone",
-				"category": "notariele-opgaven",
-				"occurredAt": "{{datetime:-19 13:45}}",
-				"slaDeadline": "{{datetime:-14 17:00}}"
-			}
-		},
-		{
-			"key": "kvk-interactie-daphne-telefoon",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "interaction",
-				"title": "Telefoongesprek met Daphne Kroes over een opgave",
-				"description": "Inkomend gesprek. Uitgelegd dat de termijn stilstaat tot de nieuwe kopie van het identiteitsbewijs binnen is.",
-				"direction": "inbound",
-				"channel": "telefoon",
-				"outcome": "handled",
-				"status": "resolved",
-				"client": "{{object:kvk-client-notariskantoor.id}}",
-				"contact": "{{object:kvk-contact-daphne.id}}",
-				"contactsUid": "{{cast:daphne.contactsUid}}",
-				"assignee": "{{cast:esmee.uid}}",
-				"occurredAt": "{{datetime:-19 13:45}}",
-				"duration": "PT7M",
-				"parentTicket": "{{object:kvk-ticket-daphne-status.id}}"
-			}
-		},
-		{
-			"key": "kvk-ticket-bram-turboliquidatie",
+			"key": "kvk-vraag-bram-turboliquidatie",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
 				"title": "Vraag over turboliquidatie van Kwakkel Advies B.V.",
+				"reference": "KC-2026-2181",
 				"description": "De heer Kwakkel wil zijn bv opheffen. Er is geen vermogen meer. Hij vraagt of dat met een turboliquidatie kan.",
 				"client": "{{object:kvk-client-kwakkel.id}}",
 				"contact": "{{object:kvk-contact-bram.id}}",
@@ -904,16 +1107,17 @@
 				"category": "uitschrijven",
 				"occurredAt": "{{datetime:-8 10:20}}",
 				"resolvedAt": "{{datetime:-8 10:38}}",
-				"resolution": "Uitgelegd dat eerst de jaarrekening 2025 gedeponeerd moet worden. Daarna kan hij als bewaarder van de boeken de turboliquidatie online doorgeven, met het ontbindingsbesluit en de balans."
+				"resolution": "Uitgelegd dat eerst de jaarrekening 2025 gedeponeerd moet worden (HR-2026-0349, te laat). Daarna kan hij als bewaarder van de boeken de turboliquidatie online doorgeven (HR-2026-0405), met het ontbindingsbesluit en de balans."
 			}
 		},
 		{
-			"key": "kvk-interactie-bram-telefoon",
+			"key": "kvk-contactmoment-bram-telefoon",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "Telefoongesprek met Bram Kwakkel over opheffen",
+				"reference": "KC-2026-2182",
 				"description": "Inkomend gesprek over turboliquidatie en de ontbrekende jaarrekening.",
 				"direction": "inbound",
 				"channel": "telefoon",
@@ -925,16 +1129,17 @@
 				"assignee": "{{cast:bas.uid}}",
 				"occurredAt": "{{datetime:-8 10:20}}",
 				"duration": "PT18M",
-				"parentTicket": "{{object:kvk-ticket-bram-turboliquidatie.id}}"
+				"parentTicket": "{{object:kvk-vraag-bram-turboliquidatie.id}}"
 			}
 		},
 		{
-			"key": "kvk-ticket-katja-afschermen-spoed",
+			"key": "kvk-vraag-katja-afschermen-spoed",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
 				"title": "Spoed: afschermen bezoekadres na bedreiging",
+				"reference": "KC-2026-2225",
 				"description": "Mevrouw Lindner wordt via sociale media bedreigd. Zij stuurt het formulier afschermen bij dreiging met een kopie van de aangifte en vraagt het bezoekadres van de vestiging met spoed af te schermen.",
 				"client": "{{object:kvk-client-nordlicht.id}}",
 				"contact": "{{object:kvk-contact-katja.id}}",
@@ -950,12 +1155,13 @@
 			}
 		},
 		{
-			"key": "kvk-interactie-katja-mail",
+			"key": "kvk-contactmoment-katja-mail",
 			"register": "pipelinq",
 			"schema": "ticket",
 			"data": {
 				"ticketType": "interaction",
 				"title": "E-mail van Katja Lindner met spoedverzoek",
+				"reference": "KC-2026-2226",
 				"description": "Inkomende e-mail met spoed in het onderwerp, het formulier en de aangifte als bijlage.",
 				"direction": "inbound",
 				"channel": "email",
@@ -967,47 +1173,7 @@
 				"assignee": "{{cast:esmee.uid}}",
 				"occurredAt": "{{datetime:0 08:05}}",
 				"duration": "PT5M",
-				"parentTicket": "{{object:kvk-ticket-katja-afschermen-spoed.id}}"
-			}
-		},
-		{
-			"key": "kvk-klacht-tim-uitgeschreven",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "complaint",
-				"title": "Klacht over uitschrijving zonder dat ik het wist",
-				"description": "De heer Bos is uitgeschreven omdat hij niet reageerde op een brief. Hij zegt die brief nooit te hebben gezien en vindt dat KVK hem ook had moeten mailen.",
-				"client": "{{object:kvk-client-klusbedrijf.id}}",
-				"contactsUid": "{{cast:tim.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"status": "new",
-				"priority": "normal",
-				"channel": "phone",
-				"category": "klacht",
-				"complaintCategory": "communication",
-				"occurredAt": "{{datetime:0 11:20}}",
-				"slaDeadline": "{{datetime:42 17:00}}"
-			}
-		},
-		{
-			"key": "kvk-interactie-tim-klacht",
-			"register": "pipelinq",
-			"schema": "ticket",
-			"data": {
-				"ticketType": "interaction",
-				"title": "Telefoongesprek met Tim Bos over zijn uitschrijving",
-				"description": "Inkomend gesprek. Klacht vastgelegd en uitgelegd dat de uitschrijving binnen zes weken teruggedraaid kan worden met bewijs dat het bedrijf actief is.",
-				"direction": "inbound",
-				"channel": "telefoon",
-				"outcome": "followUpAction",
-				"status": "resolved",
-				"client": "{{object:kvk-client-klusbedrijf.id}}",
-				"contactsUid": "{{cast:tim.contactsUid}}",
-				"assignee": "{{cast:bas.uid}}",
-				"occurredAt": "{{datetime:0 11:20}}",
-				"duration": "PT14M",
-				"parentTicket": "{{object:kvk-klacht-tim-uitgeschreven.id}}"
+				"parentTicket": "{{object:kvk-vraag-katja-afschermen-spoed.id}}"
 			}
 		},
 		{
@@ -1017,6 +1183,7 @@
 			"data": {
 				"ticketType": "complaint",
 				"title": "Factuur inschrijfvergoeding twee keer ontvangen",
+				"reference": "KC-2026-1870",
 				"description": "Mevrouw Roelofs heeft de factuur voor de inschrijfvergoeding twee keer per e-mail gekregen en wil zeker weten dat zij maar één keer betaalt.",
 				"client": "{{object:kvk-client-fenna.id}}",
 				"contactsUid": "{{cast:fenna.contactsUid}}",
@@ -1025,10 +1192,32 @@
 				"priority": "low",
 				"channel": "email",
 				"category": "klacht",
-				"complaintCategory": "billing",
 				"occurredAt": "{{datetime:-30 15:10}}",
+				"complaintCategory": "billing",
 				"resolvedAt": "{{datetime:-29 10:00}}",
 				"resolution": "De tweede factuur is ingetrokken. Excuses aangeboden."
+			}
+		},
+		{
+			"key": "kvk-klacht-lars-wachttijd",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "complaint",
+				"title": "Klacht over de wachttijd aan de telefoon",
+				"reference": "KC-2026-2190",
+				"description": "De heer Bergmann heeft drie keer twintig minuten in de wacht gestaan met een vraag over de inschrijving van de Nederlandse vestiging en vindt dat te lang.",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contact": "{{object:kvk-contact-lars.id}}",
+				"contactsUid": "{{cast:lars.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "new",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "klacht",
+				"occurredAt": "{{datetime:-4 13:30}}",
+				"complaintCategory": "service",
+				"slaDeadline": "{{datetime:38 17:00}}"
 			}
 		}
 	]

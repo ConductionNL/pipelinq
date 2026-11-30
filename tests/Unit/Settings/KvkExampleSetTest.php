@@ -101,6 +101,21 @@ class KvkExampleSetTest extends TestCase {
 	}//end testEveryChannelIsOffered()
 
 	/**
+	 * Every ticket has its own KC reference, so the reference listener draws none.
+	 *
+	 * @return void
+	 */
+	public function testEveryTicketHasItsOwnReference(): void {
+		$references = array_column(self::tickets(), 'reference');
+
+		self::assertCount(expectedCount: count(self::tickets()), haystack: $references);
+		self::assertSame(expected: $references, actual: array_values(array_unique($references)));
+		foreach ($references as $reference) {
+			self::assertMatchesRegularExpression(pattern: '/^KC-\d{4}-\d{4}$/', string: $reference);
+		}
+	}//end testEveryTicketHasItsOwnReference()
+
+	/**
 	 * Every contact moment hangs under a question of the set.
 	 *
 	 * @return void
