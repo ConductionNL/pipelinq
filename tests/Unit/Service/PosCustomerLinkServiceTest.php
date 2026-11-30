@@ -76,6 +76,7 @@ class PosCustomerLinkServiceTest extends TestCase {
 			appConfig: $this->appConfig,
 			logger: $logger,
 			objectService: $this->objectService,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
 	}//end setUp()

@@ -276,12 +276,13 @@ class PosStaffServiceTest extends TestCase {
 
 		// Both services read the SAME in-memory store: the staff service looks
 		// its role up through the role service, so handing either of them an
-		// unprogrammed mock makes every lookup return null ("POS-rol niet
-		// gevonden") rather than exercising the behaviour under test.
+		// unprogrammed mock makes every lookup return null ("POS role not
+		// found") rather than exercising the behaviour under test.
 		$this->roleService = new PosRoleService(
 			appConfig: $this->appConfig,
 			logger: $logger,
 			objectService: $this->os,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
 		$this->service = new PosStaffService(

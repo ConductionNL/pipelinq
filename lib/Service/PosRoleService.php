@@ -39,6 +39,7 @@ use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -64,11 +65,13 @@ class PosRoleService implements PosRoleServiceInterface {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param ObjectServiceInterface $objectService OpenRegister's published object service.
+	 * @param IL10N                  $l10n          Translates the refusals.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -121,7 +124,7 @@ class PosRoleService implements PosRoleServiceInterface {
 		}
 
 		if ($object === null) {
-			throw new OCSNotFoundException('POS-rol niet gevonden.');
+			throw new OCSNotFoundException($this->l10n->t('POS role not found.'));
 		}
 
 		return $this->toArray(object: $object);
@@ -146,7 +149,7 @@ class PosRoleService implements PosRoleServiceInterface {
 	public function saveRole(array $data, string $id = ''): array {
 		$name = trim((string)($data['name'] ?? ''));
 		if ($name === '') {
-			throw new OCSBadRequestException('Rolnaam is verplicht.');
+			throw new OCSBadRequestException($this->l10n->t('A role name is required.'));
 		}
 
 		$max = (int)($data['maxDiscountPercent'] ?? 0);
@@ -203,7 +206,7 @@ class PosRoleService implements PosRoleServiceInterface {
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Pipelinq: failed to delete posRole', ['exception' => $e->getMessage()]);
-			throw new OCSNotFoundException('POS-rol kon niet worden verwijderd.');
+			throw new OCSNotFoundException($this->l10n->t('The POS role could not be deleted.'));
 		}
 	}//end deleteRole()
 

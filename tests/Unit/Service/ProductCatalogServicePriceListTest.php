@@ -95,7 +95,7 @@ class ProductCatalogServicePriceListTest extends TestCase {
 			}
 		);
 
-		return new ProductCatalogService($appConfig, $this->createMock(LoggerInterface::class), objectService: $objects);
+		return new ProductCatalogService($appConfig, $this->createMock(LoggerInterface::class), objectService: $objects, l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this));
 	}//end service()
 
 	/**

@@ -604,6 +604,7 @@ class PosCustomerControllerTest extends TestCase {
 		$service = new PosCustomerLinkService($appConfig,
 			$this->createMock(LoggerInterface::class),
 			objectService: $objectService,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
 		return new PosCustomerController($request,

@@ -187,7 +187,8 @@ class QuoteSenderTest extends TestCase {
 		$catalog = new ProductCatalogService(
 			appConfig: $config,
 			logger: $logger,
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 
