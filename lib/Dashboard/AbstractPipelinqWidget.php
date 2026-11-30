@@ -64,7 +64,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
-	 * @spec openspec/changes/dashboard-widgets-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
 		// Only the widget's small registrar: Nextcloud runs load() for every enabled
