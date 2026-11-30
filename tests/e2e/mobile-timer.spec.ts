@@ -63,6 +63,15 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		).toBeTruthy()
 		const body = await made.json()
 		clientId = String(body.id ?? body['@self']?.id ?? body.uuid)
+
+		// The leaf books onto a task under the object's linked TimeManager
+		// client and answers 409 without one (coordinator decision 29 Nov,
+		// option a). Link one the way the client's Time tab does.
+		const linked = await api.post(`${CLIENTS}/${clientId}/time-tracker/new`, { data: { name: clientName } })
+		expect(
+			linked.ok(),
+			`linking a TimeManager client: ${linked.status()} ${(await linked.text()).slice(0, 300)}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -164,5 +173,11 @@ test.describe('mobile timer at 375 px, offline and back', () => {
 		)
 		expect(replay.status).toBeLessThan(300)
 		expect(replay.body).toEqual(first)
+
+		// The leaf holds exactly one time entry for the capture.
+		const listed = await api.get(`${CLIENTS}/${clientId}/time-tracker`)
+		expect(listed.ok(), `listing the leaf: ${listed.status()}`).toBeTruthy()
+		const entries = ((await listed.json()).results ?? []).filter((row: { kind?: string }) => row.kind === 'time')
+		expect(entries, 'the leaf does not hold exactly one time entry').toHaveLength(1)
 	})
 })
