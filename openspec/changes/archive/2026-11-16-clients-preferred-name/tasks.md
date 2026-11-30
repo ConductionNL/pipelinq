@@ -14,7 +14,7 @@
 - [x] 1.4 CTI screen pop shows the preferred name first for a matched caller
   - Verify: Vitest on the screen pop component with and without a preferred name
   - Built: `ScreenPopModal` shows the preferred name in bold with the full name under it; a caller without one shows the full name only. Test: `tests/vitest/preferredName.spec.js`. The matcher returns whole records, so `preferredName` reaches the modal without a server change.
-  - Found, not fixed here: nothing on development mounts `ScreenPopModal` or calls `ctiApi.screenPop()`. The list of matched callers has no caller until the incoming-call card of board PqInkomendGesprek is built.
+  - Found, not fixed here: nothing on development mounts `ScreenPopModal` or calls `ctiApi.screenPop()`. The list of matched callers has no caller until the incoming-call card of board PqIncomingCall is built.
 - [x] 1.5 `TemplateRenderer` variable `preferredName` with the full name fallback
   - Verify: PHPUnit on `render()` with and without the value
   - Built: `TemplateRenderer::withPreferredName()`, called by `render()`; falls back to `fullName`, then `name`. Test: `TemplateRendererTest::testPreferredNameFallsBackToTheFullName`. `render()`'s one caller (`BerichtenboxService`) passes the variables it is handed; its only caller, `BerichtenboxZaakStatusListener`, knows the recipient by BSN and hands no name, and it cannot fire today (no `zaak_schema` key is written). So this path renders the variable empty until a caller supplies a name.

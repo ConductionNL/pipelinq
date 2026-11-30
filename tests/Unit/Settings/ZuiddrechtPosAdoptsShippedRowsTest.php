@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqBeheerKassa: the Zuiddrecht set sets pipelinq's own
+ * Example data for PqAdminPointOfSale: the Zuiddrecht set sets pipelinq's own
  * shipped tender types, till roles and payment providers instead of adding
  * its own, so each shows once.
  *

@@ -98,7 +98,7 @@ report no error.
 The system MUST look the caller of an inbound call up by number and offer the
 agent the matching record. The agent opens it from the incoming-call card
 (REQ-CTI-012); the browser does not navigate by itself, because board
-PqInkomendGesprek draws a card the agent acts on.
+PqIncomingCall draws a card the agent acts on.
 
 **Feature tier**: MVP
 

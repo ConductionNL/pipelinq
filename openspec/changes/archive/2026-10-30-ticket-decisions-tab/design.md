@@ -4,7 +4,7 @@ Read at pipelinq development `c9c6a728d` and decidiq development `d49a5ef2` (8 O
 
 ## Screen
 
-Board **PqTicketBesluitvorming** on canvas part 1 (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a; local copy `zuiddrecht/v2/project/PqTicketBesluitvorming.dc.html`): "Decisions on a ticket; create a proposal."
+Board **PqTicketDecisions** on canvas part 1 (https://claude.ai/artifact/5NkFW28vZUUij43xzxHg5a; local copy `zuiddrecht/v2/project/PqTicketDecisions.dc.html`): "Decisions on a ticket; create a proposal."
 
 | Where | What it shows |
 |---|---|

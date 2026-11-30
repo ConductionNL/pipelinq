@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketBewerken: the edit dialog draws Titel across both columns,
+ * Board PqEditTicket: the edit dialog draws Titel across both columns,
  * then Omschrijving (three lines) and Bericht aan de klant (two lines) as
  * multi-line fields across both columns. A field override naming the
  * `textarea` widget makes CnFormDialog draw a textarea and span it over both

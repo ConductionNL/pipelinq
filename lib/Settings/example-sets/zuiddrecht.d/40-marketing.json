@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's marketing in the Zuiddrecht set: segments, mailing lists and their subscribers, newsletters with their templates (the Straatfeestseizoen newsletter is declared in 83-straatfeest-ab-test.json, after its variant A template), and journeys, as PqMailinglijst, PqNieuwsbrieven, PqNieuwsbriefPrestaties, PqJourneys and PqJourney draw them.",
+	"$comment": "pipelinq's marketing in the Zuiddrecht set: segments, mailing lists and their subscribers, newsletters with their templates (the Straatfeestseizoen newsletter is declared in 83-straatfeest-ab-test.json, after its variant A template), and journeys, as PqMailingList, PqNewsletters, PqNewsletterPerformance, PqJourneys and PqJourney draw them.",
 	"objects": [
 		{
 			"key": "segment-verenigingen",

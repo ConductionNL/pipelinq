@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqNieuwsbrieven: under each newsletter the line names its audience,
+ * Board PqNewsletters: under each newsletter the line names its audience,
  * "Segment: verenigingen in Zuiddrecht · 412 contacten" or "Mailinglijst:
  * Afvalnieuws · 2.180 abonnees", read through nc-vue's `secondaryRefs`.
  *

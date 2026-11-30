@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkAppointmentPageController.
  *
  * The page the booker of an appointment made through a booking link opens
- * from the address in their confirmation mail (board PqBoekingslink look):
+ * from the address in their confirmation mail (board PqBookingLink look):
  * the appointment with Pick another moment and Cancel appointment. Cancel
  * cancels it; Pick another moment cancels it and sends the booker to the week
  * of the same link to book a new moment. Both are a form post, so a mail

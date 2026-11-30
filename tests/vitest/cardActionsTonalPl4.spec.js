@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqService and PqZRapport draw "Stappen bewerken" and "Opnieuw
+ * Boards PqService and PqZReport draw "Stappen bewerken" and "Opnieuw
  * doorgeven aan shillinq" as the light-blue tonal card pill, which the
  * library's `cn-button--tonal` draws. Read from the sources, since the look
  * itself is the library's stylesheet.

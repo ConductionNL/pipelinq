@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkChoices.
  *
  * What the owner of a booking link lets the other person choose (board
- * PqBoekingslink, "What the other person can choose"): the length of the
+ * PqBookingLink, "What the other person can choose"): the length of the
  * appointment (15, 30 or 60 minutes), the window it falls in (working hours,
  * Monday to Friday 9:00 to 17:00, or 9:00 to 16:00 and not on Friday) and how
  * the meeting takes place (phone or video, the other person chooses; phone

@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - My booking link (board PqBoekingslink, left half): the signed-in user's
+  - My booking link (board PqBookingLink, left half): the signed-in user's
   - personal booking link with copy and send by email, the note that the
   - calendar itself stays private, switching the link off, and what the
   - other person can choose (duration, window, how), and the appointments
@@ -140,7 +140,7 @@ export default {
 
 	computed: {
 		/**
-		 * The three choices as board PqBoekingslink draws them.
+		 * The three choices as board PqBookingLink draws them.
 		 *
 		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 		 * @return {Array<{choice: string, label: string, options: Array<{value: string|number, label: string}>}>} The groups.
@@ -173,7 +173,7 @@ export default {
 		},
 
 		/**
-		 * How the link goes into a ticket reply (board PqBoekingslink "In een ticketantwoord zetten").
+		 * How the link goes into a ticket reply (board PqBookingLink "In een ticketantwoord zetten").
 		 *
 		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
 		 * @return {string} The hint, naming the saved reply placeholder.

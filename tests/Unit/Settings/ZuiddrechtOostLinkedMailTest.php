@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for PqOrganisatie: Buurtvereniging Oost has the subsidy mail
+ * Example data for PqOrganisation: Buurtvereniging Oost has the subsidy mail
  * Fatma Yildiz linked to it, as the Activiteit card ("e-mail, gekoppeld") and
  * the E-mails card draw it.
  *

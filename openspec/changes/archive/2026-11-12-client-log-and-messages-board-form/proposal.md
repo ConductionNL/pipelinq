@@ -2,7 +2,7 @@
 
 ## Why
 
-pl6 on :8080 (PqKlant, PqOrganisatie): "Berichten" printed its title 24/600 where the board draws a 17/700 card title,
+pl6 on :8080 (PqCustomer, PqOrganisation): "Berichten" printed its title 24/600 where the board draws a 17/700 card title,
 and "Contactmoment registreren" floated each label inside a 34px Nextcloud field with 13px grey labels on its selects
 and 34px buttons. The boards draw both cards as board forms: labels 14/600 6px above 40px fields, text areas three
 lines at 1.5, buttons 40px.

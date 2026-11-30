@@ -4,7 +4,7 @@
  * Pipelinq ClientBusinessReader.
  *
  * What a client does business on, in sentences for the client page's side
- * card (boards PqKlant "Projecten en facturering" and PqOrganisatie
+ * card (boards PqCustomer "Projecten en facturering" and PqOrganisation
  * "Verkoop, contracten en facturering"): the open leads, the running
  * contracts, the projects in planninq and the invoices in shillinq, with a
  * link to shillinq. Read only and soft: an app that is not there leaves

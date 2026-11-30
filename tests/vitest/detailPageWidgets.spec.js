@@ -80,7 +80,7 @@ describe('contact detail', () => {
 		])
 	})
 
-	it('opens on Overview and ends on History (board PqContactpersoon)', () => {
+	it('opens on Overview and ends on History (board PqContactPerson)', () => {
 		const tabs = widget(contact, 'contact-panels').content.tabs
 		expect(tabs[0].widgetId).toBe('contact-overview')
 		expect(tabs[tabs.length - 1].widgetId).toBe('contact-history')

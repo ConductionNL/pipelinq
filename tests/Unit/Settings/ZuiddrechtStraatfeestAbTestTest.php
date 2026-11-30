@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for PqNieuwsbriefABTest: the Straatfeestseizoen newsletter is an
+ * Example data for PqNewsletterABTest: the Straatfeestseizoen newsletter is an
  * A/B test whose two arms are large enough, and far enough apart, for the page
  * to show its verdict and the "Hogere klikratio" pill on variant B.
  *

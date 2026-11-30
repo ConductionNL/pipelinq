@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * In a call board PqWerkplekKlant draws its three columns 332 / 415 / 332
+ * In a call board PqWorkspaceCustomer draws its three columns 332 / 415 / 332
  * wide, not three equal shares. The in-call layout weighs its column groups
  * (nextcloud-vue dashboard-column-weights); the page's own layout keeps the
  * twelve shares.
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 
-describe('werkplek in-call column widths (PqWerkplekKlant)', () => {
+describe('werkplek in-call column widths (PqWorkspaceCustomer)', () => {
 	const entry = (page.config.layoutWhen || [])[0]
 
 	it('weighs the three column groups as the board draws them, card plus its two 10px margins', () => {

@@ -10,8 +10,8 @@ Hydra change `admin-settings-tabs` (ADR-004 Settings, row 3 for pipelinq) asks e
 - Each tab owns its state and reads: the lead sources and request channels (Algemeen), the xWiki fields, status check and save (Koppelingen), the Shillinq detection (Koppelingen), the label rename address (Marketing), the integriq address and connection kinds (Integraties).
 - The root keeps the shell, the tab table, the address handling, the one settings read and the re-import; it hands the configuration to the open tab (`config`, `isAdmin`, `isConfigured`) and takes back what a tab saved (`configChange`, `sectionSaved`).
 - The xWiki status check runs when Koppelingen opens for an administrator, no longer on every load.
-- The tabs, their ids, their sections and the drawn page stay as they are (boards PqBeheer*).
+- The tabs, their ids, their sections and the drawn page stay as they are (boards PqAdmin*).
 
 ## Not in this change
 
-- Folding `pos-lookup` into `pos` (the hydra table: "if the board agrees"): board PqKassaKlantzoeken still draws it as its own tab.
+- Folding `pos-lookup` into `pos` (the hydra table: "if the board agrees"): board PqPointOfSaleCustomerSearch still draws it as its own tab.

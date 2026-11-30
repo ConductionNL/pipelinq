@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The send message dialog (board PqBerichtSturen) says per channel whether the contact consented, and only an opt-in reads as fine.
+The send message dialog (board PqSendMessage) says per channel whether the contact consented, and only an opt-in reads as fine.
 
 ## Requirements
 

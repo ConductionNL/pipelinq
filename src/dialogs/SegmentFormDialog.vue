@@ -418,7 +418,7 @@ export default {
 	grid-column: 1 / -1;
 }
 
-/* The label above the field, as board PqSegmentBouwer draws it. */
+/* The label above the field, as board PqSegmentBuilder draws it. */
 .segment-form__field {
 	display: flex;
 	flex-direction: column;

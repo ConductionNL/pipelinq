@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqWeekoverzicht: the page header is the shared page header with
+ * Board PqWeekOverview: the page header is the shared page header with
  * "Opnieuw samenstellen" and the buildiq button, the agent line says when
  * the agent wrote the summary, and the Dutch strings are in the catalogue.
  *
@@ -55,7 +55,7 @@ async function mountPage() {
 	return wrapper
 }
 
-describe('the weekly review as board PqWeekoverzicht', () => {
+describe('the weekly review as board PqWeekOverview', () => {
 	it('uses the shared page header with Compose again and the buildiq button', async () => {
 		const wrapper = await mountPage()
 		const header = wrapper.find('.cn-page-header')

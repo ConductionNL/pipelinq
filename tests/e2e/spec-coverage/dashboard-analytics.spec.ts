@@ -66,7 +66,7 @@ test('Dashboard: analytics KPIs render as individual widgets, no Unified Analyti
 	await openOperational(page)
 
 	const content = page.locator('#content-vue')
-	// Board PqOperationeel: every analytics figure is its own tile.
+	// Board PqOperations: every analytics figure is its own tile.
 	for (const tile of ['Lead conversion', 'Average request turnaround', 'Contacts']) {
 		await expect(content.getByRole('region', { name: tile, exact: true })).toBeVisible({
 			timeout: 15000,
@@ -85,7 +85,7 @@ test('Dashboard: the page Period switch drives the analytics period, no per-widg
 }) => {
 	await openOperational(page)
 
-	// Board PqOperationeel draws one Period switch in the page head; the
+	// Board PqOperations draws one Period switch in the page head; the
 	// charts carry no date chip of their own.
 	const content = page.locator('#content-vue')
 	const period = content.getByRole('group', { name: 'Period', exact: true })

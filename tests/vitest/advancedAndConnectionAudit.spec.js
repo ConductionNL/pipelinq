@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqGeavanceerdHub and PqVerbindingscontrole: the Advanced links
+ * Boards PqAdvancedHub and PqConnectionCheck: the Advanced links
  * page and the connection audit as a board-look index.
  *
  * @spec openspec/changes/advanced-hub-and-connection-audit-board/specs/board-look/spec.md#requirement-the-connection-audit-reads-as-its-board
@@ -113,7 +113,7 @@ describe('the connection audit', () => {
 		)
 	})
 
-	it('draws no row checkboxes and the board search placeholder (board PqVerbindingscontrole)', () => {
+	it('draws no row checkboxes and the board search placeholder (board PqConnectionCheck)', () => {
 		expect(audit.config.selectable).toBe(false)
 		expect(audit.config.searchPlaceholder).toBe('Search a client or username')
 		expect(nl['Search a client or username']).toBe('Zoek een klant of gebruikersnaam')

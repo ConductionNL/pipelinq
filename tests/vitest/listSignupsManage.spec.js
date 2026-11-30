@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Manage a list's sign-ups from the list (board PqMailinglijst "Aanmeldingen
+ * Manage a list's sign-ups from the list (board PqMailingList "Aanmeldingen
  * beheren"): send the list's own confirmation link, or take a known member off.
  *
  * @spec openspec/specs/marketing-lists/spec.md#requirement-a-list-s-sign-ups-are-managed-from-the-list

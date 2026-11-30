@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqZRapport's Boekhouding card: a note on who keeps the books, the
+ * Board PqZReport's Boekhouding card: a note on who keeps the books, the
  * bookkeeping status and journal entry id, the button that passes the day on
  * again, and the VAT and payment tables with their amounts on the right.
  *

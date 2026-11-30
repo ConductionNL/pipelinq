@@ -3,7 +3,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   -
   - Link each question of a Nextcloud Forms form to a field of the destination
-  - (board PqIntakeFormulier, "Koppeling: per vraag het veld van het
+  - (board PqIntakeForm, "Koppeling: per vraag het veld van het
   - verzoek"). One row per question as Forms holds it now; a linked question
   - that is no longer on the form shows as unknown, with a way to take it out.
   - Saving writes the form's mapping; the server checks the binding again.

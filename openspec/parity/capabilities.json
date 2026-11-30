@@ -1059,9 +1059,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqKlantNieuw",
-					"LijstKaarten"
+					"PqCustomer",
+					"PqNewCustomer",
+					"ListCards"
 				]
 			}
 		},
@@ -1099,8 +1099,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOrganisatie",
-					"PqOrganisaties"
+					"PqOrganisation",
+					"PqOrganisations"
 				]
 			}
 		},
@@ -1135,9 +1135,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOrganisatie",
-					"PqContacten",
-					"PqContactpersoon"
+					"PqOrganisation",
+					"PqContacts",
+					"PqContactPerson"
 				]
 			}
 		},
@@ -1182,8 +1182,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1217,7 +1217,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlantNieuw"
+				"board": "PqNewCustomer"
 			}
 		},
 		{
@@ -1329,10 +1329,10 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqContacten",
-					"PqContactenImporteren",
-					"PqContactpersoon"
+					"PqCustomer",
+					"PqContacts",
+					"PqImportContacts",
+					"PqContactPerson"
 				]
 			}
 		},
@@ -1367,7 +1367,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactenImporteren"
+				"board": "PqImportContacts"
 			}
 		},
 		{
@@ -1407,7 +1407,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContactenImporteren"
+					"PqImportContacts"
 				]
 			}
 		},
@@ -1442,7 +1442,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContacten"
+					"PqContacts"
 				]
 			}
 		},
@@ -1480,8 +1480,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1518,8 +1518,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"LijstKaarten",
-					"PqKlant"
+					"ListCards",
+					"PqCustomer"
 				]
 			}
 		},
@@ -1555,7 +1555,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqOrganisatie"
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1591,7 +1591,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqOrganisatiesVerrijken"
+					"PqEnrichOrganisations"
 				]
 			}
 		},
@@ -1626,7 +1626,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -1701,9 +1701,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqKlantNieuw"
+					"PqCustomer",
+					"PqOrganisation",
+					"PqNewCustomer"
 				]
 			}
 		},
@@ -1741,8 +1741,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1777,8 +1777,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantNieuw",
-					"PqKlant"
+					"PqNewCustomer",
+					"PqCustomer"
 				]
 			}
 		},
@@ -1959,8 +1959,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1999,7 +1999,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqLead",
-					"PqBeheer"
+					"PqAdmin"
 				]
 			}
 		},
@@ -2076,7 +2076,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2112,7 +2112,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2219,7 +2219,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2329,7 +2329,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqVerkoopoverzicht"
+				"board": "PqSalesOverview"
 			}
 		},
 		{
@@ -2369,7 +2369,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqBeheerMarketing"
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -2439,7 +2439,7 @@
 			},
 			"screen": {
 				"board": null,
-				"reason": "no screen: a Nextcloud notification; which notifications reach you is chosen on PqPersoonlijk (row work-notification-choice)"
+				"reason": "no screen: a Nextcloud notification; which notifications reach you is chosen on PqPersonal (row work-notification-choice)"
 			}
 		},
 		{
@@ -2479,7 +2479,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqLead",
-					"PqVerkoopoverzicht"
+					"PqSalesOverview"
 				]
 			}
 		},
@@ -2665,8 +2665,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqWerkplekKlant"
+					"PqTicketLogContact",
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -2704,8 +2704,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -2743,7 +2743,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContactmomenten",
+					"PqContactMoments",
 					"PqReports"
 				]
 			}
@@ -2782,8 +2782,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqInkomendGesprek",
-					"PqGesprekNieuwContact"
+					"PqIncomingCall",
+					"PqCallNewContact"
 				]
 			}
 		},
@@ -2818,7 +2818,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -2852,7 +2852,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -2888,7 +2888,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqGesprekAfronden"
+				"board": "PqCallOutcome"
 			}
 		},
 		{
@@ -2925,9 +2925,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqSynchronisatie"
+					"PqCustomer",
+					"PqOrganisation",
+					"PqSynchronisation"
 				]
 			}
 		},
@@ -2961,7 +2961,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -2998,7 +2998,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBerichtSturen"
+				"board": "PqSendMessage"
 			}
 		},
 		{
@@ -3031,7 +3031,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBerichtSturen"
+				"board": "PqSendMessage"
 			}
 		},
 		{
@@ -3066,8 +3066,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBerichtSturen",
-					"PqContactmomenten"
+					"PqSendMessage",
+					"PqContactMoments"
 				]
 			}
 		},
@@ -3105,8 +3105,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqTicketContactmomenten"
+					"PqTicketLogContact",
+					"PqTicketContactMoments"
 				]
 			}
 		},
@@ -3175,7 +3175,7 @@
 			"note": "Own rating yes to no (corrections round 8, 2026-09-28): the survey, its invitation job and its answer page are built, but nothing sends a survey after a contact, pipelinq#2072. built.state stays built because the code shipped with openspec/changes/customer-satisfaction-closed-loop and the missing piece is one listener. Corrections round 9 (2026-09-28): own rating no next to built.state built is left on purpose. The gap rule (own rating no while built.state is not building, specified or decided-no) re-picks this row in the next pass, which decides the missing listener; no change carries it yet.",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqGesprekAfronden"
+				"board": "PqCallOutcome"
 			}
 		},
 		{
@@ -3212,7 +3212,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -3253,7 +3253,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
+					"PqNewRequest",
 					"PqTickets"
 				]
 			}
@@ -3294,8 +3294,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqAanvragen",
-					"PqAanvraagOmzetten"
+					"PqRequests",
+					"PqConvertRequest"
 				]
 			}
 		},
@@ -3330,9 +3330,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketOmzetten",
-					"PqTicketGerelateerd",
-					"PqTicketMeer"
+					"PqConvertTicket",
+					"PqTicketRelated",
+					"PqTicketMore"
 				]
 			}
 		},
@@ -3358,11 +3358,11 @@
 				"spec": "openspec/specs/ticket-decisions",
 				"requirement": "openspec/specs/ticket-decisions :: The ticket page has a Decisions tab (REQ-TDT-001)"
 			},
-			"note": "Decision 99 (8 Oct): board PqTicketBesluitvorming draws it and no row had it. decidiq owns the decisions, the leaf and the create-proposal action (decidiq openspec/specs/decidesk-contract-decision-hub REQ-DCDH-001, REQ-DCDH-008), all built; nothing new in decidiq. pipelinq places it as a tab and adds the linked case's decisions.",
+			"note": "Decision 99 (8 Oct): board PqTicketDecisions draws it and no row had it. decidiq owns the decisions, the leaf and the create-proposal action (decidiq openspec/specs/decidesk-contract-decision-hub REQ-DCDH-001, REQ-DCDH-008), all built; nothing new in decidiq. pipelinq places it as a tab and adds the linked case's decisions.",
 			"source": "spec-round-2026-10-08",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketBesluitvorming"
+				"board": "PqTicketDecisions"
 			}
 		},
 		{
@@ -3541,7 +3541,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqTicket",
-					"PqWachtrij"
+					"PqQueue"
 				]
 			}
 		},
@@ -3577,8 +3577,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
-					"PqTicketBewerken"
+					"PqNewRequest",
+					"PqEditTicket"
 				]
 			}
 		},
@@ -3616,9 +3616,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTaken",
-					"PqWerkplekKlant",
-					"PqTaak"
+					"PqTasks",
+					"PqWorkspaceCustomer",
+					"PqTask"
 				]
 			}
 		},
@@ -3657,7 +3657,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInloop"
+				"board": "PqWalkIn"
 			}
 		},
 		{
@@ -3691,7 +3691,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqWerkplekKlant"
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -3761,7 +3761,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -3798,7 +3798,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -3835,8 +3835,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTaken",
-					"PqTaak"
+					"PqTasks",
+					"PqTask"
 				]
 			}
 		},
@@ -3870,7 +3870,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -3904,7 +3904,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -3937,7 +3937,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -4074,7 +4074,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqPersoonlijk"
+				"board": "PqPersonal"
 			}
 		},
 		{
@@ -4214,7 +4214,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWeekoverzicht"
+				"board": "PqWeekOverview"
 			}
 		},
 		{
@@ -4264,7 +4264,7 @@
 			],
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBriefOpstellen"
+				"board": "PqComposeLetter"
 			}
 		},
 		{
@@ -4283,7 +4283,7 @@
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "src/manifest.json Tickets config.allowSavedViews and config.savedViewShare (save a filtered tickets list as an OpenRegister saved view and share the open one from the toolbar, board PqTicketsSelectie; tests/vitest/ticketsShareSavedView.spec.js) and MyWork widget my-saved-views of type saved-views (the bar's filters saved as views of My work with their item counts, REQ-MW-150; tests/vitest/myWorkPage.spec.js); both render nextcloud-vue's CnSavedViewsControl over OpenRegister saved views, pipelinq keeps no store of its own",
+				"evidence": "src/manifest.json Tickets config.allowSavedViews and config.savedViewShare (save a filtered tickets list as an OpenRegister saved view and share the open one from the toolbar, board PqTicketsSelection; tests/vitest/ticketsShareSavedView.spec.js) and MyWork widget my-saved-views of type saved-views (the bar's filters saved as views of My work with their item counts, REQ-MW-150; tests/vitest/myWorkPage.spec.js); both render nextcloud-vue's CnSavedViewsControl over OpenRegister saved views, pipelinq keeps no store of its own",
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "Tickets (save and share from the toolbar) and My work (Saved views panel)",
 				"readOn": "2026-11-28",
@@ -4309,7 +4309,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketsSelectie"
+				"board": "PqTicketsSelection"
 			}
 		},
 		{
@@ -4444,7 +4444,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -4471,7 +4471,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -4499,8 +4499,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"PqMijnWerkIndelen",
-					"PqMijnWerk"
+					"PqArrangeMyWork",
+					"PqMyWork"
 				]
 			}
 		},
@@ -4531,7 +4531,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4558,7 +4558,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4585,7 +4585,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -4612,7 +4612,7 @@
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4640,8 +4640,8 @@
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"PqMijnWerkIndelen",
-					"PqMijnWerk"
+					"PqArrangeMyWork",
+					"PqMyWork"
 				]
 			}
 		},
@@ -4713,9 +4713,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqNieuwsbrieven",
-					"PqVerzendmonitor"
+					"PqNewsletterWizard",
+					"PqNewsletters",
+					"PqDeliveryMonitor"
 				]
 			}
 		},
@@ -4756,7 +4756,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqSegmentBouwer"
+				"board": "PqSegmentBuilder"
 			}
 		},
 		{
@@ -4793,8 +4793,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqSjablonen"
+					"PqNewsletterWizard",
+					"PqTemplates"
 				]
 			}
 		},
@@ -4832,8 +4832,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqNieuwsbriefPrestaties"
+					"PqNewsletterWizard",
+					"PqNewsletterPerformance"
 				]
 			}
 		},
@@ -4872,7 +4872,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefPrestaties"
+				"board": "PqNewsletterPerformance"
 			}
 		},
 		{
@@ -4908,7 +4908,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMailinglijst"
+				"board": "PqMailingList"
 			}
 		},
 		{
@@ -4941,7 +4941,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMailinglijst"
+				"board": "PqMailingList"
 			}
 		},
 		{
@@ -4975,7 +4975,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5011,7 +5011,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5081,8 +5081,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqCampagne",
-					"PqCampagnes"
+					"PqCampaign",
+					"PqCampaigns"
 				]
 			}
 		},
@@ -5120,8 +5120,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefPrestaties",
-					"PqCampagne"
+					"PqNewsletterPerformance",
+					"PqCampaign"
 				]
 			}
 		},
@@ -5160,7 +5160,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqSocial",
-					"PqSocialBericht"
+					"PqSocialPost"
 				]
 			}
 		},
@@ -5194,7 +5194,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerMarketing"
+				"board": "PqAdminMarketing"
 			}
 		},
 		{
@@ -5231,8 +5231,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerMarketing",
-					"PqZoekinzicht"
+					"PqAdminMarketing",
+					"PqSearchInsights"
 				]
 			}
 		},
@@ -5271,7 +5271,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqZoekinzicht"
+				"board": "PqSearchInsights"
 			}
 		},
 		{
@@ -5308,8 +5308,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqMailinglijst",
-					"PqBeheerMarketing"
+					"PqMailingList",
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -5355,7 +5355,7 @@
 			],
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqEvenement"
+				"board": "PqEvent"
 			}
 		},
 		{
@@ -5393,7 +5393,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/marketing-block-editor (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5434,7 +5434,7 @@
 			"originUrl": "https://www.pipedrive.com/en/product-updates",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -5576,7 +5576,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketAntwoord"
+				"board": "PqTicketReply"
 			}
 		},
 		{
@@ -5817,7 +5817,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBeheerPortaal"
+				"board": "PqAdminPortal"
 			}
 		},
 		{
@@ -5997,7 +5997,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBeheerPortaal"
+				"board": "PqAdminPortal"
 			}
 		},
 		{
@@ -6034,7 +6034,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqProducten",
+					"PqProducts",
 					"PqProduct"
 				]
 			}
@@ -6138,7 +6138,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqBeheerKassa"
+					"PqAdminPointOfSale"
 				]
 			}
 		},
@@ -6177,7 +6177,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOfferte",
+					"PqQuote",
 					"PqLead"
 				]
 			}
@@ -6319,7 +6319,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContracten",
+					"PqContracts",
 					"PqContract"
 				]
 			}
@@ -6354,7 +6354,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContracten"
+				"board": "PqContracts"
 			}
 		},
 		{
@@ -6428,7 +6428,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContracten"
+				"board": "PqContracts"
 			}
 		},
 		{
@@ -6498,7 +6498,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassa"
+				"board": "PqPointOfSale"
 			}
 		},
 		{
@@ -6534,7 +6534,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassa"
+				"board": "PqPointOfSale"
 			}
 		},
 		{
@@ -6569,7 +6569,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqKassa"
+					"PqPointOfSale"
 				]
 			}
 		},
@@ -6604,8 +6604,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerKassa",
-					"PqKassa"
+					"PqAdminPointOfSale",
+					"PqPointOfSale"
 				]
 			}
 		},
@@ -6643,8 +6643,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassabon",
-					"PqKassabonnen"
+					"PqReceipt",
+					"PqReceipts"
 				]
 			}
 		},
@@ -6678,7 +6678,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassabon"
+				"board": "PqReceipt"
 			}
 		},
 		{
@@ -6715,9 +6715,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassaRetour",
-					"PqKassabon",
-					"PqKassabonnen"
+					"PqPointOfSaleReturn",
+					"PqReceipt",
+					"PqReceipts"
 				]
 			}
 		},
@@ -6752,8 +6752,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerKassa",
-					"PqKassaRetour"
+					"PqAdminPointOfSale",
+					"PqPointOfSaleReturn"
 				]
 			}
 		},
@@ -6788,8 +6788,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassadienst",
-					"PqKassadiensten"
+					"PqTillShift",
+					"PqTillShifts"
 				]
 			}
 		},
@@ -6823,7 +6823,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassadienst"
+				"board": "PqTillShift"
 			}
 		},
 		{
@@ -6860,8 +6860,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqZRapport",
-					"PqZRapporten"
+					"PqZReport",
+					"PqZReports"
 				]
 			}
 		},
@@ -6895,7 +6895,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqZRapporten"
+				"board": "PqZReports"
 			}
 		},
 		{
@@ -6928,7 +6928,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassaAudit"
+				"board": "PqPointOfSaleAudit"
 			}
 		},
 		{
@@ -6962,8 +6962,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassa",
-					"PqKassaKlantzoeken"
+					"PqPointOfSale",
+					"PqPointOfSaleCustomerSearch"
 				]
 			}
 		},
@@ -6997,7 +6997,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqLoyaliteit"
+				"board": "PqLoyalty"
 			}
 		},
 		{
@@ -7030,7 +7030,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqKassaAfrekenen"
+				"board": "PqPointOfSaleCheckout"
 			}
 		},
 		{
@@ -7063,7 +7063,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqLoyaliteit"
+				"board": "PqLoyalty"
 			}
 		},
 		{
@@ -7096,7 +7096,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqKassaAfrekenen"
+				"board": "PqPointOfSaleCheckout"
 			}
 		},
 		{
@@ -7132,7 +7132,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqVerkoopoverzicht"
+				"board": "PqSalesOverview"
 			}
 		},
 		{
@@ -7168,7 +7168,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqReports",
-					"PqOperationeel"
+					"PqOperations"
 				]
 			}
 		},
@@ -7203,8 +7203,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
-					"PqOperationeel"
+					"PqSalesOverview",
+					"PqOperations"
 				]
 			}
 		},
@@ -7440,7 +7440,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -7476,8 +7476,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefPrestaties",
-					"PqBeheerMarketing"
+					"PqNewsletterPerformance",
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -7691,7 +7691,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -7763,7 +7763,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqDashboard",
-					"PqOperationeel"
+					"PqOperations"
 				]
 			}
 		},
@@ -7900,7 +7900,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWerkplekKlant"
+				"board": "PqWorkspaceCustomer"
 			}
 		},
 		{
@@ -7936,8 +7936,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheer",
-					"PqInstellen"
+					"PqAdmin",
+					"PqSetup"
 				]
 			}
 		},
@@ -7972,7 +7972,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInstellen"
+				"board": "PqSetup"
 			}
 		},
 		{
@@ -8012,8 +8012,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
-					"PqWerkplekKlant"
+					"PqNewRequest",
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -8047,7 +8047,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -8183,7 +8183,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwVerzoek"
+				"board": "PqNewRequest"
 			}
 		},
 		{
@@ -8217,7 +8217,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketOmzetten"
+				"board": "PqConvertTicket"
 			}
 		},
 		{
@@ -8317,7 +8317,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -8458,7 +8458,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -8760,7 +8760,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqVerbindingscontrole"
+				"board": "PqConnectionCheck"
 			},
 			"note": "Renamed 8 Oct: the old name \"Keep a log of every call you made to an outside register\" did not match its evidence, which is the social follower audit of marketing-search-intelligence. The name now says what the code does; area moved to marketing, the id is kept for stable links. The competitor cells were rated against the old name (a log of outgoing register calls) and are reset to unknown. That other capability is real: KISS logs every outgoing register call (Kiss.Bff/Intern/Verwerking/VerwerkingMiddleware.cs:25). pipelinq covers its BRP half in gov-bsn-audit (lib/Service/BsnAuditService.php:104); KvK and other outside calls are not logged, and no row tracks that."
 		},
@@ -8894,7 +8894,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -9003,7 +9003,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -9192,7 +9192,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantenSelectie"
+					"PqCustomersSelection"
 				]
 			}
 		},
@@ -9246,7 +9246,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -9285,8 +9285,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqKlantNieuw"
+					"PqCustomer",
+					"PqNewCustomer"
 				]
 			}
 		},
@@ -9325,7 +9325,7 @@
 			"originUrl": "https://docs.espocrm.com/extensions/intelligence/",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -9363,7 +9363,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-contact-capture (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlantNieuw"
+				"board": "PqNewCustomer"
 			}
 		},
 		{
@@ -9404,7 +9404,7 @@
 			"originUrl": "https://www.odoo.com/odoo-20-release-notes",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -9443,8 +9443,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -9522,7 +9522,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantenSelectie"
+					"PqCustomersSelection"
 				]
 			}
 		},
@@ -9561,7 +9561,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-contact-capture (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -9602,7 +9602,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-registry-numbers-and-enrichment (OpenSpec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqOrganisatiesVerrijken"
+				"board": "PqEnrichOrganisations"
 			}
 		},
 		{
@@ -9633,9 +9633,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqContactpersoon",
+					"PqCustomer",
+					"PqOrganisation",
+					"PqContactPerson",
 					"PqLead"
 				]
 			}
@@ -9784,7 +9784,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqProducten"
+					"PqProducts"
 				]
 			}
 		},
@@ -9928,7 +9928,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWachtrij"
+				"board": "PqQueue"
 			}
 		},
 		{
@@ -10036,7 +10036,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/contact-moments-phone-lookup (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInkomendGesprek"
+				"board": "PqIncomingCall"
 			}
 		},
 		{
@@ -10203,8 +10203,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketAntwoord",
-					"PqBerichtSturen"
+					"PqTicketReply",
+					"PqSendMessage"
 				]
 			}
 		},
@@ -10387,7 +10387,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWachtrij"
+				"board": "PqQueue"
 			}
 		},
 		{
@@ -10493,7 +10493,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/contact-moments-call-review (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -10539,7 +10539,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -10580,7 +10580,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1558",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketContactLoggen"
+				"board": "PqTicketLogContact"
 			}
 		},
 		{
@@ -10622,8 +10622,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqTicketContactmomenten"
+					"PqTicketLogContact",
+					"PqTicketContactMoments"
 				]
 			}
 		},
@@ -10662,7 +10662,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1509",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInkomendGesprek"
+				"board": "PqIncomingCall"
 			}
 		},
 		{
@@ -10732,7 +10732,7 @@
 			"originUrl": "https://www.pipedrive.com/en/product-updates",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -11100,7 +11100,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
+					"PqCustomer",
 					"PqLead",
 					"PqTicket"
 				]
@@ -11282,8 +11282,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBoekingslink",
-					"PqAfspraken"
+					"PqBookingLink",
+					"PqAppointments"
 				]
 			}
 		},
@@ -11368,7 +11368,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1559",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketAntwoord"
+				"board": "PqTicketReply"
 			}
 		},
 		{
@@ -11566,8 +11566,8 @@
 		},
 		"client-forms": {
 			"board": [
-				"PqKlantNieuw",
-				"PqKlant"
+				"PqNewCustomer",
+				"PqCustomer"
 			]
 		},
 		"consent-in-integriq": {
@@ -11576,8 +11576,8 @@
 		},
 		"contact-channel-details": {
 			"board": [
-				"PqContactpersoon",
-				"PqKlant"
+				"PqContactPerson",
+				"PqCustomer"
 			]
 		},
 		"declarative-view-system": {
@@ -11586,7 +11586,7 @@
 		},
 		"detail-pages": {
 			"board": [
-				"PqKlant",
+				"PqCustomer",
 				"PqLead",
 				"PqProduct"
 			]
@@ -11597,8 +11597,8 @@
 		},
 		"dossier-questions": {
 			"board": [
-				"PqTicketAntwoord",
-				"BerichtDetail"
+				"PqTicketReply",
+				"MessageDetail"
 			]
 		},
 		"event-listener-work-placement": {
@@ -11606,29 +11606,29 @@
 			"reason": "no screen: background work on object events"
 		},
 		"example-data": {
-			"board": "PqBeheer"
+			"board": "PqAdmin"
 		},
 		"marketing-analytics-connectors": {
 			"board": [
-				"PqBeheerMarketing",
-				"PqZoekinzicht"
+				"PqAdminMarketing",
+				"PqSearchInsights"
 			]
 		},
 		"marketing-campaign-attribution": {
 			"board": [
-				"PqNieuwsbriefPrestaties",
-				"PqCampagne"
+				"PqNewsletterPerformance",
+				"PqCampaign"
 			]
 		},
 		"marketing-competitor-watches": {
-			"board": "PqZoekinzicht"
+			"board": "PqSearchInsights"
 		},
 		"marketing-docs": {
 			"board": null,
 			"reason": "no screen: the changelog and the user guide"
 		},
 		"marketing-keyword-intelligence": {
-			"board": "PqZoekinzicht"
+			"board": "PqSearchInsights"
 		},
 		"marketing-testing": {
 			"board": null,
@@ -11648,20 +11648,20 @@
 			"board": "PqModules"
 		},
 		"notifications": {
-			"board": "PqPersoonlijk"
+			"board": "PqPersonal"
 		},
 		"openregister-integration": {
 			"board": null,
 			"reason": "no screen: storage in OpenRegister, under every page"
 		},
 		"parties": {
-			"board": "PqKlant"
+			"board": "PqCustomer"
 		},
 		"party-fields-and-indicators": {
-			"board": "PqKlant"
+			"board": "PqCustomer"
 		},
 		"party-kind-registry": {
-			"board": "PqKlantNieuw"
+			"board": "PqNewCustomer"
 		},
 		"pipelinq-or-adoption": {
 			"board": null,
@@ -11671,12 +11671,12 @@
 			"board": "PqStore"
 		},
 		"portal-contribution": {
-			"board": "PqBeheerPortaal"
+			"board": "PqAdminPortal"
 		},
 		"pos-display": {
 			"board": [
-				"PqKassa",
-				"PqKassabon"
+				"PqPointOfSale",
+				"PqReceipt"
 			]
 		},
 		"project-portfolio": {
@@ -11684,14 +11684,14 @@
 		},
 		"realtime-updates-ui": {
 			"board": [
-				"PqMijnWerkIndelen",
+				"PqArrangeMyWork",
 				"PqPipeline"
 			]
 		},
 		"register-i18n-locale-formatting": {
 			"board": [
-				"PqVerkoopoverzicht",
-				"PqKassabon"
+				"PqSalesOverview",
+				"PqReceipt"
 			]
 		},
 		"repair-steps": {
@@ -11700,7 +11700,7 @@
 		},
 		"retire-queue-concept": {
 			"board": [
-				"PqWachtrij",
+				"PqQueue",
 				"PqTickets"
 			]
 		},
@@ -11710,8 +11710,8 @@
 		},
 		"walkthrough": {
 			"board": [
-				"PqPersoonlijk",
-				"PqKlantNieuw"
+				"PqPersonal",
+				"PqNewCustomer"
 			]
 		}
 	}

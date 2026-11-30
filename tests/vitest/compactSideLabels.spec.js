@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The compact Contact channels and Relationships side cards (PqKlant,
- * PqOrganisatie, PqContactpersoon) draw a label column beside the values.
+ * The compact Contact channels and Relationships side cards (PqCustomer,
+ * PqOrganisation, PqContactPerson) draw a label column beside the values.
  * Nextcloud's global stylesheet gives every dt a 130px width, right-aligned
  * text and 12px padding, which pushed the labels under the values; the
  * cards undo those rules for their own lists.

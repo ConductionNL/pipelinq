@@ -3,7 +3,7 @@
 ## Why
 
 pl2 measured the contact moments list (the tickets list opened with `?ticketType=interaction`) against board
-PqContactmomenten: the primary button read "Nieuw verzoek" where the board has "Contact vastleggen", and the table cut
+PqContactMoments: the primary button read "Nieuw verzoek" where the board has "Contact vastleggen", and the table cut
 every text off where the board wraps it, shows the reference under the subject, the channel with its direction
 ("Telefoon · inkomend") and the time as a day and a time ("Vandaag, 09:12").
 

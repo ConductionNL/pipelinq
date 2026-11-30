@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page in the library admin shell, board PqBeheer: the shell draws
+ * The admin page in the library admin shell, board PqAdmin: the shell draws
  * the title, the path and the version card, the sections follow in the
  * board's order, and every section the page had stays on it.
  *

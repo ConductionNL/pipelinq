@@ -6,7 +6,7 @@
 
 The Clients list SHALL open sorted by client name, ascending, until the user sorts by another column.
 
-#### Scenario: Board PqOrganisaties
+#### Scenario: Board PqOrganisations
 
 - **WHEN** a user opens Organisaties
 - **THEN** the rows run alphabetically by name

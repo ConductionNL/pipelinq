@@ -419,7 +419,7 @@ export default {
 		},
 
 		/**
-		 * The create form of board PqNieuwVerzoek: the kind of ticket first,
+		 * The create form of board PqNewRequest: the kind of ticket first,
 		 * then the client, subject, question, channel and category, priority
 		 * and handler; status, requested at, contact, pipeline and stage sit
 		 * behind More details. Only for a new ticket.

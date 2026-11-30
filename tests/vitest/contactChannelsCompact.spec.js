@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The compact channels list on a contact's Overview (board PqContactpersoon
+ * The compact channels list on a contact's Overview (board PqContactPerson
  * Kanalen): one label and line per channel, mobile without its kind, the
  * preferred address marked.
  *

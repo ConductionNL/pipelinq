@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqVerkoopoverzicht (pl8 1-9): the revenue charts carry a subtitle
+ * Board PqSalesOverview (pl8 1-9): the revenue charts carry a subtitle
  * under their title, and every card is as tall as what it holds, the two
  * columns stacking their cards without the empty rows a fixed grid height
  * left under them (live cards sat 24 to 241px lower).

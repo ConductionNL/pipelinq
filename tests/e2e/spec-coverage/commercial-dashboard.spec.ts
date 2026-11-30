@@ -28,7 +28,7 @@ test('Commercial dashboard: KPI strip + sales charts render on the landing page'
 	const content = page.locator('#content-vue')
 
 	// The six commercial KPI cards.
-	// Board PqVerkoopoverzicht: the KPI band above the grid, one region per
+	// Board PqSalesOverview: the KPI band above the grid, one region per
 	// figure, then the sales charts and deal lists by their drawn titles.
 	await expect(content.getByRole('heading', { name: 'Sales overview' })).toBeVisible({
 		timeout: 15000,
@@ -70,7 +70,7 @@ test('Operational dashboard: previous widgets remain reachable from the nav', as
 
 	const content = page.locator('#content-vue')
 	// Operational KPIs/panels that used to live on the old Dashboard.
-	// Board PqOperationeel: the lead and request tiles and the request chart
+	// Board PqOperations: the lead and request tiles and the request chart
 	// that left the landing page.
 	for (const tile of ['Open leads', 'Open requests', 'Lead conversion', 'Average request turnaround']) {
 		await expect(content.getByText(tile, { exact: true }).first()).toBeVisible({ timeout: 15000 })

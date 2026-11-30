@@ -51,7 +51,7 @@ pipedrive unknown, kiss no.
   `inventory-stock-movement-ledger`).
 - Reserving stock for a quote or a lead.
 - A warning on a lead or quote line when the quantity exceeds stock. The
-  boards `PqLead` and `PqOfferte` draw no stock column; that needs a board
+  boards `PqLead` and `PqQuote` draw no stock column; that needs a board
   first.
 - The rest of the Supply card (manufacturer, unit, weight, vendor). It belongs
   to `product-vendor-master`; this change adds the Stock line to it and draws

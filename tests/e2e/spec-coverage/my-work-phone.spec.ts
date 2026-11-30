@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * My work on a phone as board PqMobiel draws it (REQ-MW-170).
+ * My work on a phone as board PqMobile draws it (REQ-MW-170).
  *
  *   @e2e my-work::chips-with-counts
  *   @e2e my-work::the-group-header-stays-in-view

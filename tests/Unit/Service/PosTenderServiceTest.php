@@ -922,7 +922,7 @@ class PosTenderServiceTest extends TestCase {
 
 	/**
 	 * The tender type list reads the tender type schema and nothing else: a
-	 * read left behind by another schema's write must not leak in (PqBeheerKassa
+	 * read left behind by another schema's write must not leak in (PqAdminPointOfSale
 	 * listed "Hello World" and "OpenCatalogi").
 	 *
 	 * @return void

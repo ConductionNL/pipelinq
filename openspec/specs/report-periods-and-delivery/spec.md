@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Reports compare a period with the one before it, and a report can be delivered to people's inboxes on a schedule. Covers rows rep-compare-periods and rep-scheduled-export. Boards PqVerkoopoverzicht, PqOperationeel and PqBiExport.
+Reports compare a period with the one before it, and a report can be delivered to people's inboxes on a schedule. Covers rows rep-compare-periods and rep-scheduled-export. Boards PqSalesOverview, PqOperations and PqBiExport.
 
 ## Requirements
 

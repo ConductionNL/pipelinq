@@ -2,7 +2,7 @@
 
 ## Why
 
-PqOfferte draws "Voorbeeld pdf" beside "Naar klant sturen": the salesperson sees the quote as the client will before
+PqQuote draws "Voorbeeld pdf" beside "Naar klant sturen": the salesperson sees the quote as the client will before
 sending it. Pipelinq can make a letter for a client from a filinq template, but no other record has a document of its
 own, and a quote has nothing to print.
 

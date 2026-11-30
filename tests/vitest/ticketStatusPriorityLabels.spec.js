@@ -5,7 +5,7 @@
  * A ticket's status and priority read as words: every enum value carries an
  * x-enum-labels entry with a Dutch translation, so a badge cell shows "In
  * behandeling" and "Normaal" instead of "in_progress" and "normal" (pl2
- * PqOperationeel Klachten). Schema 1.7.0.
+ * PqOperations Klachten). Schema 1.7.0.
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The receipt preview in the print and email dialogs (PqKassaAfrekenen) shows
+ * The receipt preview in the print and email dialogs (PqPointOfSaleCheckout) shows
  * the receipt as typed, through nextcloud-vue CnTextWidget `monospace`.
  *
  * @spec openspec/changes/adopt-library-receipt-text/specs/pos-receipt-engine/spec.md#requirement-the-receipt-preview-shows-the-text-as-typed

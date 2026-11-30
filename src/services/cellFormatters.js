@@ -222,7 +222,7 @@ function dayAndTimeWords([, days, hours, minutes]) {
 }
 
 /**
- * When an appointment is, as the PqAfspraken board writes it: the start and
+ * When an appointment is, as the PqAppointments board writes it: the start and
  * end time of day ("08:45 tot 09:00"). The row's `endAt` gives the end; a
  * row without one shows the start alone.
  *
@@ -236,7 +236,7 @@ export function bookingWhen(value, row) {
 }
 
 /**
- * When a POS transaction happened, as the PqKassabonnen board writes it
+ * When a POS transaction happened, as the PqReceipts board writes it
  * ("7 okt, 11:42"): its confirmation, else its parking, else its creation.
  * The year is added outside the current one.
  *

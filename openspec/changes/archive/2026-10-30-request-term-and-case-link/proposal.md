@@ -1,7 +1,7 @@
 # A request's Termijn and Gekoppelde zaak cards can be acted on
 
 ## Why
-Board PqTicket (and PqTicketBesluitvorming, Contactmomenten, Gerelateerd, Meer) draws two actions in a request's side column: "Termijn instellen" under the Termijn card and "Bestaande zaak koppelen" under "Nog geen zaak gekoppeld." The side cards are config since pq-b5/pl3-ticket-side-cards-as-board (a000bd26c), but neither action exists, and the Termijn card shows the deadline as a plain fact where the board writes it as a 26px figure.
+Board PqTicket (and PqTicketDecisions, Contactmomenten, Gerelateerd, Meer) draws two actions in a request's side column: "Termijn instellen" under the Termijn card and "Bestaande zaak koppelen" under "Nog geen zaak gekoppeld." The side cards are config since pq-b5/pl3-ticket-side-cards-as-board (a000bd26c), but neither action exists, and the Termijn card shows the deadline as a plain fact where the board writes it as a 26px figure.
 
 Both values are fields the ticket already has: `slaDeadline` (documented as "complaint only", though the Termijn card reads it on requests) and `caseReference` (the case the request belongs to, which convert-to-case writes). Setting either one is a patch of the ticket under OpenRegister's object RBAC. No pipelinq endpoint is needed.
 

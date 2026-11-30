@@ -2,7 +2,7 @@
 	"pages": [
 		{
 			"id": "IntakeForms",
-			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeFormulier (the list). Decision 179: no form builder; the questions live in Nextcloud Forms or on an external website, and a submit becomes the destination object with the fields mapped here. One row per webForm: its name, where its questions live (webFormSource over formsFormId), what a submit becomes (webFormDestination over destination and the fixed values), its key, its status (webFormStatus: a published form whose publish check would now be refused reads Published, needs a check) and its submits this month (webFormSubmissions, from GET /api/web-forms/overview). Linking a Forms form, a new public form, the per-question binding and publishing with findings follow on this page.",
+			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeForm (the list). Decision 179: no form builder; the questions live in Nextcloud Forms or on an external website, and a submit becomes the destination object with the fields mapped here. One row per webForm: its name, where its questions live (webFormSource over formsFormId), what a submit becomes (webFormDestination over destination and the fixed values), its key, its status (webFormStatus: a published form whose publish check would now be refused reads Published, needs a check) and its submits this month (webFormSubmissions, from GET /api/web-forms/overview). Linking a Forms form, a new public form, the per-question binding and publishing with findings follow on this page.",
 			"route": "/intake-forms",
 			"type": "index",
 			"title": "Intake forms",
@@ -41,7 +41,7 @@
 		},
 		{
 			"id": "IntakeFormDetail",
-			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeFormulier, panel Publiceren. One website form: its fields auto-render read only (no form builder, decision 179); for a Nextcloud Forms form, Link questions opens WebFormBindingModal (one row per question as Forms holds it now, the destination field it fills, unknown questions to remove; GET /api/web-forms/binding-options); Publish opens WebFormPublishModal, which shows the source, destination, fields and key, runs POST /api/web-forms/check and stays off while there is a finding. Saving status published runs the same check again on the server (WebFormBindingListener).",
+			"_note": "website-forms-submit-into-tickets task 3.5, board PqIntakeForm, panel Publiceren. One website form: its fields auto-render read only (no form builder, decision 179); for a Nextcloud Forms form, Link questions opens WebFormBindingModal (one row per question as Forms holds it now, the destination field it fills, unknown questions to remove; GET /api/web-forms/binding-options); Publish opens WebFormPublishModal, which shows the source, destination, fields and key, runs POST /api/web-forms/check and stays off while there is a finding. Saving status published runs the same check again on the server (WebFormBindingListener).",
 			"route": "/intake-forms/:id",
 			"type": "detail",
 			"title": "Intake form",

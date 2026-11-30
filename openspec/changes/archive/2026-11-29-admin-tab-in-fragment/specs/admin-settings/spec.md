@@ -6,7 +6,7 @@
 The Pipelinq admin page MUST draw a tab strip with the tabs Algemeen, Koppelingen, Integraties, Kassa, Marketing en gegevens and Klantportaal, MUST mount only the open tab's sections, and MUST keep every section the page had on one of the tabs. The open tab MUST be in the address fragment (`#<id>`, ADR-004 Settings), a link written as `?tab=<id>` MUST still open that tab, and the title and the path MUST name it.
 
 #### Scenario: An admin opens the Kassa tab
-@e2e exclude Asserted in tests/vitest/adminSettingsTabs.spec.js; the pixel check against board PqBeheerKassa covers the drawn page.
+@e2e exclude Asserted in tests/vitest/adminSettingsTabs.spec.js; the pixel check against board PqAdminPointOfSale covers the drawn page.
 - **GIVEN** an administrator on /settings/admin/pipelinq
 - **WHEN** they open the Kassa tab
 - **THEN** the address MUST read `#pos`

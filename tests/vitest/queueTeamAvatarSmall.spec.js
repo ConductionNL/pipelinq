@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqWachtrij draws the colleagues in "Team today" with the 32px
- * avatar, as dossiq's team workload card does (pl8 PqWachtrij 7-9: 36 live).
+ * Board PqQueue draws the colleagues in "Team today" with the 32px
+ * avatar, as dossiq's team workload card does (pl8 PqQueue 7-9: 36 live).
  *
  * @spec openspec/changes/queue-team-avatar-small/specs/dashboard-widgets/spec.md#requirement-the-queue-team-card-draws-the-small-avatar
  */

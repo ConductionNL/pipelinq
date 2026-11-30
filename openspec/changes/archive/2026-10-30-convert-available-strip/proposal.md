@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-Board PqTicketOmzetten opens the Convert to a case dialog with a green strip:
+Board PqConvertTicket opens the Convert to a case dialog with a green strip:
 a check outline and "dossiq is beschikbaar en kan dit verzoek als zaak
 overnemen." in bold green ink. Live drew a success note card (side bar, dark
 text), which the board measurement did not recognise as the strip. The facts

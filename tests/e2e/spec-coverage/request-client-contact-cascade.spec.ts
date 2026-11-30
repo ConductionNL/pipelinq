@@ -54,7 +54,7 @@ function pickerInput(dialog: ReturnType<Page['locator']>, testid: string) {
 	return dialog.locator(`[data-testid="${testid}"] input`).first()
 }
 
-// Board PqNieuwVerzoek: the client is a server search ("Search by name") with
+// Board PqNewRequest: the client is a server search ("Search by name") with
 // Look up in the BRP / KVK and New client beside it, so a name that is not
 // found is created through New client, not through an option in the list.
 // Contact sits under More details and stays disabled until a client is set.

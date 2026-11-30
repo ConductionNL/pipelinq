@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqContactmomenten "Vandaag": the board lists this
+ * Example data for PqContactMoments "Vandaag": the board lists this
  * morning's contact moments newest first. The callback to the Kuiper family,
  * the chat about bulky waste and Henk Visser's letter happen today at the
  * times the board draws, beside De Graaf's call and the passport at the desk.
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 class ZuiddrechtContactMomentsTodayTest extends TestCase {
 
 	/**
-	 * The contact moments PqContactmomenten draws under "Vandaag" happen today, at the board's times.
+	 * The contact moments PqContactMoments draws under "Vandaag" happen today, at the board's times.
 	 *
 	 * @return void
 	 */

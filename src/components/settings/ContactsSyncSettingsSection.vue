@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - The "Contacts" section of pipelinq's user settings dialog (board
-  - PqPersoonlijk): how many records are linked to Nextcloud Contacts, the
+  - PqPersonal): how many records are linked to Nextcloud Contacts, the
   - addressbook new cards go to, the user's write-back switch, the last full
   - run, and the buttons to run it now or import from Contacts.
   -

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqEvenement: Informatieavond warmtenet Oost, its named
+ * Example data for PqEvent: Informatieavond warmtenet Oost, its named
  * registrations on the Lindelaan and its history.
  *
  * @category Test

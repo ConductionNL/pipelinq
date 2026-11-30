@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqKlant / PqOrganisatie "Contactkanalen" and "Relaties" are library widgets
+ * PqCustomer / PqOrganisation "Contactkanalen" and "Relaties" are library widgets
  * placed by the manifest: `field-groups` (e-mail, phone and social lists as
  * label and value pairs, one Add menu in the title row) and `object-links`
  * (the relationship objects from this client, the inverse kept in step). The

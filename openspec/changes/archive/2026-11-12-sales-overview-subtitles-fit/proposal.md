@@ -2,7 +2,7 @@
 
 ## Why
 
-pl8 on board PqVerkoopoverzicht (items 1-9): the revenue charts lack the subtitle the board draws under their title
+pl8 on board PqSalesOverview (items 1-9): the revenue charts lack the subtitle the board draws under their title
 (the gap under the title is 20px on the board, 13.8 live), and the cards on the 12-column grid keep the fixed height of
 their rows, so every card below the first row sits 24 to 241px lower than the board's two stacked columns.
 

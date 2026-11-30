@@ -604,7 +604,7 @@ class BookingLinkServiceTest extends TestCase {
 	}//end testTheSubjectAndHowLandInTheDescription()
 
 	/**
-	 * Hour-long appointments in the window without Friday (board PqBoekingslink): 9:00 to 16:00, Monday to Thursday.
+	 * Hour-long appointments in the window without Friday (board PqBookingLink): 9:00 to 16:00, Monday to Thursday.
 	 *
 	 * @return void
 	 *
@@ -673,7 +673,7 @@ class BookingLinkServiceTest extends TestCase {
 
 	/**
 	 * Every booking that lands in the calendar is listed under "Booked through the link" (board
-	 * PqBoekingslink), the latest appointment first and without the booker's email address; a refused
+	 * PqBookingLink), the latest appointment first and without the booker's email address; a refused
 	 * booking is not listed.
 	 *
 	 * @return void

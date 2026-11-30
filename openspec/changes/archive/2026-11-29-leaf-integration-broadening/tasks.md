@@ -28,7 +28,7 @@
   - **acceptance_criteria**:
     - `client-talk` widget (integrationId `talk`, title "Client room", icon `Forum`) + layout row appended below `client-notes` (currently gridY 23 + 4 ⇒ row at 0, 27, 12×4)
     - If `calendar-deepening` has landed first, the row is rebased below its `client-calendar` row instead (design R1)
-  - **built 2026-11-13**: as on LeadDetail, ClientDetail's body is the `client-panels` tab strip (boards PqKlant/PqOrganisatie), so `client-talk` is a "Client room" tab before History instead of a grid row. `calendar-deepening` has not landed, so there is no row to rebase under.
+  - **built 2026-11-13**: as on LeadDetail, ClientDetail's body is the `client-panels` tab strip (boards PqCustomer/PqOrganisation), so `client-talk` is a "Client room" tab before History instead of a grid row. `calendar-deepening` has not landed, so there is no row to rebase under.
 
 - [x] 2.3 Record the remaining deliberate exclusions in page `_note`s
   - **spec_ref**: `specs/collaboration-leaves/spec.md#requirement-declared-linkedtypes-are-mounted-or-recorded-as-deliberate-exclusions`

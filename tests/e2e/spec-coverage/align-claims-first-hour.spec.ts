@@ -71,7 +71,7 @@ test.describe('Operational dashboard — no permanently-null widgets', () => {
 			page.getByRole('heading', { name: /Operational overview/i }),
 		).toBeVisible({ timeout: 15000 })
 
-		// The live KPI tiles are present, by the titles board PqOperationeel draws…
+		// The live KPI tiles are present, by the titles board PqOperations draws…
 		const content = page.locator('#content-vue')
 		await expect(content.getByRole('region', { name: 'Lead conversion', exact: true })).toBeVisible({
 			timeout: 15000,

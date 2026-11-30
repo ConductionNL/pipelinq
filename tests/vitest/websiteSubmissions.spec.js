@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqAanvraagOmzetten after decision 179: the website submissions are a lens
+ * PqConvertRequest after decision 179: the website submissions are a lens
  * over form tickets, and a colleague links one to a client and a contact.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md

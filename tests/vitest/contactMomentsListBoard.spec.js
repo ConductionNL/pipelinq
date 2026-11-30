@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The contact moments list (the tickets list opened with
- * ?ticketType=interaction) as board PqContactmomenten draws it: Log contact
+ * ?ticketType=interaction) as board PqContactMoments draws it: Log contact
  * is the primary button, a subject carries its reference, the channel reads
  * with its direction ("Telefoon · inkomend"), the time reads as a day and a
  * time ("vandaag, 09.12"), and long texts wrap instead of being cut off.
@@ -46,7 +46,7 @@ const column = (key) => preset.columns.find((entry) => entry.key === key)
 const nl = read('l10n/nl.json').translations
 const en = read('l10n/en.json').translations
 
-describe('the contact moments list (pl2 PqContactmomenten)', () => {
+describe('the contact moments list (pl2 PqContactMoments)', () => {
 	it('has Log contact as its primary button, a contact moment form', () => {
 		const primary = preset.headerButtons.find((button) => button.variant === 'primary')
 		expect(primary.action).toBe('log-contact')

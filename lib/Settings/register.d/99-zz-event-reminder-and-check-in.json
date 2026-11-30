@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "When an event's reminder went out, and when each registration was checked in at the door (PqEvenement: Herinnering versturen, Inchecken bij de deur, Resultaten), and the portaliq form binding behind \"Formulier bewerken\". Named 99-zz so it merges after 98-campaign-events, which declares both schemas."
+		"description": "When an event's reminder went out, and when each registration was checked in at the door (PqEvent: Herinnering versturen, Inchecken bij de deur, Resultaten), and the portaliq form binding behind \"Formulier bewerken\". Named 99-zz so it merges after 98-campaign-events, which declares both schemas."
 	},
 	"components": {
 		"schemas": {

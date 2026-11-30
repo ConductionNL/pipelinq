@@ -14,18 +14,18 @@ The catalogue reuses the one `product` schema (a service is a product of type `s
 
 Source: pipelinq `openspec/parity/capabilities.json`.
 
-- **prod-service-catalogue** Publish the services you offer, with their fees, in a catalogue residents can read (specified). Boards: PqProduct, PqProducten.
+- **prod-service-catalogue** Publish the services you offer, with their fees, in a catalogue residents can read (specified). Boards: PqProduct, PqProducts.
 
 ## What changes
 
 1. Additive schema fields on `product` for the service catalogue.
 2. Publication through OpenRegister: a published, current service is readable without login; concept and archived ones are not.
-3. The product page and list per PqProduct and PqProducten show the catalogue fields for a service.
+3. The product page and list per PqProduct and PqProducts show the catalogue fields for a service.
 4. UPL reference list import.
 
 ## Screens
 
-PqProduct, PqProducten (see `screens.md`). Resident-facing pages are out of scope here.
+PqProduct, PqProducts (see `screens.md`). Resident-facing pages are out of scope here.
 
 ## Out of scope
 

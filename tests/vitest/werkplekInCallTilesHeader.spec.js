@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqWerkplekKlant in a call: a row of six tiles opens each next step
+ * Board PqWorkspaceCustomer in a call: a row of six tiles opens each next step
  * for the client on the line, the line under the title carries the call's
  * pills, and the in-call cards carry the board's titles.
  *
@@ -22,7 +22,7 @@ const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 const inCall = page.config.layoutWhen[0].layout
 const callActive = { workspace: 'callActive', op: 'eq', value: true }
 
-describe('werkplek in-call tiles (PqWerkplekKlant)', () => {
+describe('werkplek in-call tiles (PqWorkspaceCustomer)', () => {
 	const tiles = page.configAppend.widgets.find((w) => w.type === 'action-tiles')
 
 	it('shows six tiles in the board\'s order, only in a call', () => {
@@ -49,7 +49,7 @@ describe('werkplek in-call tiles (PqWerkplekKlant)', () => {
 	})
 })
 
-describe('werkplek in-call header (PqWerkplekKlant)', () => {
+describe('werkplek in-call header (PqWorkspaceCustomer)', () => {
 	it('opens the line under the title with the call\'s pills', () => {
 		const pills = page.config.headerPills
 		expect(pills.map((pill) => nl[pill.label])).toEqual(['Telefoon, inkomend', 'Geïdentificeerd'])
@@ -58,7 +58,7 @@ describe('werkplek in-call header (PqWerkplekKlant)', () => {
 	})
 })
 
-describe('werkplek in-call card titles (PqWerkplekKlant)', () => {
+describe('werkplek in-call card titles (PqWorkspaceCustomer)', () => {
 	it('titles the in-call cards as the board does', () => {
 		const title = (widgetId) => {
 			const item = inCall.find((i) => i.widgetId === widgetId)

@@ -26,7 +26,7 @@ Every submit is written by pipelinq's system account, a signed-in subject, so th
 - **WHEN** a second form with that key is published
 - **THEN** the publish is refused with `key-taken`
 
-@e2e exclude the admin screen for website forms waits for board PqIntakeFormulier (design-system #194, decision 162). The refusal is asserted by PHPUnit through the real creating and updating events (WebFormBindingListenerTest, WebFormBindingCheckTest)
+@e2e exclude the admin screen for website forms waits for board PqIntakeForm (design-system #194, decision 162). The refusal is asserted by PHPUnit through the real creating and updating events (WebFormBindingListenerTest, WebFormBindingCheckTest)
 
 ### Requirement: A Nextcloud Forms form feeds pipelinq only through a checked binding
 
@@ -51,7 +51,7 @@ A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` th
 
 ### Requirement: The intake forms list shows each form's submits this month and whether it needs a check
 
-The Intake forms list SHALL show, for each published form, how many submits it took in the current calendar month, and SHALL mark a published form that would be refused if it were published now as needing a check (board PqIntakeFormulier, "Gekoppeld, controle nodig"), with the findings the publish check gives. A check that cannot run SHALL read as needing one. A draft SHALL read "not yet published" and an unpublished form "not published", without a count. The count SHALL be a tally per form and month, holding nothing of the answers: pipelinq keeps no submission store. A refused submit SHALL NOT be counted, and a count that fails SHALL NOT refuse a submit that was stored.
+The Intake forms list SHALL show, for each published form, how many submits it took in the current calendar month, and SHALL mark a published form that would be refused if it were published now as needing a check (board PqIntakeForm, "Gekoppeld, controle nodig"), with the findings the publish check gives. A check that cannot run SHALL read as needing one. A draft SHALL read "not yet published" and an unpublished form "not published", without a count. The count SHALL be a tally per form and month, holding nothing of the answers: pipelinq keeps no submission store. A refused submit SHALL NOT be counted, and a count that fails SHALL NOT refuse a submit that was stored.
 
 #### Scenario: A published form shows its submits this month
 - **GIVEN** the published form "Afspraak balie" took 126 submits this month
@@ -77,7 +77,7 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 
 ### Requirement: An admin publishes a website form from its page after the check
 
-Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeFormulier, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
+Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeForm, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
 
 #### Scenario: A form with findings cannot be published
 - **GIVEN** the draft form "Contactformulier website" whose key another published form uses and whose required `title` no field fills
@@ -98,7 +98,7 @@ Each website form SHALL have its own page in the admin settings, reached from th
 
 ### Requirement: An admin links each question of a Nextcloud Forms form to a field of the destination
 
-The page of a website form bound to a Nextcloud Forms form SHALL offer a binding screen with one row per question as Nextcloud Forms holds it now (its text, type and whether it is required) and the destination field it fills, chosen from the destination's fields that a submit may set (read-only fields left out, required ones marked). A field the binding links to a question that is no longer on the form SHALL show as an unknown question that the admin can remove (board PqIntakeFormulier, "Onbekende vraag: staat niet meer in het formulier"). Saving SHALL write the links as the form's mapping fields, keeping the fixed values and each field's other settings; the server SHALL check the binding again on save and a refusal SHALL be shown. Without Nextcloud Forms the screen SHALL say so and offer no save.
+The page of a website form bound to a Nextcloud Forms form SHALL offer a binding screen with one row per question as Nextcloud Forms holds it now (its text, type and whether it is required) and the destination field it fills, chosen from the destination's fields that a submit may set (read-only fields left out, required ones marked). A field the binding links to a question that is no longer on the form SHALL show as an unknown question that the admin can remove (board PqIntakeForm, "Onbekende vraag: staat niet meer in het formulier"). Saving SHALL write the links as the form's mapping fields, keeping the fixed values and each field's other settings; the server SHALL check the binding again on save and a refusal SHALL be shown. Without Nextcloud Forms the screen SHALL say so and offer no save.
 
 #### Scenario: The binding shows each question with its field
 - **GIVEN** the binding "Melding openbare ruimte" of Nextcloud Forms form 5, whose question "Wat is er aan de hand?" is a required long text linked to `description`
@@ -119,7 +119,7 @@ The page of a website form bound to a Nextcloud Forms form SHALL offer a binding
 
 ### Requirement: An admin links a form from Nextcloud Forms as a draft website form
 
-The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIntakeFormulier). It SHALL offer the Nextcloud Forms forms the admin owns or that are shared with them, each once, and what a submit becomes (a request, a report or a complaint). Linking SHALL save a draft website form bound to the chosen form (`formsFormId`), named after it unless the admin typed another name, with a key made from the name (lowercase letters, digits and dashes) and the fixed values ticket type and channel website, and SHALL open its page, where its questions are linked and it is published. A draft SHALL take no submits. The questions SHALL stay in Nextcloud Forms; pipelinq builds no form (decision 179). Without a Forms form to link, the dialog SHALL say so.
+The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIntakeForm). It SHALL offer the Nextcloud Forms forms the admin owns or that are shared with them, each once, and what a submit becomes (a request, a report or a complaint). Linking SHALL save a draft website form bound to the chosen form (`formsFormId`), named after it unless the admin typed another name, with a key made from the name (lowercase letters, digits and dashes) and the fixed values ticket type and channel website, and SHALL open its page, where its questions are linked and it is published. A draft SHALL take no submits. The questions SHALL stay in Nextcloud Forms; pipelinq builds no form (decision 179). Without a Forms form to link, the dialog SHALL say so.
 
 #### Scenario: A Forms form is linked as a draft
 - **GIVEN** the admin owns the Nextcloud Forms form 5 "Melding openbare ruimte"

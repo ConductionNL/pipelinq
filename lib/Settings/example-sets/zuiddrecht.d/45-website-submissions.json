@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's website submissions in the Zuiddrecht set: form tickets with their source page and no client until someone links them, as PqAanvragen and PqAanvraagOmzetten draw them (decision 179).",
+	"$comment": "pipelinq's website submissions in the Zuiddrecht set: form tickets with their source page and no client until someone links them, as PqRequests and PqConvertRequest draw them (decision 179).",
 	"objects": [
 		{
 			"key": "websiteaanvraag-catering-opening",

@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqBeheerKoppelingen: telephony, messages, the background
+	<!-- Board PqAdminConnections: telephony, messages, the background
 	     account, the ticket mailbox and routing, xWiki, Shillinq and the
 	     call review. -->
 	<!-- Telephony and channels: configuration, not an operator surface
@@ -168,7 +168,7 @@ function shillinqDetected() {
 }
 
 /**
- * The Koppelingen tab of the admin page (board PqBeheerKoppelingen). It
+ * The Koppelingen tab of the admin page (board PqAdminConnections). It
  * checks xWiki only once it is open and the viewer is an administrator.
  *
  * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs

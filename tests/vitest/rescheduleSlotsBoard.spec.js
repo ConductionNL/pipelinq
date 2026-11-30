@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqAfspraakVerplaatsen draws "Nu" and "Nieuw" 8px apart at 14px. Nextcloud's
+ * PqRescheduleAppointment draws "Nu" and "Nieuw" 8px apart at 14px. Nextcloud's
  * global stylesheet pads every dt and dd by 12px and gives a dt a fixed,
  * right-aligned width, which put the two rows about 55px apart. The dialog
  * undoes those rules for its own list, and its body adds no padding above the

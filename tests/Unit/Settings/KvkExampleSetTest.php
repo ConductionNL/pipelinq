@@ -1,0 +1,137 @@
+<?php
+
+/**
+ * The kvk example set's KCC questions use the lists pipelinq offers.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Settings
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/example-data/spec.md#requirement-pipelinq-contributes-its-part-of-a-cross-app-story-example-set
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Settings;
+
+use OCA\Pipelinq\Repair\InitializeSettings;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * Categories, request channels, contact-moment channels and parent tickets of
+ * the kvk set all point at something the set or the app provides.
+ *
+ * @spec openspec/specs/example-data/spec.md#requirement-pipelinq-contributes-its-part-of-a-cross-app-story-example-set
+ */
+class KvkExampleSetTest extends TestCase {
+	/**
+	 * The channels the contact-moment forms offer.
+	 */
+	private const INTERACTION_CHANNELS = ['telefoon', 'email', 'balie', 'chat'];
+
+	/**
+	 * The set's tickets, by object key.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function tickets(): array {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$tickets = [];
+		foreach ($set['objects'] as $object) {
+			if ($object['schema'] === 'ticket') {
+				$tickets[$object['key']] = $object['data'];
+			}
+		}
+
+		return $tickets;
+	}//end tickets()
+
+	/**
+	 * Every category a question names is a category the set declares.
+	 *
+	 * @return void
+	 */
+	public function testEveryCategoryIsDeclared(): void {
+		$set      = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+		$declared = [];
+		foreach ($set['objects'] as $object) {
+			if ($object['schema'] === 'ticketCategory') {
+				$declared[] = $object['data']['key'];
+			}
+		}
+
+		$used = array_filter(array_column(self::tickets(), 'category'));
+		self::assertNotSame(expected: [], actual: $used);
+		self::assertSame(expected: [], actual: array_values(array_diff($used, $declared)));
+	}//end testEveryCategoryIsDeclared()
+
+	/**
+	 * Requests and complaints use a default request channel; contact moments a contact-moment channel.
+	 *
+	 * @return void
+	 */
+	public function testEveryChannelIsOffered(): void {
+		$defaults = (new ReflectionClass(InitializeSettings::class))->getConstant('DEFAULT_REQUEST_CHANNELS');
+		$seen     = [];
+		foreach (self::tickets() as $key => $ticket) {
+			$offered = $defaults;
+			if ($ticket['ticketType'] === 'interaction') {
+				$offered = self::INTERACTION_CHANNELS;
+			}
+
+			self::assertContains(needle: $ticket['channel'], haystack: $offered, message: $key);
+			$seen[$ticket['channel']] = true;
+		}
+
+		foreach (self::INTERACTION_CHANNELS as $channel) {
+			self::assertArrayHasKey(key: $channel, array: $seen);
+		}
+	}//end testEveryChannelIsOffered()
+
+	/**
+	 * Every ticket has its own KC reference, so the reference listener draws none.
+	 *
+	 * @return void
+	 */
+	public function testEveryTicketHasItsOwnReference(): void {
+		$references = array_column(self::tickets(), 'reference');
+
+		self::assertCount(expectedCount: count(self::tickets()), haystack: $references);
+		self::assertSame(expected: $references, actual: array_values(array_unique($references)));
+		foreach ($references as $reference) {
+			self::assertMatchesRegularExpression(pattern: '/^KC-\d{4}-\d{4}$/', string: $reference);
+		}
+	}//end testEveryTicketHasItsOwnReference()
+
+	/**
+	 * Every contact moment hangs under a question of the set.
+	 *
+	 * @return void
+	 */
+	public function testEveryContactMomentHasAParentQuestion(): void {
+		$tickets = self::tickets();
+		foreach ($tickets as $key => $ticket) {
+			if ($ticket['ticketType'] !== 'interaction') {
+				continue;
+			}
+
+			$reference = (string)($ticket['parentTicket'] ?? '');
+			self::assertMatchesRegularExpression(pattern: '/^\{\{object:[a-z0-9-]+\.id\}\}$/', string: $reference, message: $key);
+			$parent = substr($reference, 9, -5);
+			self::assertArrayHasKey(key: $parent, array: $tickets, message: $key);
+			self::assertNotSame(expected: 'interaction', actual: $tickets[$parent]['ticketType'], message: $key);
+		}
+	}//end testEveryContactMomentHasAParentQuestion()
+}//end class

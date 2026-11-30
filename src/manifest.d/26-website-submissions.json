@@ -2,7 +2,7 @@
 	"pages": [
 		{
 			"id": "WebsiteSubmissions",
-			"_note": "website-submissions-link-to-client (PqAanvraagOmzetten). Decision 179: no intake layer, a form submits straight into a ticket. This page is a lens over those tickets (source names the form), opening on the ones nobody linked to a client yet. A ticket opens on its own page, where Link to a client links what the visitor typed to a client and a contact person.",
+			"_note": "website-submissions-link-to-client (PqConvertRequest). Decision 179: no intake layer, a form submits straight into a ticket. This page is a lens over those tickets (source names the form), opening on the ones nobody linked to a client yet. A ticket opens on its own page, where Link to a client links what the visitor typed to a client and a contact person.",
 			"route": "/website-submissions",
 			"type": "index",
 			"title": "Website submissions",

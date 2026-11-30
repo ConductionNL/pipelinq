@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * Z report statuses read as words (boards PqZRapporten, PqZRapport).
+ * Z report statuses read as words (boards PqZReports, PqZReport).
  *
  * The Z report list draws its status through the `enumLabel` formatter,
  * which reads the property's `x-enum-labels` in the MERGED register and

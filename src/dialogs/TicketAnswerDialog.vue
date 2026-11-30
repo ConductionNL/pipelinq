@@ -8,7 +8,7 @@ The body is CustomerReplySection, unchanged: the same text area, the same send
 button and the same save the full structure shows in the page. This
 dialog adds no way to answer, it is a second door to the one that exists.
 
-Laid out as board PqTicketAntwoord: the customer's question first, then the
+Laid out as board PqTicketReply: the customer's question first, then the
 message, and Cancel and Send answer in the footer; a sent answer closes the
 dialog.
 

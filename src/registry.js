@@ -536,7 +536,7 @@ const registry = {
 		kind: 'widget',
 		component: ZReportBookkeepingWidget,
 		...PANEL_WIDGET_META,
-		_note: 'ZReportDetail grid widget, board PqZRapport\'s Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).',
+		_note: 'ZReportDetail grid widget, board PqZReport\'s Boekhouding card: the shillinq bookkeeping status and journal entry id, the manager-gated, idempotent pass-on-again action (POST /api/pos-bookkeeping/post) and the VAT and payment-method breakdowns (arrays on the Z-report, not child records). The GL journal itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq).',
 	},
 	PosCustomerSettingsView: {
 		kind: 'page',
@@ -597,13 +597,13 @@ const registry = {
 		kind: 'widget',
 		component: sectionWidget('ListSignupFormWidget', ListSignupFormSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
 		...PANEL_WIDGET_META,
-		_note: 'The embed code of a mailing list sign-up form, posting to the public subscribe endpoint, with a copy button. Side card on MailingListDetail (PqMailinglijst).',
+		_note: 'The embed code of a mailing list sign-up form, posting to the public subscribe endpoint, with a copy button. Side card on MailingListDetail (PqMailingList).',
 	},
 	ListSubscriberViewWidget: {
 		kind: 'widget',
 		component: sectionWidget('ListSubscriberViewWidget', ListSubscriberViewSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
 		...PANEL_WIDGET_META,
-		_note: 'A still preview of the preference centre a subscriber reaches from every message, with the published lists. Side card on MailingListDetail (PqMailinglijst).',
+		_note: 'A still preview of the preference centre a subscriber reaches from every message, with the published lists. Side card on MailingListDetail (PqMailingList).',
 	},
 	JourneyRunsSection: {
 		kind: 'section',
@@ -635,7 +635,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'SocialPostVariantsSection as a tab widget (board PqSocialBericht: "Wat dit per netwerk zegt" in the Overview tab). The approvals stand in the side column\'s Approvals card there, so the section leaves them out.',
+		_note: 'SocialPostVariantsSection as a tab widget (board PqSocialPost: "Wat dit per netwerk zegt" in the Overview tab). The approvals stand in the side column\'s Approvals card there, so the section leaves them out.',
 	},
 	SocialPublicationsWidget: {
 		kind: 'widget',
@@ -646,7 +646,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'SocialPublicationsSection as a tab widget (board PqSocialBericht: "Waar het heen ging" in the Overview tab).',
+		_note: 'SocialPublicationsSection as a tab widget (board PqSocialPost: "Waar het heen ging" in the Overview tab).',
 	},
 	SocialPublicationsSection: {
 		kind: 'section',
@@ -705,7 +705,7 @@ const registry = {
 	PartyContactStrip: {
 		kind: 'section',
 		component: PartyContactStrip,
-		_note: 'The client page contact strip (PqKlant, PqOrganisatie): the warnings line and the call, mail, directions and log-a-visit buttons in one card, before the body.',
+		_note: 'The client page contact strip (PqCustomer, PqOrganisation): the warnings line and the call, mail, directions and log-a-visit buttons in one card, before the body.',
 	},
 	PartyContactStripWidget: {
 		kind: 'widget',
@@ -721,7 +721,7 @@ const registry = {
 			}),
 		),
 		...PANEL_WIDGET_META,
-		_note: 'The contact strip as a widget, so ClientDetail places it in the band across the page, above the tabs and the side column (PqKlant, PqOrganisatie). It draws its own card.',
+		_note: 'The contact strip as a widget, so ClientDetail places it in the band across the page, above the tabs and the side column (PqCustomer, PqOrganisation). It draws its own card.',
 	},
 	// @custom-widget-ratchet exclude no built-in widget can stay hidden until a property unknown at build time holds a value: the data widget draws its empty state on every client and needs its field list in the manifest, while the added fields exist only in the runtime schema
 	ClientOtherDetailsWidget: {
@@ -876,7 +876,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'The record\'s card in Nextcloud Contacts: synced or not, its address book, its last change, and Update in Contacts (write-back). Side card on ContactDetail (PqContactpersoon).',
+		_note: 'The record\'s card in Nextcloud Contacts: synced or not, its address book, its last change, and Update in Contacts (write-back). Side card on ContactDetail (PqContactPerson).',
 	},
 	ContactChannelsWidget: {
 		kind: 'widget',
@@ -1002,7 +1002,7 @@ const registry = {
 	CustomerReplySection: {
 		kind: 'section',
 		component: CustomerReplySection,
-		_note: "Answer the customer on a request or complaint (questions-about-a-citizen-dossier REQ-QCD-007, messaging-saved-replies-and-resend D5): portal replies oldest first, a text area bound to customerMessage, a saved reply picker (messaging-saved-replies-and-resend) and Send answer with a waiting-for-the-customer checkbox (status awaiting_customer, PqTicketAntwoord board). Writes through the object store, so portaliq's change rule pipelinq.question.answered hears the change.",
+		_note: "Answer the customer on a request or complaint (questions-about-a-citizen-dossier REQ-QCD-007, messaging-saved-replies-and-resend D5): portal replies oldest first, a text area bound to customerMessage, a saved reply picker (messaging-saved-replies-and-resend) and Send answer with a waiting-for-the-customer checkbox (status awaiting_customer, PqTicketReply board). Writes through the object store, so portaliq's change rule pipelinq.question.answered hears the change.",
 	},
 	WooConversionSection: {
 		kind: 'section',
@@ -1129,13 +1129,13 @@ const registry = {
 		kind: 'widget',
 		component: sectionWidget('CampaignLandingPageWidget', CampaignLandingPageSection, ({ objectId }) => ({ campaignId: objectId }), { card: true }),
 		...PANEL_WIDGET_META,
-		_note: 'CampaignLandingPageSection as a card of the campaign page\'s Overview tab (PqCampagne).',
+		_note: 'CampaignLandingPageSection as a card of the campaign page\'s Overview tab (PqCampaign).',
 	},
 	CampaignReportWidget: {
 		kind: 'widget',
 		component: sectionWidget('CampaignReportWidget', CampaignReportView, ({ objectId }) => ({ campaignId: objectId })),
 		...PANEL_WIDGET_META,
-		_note: 'The campaign report as a card of the campaign page\'s Overview tab (PqCampagne): one GET /api/campaigns/{id}/report.',
+		_note: 'The campaign report as a card of the campaign page\'s Overview tab (PqCampaign): one GET /api/campaigns/{id}/report.',
 	},
 	JourneyRunsWidget: {
 		kind: 'widget',
@@ -1147,7 +1147,7 @@ const registry = {
 	CampaignReportSection: {
 		kind: 'section',
 		component: CampaignReportView,
-		_note: 'The campaign report as a section of the declarative CampaignDetail page (PqCampagne): the same component with a campaignId (@objectId), which drops the campaign picker and draws the tiles and the per-channel table under the attribution model picker. One GET /api/campaigns/{id}/report, as on the report page.',
+		_note: 'The campaign report as a section of the declarative CampaignDetail page (PqCampaign): the same component with a campaignId (@objectId), which drops the campaign picker and draws the tiles and the per-channel table under the attribution model picker. One GET /api/campaigns/{id}/report, as on the report page.',
 	},
 	CampaignReportView: {
 		kind: 'page',
@@ -1170,14 +1170,14 @@ const registry = {
 		_note: 'Search Console top queries (marketing-campaign-attribution): one row per query with clicks and impressions summed and an impression-weighted position over a selectable window, from GET /api/marketing/search-queries; empty state points at the Marketing traffic settings. Custom because the page is an aggregation, which no declarative index primitive expresses.',
 	},
 
-	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobiel). ---
+	// --- Mobile timer (time-entry-mobile-offline 2.1, board PqMobile). ---
 	MobileTimerView: {
 		kind: 'page',
 		component: MobileTimerView,
 		_note: 'Start, Pause and Stop on a client or a lead, also offline: nextcloud-vue CnTimeCapture books a TimeManager time entry through OpenRegister and keeps it in the offline queue pipelinq-time until there is a connection.',
 	},
 
-	// --- Personal booking link (specify-capability-rows 34.1, board PqBoekingslink). ---
+	// --- Personal booking link (specify-capability-rows 34.1, board PqBookingLink). ---
 	MyBookingLinkView: {
 		kind: 'page',
 		component: MyBookingLinkView,
@@ -1230,7 +1230,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'BookingDetail side card (PqAfspraak Inwoner): the customer with phone, e-mail and a link to their page.',
+		_note: 'BookingDetail side card (PqAppointment Inwoner): the customer with phone, e-mail and a link to their page.',
 	},
 	BookingWhenWidget: {
 		kind: 'widget',
@@ -1241,7 +1241,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'BookingDetail side card (PqAfspraak Wanneer en waar): the day and time, the location, the handler, the reminder and Send reminder.',
+		_note: 'BookingDetail side card (PqAppointment Wanneer en waar): the day and time, the location, the handler, the reminder and Send reminder.',
 	},
 	BookingAssignmentsWidget: {
 		kind: 'widget',
@@ -1252,7 +1252,7 @@ const registry = {
 			{ card: true },
 		),
 		...PANEL_WIDGET_META,
-		_note: 'BookingDetail (PqAfspraak Toegewezen resources): the resourceAssignments array-on-object table in a titled card, with resource names, types, times and a status pill.',
+		_note: 'BookingDetail (PqAppointment Toegewezen resources): the resourceAssignments array-on-object table in a titled card, with resource names, types, times and a status pill.',
 	},
 	BookingHeaderActions: {
 		kind: 'widget',
@@ -1333,31 +1333,31 @@ const registry = {
 	//     dialog cannot express. Placement stays declarative; only the form
 	//     body is app-owned. CnAppRoot mounts these and forwards `close`, so
 	//     each dialog routes to its own detail page on success. ---
-	// "E-mail koppelen" on the client page's Activity card (PqKlant,
-	// PqOrganisatie): the library's Mail picker plus the link to the record.
+	// "E-mail koppelen" on the client page's Activity card (PqCustomer,
+	// PqOrganisation): the library's Mail picker plus the link to the record.
 	// Registered when the library ships it.
 	...(NextcloudVue.CnEmailLinkDialog
 		? { EmailLinkDialog: { kind: 'modal', component: NextcloudVue.CnEmailLinkDialog, propsSchema: null } }
 		: {}),
-	// Link to a client on the ticket page (PqAanvraagOmzetten, decision 179).
+	// Link to a client on the ticket page (PqConvertRequest, decision 179).
 	LinkSubmissionToClientModal: {
 		kind: 'modal',
 		component: LinkSubmissionToClientModal,
 		propsSchema: null,
 	},
-	// Link each question of a Nextcloud Forms form to a destination field (board PqIntakeFormulier, Koppeling).
+	// Link each question of a Nextcloud Forms form to a destination field (board PqIntakeForm, Koppeling).
 	WebFormBindingModal: {
 		kind: 'modal',
 		component: WebFormBindingModal,
 		propsSchema: null,
 	},
-	// Link a form from Nextcloud Forms as a draft website form (board PqIntakeFormulier).
+	// Link a form from Nextcloud Forms as a draft website form (board PqIntakeForm).
 	WebFormLinkFormsModal: {
 		kind: 'modal',
 		component: WebFormLinkFormsModal,
 		propsSchema: null,
 	},
-	// Publish a website form after the check (board PqIntakeFormulier, panel Publiceren).
+	// Publish a website form after the check (board PqIntakeForm, panel Publiceren).
 	WebFormPublishModal: {
 		kind: 'modal',
 		component: WebFormPublishModal,
@@ -1402,14 +1402,14 @@ const registry = {
 		kind: 'modal',
 		component: BrpClientCheckDialog,
 		propsSchema: null,
-		_note: 'brp-verifies-the-client. Target of "Look up in the BRP" on the werkplek\'s "Who is it" card (board PqWerkplekKlant): BSN, what was checked and the purpose binding, POST /api/brp/lookup with verifiedClient so the client records its verified identity.',
+		_note: 'brp-verifies-the-client. Target of "Look up in the BRP" on the werkplek\'s "Who is it" card (board PqWorkspaceCustomer): BSN, what was checked and the purpose binding, POST /api/brp/lookup with verifiedClient so the client records its verified identity.',
 	},
 
 	ContactLogDialog: {
 		kind: 'modal',
 		component: ContactLogDialog,
 		propsSchema: null,
-		_note: 'contact-log-dialog. Target of the ticket page Log contact action: board PqTicketContactLoggen (channel, direction, date and time, duration, subject, notes, customer). Saves a ticket of type interaction under the ticket the route names.',
+		_note: 'contact-log-dialog. Target of the ticket page Log contact action: board PqTicketLogContact (channel, direction, date and time, duration, subject, notes, customer). Saves a ticket of type interaction under the ticket the route names.',
 	},
 
 	TicketAnswerDialog: {
@@ -1450,13 +1450,13 @@ const registry = {
 		kind: 'modal',
 		component: ContactImportDialog,
 		propsSchema: null,
-		_note: 'Import from Nextcloud Contacts (PqContactenImporteren). Target of the import header button on the Contacts index; imports the marked addressbook cards as contacts.',
+		_note: 'Import from Nextcloud Contacts (PqImportContacts). Target of the import header button on the Contacts index; imports the marked addressbook cards as contacts.',
 	},
 	OrganisationEnrichDialog: {
 		kind: 'modal',
 		component: OrganisationEnrichDialog,
 		propsSchema: null,
-		_note: 'Fill in missing details from the KvK (PqOrganisatiesVerrijken). Target of the bulk action on the Clients list; receives the selection as selectedIds.',
+		_note: 'Fill in missing details from the KvK (PqEnrichOrganisations). Target of the bulk action on the Clients list; receives the selection as selectedIds.',
 	},
 	BulkFillFromKvkModal: {
 		kind: 'modal',
@@ -1524,7 +1524,7 @@ const registry = {
 		_note: 'Same contact-FIRST path for the contact schema (also marks contactsUid REQUIRED).',
 	},
 
-	// The tickets board (LijstBord): a drop follows the ticket lifecycle.
+	// The tickets board (ListBoard): a drop follows the ticket lifecycle.
 	moveTicketStatus: {
 		kind: 'handler',
 		handler: moveTicketStatus,

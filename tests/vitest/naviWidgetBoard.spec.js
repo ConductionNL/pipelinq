@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * "Ask Navi" on the operational dashboard as the PqOperationeel board draws
+ * "Ask Navi" on the operational dashboard as the PqOperations board draws
  * it: a label above the question field and an "Ask" pill; the conversation
  * appears once a question is asked. Read as text.
  *
