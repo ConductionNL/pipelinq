@@ -1,6 +1,6 @@
 {
 	"set": "kvk",
-	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Zuiddrecht B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). The HR-2026 case numbers appear in the text only: the tickets carry no caseReference until dossiq ships a kvk set whose cases a lookup can find. appConfig makes the cast's KCC group the CRM group and the BRP group. Install with `occ openregister:example-set:install kvk`.",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). The HR-2026 case numbers appear in the text only: the tickets carry no caseReference until dossiq ships a kvk set whose cases a lookup can find. appConfig makes the cast's KCC group the CRM group and the BRP group. Install with `occ openregister:example-set:install kvk`.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -150,7 +150,7 @@
 				"preferredChannel": "email",
 				"language": "nl",
 				"correspondenceLanguage": "nl",
-				"notes": "Vennootschap onder firma van Gerrit en Mila van Dijk. Wordt voortgezet in Groenwerk Zuiddrecht B.V. Uitgeschreven na de voortzetting."
+				"notes": "Vennootschap onder firma van Gerrit en Mila van Dijk. Wordt voortgezet in Groenwerk Van Dijk B.V. Uitgeschreven na de voortzetting."
 			}
 		},
 		{
@@ -812,7 +812,7 @@
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
-				"title": "Status van de UBO-opgave van Groenwerk Zuiddrecht B.V.",
+				"title": "Status van de UBO-opgave van Groenwerk Van Dijk B.V.",
 				"reference": "KC-2026-2218",
 				"description": "Daphne Kroes van het notariskantoor vraagt naar de status van de UBO-opgave (HR-2026-0399).",
 				"client": "{{object:kvk-client-groenwerkbv.id}}",
@@ -986,7 +986,7 @@
 			"schema": "ticket",
 			"data": {
 				"ticketType": "request",
-				"title": "Brief over ontbinding van Stichting Buurtkracht",
+				"title": "Brief over ontbinding van Stichting Buurtkracht Oost",
 				"reference": "KC-2026-2207",
 				"description": "De heer Meulenbelt heeft een brief ontvangen dat KVK van plan is de stichting te ontbinden. Hij wil weten wat er moet gebeuren om dat te voorkomen. Er is een nieuw bestuur en een nieuw adres.",
 				"client": "{{object:kvk-client-buurtkracht.id}}",
