@@ -645,15 +645,17 @@ test.describe('Blasts ledger and wizard', () => {
 		await navClick(page, 'Blasts', /\/blasts/)
 
 		const content = page.locator('#content-vue')
+		// The page head reads "Newsletters", as board PqNieuwsbrieven draws it.
 		await expect(
-			content.getByRole('heading', { name: 'Blasts' }).first(),
+			content.getByRole('heading', { name: 'Newsletters' }).first(),
 		).toBeVisible({ timeout: 20000 })
-		// Both halves of the seeded pair are rendered, and both are `sent`.
+		// Both halves of the seeded pair are rendered, and both are `sent`. Each
+		// row names its blast twice (link and summary line), so the link counts.
 		await expect(
-			content.getByText('Q4 Gemeente Outreach - Variant A'),
+			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant A' }).first(),
 		).toBeVisible({ timeout: 20000 })
 		await expect(
-			content.getByText('Q4 Gemeente Outreach - Variant B'),
+			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant B' }).first(),
 		).toBeVisible()
 
 		await assertNoHardError(page)
@@ -665,8 +667,11 @@ test.describe('Blasts ledger and wizard', () => {
 	}) => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
+		// The page head shows its title and, beside it, Download and the
+		// primary New newsletter, as board PqNieuwsbrieven draws them.
 		await page
-			.locator('#content-vue [data-testid="cn-cta-primary"]')
+			.locator('#content-vue')
+			.getByRole('button', { name: 'New newsletter' })
 			.first()
 			.click()
 
@@ -885,9 +890,12 @@ test.describe('Segments', () => {
 		const dialog = page.getByRole('dialog', { name: 'New template' })
 		await expect(dialog).toBeVisible({ timeout: 20000 })
 
-		// Channel defaults to email, so the fields this scenario needs are
-		// already present.
+		// Channel defaults to email. The message opens in "Build from blocks";
+		// the HTML body this scenario writes is behind "Write HTML".
 		await dialog.getByLabel('Template name').fill('E2E gate-19 field error')
+		await dialog.getByRole('button', { name: 'Write HTML' }).click()
+		// Leaving the blocks asks first: the blocks are not kept.
+		await dialog.getByRole('button', { name: 'Switch to HTML' }).click()
 		await dialog.getByLabel('HTML body').fill('<p>Geen afmeldlink hier.</p>')
 
 		await dialog.getByRole('button', { name: 'Create template' }).click()

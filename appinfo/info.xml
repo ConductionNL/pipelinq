@@ -360,6 +360,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Pipelinq\Repair\RenameDutchPipelinqValues</step>
             <step>OCA\Pipelinq\Repair\SeedTrustConfigurationRows</step>
+            <!--
+                The party kind vocabulary (aanvrager, gemachtigde, ...) and the
+                kinds a client is offered. Without it a fresh install offers no
+                kind at all: /api/party-kinds answers an empty list and every
+                party link is refused.
+            -->
+            <step>OCA\Pipelinq\Repair\SeedPartyKinds</step>
             <!-- Hermiq is an optional peer: the step is a silent no-op without it. -->
             <step>OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate</step>
             <step>OCA\Pipelinq\Repair\CreatePortalServiceGroup</step>

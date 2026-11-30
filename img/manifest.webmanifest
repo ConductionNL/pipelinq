@@ -1,0 +1,14 @@
+{
+	"name": "Pipelinq timer",
+	"short_name": "Timer",
+	"description": "Write down your hours, also without a connection.",
+	"start_url": "../../../index.php/apps/pipelinq/timer",
+	"scope": "../../../index.php/apps/pipelinq/",
+	"display": "standalone",
+	"background_color": "#ffffff",
+	"theme_color": "#0082c9",
+	"icons": [
+		{ "src": "app.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+		{ "src": "mail-add-in-128.png", "sizes": "128x128", "type": "image/png" }
+	]
+}
