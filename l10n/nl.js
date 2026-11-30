@@ -5272,6 +5272,9 @@ OC.L10N.register(
         "Contact Moment Summary": "Samenvatting van het contactmoment",
         "Contactmoment ID": "Contactmoment-ID",
         "Contacts UID": "Contacts-UID",
+        "Transaction not found.": "Transactie niet gevonden.",
+        "The POS register or schema is not configured.": "POS register of schema is niet geconfigureerd.",
+        "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.": "U mag het bonnetje van deze transactie niet inzien. Alleen de eigen kassamedewerker, een lid van de POS-groep of een beheerder is gemachtigd.",
         "Contiguous free-time blocks for the day, in local time, sorted by startTime ascending.": "Aaneengesloten vrije blokken voor de dag, in lokale tijd, oplopend gesorteerd op startTime.",
         "Contract end date. Recommended even for indefinite contracts so the renewal engine can act.": "Einddatum van het contract. Ook bij contracten voor onbepaalde tijd aan te raden, zodat de verlengingsmotor kan handelen.",
         "Contract Ids": "Contract-ids",
@@ -10541,10 +10544,7 @@ OC.L10N.register(
         "Authentication required.": "Authenticatie vereist.",
         "Unexpected error in the audit log.": "Onverwachte fout in de audit log.",
         "Payment method not configured": "Betaalmethode niet geconfigureerd",
-        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond.",
-        "Transaction not found.": "Transactie niet gevonden.",
-        "The POS register or schema is not configured.": "POS register of schema is niet geconfigureerd.",
-        "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.": "U mag het bonnetje van deze transactie niet inzien. Alleen de eigen kassamedewerker, een lid van de POS-groep of een beheerder is gemachtigd."
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. Het adres is daarom niet getoond."
     },
     "nplurals=2; plural=(n != 1);"
 )

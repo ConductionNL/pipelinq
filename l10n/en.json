@@ -5301,6 +5301,9 @@
         "Cashier notes on the return": "Cashier notes on the return",
         "Category grouping for the relationship type (Familie, Professioneel, Organisatie, CRM Rol)": "Category grouping for the relationship type (Familie, Professioneel, Organisatie, CRM Rol)",
         "Category Name": "Category Name",
+        "Transaction not found.": "Transaction not found.",
+        "The POS register or schema is not configured.": "The POS register or schema is not configured.",
+        "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.": "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.",
         "Category name (schema:name)": "Category name (schema:name)",
         "Category overridden.": "Category overridden.",
         "Category tags this skill covers (matched against request categories)": "Category tags this skill covers (matched against request categories)",
@@ -10678,9 +10681,6 @@
         "Authentication required.": "Authentication required.",
         "Unexpected error in the audit log.": "Unexpected error in the audit log.",
         "Payment method not configured": "Payment method not configured",
-        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown.",
-        "Transaction not found.": "Transaction not found.",
-        "The POS register or schema is not configured.": "The POS register or schema is not configured.",
-        "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may.": "You may not see the receipt of this transaction. Only its cashier, a member of the POS group or an administrator may."
+        "The reveal could not be recorded in the BSN audit log, so the address is not shown.": "The reveal could not be recorded in the BSN audit log, so the address is not shown."
     }
 }
