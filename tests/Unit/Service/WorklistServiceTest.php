@@ -1036,8 +1036,8 @@ class WorklistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testItemsReadTheirClientNamesInOneQuery(): void {
-		$service = $this->buildService([
-			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'client' => 'c1', 'expectedCloseDate' => self::iso('+9 days')]],
+		$service = $this->buildService(byCollection: [
+			'lead_schema' => [['id' => 'l1', 'title' => 'Catering', 'client' => 'c1', 'expectedCloseDate' => self::iso(modifier: '+9 days')]],
 			'ticket_schema:request' => [
 				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2'],
 				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
@@ -1067,7 +1067,7 @@ class WorklistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClientTheQueryDoesNotReturnHasNoName(): void {
-		$service = $this->buildService([
+		$service = $this->buildService(byCollection: [
 			'ticket_schema:request' => [
 				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'gone'],
 				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
@@ -1094,7 +1094,7 @@ class WorklistServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedClientQueryReadsEachClientOnItsOwn(): void {
-		$service = $this->buildService([
+		$service = $this->buildService(byCollection: [
 			'ticket_schema:request' => [
 				['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],
 				['id' => 't2', 'title' => 'Straatfeest', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c1'],

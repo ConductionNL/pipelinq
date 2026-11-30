@@ -51,6 +51,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WorklistServiceInterface;
 use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
+use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
@@ -699,16 +700,8 @@ class WorklistService implements WorklistServiceInterface {
 	}//end withNumberWord()
 
 	/**
-	 * Each item with the name of its client (`clientName`); '' when the item
-	 * has none or the client cannot be read.
-	 *
-	 * The clients are read in ONE OpenRegister query by their ids (ADR-124:
-	 * an API answers within 100 ms; one read per client made My work's
-	 * worklist calls 120 ms and more on the reference stack). Every work
-	 * record's `client` points at the client schema (`$ref: client`), so a
-	 * client that query does not return does not exist or may not be read,
-	 * and gets '' as a lookup by id gave it. Only when the query cannot run
-	 * is each client read on its own.
+	 * Each item with the name of its client (`clientName`), every client of
+	 * the list read in one query ({@see WorkClientNames}).
 	 *
 	 * @param array<int, array<string, mixed>> $items The items.
 	 *
@@ -717,118 +710,13 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
 	 */
 	private function withClientNames(array $items): array {
-		$clientIds = [];
-		foreach ($items as $item) {
-			$clientId = $this->clientIdOf(record: $item['record']);
-			if ($clientId !== '') {
-				$clientIds[$clientId] = true;
-			}
-		}
-
-		$names   = $this->clientNames(clientIds: array_map('strval', array_keys($clientIds)));
-		$batched = ($names !== null);
-		$names ??= [];
-		foreach ($items as $index => $item) {
-			$clientId = $this->clientIdOf(record: $item['record']);
-			if ($batched === false && $clientId !== '' && array_key_exists($clientId, $names) === false) {
-				$names[$clientId] = $this->clientName(clientId: $clientId);
-			}
-
-			$items[$index]['clientName'] = ($names[$clientId] ?? '');
-		}
-
-		return $items;
+		$names = new WorkClientNames(
+			objectService: $this->ticketService->getObjectService(),
+			appConfig: $this->appConfig,
+			logger: $this->logger
+		);
+		return $names->named(items: $items);
 	}//end withClientNames()
-
-	/**
-	 * The client id a work record points at, '' when it has none.
-	 *
-	 * @param array<string, mixed> $record The lead, ticket or task.
-	 *
-	 * @return string The client id.
-	 *
-	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
-	 */
-	private function clientIdOf(array $record): string {
-		$clientId = ($record['client'] ?? ($record['clientId'] ?? ''));
-		if (is_scalar($clientId) === false) {
-			return '';
-		}
-
-		return (string)$clientId;
-	}//end clientIdOf()
-
-	/**
-	 * The names of the given clients, read in one query, keyed by the id
-	 * each item names (the uuid, or the id when the row has no uuid).
-	 * Clients the query does not return are left out. Null when the query
-	 * cannot run (no client schema configured, or OpenRegister fails): the
-	 * caller then reads each client on its own.
-	 *
-	 * @param array<int, string> $clientIds The client ids.
-	 *
-	 * @return array<string, string>|null The names by client id, or null.
-	 *
-	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
-	 */
-	private function clientNames(array $clientIds): ?array {
-		if ($clientIds === []) {
-			return [];
-		}
-
-		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
-		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
-		if ($register === '' || $schema === '') {
-			return null;
-		}
-
-		try {
-			$results = $this->ticketService->getObjectService()->findAll(
-				config: [
-					'filters' => ['register' => $register, 'schema' => $schema],
-					'ids'     => $clientIds,
-					'limit'   => count($clientIds),
-				]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->info(
-				message: '[WorklistService] batched client read failed, reading each client',
-				context: ['error' => $e->getMessage()]
-			);
-			return null;
-		}
-
-		$wanted = array_flip($clientIds);
-		$names  = [];
-		foreach ($results as $result) {
-			$client = $this->toArray(value: $result);
-			$name   = (string)($client['name'] ?? ($client['title'] ?? ''));
-			foreach ([($client['uuid'] ?? null), ($client['id'] ?? null), ($client['@self']['id'] ?? null)] as $key) {
-				if (is_scalar($key) === true && array_key_exists((string)$key, $wanted) === true) {
-					$names[(string)$key] = $name;
-				}
-			}
-		}
-
-		return $names;
-	}//end clientNames()
-
-	/**
-	 * A client's name, or '' when it cannot be read.
-	 *
-	 * @param string $clientId The client's id.
-	 *
-	 * @return string The name.
-	 */
-	private function clientName(string $clientId): string {
-		try {
-			$client = $this->toArray(value: $this->ticketService->getObjectService()->find($clientId));
-		} catch (\Throwable $e) {
-			return '';
-		}
-
-		return (string)($client['name'] ?? ($client['title'] ?? ''));
-	}//end clientName()
 
 	/**
 	 * One work item before it is sorted into a list.

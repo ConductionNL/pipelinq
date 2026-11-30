@@ -1,0 +1,192 @@
+<?php
+
+/**
+ * Pipelinq WorkClientNames.
+ *
+ * Names the client of each work item on My work, reading every client of
+ * the list in one OpenRegister query.
+ *
+ * @category Service
+ * @package  OCA\Pipelinq\Service\Worklist
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Worklist;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Util\PayloadToArray;
+use OCP\IAppConfig;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Adds `clientName` to work items.
+ *
+ * The clients are read in ONE query by their ids (ADR-124: an API answers
+ * within 100 ms; one read per client made My work's worklist calls 120 ms
+ * and more on the reference stack). Every work record's `client` points at
+ * the client schema (`$ref: client`), so a client that query does not return
+ * does not exist or may not be read, and gets '' as a lookup by id gave it.
+ * Only when the query cannot run is each client read on its own.
+ *
+ * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+ */
+class WorkClientNames {
+	use PayloadToArray;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
+	 * @param IAppConfig             $appConfig     Where the register and client schema are set.
+	 * @param LoggerInterface        $logger        Logger.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Each item with the name of its client (`clientName`); '' when the item
+	 * has none or the client cannot be read.
+	 *
+	 * @param array<int, array<string, mixed>> $items The items, each with its `record`.
+	 *
+	 * @return array<int, array<string, mixed>> The items with names.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	public function named(array $items): array {
+		$clientIds = [];
+		foreach ($items as $item) {
+			$clientId = $this->clientIdOf(record: $item['record']);
+			if ($clientId !== '') {
+				$clientIds[$clientId] = true;
+			}
+		}
+
+		$names   = $this->namesInOneQuery(clientIds: array_map('strval', array_keys($clientIds)));
+		$batched = ($names !== null);
+		$names ??= [];
+		foreach ($items as $index => $item) {
+			$clientId = $this->clientIdOf(record: $item['record']);
+			if ($batched === false && $clientId !== '' && array_key_exists($clientId, $names) === false) {
+				$names[$clientId] = $this->nameOf(clientId: $clientId);
+			}
+
+			$items[$index]['clientName'] = ($names[$clientId] ?? '');
+		}
+
+		return $items;
+	}//end named()
+
+	/**
+	 * The client id a work record points at, '' when it has none.
+	 *
+	 * @param array<string, mixed> $record The lead, ticket or task.
+	 *
+	 * @return string The client id.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	private function clientIdOf(array $record): string {
+		$clientId = ($record['client'] ?? ($record['clientId'] ?? ''));
+		if (is_scalar($clientId) === false) {
+			return '';
+		}
+
+		return (string)$clientId;
+	}//end clientIdOf()
+
+	/**
+	 * The names of the given clients, read in one query, keyed by the id
+	 * each item names (the uuid, or the id when the row has no uuid).
+	 * Clients the query does not return are left out. Null when the query
+	 * cannot run (no client schema configured, or OpenRegister fails): the
+	 * caller then reads each client on its own.
+	 *
+	 * @param array<int, string> $clientIds The client ids.
+	 *
+	 * @return array<string, string>|null The names by client id, or null.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	private function namesInOneQuery(array $clientIds): ?array {
+		if ($clientIds === []) {
+			return [];
+		}
+
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+		$schema   = $this->appConfig->getValueString(AppIdentity::APP_ID, 'client_schema', '');
+		if ($register === '' || $schema === '') {
+			return null;
+		}
+
+		try {
+			$results = $this->objectService->findAll(
+				config: [
+					'filters' => ['register' => $register, 'schema' => $schema],
+					'ids'     => $clientIds,
+					'limit'   => count($clientIds),
+				]
+			);
+		} catch (\Throwable $e) {
+			$this->logger->info(
+				message: '[WorkClientNames] batched client read failed, reading each client',
+				context: ['error' => $e->getMessage()]
+			);
+			return null;
+		}
+
+		$wanted = array_flip($clientIds);
+		$names  = [];
+		foreach ($results as $result) {
+			$client = $this->toArray(value: $result);
+			$name   = (string)($client['name'] ?? ($client['title'] ?? ''));
+			foreach ([($client['uuid'] ?? null), ($client['id'] ?? null), ($client['@self']['id'] ?? null)] as $key) {
+				if (is_scalar($key) === true && array_key_exists((string)$key, $wanted) === true) {
+					$names[(string)$key] = $name;
+				}
+			}
+		}
+
+		return $names;
+	}//end namesInOneQuery()
+
+	/**
+	 * One client's name, or '' when it cannot be read.
+	 *
+	 * @param string $clientId The client's id.
+	 *
+	 * @return string The name.
+	 *
+	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
+	 */
+	private function nameOf(string $clientId): string {
+		try {
+			$client = $this->toArray(value: $this->objectService->find($clientId));
+		} catch (\Throwable $e) {
+			return '';
+		}
+
+		return (string)($client['name'] ?? ($client['title'] ?? ''));
+	}//end nameOf()
+}//end class
