@@ -158,7 +158,10 @@ test.describe('My work quick actions', () => {
 		await headerButton(page, 'New contact').click()
 		const dialog = page.getByTestId('contact-create-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await dialog.getByRole('textbox', { name: /^Name( \*)?$/ }).first().fill(name)
+		await dialog
+			.getByRole('textbox', { name: /^Name( \*)?$/ })
+			.first()
+			.fill(name)
 		await dialog
 			.getByTestId('contact-form-client')
 			.getByRole('combobox')
