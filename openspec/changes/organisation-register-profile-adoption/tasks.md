@@ -5,3 +5,4 @@
 - [x] 1.3 ClientDetail links an organisation to it.
 - [x] 1.4 Dutch words for the new labels.
 - [x] 1.5 nextcloud-vue lock bumped to the release with the template.
+- [x] The KvK example set's eight organisation clients copy the profile fields the cast fills (`{{cast:<key>.<field>}}`), and only those (an empty cast value is a gap).
