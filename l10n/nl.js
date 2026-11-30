@@ -10563,7 +10563,9 @@ OC.L10N.register(
         "Only a manager may request the VAT report.": "Alleen een beheerder mag het BTW-rapport opvragen.",
         "Enter a reason for the refund.": "Vul een reden in voor de terugboeking.",
         "The history depth must be 5, 10, 20 or 50.": "Geschiedenisdiepte moet 5, 10, 20 of 50 zijn.",
-        "Unknown search field: '%s'. Allowed: name, email, phone.": "Onbekend zoekveld: '%s'. Toegestaan: name, email, phone."
+        "Unknown search field: '%s'. Allowed: name, email, phone.": "Onbekend zoekveld: '%s'. Toegestaan: name, email, phone.",
+        "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s heeft nog geen adresboek, dus openbare formulieren slaan leads op zonder hun contact. Meld u één keer aan als %1$s om het aan te maken.",
+        "{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.": "{user} heeft nog geen adresboek, dus openbare formulieren slaan leads op zonder hun contact. Meld u één keer aan als {user} om het aan te maken."
     },
     "nplurals=2; plural=(n != 1);"
 )
