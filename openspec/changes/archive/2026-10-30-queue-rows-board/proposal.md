@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqWachtrij: each queue row ends in "In behandeling nemen" and an eye, and the list has no search field,
+pl4 on board PqQueue: each queue row ends in "In behandeling nemen" and an eye, and the list has no search field,
 no "Ticket toevoegen" and no column filters. Live drew a three-dot menu per row, a search field, the add button and a
 funnel on every column head. The page's `inlineActionCount: 2` only reaches the page header.
 

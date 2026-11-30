@@ -17,7 +17,7 @@ The recovered text is not pasted back as it was. Three things moved since it was
 
 - **Requests are tickets.** Since `unify-ticket-supertype` My work lists every ticket type under "Tickets" (REQ-DPG-021). The labels below say Tickets.
 - **Follow-ups are tasks.** My work already lists the user's follow-up tasks (`crmTask`) under the Follow-ups filter, and "Log a visit" creates one (REQ-MOB-003). The old plan for a `followUpDate` field on the lead is dropped: the follow-up requirement is about how a follow-up row reads, not a second source.
-- **The board decides.** Where `PqMijnWerk` or `PqMobiel` draws an element, the requirement follows the board: the KPI tiles are the board's "Your week so far" tiles, saved filters are the board's "Saved views" panel. Where no board draws an element, the requirement says so and keeps the recovered behaviour.
+- **The board decides.** Where `PqMyWork` or `PqMobile` draws an element, the requirement follows the board: the KPI tiles are the board's "Your week so far" tiles, saved filters are the board's "Saved views" panel. Where no board draws an element, the requirement says so and keeps the recovered behaviour.
 
 Added requirements, all in `my-work`:
 

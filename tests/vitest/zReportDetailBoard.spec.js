@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqZRapport as configuration: the reference names the report, the
+ * Board PqZReport as configuration: the reference names the report, the
  * meta line carries the till, the day and the transactions, the status is a
  * coloured pill, the report sits in an Overview tab beside History, and the
  * day total is a side card.
@@ -78,7 +78,7 @@ describe('Z report page', () => {
 		expect(history.content.excludeActions).toEqual(['read'])
 	})
 
-	it('draws Dagtotaal, Btw and Transacties as three stat cards off the report, the card title the only label (pl3 item 5, DqZaak "Termijn")', () => {
+	it('draws Dagtotaal, Btw and Transacties as three stat cards off the report, the card title the only label (pl3 item 5, DqCase "Termijn")', () => {
 		const tiles = ['z-day-total', 'z-day-tax', 'z-day-count'].map(widget)
 		expect(tiles.map((tile) => tile.type)).toEqual(['stat', 'stat', 'stat'])
 		expect(tiles.map((tile) => nl[tile.title])).toEqual(['Dagtotaal', 'Btw', 'Transacties'])

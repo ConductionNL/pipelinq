@@ -2,7 +2,7 @@
 
 /**
  * Tests for ClientBusinessReader: the client page's projects, invoicing,
- * leads and contracts card (boards PqKlant and PqOrganisatie).
+ * leads and contracts card (boards PqCustomer and PqOrganisation).
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service

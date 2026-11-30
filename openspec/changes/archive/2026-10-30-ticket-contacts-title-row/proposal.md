@@ -2,7 +2,7 @@
 
 ## Summary
 
-Board PqTicketContactmomenten draws the Contact moments tab with a title row: "Contactmomenten", "2 bij dit ticket, nieuwste eerst" under it and an outlined "Contact vastleggen" with a phone icon beside it. Live draws no title row and puts Log contact as a wide tertiary button under the table. The tab sets `showTitle`, and the list puts its Add in the title row with the phone icon and says its count under the title.
+Board PqTicketContactMoments draws the Contact moments tab with a title row: "Contactmomenten", "2 bij dit ticket, nieuwste eerst" under it and an outlined "Contact vastleggen" with a phone icon beside it. Live draws no title row and puts Log contact as a wide tertiary button under the table. The tab sets `showTitle`, and the list puts its Add in the title row with the phone icon and says its count under the title.
 
 ## Scope
 

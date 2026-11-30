@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The walk-in queue actions on the WalkInQueue page (PqInloop): call the
+ * The walk-in queue actions on the WalkInQueue page (PqWalkIn): call the
  * customer who has waited longest, call one customer, help a called one, or
  * mark one as left. A walk-in ticket is a plain OpenRegister object, so each
  * action writes the ticket's status (and, for Help and Left, when the

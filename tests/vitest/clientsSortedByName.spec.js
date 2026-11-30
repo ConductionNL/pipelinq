@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The client list opens sorted by name, A to Z, as board PqOrganisaties
+ * The client list opens sorted by name, A to Z, as board PqOrganisations
  * draws it: the Naam head is the sorted column and the rows run
  * alphabetically.
  *

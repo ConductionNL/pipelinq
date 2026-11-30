@@ -4,7 +4,7 @@ kind: code
 
 ## Why
 
-The till (PqKassa, PqKassaAfrekenen) priced a sale in the browser. `posTotals.js` copied `PosTransactionService::recalculateLine` and `computeTotals`, the till showed and stored the browser's line VAT and line total, and handed the browser's total to the payment dialog and the gift card balance. The server recomputed only the sale totals on confirm. Receipts, refunds and analytics read the stored line figures, so a browser figure reached the books. Build round 4 (decision 371): the server is the only place that prices a sale.
+The till (PqPointOfSale, PqPointOfSaleCheckout) priced a sale in the browser. `posTotals.js` copied `PosTransactionService::recalculateLine` and `computeTotals`, the till showed and stored the browser's line VAT and line total, and handed the browser's total to the payment dialog and the gift card balance. The server recomputed only the sale totals on confirm. Receipts, refunds and analytics read the stored line figures, so a browser figure reached the books. Build round 4 (decision 371): the server is the only place that prices a sale.
 
 ## What Changes
 

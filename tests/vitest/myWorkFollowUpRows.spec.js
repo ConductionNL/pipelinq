@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * My work's follow-up rows say when a follow-up is planned (REQ-MW-120, board
- * PqMijnWerk): "planned 14:00" and "Follow-up today" for one planned today,
+ * PqMyWork): "planned 14:00" and "Follow-up today" for one planned today,
  * "Tomorrow" or "In 3 days" for one to come, and "2 days overdue" in the
  * danger tone for one past its deadline. The page config is read through the
  * library's own due text, row condition and template, as the record list does.

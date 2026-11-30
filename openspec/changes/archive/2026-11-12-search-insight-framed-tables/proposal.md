@@ -2,7 +2,7 @@
 
 ## Why
 
-pl8 on board PqZoekinzicht (items 1-12): the board draws its four tables alike, framed in the card (1px edge, 8px
+pl8 on board PqSearchInsights (items 1-12): the board draws its four tables alike, framed in the card (1px edge, 8px
 radius, 18px outer insets), the head on the board head ground (#fafbfc) and a sort and a filter button in every data
 column head (head row 42px). Live, the search queries table was a CnDataTable without the frame or head controls (12px
 insets, 38.3px head), and the keyword, competitor and connection audit tables were the app's own markup on a white

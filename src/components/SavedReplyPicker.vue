@@ -9,7 +9,7 @@
   - records for the host's channel, the party's language first. Picking one
   - emits the text with its placeholders filled; the host puts it in its
   - composer. Picking never sends anything. `{{agent.bookingLink}}` is the
-  - agent's own booking link (board PqBoekingslink), read only when a picked
+  - agent's own booking link (board PqBookingLink), read only when a picked
   - reply names it.
   -->
 <template>

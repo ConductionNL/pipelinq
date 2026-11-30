@@ -23,10 +23,10 @@ Every index page the app has a board for MUST show the board header and the boar
 - **THEN** the value MUST print capitalised, never empty
 
 ### Requirement: An Advanced page links to everything that sets the app up
-The app MUST have a page at /advanced that shows link cards grouped as Reports and automation, Set up the app, About the app and Administrator, as board PqGeavanceerdHub draws them. A card whose page does not exist, or that the reader may not open, MUST NOT show.
+The app MUST have a page at /advanced that shows link cards grouped as Reports and automation, Set up the app, About the app and Administrator, as board PqAdvancedHub draws them. A card whose page does not exist, or that the reader may not open, MUST NOT show.
 
 #### Scenario: A reader opens Advanced
-@e2e exclude Asserted in tests/vitest/advancedAndConnectionAudit.spec.js on the manifest; the pixel check against PqGeavanceerdHub covers the drawn page.
+@e2e exclude Asserted in tests/vitest/advancedAndConnectionAudit.spec.js on the manifest; the pixel check against PqAdvancedHub covers the drawn page.
 - **GIVEN** a signed-in reader
 - **WHEN** they open /advanced
 - **THEN** they MUST see the cards Reports, Flows, Pipelines, Services and resources, BI export, Modules, Store, Features and roadmap and Documentation under their captions

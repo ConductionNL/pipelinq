@@ -5,7 +5,7 @@
 
 ## Purpose
 
-The client page reads as PqKlant and PqOrganisatie, the same relation screen dossiq draws.
+The client page reads as PqCustomer and PqOrganisation, the same relation screen dossiq draws.
 
 ## ADDED Requirements
 

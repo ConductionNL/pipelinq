@@ -11,7 +11,7 @@ The contact page SHALL open on an Overview tab of headed sections (details, deal
 every list and panel of the person as a tab with History last, and SHALL keep its side column to open deals, related
 records and the three newest changes.
 
-#### Scenario: PqContactpersoon
+#### Scenario: PqContactPerson
 
 - **WHEN** a user opens Joke Smit
 - **THEN** the strip reads Overzicht, Deals, Verzoeken, Contactmomenten, Boekingen, Relaties, Abonnementen, BSN en BRP,

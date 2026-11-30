@@ -213,7 +213,7 @@ test.describe('Search intelligence pages', () => {
 		await landOnApp(page)
 
 		// The page is the board index over the stored socialConnection rows
-		// (board PqVerbindingscontrole, board-look spec): one read of that
+		// (board PqConnectionCheck, board-look spec): one read of that
 		// collection, never a network call per client.
 		const requests: string[] = []
 		page.on('request', (request) => {

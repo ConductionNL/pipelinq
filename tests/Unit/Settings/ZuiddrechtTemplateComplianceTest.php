@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for PqNieuwsbriefWizard: every email template in the Zuiddrecht
+ * Example data for PqNewsletterWizard: every email template in the Zuiddrecht
  * set passes the compliance check the wizard runs when a template is chosen.
  *
  * @category Test

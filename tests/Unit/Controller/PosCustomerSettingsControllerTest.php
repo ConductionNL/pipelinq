@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * The till's purchase history depth, as board PqKassaKlantzoeken draws it
+ * The till's purchase history depth, as board PqPointOfSaleCustomerSearch draws it
  * ("Laatste 5 transacties").
  */
 class PosCustomerSettingsControllerTest extends TestCase {

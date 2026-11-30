@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How many submits a website form took this month (board PqIntakeFormulier, "41 deze maand").
+ * How many submits a website form took this month (board PqIntakeForm, "41 deze maand").
  *
  * A tally per form and calendar month, nothing of the answers: pipelinq keeps
  * no submission store (decision 179), and the destination objects do not all

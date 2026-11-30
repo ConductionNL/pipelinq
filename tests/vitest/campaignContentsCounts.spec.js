@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqCampagne's "In deze campagne": newsletters, social posts and leads are
+ * PqCampaign's "In deze campagne": newsletters, social posts and leads are
  * counted per campaign and named in the line ("2 nieuwsbrieven").
  *
  * @spec openspec/changes/campaign-contents-counts/specs/marketing-campaigns/spec.md#requirement-a-campaign-names-how-much-it-holds

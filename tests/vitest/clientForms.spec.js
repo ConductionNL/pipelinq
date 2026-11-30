@@ -240,7 +240,7 @@ describe('identity edits reach the Nextcloud Contact', () => {
 	})
 })
 
-describe('New client dialog as board PqKlantNieuw draws it', () => {
+describe('New client dialog as board PqNewCustomer draws it', () => {
 	it('is the board dialog with the type as two choices and the rest in their board places', async () => {
 		const { wrapper } = mountDialog({})
 		await flushPromises()

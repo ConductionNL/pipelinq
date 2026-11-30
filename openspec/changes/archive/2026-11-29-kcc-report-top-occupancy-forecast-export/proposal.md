@@ -5,7 +5,7 @@ kind: code
 # KCC report: top 10, occupancy, forecast, Excel and PDF
 
 ## Why
-Board DqRapportages draws a KCC report per week: stat tiles, contact volume per channel, the top 10 subjects, occupancy per employee and hour, a capacity forecast, and an export to Excel and PDF. Pipelinq's `/api/rapportage` serves the KPIs, channels, agents, SLA and a CSV. The other parts have no source, and dossiq may not invent figures (Ruben, 6 Nov). Dossiq shows this report beside its own, and pipelinq counts it.
+Board DqReports draws a KCC report per week: stat tiles, contact volume per channel, the top 10 subjects, occupancy per employee and hour, a capacity forecast, and an export to Excel and PDF. Pipelinq's `/api/rapportage` serves the KPIs, channels, agents, SLA and a CSV. The other parts have no source, and dossiq may not invent figures (Ruben, 6 Nov). Dossiq shows this report beside its own, and pipelinq counts it.
 
 ## What changes
 - `GET /api/rapportage/top-subjects`: the ten subjects with the most contact moments in a period.

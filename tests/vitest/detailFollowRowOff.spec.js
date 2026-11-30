@@ -2,12 +2,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Boards PqTaak, PqZRapport and PqSocialBericht draw no follow row under the
+ * Boards PqTask, PqZReport and PqSocialPost draw no follow row under the
  * header, as PqTicket does not. The simple profile turns it off on those
  * pages; the full profile keeps it.
  *
- * Boards PqKlant, PqOrganisatie and PqContactpersoon draw none either, as
- * DqContact and DqOrganisatie: the client and contact person pages too.
+ * Boards PqCustomer, PqOrganisation and PqContactPerson draw none either, as
+ * DqContact and DqOrganisation: the client and contact person pages too.
  *
  * @spec openspec/changes/detail-follow-row-off/specs/detail-pages/spec.md#requirement-simple-detail-pages-draw-no-follow-row
  * @spec openspec/changes/client-contact-follow-row-off/specs/detail-pages/spec.md#requirement-simple-client-and-contact-pages-draw-no-follow-row
@@ -29,7 +29,7 @@ const simple = build('menu-layout.simple.json')
 const full = build('menu-layout.json')
 const configOf = (manifest, id) => manifest.pages.find((page) => page.id === id).config
 
-describe('detail pages without a follow row (PqTaak, PqZRapport, PqSocialBericht)', () => {
+describe('detail pages without a follow row (PqTask, PqZReport, PqSocialPost)', () => {
 	it.each(['TaskDetail', 'ZReportDetail', 'SocialPostDetail', 'TicketDetail'])('%s draws no follow row in the simple profile', (id) => {
 		expect(configOf(simple, id).follow).toBe(false)
 	})
@@ -39,7 +39,7 @@ describe('detail pages without a follow row (PqTaak, PqZRapport, PqSocialBericht
 	})
 })
 
-describe('client and contact person pages without a follow row (PqKlant, PqOrganisatie, PqContactpersoon)', () => {
+describe('client and contact person pages without a follow row (PqCustomer, PqOrganisation, PqContactPerson)', () => {
 	it.each(['ClientDetail', 'ContactDetail'])('%s draws no follow row in the simple profile', (id) => {
 		expect(configOf(simple, id).follow).toBe(false)
 	})

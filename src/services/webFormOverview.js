@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
 // What the Intake forms list shows next to each published form (board
-// PqIntakeFormulier): its submits this month ("41 this month") and whether it
+// PqIntakeForm): its submits this month ("41 this month") and whether it
 // needs a check ("Published, needs a check"). One read of
 // GET /api/web-forms/overview serves every row; the cells read it from a
 // reactive state, so they fill in when it arrives. The read is repeated when

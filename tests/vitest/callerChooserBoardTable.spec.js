@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqInkomendGesprek: the caller chooser's matches fill the dialog's
+ * Board PqIncomingCall: the caller chooser's matches fill the dialog's
  * content width (598, not 695 past the edge), start flush with the content
  * edge, and head the columns in soft ink on the dialog ground.
  *

@@ -6,7 +6,7 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-// Board PqBerichtSturen: the chosen channel stays white on the grey track and
+// Board PqSendMessage: the chosen channel stays white on the grey track and
 // the options stand 2px apart. Nextcloud's server.css paints every plain
 // button on :hover and :focus with the primary light tone and gives it a 3px
 // end margin, at specificity (0,2,1); the switch rules have to outrank it.

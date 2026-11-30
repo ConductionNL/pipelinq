@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqKassabon. The Transactie card read its fields in schema order (Kassamedewerker, Klant, Prijsweergave,
+pl4 on board PqReceipt. The Transactie card read its fields in schema order (Kassamedewerker, Klant, Prijsweergave,
 then Kenmerk, Status, Kassa) and left out Aangemaakt and Afgerekend, because the schema marks `confirmedAt` and
 `settledAt` `visible: false`. The board reads Kenmerk, Status, Kassamedewerker / Kassa, Prijsweergave, Klant /
 Aangemaakt, Afgerekend. The Totalen list drew each label right-aligned in a 130px padded column with the rows far apart:

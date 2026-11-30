@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The new refund page reads as the board PqKassaRetour: a record page with a
+ * The new refund page reads as the board PqPointOfSaleReturn: a record page with a
  * Draft pill, the Refunds breadcrumb and "from <receipt> · <customer>", the
  * cards Refund and Items to take back, and beside them Total refund, After
  * saving and Original receipt. There is no Back to list button.
@@ -92,7 +92,7 @@ async function mountNew() {
 	return wrapper
 }
 
-describe('the new refund page (PqKassaRetour)', () => {
+describe('the new refund page (PqPointOfSaleReturn)', () => {
 	it('is a record page with a Draft pill, the Refunds breadcrumb and where it comes from', async () => {
 		const wrapper = await mountNew()
 		const page = wrapper.findComponent({ name: 'CnDetailPage' })

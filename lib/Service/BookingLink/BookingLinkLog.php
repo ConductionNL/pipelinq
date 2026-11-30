@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkLog.
  *
  * The appointments booked through a user's booking link, as board
- * PqBoekingslink lists them under "Booked through the link": who booked,
+ * PqBookingLink lists them under "Booked through the link": who booked,
  * when the appointment is, how it takes place and what it is about. The
  * appointment itself lives in the user's calendar; this keeps the short list
  * the owner sees on My booking link, in a pipelinq user preference of the

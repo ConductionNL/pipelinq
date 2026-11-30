@@ -151,7 +151,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board PqInkomendGesprek: the matches fill the dialog's content width, the
+/* Board PqIncomingCall: the matches fill the dialog's content width, the
    name column first and the button column last flush with the content edge,
    the head in soft ink on the dialog ground. */
 .screen-pop__table {

@@ -2,7 +2,7 @@
 
 ## Why
 
-Board DqContact and DqOrganisatie draw a party's tickets like this:
+Board DqContact and DqOrganisation draw a party's tickets like this:
 
 - with their reference number, type and handler ("PQ-2026-0402 · Aanvraag · behandelaar Fatma Yildiz");
 - with the handled tickets listed under the open ones ("Afgehandeld, klaar 29 sep").

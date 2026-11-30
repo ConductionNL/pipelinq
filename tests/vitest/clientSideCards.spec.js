@@ -4,7 +4,7 @@
  *
  * The client page's side cards Afspraken, Projecten en facturering (a
  * resident), Verkoop, contracten en facturering (an organisation) and
- * Kennisbank, as PqKlant and PqOrganisatie draw them.
+ * Kennisbank, as PqCustomer and PqOrganisation draw them.
  *
  * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-shows-appointments-business-and-the-knowledge-base-beside-it
  */

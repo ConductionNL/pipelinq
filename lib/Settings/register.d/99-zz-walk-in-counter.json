@@ -2,7 +2,7 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The desk a walk-in customer is called to and the time a customer left before being helped (PqInloop). Named 99-zz so it merges after 45-appointment-booking, which declares the schema."
+		"description": "The desk a walk-in customer is called to and the time a customer left before being helped (PqWalkIn). Named 99-zz so it merges after 45-appointment-booking, which declares the schema."
 	},
 	"components": {
 		"schemas": {

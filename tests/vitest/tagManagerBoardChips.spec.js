@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A tag on the admin tag managers is the board's 34px pill with a 26px round
- * remove target (pl2 PqBeheer "Verwijderen" pills 26 vs 40: Nextcloud's
+ * remove target (pl2 PqAdmin "Verwijderen" pills 26 vs 40: Nextcloud's
  * button minimum made the bare × 40px). Read as text.
  */
 import { readFileSync } from 'node:fs'

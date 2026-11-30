@@ -21,7 +21,7 @@
 ## 3. Pages
 - [x] 3.1 Product page (PqProduct): for `type: service` a Catalogue card with audience, UPL reference, publication window, apply link and the tariff table; products of other types unchanged (V1)
   - `product-catalogue` data card in the Overview tab, `visibleWhen` type service: summary, UPL reference, publication window, apply link, channels. The tariff table (`product-tariffs`) already shows for every product.
-- [x] 3.2 Products list (PqProducten): a type filter and a Published column for services (V1)
+- [x] 3.2 Products list (PqProducts): a type filter and a Published column for services (V1)
   - The type quick filters (Products, Services) already exist; the list gains a Published from column.
 - [x] 3.3 l10n nl and en (V1)
   - en and nl for every new schema string and card title; the short labels in de, es, fr and it too.

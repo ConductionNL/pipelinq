@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqWerkplekKlant: in a call the page closes the client cards up behind the hidden dashboard cards, so the
+pl4 on board PqWorkspaceCustomer: in a call the page closes the client cards up behind the hidden dashboard cards, so the
 requests, the recent contact and the tasks fill the left two columns and "Wie is het" ends up at the bottom of the right
 column. The board draws three columns: who is it on the left, this contact moment and the open requests in the middle,
 the knowledge base, tasks and callback requests and earlier contact on the right.

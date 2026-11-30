@@ -198,7 +198,7 @@ describe('SavedReplyPicker', () => {
 	})
 })
 
-describe('the agent\'s booking link in a reply (board PqBoekingslink)', () => {
+describe('the agent\'s booking link in a reply (board PqBookingLink)', () => {
 	const linkReply = {
 		id: 'r5',
 		title: 'Pick a moment',

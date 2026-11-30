@@ -5,7 +5,7 @@
  *
  * The appointments booked through the signed-in user's own booking link, as
  * My booking link lists them under "Booked through the link" (board
- * PqBoekingslink). The uid comes from the session, so a user only reads
+ * PqBookingLink). The uid comes from the session, so a user only reads
  * their own list.
  *
  * @category Controller

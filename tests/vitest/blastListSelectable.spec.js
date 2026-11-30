@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The newsletter list draws a selection column, as board PqNieuwsbrieven
+ * The newsletter list draws a selection column, as board PqNewsletters
  * does, and a selection can be downloaded.
  *
  * @spec openspec/specs/marketing-ui/spec.md

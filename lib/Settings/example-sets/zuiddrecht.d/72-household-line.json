@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's household line for Sanne de Vries in the Zuiddrecht set. Sanne, her partner J. de Vries and Buurtvereniging Oost all answer on 078 612 33 41, so PqInkomendGesprek's chooser lists three matches for a call from it. Sanne's own phone stays her mobile; the landline is on a contact for her own client, which the caller match also searches.",
+	"$comment": "pipelinq's household line for Sanne de Vries in the Zuiddrecht set. Sanne, her partner J. de Vries and Buurtvereniging Oost all answer on 078 612 33 41, so PqIncomingCall's chooser lists three matches for a call from it. Sanne's own phone stays her mobile; the landline is on a contact for her own client, which the caller match also searches.",
 	"objects": [
 		{
 			"key": "contact-sanne-thuis",

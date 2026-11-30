@@ -27,7 +27,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Board PqAfspraak draws a "Gekoppeld verzoek" card: the request a booking is
+ * Board PqAppointment draws a "Gekoppeld verzoek" card: the request a booking is
  * for. The booking schema, as OpenRegister's import composes it, carries that
  * relation as an optional ticket reference, and its version moves with it.
  *

@@ -342,7 +342,7 @@ class CommercialAnalyticsServiceTest extends TestCase {
 
 	/**
 	 * The overview counts the deals behind its figures, so a tile can say what
-	 * its number is made of (board PqVerkoopoverzicht: "1 deal gewonnen",
+	 * its number is made of (board PqSalesOverview: "1 deal gewonnen",
 	 * "1 gewonnen, 1 verloren", "geen lead heeft een score").
 	 *
 	 * @return void

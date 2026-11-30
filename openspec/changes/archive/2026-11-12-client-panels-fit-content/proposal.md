@@ -2,7 +2,7 @@
 
 ## Why
 
-pl6 on :8080 (PqKlant, PqOrganisatie): the client page's tab strip sat in a grid cell of a fixed 18 rows. Sanne de
+pl6 on :8080 (PqCustomer, PqOrganisation): the client page's tab strip sat in a grid cell of a fixed 18 rows. Sanne de
 Vries's Overview is taller than that, so the Activity card was cut off under its note field and its entries never
 showed. Buurtvereniging Oost's Overview is shorter, so a gap of several hundred pixels opened above Berichten and
 Contactmoment registreren.

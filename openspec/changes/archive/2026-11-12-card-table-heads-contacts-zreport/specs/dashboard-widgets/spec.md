@@ -6,7 +6,7 @@
 
 The contact moments table on a ticket SHALL draw a sort button and a filter button in every data column head.
 
-#### Scenario: Board PqTicketContactmomenten
+#### Scenario: Board PqTicketContactMoments
 
 - **WHEN** an agent opens the Contact moments tab of a ticket
 - **THEN** every head carries a sort and a filter button and the head row is 42.5px tall
@@ -16,7 +16,7 @@ The contact moments table on a ticket SHALL draw a sort button and a filter butt
 The VAT breakdown and payment method tables of a z-report SHALL draw 14px text on the normal line, 12px row padding
 with 18px outer insets, and a rule under every row.
 
-#### Scenario: Board PqZRapport
+#### Scenario: Board PqZReport
 
 - **WHEN** a manager opens a z-report
 - **THEN** the VAT and payment rows read 14px with a rule under each row

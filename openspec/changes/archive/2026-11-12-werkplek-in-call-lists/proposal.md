@@ -2,7 +2,7 @@
 
 ## Why
 
-pl6 on board PqWerkplekKlant (30 Oct): in a call the open matters, the tasks and callback requests and the earlier
+pl6 on board PqWorkspaceCustomer (30 Oct): in a call the open matters, the tasks and callback requests and the earlier
 contact are tables with column heads and truncated titles. The board draws them as rows: a title, a meta line and a pill
 ("Uiterlijk 11 okt", "Klaar", "Open"), and "Alle 3" beside "Eerder contact". The header also still shows "Contact
 vastleggen" next to "Beëindigen en afronden", and the BRP lookup has no icon.

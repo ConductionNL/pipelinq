@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - The mobile timer (board PqMobiel, row work-time-on-phone): write down
+  - The mobile timer (board PqMobile, row work-time-on-phone): write down
   - hours on a phone, also without a connection. Pick a client or a lead,
   - then Start, Pause and Stop. The timer is the time-tracker leaf's capture
   - widget (nextcloud-vue CnTimeCapture): Stop books the time on the picked
@@ -100,7 +100,7 @@ export default {
 		},
 
 		/**
-		 * The two kinds of record the hours can be booked on, as PqMobiel draws them.
+		 * The two kinds of record the hours can be booked on, as PqMobile draws them.
 		 *
 		 * @return {Array<{value: string, label: string}>}
 		 * @spec openspec/changes/archive/2026-11-30-time-entry-mobile-offline/tasks.md#task-2.1

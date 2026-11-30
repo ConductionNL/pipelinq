@@ -14,7 +14,7 @@ form were built and no page opened them.
 ## Motivation
 
 Decision 231 (Ruben, 12 October 2026) on question Q-pipelinq-cti-1: wire the
-existing screen pop to the incoming-call card of board PqInkomendGesprek, as its
+existing screen pop to the incoming-call card of board PqIncomingCall, as its
 own small change.
 
 `cti-screenpop-adapter` shipped the lookup (`POST /api/cti/screen-pop`), the
@@ -40,7 +40,7 @@ is on my line, and show it.
 - A telephony adapter. Pipelinq's own platforms stay as they are. The fleet
   adapter lives in integriq (`kcc-cti-adapter`), and its calls reach the card
   through the generic call mirror of `kcc-agent-panel`.
-- The call wrap-up. `CtiDispositionModal` belongs to board PqGesprekAfronden and
+- The call wrap-up. `CtiDispositionModal` belongs to board PqCallOutcome and
   keeps waiting for it.
 - Answering the call from the browser. The agent picks up on their phone.
 

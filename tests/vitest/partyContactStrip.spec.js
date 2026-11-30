@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The client page's contact strip (PqKlant, PqOrganisatie): one card with the
+ * The client page's contact strip (PqCustomer, PqOrganisation): one card with the
  * warnings line, "No warnings on this resident." and an Add a warning link
  * when there are none, and the call, mail and directions links drawn as
  * buttons with a verb.
@@ -85,7 +85,7 @@ describe('PartyContactStrip', () => {
 	})
 })
 
-describe('the contact strip card as PqKlant and PqOrganisatie draw it', () => {
+describe('the contact strip card as PqCustomer and PqOrganisation draw it', () => {
 	const style = readFileSync(resolve(__dirname, '../../src/components/PartyContactStrip.vue'), 'utf8').split('<style')[1]
 
 	it('pads the card 12px 16px', () => {

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketContactmomenten: the Contact moments tab draws a title row,
+ * Board PqTicketContactMoments: the Contact moments tab draws a title row,
  * "Contactmomenten" with "2 bij dit ticket, nieuwste eerst" under it and the
  * outlined "Contact vastleggen" beside it.
  *

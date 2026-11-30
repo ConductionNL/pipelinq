@@ -665,7 +665,7 @@ export default {
 	@include muted-hint;
 }
 
-/* The letter beside what was filled in, as PqBriefOpstellen draws it. */
+/* The letter beside what was filled in, as PqComposeLetter draws it. */
 .letter-modal__review {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

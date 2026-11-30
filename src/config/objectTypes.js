@@ -324,7 +324,7 @@ const OBJECT_TYPES = [
 		label: () => t(APP, 'Touchpoint'),
 		description: () => t(APP, 'One attributable interaction with a campaign'),
 	},
-	// Events and registrations (campaign-events, PqEvenement). The event
+	// Events and registrations (campaign-events, PqEvent). The event
 	// page and both lists read these through the object store.
 	{
 		slug: 'campaignEvent',

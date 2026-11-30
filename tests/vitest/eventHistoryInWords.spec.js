@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The event's history as board PqEvenement words it: no reads, "Plaatsen
+ * The event's history as board PqEvent words it: no reads, "Plaatsen
  * verhoogd van 60 naar 80", "Joke van Dam staat op de wachtlijst", the side
  * card the newest four.
  *

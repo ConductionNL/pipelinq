@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board PqNieuwVerzoek draws Klant as a search field. Typing "de Vries" lists the matching clients under it, each with its kind and address, a known client marked "Bekend" with its open tickets. Under the list stand three pills: "Opzoeken in de BRP", "Opzoeken in de KVK" and "Nieuwe klant". Live has a plain client dropdown and only "Nieuwe klant", so a handler who does not find the caller must leave the dialog to look them up.
+Board PqNewRequest draws Klant as a search field. Typing "de Vries" lists the matching clients under it, each with its kind and address, a known client marked "Bekend" with its open tickets. Under the list stand three pills: "Opzoeken in de BRP", "Opzoeken in de KVK" and "Nieuwe klant". Live has a plain client dropdown and only "Nieuwe klant", so a handler who does not find the caller must leave the dialog to look them up.
 
 Both lookups exist server-side and are not reachable from this dialog:
 

@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqBeheerMarketing. -->
+	<!-- Board PqAdminMarketing. -->
 	<!-- Marketing intelligence (marketing-search-intelligence): the
 	     sources the keyword, Matomo and competitor reads leave through,
 	     and the relevance switch. No secret is entered here: the Matomo
@@ -70,7 +70,7 @@ import adminSections from '../adminSections.json'
 import adminTab from './adminTab.js'
 
 /**
- * The Marketing en gegevens tab of the admin page (board PqBeheerMarketing):
+ * The Marketing en gegevens tab of the admin page (board PqAdminMarketing):
  * marketing intelligence and traffic, mail transports, the signup embed,
  * web chat, prospects, the BI export and the shared labels.
  *

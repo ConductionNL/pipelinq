@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The werkplek header in a call (board PqWerkplekKlant): "In gesprek" is the
+ * The werkplek header in a call (board PqWorkspaceCustomer): "In gesprek" is the
  * status control as a menu that still sets the availability, the running
  * time is its own chip, and the call marks the workspace identified so the
  * line under the title carries "Geïdentificeerd".

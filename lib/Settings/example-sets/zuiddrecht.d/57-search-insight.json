@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's search insight in the Zuiddrecht set, as PqZoekinzicht draws it: yesterday's Search Console import for the four queries in the table and 'rolstoeltaxi aanvragen' that no page answers (parkeervergunning lands on two pages: 16,0% for the best one, 13,4% together), the keyword target for 'compostbak gratis', and two competitors with what their watches last found. ctr is stored to two decimals; the clicks and impressions carry the exact figure.",
+	"$comment": "pipelinq's search insight in the Zuiddrecht set, as PqSearchInsights draws it: yesterday's Search Console import for the four queries in the table and 'rolstoeltaxi aanvragen' that no page answers (parkeervergunning lands on two pages: 16,0% for the best one, 13,4% together), the keyword target for 'compostbak gratis', and two competitors with what their watches last found. ctr is stored to two decimals; the clicks and impressions carry the exact figure.",
 	"objects": [
 		{
 			"key": "zoekopdracht-1",

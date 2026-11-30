@@ -14,7 +14,7 @@ The Pipelinq CRM dashboard provides an at-a-glance overview of key performance i
 
 ### Requirement: CRM Dashboard Layout
 
-The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with its Operationeel view (pipelinq/PqOperationeel): the period chips Afgelopen 7, 30, 90 and 365 dagen, Rapport exporteren and the Klantoverzicht. The boards are the layout; the English widget names and the welcome banner are not used.
+The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with its Operationeel view (pipelinq/PqOperations): the period chips Afgelopen 7, 30, 90 and 365 dagen, Rapport exporteren and the Klantoverzicht. The boards are the layout; the English widget names and the welcome banner are not used.
 
 #### Scenario: A user opens the dashboard
 - WHEN a user opens Pipelinq
@@ -440,7 +440,7 @@ The dashboard MUST include a Navi AI Analytics widget backed by `NaviController`
 
 - WHEN the user views the dashboard
 - THEN the Navi widget MUST appear in the dashboard grid registered as `widget-id: "navi-analytics"`
-- AND the widget MUST span 6 columns by default, beside the knowledge base card, as board PqOperationeel draws "Vraag het Navi"
+- AND the widget MUST span 6 columns by default, beside the knowledge base card, as board PqOperations draws "Vraag het Navi"
 - AND the widget MUST be reorderable via the `CnDashboardPage` drag-drop interface
 
 ---
@@ -575,11 +575,11 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
 
 ### Requirement: Funder Reporting Export Panel (REQ-DASH-020)
 
-The Operational dashboard MUST include a "Report export" card (`ReportExportPanel.vue`), as board PqOperationeel draws it: one line of explanation and a CSV and a PDF button, both exporting the dashboard's figures for the period chosen at the top of the page. There is nothing to configure in the card.
+The Operational dashboard MUST include a "Report export" card (`ReportExportPanel.vue`), as board PqOperations draws it: one line of explanation and a CSV and a PDF button, both exporting the dashboard's figures for the period chosen at the top of the page. There is nothing to configure in the card.
 
 **Feature tier**: V1
 **Frontend**: `ReportExportPanel.vue`
-**Board**: PqOperationeel ("Rapport exporteren")
+**Board**: PqOperations ("Rapport exporteren")
 
 #### Scenario: The card shows one line and two exports
 
@@ -634,9 +634,9 @@ The existing default dashboard layout MUST be extended to include the three new 
 - GIVEN a user has not customized their dashboard layout
 - WHEN the dashboard renders
 - THEN the default layout MUST include (in addition to existing widgets):
-  - `navi-analytics` widget below the analytics figures, 6 columns (board PqOperationeel)
+  - `navi-analytics` widget below the analytics figures, 6 columns (board PqOperations)
   - `unified-analytics` widget at gridY: 3, 12 columns, gridHeight: 5
-  - `report-export` widget below the analytics figures, 6 columns (board PqOperationeel)
+  - `report-export` widget below the analytics figures, 6 columns (board PqOperations)
 - AND all existing widget positions (KPI cards at row 1, chart + My Work at row 2, Client Overview at row 3) MUST remain unchanged
 
 #### Scenario: Total widget count updated
@@ -676,7 +676,7 @@ Every KPI tile of the sales overview SHALL carry a caption from the commercial o
 lists SHALL keep their meta line when a part is empty, and a closed deal SHALL show its amount as a pill toned won or
 lost.
 
-#### Scenario: Board PqVerkoopoverzicht
+#### Scenario: Board PqSalesOverview
 
 - **WHEN** one deal was won and one lost in the window
 - **THEN** the win rate tile reads "1 gewonnen, 1 verloren" under its figure

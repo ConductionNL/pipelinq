@@ -4,7 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqSegmentBouwer: the segment editor groups its rules. SegmentBuilder
+ * Board PqSegmentBuilder: the segment editor groups its rules. SegmentBuilder
  * mounts nc-vue's CnConditionGroupEditor with pipelinq's fields and operators,
  * keeps the debounced preview and the estimate note, and reads a stored
  * `rules` that is not a group as one AND group (design D3). Only a save

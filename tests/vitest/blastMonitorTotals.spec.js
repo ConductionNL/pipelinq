@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqVerzendmonitor: the five totals are the board's stat tiles, 16px
+ * Board PqDeliveryMonitor: the five totals are the board's stat tiles, 16px
  * from the top and 18px from the sides, while the progress and events
  * cards keep their 20px 22px inset.
  *

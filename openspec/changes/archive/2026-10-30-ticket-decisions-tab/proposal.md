@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-A ticket gets a Decisions tab that lists the formal decisions on it, including the ones taken on the case the ticket became, and offers the three ways forward the board draws: Create a proposal for this ticket, Convert to a case and Open in decidiq. This follows board PqTicketBesluitvorming.
+A ticket gets a Decisions tab that lists the formal decisions on it, including the ones taken on the case the ticket became, and offers the three ways forward the board draws: Create a proposal for this ticket, Convert to a case and Open in decidiq. This follows board PqTicketDecisions.
 
 ## The row this covers
 

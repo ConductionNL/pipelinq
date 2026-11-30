@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqWerkplekKlant draws the in-call columns 332 / 415 / 332 wide; the page drew three equal shares of 360, so every card in the three columns was off in x and width (PL5-C pl8).
+Board PqWorkspaceCustomer draws the in-call columns 332 / 415 / 332 wide; the page drew three equal shares of 360, so every card in the three columns was off in x and width (PL5-C pl8).
 
 ## What changes
 

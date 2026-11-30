@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - Fill the missing registry fields of the selected organisations from the
-  - KvK (board PqOrganisatiesVerrijken). Each proposal is a field the KvK knows
+  - KvK (board PqEnrichOrganisations). Each proposal is a field the KvK knows
   - and the organisation lacks or holds differently; a different value starts
   - unticked. Only what is ticked is written.
   -

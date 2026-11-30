@@ -63,7 +63,7 @@ async function openAdminSettings(page: Page): Promise<void> {
 	await expect(page.locator('#pipelinq-settings')).toBeVisible({ timeout: 20000 })
 }
 
-// Board PqBeheerKassa: the Point of sale tab of the admin page draws two
+// Board PqAdminPointOfSale: the Point of sale tab of the admin page draws two
 // sections, "Till roles" and "Till staff", each with its add button in the
 // section's title row (PosRoleManager / PosStaffManager) above a plain table.
 

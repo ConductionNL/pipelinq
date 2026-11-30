@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The queue in the simple structure, as board PqWachtrij: Download and Take the
+ * The queue in the simple structure, as board PqQueue: Download and Take the
  * oldest in the header, three tiles, the channel strip, Take on and View per
  * row, and the team and agreements cards beside the list. The full structure
  * keeps its queue page as it was.
@@ -91,7 +91,7 @@ describe('the queue, simple structure', () => {
 		])
 		expect(simple.filterStrip.field).toBe('channel')
 		// The first pill reads "Alle", as the type lenses above it and board
-		// PqWachtrij write it, not the library's own "Alles".
+		// PqQueue write it, not the library's own "Alles".
 		expect(simple.filterStrip.allLabel).toBe('All')
 		// channel has no enum and each ticket type stores its own spelling, so
 		// the strip names its pills and gathers the spellings under each

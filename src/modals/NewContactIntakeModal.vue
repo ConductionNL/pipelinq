@@ -4,7 +4,7 @@
   -
   - NewContactIntakeModal collects the minimal data needed to create a new
   - contact on the back of an unmatched CTI screen-pop, laid out as board
-  - PqGesprekNieuwContact: the call and its queue over the title, why the form
+  - PqCallNewContact: the call and its queue over the title, why the form
   - is open, name and phone, e-mail and organisation, notes, and what happens
   - after Create contact. Below the form, the earlier contacts from the
   - caller's number (contact-moments-phone-lookup, REQ-CHP-001).

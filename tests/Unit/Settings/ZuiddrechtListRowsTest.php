@@ -1,9 +1,9 @@
 <?php
 /**
  * Example data for the Pq list boards: each list holds the rows its board
- * draws (PqJourneys, PqProducten, PqSjablonen, PqKassadiensten, PqAfspraken),
- * and the paged lists hold at least one full page (PqCampagnes, PqContacten,
- * PqOrganisaties).
+ * draws (PqJourneys, PqProducts, PqTemplates, PqTillShifts, PqAppointments),
+ * and the paged lists hold at least one full page (PqCampaigns, PqContacts,
+ * PqOrganisations).
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Settings
@@ -81,7 +81,7 @@ class ZuiddrechtListRowsTest extends TestCase {
 	}//end testUnpagedListsHoldTheBoardRows()
 
 	/**
-	 * PqProducten draws Club-app as a draft ("Concept").
+	 * PqProducts draws Club-app as a draft ("Concept").
 	 *
 	 * @return void
 	 */
@@ -93,7 +93,7 @@ class ZuiddrechtListRowsTest extends TestCase {
 
 	/**
 	 * This week (the install day and the six after it) holds the 23
-	 * bookings PqAfspraken counts, 4 of them Pieter's and 3 awaiting a
+	 * bookings PqAppointments counts, 4 of them Pieter's and 3 awaiting a
 	 * deposit, and its first page of 8 starts with the board's rows.
 	 *
 	 * @return void

@@ -1,3 +1,3 @@
 # Screens
 
-- PqTicketBesluitvorming https://identity.conduction.nl/screens/board?id=pipelinq/PqTicketBesluitvorming
+- PqTicketDecisions https://identity.conduction.nl/screens/board?id=pipelinq/PqTicketDecisions

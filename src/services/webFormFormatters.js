@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
-// Cell formatters for the Intake forms list (board PqIntakeFormulier): where
+// Cell formatters for the Intake forms list (board PqIntakeForm): where
 // a form's questions live, and what a submit becomes. The webForm schema is
 // lib/Settings/register.d/26-web-form.json.
 //
@@ -93,7 +93,7 @@ const STATUSES = {
 
 /**
  * A form's status for its badge: "Published, needs a check" when publishing it now would be refused
- * (board PqIntakeFormulier, "Gekoppeld, controle nodig"). The badge keeps the colour of the stored status.
+ * (board PqIntakeForm, "Gekoppeld, controle nodig"). The badge keeps the colour of the stored status.
  *
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @param {unknown} value The form's `status`.

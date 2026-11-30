@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqWerkplekKlant, after werkplek-in-call-columns. The in-call page still lacks three things the board draws:
+pl4 on board PqWorkspaceCustomer, after werkplek-in-call-columns. The in-call page still lacks three things the board draws:
 
 - the row of six tiles above the cards: Nieuw verzoek, Terugbellen, Afspraak boeken, Naar backoffice, Klacht
   registreren and Ander kanaal;

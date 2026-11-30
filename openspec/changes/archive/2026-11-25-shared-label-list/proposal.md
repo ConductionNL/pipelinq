@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqBeheerMarketing draws a Labels card: "De labels die mensen kunnen kiezen bij artikelen, leads en klanten", five labels as chips (afval, duurzaam, parkeren, ondernemers, evenementen), a "Nieuw label" field with Toevoegen, and the line "Dubbelklik op een label om het te hernoemen. Een verwijderd label blijft staan op items die het al gebruiken."
+Board PqAdminMarketing draws a Labels card: "De labels die mensen kunnen kiezen bij artikelen, leads en klanten", five labels as chips (afval, duurzaam, parkeren, ondernemers, evenementen), a "Nieuw label" field with Toevoegen, and the line "Dubbelklik op een label om het te hernoemen. Een verwijderd label blijft staan op items die het al gebruiken."
 
 Today only `article` carries `tags`, as free text. `lead` and `client` carry no labels at all, and nothing offers a shared list, so two colleagues write "Ondernemers" and "ondernemer" and a segment or a filter misses half of them.
 

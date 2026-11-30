@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassaAudit: the audit log's only header button is the tax
+ * Board PqPointOfSaleAudit: the audit log's only header button is the tax
  * authority export (no Download, Actions or Add from the index defaults),
  * and the Time column writes "7 okt, 12:05".
  *

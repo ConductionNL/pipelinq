@@ -4,7 +4,7 @@
  * Pipelinq WebFormCheckController.
  *
  * Checks a website form as publishing would, without saving it (board
- * PqIntakeFormulier, "Publiceren controleert de sleutel en de verplichte
+ * PqIntakeForm, "Publiceren controleert de sleutel en de verplichte
  * velden en weigert bij een fout"). The admin screen asks this before it
  * offers Publish, so the findings (a required field no question fills, a key
  * another published form uses, an unknown question) show next to the form.

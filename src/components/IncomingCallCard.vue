@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - The incoming-call card of board PqInkomendGesprek. It asks the server which
+  - The incoming-call card of board PqIncomingCall. It asks the server which
   - call is on the agent's own line, looks the caller up with the screen pop,
   - and opens the matched record, the chooser or the new-contact form.
   -

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAfspraak's side cards as pl2 measured them: the customer card is titled by
+ * PqAppointment's side cards as pl2 measured them: the customer card is titled by
  * what the customer is ("Inwoner") and its sub line names it again before the
  * address; the when-and-where card has its title.
  *

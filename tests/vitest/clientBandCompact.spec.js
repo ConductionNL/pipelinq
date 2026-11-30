@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqKlant / PqOrganisatie: the six figures stand in one row of 67px tiles
+ * PqCustomer / PqOrganisation: the six figures stand in one row of 67px tiles
  * above the tabs. pl6 on :8080 wrapped them into two rows of 220px-minimum
  * cards (four, then two), which pushed the tabs, the side column and every
  * card under them 67 to 79px down.

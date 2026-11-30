@@ -645,7 +645,7 @@ test.describe('Blasts ledger and wizard', () => {
 		await navClick(page, 'Blasts', /\/blasts/)
 
 		const content = page.locator('#content-vue')
-		// The page head reads "Newsletters", as board PqNieuwsbrieven draws it.
+		// The page head reads "Newsletters", as board PqNewsletters draws it.
 		await expect(
 			content.getByRole('heading', { name: 'Newsletters' }).first(),
 		).toBeVisible({ timeout: 20000 })
@@ -668,7 +668,7 @@ test.describe('Blasts ledger and wizard', () => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
 		// The page head shows its title and, beside it, Download and the
-		// primary New newsletter, as board PqNieuwsbrieven draws them.
+		// primary New newsletter, as board PqNewsletters draws them.
 		await page
 			.locator('#content-vue')
 			.getByRole('button', { name: 'New newsletter' })
@@ -788,7 +788,7 @@ test.describe('Segments', () => {
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#build-a-group
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#mix-and-and-or
 	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
-	test('the Segment builder groups its rules as PqSegmentBouwer draws them', async ({
+	test('the Segment builder groups its rules as PqSegmentBuilder draws them', async ({
 		page,
 	}) => {
 		await openApp(page)

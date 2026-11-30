@@ -6,7 +6,7 @@ kind: code
 
 ## Summary
 
-pl2 PqZoekinzicht: the search queries page (`/marketing/search-queries`) becomes the search insight page the board draws. It brings four existing pages under Marketing together, each as a titled card:
+pl2 PqSearchInsights: the search queries page (`/marketing/search-queries`) becomes the search insight page the board draws. It brings four existing pages under Marketing together, each as a titled card:
 
 - **Search queries:** the existing table, with the period as a segmented control.
 - **Keywords:** the keyword proposals, from the embedded KeywordIntelligence view.
