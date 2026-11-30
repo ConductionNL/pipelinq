@@ -56,6 +56,14 @@ describe('the contact moments list (pl2 PqContactMoments)', () => {
 		expect(preset.headerButtons.map((button) => button.action)).toEqual(['export', 'log-contact'])
 	})
 
+	it('opens on Today, the lens the board draws pressed, and offers no lens the board does not draw', () => {
+		const defaults = preset.quickFilters.filter((lens) => lens.default === true)
+		expect(defaults.map((lens) => lens.label)).toEqual(['Today'])
+		expect(defaults[0].filter).toEqual({ 'occurredAt[gte]': '@today' })
+		expect(nl.Today).toBe('Vandaag')
+		expect(preset.quickFilters.map((lens) => lens.label)).toEqual(['Today', 'Mine', 'Phone', 'Counter', 'Online', 'Callback agreed'])
+	})
+
 	it('offers no Add ticket of its own: a contact moment is added with Log contact', () => {
 		expect(preset.showAdd).toBe(false)
 	})
