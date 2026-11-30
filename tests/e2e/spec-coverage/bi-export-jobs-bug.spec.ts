@@ -92,7 +92,8 @@ test('BI export jobs: jobs surface renders without a registration error', async 
 		content
 			.locator('table, .cn-data-table')
 			.first()
-			.or(content.getByText(/No items found/i).first()),
+			// The empty jobs list names itself: "No export jobs yet".
+			.or(content.getByRole('note').filter({ hasText: /No export jobs yet|No items found/i }).first()),
 	).toBeVisible()
 	expect(errors().filter((e) => /exportJob.*not registered/i.test(e))).toEqual([])
 })
