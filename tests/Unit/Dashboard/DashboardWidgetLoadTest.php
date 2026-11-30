@@ -174,7 +174,7 @@ class DashboardWidgetLoadTest extends TestCase {
 		);
 
 		$scripts = (new ReflectionProperty(Util::class, 'scripts'))->getValue();
-		$this->assertCount(1, array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
+		$this->assertCount(expectedCount: 1, haystack: array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
 
 		$deps = (new ReflectionProperty(Util::class, 'scriptDeps'))->getValue();
 		$this->assertArrayHasKey('pipelinq', $deps);
