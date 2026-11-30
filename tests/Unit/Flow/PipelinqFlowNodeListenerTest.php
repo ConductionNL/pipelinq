@@ -54,7 +54,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 	 */
 	private function recordingEvent(): RegisterFlowNodesEvent {
 		$this->registered = [];
-		$event = $this->createMock(RegisterFlowNodesEvent::class);
+		$event = $this->createMock(originalClassName: RegisterFlowNodesEvent::class);
 		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
 			$this->registered[] = $node;
 		});
@@ -93,7 +93,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame(array_values($nodes), $this->registered);
+		$this->assertSame(expected: array_values($nodes), actual: $this->registered);
 	}//end testRegistersEveryNode()
 
 	/**
@@ -123,7 +123,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame([$first, $third], $this->registered);
+		$this->assertSame(expected: [$first, $third], actual: $this->registered);
 	}//end testSkipsANodeThatCannotBeBuilt()
 
 	/**

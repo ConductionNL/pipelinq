@@ -261,7 +261,11 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 			return $decoded;
 		};
 		$asked = static fn (CompanySearch $search): array => (
-			['q' => $search->text(), 'limit' => $search->run(operation: 'search')->limit, 'page' => $search->run(operation: 'search')->page] + $search->criteria
+			[
+				'q'     => $search->text(),
+				'limit' => $search->run(operation: 'search')->limit,
+				'page'  => $search->run(operation: 'search')->page,
+			] + $search->criteria
 		);
 
 		$kvk = $this->createMock(originalClassName: KvkLookupInterface::class);
