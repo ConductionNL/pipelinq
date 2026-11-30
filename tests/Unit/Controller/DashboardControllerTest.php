@@ -20,13 +20,17 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\DashboardController;
+use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -154,4 +158,73 @@ class DashboardControllerTest extends TestCase {
 	public function testPageNamesNoCaseTargetWithoutACaseApp(): void {
 		$this->assertSame([], $this->caseTargetFor(location: null));
 	}//end testPageNamesNoCaseTargetWithoutACaseApp()
+	/**
+	 * The page carries the two walkthrough preferences lazily, as the preferences endpoint answers them.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheWalkthroughPreferences(): void {
+		$lazy         = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['anna', 'pipelinq', 'pref_walkthroughseenversion', '', '1'],
+				['anna', 'pipelinq', 'pref_walkthroughseenversion-progress', '', ''],
+			]
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			new PreferencesController($this->createMock(IRequest::class), $config, $session),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
+		$this->assertSame(['seen' => '1', 'progress' => null], $lazy['walkthrough_preferences']());
+	}//end testPageCarriesTheWalkthroughPreferences()
+
+	/**
+	 * Signed out, the preferences endpoint refuses, so the page carries nothing and the shell asks as before.
+	 *
+	 * @return void
+	 */
+	public function testNoUserCarriesNoWalkthroughPreferences(): void {
+		$lazy         = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			new PreferencesController($this->createMock(IRequest::class), $this->createMock(IConfig::class), $session),
+		);
+		$controller->page();
+
+		$this->assertNull($lazy['walkthrough_preferences']());
+	}//end testNoUserCarriesNoWalkthroughPreferences()
 }//end class

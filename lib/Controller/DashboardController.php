@@ -26,6 +26,8 @@ use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
@@ -43,6 +45,11 @@ class DashboardController extends Controller {
 	private const KIND_CASE = 'https://openregister.app/ns#Case';
 
 	/**
+	 * The walkthrough's `completionConfigKey` in `src/manifest.json`; its progress is this key plus `-progress`.
+	 */
+	public const WALKTHROUGH_KEY = 'walkthrough_seen_version';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -51,6 +58,7 @@ class DashboardController extends Controller {
 	 * @param MenuStructureInterface $menuStructure How the stored structure settings read.
 	 * @param IAppManager $appManager Reads the installed app version.
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
+	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -59,6 +67,7 @@ class DashboardController extends Controller {
 		private readonly MenuStructureInterface $menuStructure,
 		private readonly IAppManager $appManager,
 		private readonly SemanticHandoffServiceInterface $handoffService,
+		private readonly ?PreferencesController $preferences=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -79,6 +88,10 @@ class DashboardController extends Controller {
 	 * whichever installed app implements the case kind, or an empty map when
 	 * none does. The ticket page reads them as `@config.caseRegister` and
 	 * `@config.caseSchema` to show the decisions on the case a ticket became.
+	 *
+	 * The two walkthrough preferences the shell reads on every page travel
+	 * lazily as `walkthrough_preferences`, so that boot burst loses two
+	 * requests (filinq#2644, learniq#3047).
 	 *
 	 * @return TemplateResponse The template response.
 	 *
@@ -115,7 +128,58 @@ class DashboardController extends Controller {
 		}
 
 		$this->initialState->provideInitialState('case_target', $caseTarget);
+		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
+
+	/**
+	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.
+	 *
+	 * The CnAppRoot of nextcloud-vue reads `walkthrough_preferences` (`{seen,
+	 * progress}`, each the stored value or null) before it asks `GET
+	 * /api/preferences/{key}` for them; carried here, those two requests leave
+	 * the page's boot burst. Read through the preferences controller, so the
+	 * key sanitising and the signed-in user are the endpoint's own. Null means
+	 * the shell asks the endpoint as before.
+	 *
+	 * @return array{seen: string|null, progress: string|null}|null The preferences, or null.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function walkthroughPreferences(): ?array {
+		if ($this->preferences === null) {
+			return null;
+		}
+
+		$seen     = $this->preferenceValue(response: $this->preferences->getPreference(key: self::WALKTHROUGH_KEY));
+		$progress = $this->preferenceValue(response: $this->preferences->getPreference(key: self::WALKTHROUGH_KEY.'-progress'));
+		if ($seen === false || $progress === false) {
+			return null;
+		}
+
+		return ['seen' => $seen, 'progress' => $progress];
+	}//end walkthroughPreferences()
+
+	/**
+	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.
+	 *
+	 * @param JSONResponse $response The preferences endpoint's answer.
+	 *
+	 * @return string|null|false The value (null when unset), or false on a failed read.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function preferenceValue(JSONResponse $response): string|null|false {
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false || array_key_exists('value', $data) === false) {
+			return false;
+		}
+
+		if (is_string($data['value']) === false) {
+			return null;
+		}
+
+		return $data['value'];
+	}//end preferenceValue()
 }//end class
