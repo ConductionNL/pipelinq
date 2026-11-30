@@ -1,0 +1,1035 @@
+{
+	"set": "kvk",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions: registering as a zzp'er, shielding an address, a letter about dissolution, a missing uittreksel, UBO, the status of a notary filing, turboliquidatie and an urgent shielding request after a threat, plus two complaints. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). The tickets carry no caseReference yet: dossiq's kvk cases are not in a set to look up. appConfig makes the cast's KCC group the CRM group and the BRP group. Install with `occ openregister:example-set:install kvk`.",
+	"appConfig": [
+		{
+			"key": "crm_group",
+			"value": "{{cast:kcc.gid}}"
+		},
+		{
+			"key": "brp.allowed_groups",
+			"value": "{{cast:kcc.gid}}"
+		}
+	],
+	"objects": [
+		{
+			"key": "kvk-categorie-inschrijven",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "inschrijven",
+				"name": "Inschrijven",
+				"description": "Een onderneming of rechtspersoon inschrijven in het Handelsregister.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-wijzigen",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "wijzigen",
+				"name": "Wijzigen",
+				"description": "Wijzigingen in adres, handelsnaam, activiteiten of functionarissen.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-uitschrijven",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "uitschrijven",
+				"name": "Uitschrijven en ontbinden",
+				"description": "Uitschrijven, ontbinden, turboliquidatie en brieven over uitschrijving.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-afscherming",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "afscherming",
+				"name": "Afscherming adres",
+				"description": "Afschermen van het bezoekadres of woonadres, ook bij dreiging.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-producten",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "producten",
+				"name": "Uittreksels en producten",
+				"description": "Uittreksels, gedeponeerde stukken en bestellingen.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-ubo",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "ubo",
+				"name": "UBO-register",
+				"description": "Opgave van uiteindelijk belanghebbenden.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-notariele-opgaven",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "notariele-opgaven",
+				"name": "Notariële opgaven",
+				"description": "Vragen van notariskantoren over ingediende opgaven.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-deponeren",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "deponeren",
+				"name": "Deponeren jaarrekening",
+				"description": "Deponeren van de jaarrekening en de termijnen daarvan.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-categorie-klacht",
+			"register": "pipelinq",
+			"schema": "ticketCategory",
+			"data": {
+				"key": "klacht",
+				"name": "Klacht",
+				"description": "Een klacht over de dienstverlening van KVK.",
+				"active": true
+			}
+		},
+		{
+			"key": "kvk-client-goudenkorst",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:goudenkorst.name}}",
+				"type": "organization",
+				"email": "{{cast:goudenkorst.email}}",
+				"address": "{{cast:goudenkorst.address.street}} {{cast:goudenkorst.address.number}}, {{cast:goudenkorst.address.postcode}} {{cast:goudenkorst.address.city}}",
+				"place": "{{cast:goudenkorst.address.city}}",
+				"contactsUid": "{{cast:goudenkorst.contactsUid}}",
+				"kvkNumber": "{{cast:goudenkorst.kvk}}",
+				"legalForm": "eenmanszaak",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Eenmanszaak van Fenna Roelofs. Opent binnenkort een tweede winkel."
+			}
+		},
+		{
+			"key": "kvk-client-groenwerkvof",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:groenwerkvof.name}}",
+				"type": "organization",
+				"email": "{{cast:groenwerkvof.email}}",
+				"address": "{{cast:groenwerkvof.address.street}} {{cast:groenwerkvof.address.number}}, {{cast:groenwerkvof.address.postcode}} {{cast:groenwerkvof.address.city}}",
+				"place": "{{cast:groenwerkvof.address.city}}",
+				"contactsUid": "{{cast:groenwerkvof.contactsUid}}",
+				"kvkNumber": "{{cast:groenwerkvof.kvk}}",
+				"legalForm": "vof",
+				"lifecycleStage": "customer",
+				"accountStatus": "inactive",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Vennootschap onder firma van Gerrit en Mila van Dijk. Wordt voortgezet in Groenwerk Zuiddrecht B.V. Uitgeschreven na de voortzetting."
+			}
+		},
+		{
+			"key": "kvk-client-groenwerkbv",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:groenwerkbv.name}}",
+				"type": "organization",
+				"email": "{{cast:groenwerkbv.email}}",
+				"address": "{{cast:groenwerkbv.address.street}} {{cast:groenwerkbv.address.number}}, {{cast:groenwerkbv.address.postcode}} {{cast:groenwerkbv.address.city}}",
+				"place": "{{cast:groenwerkbv.address.city}}",
+				"contactsUid": "{{cast:groenwerkbv.contactsUid}}",
+				"kvkNumber": "{{cast:groenwerkbv.kvk}}",
+				"legalForm": "bv",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Opgericht via Notariskantoor Brinkman & Oosterveld. Zet de vof van Gerrit en Mila van Dijk voort."
+			}
+		},
+		{
+			"key": "kvk-client-notariskantoor",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:notariskantoor.name}}",
+				"type": "organization",
+				"email": "{{cast:notariskantoor.email}}",
+				"address": "{{cast:notariskantoor.address.street}} {{cast:notariskantoor.address.number}}, {{cast:notariskantoor.address.postcode}} {{cast:notariskantoor.address.city}}",
+				"place": "{{cast:notariskantoor.address.city}}",
+				"contactsUid": "{{cast:notariskantoor.contactsUid}}",
+				"kvkNumber": "{{cast:notariskantoor.kvk}}",
+				"legalForm": "bv",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Notariskantoor dat inschrijvingen en UBO-opgaven voor cliënten indient."
+			}
+		},
+		{
+			"key": "kvk-client-buurtkracht",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:buurtkracht.name}}",
+				"type": "organization",
+				"email": "{{cast:buurtkracht.email}}",
+				"address": "{{cast:buurtkracht.address.street}} {{cast:buurtkracht.address.number}}, {{cast:buurtkracht.address.postcode}} {{cast:buurtkracht.address.city}}",
+				"place": "{{cast:buurtkracht.address.city}}",
+				"contactsUid": "{{cast:buurtkracht.contactsUid}}",
+				"kvkNumber": "{{cast:buurtkracht.kvk}}",
+				"legalForm": "stichting",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Het adres van de stichting staat in onderzoek. Het bestuur is lastig bereikbaar."
+			}
+		},
+		{
+			"key": "kvk-client-kwakkel",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:kwakkel.name}}",
+				"type": "organization",
+				"email": "{{cast:kwakkel.email}}",
+				"address": "{{cast:kwakkel.address.street}} {{cast:kwakkel.address.number}}, {{cast:kwakkel.address.postcode}} {{cast:kwakkel.address.city}}",
+				"place": "{{cast:kwakkel.address.city}}",
+				"contactsUid": "{{cast:kwakkel.contactsUid}}",
+				"kvkNumber": "{{cast:kwakkel.kvk}}",
+				"legalForm": "bv",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "De jaarrekening 2025 is nog niet gedeponeerd. De directeur wil de bv opheffen."
+			}
+		},
+		{
+			"key": "kvk-client-nordlicht",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:nordlicht.name}}",
+				"type": "organization",
+				"email": "{{cast:nordlicht.email}}",
+				"address": "{{cast:nordlicht.address.street}} {{cast:nordlicht.address.number}}, {{cast:nordlicht.address.postcode}} {{cast:nordlicht.address.city}}",
+				"place": "{{cast:nordlicht.address.city}}",
+				"contactsUid": "{{cast:nordlicht.contactsUid}}",
+				"kvkNumber": "{{cast:nordlicht.kvk}}",
+				"legalForm": "overig",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "de",
+				"notes": "Nederlandse vestiging van een Duitse GmbH. Het bezoekadres is afgeschermd na een dreiging."
+			}
+		},
+		{
+			"key": "kvk-client-klusbedrijf",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:klusbedrijf.name}}",
+				"type": "organization",
+				"email": "{{cast:klusbedrijf.email}}",
+				"address": "{{cast:klusbedrijf.address.street}} {{cast:klusbedrijf.address.number}}, {{cast:klusbedrijf.address.postcode}} {{cast:klusbedrijf.address.city}}",
+				"place": "{{cast:klusbedrijf.address.city}}",
+				"contactsUid": "{{cast:klusbedrijf.contactsUid}}",
+				"kvkNumber": "{{cast:klusbedrijf.kvk}}",
+				"legalForm": "eenmanszaak",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Eenmanszaak vanuit het woonadres van Tim Bos."
+			}
+		},
+		{
+			"key": "kvk-client-sem",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:sem.displayName}}",
+				"type": "person",
+				"email": "{{cast:sem.email}}",
+				"address": "{{cast:sem.address.street}} {{cast:sem.address.number}}, {{cast:sem.address.postcode}} {{cast:sem.address.city}}",
+				"place": "{{cast:sem.address.city}}",
+				"contactsUid": "{{cast:sem.contactsUid}}",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Wil als zzp'er beginnen en heeft nog geen onderneming. Belde over het inschrijven."
+			}
+		},
+		{
+			"key": "kvk-client-fenna",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:fenna.displayName}}",
+				"type": "person",
+				"email": "{{cast:fenna.email}}",
+				"address": "{{cast:fenna.address.street}} {{cast:fenna.address.number}}, {{cast:fenna.address.postcode}} {{cast:fenna.address.city}}",
+				"place": "{{cast:fenna.address.city}}",
+				"contactsUid": "{{cast:fenna.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Eigenaar van Bakkerij De Gouden Korst. Bestelt uittreksels voor haar bank."
+			}
+		},
+		{
+			"key": "kvk-client-tim",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:tim.displayName}}",
+				"type": "person",
+				"email": "{{cast:tim.email}}",
+				"address": "{{cast:tim.address.street}} {{cast:tim.address.number}}, {{cast:tim.address.postcode}} {{cast:tim.address.city}}",
+				"place": "{{cast:tim.address.city}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Eigenaar van Klusbedrijf Tim Bos, gevestigd op zijn woonadres."
+			}
+		},
+		{
+			"key": "kvk-contact-gerrit",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:gerrit.displayName}}",
+				"email": "{{cast:gerrit.email}}",
+				"role": "Vennoot",
+				"client": "{{object:kvk-client-groenwerkvof.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-mila",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:mila.displayName}}",
+				"email": "{{cast:mila.email}}",
+				"role": "Vennoot",
+				"client": "{{object:kvk-client-groenwerkvof.id}}",
+				"contactsUid": "{{cast:mila.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-hanneke",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:hanneke.displayName}}",
+				"email": "{{cast:hanneke.email}}",
+				"role": "Notaris",
+				"client": "{{object:kvk-client-notariskantoor.id}}",
+				"contactsUid": "{{cast:hanneke.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-daphne",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:daphne.displayName}}",
+				"email": "{{cast:daphne.email}}",
+				"role": "Notarieel medewerker",
+				"client": "{{object:kvk-client-notariskantoor.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-joris",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:joris.displayName}}",
+				"email": "{{cast:joris.email}}",
+				"role": "Oud-voorzitter",
+				"client": "{{object:kvk-client-buurtkracht.id}}",
+				"contactsUid": "{{cast:joris.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-bram",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:bram.displayName}}",
+				"email": "{{cast:bram.email}}",
+				"role": "Directeur-grootaandeelhouder",
+				"client": "{{object:kvk-client-kwakkel.id}}",
+				"contactsUid": "{{cast:bram.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-lars",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:lars.displayName}}",
+				"email": "{{cast:lars.email}}",
+				"role": "Gevolmachtigde",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contactsUid": "{{cast:lars.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "kvk-contact-katja",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:katja.displayName}}",
+				"email": "{{cast:katja.email}}",
+				"role": "Vestigingsmanager",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contactsUid": "{{cast:katja.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"secrecy": true
+			}
+		},
+		{
+			"key": "kvk-contact-henrik",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:henrik.displayName}}",
+				"email": "{{cast:henrik.email}}",
+				"role": "Geschäftsführer",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contactsUid": "{{cast:henrik.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "kvk-relatie-fenna-goudenkorst",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-client-fenna.id}}",
+				"fromType": "client",
+				"toContact": "{{object:kvk-client-goudenkorst.id}}",
+				"toType": "client",
+				"type": "Eigenaar van",
+				"inverseType": "Eigenaar",
+				"category": "organisation",
+				"provenance": "declared"
+			}
+		},
+		{
+			"key": "kvk-relatie-tim-klusbedrijf",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-client-tim.id}}",
+				"fromType": "client",
+				"toContact": "{{object:kvk-client-klusbedrijf.id}}",
+				"toType": "client",
+				"type": "Eigenaar van",
+				"inverseType": "Eigenaar",
+				"category": "organisation",
+				"provenance": "declared"
+			}
+		},
+		{
+			"key": "kvk-relatie-gerrit-groenwerkbv",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-contact-gerrit.id}}",
+				"fromType": "contact",
+				"toContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"toType": "client",
+				"type": "Bestuurder van",
+				"inverseType": "Bestuurder",
+				"category": "organisation",
+				"provenance": "declared",
+				"notes": "Na de oprichting van de bv."
+			}
+		},
+		{
+			"key": "kvk-relatie-mila-groenwerkbv",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-contact-mila.id}}",
+				"fromType": "contact",
+				"toContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"toType": "client",
+				"type": "Bestuurder van",
+				"inverseType": "Bestuurder",
+				"category": "organisation",
+				"provenance": "declared",
+				"notes": "Na de oprichting van de bv."
+			}
+		},
+		{
+			"key": "kvk-relatie-gerrit-mila",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-contact-gerrit.id}}",
+				"fromType": "contact",
+				"toContact": "{{object:kvk-contact-mila.id}}",
+				"toType": "contact",
+				"type": "Mede-vennoot van",
+				"inverseType": "Mede-vennoot",
+				"category": "personal",
+				"provenance": "declared"
+			}
+		},
+		{
+			"key": "kvk-relatie-groenwerk-voortzetting",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"fromType": "client",
+				"toContact": "{{object:kvk-client-groenwerkvof.id}}",
+				"toType": "client",
+				"type": "Voortzetting van",
+				"inverseType": "Voortgezet door",
+				"category": "organisation",
+				"provenance": "declared"
+			}
+		},
+		{
+			"key": "kvk-relatie-notaris-groenwerkbv",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-client-notariskantoor.id}}",
+				"fromType": "client",
+				"toContact": "{{object:kvk-client-groenwerkbv.id}}",
+				"toType": "client",
+				"type": "Notaris van",
+				"inverseType": "Cliënt van",
+				"category": "organisation",
+				"provenance": "declared",
+				"notes": "Heeft de oprichting en de UBO-opgave verzorgd."
+			}
+		},
+		{
+			"key": "kvk-relatie-notaris-nordlicht",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-client-notariskantoor.id}}",
+				"fromType": "client",
+				"toContact": "{{object:kvk-client-nordlicht.id}}",
+				"toType": "client",
+				"type": "Notaris van",
+				"inverseType": "Cliënt van",
+				"category": "organisation",
+				"provenance": "declared",
+				"notes": "Heeft de inschrijving van de Nederlandse vestiging getekend."
+			}
+		},
+		{
+			"key": "kvk-relatie-daphne-hanneke",
+			"register": "pipelinq",
+			"schema": "relationship",
+			"data": {
+				"fromContact": "{{object:kvk-contact-daphne.id}}",
+				"fromType": "contact",
+				"toContact": "{{object:kvk-contact-hanneke.id}}",
+				"toType": "contact",
+				"type": "Werkt voor",
+				"inverseType": "Collega van",
+				"category": "organisation",
+				"provenance": "declared"
+			}
+		},
+		{
+			"key": "kvk-ticket-sem-inschrijven",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Vraag over inschrijven als zzp'er",
+				"description": "De heer De Bruijn wil als zelfstandige klusjes en fietsreparaties gaan doen. Hij vraagt of hij zich moet inschrijven, wat het kost en hoe hij een afspraak maakt.",
+				"client": "{{object:kvk-client-sem.id}}",
+				"contactsUid": "{{cast:sem.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "inschrijven",
+				"occurredAt": "{{datetime:-3 09:12}}",
+				"resolvedAt": "{{datetime:-3 09:24}}",
+				"resolution": "Uitgelegd dat hij een eenmanszaak inschrijft met het online formulier en DigiD, daarna een afspraak op kantoor. Inschrijfvergoeding 85,15 euro. Inschrijven kan vanaf een week voor tot een week na de start."
+			}
+		},
+		{
+			"key": "kvk-interactie-sem-inschrijven",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoongesprek met Sem de Bruijn over inschrijven",
+				"description": "Inkomend gesprek. Vraag over inschrijven als zzp'er beantwoord, link naar het inschrijfformulier gemaild.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-sem.id}}",
+				"contactsUid": "{{cast:sem.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:-3 09:12}}",
+				"duration": "PT12M",
+				"parentTicket": "{{object:kvk-ticket-sem-inschrijven.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-tim-afschermen",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Vraag over afschermen woonadres",
+				"description": "De heer Bos werkt vanuit huis. Hij wil niet dat zijn woonadres als bezoekadres van zijn klusbedrijf zichtbaar is.",
+				"client": "{{object:kvk-client-tim.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "counter",
+				"category": "afscherming",
+				"occurredAt": "{{datetime:-6 14:05}}",
+				"resolvedAt": "{{datetime:-6 14:20}}",
+				"resolution": "Uitgelegd dat een woonadres nooit openbaar is en dat hij het bezoekadres van zijn eenmanszaak kan laten afschermen in Mijn KVK als hij een openbaar postadres opgeeft."
+			}
+		},
+		{
+			"key": "kvk-interactie-tim-afschermen",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Baliegesprek met Tim Bos over afschermen",
+				"description": "Bezoek aan de balie. Uitleg over afschermen van het bezoekadres gegeven.",
+				"direction": "inbound",
+				"channel": "balie",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-tim.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-6 14:05}}",
+				"duration": "PT15M",
+				"parentTicket": "{{object:kvk-ticket-tim-afschermen.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-joris-brief-ontbinding",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Brief over ontbinding van Stichting Buurtkracht",
+				"description": "De heer Meulenbelt heeft een brief ontvangen dat KVK van plan is de stichting te ontbinden. Hij wil weten wat er moet gebeuren om dat te voorkomen. Er is een nieuw bestuur en een nieuw adres.",
+				"client": "{{object:kvk-client-buurtkracht.id}}",
+				"contact": "{{object:kvk-contact-joris.id}}",
+				"contactsUid": "{{cast:joris.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "in_progress",
+				"priority": "high",
+				"channel": "email",
+				"category": "uitschrijven",
+				"occurredAt": "{{datetime:-2 08:40}}",
+				"slaDeadline": "{{datetime:3 17:00}}",
+				"handoverNote": "Doorgezet naar Handhaving Handelsregister. Het nieuwe bestuur en adres moeten binnen de wachttermijn binnen zijn."
+			}
+		},
+		{
+			"key": "kvk-interactie-joris-mail",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "E-mail van Joris Meulenbelt over de brief",
+				"description": "Inkomende e-mail met een kopie van de brief en de namen van het nieuwe bestuur.",
+				"direction": "inbound",
+				"channel": "email",
+				"outcome": "transferred",
+				"status": "resolved",
+				"client": "{{object:kvk-client-buurtkracht.id}}",
+				"contact": "{{object:kvk-contact-joris.id}}",
+				"contactsUid": "{{cast:joris.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-2 08:40}}",
+				"duration": "PT10M",
+				"parentTicket": "{{object:kvk-ticket-joris-brief-ontbinding.id}}"
+			}
+		},
+		{
+			"key": "kvk-interactie-joris-terugbellen",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Teruggebeld naar Joris Meulenbelt",
+				"description": "Uitgelegd dat het nieuwe bestuur en het nieuwe adres met de juiste formulieren worden ingeschreven en dat Handhaving de brief dan intrekt.",
+				"direction": "outbound",
+				"channel": "telefoon",
+				"outcome": "followUpAction",
+				"status": "resolved",
+				"client": "{{object:kvk-client-buurtkracht.id}}",
+				"contact": "{{object:kvk-contact-joris.id}}",
+				"contactsUid": "{{cast:joris.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-1 10:15}}",
+				"duration": "PT8M",
+				"parentTicket": "{{object:kvk-ticket-joris-brief-ontbinding.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-fenna-uittreksel",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Gewaarmerkt uittreksel niet ontvangen",
+				"description": "Mevrouw Roelofs heeft een digitaal gewaarmerkt uittreksel besteld voor haar bank, maar het niet per e-mail ontvangen.",
+				"client": "{{object:kvk-client-goudenkorst.id}}",
+				"contactsUid": "{{cast:fenna.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "website",
+				"category": "producten",
+				"occurredAt": "{{datetime:-1 16:30}}",
+				"resolvedAt": "{{datetime:-1 16:41}}",
+				"resolution": "De e-mail stond in de map ongewenste e-mail. Het uittreksel is opnieuw verstuurd. Het blijft alleen geldig zolang het digitaal wordt doorgestuurd."
+			}
+		},
+		{
+			"key": "kvk-interactie-fenna-chat",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Chat met Fenna Roelofs over haar uittreksel",
+				"description": "Chatgesprek via de website. Uittreksel opnieuw verstuurd.",
+				"direction": "inbound",
+				"channel": "chat",
+				"outcome": "resolved",
+				"status": "resolved",
+				"client": "{{object:kvk-client-goudenkorst.id}}",
+				"contactsUid": "{{cast:fenna.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:-1 16:30}}",
+				"duration": "PT11M",
+				"parentTicket": "{{object:kvk-ticket-fenna-uittreksel.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-gerrit-ubo",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Vraag over UBO-opgave na de oprichting van de bv",
+				"description": "De heer Van Dijk vraagt of hij en zijn vrouw allebei als UBO worden ingeschreven, nu zij ieder de helft van de aandelen hebben.",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-gerrit.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "email",
+				"category": "ubo",
+				"occurredAt": "{{datetime:-12 11:02}}",
+				"resolvedAt": "{{datetime:-11 09:30}}",
+				"resolution": "Beiden worden ingeschreven met een belang van meer dan 25 tot en met 50 procent. De notaris dient de opgave in."
+			}
+		},
+		{
+			"key": "kvk-interactie-gerrit-mail",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "E-mail aan Gerrit van Dijk over de UBO-opgave",
+				"description": "Uitgaande e-mail met uitleg over de belangklassen in het UBO-register.",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "resolved",
+				"status": "resolved",
+				"client": "{{object:kvk-client-groenwerkbv.id}}",
+				"contact": "{{object:kvk-contact-gerrit.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-11 09:30}}",
+				"duration": "PT6M",
+				"parentTicket": "{{object:kvk-ticket-gerrit-ubo.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-daphne-status",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Status inschrijving Groenwerk Zuiddrecht B.V.",
+				"description": "Mevrouw Kroes van het notariskantoor vraagt hoe ver de inschrijving van Groenwerk Zuiddrecht B.V. is. De backoffice heeft om een nieuwe kopie van een identiteitsbewijs gevraagd.",
+				"client": "{{object:kvk-client-notariskantoor.id}}",
+				"contact": "{{object:kvk-contact-daphne.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "awaiting_customer",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "notariele-opgaven",
+				"occurredAt": "{{datetime:-19 13:45}}",
+				"slaDeadline": "{{datetime:-14 17:00}}"
+			}
+		},
+		{
+			"key": "kvk-interactie-daphne-telefoon",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoongesprek met Daphne Kroes over een opgave",
+				"description": "Inkomend gesprek. Uitgelegd dat de termijn stilstaat tot de nieuwe kopie van het identiteitsbewijs binnen is.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-notariskantoor.id}}",
+				"contact": "{{object:kvk-contact-daphne.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:-19 13:45}}",
+				"duration": "PT7M",
+				"parentTicket": "{{object:kvk-ticket-daphne-status.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-bram-turboliquidatie",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Vraag over turboliquidatie van Kwakkel Advies B.V.",
+				"description": "De heer Kwakkel wil zijn bv opheffen. Er is geen vermogen meer. Hij vraagt of dat met een turboliquidatie kan.",
+				"client": "{{object:kvk-client-kwakkel.id}}",
+				"contact": "{{object:kvk-contact-bram.id}}",
+				"contactsUid": "{{cast:bram.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "resolved",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "uitschrijven",
+				"occurredAt": "{{datetime:-8 10:20}}",
+				"resolvedAt": "{{datetime:-8 10:38}}",
+				"resolution": "Uitgelegd dat eerst de jaarrekening 2025 gedeponeerd moet worden. Daarna kan hij als bewaarder van de boeken de turboliquidatie online doorgeven, met het ontbindingsbesluit en de balans."
+			}
+		},
+		{
+			"key": "kvk-interactie-bram-telefoon",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoongesprek met Bram Kwakkel over opheffen",
+				"description": "Inkomend gesprek over turboliquidatie en de ontbrekende jaarrekening.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "handled",
+				"status": "resolved",
+				"client": "{{object:kvk-client-kwakkel.id}}",
+				"contact": "{{object:kvk-contact-bram.id}}",
+				"contactsUid": "{{cast:bram.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:-8 10:20}}",
+				"duration": "PT18M",
+				"parentTicket": "{{object:kvk-ticket-bram-turboliquidatie.id}}"
+			}
+		},
+		{
+			"key": "kvk-ticket-katja-afschermen-spoed",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Spoed: afschermen bezoekadres na bedreiging",
+				"description": "Mevrouw Lindner wordt via sociale media bedreigd. Zij stuurt het formulier afschermen bij dreiging met een kopie van de aangifte en vraagt het bezoekadres van de vestiging met spoed af te schermen.",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contact": "{{object:kvk-contact-katja.id}}",
+				"contactsUid": "{{cast:katja.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "in_progress",
+				"priority": "urgent",
+				"channel": "email",
+				"category": "afscherming",
+				"occurredAt": "{{datetime:0 08:05}}",
+				"slaDeadline": "{{datetime:1 17:00}}",
+				"handoverNote": "Doorgezet naar Afscherming en privacy. Afschermen binnen een werkdag."
+			}
+		},
+		{
+			"key": "kvk-interactie-katja-mail",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "E-mail van Katja Lindner met spoedverzoek",
+				"description": "Inkomende e-mail met spoed in het onderwerp, het formulier en de aangifte als bijlage.",
+				"direction": "inbound",
+				"channel": "email",
+				"outcome": "transferred",
+				"status": "resolved",
+				"client": "{{object:kvk-client-nordlicht.id}}",
+				"contact": "{{object:kvk-contact-katja.id}}",
+				"contactsUid": "{{cast:katja.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"occurredAt": "{{datetime:0 08:05}}",
+				"duration": "PT5M",
+				"parentTicket": "{{object:kvk-ticket-katja-afschermen-spoed.id}}"
+			}
+		},
+		{
+			"key": "kvk-klacht-tim-uitgeschreven",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "complaint",
+				"title": "Klacht over uitschrijving zonder dat ik het wist",
+				"description": "De heer Bos is uitgeschreven omdat hij niet reageerde op een brief. Hij zegt die brief nooit te hebben gezien en vindt dat KVK hem ook had moeten mailen.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"status": "new",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "klacht",
+				"complaintCategory": "communication",
+				"occurredAt": "{{datetime:0 11:20}}",
+				"slaDeadline": "{{datetime:42 17:00}}"
+			}
+		},
+		{
+			"key": "kvk-interactie-tim-klacht",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Telefoongesprek met Tim Bos over zijn uitschrijving",
+				"description": "Inkomend gesprek. Klacht vastgelegd en uitgelegd dat de uitschrijving binnen zes weken teruggedraaid kan worden met bewijs dat het bedrijf actief is.",
+				"direction": "inbound",
+				"channel": "telefoon",
+				"outcome": "followUpAction",
+				"status": "resolved",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:bas.uid}}",
+				"occurredAt": "{{datetime:0 11:20}}",
+				"duration": "PT14M",
+				"parentTicket": "{{object:kvk-klacht-tim-uitgeschreven.id}}"
+			}
+		},
+		{
+			"key": "kvk-klacht-fenna-factuur",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "complaint",
+				"title": "Factuur inschrijfvergoeding twee keer ontvangen",
+				"description": "Mevrouw Roelofs heeft de factuur voor de inschrijfvergoeding twee keer per e-mail gekregen en wil zeker weten dat zij maar één keer betaalt.",
+				"client": "{{object:kvk-client-fenna.id}}",
+				"contactsUid": "{{cast:fenna.contactsUid}}",
+				"assignee": "{{cast:esmee.uid}}",
+				"status": "resolved",
+				"priority": "low",
+				"channel": "email",
+				"category": "klacht",
+				"complaintCategory": "billing",
+				"occurredAt": "{{datetime:-30 15:10}}",
+				"resolvedAt": "{{datetime:-29 10:00}}",
+				"resolution": "De tweede factuur is ingetrokken. Excuses aangeboden."
+			}
+		}
+	]
+}
