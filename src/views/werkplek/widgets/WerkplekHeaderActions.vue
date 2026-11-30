@@ -94,6 +94,12 @@ export default {
 
 	mixins: [workspaceContextMixin],
 
+	inject: {
+		// The dashboard's own read of its `descriptionSource` (nextcloud-vue
+		// CnDashboardPage, the same state endpoint), so the page asks it once.
+		cnDescriptionSourceRead: { default: null },
+	},
+
 	data() {
 		return {
 			isAvailable: false,
@@ -219,16 +225,23 @@ export default {
 
 		/**
 		 * Load the agent's current availability so the toggle reflects state on
-		 * first paint. Failures leave it at the default (unavailable).
+		 * first paint. The dashboard's header line reads the same endpoint, so
+		 * its read is reused when the page offers it; otherwise this reads on
+		 * its own. Failures leave it at the default (unavailable).
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/kcc-werkplek/spec.md
 		 */
 		async fetchAvailability() {
+			const path = '/apps/pipelinq/api/kcc-werkplek/state'
 			try {
-				const res = await axios.get(
-					generateUrl('/apps/pipelinq/api/kcc-werkplek/state'),
-				)
-				const profile = (res.data && res.data.agentProfile) || {}
+				const shared = typeof this.cnDescriptionSourceRead === 'function'
+					? this.cnDescriptionSourceRead(path)
+					: null
+				const data = shared
+					? await shared
+					: (await axios.get(generateUrl(path))).data
+				const profile = (data && data.agentProfile) || {}
 				this.isAvailable = Boolean(profile.isAvailable)
 			} catch (e) {
 				console.warn('[WerkplekHeaderActions] availability fetch failed', e)
