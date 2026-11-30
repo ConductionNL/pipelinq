@@ -9,9 +9,9 @@
  * @spec openspec/specs/marketing-campaigns/spec.md
  */
 
-import { describe, expect, it } from 'vitest'
 import fs from 'fs'
 import path from 'path'
+import { describe, expect, it } from 'vitest'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
 
 const config = campaigns.pages.find((p) => p.id === 'Campaigns').config
