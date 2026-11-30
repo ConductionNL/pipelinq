@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The list boards' page sizes and row shape: PqCampaigns and PqContacts
- * show 5 rows a page, PqAppointments and PqOrganisations 8, PqTemplates lists
+ * show 5 rows a page, PqAppointments, PqOrganisations, PqTickets and
+ * PqContactMoments 8, PqTemplates lists
  * its templates by name, PqTillShifts draws a row actions button on
  * every shift, and PqOrganisations fits its table in the card.
  *
@@ -26,6 +27,7 @@ describe('list page sizes', () => {
 		['Contacts', manifest, 5],
 		['Bookings', bookings, 8],
 		['Clients', manifest, 8],
+		['Tickets', manifest, 8],
 	])('%s shows the board page size', (id, source, limit) => {
 		expect(page(source, id).config.pagination).toEqual({ limit })
 		expect(simpleConfig(id).pagination).toBeUndefined()
