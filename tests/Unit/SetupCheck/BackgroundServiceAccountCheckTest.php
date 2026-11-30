@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\SetupCheck;
 
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCA\Pipelinq\SetupCheck\BackgroundServiceAccountCheck;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -33,20 +35,26 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 	/**
 	 * Build the check over a given account status.
 	 *
-	 * @param array{userId: string, usable: bool, reason: string|null} $status The status.
+	 * @param array{userId: string, usable: bool, reason: string|null} $status      The status.
+	 * @param bool|null                                                $addressBook Whether the account owns an addressbook.
 	 *
 	 * @return BackgroundServiceAccountCheck The check.
 	 */
-	private function check(array $status): BackgroundServiceAccountCheck {
+	private function check(array $status, ?bool $addressBook = true): BackgroundServiceAccountCheck {
 		$account = $this->createMock(BackgroundServiceAccount::class);
 		$account->method('status')->willReturn($status);
+		$account->method('configuredUserId')->willReturn($status['userId']);
+		$addressBooks = $this->createMock(AccountAddressBook::class);
+		$addressBooks->method('owns')->willReturnCallback(
+			static fn (string $userId): ?bool => ($userId === $status['userId'] ? $addressBook : null)
+		);
 		$account->method('group')->willReturn(BackgroundServiceAccount::GROUP);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
-		return new BackgroundServiceAccountCheck($account, $l10n);
+		return new BackgroundServiceAccountCheck($account, $l10n, $addressBooks);
 	}//end check()
 
 	/**
@@ -107,4 +115,31 @@ class BackgroundServiceAccountCheckTest extends TestCase {
 		$this->assertSame(SetupResult::SUCCESS, $result->getSeverity());
 		$this->assertSame('Incoming calls are logged as call-bot.', (string)$result->getDescription());
 	}//end testAUsableAccountPasses()
+
+	/**
+	 * A usable account that never signed in owns no addressbook: a warning
+	 * that names it and says how to make one.
+	 *
+	 * @return void
+	 */
+	public function testAUsableAccountWithoutAnAddressbookWarns(): void {
+		$result = $this->check(['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: false)->run();
+
+		$this->assertSame(SetupResult::WARNING, $result->getSeverity());
+		$this->assertSame(
+			'The account call-bot has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as call-bot once to create it.',
+			(string)$result->getDescription()
+		);
+	}//end testAUsableAccountWithoutAnAddressbookWarns()
+
+	/**
+	 * When the addressbook cannot be read, the check does not claim one is missing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAddressbookDoesNotWarn(): void {
+		$result = $this->check(['userId' => 'call-bot', 'usable' => true, 'reason' => null], addressBook: null)->run();
+
+		$this->assertSame(SetupResult::SUCCESS, $result->getSeverity());
+	}//end testAnUnreadableAddressbookDoesNotWarn()
 }//end class

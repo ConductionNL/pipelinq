@@ -25,6 +25,7 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match),
 }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('../../src/services/userDisplayName.js', () => ({
 	listAssignableUserIds: vi.fn(async () => ['sms-bot', 'pipelinq-berichten']),
 }))
@@ -40,6 +41,12 @@ vi.mock('@nextcloud/vue', () => ({
 				'data-value': this.modelValue,
 				'data-options': (this.options || []).join(','),
 			})
+		},
+	},
+	NcSettingsSection: {
+		name: 'NcSettingsSection',
+		render() {
+			return h('section', this.$slots.default?.())
 		},
 	},
 	NcNoteCard: {
@@ -175,6 +182,39 @@ describe('ServiceAccountPicker', () => {
 		await choose(wrapper, 'ghost')
 
 		expect(wrapper.find('.note-error').text()).toBe('No account "ghost" exists.')
+	})
+
+	it('warns about a usable account when its caller says so', async () => {
+		axiosMock.get.mockResolvedValue({
+			data: { userId: 'form-bot', usable: true, reason: null, addressBook: false },
+		})
+
+		const wrapper = mount(ServiceAccountPicker, {
+			props: {
+				...picker().props(),
+				usableWarning: (account) =>
+					account.addressBook === false ? account.userId + ' has no addressbook.' : '',
+			},
+		})
+		await flushPromises()
+
+		expect(wrapper.find('.note-warning').text()).toBe('form-bot has no addressbook.')
+		expect(wrapper.find('.note-success').exists()).toBe(false)
+	})
+
+	it('names a background account without an addressbook', async () => {
+		const { default: BackgroundServiceAccountSettings } = await import(
+			'../../src/views/settings/BackgroundServiceAccountSettings.vue'
+		)
+		const warning = BackgroundServiceAccountSettings.methods.addressBookWarning
+
+		expect(warning({ userId: 'form-bot', addressBook: false })).toBe(
+			'form-bot has no addressbook yet, so contacts and clients from public forms are not saved with their leads. Sign in as form-bot once to create it.',
+		)
+		expect(warning({ userId: 'form-bot', addressBook: true })).toBe('')
+		// Unknown (the read failed) or an older server: no claim either way.
+		expect(warning({ userId: 'form-bot', addressBook: null })).toBe('')
+		expect(warning({ userId: 'form-bot' })).toBe('')
 	})
 
 	it('is mounted by the messaging settings and the portal settings', () => {

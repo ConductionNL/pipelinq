@@ -40,3 +40,8 @@ A form made before forms named a destination SHALL get `lead` as its destination
 #### Scenario: A visitor who names no organisation gets no client
 - **WHEN** a landing-page form is submitted without an organisation
 - **THEN** the lead has a contact and no client, and no client is created
+
+#### Scenario: An administrator is told when the account public forms write as has no addressbook
+- **GIVEN** the background service account an anonymous submit writes as is usable but has never signed in, so it owns no addressbook
+- **WHEN** an administrator opens the Pipelinq settings or the administration overview
+- **THEN** both name the account, say that contacts and clients from public forms are not saved with their leads, and say to sign in as it once; an account that owns an addressbook, or one whose addressbook cannot be read, shows no such warning

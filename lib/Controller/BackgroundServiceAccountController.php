@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -46,12 +47,14 @@ class BackgroundServiceAccountController extends Controller {
 	 * @param BackgroundServiceAccount $serviceAccount The account background work writes as.
 	 * @param IUserSession             $userSession    The caller.
 	 * @param IGroupManager            $groupManager   Answers whether the caller is an admin.
+	 * @param AccountAddressBook       $addressBooks   Answers whether the account owns an addressbook.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly BackgroundServiceAccount $serviceAccount,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groupManager,
+		private readonly AccountAddressBook $addressBooks,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -61,7 +64,7 @@ class BackgroundServiceAccountController extends Controller {
 	 *
 	 * @auth admin-only Names the account background writes run as; the body additionally checks the caller is an admin.
 	 *
-	 * @return JSONResponse `{userId, usable, reason, group}`, or 403.
+	 * @return JSONResponse `{userId, usable, reason, group, addressBook}`, or 403.
 	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function show(): JSONResponse {
@@ -106,13 +109,23 @@ class BackgroundServiceAccountController extends Controller {
 	}//end isAdmin()
 
 	/**
-	 * The status with the group the account must be in.
+	 * The status with the group the account must be in, and whether it owns
+	 * an addressbook: a public form's contact is written there, so without one
+	 * the lead is saved without its contact (null when that is unknown or the
+	 * account cannot be used at all).
 	 *
 	 * @param array{userId: string, usable: bool, reason: string|null} $status The status.
 	 *
 	 * @return array<string, mixed> The response body.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	private function body(array $status): array {
-		return array_merge($status, ['group' => BackgroundServiceAccount::GROUP]);
+		$addressBook = null;
+		if ($status['usable'] === true) {
+			$addressBook = $this->addressBooks->owns(userId: $status['userId']);
+		}
+
+		return array_merge($status, ['group' => BackgroundServiceAccount::GROUP, 'addressBook' => $addressBook]);
 	}//end body()
 }//end class
