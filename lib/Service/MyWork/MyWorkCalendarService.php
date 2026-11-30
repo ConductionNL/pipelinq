@@ -178,13 +178,42 @@ class MyWorkCalendarService {
 	 * @return string The value, or ''.
 	 */
 	private static function text(array $event, string $name): string {
-		$value = (($event[$name] ?? [])[0] ?? [])[0] ?? '';
+		$value = (self::value(event: $event, name: $name) ?? '');
 		if (is_scalar($value) === false) {
 			return '';
 		}
 
 		return (string)$value;
 	}//end text()
+
+	/**
+	 * The first value of an event property, in either shape the calendar search returns.
+	 *
+	 * Nextcloud gives a property that may occur once (UID, SUMMARY, DTSTART,
+	 * DTEND, DESCRIPTION, LOCATION) as one `[value, parameters]` pair, and a
+	 * repeatable one as a list of such pairs. Reading a once-only property as a
+	 * list took the first character of its text, so no link was ever found.
+	 *
+	 * @param array<string, mixed> $event The event's properties.
+	 * @param string               $name  The property.
+	 *
+	 * @return mixed The value, or null when the event has none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/tasks.md#task-5.1
+	 */
+	private static function value(array $event, string $name): mixed {
+		$property = ($event[$name] ?? null);
+		if (is_array($property) === false || $property === []) {
+			return null;
+		}
+
+		$pair = $property;
+		if (is_array($property[0] ?? null) === true) {
+			$pair = $property[0];
+		}
+
+		return ($pair[0] ?? null);
+	}//end value()
 
 	/**
 	 * The first value of a date-time event property, in UTC as ISO-8601.
@@ -195,7 +224,7 @@ class MyWorkCalendarService {
 	 * @return string The moment, or '' when the event has none.
 	 */
 	private static function moment(array $event, string $name): string {
-		$value = (($event[$name] ?? [])[0] ?? [])[0] ?? null;
+		$value = self::value(event: $event, name: $name);
 		if ($value instanceof DateTimeInterface) {
 			return (new DateTimeImmutable('@' . $value->getTimestamp()))->setTimezone(new DateTimeZone('UTC'))->format('c');
 		}
