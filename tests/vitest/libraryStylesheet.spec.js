@@ -22,7 +22,6 @@ const loaders = [
 	'templates/index.php',
 	'templates/portal.php',
 	'templates/settings/admin.php',
-	'lib/Dashboard/AbstractPipelinqWidget.php',
 ]
 
 describe('nextcloud-vue stylesheet', () => {
@@ -31,6 +30,13 @@ describe('nextcloud-vue stylesheet', () => {
 			expect(read(file), file).toContain("'-shared-nc-vue'")
 			expect(read(file), file).toMatch(/addStyle\([^)]*'nextcloud-vue'\)/)
 		}
+	})
+
+	it('is linked by the dashboard widgets only when one is drawn (dashboard-widgets-on-demand)', () => {
+		const widget = read('lib/Dashboard/AbstractPipelinqWidget.php')
+		expect(widget).not.toContain("'-shared-nc-vue'")
+		expect(widget).not.toMatch(/addStyle\([^)]*'nextcloud-vue'\)/)
+		expect(read('src/dashboardWidgetApp.js')).toMatch(/generateFilePath\('pipelinq', 'css', 'nextcloud-vue\.css'\)/)
 	})
 
 	it('is no longer inserted from the bundles', () => {
