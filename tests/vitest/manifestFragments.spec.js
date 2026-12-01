@@ -81,7 +81,11 @@ describe('manifest fragments', () => {
 
 	it('merges every fragment page into the manifest, after the bundled pages', () => {
 		const merged = buildManifest(bundledManifest, fragments)
-		const fragmentIds = fragments.flatMap((fragment) => (fragment.pages || []).map((page) => page.id))
+		// Page instances expand after every plain page.
+		const fragmentIds = [
+			...fragments.flatMap((fragment) => (fragment.pages || []).map((page) => page.id)),
+			...fragments.flatMap((fragment) => (fragment.pageInstances || []).map((instance) => instance.params.id)),
+		]
 		const mergedIds = merged.pages.map((page) => page.id)
 
 		expect(fragmentIds.length).toBeGreaterThan(40)
