@@ -106,6 +106,7 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 		return [
 			'zuiddrecht' => ['zuiddrecht'],
 			'kvk' => ['kvk'],
+			'frankendesk' => ['frankendesk'],
 		];
 	}//end exampleSets()
 

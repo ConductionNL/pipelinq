@@ -1,0 +1,173 @@
+{
+	"set": "frankendesk",
+	"$comment": "pipelinq's part of the La Frankendesk example set: Stadt Freiburg as a client in onboarding, owned by Inês Carvalho, with its four contact persons (Mathilde Lefèvre is the main contact) and the four contact moments of the last week, as board PqOrganisation draws them. Everything comes from OpenRegister's cast; days are offsets.",
+	"objects": [
+		{
+			"key": "fd-client-freiburg",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:stadtfreiburg.name}}",
+				"statutoryName": "{{cast:stadtfreiburg.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:stadtfreiburg.identifier}}",
+				"email": "{{cast:stadtfreiburg.email}}",
+				"website": "https://freiburg.example",
+				"address": "Rathausplatz 2, 79098 Freiburg",
+				"place": "Freiburg",
+				"country": "DE",
+				"contactsUid": "{{cast:stadtfreiburg.contactsUid}}",
+				"accountOwner": "{{cast:ines.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de",
+				"timezone": "Europe/Berlin",
+				"description": "Gemeente in Duitsland, 320 werkplekken waarvan 40 met Euro-Office. Identiteit via Keycloak, koppeling met de eigen Active Directory. Facturatie via het Landesamt, inkoopnummer volgt.",
+				"notes": "Freiburg koppelt liever aan de eigen Active Directory. Beslissing in de intake; Jonas heeft de runbook klaar."
+			}
+		},
+		{
+			"key": "fd-contact-mathilde",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:mathilde.displayName}}",
+				"email": "{{cast:mathilde.email}}",
+				"role": "{{cast:mathilde.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-klaus",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:klaus.displayName}}",
+				"email": "{{cast:klaus.email}}",
+				"role": "{{cast:klaus.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:klaus.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-anja",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:anja.displayName}}",
+				"email": "{{cast:anja.email}}",
+				"role": "{{cast:anja.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:anja.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-rolf",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:rolf.displayName}}",
+				"email": "{{cast:rolf.email}}",
+				"role": "{{cast:rolf.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:rolf.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-moment-intake",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Intake bevestigd voor 11:00",
+				"description": "Mathilde bevestigt de intake van vandaag om 11:00 in Element.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "chat",
+				"occurredAt": "{{datetime:0 08:50}}",
+				"direction": "inbound",
+				"outcome": "handled"
+			}
+		},
+		{
+			"key": "fd-moment-ad",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vragen over de AD-koppeling",
+				"description": "Klaus vraagt hoe de Keycloak-realm aan hun Active Directory koppelt.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:klaus.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-1 15:10}}",
+				"direction": "inbound",
+				"outcome": "handled"
+			}
+		},
+		{
+			"key": "fd-moment-avg",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Verwerkersovereenkomst doorgenomen",
+				"description": "Videogesprek van 40 minuten met Anja over de verwerkersovereenkomst.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:anja.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "telefoon",
+				"occurredAt": "{{datetime:-4 10:20}}",
+				"direction": "inbound",
+				"outcome": "handled"
+			}
+		},
+		{
+			"key": "fd-moment-inkoop",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Inkoopnummer en facturatie",
+				"description": "Rolf belt over het inkoopnummer; facturatie loopt via het Landesamt.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:rolf.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "telefoon",
+				"occurredAt": "{{datetime:-5 14:00}}",
+				"direction": "inbound",
+				"outcome": "handled"
+			}
+		}
+	]
+}
