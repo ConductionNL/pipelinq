@@ -237,4 +237,37 @@ class KvkExampleSetTest extends TestCase {
 		self::assertCount(expectedCount: 11, haystack: array_unique($refs));
 		self::assertContains(needle: '6b766b00-0000-4000-8000-0000{{cast:groenwerkbv.kvk}}', haystack: $refs);
 	}//end testEveryClientCarriesTheSharedMasterEntity()
+
+	/**
+	 * The story names its navigation as the KCC of a register does, and drops the municipal items.
+	 *
+	 * @return void
+	 */
+	public function testTheStoryCarriesItsOwnNavigationWords(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$config = [];
+		foreach ($set['appConfig'] as $entry) {
+			$config[$entry['key']] = $entry['value'];
+		}
+
+		$delta = json_decode((string)($config['manifest_delta'] ?? ''), true);
+		self::assertIsArray(actual: $delta);
+
+		$labels = [];
+		$removed = [];
+		foreach ($delta['menu'] as $item) {
+			if (($item['$op'] ?? '') === 'remove') {
+				$removed[] = $item['id'];
+				continue;
+			}
+
+			$labels[$item['id']] = $item['label'];
+		}
+
+		self::assertSame(expected: 'Personen', actual: ($labels['Clients'] ?? null));
+		self::assertSame(expected: 'Ondernemingen', actual: ($labels['OrganisationsMenu'] ?? null));
+		self::assertContains(needle: 'Municipalities', haystack: $removed);
+		self::assertStringNotContainsString(needle: 'Inwoners', haystack: (string)$config['manifest_delta']);
+	}//end testTheStoryCarriesItsOwnNavigationWords()
 }//end class

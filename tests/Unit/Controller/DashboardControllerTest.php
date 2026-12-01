@@ -227,4 +227,62 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertNull($lazy['walkthrough_preferences']());
 	}//end testNoUserCarriesNoWalkthroughPreferences()
+
+	/**
+	 * The `manifest_delta` initial state for a stored app setting.
+	 *
+	 * @param string $stored The stored `manifest_delta` value.
+	 *
+	 * @return mixed The provided initial state.
+	 */
+	private function manifestDeltaFor(string $stored): mixed {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === 'manifest_delta' ? $stored : $default)
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$appConfig,
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('manifest_delta', $provided);
+
+		return $provided['manifest_delta'];
+	}//end manifestDeltaFor()
+
+	/**
+	 * A stored delta travels with the page as a map.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheStoredManifestDelta(): void {
+		$this->assertSame(
+			['menu' => [['id' => 'Clients', 'label' => 'Personen']]],
+			$this->manifestDeltaFor(stored: '{"menu":[{"id":"Clients","label":"Personen"}]}')
+		);
+	}//end testPageCarriesTheStoredManifestDelta()
+
+	/**
+	 * No setting, broken JSON or a list all carry an empty map, so the bundle merges nothing.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesAnEmptyDeltaForNothingUsable(): void {
+		$this->assertSame([], $this->manifestDeltaFor(stored: ''));
+		$this->assertSame([], $this->manifestDeltaFor(stored: '{not json'));
+		$this->assertSame([], $this->manifestDeltaFor(stored: '[1,2]'));
+	}//end testPageCarriesAnEmptyDeltaForNothingUsable()
 }//end class
