@@ -3,7 +3,7 @@
 	"after": [
 		"dossiq"
 	],
-	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Install with `occ openregister:example-set:install kvk`.",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Each client carries the masterEntityRef Dossiq's kvk set gives the same company (6b766b00-0000-4000-8000-0000 plus the KVK number) or person (6b766b00-0000-4000-8001-0000000000nn: fenna 01, tim 02, sem 03), so the company page lists the company's cases from Dossiq (GET /api/clients/{id}/cases reads them by master entity). Install with `occ openregister:example-set:install kvk`.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -136,6 +136,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:goudenkorst.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:goudenkorst.kvk}}",
 				"type": "organization",
 				"email": "{{cast:goudenkorst.email}}",
 				"address": "{{cast:goudenkorst.address.street}} {{cast:goudenkorst.address.number}}, {{cast:goudenkorst.address.postcode}} {{cast:goudenkorst.address.city}}",
@@ -162,6 +163,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:groenwerkvof.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:groenwerkvof.kvk}}",
 				"type": "organization",
 				"email": "{{cast:groenwerkvof.email}}",
 				"address": "{{cast:groenwerkvof.address.street}} {{cast:groenwerkvof.address.number}}, {{cast:groenwerkvof.address.postcode}} {{cast:groenwerkvof.address.city}}",
@@ -192,6 +194,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:groenwerkbv.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:groenwerkbv.kvk}}",
 				"type": "organization",
 				"email": "{{cast:groenwerkbv.email}}",
 				"address": "{{cast:groenwerkbv.address.street}} {{cast:groenwerkbv.address.number}}, {{cast:groenwerkbv.address.postcode}} {{cast:groenwerkbv.address.city}}",
@@ -224,6 +227,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:notariskantoor.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:notariskantoor.kvk}}",
 				"type": "organization",
 				"email": "{{cast:notariskantoor.email}}",
 				"address": "{{cast:notariskantoor.address.street}} {{cast:notariskantoor.address.number}}, {{cast:notariskantoor.address.postcode}} {{cast:notariskantoor.address.city}}",
@@ -255,6 +259,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:buurtkracht.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:buurtkracht.kvk}}",
 				"type": "organization",
 				"email": "{{cast:buurtkracht.email}}",
 				"address": "{{cast:buurtkracht.address.street}} {{cast:buurtkracht.address.number}}, {{cast:buurtkracht.address.postcode}} {{cast:buurtkracht.address.city}}",
@@ -286,6 +291,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:kwakkel.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:kwakkel.kvk}}",
 				"type": "organization",
 				"email": "{{cast:kwakkel.email}}",
 				"address": "{{cast:kwakkel.address.street}} {{cast:kwakkel.address.number}}, {{cast:kwakkel.address.postcode}} {{cast:kwakkel.address.city}}",
@@ -317,6 +323,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:nordlicht.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:nordlicht.kvk}}",
 				"type": "organization",
 				"email": "{{cast:nordlicht.email}}",
 				"address": "{{cast:nordlicht.address.street}} {{cast:nordlicht.address.number}}, {{cast:nordlicht.address.postcode}} {{cast:nordlicht.address.city}}",
@@ -348,6 +355,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:klusbedrijf.name}}",
+				"masterEntityRef": "6b766b00-0000-4000-8000-0000{{cast:klusbedrijf.kvk}}",
 				"type": "organization",
 				"email": "{{cast:klusbedrijf.email}}",
 				"address": "{{cast:klusbedrijf.address.street}} {{cast:klusbedrijf.address.number}}, {{cast:klusbedrijf.address.postcode}} {{cast:klusbedrijf.address.city}}",
@@ -376,6 +384,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:sem.displayName}}",
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000003",
 				"type": "person",
 				"email": "{{cast:sem.email}}",
 				"address": "{{cast:sem.address.street}} {{cast:sem.address.number}}, {{cast:sem.address.postcode}} {{cast:sem.address.city}}",
@@ -395,6 +404,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:fenna.displayName}}",
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000001",
 				"type": "person",
 				"email": "{{cast:fenna.email}}",
 				"address": "{{cast:fenna.address.street}} {{cast:fenna.address.number}}, {{cast:fenna.address.postcode}} {{cast:fenna.address.city}}",
@@ -414,6 +424,7 @@
 			"schema": "client",
 			"data": {
 				"name": "{{cast:tim.displayName}}",
+				"masterEntityRef": "6b766b00-0000-4000-8001-000000000002",
 				"type": "person",
 				"email": "{{cast:tim.email}}",
 				"address": "{{cast:tim.address.street}} {{cast:tim.address.number}}, {{cast:tim.address.postcode}} {{cast:tim.address.city}}",
