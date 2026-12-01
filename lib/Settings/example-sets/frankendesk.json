@@ -1,6 +1,24 @@
 {
 	"set": "frankendesk",
-	"$comment": "pipelinq's part of the La Frankendesk example set: Stadt Freiburg as a client in onboarding, owned by Inês Carvalho, with its four contact persons (Mathilde Lefèvre is the main contact) and the four contact moments of the last week, as board PqOrganisation draws them. Everything comes from OpenRegister's cast; days are offsets.",
+	"$comment": "pipelinq's part of the La Frankendesk example set: Stadt Freiburg as a client in onboarding, owned by Inês Carvalho, with its four contact persons (Mathilde Lefèvre is the main contact) and the four contact moments of the last week, as board PqOrganisation draws them. Everything comes from OpenRegister's cast; days are offsets. appConfig marks the setup wizard answered and keeps the getting-started tour from covering the page, as in the kvk and Zuiddrecht sets. manifest_delta gives the bureau's Pipelinq the navigation board frankendesk/Sidebar (app pipelinq) draws: primary Nieuw contactmoment; Dashboard, Mijn opvolging, Opvolging team; Relaties with Organisaties, Personen, Contactmomenten; Trajecten with Onboardings (organisations that are customers) and Verlengingen (contracts in their renewal window, status expiring); no Vragen en meldingen, Afspraken or Gemeenten.",
+	"appConfig": [
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		},
+		{
+			"key": "manifest_delta",
+			"value": "{\"nav\":{\"primaryAction\":{\"label\":\"Nieuw contactmoment\",\"action\":{\"label\":\"Nieuw contactmoment\"}}},\"menu\":[{\"id\":\"MyWork\",\"label\":\"Mijn opvolging\"},{\"id\":\"Queue\",\"label\":\"Opvolging team\"},{\"id\":\"ContactCaption\",\"$op\":\"remove\"},{\"id\":\"Tickets\",\"$op\":\"remove\"},{\"id\":\"AppointmentsMenu\",\"$op\":\"remove\"},{\"id\":\"Municipalities\",\"$op\":\"remove\"},{\"id\":\"RelationsCaption\",\"label\":\"Relaties\"},{\"id\":\"OrganisationsMenu\",\"label\":\"Organisaties\",\"order\":41},{\"id\":\"Clients\",\"label\":\"Personen\",\"icon\":\"Account\",\"query\":{\"type\":\"person\"},\"order\":43},{\"id\":\"ContactMomentsMenu\",\"label\":\"Contactmomenten\",\"order\":45},{\"id\":\"TrajectsCaption\",\"type\":\"caption\",\"label\":\"Trajecten\",\"order\":50},{\"id\":\"OnboardingsMenu\",\"label\":\"Onboardings\",\"icon\":\"ViewColumnOutline\",\"route\":\"Clients\",\"query\":{\"type\":\"organization\",\"lifecycleStage\":\"customer\"},\"order\":51},{\"id\":\"RenewalsMenu\",\"label\":\"Verlengingen\",\"icon\":\"CheckboxMarkedOutline\",\"route\":\"Contracts\",\"query\":{\"status\":\"expiring\"},\"order\":52}],\"pages\":[{\"id\":\"Clients\",\"title\":\"Relaties\"}]}"
+		}
+	],
 	"objects": [
 		{
 			"key": "fd-client-freiburg",
