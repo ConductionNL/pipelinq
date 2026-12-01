@@ -292,5 +292,13 @@ class KvkExampleSetTest extends TestCase {
 		);
 		self::assertSame(expected: 'close', actual: ($ticket['primaryActionByStage']['in_progress']['transition'] ?? null));
 		self::assertArrayNotHasKey(key: 'headerActions', array: $ticket);
+
+		$widgets = array_column(array: ($ticket['widgets'] ?? []), column_key: null, index_key: 'id');
+		self::assertSame(
+			expected: ['category', 'disposition_subject'],
+			actual: array_column(array: ($widgets['contact-question']['content']['pickers'] ?? []), column_key: 'field')
+		);
+		self::assertSame(expected: 'description', actual: ($widgets['contact-question']['content']['field'] ?? null));
+		self::assertSame(expected: 'Antwoord en afspraak', actual: ($widgets['contact-notes']['content']['label'] ?? null));
 	}//end testTheStoryCarriesItsOwnNavigationWords()
 }//end class
