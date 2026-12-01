@@ -145,4 +145,26 @@ describe('applyInstanceDelta', () => {
 		expect(categories).toContain(call.disposition_subject)
 		expect(call.notes).not.toBe('')
 	})
+	it('names the kvk call\'s side cards Ondernemer and Onderneming and keeps the rest of the column', () => {
+		const entry = kvkSet.appConfig.find((item) => item.key === 'manifest_delta')
+		const base = manifest()
+		const sideColumn = [
+			{ id: 'call-person', type: 'facts', title: 'Caller', content: { fields: [{ path: 'name' }] } },
+			{ id: 'side-cm-client', type: 'facts', title: 'Client', visibleWhen: { field: 'ticketType', op: 'eq', value: 'interaction' }, content: { source: { register: 'pipelinq', schema: 'client', id: '@object.client' }, fields: [{ path: 'name' }], link: { label: 'Client page, {count} earlier contacts', route: { name: 'ClientDetail', params: { id: '@object.client' } } } } },
+			'ticket-related',
+			{ id: 'side-cm-handling', type: 'facts', title: 'Handling' },
+		]
+		base.pages.push({ id: 'TicketDetail', route: '/tickets/:id', type: 'detail', title: 'Ticket', config: { schema: 'ticket', sideColumn } })
+		const merged = applyInstanceDelta(base, JSON.parse(entry.value))
+
+		const column = merged.pages.find((page) => page.id === 'TicketDetail').config.sideColumn
+		expect(column.map((card) => (typeof card === 'string' ? card : card.title))).toEqual(['Ondernemer', 'Onderneming', 'ticket-related', 'Handling'])
+		expect(column[0].content).toEqual({ fields: [{ path: 'name' }] })
+		const company = column[1]
+		expect(company.type).toBe('facts')
+		expect(company.visibleWhen).toEqual({ field: 'ticketType', op: 'eq', value: 'interaction' })
+		expect(company.content.fields.map((field) => field.label).filter(Boolean)).toEqual(['KVK-nummer', 'Vestigingsnummer', 'Activiteit (SBI)', 'Bezoekadres'])
+		expect(company.content.link.route).toEqual({ name: 'OrganisationDetail', params: { id: '@object.client' } })
+		expect(company.content.link.label).toBe('Open')
+	})
 })
