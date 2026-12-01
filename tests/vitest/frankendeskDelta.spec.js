@@ -119,3 +119,55 @@ describe('frankendesk organisation page', () => {
 		warn.mockRestore()
 	})
 })
+
+describe('frankendesk contact moments and notes', () => {
+	/**
+	 * @spec openspec/changes/frankendesk-organisation-moments-notes/specs/example-data/spec.md
+	 * @return {object} The client-latest-moments widget with the set's delta merged over it.
+	 */
+	function feed() {
+		const base = bundled.pages.find((page) => page.id === 'ClientDetail')
+		const merged = applyInstanceDelta({ menu: [], pages: [base] }, delta())
+		return merged.pages.find((page) => page.id === 'ClientDetail').config.widgets
+			.find((widget) => widget.id === 'client-latest-moments')
+	}
+
+	it('seeds six moments of Stadt Freiburg, each with a contact person and a channel the feed maps', () => {
+		const moments = set.objects.filter((object) => object.schema === 'ticket' && object.data.ticketType === 'interaction')
+		expect(moments).toHaveLength(6)
+		const mapped = Object.keys(feed().content.pill.labels)
+		for (const moment of moments) {
+			expect(moment.data.client).toBe('{{object:fd-client-freiburg.id}}')
+			expect(mapped).toContain(moment.data.channel)
+			expect(moment.data.contact).toMatch(/^\{\{object:fd-contact-[a-z]+\.id\}\}$/)
+			expect(set.objects.some((object) => `{{object:${object.key}.id}}` === moment.data.contact)).toBe(true)
+		}
+	})
+
+	it('shows the newest four with the channel as the board pill, keeping the feed source', () => {
+		const content = feed().content
+		expect(content.limit).toBe(4)
+		expect(content.schema).toBe('ticket')
+		expect(content.filter).toEqual({ client: '@objectId', ticketType: 'interaction' })
+		expect(content.sort).toEqual({ field: 'occurredAt', dir: 'desc' })
+		expect(content.pill).toEqual({ field: 'channel', labels: { chat: 'Chat', email: 'E-mail', video: 'Gesprek', phone: 'Telefoon' }, variant: 'default' })
+		expect(content.headerLink).toEqual({ label: 'Alles', href: '#client-contact-moments-tab' })
+		expect(Object.keys(content.icon.map)).toEqual(expect.arrayContaining(['chat', 'email', 'phone', 'video']))
+	})
+
+	it('leaves the bundled feed unchanged without the set', () => {
+		const base = bundled.pages.find((page) => page.id === 'ClientDetail').config.widgets
+			.find((widget) => widget.id === 'client-latest-moments')
+		expect(base.content.limit).toBe(3)
+		expect(base.content.pill).toBeUndefined()
+	})
+
+	it('puts two notes on Stadt Freiburg, by Inês and Sofia', () => {
+		expect(set.notes.map((note) => note.data.user)).toEqual(['{{cast:ines.uid}}', '{{cast:sofia.uid}}'])
+		for (const note of set.notes) {
+			expect(note.data.objectUuid).toBe('{{object:fd-client-freiburg.id}}')
+			expect(note.data.message.length).toBeGreaterThan(0)
+			expect(note.data.createdAt).toMatch(/^\{\{datetime:-\d+ \d\d:\d\d\}\}$/)
+		}
+	})
+})
