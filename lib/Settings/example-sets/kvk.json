@@ -3,7 +3,7 @@
 	"after": [
 		"dossiq"
 	],
-	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. manifest_delta gives the KCC of this story its own words in the navigation (Mijn verzoeken, Wachtrij KCC, Verzoeken, Personen, Ondernemingen; no Afspraken, no Gemeenten) the Relaties and Verzoeken page titles, the Personen and Ondernemingen views of the relations list (title, add button, count; an organisation row opens the organisation page) and the organisation page's breadcrumb back to Ondernemingen, and on a running call (an interaction ticket in progress) the buttons Doorverbinden and Terugbelverzoek with Contactmoment afronden as the primary action (board PqContactMoment), instead of the municipal Inwoners en bedrijven. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Each client carries the masterEntityRef Dossiq's kvk set gives the same company (6b766b00-0000-4000-8000-0000 plus the KVK number) or person (6b766b00-0000-4000-8001-0000000000nn: fenna 01, tim 02, sem 03), so the company page lists the company's cases from Dossiq (GET /api/clients/{id}/cases reads them by master entity). Install with `occ openregister:example-set:install kvk`.",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. Sanne Verhoeven (registratie) has the three KCC questions of boards kvk/Dashboard and kvk/LpStart: KC-2026-2232 Tim Bos about the deregistratie letter (in progress, due today, so it is in her Vandaag eerst), KC-2026-2233 the notary's UBO question by mail and KC-2026-2234 Sem de Bruijn's callback request. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. manifest_delta gives the KCC of this story its own words in the navigation (Mijn verzoeken, Wachtrij KCC, Verzoeken, Personen, Ondernemingen; no Afspraken, no Gemeenten) the Relaties and Verzoeken page titles, the Personen and Ondernemingen views of the relations list (title, add button, count; an organisation row opens the organisation page) and the organisation page's breadcrumb back to Ondernemingen, and on a running call (an interaction ticket in progress) the buttons Doorverbinden and Terugbelverzoek with Contactmoment afronden as the primary action (board PqContactMoment), instead of the municipal Inwoners en bedrijven. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Each client carries the masterEntityRef Dossiq's kvk set gives the same company (6b766b00-0000-4000-8000-0000 plus the KVK number) or person (6b766b00-0000-4000-8001-0000000000nn: fenna 01, tim 02, sem 03), so the company page lists the company's cases from Dossiq (GET /api/clients/{id}/cases reads them by master entity). Install with `occ openregister:example-set:install kvk`.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -821,6 +821,88 @@
 				"category": "uitschrijven",
 				"disposition_subject": "afscherming",
 				"notes": "Uitgelegd dat hij binnen 4 weken na de brief kan reageren, dus uiterlijk 14 december, met bewijs van activiteit (facturen, website, btw-aangifte) via Mijn KVK of per post. Woonadres: sinds 2022 niet meer openbaar; het bezoekadres kan op verzoek worden afgeschermd als dat gelijk is aan het woonadres. Tim stuurt vandaag de facturen in."
+			}
+		},
+		{
+			"key": "kvk-vraag-tim-brief-sanne",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"lookups": {
+				"case0388": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "HR-2026-0388"
+					}
+				}
+			},
+			"data": {
+				"ticketType": "request",
+				"title": "Tim Bos vraagt naar de brief over deregistratie",
+				"reference": "KC-2026-2232",
+				"description": "Esmée Vos heeft Tim Bos aan de lijn over de brief deregistratie. Zaak HR-2026-0388 ligt bij Petra Kwakman; Sanne belt hem vandaag terug.",
+				"client": "{{object:kvk-client-klusbedrijf.id}}",
+				"contactsUid": "{{cast:tim.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"status": "in_progress",
+				"priority": "high",
+				"channel": "phone",
+				"category": "uitschrijven",
+				"occurredAt": "{{datetime:0 09:14}}",
+				"slaDeadline": "{{datetime:0 17:00}}",
+				"handoverNote": "Esmée Vos wacht op jou.",
+				"caseReference": "{{lookup:case0388}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-notariskantoor-ubo-sanne",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"lookups": {
+				"case0399": {
+					"register": "dossiq",
+					"schema": "case",
+					"where": {
+						"identifier": "HR-2026-0399"
+					}
+				}
+			},
+			"data": {
+				"ticketType": "request",
+				"title": "Notariskantoor Brinkman & Oosterveld over de UBO-opgave",
+				"reference": "KC-2026-2233",
+				"description": "Het notariskantoor mailt of de UBO-opgave van Groenwerk Van Dijk B.V. (HR-2026-0399) compleet is.",
+				"client": "{{object:kvk-client-notariskantoor.id}}",
+				"contact": "{{object:kvk-contact-daphne.id}}",
+				"contactsUid": "{{cast:daphne.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"status": "new",
+				"priority": "normal",
+				"channel": "email",
+				"category": "ubo",
+				"occurredAt": "{{datetime:-1 16:05}}",
+				"slaDeadline": "{{datetime:9 17:00}}",
+				"caseReference": "{{lookup:case0399}}"
+			}
+		},
+		{
+			"key": "kvk-vraag-sem-terugbellen-sanne",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Terugbelverzoek Sem de Bruijn, wil zzp'er worden",
+				"reference": "KC-2026-2234",
+				"description": "Sem de Bruijn wil als zzp'er beginnen en vraagt om een terugbelafspraak. Gepland vandaag om 14:00.",
+				"client": "{{object:kvk-client-sem.id}}",
+				"contactsUid": "{{cast:sem.contactsUid}}",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"status": "new",
+				"priority": "normal",
+				"channel": "phone",
+				"category": "inschrijven",
+				"occurredAt": "{{datetime:0 08:40}}",
+				"slaDeadline": "{{datetime:10 17:00}}"
 			}
 		},
 		{

@@ -304,4 +304,28 @@ class KvkExampleSetTest extends TestCase {
 		$cards = array_column(array: ($ticket['sideColumn'] ?? []), column_key: 'title', index_key: 'id');
 		self::assertSame(expected: ['call-person' => 'Ondernemer', 'side-cm-client' => 'Onderneming'], actual: $cards);
 	}//end testTheStoryCarriesItsOwnNavigationWords()
+
+	/**
+	 * Sanne has the three open KCC questions of boards kvk/Dashboard and kvk/LpStart; the one in progress
+	 * is due today, so pipelinq's attention item (in progress, deadline before tomorrow) puts it in her Vandaag eerst.
+	 *
+	 * @return void
+	 */
+	public function testSanneHasTheThreeKccQuestionsOfHerBoards(): void {
+		$open = [];
+		foreach (self::tickets() as $ticket) {
+			if ($ticket['assignee'] === '{{cast:sanneverhoeven.uid}}' && in_array(needle: $ticket['status'], haystack: ['new', 'in_progress', 'awaiting_customer'], strict: true) === true) {
+				$open[$ticket['reference']] = [$ticket['status'], $ticket['slaDeadline'] ?? null];
+			}
+		}
+
+		self::assertSame(
+			expected: [
+				'KC-2026-2232' => ['in_progress', '{{datetime:0 17:00}}'],
+				'KC-2026-2233' => ['new', '{{datetime:9 17:00}}'],
+				'KC-2026-2234' => ['new', '{{datetime:10 17:00}}'],
+			],
+			actual: $open
+		);
+	}//end testSanneHasTheThreeKccQuestionsOfHerBoards()
 }//end class
