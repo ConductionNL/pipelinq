@@ -50,6 +50,11 @@ class DashboardController extends Controller {
 	public const WALKTHROUGH_KEY = 'walkthrough_seen_version';
 
 	/**
+	 * The app setting holding the install's own manifest delta (a story's labels and layout).
+	 */
+	public const MANIFEST_DELTA_KEY = 'manifest_delta';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -128,10 +133,37 @@ class DashboardController extends Controller {
 		}
 
 		$this->initialState->provideInitialState('case_target', $caseTarget);
+		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
+
+	/**
+	 * The install's own manifest delta, or an empty map when none is set or it is not a JSON object.
+	 *
+	 * An install (a demo story, a customer) can rename and remove menu items and
+	 * retitle pages without Buildiq: the app setting `manifest_delta` holds a keyed
+	 * structural delta in the format Buildiq writes, and the bundle merges it over
+	 * the built manifest at boot, before Buildiq's own override.
+	 *
+	 * @return array<string, mixed> The delta.
+	 *
+	 * @spec openspec/changes/instance-manifest-delta/specs/navigation-ia/spec.md
+	 */
+	private function manifestDelta(): array {
+		$stored = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::MANIFEST_DELTA_KEY, ''));
+		if ($stored === '') {
+			return [];
+		}
+
+		$delta = json_decode($stored, true);
+		if (is_array($delta) === false || array_is_list($delta) === true) {
+			return [];
+		}
+
+		return $delta;
+	}//end manifestDelta()
 
 	/**
 	 * The two walkthrough preferences the shell reads on every page, or null when either read fails.

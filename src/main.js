@@ -41,6 +41,7 @@ import menuLayout from './menu-layout.json'
 import simpleMenuLayout from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { applyInstanceDelta } from './services/instanceDelta.js'
 import { installPageRefreshOnCreate } from './services/pageRefreshOnCreate.js'
 import { loadPersistedOverrides } from './services/persistedOverrides.js'
 import { oldArticleTarget, portaliqEnabled } from './services/portaliqArticles.js'
@@ -381,7 +382,8 @@ function mountApp(manifest) {
 // override load (both fail-soft, so the slower of the two bounds boot time).
 Promise.all([
 	initializeStores().catch(() => {}),
-	loadPersistedOverrides(mergedManifest),
+	// The install's own delta (app setting `manifest_delta`) first, then Buildiq's.
+	loadPersistedOverrides(applyInstanceDelta(mergedManifest, loadState('pipelinq', 'manifest_delta', {}))),
 ]).then(([, manifest]) => {
 	mountApp(manifest)
 })

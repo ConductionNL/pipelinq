@@ -109,7 +109,7 @@ final class MenuStructureTest extends TestCase {
 			[MenuStructure::KEY => MenuStructure::SIMPLE, MenuStructure::MODULES_KEY => ''],
 			$this->initialStateFrom(appConfig: $appConfig)
 		);
-		$this->assertSame([['pipelinq', MenuStructure::KEY], ['pipelinq', MenuStructure::MODULES_KEY]], $asked);
+		$this->assertSame([['pipelinq', MenuStructure::KEY], ['pipelinq', MenuStructure::MODULES_KEY], ['pipelinq', 'manifest_delta']], $asked);
 	}//end testAnInstanceThatNeverSetTheKeysShowsTheSimpleStructureWithNoModules()
 
 	/**
@@ -122,6 +122,7 @@ final class MenuStructureTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnMap([
 			['pipelinq', MenuStructure::KEY, '', false, 'FULL'],
 			['pipelinq', MenuStructure::MODULES_KEY, '', false, 'pos, nonsense, sales'],
+			['pipelinq', 'manifest_delta', '', false, ''],
 		]);
 
 		$this->assertSame(
