@@ -66,3 +66,36 @@ The app SHALL ship `lib/Settings/example-sets/<set>.json` fragments in the forma
 - **GIVEN** the Zuiddrecht set is installed
 - **WHEN** an administrator runs `occ pipelinq:demo:seed` or its removal
 - **THEN** the seed SHALL add or remove only its own objects and SHALL leave the set's clients and tickets in place
+
+### Requirement: pipelinq ships its part of the frankendesk example set
+
+pipelinq MUST ship a `frankendesk` fragment whose objects all name a schema of the pipelinq register and quote their
+people and organisation from OpenRegister's cast.
+
+#### Scenario: Stadt Freiburg is a client with four contacts
+
+- **GIVEN** OpenRegister ships the `frankendesk` cast
+- **WHEN** the set `frankendesk` is installed
+- **THEN** pipelinq holds the client Stadt Freiburg with customer number ORG-2026-0087 owned by `ines`
+- **AND** four contacts of that client, with Mathilde Lefèvre as main contact
+- **AND** four inbound contact moments of that client
+
+### Requirement: The frankendesk example set names the bureau's Pipelinq navigation
+
+The `frankendesk` example set MUST set the app setting `manifest_delta` to a keyed manifest delta that gives the
+navigation the words of board frankendesk/Sidebar, and MUST NOT name the municipal contact centre items.
+
+#### Scenario: The bureau sees its own navigation
+
+- **GIVEN** the `frankendesk` example set is installed
+- **WHEN** Inês opens Pipelinq
+- **THEN** the navigation shows Dashboard, Mijn opvolging and Opvolging team
+- **AND** under Relaties: Organisaties, Personen, Contactmomenten
+- **AND** under Trajecten: Onboardings and Verlengingen
+- **AND** the primary button reads Nieuw contactmoment
+- **AND** there is no Vragen en meldingen, Afspraken or Gemeenten entry
+
+#### Scenario: Another install keeps its menu
+
+- **GIVEN** an install without the `frankendesk` example set
+- **THEN** `manifest_delta` is unset and the navigation is the simple profile as before
