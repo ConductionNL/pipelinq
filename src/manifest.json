@@ -2298,6 +2298,14 @@
 						}
 					},
 					{
+						"id": "open-organisation",
+						"visibleWhen": { "field": "type", "op": "eq", "value": "organization" },
+						"label": "Organisation page",
+						"icon": "OfficeBuildingOutline",
+						"type": "navigate",
+						"target": "/organisations/{objectId}"
+					},
+					{
 						"id": "make-letter",
 						"label": "Make a letter",
 						"type": "open-modal",
