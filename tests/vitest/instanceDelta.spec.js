@@ -18,6 +18,8 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 })
 
 const { applyInstanceDelta } = await import('../../src/services/instanceDelta.js')
+const { matchQueryPreset } = await import('@conduction/nextcloud-vue/src/utils/queryPresets.js')
+const kvkSet = (await import('../../lib/Settings/example-sets/kvk.json')).default
 
 /**
  * @return {object} A small built manifest.
@@ -69,5 +71,31 @@ describe('applyInstanceDelta', () => {
 		expect(merged.menu).toHaveLength(3)
 		expect(warn).toHaveBeenCalled()
 		warn.mockRestore()
+	})
+
+	it('gives the kvk story its Personen and Ondernemingen views and the way back from an organisation', () => {
+		const entry = kvkSet.appConfig.find((item) => item.key === 'manifest_delta')
+		const base = manifest()
+		base.pages.push({
+			id: 'OrganisationDetail',
+			route: '/organisations/:id',
+			type: 'detail',
+			title: 'Organisation',
+			config: { schema: 'client', breadcrumb: { label: 'Residents and businesses', route: 'Clients' } },
+		})
+		const merged = applyInstanceDelta(base, JSON.parse(entry.value))
+
+		const clients = merged.pages.find((page) => page.id === 'Clients')
+		expect(clients.title).toBe('Relaties')
+		expect(clients.config.schema).toBe('client')
+		const presets = clients.config.queryPresets
+		const organisations = presets[matchQueryPreset(presets, { type: 'organization' })]
+		expect(organisations).toMatchObject({ title: 'Ondernemingen', rowRoute: 'OrganisationDetail' })
+		expect(presets[matchQueryPreset(presets, { type: 'person' })].title).toBe('Personen')
+		expect(matchQueryPreset(presets, {})).toBe(-1)
+
+		const organisation = merged.pages.find((page) => page.id === 'OrganisationDetail')
+		expect(organisation.config.breadcrumb).toEqual({ label: 'Ondernemingen', route: 'Clients', query: { type: 'organization' } })
+		expect(organisation.config.schema).toBe('client')
 	})
 })
