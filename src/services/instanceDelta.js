@@ -17,7 +17,7 @@ import { mergeManifestDelta } from '@conduction/nextcloud-vue'
  * @param {object} manifest The built manifest.
  * @param {unknown} delta The `manifest_delta` initial state.
  * @return {object} The manifest with the delta merged, or the manifest itself.
- * @spec openspec/changes/instance-manifest-delta/specs/navigation-ia/spec.md
+ * @spec openspec/specs/navigation-ia/spec.md
  */
 export function applyInstanceDelta(manifest, delta) {
 	if (delta === null || typeof delta !== 'object' || Array.isArray(delta) || Object.keys(delta).length === 0) {

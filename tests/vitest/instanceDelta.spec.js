@@ -6,7 +6,7 @@
  * removes menu items and retitles pages, and never stops the app from booting.
  * mergeManifestDelta is the library's real module, loaded from its file.
  *
- * @spec openspec/changes/instance-manifest-delta/specs/navigation-ia/spec.md
+ * @spec openspec/specs/navigation-ia/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

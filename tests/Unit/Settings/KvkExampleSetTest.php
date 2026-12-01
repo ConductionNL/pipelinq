@@ -269,5 +269,14 @@ class KvkExampleSetTest extends TestCase {
 		self::assertSame(expected: 'Ondernemingen', actual: ($labels['OrganisationsMenu'] ?? null));
 		self::assertContains(needle: 'Municipalities', haystack: $removed);
 		self::assertStringNotContainsString(needle: 'Inwoners', haystack: (string)$config['manifest_delta']);
+
+		$presetTitles = [];
+		foreach ($delta['pages'] as $page) {
+			foreach (($page['config']['queryPresets'] ?? []) as $preset) {
+				$presetTitles[$page['id'].'/'.$preset['id']] = $preset['title'];
+			}
+		}
+
+		self::assertSame(expected: 'Ondernemingen', actual: ($presetTitles['Clients/organisations'] ?? null));
 	}//end testTheStoryCarriesItsOwnNavigationWords()
 }//end class
