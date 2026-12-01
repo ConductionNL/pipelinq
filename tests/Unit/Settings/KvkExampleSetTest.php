@@ -191,4 +191,22 @@ class KvkExampleSetTest extends TestCase {
 		self::assertSame(expected: '{{cast:kcc.gid}}', actual: ($config['crm_group'] ?? null));
 		self::assertSame(expected: '{{cast:medewerkers.gid}}', actual: ($config['crm_read_group'] ?? null));
 	}//end testTheStaffReadTheCrmAndTheKccWorksIt()
+
+	/**
+	 * The cast opens the page they were sent to: no tour and no setup wizard covers it.
+	 *
+	 * @return void
+	 */
+	public function testTheWalkthroughAndTheWizardStayClosed(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$config = [];
+		foreach ($set['appConfig'] as $entry) {
+			$config[$entry['key']] = $entry['value'];
+		}
+
+		self::assertSame(expected: 'false', actual: ($config['walkthrough_autostart'] ?? null));
+		self::assertSame(expected: '1', actual: ($config['setup_dismissed_version'] ?? null));
+		self::assertSame(expected: 'EUR', actual: ($config['currency'] ?? null));
+	}//end testTheWalkthroughAndTheWizardStayClosed()
 }//end class
