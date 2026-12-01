@@ -149,7 +149,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return array<string, mixed> The delta.
 	 *
-	 * @spec openspec/changes/instance-manifest-delta/specs/navigation-ia/spec.md
+	 * @spec openspec/specs/navigation-ia/spec.md
 	 */
 	private function manifestDelta(): array {
 		$stored = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::MANIFEST_DELTA_KEY, ''));
