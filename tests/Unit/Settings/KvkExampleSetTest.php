@@ -278,5 +278,19 @@ class KvkExampleSetTest extends TestCase {
 		}
 
 		self::assertSame(expected: 'Ondernemingen', actual: ($presetTitles['Clients/organisations'] ?? null));
+
+		$ticket = [];
+		foreach ($delta['pages'] as $page) {
+			if ($page['id'] === 'TicketDetail') {
+				$ticket = $page['config'];
+			}
+		}
+
+		self::assertSame(
+			expected: ['call-transfer', 'callback-request'],
+			actual: array_column(array: ($ticket['quickActions'] ?? []), column_key: 'id')
+		);
+		self::assertSame(expected: 'close', actual: ($ticket['primaryActionByStage']['in_progress']['transition'] ?? null));
+		self::assertArrayNotHasKey(key: 'headerActions', array: $ticket);
 	}//end testTheStoryCarriesItsOwnNavigationWords()
 }//end class

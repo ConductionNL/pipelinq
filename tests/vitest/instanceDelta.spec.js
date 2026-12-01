@@ -98,4 +98,27 @@ describe('applyInstanceDelta', () => {
 		expect(organisation.config.breadcrumb).toEqual({ label: 'Ondernemingen', route: 'Clients', query: { type: 'organization' } })
 		expect(organisation.config.schema).toBe('client')
 	})
+	it('gives the kvk story\'s running call its header actions, gated on interaction tickets', () => {
+		const entry = kvkSet.appConfig.find((item) => item.key === 'manifest_delta')
+		const base = manifest()
+		const headerActions = [{ id: 'pass-on', type: 'open-form', label: 'Pass on' }]
+		base.pages.push({ id: 'TicketDetail', route: '/tickets/:id', type: 'detail', title: 'Ticket', config: { schema: 'ticket', headerActions } })
+		const merged = applyInstanceDelta(base, JSON.parse(entry.value))
+
+		const ticket = merged.pages.find((page) => page.id === 'TicketDetail')
+		expect(ticket.config.headerActions).toEqual(headerActions)
+		expect(ticket.config.quickActions.map((action) => action.label)).toEqual(['Doorverbinden', 'Terugbelverzoek'])
+		const live = { all: [{ field: 'ticketType', op: 'eq', value: 'interaction' }, { field: 'status', op: 'eq', value: 'in_progress' }] }
+		for (const action of ticket.config.quickActions) {
+			expect(action.visibleWhen).toEqual(live)
+		}
+		expect(ticket.config.quickActions[0].endpoint.url).toBe('/apps/pipelinq/api/tickets/@objectId/pass-on')
+		expect(ticket.config.quickActions[1]).toMatchObject({ schema: 'crmTask', props: { type: 'callbackRequest', contactMoment: '@objectId' } })
+		expect(ticket.config.primaryActionByStage.in_progress).toMatchObject({
+			type: 'transition',
+			transition: 'close',
+			label: 'Contactmoment afronden',
+			visibleWhen: { field: 'ticketType', op: 'eq', value: 'interaction' },
+		})
+	})
 })
