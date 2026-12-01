@@ -4921,6 +4921,9 @@
 								},
 								"collaborators": {
 									"formatter": "userDisplayName"
+								},
+								"duration": {
+									"formatter": "callClock"
 								}
 							}
 						}

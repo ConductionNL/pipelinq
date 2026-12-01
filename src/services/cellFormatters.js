@@ -191,6 +191,32 @@ export function isoDuration(value) {
 }
 
 /**
+ * Print an ISO 8601 duration as a clock, the way a call timer reads it:
+ * "PT4M12S" is "04:12", "PT1H2M5S" is "1:02:05", "P1DT2H" is "26:00:00".
+ * A value that is not an ISO duration shows as stored.
+ *
+ * @param {unknown} value The stored value.
+ * @return {string} The duration as a clock, or '' when unset.
+ * @spec openspec/changes/call-duration-clock/specs/contactmomenten/spec.md
+ */
+export function isoDurationClock(value) {
+	if (isBlank(value)) {
+		return ''
+	}
+	const match = ISO_DURATION.exec(String(value))
+	if (!match || match[0] === 'P' || match[0] === 'PT') {
+		return String(value)
+	}
+	const [, days, hours, minutes, seconds] = match
+	const total = (Number(days || 0) * 86400) + (Number(hours || 0) * 3600) + (Number(minutes || 0) * 60) + Math.round(Number(seconds || 0))
+	const two = (n) => String(n).padStart(2, '0')
+	const h = Math.floor(total / 3600)
+	const m = Math.floor((total % 3600) / 60)
+	const sec = total % 60
+	return h > 0 ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`
+}
+
+/**
  * @param {Array<string>} match The ISO duration match: days, hours, minutes, seconds.
  * @return {Array<string>} The parts in words; seconds only when nothing larger is set.
  */
@@ -407,6 +433,7 @@ export const CELL_FORMATTERS = {
 	enumLabel,
 	yesNo,
 	callDuration: isoDuration,
+	callClock: isoDurationClock,
 	bookingWhen,
 	languageCodes,
 	labelList,
