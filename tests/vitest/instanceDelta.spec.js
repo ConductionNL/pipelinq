@@ -121,4 +121,28 @@ describe('applyInstanceDelta', () => {
 			visibleWhen: { field: 'ticketType', op: 'eq', value: 'interaction' },
 		})
 	})
+	it('gives the kvk story\'s call its Gesprek panel: two subject pickers, the question and the answer', () => {
+		const entry = kvkSet.appConfig.find((item) => item.key === 'manifest_delta')
+		const base = manifest()
+		const notes = { id: 'contact-notes', type: 'record-notes', content: { field: 'notes', outcome: { field: 'outcome', options: [] } } }
+		const overview = { id: 'contact-overview', type: 'sections', content: { sections: [{ title: 'Contact details', widgetId: 'contact-details' }] } }
+		base.pages.push({ id: 'TicketDetail', route: '/tickets/:id', type: 'detail', title: 'Ticket', config: { schema: 'ticket', widgets: [overview, notes] } })
+		const merged = applyInstanceDelta(base, JSON.parse(entry.value))
+
+		const widgets = merged.pages.find((page) => page.id === 'TicketDetail').config.widgets
+		const byId = Object.fromEntries(widgets.map((widget) => [widget.id, widget]))
+		expect(byId['contact-overview'].type).toBe('sections')
+		expect(byId['contact-overview'].content.sections.map((section) => section.widgetId)).toEqual(['contact-question', 'contact-notes', 'contact-request'])
+		expect(byId['contact-question']).toMatchObject({ type: 'record-notes', visibleWhen: { field: 'ticketType', op: 'eq', value: 'interaction' } })
+		expect(byId['contact-question'].content.field).toBe('description')
+		expect(byId['contact-question'].content.pickers.map((picker) => [picker.field, picker.label])).toEqual([['category', 'Onderwerp'], ['disposition_subject', 'Tweede onderwerp']])
+		const categories = kvkSet.objects.filter((object) => object.schema === 'ticketCategory').map((object) => object.data.key)
+		expect(byId['contact-question'].content.pickers[0].options.map((option) => option.value)).toEqual(categories)
+		expect(byId['contact-notes'].content).toMatchObject({ field: 'notes', label: 'Antwoord en afspraak', outcome: { field: 'outcome' } })
+
+		const call = kvkSet.objects.find((object) => object.key === 'kvk-contactmoment-tim-gesprek').data
+		expect(categories).toContain(call.category)
+		expect(categories).toContain(call.disposition_subject)
+		expect(call.notes).not.toBe('')
+	})
 })
