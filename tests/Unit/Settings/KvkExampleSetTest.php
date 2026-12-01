@@ -209,4 +209,32 @@ class KvkExampleSetTest extends TestCase {
 		self::assertSame(expected: '1', actual: ($config['setup_dismissed_version'] ?? null));
 		self::assertSame(expected: 'EUR', actual: ($config['currency'] ?? null));
 	}//end testTheWalkthroughAndTheWizardStayClosed()
+
+	/**
+	 * Every client carries the master entity Dossiq's kvk set gives the same party, so its cases list.
+	 *
+	 * @return void
+	 */
+	public function testEveryClientCarriesTheSharedMasterEntity(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$refs = [];
+		foreach ($set['objects'] as $object) {
+			if (($object['schema'] ?? '') !== 'client') {
+				continue;
+			}
+
+			$ref = (string)($object['data']['masterEntityRef'] ?? '');
+			self::assertMatchesRegularExpression(
+				pattern: '/^6b766b00-0000-4000-800[01]-0000(\{\{cast:[a-z]+\.kvk\}\}|[0-9]{8})$/',
+				string: $ref,
+				message: $object['key'] . ' has no shared master entity'
+			);
+			$refs[] = $ref;
+		}
+
+		self::assertCount(expectedCount: 11, haystack: $refs);
+		self::assertCount(expectedCount: 11, haystack: array_unique($refs));
+		self::assertContains(needle: '6b766b00-0000-4000-8000-0000{{cast:groenwerkbv.kvk}}', haystack: $refs);
+	}//end testEveryClientCarriesTheSharedMasterEntity()
 }//end class
