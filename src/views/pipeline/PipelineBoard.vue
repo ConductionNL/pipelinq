@@ -2077,6 +2077,26 @@ export default {
 	padding: 0 16px !important;
 }
 
+/* On a phone the header wraps: the title takes its own row, the buttons the
+   rows under it and the count line the row after them. In the grid the three
+   buttons left the title 0px of a 320px header, so "Pipeline" read "P"
+   (WCAG 1.4.10 Reflow, #4426). */
+@media (max-width: 512px) {
+	.cn-look-board.pipeline-board > .cn-page-header {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__title) {
+		flex: 1 1 100%;
+	}
+
+	.cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__description) {
+		flex: 1 1 100%;
+		order: 1;
+	}
+}
+
 /* The chips stand on the page, without the quick filter bar's band. */
 .cn-look-board .pipeline-board__toolbar .pipeline-board__chips {
 	padding: 0;

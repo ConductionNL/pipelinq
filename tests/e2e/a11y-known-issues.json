@@ -6,18 +6,6 @@
 			"rule": "aria-allowed-attr",
 			"target": "#nc-vue-*",
 			"change": "#4428 (4.1.2): the note composer's @nextcloud/vue NcRichContenteditable sets aria-expanded on role=textbox; third party"
-		},
-		{
-			"page": "ContactDetail",
-			"rule": "color-contrast",
-			"target": ".cn-related-objects-widget__link",
-			"change": "#4425 (1.4.3): nextcloud-vue CnRelatedObjectsWidget link colour on Nextcloud 34"
-		},
-		{
-			"page": "TicketDetail",
-			"rule": "color-contrast",
-			"target": ".cn-related-objects-widget__link",
-			"change": "#4425 (1.4.3): nextcloud-vue CnRelatedObjectsWidget link colour on Nextcloud 34; shows when the ticket has related records, as with tests/e2e/ci-seed.sh"
 		}
 	]
 }

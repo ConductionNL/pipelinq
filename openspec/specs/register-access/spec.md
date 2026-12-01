@@ -45,7 +45,7 @@ When the app config `crm_group` names a group, pipelinq SHALL grant it on every 
 
 ### Requirement: A configured read group reads the parties and contact moments and writes nothing
 
-When the app config `crm_read_group` names a group, pipelinq SHALL grant it `read` and `export`, and never create, update or delete, on exactly the schemas other apps read as the signed-in user for the party panel and the contact moments: client, contact, ticket and partyIndicatorValue. A group the setting no longer names SHALL be taken out, however the setting changed (the settings screen, an example set, `occ config:app:set`). A setting naming `authenticated`, `public`, `admin`, `sales` or nothing SHALL grant nothing. The Zuiddrecht example set SHALL set it to `dossiq-medewerkers`.
+When the app config `crm_read_group` names a group, pipelinq SHALL grant it `read` and `export`, and never create, update or delete, on exactly the schemas other apps read as the signed-in user for the party panel and the contact moments: client, contact, ticket and partyIndicatorValue. A group the setting no longer names SHALL be taken out, however the setting changed (the settings screen, an example set, `occ config:app:set`). A setting naming `authenticated`, `public`, `admin`, `sales` or nothing SHALL grant nothing. The Zuiddrecht example set SHALL set it to `dossiq-medewerkers`. The kvk example set SHALL set it to the cast's staff group (`{{cast:medewerkers.gid}}`).
 
 #### Scenario: A case handler reads a party and cannot change it
 - **GIVEN** `crm_read_group` = `dossiq-medewerkers` and a handler in that group only
@@ -64,3 +64,9 @@ When the app config `crm_read_group` names a group, pipelinq SHALL grant it `rea
 - **WHEN** the setting changes to `zaakbehandelaars`, written straight to app config as an example set does
 - **THEN** the next sync (the background job, the settings save or the next import) takes `dossiq-medewerkers` out and grants `zaakbehandelaars`; while nothing changed, the job reads nothing
 - @e2e exclude PHPUnit `RegisterAccessSyncTest::testAChangedReadGroupIsTakenOutWhicheverWayItChanged`, `::testNothingChangedReadsNothing`
+
+#### Scenario: Every KvK colleague reads the parties of the kvk set
+- **GIVEN** the kvk example set is installed
+- **WHEN** its appConfig is applied
+- **THEN** `crm_group` is the cast's KCC group and `crm_read_group` is the cast's staff group, so a registration employee reads a client and its contact moments and changes neither
+- @e2e exclude PHPUnit `KvkExampleSetTest::testTheStaffReadTheCrmAndTheKccWorksIt`; the kvk-demo smoke test checks the instance
