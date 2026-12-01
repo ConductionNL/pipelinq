@@ -5433,6 +5433,8 @@
 						"component": "RoutingSuggestionSection",
 						"title": "Suggested agents",
 						"placement": "end",
+						"_visibleWhenNote": "A contact moment (ticketType interaction) is handled by whoever takes the call, so there is nobody to route it to: the call screen shows no suggested agents.",
+						"visibleWhen": { "field": "ticketType", "op": "neq", "value": "interaction" },
 						"props": {
 							"objectId": "@objectId",
 							"category": "@object.category",

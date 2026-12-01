@@ -177,6 +177,11 @@ export default {
 					: []
 				this.atCapacityCount = Number(data.atCapacity || 0)
 			} catch (error) {
+				// A colleague without the CRM right may not read the team's
+				// workload: no suggestions, not an error.
+				if (error?.response?.status === 403) {
+					return
+				}
 				console.error('Error loading routing suggestions:', error)
 				this.errorMessage = this.t('pipelinq', 'Failed to load suggestions')
 			} finally {
