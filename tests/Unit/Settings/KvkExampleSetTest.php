@@ -300,5 +300,8 @@ class KvkExampleSetTest extends TestCase {
 		);
 		self::assertSame(expected: 'description', actual: ($widgets['contact-question']['content']['field'] ?? null));
 		self::assertSame(expected: 'Antwoord en afspraak', actual: ($widgets['contact-notes']['content']['label'] ?? null));
+
+		$cards = array_column(array: ($ticket['sideColumn'] ?? []), column_key: 'title', index_key: 'id');
+		self::assertSame(expected: ['call-person' => 'Ondernemer', 'side-cm-client' => 'Onderneming'], actual: $cards);
 	}//end testTheStoryCarriesItsOwnNavigationWords()
 }//end class

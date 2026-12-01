@@ -3,4 +3,4 @@
 - [x] 2. kvk seed: KC-2026-2231 category, disposition_subject, description (question), notes (answer)
 - [x] 3. vitest instanceDelta: the merged kvk manifest carries the Gesprek panel and the seed's subjects are options
 - [x] 4. PHPUnit KvkExampleSetTest: the delta names the pickers and the answer field
-- [ ] 5. Lock bump to a nextcloud-vue release containing #2623 (pickers render)
+- [x] 5. Lock bump to a nextcloud-vue release containing #2623 (pickers render)
