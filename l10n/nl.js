@@ -10730,7 +10730,13 @@ OC.L10N.register(
         "True when the establishment trades.": "Waar als de vestiging handel drijft.",
         "Until": "Tot",
         "What the code means, in words.": "Wat de code betekent, in woorden.",
-        "Where the establishment is.": "Waar de vestiging is."
+        "Where the establishment is.": "Waar de vestiging is.",
+        "New ticket from this mail": "Nieuw ticket uit deze mail",
+        "New lead from this mail": "Nieuwe lead uit deze mail",
+        "Ticket created from the mail.": "Ticket aangemaakt uit de mail.",
+        "Lead created from the mail.": "Lead aangemaakt uit de mail.",
+        "The ticket is created, but the mail and its attachments could not be saved on it.": "Het ticket is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen.",
+        "The lead is created, but the mail and its attachments could not be saved on it.": "De lead is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2421,7 +2421,13 @@ OC.L10N.register(
         "The ticket's title.": "El título del ticket.",
         "The ticket's status when the call arrived.": "El estado del ticket cuando llegó la llamada.",
         "Last contact": "Último contacto",
-        "No contact yet": "Aún sin contacto"
+        "No contact yet": "Aún sin contacto",
+        "New ticket from this mail": "Nuevo ticket a partir de este correo",
+        "New lead from this mail": "Nuevo cliente potencial a partir de este correo",
+        "Ticket created from the mail.": "Ticket creado a partir del correo.",
+        "Lead created from the mail.": "Cliente potencial creado a partir del correo.",
+        "The ticket is created, but the mail and its attachments could not be saved on it.": "El ticket se ha creado, pero no se han podido guardar en él el correo y sus adjuntos.",
+        "The lead is created, but the mail and its attachments could not be saved on it.": "El cliente potencial se ha creado, pero no se han podido guardar en él el correo y sus adjuntos."
     },
     "nplurals=2; plural=(n != 1);"
 )

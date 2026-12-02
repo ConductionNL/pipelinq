@@ -567,7 +567,13 @@ OC.L10N.register(
         "Finish this task": "Finish this task",
         "What came out of the callback?": "What came out of the callback?",
         "Log attempt": "Log attempt",
-        "Attempt logged.": "Attempt logged."
+        "Attempt logged.": "Attempt logged.",
+        "New ticket from this mail": "New ticket from this mail",
+        "New lead from this mail": "New lead from this mail",
+        "Ticket created from the mail.": "Ticket created from the mail.",
+        "Lead created from the mail.": "Lead created from the mail.",
+        "The ticket is created, but the mail and its attachments could not be saved on it.": "The ticket is created, but the mail and its attachments could not be saved on it.",
+        "The lead is created, but the mail and its attachments could not be saved on it.": "The lead is created, but the mail and its attachments could not be saved on it."
     },
     "nplurals=2; plural=(n != 1);"
 )

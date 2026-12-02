@@ -32,6 +32,7 @@ use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
 /**
  * The Listener component's own registration: which listener handles which
@@ -212,6 +213,9 @@ class ListenerRegistrar {
 		// Integriq serves the VNG klantcontacten read and asks pipelinq for its
 		// contact moments (specify-capability-rows 15.1); by name, so pipelinq boots without integriq.
 		$context->registerEventListener(event: CustomerContactsQueryListener::EVENT, listener: CustomerContactsQueryListener::class);
+
+		// On Mail's page: offer pipelinq's New ticket / New lead dialogs to OpenRegister's Mail panel (mail-new-ticket-or-lead).
+		$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: MailCreateDialogListener::class);
 	}//end registerIntegrationListeners()
 
 	/**
