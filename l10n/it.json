@@ -2424,9 +2424,7 @@
         "New ticket from this mail": "Nuovo ticket da questa e-mail",
         "New lead from this mail": "Nuovo lead da questa e-mail",
         "Ticket created from the mail.": "Ticket creato dall’e-mail.",
-        "Lead created from the mail.": "Lead creato dall’e-mail.",
-        "The ticket is created, but the mail and its attachments could not be saved on it.": "Il ticket è stato creato, ma non è stato possibile salvarvi l’e-mail e i suoi allegati.",
-        "The lead is created, but the mail and its attachments could not be saved on it.": "Il lead è stato creato, ma non è stato possibile salvarvi l’e-mail e i suoi allegati."
+        "Lead created from the mail.": "Lead creato dall’e-mail."
     },
     "plurals": null
 }

@@ -216,6 +216,8 @@ class ListenerRegistrar {
 
 		// On Mail's page: offer pipelinq's New ticket / New lead dialogs to OpenRegister's Mail panel (mail-new-ticket-or-lead).
 		$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: MailCreateDialogListener::class);
+		// A mail connected to a ticket or lead from that panel is filed on it, the .eml and its attachments.
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: MailConnectedListener::class);
 	}//end registerIntegrationListeners()
 
 	/**

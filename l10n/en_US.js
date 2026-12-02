@@ -571,9 +571,7 @@ OC.L10N.register(
         "New ticket from this mail": "New ticket from this mail",
         "New lead from this mail": "New lead from this mail",
         "Ticket created from the mail.": "Ticket created from the mail.",
-        "Lead created from the mail.": "Lead created from the mail.",
-        "The ticket is created, but the mail and its attachments could not be saved on it.": "The ticket is created, but the mail and its attachments could not be saved on it.",
-        "The lead is created, but the mail and its attachments could not be saved on it.": "The lead is created, but the mail and its attachments could not be saved on it."
+        "Lead created from the mail.": "Lead created from the mail."
     },
     "nplurals=2; plural=(n != 1);"
 )

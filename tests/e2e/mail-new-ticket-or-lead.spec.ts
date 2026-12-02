@@ -84,6 +84,19 @@ async function byTitle(page: Page, schema: string, title: string): Promise<Array
 }
 
 /**
+ * The names of the files on an object, sorted.
+ *
+ * @param page The page.
+ * @param row The object.
+ * @return The file names.
+ */
+async function filesOf(page: Page, row: Record<string, unknown>): Promise<string[]> {
+	const self = row['@self'] as Record<string, unknown>
+	const files = await call(page, 'GET', `/index.php/apps/openregister/api/objects/${self.register}/${self.schema}/${idOf(row)}/files`)
+	return ((files.body.results as Array<Record<string, unknown>>) || []).map((file) => String(file.title ?? file.name ?? '')).sort()
+}
+
+/**
  * Open a mail in Mail and the OpenRegister panel beside it.
  *
  * @param page The page.
@@ -176,13 +189,9 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		created.push(['ticket', idOf(ticket)])
 		expect(ticket).toMatchObject({ ticketType: 'request', channel: 'email', status: 'new', contact: contactId, client: clientId })
 
-		const self = ticket['@self'] as Record<string, unknown>
-		await expect.poll(async () => {
-			const files = await call(page, 'GET', `/index.php/apps/openregister/api/objects/${self.register}/${self.schema}/${idOf(ticket)}/files`)
-			return ((files.body.results as Array<Record<string, unknown>>) || []).map((file) => String(file.title ?? file.name ?? '')).sort()
-		}, { timeout: 30_000 }).toEqual([`${TICKET_MAIL}.eml`, 'factuur-2026-114.pdf'])
+		await expect.poll(async () => await filesOf(page, ticket), { timeout: 30_000 }).toEqual([`${TICKET_MAIL}.eml`, 'factuur-2026-114.pdf'])
 
-		await expect(page.getByText(/Connected to|Gekoppeld aan/).locator('..')).toContainText(TICKET_MAIL, { timeout: 30_000 })
+		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(TICKET_MAIL, { timeout: 30_000 })
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/3-ticket-connected.png` })
 	})
 
@@ -204,6 +213,27 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		const pipelines = await call(page, 'GET', `${OBJECTS}/pipeline?isDefault=true&_limit=5`)
 		const defaults = ((pipelines.body.results as Array<Record<string, unknown>>) || []).map(idOf)
 		expect(defaults).toContain(String(lead.pipeline))
+		await expect.poll(async () => await filesOf(page, lead), { timeout: 30_000 }).toEqual([`${LEAD_MAIL}.eml`])
+	})
+
+	test('a mail connected to an existing lead is filed on it', async ({ page }) => {
+		await openMail(page, LEAD_MAIL)
+		const title = `E2E Feestzaal De Linde ${Date.now()}`
+		const pipelines = await call(page, 'GET', `${OBJECTS}/pipeline?isDefault=true&_limit=1`)
+		const pipeline = idOf(((pipelines.body.results as Array<Record<string, unknown>>) || [])[0] || {})
+		const made = await call(page, 'POST', `${OBJECTS}/lead`, { title, pipeline, status: 'open' })
+		expect(made.status, 'creating the lead').toBeLessThan(300)
+		created.push(['lead', idOf(made.body)])
+		expect(await filesOf(page, made.body)).toEqual([])
+
+		await page.getByRole('searchbox', { name: 'Lead' }).fill(title)
+		const result = page.getByRole('option').filter({ hasText: title })
+		await expect(result).toBeVisible({ timeout: 30_000 })
+		await result.click()
+
+		await expect.poll(async () => await filesOf(page, made.body), { timeout: 30_000 }).toEqual([`${LEAD_MAIL}.eml`])
+		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(title, { timeout: 30_000 })
+		if (SHOTS) await page.screenshot({ path: `${SHOTS}/5-existing-lead-connected.png` })
 	})
 
 	test('closing the dialog makes nothing', async ({ page }) => {
