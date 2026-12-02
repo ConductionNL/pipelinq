@@ -1,6 +1,14 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier; five quotes with their lines (two sent, two accepted, one draft) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way.",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier; five quotes with their lines (two sent, two accepted, one draft) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"groups": [
+		{
+			"group": "sales",
+			"members": [
+				"marloes"
+			]
+		}
+	],
 	"appConfig": [
 		{
 			"key": "crm_group",
