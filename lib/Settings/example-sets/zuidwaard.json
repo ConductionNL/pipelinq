@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier; five quotes with their lines (two sent, two accepted, one draft) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
 	"groups": [
 		{
 			"group": "sales",
@@ -215,6 +215,23 @@
 			}
 		},
 		{
+			"key": "zw-product-montage-wp",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"type": "service",
+				"status": "active",
+				"unitPrice": 2250,
+				"category": "{{object:zw-cat-warmtepompen.id}}",
+				"unit": "Klus",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Twee dagen montage door een ploeg, leidingwerk, elektra en de uitleg bij de inbedrijfstelling.",
+				"sku": "ZW-MONTAGE-WP"
+			}
+		},
+		{
 			"key": "zw-product-onderhoud-wp",
 			"register": "pipelinq",
 			"schema": "product",
@@ -260,7 +277,7 @@
 				"place": "{{cast:wilma.address.city}}",
 				"country": "NL",
 				"contactsUid": "{{cast:wilma.contactsUid}}",
-				"lifecycleStage": "lead",
+				"lifecycleStage": "customer",
 				"accountStatus": "active",
 				"accountOwner": "{{cast:joost.uid}}",
 				"preferredChannel": "phone",
@@ -482,17 +499,17 @@
 				"client": "{{object:zw-client-wilma.id}}",
 				"source": "telefoon",
 				"pipeline": "{{object:zw-pipeline.id}}",
-				"stage": "Adviesgesprek",
-				"stageOrder": 2,
-				"status": "open",
+				"stage": "Gewonnen",
+				"stageOrder": 5,
+				"status": "won",
 				"priority": "normal",
-				"probability": 30,
-				"value": 11300,
+				"probability": 100,
+				"value": 13553.72,
 				"currency": "EUR",
 				"assignee": "{{cast:joost.uid}}",
-				"stageEnteredAt": "{{datetime:-3 10:15}}",
+				"stageEnteredAt": "{{datetime:-28 16:40}}",
 				"category": "Warmtepompen",
-				"expectedCloseDate": "{{date:21}}"
+				"expectedCloseDate": "{{date:-28}}"
 			}
 		},
 		{
@@ -521,6 +538,20 @@
 				"unitPrice": 1450,
 				"discount": 0,
 				"total": 1450.0
+			}
+		},
+		{
+			"key": "zw-leadline-wilma-warmtepomp-montage",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"quantity": 1,
+				"unitPrice": 2253.72,
+				"discount": 0,
+				"total": 2253.72
 			}
 		},
 		{
@@ -1045,15 +1076,18 @@
 				"title": "Warmtepomp Dijkweg 14",
 				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
 				"client": "{{object:zw-client-wilma.id}}",
-				"status": "draft",
+				"status": "accepted",
 				"version": 1,
 				"assignee": "{{cast:joost.uid}}",
-				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"paymentTerm": "40% bij opdracht, 60% na oplevering",
 				"currency": "EUR",
 				"vatRate": 21,
-				"subtotal": 11300.0,
-				"vatAmount": 2373.0,
-				"total": 13673.0
+				"subtotal": 13553.72,
+				"vatAmount": 2846.28,
+				"total": 16400.0,
+				"sentAt": "{{date:-35}}",
+				"expiresAt": "{{date:-5}}",
+				"notes": "Getekend op 4 november, met een machtiging om de ISDE-subsidie aan te vragen."
 			}
 		},
 		{
@@ -1088,6 +1122,23 @@
 				"discount": 0,
 				"total": 1450.0,
 				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-wilma-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-wilma.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"kind": "catalogue",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"description": "Dag 1 de cv-ketel eruit, boilervat en leidingwerk; dag 2 de buitenunit, de binnenunit en de elektra; daarna de inbedrijfstelling en uitleg.",
+				"quantity": 1,
+				"unitPrice": 2253.72,
+				"discount": 0,
+				"total": 2253.72,
+				"sortOrder": 3
 			}
 		},
 		{
@@ -1171,16 +1222,18 @@
 			"data": {
 				"type": "callbackRequest",
 				"subject": "Terugbellen over de plaats van de buitenunit",
-				"status": "open",
+				"status": "completed",
 				"priority": "high",
-				"deadline": "{{datetime:0 15:00}}",
+				"deadline": "{{datetime:-40 15:00}}",
 				"assigneeUserId": "{{cast:joost.uid}}",
 				"assigneeGroupId": "{{cast:verkoop.gid}}",
 				"clientId": "{{object:zw-client-wilma.id}}",
 				"leadId": "{{object:zw-lead-wilma-warmtepomp.id}}",
 				"createdBy": "{{cast:joost.uid}}",
 				"callbackPhoneNumber": "06 12 00 00 01",
-				"contactMomentSummary": "Wil weten of de buitenunit aan de zijkant van het huis mag staan."
+				"contactMomentSummary": "Wil weten of de buitenunit aan de zijkant van het huis mag staan.",
+				"completedAt": "{{datetime:-40 11:05}}",
+				"resultText": "Buitenunit komt in de achtertuin op trillingdempers, niet aan de zijkant. Meegenomen in de offerte."
 			}
 		},
 		{
