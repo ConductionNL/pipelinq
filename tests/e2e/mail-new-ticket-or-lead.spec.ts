@@ -182,7 +182,7 @@ test.describe('a mail becomes a ticket or a lead', () => {
 			return ((files.body.results as Array<Record<string, unknown>>) || []).map((file) => String(file.title ?? file.name ?? '')).sort()
 		}, { timeout: 30_000 }).toEqual([`${TICKET_MAIL}.eml`, 'factuur-2026-114.pdf'])
 
-		await expect(page.getByText(/Connected to|Gekoppeld aan/).locator('..')).toContainText(TICKET_MAIL, { timeout: 30_000 })
+		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(TICKET_MAIL, { timeout: 30_000 })
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/3-ticket-connected.png` })
 	})
 
@@ -215,5 +215,30 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		await dialog.getByRole('button', { name: /^\s*(Cancel|Annuleren)\s*$/ }).click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 		expect((await byTitle(page, 'ticket', LEAD_MAIL)).length).toBe(before)
+	})
+
+	test('a refused upload keeps the ticket connected and says so', async ({ page }) => {
+		// OpenRegister refuses an upload it cannot scan (503) or finds infected
+		// (422); either way the ticket stays, the mail is connected, and the
+		// person is told the files did not land.
+		await page.route('**/files-multipart', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"Upload refused"}' }))
+		await openMail(page, TICKET_MAIL)
+		const before = new Set((await byTitle(page, 'ticket', TICKET_MAIL)).map(idOf))
+		await page.getByRole('button', { name: /New ticket from this mail|Nieuw ticket uit deze mail/ }).click()
+		const dialog = page.getByRole('dialog').filter({ hasText: /New ticket from this mail|Nieuw ticket uit deze mail/ })
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+		await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+		await expect(page.getByText(/^(The ticket is created, but the mail and its attachments could not be saved on it\.|Het ticket is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen\.)$/)).toBeVisible({ timeout: 30_000 })
+		const made = async () => (await byTitle(page, 'ticket', TICKET_MAIL)).filter((row) => !before.has(idOf(row)))
+		await expect.poll(async () => (await made()).length, { timeout: 30_000 }).toBe(1)
+		const [ticket] = await made()
+		created.push(['ticket', idOf(ticket)])
+
+		// The panel lists the new ticket under Connected to, by its reference.
+		expect(String(ticket.reference ?? '')).not.toBe('')
+		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(String(ticket.reference), { timeout: 30_000 })
+		if (SHOTS) await page.screenshot({ path: `${SHOTS}/5-upload-refused.png` })
 	})
 })
