@@ -247,28 +247,24 @@ test.describe('a mail becomes a ticket or a lead', () => {
 		expect((await byTitle(page, 'ticket', LEAD_MAIL)).length).toBe(before)
 	})
 
-	test('a refused upload keeps the ticket connected and says so', async ({ page }) => {
-		// OpenRegister refuses an upload it cannot scan (503) or finds infected
-		// (422); either way the ticket stays, the mail is connected, and the
-		// person is told the files did not land.
-		await page.route('**/files-multipart', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"Upload refused"}' }))
-		await openMail(page, TICKET_MAIL)
-		const before = new Set((await byTitle(page, 'ticket', TICKET_MAIL)).map(idOf))
-		await page.getByRole('button', { name: /New ticket from this mail|Nieuw ticket uit deze mail/ }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: /New ticket from this mail|Nieuw ticket uit deze mail/ })
-		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await dialog.getByRole('button', { name: /^\s*(Create|Aanmaken)\s*$/ }).click()
-		await expect(dialog).toBeHidden({ timeout: 30_000 })
+	test('a mail that cannot be filed leaves the ticket connected', async ({ page }) => {
+		// REQ-MTL-003 Filing fails: filing is server-side (MailConnectedListener),
+		// so the failure is a mail pipelinq cannot read for this person. The
+		// connection is saved, nothing is filed, and the failure is only logged.
+		await gotoAppRoute(page, '/clients')
+		const accounts = await call(page, 'GET', '/index.php/apps/mail/api/accounts')
+		const account = ((accounts.body as unknown as Array<Record<string, unknown>>)[0] || {})
+		const link = `${String(account.accountId ?? account.id)}/999999999`
+		const title = `E2E unreadable mail ${Date.now()}`
+		const made = await call(page, 'POST', `${OBJECTS}/ticket`, { title, ticketType: 'request', status: 'new', channel: 'email' })
+		expect(made.status, 'creating the ticket').toBeLessThan(300)
+		created.push(['ticket', idOf(made.body)])
 
-		await expect(page.getByText(/^(The ticket is created, but the mail and its attachments could not be saved on it\.|Het ticket is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen\.)$/)).toBeVisible({ timeout: 30_000 })
-		const made = async () => (await byTitle(page, 'ticket', TICKET_MAIL)).filter((row) => !before.has(idOf(row)))
-		await expect.poll(async () => (await made()).length, { timeout: 30_000 }).toBe(1)
-		const [ticket] = await made()
-		created.push(['ticket', idOf(ticket)])
+		const connected = await call(page, 'POST', `/index.php/apps/openregister/api/v1/objects/${idOf(made.body)}/_linked/mail`, { id: link })
+		expect(connected.status, 'connecting the mail').toBeLessThan(300)
 
-		// The panel lists the new ticket under Connected to, by its reference.
-		expect(String(ticket.reference ?? '')).not.toBe('')
-		await expect(page.getByRole('region', { name: /^(Connected to|Gekoppeld aan)$/ })).toContainText(String(ticket.reference), { timeout: 30_000 })
-		if (SHOTS) await page.screenshot({ path: `${SHOTS}/5-upload-refused.png` })
+		const ticket = (await call(page, 'GET', `${OBJECTS}/ticket/${idOf(made.body)}`)).body
+		expect((ticket['@self'] as Record<string, unknown>).mail).toContain(link)
+		expect(await filesOf(page, ticket)).toEqual([])
 	})
 })
