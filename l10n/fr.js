@@ -2425,9 +2425,7 @@ OC.L10N.register(
         "New ticket from this mail": "Nouveau ticket à partir de cet e-mail",
         "New lead from this mail": "Nouvelle piste à partir de cet e-mail",
         "Ticket created from the mail.": "Ticket créé à partir de l’e-mail.",
-        "Lead created from the mail.": "Piste créée à partir de l’e-mail.",
-        "The ticket is created, but the mail and its attachments could not be saved on it.": "Le ticket est créé, mais l’e-mail et ses pièces jointes n’ont pas pu y être enregistrés.",
-        "The lead is created, but the mail and its attachments could not be saved on it.": "La piste est créée, mais l’e-mail et ses pièces jointes n’ont pas pu y être enregistrés."
+        "Lead created from the mail.": "Piste créée à partir de l’e-mail."
     },
     "nplurals=2; plural=(n != 1);"
 )

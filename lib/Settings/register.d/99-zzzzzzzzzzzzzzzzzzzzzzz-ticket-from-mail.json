@@ -2,6 +2,7 @@
   "components": {
     "schemas": {
       "ticket": {
+        "slug": "ticket",
         "configuration": {
           "linkedTypes": [
             "deck",

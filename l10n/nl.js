@@ -10734,9 +10734,7 @@ OC.L10N.register(
         "New ticket from this mail": "Nieuw ticket uit deze mail",
         "New lead from this mail": "Nieuwe lead uit deze mail",
         "Ticket created from the mail.": "Ticket aangemaakt uit de mail.",
-        "Lead created from the mail.": "Lead aangemaakt uit de mail.",
-        "The ticket is created, but the mail and its attachments could not be saved on it.": "Het ticket is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen.",
-        "The lead is created, but the mail and its attachments could not be saved on it.": "De lead is aangemaakt, maar de mail en de bijlagen konden er niet bij worden opgeslagen."
+        "Lead created from the mail.": "Lead aangemaakt uit de mail."
     },
     "nplurals=2; plural=(n != 1);"
 )

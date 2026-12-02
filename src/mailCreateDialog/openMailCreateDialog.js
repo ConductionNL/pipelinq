@@ -3,13 +3,14 @@
 
 /**
  * Mount pipelinq's New ticket or New lead dialog on Mail's page for
- * OpenRegister's Mail panel, file the mail on what it creates, and resolve with
- * the created record, or with null when the person cancels.
+ * OpenRegister's Mail panel and resolve with the created record, or with null
+ * when the person cancels. The panel then connects the mail to the record, and
+ * pipelinq files the mail on it server-side (MailConnectedListener), the same
+ * way as for a mail connected to an existing ticket or lead.
  *
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
-import { showWarning } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
 import MailCreateHost from './MailCreateHost.vue'
@@ -17,7 +18,6 @@ import { linkLibraryStylesheet } from '../dashboardWidgetApp.js'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
-import { fileMailOnRecord, recordTarget } from './fileMailOnRecord.js'
 import { actionFromMail, mailCreateAction } from './kinds.js'
 import { defaultLeadPipeline, readMessage, senderAddress, senderParty } from './mailContext.js'
 
@@ -71,33 +71,6 @@ function showDialog(action) {
 }
 
 /**
- * File the mail on the record the dialog created. A failure keeps the record
- * and tells the person; the panel still connects the mail.
- *
- * @param {string} kind `ticket` or `lead`.
- * @param {object} context What the Mail panel passed.
- * @param {object} message Mail's record of the message.
- * @param {object} created The created record.
- * @return {Promise<boolean>} Whether the mail was filed.
- */
-export async function fileTheMail(kind, context, message, created) {
-	try {
-		const target = recordTarget(context, created)
-		if (!target) {
-			throw new Error('the created record has no id')
-		}
-		await fileMailOnRecord(target, message, context?.mail?.messageId)
-		return true
-	} catch (error) {
-		console.error('[pipelinq] Filing the mail on the new record failed:', error)
-		showWarning(kind === 'lead'
-			? t('pipelinq', 'The lead is created, but the mail and its attachments could not be saved on it.')
-			: t('pipelinq', 'The ticket is created, but the mail and its attachments could not be saved on it.'))
-		return false
-	}
-}
-
-/**
  * Open the dialog for a kind.
  *
  * @param {string} kind `ticket` or `lead`.
@@ -118,10 +91,5 @@ export async function openMailCreateDialog(kind, context) {
 		// Without Mail's record the form still opens with the panel's values.
 	}
 	const values = await mailValues(kind, message)
-	const created = await showDialog(actionFromMail(action, { ...values, ...(context?.initialData || {}) }))
-	if (!created) {
-		return null
-	}
-	await fileTheMail(kind, context, message, created)
-	return created
+	return showDialog(actionFromMail(action, { ...values, ...(context?.initialData || {}) }))
 }
