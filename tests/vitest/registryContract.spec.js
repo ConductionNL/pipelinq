@@ -81,4 +81,32 @@ describe('registry contract', () => {
 		const unknown = refs.filter((name) => !(name in registry))
 		expect(unknown).toEqual([])
 	})
+
+	it('opens a registered modal for every open-modal action', () => {
+		// CnAppRoot opens these two by name without a registry entry (nextcloud-vue utils/builtInModals.js).
+		const builtIn = ['CnActionDialog', 'CnAssignDialog']
+		const targets = openModalTargets()
+		expect(targets).toContain('EmailLinkDialog')
+		const unknown = targets.filter((name) => !builtIn.includes(name) && registry[name]?.kind !== 'modal')
+		expect(unknown).toEqual([])
+	})
 })
+
+function openModalTargets() {
+	const files = [resolve(SRC, 'manifest.json')].concat(
+		readdirSync(resolve(SRC, 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => resolve(SRC, 'manifest.d', f)),
+	)
+	const targets = new Set()
+	const walk = (node) => {
+		if (Array.isArray(node)) {
+			node.forEach(walk)
+		} else if (node && typeof node === 'object') {
+			if (node.type === 'open-modal' && typeof node.target === 'string') {
+				targets.add(node.target)
+			}
+			Object.values(node).forEach(walk)
+		}
+	}
+	files.forEach((f) => walk(JSON.parse(readFileSync(f, 'utf8'))))
+	return [...targets]
+}
