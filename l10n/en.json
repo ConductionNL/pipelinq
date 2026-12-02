@@ -10867,6 +10867,12 @@
         "True when the establishment trades.": "True when the establishment trades.",
         "Until": "Until",
         "What the code means, in words.": "What the code means, in words.",
-        "Where the establishment is.": "Where the establishment is."
+        "Where the establishment is.": "Where the establishment is.",
+        "New ticket from this mail": "New ticket from this mail",
+        "New lead from this mail": "New lead from this mail",
+        "Ticket created from the mail.": "Ticket created from the mail.",
+        "Lead created from the mail.": "Lead created from the mail.",
+        "The ticket is created, but the mail and its attachments could not be saved on it.": "The ticket is created, but the mail and its attachments could not be saved on it.",
+        "The lead is created, but the mail and its attachments could not be saved on it.": "The lead is created, but the mail and its attachments could not be saved on it."
     }
 }
