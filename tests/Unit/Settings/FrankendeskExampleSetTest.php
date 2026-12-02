@@ -96,7 +96,7 @@ class FrankendeskExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/frankendesk-organisation-cases/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-data/spec.md#requirement-the-la-frankendesk-organisation-page-lists-the-organisations-cases
 	 */
 	public function testFreiburgCarriesTheMasterEntityRefOfItsCases(): void {
 		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/frankendesk.json'), true);
