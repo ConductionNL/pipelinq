@@ -26,14 +26,15 @@ vi.mock('@nextcloud/router', () => ({
 	generateFilePath: (app, type, file) => `/apps/${app}/${type}/${file}`,
 }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnActionButtons: {} }))
+const mockOpenActionForm = vi.fn()
+vi.mock('@conduction/nextcloud-vue', () => ({ openActionForm: (...args) => mockOpenActionForm(...args) }))
 vi.mock('../../src/pinia.js', () => ({ default: {} }))
 vi.mock('../../src/registry.js', () => ({ default: {} }))
 vi.mock('../../src/manifest.json', () => ({ default: { pages: [] } }))
 
 const { MAIL_CREATE_KINDS, actionFromMail, mailCreateAction } = await import('../../src/mailCreateDialog/kinds.js')
 const { defaultLeadPipeline, senderAddress, senderParty } = await import('../../src/mailCreateDialog/mailContext.js')
-const { mailValues } = await import('../../src/mailCreateDialog/openMailCreateDialog.js')
+const { installPageContext, mailValues, openMailCreateDialog } = await import('../../src/mailCreateDialog/openMailCreateDialog.js')
 
 const message = {
 	databaseId: 42,
@@ -132,5 +133,34 @@ describe('what the mail tells', () => {
 		mockAxiosGet.mockResolvedValue({ data: { results: [{ id: 'c-1', email: 'anna@bakkerij-korenschoof.nl', client: 'k-1' }] } })
 		expect(await mailValues('ticket', message)).toEqual({ contact: 'c-1', client: 'k-1' })
 		expect(mockAxiosGet.mock.calls.map((call) => call[0])).not.toContain('/apps/openregister/api/objects/pipelinq/pipeline')
+	})
+})
+
+describe('the dialog', () => {
+	it('opens the seeded action through the library and resolves with what it created', async () => {
+		mockAxiosGet.mockResolvedValue({ data: { results: [] } })
+		mockOpenActionForm.mockResolvedValueOnce({ id: 't-1' })
+		const created = await openMailCreateDialog('ticket', { initialData: { title: 'Vraag' }, mail: { accountId: 1, messageId: 42 } })
+		expect(created).toEqual({ id: 't-1' })
+		const [action, options] = mockOpenActionForm.mock.calls[0]
+		expect(action.type).toBe('open-form')
+		expect(options.setup).toBe(installPageContext)
+	})
+
+	it('resolves with null when the dialog closes without a record', async () => {
+		mockAxiosGet.mockResolvedValue({ data: { results: [] } })
+		mockOpenActionForm.mockResolvedValueOnce(null)
+		expect(await openMailCreateDialog('ticket', { mail: { messageId: 42 } })).toBeNull()
+	})
+
+	it('gives the dialog the store, look, manifest, registry and translations of pipelinq\'s own pages', () => {
+		const provided = {}
+		const app = { use: vi.fn(), provide: (key, value) => { provided[key] = value }, config: { globalProperties: {} } }
+		installPageContext(app)
+		expect(app.use).toHaveBeenCalledTimes(1)
+		expect(Object.keys(provided).sort()).toEqual(['cnLook', 'cnManifest', 'cnRegistry', 'cnTranslate'])
+		expect(provided.cnTranslate('Ticket')).toBe('Ticket')
+		expect(typeof app.config.globalProperties.t).toBe('function')
+		expect(typeof app.config.globalProperties.n).toBe('function')
 	})
 })

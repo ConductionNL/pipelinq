@@ -11,9 +11,8 @@
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
+import { openActionForm } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp, h } from 'vue'
-import MailCreateHost from './MailCreateHost.vue'
 import { linkLibraryStylesheet } from '../dashboardWidgetApp.js'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
@@ -38,36 +37,22 @@ export async function mailValues(kind, message) {
 }
 
 /**
- * Show the dialog and resolve with what it saved.
+ * Give the dialog's Vue app what CnAppRoot provides on pipelinq's own pages:
+ * the store, the look, the manifest the form's pickers read, the registry and
+ * the translations.
  *
- * @param {object} action The seeded open-form action.
- * @return {Promise<object|null>}
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
+ * @param {object} app The dialog's Vue app, before it mounts.
+ * @return {void}
  */
-function showDialog(action) {
-	return new Promise((resolve) => {
-		const host = document.createElement('div')
-		document.body.appendChild(host)
-		const app = createApp({
-			render: () => h(MailCreateHost, {
-				action,
-				onDone: (created) => {
-					app.unmount()
-					host.remove()
-					resolve(created || null)
-				},
-			}),
-		})
-		app.use(pinia)
-		// What CnAppRoot provides on pipelinq's own pages: the manifest the
-		// form's pickers read, the registry and the translations.
-		app.provide('cnLook', bundledManifest.look || 'nextcloud')
-		app.provide('cnManifest', bundledManifest)
-		app.provide('cnRegistry', registry)
-		app.provide('cnTranslate', (key) => t('pipelinq', key))
-		app.config.globalProperties.t = t
-		app.config.globalProperties.n = n
-		app.mount(host)
-	})
+export function installPageContext(app) {
+	app.use(pinia)
+	app.provide('cnLook', bundledManifest.look || 'nextcloud')
+	app.provide('cnManifest', bundledManifest)
+	app.provide('cnRegistry', registry)
+	app.provide('cnTranslate', (key) => t('pipelinq', key))
+	app.config.globalProperties.t = t
+	app.config.globalProperties.n = n
 }
 
 /**
@@ -91,5 +76,7 @@ export async function openMailCreateDialog(kind, context) {
 		// Without Mail's record the form still opens with the panel's values.
 	}
 	const values = await mailValues(kind, message)
-	return showDialog(actionFromMail(action, { ...values, ...(context?.initialData || {}) }))
+	// The library mounts the action's dialog without its button bar and
+	// resolves with the created record, or null when it closes without one.
+	return openActionForm(actionFromMail(action, { ...values, ...(context?.initialData || {}) }), { setup: installPageContext })
 }
