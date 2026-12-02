@@ -10,7 +10,7 @@
  * Everything is read from Mail's own API as the signed-in user, so a mail the
  * person cannot open cannot be filed either.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 import axios from '@nextcloud/axios'

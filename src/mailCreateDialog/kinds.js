@@ -6,10 +6,27 @@
  * from OpenRegister's Mail panel. Kept apart from the dialog so the small entry
  * on Mail's page imports nothing else.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 export const MAIL_CREATE_KINDS = ['ticket', 'lead']
+
+/**
+ * The form shows the fields in the order given, the mail's text in a
+ * multi-line field.
+ *
+ * @param {Array<string>} keys The fields, in the order the form shows them.
+ * @param {string} textKey The field that holds the mail's text.
+ * @return {object} Per-field overrides.
+ */
+function fieldOrder(keys, textKey) {
+	const overrides = {}
+	keys.forEach((key, index) => {
+		overrides[key] = { order: index + 1 }
+	})
+	overrides[textKey] = { ...overrides[textKey], widget: 'textarea' }
+	return overrides
+}
 
 /**
  * The open-form action for a kind: the fields the person checks before saving
@@ -27,6 +44,7 @@ export function mailCreateAction(kind) {
 			schema: 'ticket',
 			formTitle: 'New ticket from this mail',
 			includeFields: ['title', 'client', 'contact', 'priority', 'category', 'description'],
+			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'priority', 'category', 'description'], 'description'),
 			props: { ticketType: 'request', channel: 'email', status: 'new' },
 			successMessage: 'Ticket created from the mail.',
 		}
@@ -39,6 +57,7 @@ export function mailCreateAction(kind) {
 			schema: 'lead',
 			formTitle: 'New lead from this mail',
 			includeFields: ['title', 'client', 'contact', 'pipeline', 'priority', 'notes'],
+			fieldOverrides: fieldOrder(['title', 'client', 'contact', 'pipeline', 'priority', 'notes'], 'notes'),
 			props: { source: 'email', status: 'open' },
 			successMessage: 'Lead created from the mail.',
 		}

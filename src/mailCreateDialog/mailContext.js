@@ -7,7 +7,7 @@
  * Every read is the signed-in user's own and a failed read only leaves a field
  * for the person to fill.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 import axios from '@nextcloud/axios'

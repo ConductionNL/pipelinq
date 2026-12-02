@@ -49,12 +49,15 @@ class MailCreateDialogListenerTest extends TestCase {
 	}//end testOnlyMailsPageForASignedInUser()
 
 	/**
-	 * Without the server's script pipeline the listener does nothing, and does not fail.
+	 * Another app's page, or Mail's login page, gets nothing and does not fail.
 	 *
 	 * @return void
 	 */
-	public function testItAddsNothingOutsideTheServer(): void {
-		(new MailCreateDialogListener())->handle(event: $this->render(app: 'mail', loggedIn: true));
+	public function testItAddsNothingOutsideMailsPage(): void {
+		$listener = new MailCreateDialogListener();
+		$listener->handle(event: $this->render(app: 'pipelinq', loggedIn: true));
+		$listener->handle(event: $this->render(app: 'mail', loggedIn: false));
+		$listener->handle(event: new Event());
 		$this->addToAssertionCount(count: 1);
-	}//end testItAddsNothingOutsideTheServer()
+	}//end testItAddsNothingOutsideMailsPage()
 }//end class

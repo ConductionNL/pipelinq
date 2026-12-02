@@ -11,7 +11,7 @@
  * pressed, so it does not matter which script loads first. This entry only
  * registers; the dialog's code loads on the press.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 import { MAIL_CREATE_KINDS } from './mailCreateDialog/kinds.js'

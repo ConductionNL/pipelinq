@@ -14,7 +14,7 @@
  * one pipelinq's own pages show. Emits `done` with the created record, or with
  * null when the dialog closes without one.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 import { CnActionButtons } from '@conduction/nextcloud-vue'
 
@@ -35,7 +35,7 @@ export default {
 	},
 
 	/**
-	 * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	async mounted() {
 		const buttons = this.$refs.buttons
@@ -52,7 +52,7 @@ export default {
 		 * The dialog saved a record.
 		 *
 		 * @param {object} created The created record.
-		 * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+		 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 		 */
 		onCreated(created) {
 			this.finish(created)
@@ -62,7 +62,7 @@ export default {
 		 * Report once, whatever closes the dialog first.
 		 *
 		 * @param {object|null} created The created record, or null.
-		 * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+		 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 		 */
 		finish(created) {
 			if (this.finished) return

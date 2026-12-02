@@ -6,20 +6,20 @@
  * OpenRegister's Mail panel, file the mail on what it creates, and resolve with
  * the created record, or with null when the person cancels.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 import { showWarning } from '@nextcloud/dialogs'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp, h } from 'vue'
+import MailCreateHost from './MailCreateHost.vue'
 import { linkLibraryStylesheet } from '../dashboardWidgetApp.js'
 import bundledManifest from '../manifest.json'
 import pinia from '../pinia.js'
 import registry from '../registry.js'
-import MailCreateHost from './MailCreateHost.vue'
+import { fileMailOnRecord, recordTarget } from './fileMailOnRecord.js'
 import { actionFromMail, mailCreateAction } from './kinds.js'
 import { defaultLeadPipeline, readMessage, senderAddress, senderParty } from './mailContext.js'
-import { fileMailOnRecord, recordTarget } from './fileMailOnRecord.js'
 
 /**
  * What the mail tells the form beyond the panel's filled template: the sender's

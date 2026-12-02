@@ -8,7 +8,7 @@
  * sender's contact and client, the default pipeline for a lead), and files the
  * mail and its attachments on what the dialog creates.
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -90,6 +90,8 @@ describe('the form a mail opens', () => {
 		expect(action).toMatchObject({ type: 'open-form', register: 'pipelinq', schema: 'ticket' })
 		expect(action.props).toEqual({ ticketType: 'request', channel: 'email', status: 'new' })
 		expect(action.includeFields).toEqual(expect.arrayContaining(['title', 'client', 'contact', 'description']))
+		expect(action.fieldOverrides.title.order).toBe(1)
+		expect(action.fieldOverrides.description).toEqual({ order: 6, widget: 'textarea' })
 	})
 
 	it('makes an open lead with source email that asks for the pipeline', () => {

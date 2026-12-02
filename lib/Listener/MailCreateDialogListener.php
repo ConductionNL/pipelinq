@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCP\Util;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+ * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 class MailCreateDialogListener implements IEventListener {
 
@@ -56,7 +56,7 @@ class MailCreateDialogListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 *
-	 * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($this->rendersMailForASignedInUser(event: $event) === false
@@ -76,7 +76,7 @@ class MailCreateDialogListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mail-new-ticket-or-lead/specs/mail-to-ticket-or-lead/spec.md
+	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function rendersMailForASignedInUser(Event $event): bool {
 		return $event instanceof BeforeTemplateRenderedEvent
