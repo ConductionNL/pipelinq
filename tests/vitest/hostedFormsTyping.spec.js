@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The segment, campaign and journey forms as rendered: every field a user
+ * The campaign and journey forms as rendered: every field a user
  * types or picks into reaches the form's model, the branches that depend on a
  * choice appear and disappear, and errors show in the dialog. The Nextcloud
  * fields are replaced by stubs that render their slots and emit
@@ -59,10 +59,8 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showWarning: vi.fn(
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('../../src/services/journeysApi.js', () => ({ fetchJourney: vi.fn(), saveJourney: vi.fn() }))
 vi.mock('../../src/services/campaignsApi.js', () => ({ fetchCampaignVocabularies: vi.fn(), saveCampaign: vi.fn() }))
-vi.mock('../../src/components/SegmentBuilder.vue', () => ({ default: field('SegmentBuilder') }))
 
 const campaigns = await import('../../src/services/campaignsApi.js')
-const { default: SegmentFormDialog } = await import('../../src/dialogs/SegmentFormDialog.vue')
 const { default: CampaignFormDialog } = await import('../../src/dialogs/CampaignFormDialog.vue')
 const { default: JourneyFormDialog } = await import('../../src/dialogs/JourneyFormDialog.vue')
 
@@ -92,7 +90,6 @@ async function enter(w, label, value) {
 		.concat(w.findAllComponents({ name: 'NcTextArea' }))
 		.concat(w.findAllComponents({ name: 'NcSelect' }))
 		.concat(w.findAllComponents({ name: 'NcDateTimePickerNative' }))
-		.concat(w.findAllComponents({ name: 'SegmentBuilder' }))
 		.find((c) => (c.props('inputLabel') || c.props('label') || c.vm.$options.name) === label)
 	expect(target, label).toBeTruthy()
 	target.vm.$emit('update:modelValue', value)
@@ -104,47 +101,6 @@ beforeEach(() => {
 	axios.get = vi.fn()
 	axios.post = vi.fn()
 	axios.patch = vi.fn()
-})
-
-describe('SegmentFormDialog as rendered', () => {
-	it('takes the name, audience, description and rules a user enters', async () => {
-		const w = await open(SegmentFormDialog)
-
-		expect(w.text()).toContain('Give the segment a name.')
-		await enter(w, 'Segment name', 'Inactive leads')
-		await enter(w, 'Description', 'No contact in a year')
-		await enter(w, 'SegmentBuilder', { type: 'AND', children: [{ field: 'name' }] })
-		expect(w.text()).toContain('Changing the audience clears the rules.')
-		await enter(w, 'Audience', { value: 'customer', label: 'Customers' })
-
-		expect(w.vm.model).toEqual({
-			name: 'Inactive leads',
-			description: 'No contact in a year',
-			entityType: 'customer',
-			rules: { type: 'AND', children: [] },
-		})
-		expect(w.text()).toContain('Create segment')
-		w.findComponent({ name: 'SegmentBuilder' }).vm.$emit('statusChange', 'incomplete')
-		await flushPromises()
-		expect(w.text()).toContain('Complete or remove the unfinished conditions.')
-	})
-
-	it('shows a load error instead of the form, and says Save changes when editing', async () => {
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'Segment not found.' } } })
-		const w = await open(SegmentFormDialog, { item: { id: 's-1' } })
-
-		expect(w.text()).toContain('Segment not found.')
-		expect(w.text()).toContain('Save changes')
-		expect(w.findComponent({ name: 'SegmentBuilder' }).exists()).toBe(false)
-	})
-
-	it('shows a refused save under the form', async () => {
-		const w = await open(SegmentFormDialog)
-		w.vm.saveError = 'Rules are invalid.'
-		await flushPromises()
-
-		expect(w.text()).toContain('Rules are invalid.')
-	})
 })
 
 describe('CampaignFormDialog as rendered', () => {

@@ -1,0 +1,48 @@
+{
+    "_meta": {
+        "spdx-license": "EUPL-1.2",
+        "spdx-copyright": "2026 Conduction B.V.",
+        "description": "booking-handler-reads-own-booking. A booking names its handler in `assignee` (99-zz-appointment-board.json): the employee who sees the customer. The handler may read and update that booking also when no staff group would give it to them, so a case handler outside the CRM group sees, counts and closes the counter appointments they take. OpenRegister decides with `{\"assignee\": \"$userId\"}`; naming someone else takes the access away. The booking schema had no block of its own and followed the pipelinq register's staff block (99-zzz-register-access-registers.json); a schema block replaces the register's, so this block restates it verb for verb and sorts after every fragment that touches the schema. RegisterAccessSync still adds the CRM group beside `sales`. Create, delete and export stay with the staff."
+    },
+    "components": {
+        "schemas": {
+            "appointmentBooking": {
+                "slug": "appointmentBooking",
+                "authorization": {
+                    "read": [
+                        "sales",
+                        "user:pipelinq-system",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "assignee": "$userId"
+                            }
+                        }
+                    ],
+                    "create": [
+                        "sales",
+                        "user:pipelinq-system"
+                    ],
+                    "update": [
+                        "sales",
+                        "user:pipelinq-system",
+                        {
+                            "group": "authenticated",
+                            "match": {
+                                "assignee": "$userId"
+                            }
+                        }
+                    ],
+                    "delete": [
+                        "sales",
+                        "user:pipelinq-system"
+                    ],
+                    "export": [
+                        "sales",
+                        "user:pipelinq-system"
+                    ]
+                }
+            }
+        }
+    }
+}

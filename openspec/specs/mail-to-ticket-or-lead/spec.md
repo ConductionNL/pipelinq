@@ -1,0 +1,79 @@
+# mail-to-ticket-or-lead Specification
+
+## Purpose
+
+A mail in Nextcloud Mail becomes a ticket or a lead in pipelinq from OpenRegister's
+Mail panel, with the mail and its attachments kept on the new record, in the same
+way dossiq turns a mail into a case.
+
+## Requirements
+
+### Requirement: The Mail panel offers a ticket and a lead (REQ-MTL-001)
+
+The ticket schema SHALL list `mail` among its linked types and SHALL carry a
+`mailObjectTemplate` that makes a request ticket with channel `email`, the mail's
+subject as title and the start of the mail as description. The lead schema SHALL
+keep its `mailObjectTemplate`. OpenRegister's Mail panel SHALL then offer both
+"New Ticket from this mail" and "New Lead from this mail", and SHALL let a mail be
+connected to an existing ticket or lead.
+
+#### Scenario: Both buttons show on a mail
+- **GIVEN** pipelinq and Nextcloud Mail are installed and a mail is open in Mail
+- **WHEN** the person opens OpenRegister's panel on the mail
+- **THEN** the panel MUST show "New Ticket from this mail" and "New Lead from this mail"
+
+### Requirement: pipelinq's own dialog opens from the mail (REQ-MTL-002)
+
+pipelinq SHALL offer its own create dialog for the ticket and the lead to the
+Mail panel through `window.OCA.OpenRegister.mailCreateDialogs`, loaded on Mail's
+page only for a signed-in user. The dialog SHALL open with the mail's values
+filled in. When the sender's address belongs to a pipelinq contact the dialog
+SHALL pick that contact and its client. A lead SHALL be put in the default sales
+pipeline. The person SHALL be able to change every filled-in value before saving.
+
+#### Scenario: A ticket from a known sender
+- **GIVEN** a mail from anna@bakkerij-korenschoof.nl with subject "Vraag over mijn factuur", and Anna is a pipelinq contact of client Bakkerij de Korenschoof
+- **WHEN** the person presses "New Ticket from this mail" and saves the dialog
+- **THEN** a request ticket "Vraag over mijn factuur" with channel email MUST exist for contact Anna and client Bakkerij de Korenschoof
+- **AND** the panel MUST list the ticket as connected to the mail
+
+#### Scenario: A lead from a mail
+- **GIVEN** a mail with subject "Offerte 40 taarten"
+- **WHEN** the person presses "New Lead from this mail" and saves the dialog
+- **THEN** an open lead "Offerte 40 taarten" with source email MUST exist in the default sales pipeline
+
+#### Scenario: The dialog is closed without saving
+- **WHEN** the person closes the dialog without saving
+- **THEN** no ticket or lead MUST be created and nothing MUST be connected
+
+### Requirement: A connected mail is filed on the ticket or lead (REQ-MTL-003)
+
+When a mail is connected to a ticket or a lead from OpenRegister's Mail panel,
+whether the panel just created that record from the mail or the person picked an
+existing one, pipelinq SHALL file the mail on it: the message as an `.eml` file
+named after its subject (`mail-<id>.eml` without subject) and every attachment
+under its own file name, in the record's files. A name already on the record SHALL
+get a number. pipelinq SHALL read the mail as the person who connected it, from
+their own Mail account only. When filing fails the connection SHALL stay and the
+failure SHALL be logged.
+
+#### Scenario: The mail and its attachment land on a new ticket
+- **GIVEN** a mail with subject "Vraag over mijn factuur" and attachment `factuur-2026-114.pdf`
+- **WHEN** a ticket is created from it in pipelinq's dialog
+- **THEN** the ticket's files MUST hold `Vraag over mijn factuur.eml` and `factuur-2026-114.pdf`
+
+#### Scenario: A mail connected to an existing lead
+- **GIVEN** an open lead "Feestzaal De Linde" and a mail with subject "Offerte 40 taarten"
+- **WHEN** the person finds the lead in the panel's Lead search and picks it
+- **THEN** the lead's files MUST hold `Offerte 40 taarten.eml`
+- **AND** the panel MUST list the lead as connected
+
+#### Scenario: Another person's mail is not filed
+- **GIVEN** a mail link that names a Mail account of another user
+- **WHEN** it is added to a ticket
+- **THEN** nothing MUST be filed
+
+#### Scenario: Filing fails
+- **GIVEN** Mail cannot be read or the file store refuses the file
+- **WHEN** a mail is connected to a ticket
+- **THEN** the ticket MUST stay connected to the mail

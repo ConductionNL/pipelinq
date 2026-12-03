@@ -1,0 +1,706 @@
+{
+	"set": "voorbeeldzaken",
+	"$comment": "pipelinq's part of the Voorbeeldzaken example set: the relations of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. A ministry has no sales, so there are no leads, quotes or pipeline: its relations are the five organisations of OpenRegister's cast (Dagblad De Voorbode, Tweede Kamer der Voorbeeldstaten, Stichting Groene Wijken Voorbeeldstad, Coöperatie Energiek Westerbroek U.A. and Gemeente Zuiddrecht) with their contacts, and resident Esther van Dam as a person. Nine contact moments of the last week fit the ministry's public-information desk: Esther asks after her Woo request MVZ-2026-1187 (Dossiq's fragment holds the case), journalist Rik Hofman hears his Woo term is extended, the committee clerk warns that Kamerlid Overdam's questions fall due in five working days (an open request with a deadline), Groene Wijken asks when its subsidy decision comes, Energiek Westerbroek has its preliminary talk and Gemeente Zuiddrecht replies to the consultation on the policy note. Three follow-up tasks are open for Femke de Wit, Yasmin Bouzid and Lieke Brouwer, and two object notes sit on the press and parliament relations. Each client carries the masterEntityRef Dossiq's voorbeeldzaken fragment gives it (organisations 6b766b00-0000-4000-8003-0000000000NN, persons 6b766b00-0000-4000-8004-0000000000NN), so a relation's Zaken card lists its cases. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the case handlers the CRM group, all staff readers, and keeps the setup wizard and the tour out of the way. Koepel Digitale Gemeenten (voorbeeld), with Hanna Veldkamp as its contact for the Wdto, follows board rijkshuisstijl/PqOrganisation: its consultation response on the Wdto, questions about the implementation check, and the bestuurlijk overleg Femke de Wit prepares.",
+	"appConfig": [
+		{
+			"key": "crm_group",
+			"value": "{{cast:behandelaars.gid}}"
+		},
+		{
+			"key": "crm_read_group",
+			"value": "{{cast:medewerkers.gid}}"
+		},
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		}
+	],
+	"objects": [
+		{
+			"key": "mvz-client-voorbode",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:voorbode.name}}",
+				"type": "organization",
+				"legalForm": "bv",
+				"customerNumber": "REL-2026-0101",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000001",
+				"email": "{{cast:voorbode.email}}",
+				"website": "https://{{cast:voorbode.website}}",
+				"address": "{{cast:voorbode.address.street}} {{cast:voorbode.address.number}}, {{cast:voorbode.address.postcode}} {{cast:voorbode.address.city}}",
+				"place": "{{cast:voorbode.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:voorbode.contactsUid}}",
+				"accountOwner": "{{cast:femke.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Landelijk dagblad met een onderzoeksredactie. Dient geregeld Woo-verzoeken in over het beleid van het ministerie.",
+				"notes": "Rik Hofman wil bij elk Woo-verzoek een tussenstand per mail; bellen alleen als de termijn verlengd wordt."
+			}
+		},
+		{
+			"key": "mvz-contact-rik",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:rik.displayName}}",
+				"email": "{{cast:rik.email}}",
+				"role": "{{cast:rik.function}}",
+				"client": "{{object:mvz-client-voorbode.id}}",
+				"contactsUid": "{{cast:rik.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-voorbeeldkamer",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:voorbeeldkamer.name}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "REL-2026-0102",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000002",
+				"email": "{{cast:voorbeeldkamer.email}}",
+				"website": "https://{{cast:voorbeeldkamer.website}}",
+				"address": "{{cast:voorbeeldkamer.address.street}} {{cast:voorbeeldkamer.address.number}}, {{cast:voorbeeldkamer.address.postcode}} {{cast:voorbeeldkamer.address.city}}",
+				"place": "{{cast:voorbeeldkamer.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:voorbeeldkamer.contactsUid}}",
+				"accountOwner": "{{cast:yasmin.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Volksvertegenwoordiging. Kamervragen en verzoeken van de vaste commissie voor Voorbeeldzaken lopen via de griffier.",
+				"notes": "Termijn voor schriftelijke vragen is drie weken; een uitstelbericht gaat altijd vóór de termijn af, via de griffie."
+			}
+		},
+		{
+			"key": "mvz-contact-jelle",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:jelle.displayName}}",
+				"email": "{{cast:jelle.email}}",
+				"role": "{{cast:jelle.function}}",
+				"client": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"contactsUid": "{{cast:jelle.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-mirjam",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:mirjam.displayName}}",
+				"email": "{{cast:mirjam.email}}",
+				"role": "{{cast:mirjam.function}}",
+				"client": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"contactsUid": "{{cast:mirjam.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-groenewijken",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:groenewijken.name}}",
+				"type": "organization",
+				"legalForm": "stichting",
+				"customerNumber": "REL-2026-0103",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000003",
+				"email": "{{cast:groenewijken.email}}",
+				"website": "https://{{cast:groenewijken.website}}",
+				"address": "{{cast:groenewijken.address.street}} {{cast:groenewijken.address.number}}, {{cast:groenewijken.address.postcode}} {{cast:groenewijken.address.city}}",
+				"place": "{{cast:groenewijken.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:groenewijken.contactsUid}}",
+				"accountOwner": "{{cast:lieke.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Stichting die buurten in Voorbeeldstad vergroent. Heeft subsidie Groene leefomgeving 2026 aangevraagd.",
+				"notes": "Aanvraag is compleet sinds de aanvulling van de begroting; beschikking volgt binnen de termijn."
+			}
+		},
+		{
+			"key": "mvz-contact-ilona",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:ilona.displayName}}",
+				"email": "{{cast:ilona.email}}",
+				"role": "{{cast:ilona.function}}",
+				"client": "{{object:mvz-client-groenewijken.id}}",
+				"contactsUid": "{{cast:ilona.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-energiekwesterbroek",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:energiekwesterbroek.name}}",
+				"type": "organization",
+				"legalForm": "cooperatie",
+				"customerNumber": "REL-2026-0104",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000004",
+				"email": "{{cast:energiekwesterbroek.email}}",
+				"website": "https://{{cast:energiekwesterbroek.website}}",
+				"address": "{{cast:energiekwesterbroek.address.street}} {{cast:energiekwesterbroek.address.number}}, {{cast:energiekwesterbroek.address.postcode}} {{cast:energiekwesterbroek.address.city}}",
+				"place": "{{cast:energiekwesterbroek.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:energiekwesterbroek.contactsUid}}",
+				"accountOwner": "{{cast:lieke.uid}}",
+				"lifecycleStage": "prospect",
+				"accountStatus": "active",
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Energiecoöperatie in Westerbroek met plannen voor een lokaal warmtenet. Vooroverleg over een subsidieaanvraag.",
+				"notes": "Gerrit Postma belt liever dan dat hij mailt. Aanvraag wordt verwacht vóór de sluiting van het tijdvak."
+			}
+		},
+		{
+			"key": "mvz-contact-gerrit",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:gerrit.displayName}}",
+				"email": "{{cast:gerrit.email}}",
+				"role": "{{cast:gerrit.function}}",
+				"client": "{{object:mvz-client-energiekwesterbroek.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-zuiddrecht",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:zuiddrecht.name}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "REL-2026-0105",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000005",
+				"email": "{{cast:zuiddrecht.email}}",
+				"website": "https://{{cast:zuiddrecht.website}}",
+				"address": "{{cast:zuiddrecht.address.street}} {{cast:zuiddrecht.address.number}}, {{cast:zuiddrecht.address.postcode}} {{cast:zuiddrecht.address.city}}",
+				"place": "{{cast:zuiddrecht.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:zuiddrecht.contactsUid}}",
+				"accountOwner": "{{cast:wouter.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Gemeente die meedenkt over de beleidsnota Actieve openbaarmaking, als proeftuin voor gemeentelijke Woo-registers.",
+				"notes": "Pieter-Jan Groen levert de praktijkervaring van het gemeentelijke Woo-register; consultatieronde loopt tot eind van de maand."
+			}
+		},
+		{
+			"key": "mvz-contact-pieterjan",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:pieterjan.displayName}}",
+				"email": "{{cast:pieterjan.email}}",
+				"role": "{{cast:pieterjan.function}}",
+				"client": "{{object:mvz-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:pieterjan.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-koepel",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:koepel.name}}",
+				"type": "organization",
+				"legalForm": "vereniging",
+				"customerNumber": "REL-2026-0106",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000006",
+				"email": "{{cast:koepel.email}}",
+				"website": "https://{{cast:koepel.website}}",
+				"address": "{{cast:koepel.address.street}} {{cast:koepel.address.number}}, {{cast:koepel.address.postcode}} {{cast:koepel.address.city}}",
+				"place": "{{cast:koepel.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:koepel.contactsUid}}",
+				"accountOwner": "{{cast:femke.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Fictieve koepelorganisatie van gemeenten (342 leden). Consultatiepartij en uitvoerder bij het wetsvoorstel digitale toegang overheidsdiensten (Wdto).",
+				"notes": "Standpunt in de consultatie: steunt het doel van de wet; vraagt 24 maanden invoeringstermijn in plaats van 18, een vangnet per gemeente in plaats van per dienst en een landelijke voorziening voor identificatie. Terugkoppeling per brief na het besluit van de minister; bestuurlijk overleg volgt."
+			}
+		},
+		{
+			"key": "mvz-contact-hanna",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:hanna.displayName}}",
+				"email": "{{cast:hanna.email}}",
+				"role": "{{cast:hanna.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-ruud",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:ruud.displayName}}",
+				"email": "{{cast:ruud.email}}",
+				"role": "{{cast:ruud.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:ruud.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-sanne-koepel",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:sannekoepel.displayName}}",
+				"email": "{{cast:sannekoepel.email}}",
+				"role": "{{cast:sannekoepel.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:sannekoepel.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-pieter-koepel",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:pieterkoepel.displayName}}",
+				"email": "{{cast:pieterkoepel.email}}",
+				"role": "{{cast:pieterkoepel.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:pieterkoepel.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-client-esther",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:esther.displayName}}",
+				"type": "person",
+				"masterEntityRef": "6b766b00-0000-4000-8004-000000000001",
+				"email": "{{cast:esther.email}}",
+				"address": "{{cast:esther.address.street}} {{cast:esther.address.number}}, {{cast:esther.address.postcode}} {{cast:esther.address.city}}",
+				"place": "{{cast:esther.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:esther.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:femke.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Diende via MijnOverheid (voorbeeld) Woo-verzoek MVZ-2026-1187 in over de subsidieregeling Groene leefomgeving."
+			}
+		},
+		{
+			"key": "mvz-moment-esther-status",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vraag naar de stand van Woo-verzoek MVZ-2026-1187",
+				"description": "Esther van Dam belt: ze ziet in MijnOverheid dat haar verzoek in behandeling is en wil weten wanneer het besluit komt. Uitgelegd dat de documenten worden beoordeeld en dat het besluit binnen de termijn volgt.",
+				"client": "{{object:mvz-client-esther.id}}",
+				"contactsUid": "{{cast:esther.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:0 09:20}}",
+				"direction": "inbound",
+				"outcome": "handled"
+			}
+		},
+		{
+			"key": "mvz-moment-rik-verlenging",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Verlenging Woo-termijn aangekondigd",
+				"description": "Rik Hofman gebeld: de beslistermijn van zijn verzoek over de inkoop van werkplekken wordt met twee weken verlengd vanwege het aantal derden dat een zienswijze geeft.",
+				"client": "{{object:mvz-client-voorbode.id}}",
+				"contactsUid": "{{cast:rik.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-1 14:05}}",
+				"direction": "outbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-rik.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-rik-tussenstand",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Tussenstand gevraagd",
+				"description": "Mail van Rik Hofman: hij vraagt of er al documenten openbaar kunnen worden gemaakt vóór het besluit. Daan antwoordt dat deelbesluiten niet aan de orde zijn.",
+				"client": "{{object:mvz-client-voorbode.id}}",
+				"contactsUid": "{{cast:rik.contactsUid}}",
+				"assignee": "{{cast:daan.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-3 10:40}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-rik.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-jelle-termijn",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "request",
+				"title": "Termijn Kamervragen Overdam",
+				"description": "De griffier meldt dat de vragen van Kamerlid Overdam over actieve openbaarmaking over vijf werkdagen verlopen en vraagt of een uitstelbericht nodig is.",
+				"client": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"contactsUid": "{{cast:jelle.contactsUid}}",
+				"assignee": "{{cast:yasmin.uid}}",
+				"status": "in_progress",
+				"priority": "high",
+				"channel": "email",
+				"occurredAt": "{{datetime:0 08:35}}",
+				"direction": "inbound",
+				"outcome": "followUpAction",
+				"contact": "{{object:mvz-contact-jelle.id}}",
+				"slaDeadline": "{{datetime:5 17:00}}",
+				"reference": "KV-2026-0214"
+			}
+		},
+		{
+			"key": "mvz-moment-mirjam-debat",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Toezegging uit het commissiedebat",
+				"description": "Mirjam Overdam herinnert per mail aan de toezegging uit het commissiedebat: een brief over de voortgang van de Woo-registers vóór het zomerreces.",
+				"client": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"contactsUid": "{{cast:mirjam.contactsUid}}",
+				"assignee": "{{cast:yasmin.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-6 16:10}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-mirjam.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-ilona-beschikking",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Wanneer komt de subsidiebeschikking?",
+				"description": "Ilona Schepers vraagt telefonisch wanneer de beschikking voor Groene leefomgeving komt; de stichting wil in het voorjaar beginnen met planten.",
+				"client": "{{object:mvz-client-groenewijken.id}}",
+				"contactsUid": "{{cast:ilona.contactsUid}}",
+				"assignee": "{{cast:lieke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-1 11:15}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-ilona.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-ilona-begroting",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Aangevulde begroting ontvangen",
+				"description": "De stichting stuurt de aangevulde begroting met de offerte van de hovenier. De aanvraag is daarmee compleet.",
+				"client": "{{object:mvz-client-groenewijken.id}}",
+				"contactsUid": "{{cast:ilona.contactsUid}}",
+				"assignee": "{{cast:lieke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-8 09:30}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-ilona.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-gerrit-vooroverleg",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vooroverleg warmtenet",
+				"description": "Videogesprek met Gerrit Postma over de subsidievoorwaarden voor een lokaal warmtenet: eigen bijdrage, staatssteun en de termijn van het tijdvak.",
+				"client": "{{object:mvz-client-energiekwesterbroek.id}}",
+				"contactsUid": "{{cast:gerrit.contactsUid}}",
+				"assignee": "{{cast:lieke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "video",
+				"occurredAt": "{{datetime:-4 13:00}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-gerrit.id}}",
+				"duration": "PT45M"
+			}
+		},
+		{
+			"key": "mvz-moment-pieterjan-consultatie",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Reactie op de consultatie beleidsnota",
+				"description": "Pieter-Jan Groen stuurt de reactie van Gemeente Zuiddrecht op het concept van de beleidsnota Actieve openbaarmaking, met ervaringen uit het gemeentelijke Woo-register.",
+				"client": "{{object:mvz-client-zuiddrecht.id}}",
+				"contactsUid": "{{cast:pieterjan.contactsUid}}",
+				"assignee": "{{cast:wouter.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-2 15:45}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-pieterjan.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-hanna-consultatie",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Consultatiereactie op het wetsvoorstel Wdto",
+				"description": "Hanna Veldkamp stuurt de reactie van de koepel via de internetconsultatie, 1 van 23 reacties. Drie punten: invoeringstermijn van 24 maanden, vangnet per gemeente, landelijke identificatievoorziening. Verwerkt in versie 3 van de hoofdlijnennota (MVZ-2026-4021).",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"assignee": "{{cast:wouter.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-5 14:10}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-hanna.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-sanne-uitvoeringstoets",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vragen over de uitvoeringstoets",
+				"description": "Sanne Mulder vraagt welke gemeentelijke diensten onder de uitvoeringstoets van de Wdto vallen. Femke de Wit beantwoordt de vragen de volgende dag.",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:sannekoepel.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-13 11:20}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-sanne-koepel.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-hanna-overleg-plannen",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Bestuurlijk overleg over de invoeringstermijn ingepland",
+				"description": "Femke de Wit belt Hanna Veldkamp om het bestuurlijk overleg met directeur Ruud Bakker te plannen, na het besluit van de minister.",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-1 10:40}}",
+				"direction": "outbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-hanna.id}}"
+			}
+		},
+		{
+			"key": "mvz-taak-esther-terugbellen",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "callbackRequest",
+				"subject": "Esther van Dam terugbellen over de besluitdatum",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:1 11:00}}",
+				"assigneeUserId": "{{cast:femke.uid}}",
+				"assigneeGroupId": "{{cast:woo.gid}}",
+				"clientId": "{{object:mvz-client-esther.id}}",
+				"createdBy": "{{cast:femke.uid}}",
+				"contactMomentSummary": "Wil weten op welke dag het besluit op haar Woo-verzoek komt.",
+				"callbackPhoneNumber": "06 12 00 00 21"
+			}
+		},
+		{
+			"key": "mvz-taak-uitstelbericht",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Uitstelbericht Kamervragen Overdam voorbereiden",
+				"status": "open",
+				"priority": "high",
+				"deadline": "{{datetime:3 12:00}}",
+				"assigneeUserId": "{{cast:yasmin.uid}}",
+				"assigneeGroupId": "{{cast:parlement.gid}}",
+				"clientId": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"createdBy": "{{cast:yasmin.uid}}",
+				"contactMomentSummary": "Griffier vraagt of de vragen binnen drie weken beantwoord worden."
+			}
+		},
+		{
+			"key": "mvz-taak-ilona-beschikking",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Ilona Schepers laten weten wanneer de beschikking komt",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:2 16:00}}",
+				"assigneeUserId": "{{cast:lieke.uid}}",
+				"assigneeGroupId": "{{cast:subsidies.gid}}",
+				"clientId": "{{object:mvz-client-groenewijken.id}}",
+				"createdBy": "{{cast:lieke.uid}}",
+				"contactMomentSummary": "Stichting wil in het voorjaar starten en vraagt naar de datum van de beschikking."
+			}
+		},
+		{
+			"key": "mvz-taak-koepel-overleg",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Bestuurlijk overleg met de koepel voorbereiden",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:5 17:00}}",
+				"assigneeUserId": "{{cast:femke.uid}}",
+				"assigneeGroupId": "{{cast:woo.gid}}",
+				"clientId": "{{object:mvz-client-koepel.id}}",
+				"createdBy": "{{cast:femke.uid}}",
+				"contactMomentSummary": "Voorstel: 24 maanden invoeringstermijn overnemen in het wetsvoorstel; de koepel levert een overzicht van gemeenten die eerder kunnen."
+			}
+		}
+	],
+	"notes": [
+		{
+			"key": "mvz-note-femke-rik",
+			"data": {
+				"user": "{{cast:femke.uid}}",
+				"objectUuid": "{{object:mvz-client-voorbode.id}}",
+				"message": "Rik Hofman heeft drie lopende verzoeken; houd ze bij elkaar zodat hij één tussenstand krijgt.",
+				"createdAt": "{{datetime:-1 16:30}}"
+			}
+		},
+		{
+			"key": "mvz-note-yasmin-griffie",
+			"data": {
+				"user": "{{cast:yasmin.uid}}",
+				"objectUuid": "{{object:mvz-client-voorbeeldkamer.id}}",
+				"message": "Uitstelberichten gaan via de griffier, nooit rechtstreeks naar het Kamerlid.",
+				"createdAt": "{{datetime:-7 10:00}}"
+			}
+		},
+		{
+			"key": "mvz-note-femke-koepel",
+			"data": {
+				"user": "{{cast:femke.uid}}",
+				"objectUuid": "{{object:mvz-client-koepel.id}}",
+				"message": "Hanna is het vaste contact voor de Wdto; Ruud Bakker alleen voor bestuurlijk overleg, via het secretariaat. Persvragen over de consultatie gaan naar Pieter Jansen.",
+				"createdAt": "{{datetime:-4 09:30}}"
+			}
+		}
+	]
+}
