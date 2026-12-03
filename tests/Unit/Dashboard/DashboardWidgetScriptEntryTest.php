@@ -82,7 +82,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 		$root = dirname(__DIR__, 3);
 		$this->assertFileExists($root . '/src/' . $entry . '.js');
 		$this->assertStringContainsString(
-			"filename: appId + '-" . $entry . ".js'",
+			"filename: appId + '-" . $entry . AbstractPipelinqWidget::SCRIPT_SUFFIX . ".js'",
 			(string)file_get_contents($root . '/webpack.config.js')
 		);
 	}//end testScriptEntryIsABuiltBundle()
@@ -102,4 +102,13 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 		$this->assertSame($entries, array_values(array_unique($entries)));
 		$this->assertCount(6, $entries);
 	}//end testScriptEntriesAreDistinct()
+
+	/**
+	 * The registrar's file name holds "l10n", so Util::addScript adds no catalogue with it.
+	 *
+	 * @return void
+	 */
+	public function testRegistrarNameKeepsTheCatalogueOut(): void {
+		$this->assertStringContainsString('l10n', AbstractPipelinqWidget::SCRIPT_SUFFIX);
+	}//end testRegistrarNameKeepsTheCatalogueOut()
 }//end class
