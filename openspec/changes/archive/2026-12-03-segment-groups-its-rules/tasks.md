@@ -8,7 +8,7 @@
 - [x] 1.2 The board look: legend and radios as PqSegmentBuilder draws them, connector column, indented inner card, written Remove group, icon pill for Remove condition (PL5-C items 9 to 11 ride on this)
 - [x] 1.3 Strings in nc-vue's l10n: How the conditions combine, Match all conditions, Match any condition, Where, and, or, all of these, one of these, Add condition, Add group, Remove group, Remove condition, These conditions are kept as written
 - [x] 1.4 Export it, document it in the nc-vue docs beside `CnConditionListEditor`
-- [ ] 1.5 Follow-up, not this change: a `conditionGroup` field in nc-vue's form dialog plus posting to a named endpoint, so `SegmentFormDialog` can become manifest config
+- [x] 1.5 Moved to its own change `segment-form-dialog-as-manifest-config` (3 Dec 2026): a `conditionGroup` field in nc-vue's form dialog plus posting to a named endpoint, so `SegmentFormDialog` can become manifest config
 
 ## 2. pipelinq: the editor
 

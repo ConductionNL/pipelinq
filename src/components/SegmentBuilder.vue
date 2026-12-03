@@ -121,7 +121,7 @@ export default {
 		 *
 		 * @return {Array<object>} The options.
 		 *
-		 * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+		 * @spec openspec/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
 		 */
 		translatedFields() {
 			return this.fieldOptions.map((o) => ({
@@ -181,7 +181,7 @@ export default {
 		 * @param {object|undefined} field The field option.
 		 * @return {Array<{value: string, label: string}>} The operators.
 		 *
-		 * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+		 * @spec openspec/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
 		 */
 		operatorsFor(field) {
 			return segmentOperatorsFor(field).map((o) => ({
