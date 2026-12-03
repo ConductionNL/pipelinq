@@ -3,9 +3,10 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The segment and campaign form dialogs as a user fills them in: every field
- * on screen writes into what Save sends, the rule builder reports its state,
- * the buttons close or save, and an error the server gives is shown.
+ * The campaign form dialog as a user fills it in: every field on screen
+ * writes into what Save sends, the buttons close or save, and an error the
+ * server gives is shown. (The segment form is manifest config since
+ * segment-form-dialog-as-manifest-config.)
  *
  * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
  */
@@ -54,11 +55,9 @@ vi.mock('@nextcloud/vue', () => ({
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: (m) => toasts.push(m) }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('../../src/components/SegmentBuilder.vue', () => ({ default: passthrough('SegmentBuilder') }))
 vi.mock('../../src/services/campaignsApi.js', () => ({ fetchCampaignVocabularies: vi.fn(), saveCampaign: vi.fn() }))
 
 const campaigns = await import('../../src/services/campaignsApi.js')
-const { default: SegmentFormDialog } = await import('../../src/dialogs/SegmentFormDialog.vue')
 const { default: CampaignFormDialog } = await import('../../src/dialogs/CampaignFormDialog.vue')
 
 /**
@@ -114,71 +113,6 @@ beforeEach(() => {
 	axios.post = vi.fn()
 	axios.patch = vi.fn()
 	campaigns.fetchCampaignVocabularies.mockResolvedValue({ sources: ['newsletter', 'linkedin'], mediums: ['email', 'social'] })
-})
-
-describe('SegmentFormDialog, filled in on screen', () => {
-	it('creates the segment the fields, the audience and the rule builder describe', async () => {
-		const close = vi.fn()
-		const refresh = vi.fn()
-		const w = await openDialog(SegmentFormDialog, { close, refresh })
-		expect(button(w, 'Create segment').props('disabled')).toBe(true)
-		expect(w.text()).toContain('Give the segment a name.')
-
-		field(w, 'NcTextField', 'Segment name').vm.$emit('update:modelValue', ' Utrecht customers ')
-		field(w, 'NcTextArea', 'Description').vm.$emit('update:modelValue', 'Everyone in Utrecht')
-		field(w, 'NcSelect', 'Audience').vm.$emit('update:modelValue', { value: 'customer', label: 'Customers' })
-		await flushPromises()
-		const builder = w.findComponent({ name: 'SegmentBuilder' })
-		expect(builder.props('entityType')).toBe('customer')
-		const rules = { type: 'AND', children: [{ field: 'city', operator: 'equals', value: 'Utrecht' }] }
-		builder.vm.$emit('update:modelValue', rules)
-		builder.vm.$emit('statusChange', 'valid')
-		await flushPromises()
-		expect(button(w, 'Create segment').props('disabled')).toBe(false)
-
-		axios.post.mockResolvedValueOnce({})
-		button(w, 'Create segment').vm.$emit('click')
-		await flushPromises()
-		expect(axios.post).toHaveBeenCalledWith('/apps/pipelinq/api/segments', {
-			name: 'Utrecht customers',
-			description: 'Everyone in Utrecht',
-			entityType: 'customer',
-			rules,
-		})
-		expect(toasts).toEqual(['Segment created.'])
-		expect(refresh).toHaveBeenCalledTimes(1)
-		expect(close).toHaveBeenCalledTimes(1)
-	})
-
-	it('shows the error the server gives when saving fails, and stays open', async () => {
-		const close = vi.fn()
-		const w = await openDialog(SegmentFormDialog, { close })
-		field(w, 'NcTextField', 'Segment name').vm.$emit('update:modelValue', 'Broken')
-		w.findComponent({ name: 'SegmentBuilder' }).vm.$emit('statusChange', 'valid')
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Rule tree too deep' } } })
-		await w.vm.save()
-		await flushPromises()
-		expect(w.findAllComponents({ name: 'NcNoteCard' }).map((c) => c.text())).toContain('Rule tree too deep')
-		expect(close).not.toHaveBeenCalled()
-		expect(w.vm.saving).toBe(false)
-	})
-
-	it('shows why an existing segment could not load instead of the form', async () => {
-		axios.get.mockRejectedValueOnce({})
-		const w = await openDialog(SegmentFormDialog, { item: { id: 's1' } })
-		expect(axios.get).toHaveBeenCalledWith('/apps/pipelinq/api/segments/s1')
-		expect(w.findComponent({ name: 'NcNoteCard' }).text()).toBe('Could not load this segment.')
-		expect(w.findComponent({ name: 'SegmentBuilder' }).exists()).toBe(false)
-		expect(w.vm.saveHint).toBe('')
-	})
-
-	it('closes from Cancel and from the dialog itself', async () => {
-		const close = vi.fn()
-		const w = await openDialog(SegmentFormDialog, { close })
-		button(w, 'Cancel').vm.$emit('click')
-		w.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
-		expect(close).toHaveBeenCalledTimes(2)
-	})
 })
 
 describe('CampaignFormDialog, filled in on screen', () => {

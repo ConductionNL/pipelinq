@@ -22,7 +22,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Reads OpenRegister's `listQuery.where` capability once.
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 class ListQueryWhereCapability {
 
@@ -88,7 +88,7 @@ class ListQueryWhereCapability {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function isAvailable(): bool {
 		if ($this->available !== null) {

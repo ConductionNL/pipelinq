@@ -1,0 +1,1294 @@
+{
+	"set": "zuidwaard",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"groups": [
+		{
+			"group": "sales",
+			"members": [
+				"marloes"
+			]
+		}
+	],
+	"appConfig": [
+		{
+			"key": "crm_group",
+			"value": "{{cast:verkoop.gid}}"
+		},
+		{
+			"key": "crm_read_group",
+			"value": "{{cast:medewerkers.gid}}"
+		},
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		}
+	],
+	"objects": [
+		{
+			"key": "zw-pipeline",
+			"register": "pipelinq",
+			"schema": "pipeline",
+			"data": {
+				"title": "Verkoop installaties",
+				"description": "Van aanvraag tot opdracht: warmtepompen, zonnepanelen en onderhoudscontracten voor huishoudens en bedrijven.",
+				"isDefault": false,
+				"propertyMappings": [
+					{
+						"schemaSlug": "lead",
+						"columnProperty": "stage",
+						"totalsProperty": "value"
+					}
+				],
+				"stages": [
+					{
+						"name": "Nieuw",
+						"order": 1,
+						"probability": 10,
+						"isDefault": true
+					},
+					{
+						"name": "Adviesgesprek",
+						"order": 2,
+						"probability": 30
+					},
+					{
+						"name": "Offerte verstuurd",
+						"order": 3,
+						"probability": 50
+					},
+					{
+						"name": "Akkoord",
+						"order": 4,
+						"probability": 90
+					},
+					{
+						"name": "Gewonnen",
+						"order": 5,
+						"probability": 100,
+						"isWon": true,
+						"isClosed": true
+					},
+					{
+						"name": "Verloren",
+						"order": 6,
+						"probability": 0,
+						"isClosed": true
+					}
+				]
+			}
+		},
+		{
+			"key": "zw-cat-warmtepompen",
+			"register": "pipelinq",
+			"schema": "productCategory",
+			"data": {
+				"name": "Warmtepompen",
+				"order": 1
+			}
+		},
+		{
+			"key": "zw-cat-zonnepanelen",
+			"register": "pipelinq",
+			"schema": "productCategory",
+			"data": {
+				"name": "Zonnepanelen",
+				"order": 2
+			}
+		},
+		{
+			"key": "zw-cat-onderhoud",
+			"register": "pipelinq",
+			"schema": "productCategory",
+			"data": {
+				"name": "Onderhoud en service",
+				"order": 3
+			}
+		},
+		{
+			"key": "zw-product-wp-luchtwater",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Lucht-water warmtepomp 8 kW",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 9850,
+				"category": "{{object:zw-cat-warmtepompen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Volledig elektrisch, met buitenunit en binnenmodule.",
+				"sku": "ZW-WP-LUCHTWATER"
+			}
+		},
+		{
+			"key": "zw-product-wp-hybride",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Hybride warmtepomp 5 kW",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 4950,
+				"category": "{{object:zw-cat-warmtepompen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Werkt samen met de bestaande cv-ketel.",
+				"sku": "ZW-WP-HYBRIDE"
+			}
+		},
+		{
+			"key": "zw-product-boiler",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Boilervat 200 liter",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 1450,
+				"category": "{{object:zw-cat-warmtepompen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Voor warm tapwater bij een volledig elektrische warmtepomp.",
+				"sku": "ZW-BOILER"
+			}
+		},
+		{
+			"key": "zw-product-paneel",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Zonnepaneel 430 Wp",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 215,
+				"category": "{{object:zw-cat-zonnepanelen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"sku": "ZW-PANEEL"
+			}
+		},
+		{
+			"key": "zw-product-omvormer",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Omvormer 5 kW",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 1150,
+				"category": "{{object:zw-cat-zonnepanelen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Met app voor de opbrengst.",
+				"sku": "ZW-OMVORMER"
+			}
+		},
+		{
+			"key": "zw-product-montage-paneel",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Montage per paneel",
+				"type": "product",
+				"status": "active",
+				"unitPrice": 85,
+				"category": "{{object:zw-cat-zonnepanelen.id}}",
+				"unit": "Stuk",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"sku": "ZW-MONTAGE-PANEEL"
+			}
+		},
+		{
+			"key": "zw-product-montage-wp",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"type": "service",
+				"status": "active",
+				"unitPrice": 2250,
+				"category": "{{object:zw-cat-warmtepompen.id}}",
+				"unit": "Klus",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Twee dagen montage door een ploeg, leidingwerk, elektra en de uitleg bij de inbedrijfstelling.",
+				"sku": "ZW-MONTAGE-WP"
+			}
+		},
+		{
+			"key": "zw-product-onderhoud-wp",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Onderhoudscontract warmtepomp",
+				"type": "service",
+				"status": "active",
+				"unitPrice": 185,
+				"category": "{{object:zw-cat-onderhoud.id}}",
+				"unit": "Jaar",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Eén onderhoudsbeurt per jaar en voorrang bij storingen.",
+				"sku": "ZW-ONDERHOUD-WP"
+			}
+		},
+		{
+			"key": "zw-product-storing",
+			"register": "pipelinq",
+			"schema": "product",
+			"data": {
+				"name": "Storingsbezoek",
+				"type": "service",
+				"status": "active",
+				"unitPrice": 125,
+				"category": "{{object:zw-cat-onderhoud.id}}",
+				"unit": "Bezoek",
+				"taxRate": 21,
+				"vatClass": "high",
+				"description": "Voorrijden en het eerste uur werk.",
+				"sku": "ZW-STORING"
+			}
+		},
+		{
+			"key": "zw-client-wilma",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:wilma.displayName}}",
+				"type": "person",
+				"email": "{{cast:wilma.email}}",
+				"address": "{{cast:wilma.address.street}} {{cast:wilma.address.number}}, {{cast:wilma.address.postcode}} {{cast:wilma.address.city}}",
+				"place": "{{cast:wilma.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:wilma.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Belt liever dan dat ze mailt. Woont in een jaren dertig woning, de vloer is al geïsoleerd."
+			}
+		},
+		{
+			"key": "zw-client-ahmed",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:ahmed.displayName}}",
+				"type": "person",
+				"email": "{{cast:ahmed.email}}",
+				"address": "{{cast:ahmed.address.street}} {{cast:ahmed.address.number}}, {{cast:ahmed.address.postcode}} {{cast:ahmed.address.city}}",
+				"place": "{{cast:ahmed.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:ahmed.contactsUid}}",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Wil vooral weten wat de panelen per jaar opleveren."
+			}
+		},
+		{
+			"key": "zw-client-anneke",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:anneke.displayName}}",
+				"type": "person",
+				"email": "{{cast:anneke.email}}",
+				"address": "{{cast:anneke.address.street}} {{cast:anneke.address.number}}, {{cast:anneke.address.postcode}} {{cast:anneke.address.city}}",
+				"place": "{{cast:anneke.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:anneke.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Hybride warmtepomp sinds 2023, onderhoudscontract loopt."
+			}
+		},
+		{
+			"key": "zw-client-gijs",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:gijs.displayName}}",
+				"type": "person",
+				"email": "{{cast:gijs.email}}",
+				"address": "{{cast:gijs.address.street}} {{cast:gijs.address.number}}, {{cast:gijs.address.postcode}} {{cast:gijs.address.city}}",
+				"place": "{{cast:gijs.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:gijs.contactsUid}}",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:lotte.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Vroeg via de website een adviesgesprek aan."
+			}
+		},
+		{
+			"key": "zw-client-hennie",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:hennie.displayName}}",
+				"type": "person",
+				"email": "{{cast:hennie.email}}",
+				"address": "{{cast:hennie.address.street}} {{cast:hennie.address.number}}, {{cast:hennie.address.postcode}} {{cast:hennie.address.city}}",
+				"place": "{{cast:hennie.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:hennie.contactsUid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "phone",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Warmtepomp sinds 2022. Meldde vorige week een storing."
+			}
+		},
+		{
+			"key": "zw-client-dewaard",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:dewaard.name}}",
+				"statutoryName": "{{cast:dewaard.officialName}}",
+				"type": "organization",
+				"legalForm": "stichting",
+				"customerNumber": "{{cast:dewaard.identifier}}",
+				"email": "{{cast:dewaard.email}}",
+				"website": "https://{{cast:dewaard.website}}",
+				"address": "{{cast:dewaard.address.street}} {{cast:dewaard.address.number}}, {{cast:dewaard.address.postcode}} {{cast:dewaard.address.city}}",
+				"place": "{{cast:dewaard.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:dewaard.contactsUid}}",
+				"accountOwner": "{{cast:joost.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Woningcorporatie met 1.800 huurwoningen in Zuiddrecht en Westerdrecht."
+			}
+		},
+		{
+			"key": "zw-client-parkzicht",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:parkzicht.name}}",
+				"statutoryName": "{{cast:parkzicht.officialName}}",
+				"type": "organization",
+				"legalForm": "vereniging",
+				"customerNumber": "{{cast:parkzicht.identifier}}",
+				"email": "{{cast:parkzicht.email}}",
+				"website": "https://{{cast:parkzicht.website}}",
+				"address": "{{cast:parkzicht.address.street}} {{cast:parkzicht.address.number}}, {{cast:parkzicht.address.postcode}} {{cast:parkzicht.address.city}}",
+				"place": "{{cast:parkzicht.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:parkzicht.contactsUid}}",
+				"accountOwner": "{{cast:joost.uid}}",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Vereniging van eigenaars van 32 appartementen aan de Parklaan."
+			}
+		},
+		{
+			"key": "zw-client-garagevanrijn",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:garagevanrijn.name}}",
+				"statutoryName": "{{cast:garagevanrijn.officialName}}",
+				"type": "organization",
+				"legalForm": "vof",
+				"customerNumber": "{{cast:garagevanrijn.identifier}}",
+				"email": "{{cast:garagevanrijn.email}}",
+				"website": "https://{{cast:garagevanrijn.website}}",
+				"address": "{{cast:garagevanrijn.address.street}} {{cast:garagevanrijn.address.number}}, {{cast:garagevanrijn.address.postcode}} {{cast:garagevanrijn.address.city}}",
+				"place": "{{cast:garagevanrijn.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:garagevanrijn.contactsUid}}",
+				"accountOwner": "{{cast:lotte.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Autogarage met werkplaats en showroom."
+			}
+		},
+		{
+			"key": "zw-contact-saskia",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:saskia.displayName}}",
+				"email": "{{cast:saskia.email}}",
+				"role": "Projectleider verduurzaming",
+				"client": "{{object:zw-client-dewaard.id}}",
+				"contactsUid": "{{cast:saskia.contactsUid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "zw-contact-rob",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:rob.displayName}}",
+				"email": "{{cast:rob.email}}",
+				"role": "Voorzitter",
+				"client": "{{object:zw-client-parkzicht.id}}",
+				"contactsUid": "{{cast:rob.contactsUid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "zw-contact-dennis",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:dennis.displayName}}",
+				"email": "{{cast:dennis.email}}",
+				"role": "Eigenaar",
+				"client": "{{object:zw-client-garagevanrijn.id}}",
+				"contactsUid": "{{cast:dennis.contactsUid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "zw-lead-wilma-warmtepomp",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Volledig elektrische warmtepomp Dijkweg 14",
+				"client": "{{object:zw-client-wilma.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Gewonnen",
+				"stageOrder": 5,
+				"status": "won",
+				"priority": "normal",
+				"probability": 100,
+				"value": 13553.72,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-28 16:40}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:-28}}"
+			}
+		},
+		{
+			"key": "zw-leadline-wilma-warmtepomp-wp-luchtwater",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"product": "{{object:zw-product-wp-luchtwater.id}}",
+				"name": "Lucht-water warmtepomp 8 kW",
+				"quantity": 1,
+				"unitPrice": 9850,
+				"discount": 0,
+				"total": 9850.0
+			}
+		},
+		{
+			"key": "zw-leadline-wilma-warmtepomp-boiler",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"product": "{{object:zw-product-boiler.id}}",
+				"name": "Boilervat 200 liter",
+				"quantity": 1,
+				"unitPrice": 1450,
+				"discount": 0,
+				"total": 1450.0
+			}
+		},
+		{
+			"key": "zw-leadline-wilma-warmtepomp-montage",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"quantity": 1,
+				"unitPrice": 2253.72,
+				"discount": 0,
+				"total": 2253.72
+			}
+		},
+		{
+			"key": "zw-lead-ahmed-zonnepanelen",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Twaalf zonnepanelen Molenstraat 3",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"source": "website",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 4750,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-6 14:30}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:14}}"
+			}
+		},
+		{
+			"key": "zw-leadline-ahmed-zonnepanelen-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"name": "Zonnepaneel 430 Wp",
+				"quantity": 12,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 2580.0
+			}
+		},
+		{
+			"key": "zw-leadline-ahmed-zonnepanelen-omvormer",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"name": "Omvormer 5 kW",
+				"quantity": 1,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 1150.0
+			}
+		},
+		{
+			"key": "zw-leadline-ahmed-zonnepanelen-montage-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"name": "Montage per paneel",
+				"quantity": 12,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 1020.0
+			}
+		},
+		{
+			"key": "zw-lead-gijs-hybride",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Hybride warmtepomp Polderweg 5",
+				"client": "{{object:zw-client-gijs.id}}",
+				"source": "webformulier",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Nieuw",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 4950,
+				"currency": "EUR",
+				"assignee": "{{cast:lotte.uid}}",
+				"stageEnteredAt": "{{datetime:0 08:40}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:30}}"
+			}
+		},
+		{
+			"key": "zw-leadline-gijs-hybride-wp-hybride",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-gijs-hybride.id}}",
+				"product": "{{object:zw-product-wp-hybride.id}}",
+				"name": "Hybride warmtepomp 5 kW",
+				"quantity": 1,
+				"unitPrice": 4950,
+				"discount": 0,
+				"total": 4950.0
+			}
+		},
+		{
+			"key": "zw-lead-dewaard-havenkwartier",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "24 warmtepompen Havenkwartier",
+				"client": "{{object:zw-client-dewaard.id}}",
+				"source": "e-mail",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Gewonnen",
+				"stageOrder": 5,
+				"status": "won",
+				"priority": "high",
+				"probability": 100,
+				"value": 236400,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-12 11:00}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:-12}}",
+				"contact": "{{object:zw-contact-saskia.id}}"
+			}
+		},
+		{
+			"key": "zw-leadline-dewaard-havenkwartier-wp-luchtwater",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-dewaard-havenkwartier.id}}",
+				"product": "{{object:zw-product-wp-luchtwater.id}}",
+				"name": "Lucht-water warmtepomp 8 kW",
+				"quantity": 24,
+				"unitPrice": 9850,
+				"discount": 0,
+				"total": 236400.0
+			}
+		},
+		{
+			"key": "zw-lead-parkzicht-dak",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "64 zonnepanelen op het dak van Parkzicht",
+				"client": "{{object:zw-client-parkzicht.id}}",
+				"source": "doorverwijzing",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "high",
+				"probability": 50,
+				"value": 23800,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-9 16:20}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:10}}",
+				"contact": "{{object:zw-contact-rob.id}}"
+			}
+		},
+		{
+			"key": "zw-leadline-parkzicht-dak-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"name": "Zonnepaneel 430 Wp",
+				"quantity": 64,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 13760.0
+			}
+		},
+		{
+			"key": "zw-leadline-parkzicht-dak-omvormer",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"name": "Omvormer 5 kW",
+				"quantity": 4,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 4600.0
+			}
+		},
+		{
+			"key": "zw-leadline-parkzicht-dak-montage-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"name": "Montage per paneel",
+				"quantity": 64,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 5440.0
+			}
+		},
+		{
+			"key": "zw-lead-vanrijn-werkplaats",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Zonnepanelen op het werkplaatsdak",
+				"client": "{{object:zw-client-garagevanrijn.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Akkoord",
+				"stageOrder": 4,
+				"status": "open",
+				"priority": "normal",
+				"probability": 90,
+				"value": 10700,
+				"currency": "EUR",
+				"assignee": "{{cast:lotte.uid}}",
+				"stageEnteredAt": "{{datetime:-1 15:45}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:5}}",
+				"contact": "{{object:zw-contact-dennis.id}}"
+			}
+		},
+		{
+			"key": "zw-leadline-vanrijn-werkplaats-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-vanrijn-werkplaats.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"name": "Zonnepaneel 430 Wp",
+				"quantity": 28,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 6020.0
+			}
+		},
+		{
+			"key": "zw-leadline-vanrijn-werkplaats-omvormer",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-vanrijn-werkplaats.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"name": "Omvormer 5 kW",
+				"quantity": 2,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 2300.0
+			}
+		},
+		{
+			"key": "zw-leadline-vanrijn-werkplaats-montage-paneel",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-vanrijn-werkplaats.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"name": "Montage per paneel",
+				"quantity": 28,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 2380.0
+			}
+		},
+		{
+			"key": "zw-lead-anneke-onderhoud",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Verlenging onderhoudscontract",
+				"client": "{{object:zw-client-anneke.id}}",
+				"source": "e-mail",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Gewonnen",
+				"stageOrder": 5,
+				"status": "won",
+				"priority": "low",
+				"probability": 100,
+				"value": 185,
+				"currency": "EUR",
+				"assignee": "{{cast:lotte.uid}}",
+				"stageEnteredAt": "{{datetime:-20 09:30}}",
+				"category": "Onderhoud",
+				"expectedCloseDate": "{{date:-20}}"
+			}
+		},
+		{
+			"key": "zw-leadline-anneke-onderhoud-onderhoud-wp",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-anneke-onderhoud.id}}",
+				"product": "{{object:zw-product-onderhoud-wp.id}}",
+				"name": "Onderhoudscontract warmtepomp",
+				"quantity": 1,
+				"unitPrice": 185,
+				"discount": 0,
+				"total": 185.0
+			}
+		},
+		{
+			"key": "zw-lead-hennie-thuisbatterij",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Thuisbatterij bij de warmtepomp",
+				"client": "{{object:zw-client-hennie.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Verloren",
+				"stageOrder": 6,
+				"status": "lost",
+				"priority": "low",
+				"probability": 0,
+				"value": 5800,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-40 13:10}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:-40}}",
+				"notes": "Kiest voorlopig geen thuisbatterij; de terugverdientijd is te lang."
+			}
+		},
+		{
+			"key": "zw-quote-ahmed",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0141",
+				"title": "Zonnepanelen Molenstraat 3",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 4750.0,
+				"vatAmount": 997.5,
+				"total": 5747.5,
+				"sentAt": "{{date:-6}}",
+				"expiresAt": "{{date:24}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-ahmed-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-ahmed.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Zonnepaneel 430 Wp",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"quantity": 12,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 2580.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-ahmed-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-ahmed.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"kind": "catalogue",
+				"name": "Omvormer 5 kW",
+				"description": "Met app voor de opbrengst.",
+				"quantity": 1,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 1150.0,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-ahmed-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-ahmed.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Montage per paneel",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"quantity": 12,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 1020.0,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quote-parkzicht",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0144",
+				"title": "Zonnepanelen VvE Parkzicht",
+				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
+				"client": "{{object:zw-client-parkzicht.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 23112.0,
+				"vatAmount": 4853.52,
+				"total": 27965.52,
+				"contact": "{{object:zw-contact-rob.id}}",
+				"sentAt": "{{date:-9}}",
+				"expiresAt": "{{date:21}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Zonnepaneel 430 Wp",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"quantity": 64,
+				"unitPrice": 215,
+				"discount": 5,
+				"total": 13072.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"kind": "catalogue",
+				"name": "Omvormer 5 kW",
+				"description": "Met app voor de opbrengst.",
+				"quantity": 4,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 4600.0,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Montage per paneel",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"quantity": 64,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 5440.0,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quote-dewaard",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0129",
+				"title": "Warmtepompen Havenkwartier, fase 1",
+				"lead": "{{object:zw-lead-dewaard-havenkwartier.id}}",
+				"client": "{{object:zw-client-dewaard.id}}",
+				"status": "accepted",
+				"version": 1,
+				"assignee": "{{cast:marloes.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 236400.0,
+				"vatAmount": 49644.0,
+				"total": 286044.0,
+				"contact": "{{object:zw-contact-saskia.id}}",
+				"sentAt": "{{date:-26}}",
+				"expiresAt": "{{date:4}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-dewaard-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-dewaard.id}}",
+				"product": "{{object:zw-product-wp-luchtwater.id}}",
+				"kind": "catalogue",
+				"name": "Lucht-water warmtepomp 8 kW",
+				"description": "Volledig elektrisch, met buitenunit en binnenmodule.",
+				"quantity": 24,
+				"unitPrice": 9850,
+				"discount": 0,
+				"total": 236400.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quote-wilma",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0146",
+				"title": "Warmtepomp Dijkweg 14",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"client": "{{object:zw-client-wilma.id}}",
+				"status": "accepted",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "40% bij opdracht, 60% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 13553.72,
+				"vatAmount": 2846.28,
+				"total": 16400.0,
+				"sentAt": "{{date:-35}}",
+				"expiresAt": "{{date:-5}}",
+				"notes": "Getekend op 4 november, met een machtiging om de ISDE-subsidie aan te vragen."
+			}
+		},
+		{
+			"key": "zw-quoteline-wilma-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-wilma.id}}",
+				"product": "{{object:zw-product-wp-luchtwater.id}}",
+				"kind": "catalogue",
+				"name": "Lucht-water warmtepomp 8 kW",
+				"description": "Volledig elektrisch, met buitenunit en binnenmodule.",
+				"quantity": 1,
+				"unitPrice": 9850,
+				"discount": 0,
+				"total": 9850.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-wilma-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-wilma.id}}",
+				"product": "{{object:zw-product-boiler.id}}",
+				"kind": "catalogue",
+				"name": "Boilervat 200 liter",
+				"description": "Voor warm tapwater bij een volledig elektrische warmtepomp.",
+				"quantity": 1,
+				"unitPrice": 1450,
+				"discount": 0,
+				"total": 1450.0,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-wilma-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-wilma.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"kind": "catalogue",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"description": "Dag 1 de cv-ketel eruit, boilervat en leidingwerk; dag 2 de buitenunit, de binnenunit en de elektra; daarna de inbedrijfstelling en uitleg.",
+				"quantity": 1,
+				"unitPrice": 2253.72,
+				"discount": 0,
+				"total": 2253.72,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quote-vanrijn",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0139",
+				"title": "Zonnepanelen werkplaatsdak",
+				"lead": "{{object:zw-lead-vanrijn-werkplaats.id}}",
+				"client": "{{object:zw-client-garagevanrijn.id}}",
+				"status": "accepted",
+				"version": 1,
+				"assignee": "{{cast:lotte.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 10700.0,
+				"vatAmount": 2247.0,
+				"total": 12947.0,
+				"contact": "{{object:zw-contact-dennis.id}}",
+				"sentAt": "{{date:-15}}",
+				"expiresAt": "{{date:15}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-vanrijn-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-vanrijn.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Zonnepaneel 430 Wp",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"quantity": 28,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 6020.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-vanrijn-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-vanrijn.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"kind": "catalogue",
+				"name": "Omvormer 5 kW",
+				"description": "Met app voor de opbrengst.",
+				"quantity": 2,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 2300.0,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-vanrijn-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-vanrijn.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Montage per paneel",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"quantity": 28,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 2380.0,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-taak-wilma-terugbellen",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "callbackRequest",
+				"subject": "Terugbellen over de plaats van de buitenunit",
+				"status": "completed",
+				"priority": "high",
+				"deadline": "{{datetime:-40 15:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-wilma.id}}",
+				"leadId": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"createdBy": "{{cast:joost.uid}}",
+				"callbackPhoneNumber": "06 12 00 00 01",
+				"contactMomentSummary": "Wil weten of de buitenunit aan de zijkant van het huis mag staan.",
+				"completedAt": "{{datetime:-40 11:05}}",
+				"resultText": "Buitenunit komt in de achtertuin op trillingdempers, niet aan de zijkant. Meegenomen in de offerte."
+			}
+		},
+		{
+			"key": "zw-taak-parkzicht-navragen",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Offerte navragen bij de VvE",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:2 12:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-parkzicht.id}}",
+				"leadId": "{{object:zw-lead-parkzicht-dak.id}}",
+				"createdBy": "{{cast:joost.uid}}",
+				"description": "De ledenvergadering is volgende week. Vraag Rob of ze nog vragen hebben."
+			}
+		},
+		{
+			"key": "zw-taak-gijs-afspraak",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Adviesgesprek inplannen",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:1 17:00}}",
+				"assigneeUserId": "{{cast:lotte.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-gijs.id}}",
+				"leadId": "{{object:zw-lead-gijs-hybride.id}}",
+				"createdBy": "{{cast:lotte.uid}}"
+			}
+		},
+		{
+			"key": "zw-taak-ahmed-opbrengst",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "informationRequest",
+				"subject": "Opbrengstberekening sturen",
+				"status": "completed",
+				"priority": "normal",
+				"deadline": "{{datetime:-4 17:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-ahmed.id}}",
+				"leadId": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"createdBy": "{{cast:joost.uid}}",
+				"completedAt": "{{datetime:-4 11:20}}",
+				"resultText": "Berekening gemaild: ongeveer 4.300 kWh per jaar."
+			}
+		}
+	]
+}
