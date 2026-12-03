@@ -43,7 +43,7 @@ class SystemServiceAccountTest extends TestCase {
 
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn(null);
-		$users->expects($this->once())->method('createUser')->with('pipelinq-system', str_repeat('x', 64))->willReturn($user);
+		$users->expects($this->once())->method('createUser')->with('pipelinq-system', str_repeat('x', 64).'-Pq7!')->willReturn($user);
 
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->with(64)->willReturn(str_repeat('x', 64));
