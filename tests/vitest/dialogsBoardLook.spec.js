@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const SRC = resolve(__dirname, '../../src')
 
 /** Dialogs another lane is converting (PQ-L3), until they land. */
-const IN_FLIGHT = ['dialogs/SegmentFormDialog.vue', 'dialogs/TicketAnswerDialog.vue']
+const IN_FLIGHT = ['dialogs/TicketAnswerDialog.vue']
 
 /**
  * Every .vue file under a folder.
