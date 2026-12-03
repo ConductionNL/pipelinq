@@ -33,7 +33,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 /**
  * Compiles a rule tree into a `_where` group that holds at least every row the tree matches.
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 class SegmentQueryCompiler {
 
@@ -95,7 +95,7 @@ class SegmentQueryCompiler {
 	 *
 	 * @return array<string, mixed>|null A group (`type` AND or OR, `children`), or null.
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function where(mixed $rules, array $types): ?array {
 		return $this->node(node: $this->ruleTree->normalise(rules: $rules), types: $types);

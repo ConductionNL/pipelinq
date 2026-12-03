@@ -7,7 +7,7 @@
 /**
  * @return {{type: string, children: Array}} An empty AND group.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
  */
 export function emptyTree() {
 	return { type: 'AND', children: [] }
@@ -22,7 +22,7 @@ export function emptyTree() {
  * @param {unknown} rules The stored rules.
  * @return {{type: string, children: Array}} The group.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
  */
 export function cloneTree(rules) {
 	let copy
@@ -41,7 +41,7 @@ export function cloneTree(rules) {
  * @param {unknown} copy The copied rules.
  * @return {{type: string, children: Array}} The group.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
  */
 function treeFrom(copy) {
 	if (Array.isArray(copy)) {
@@ -60,7 +60,7 @@ function treeFrom(copy) {
  * @param {object} copy The copied rule object.
  * @return {{type: string, children: Array}} The group.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-a-segment-stored-as-a-bare-condition-opens-as-a-group
  */
 function groupFrom(copy) {
 	if (Array.isArray(copy.children)) {
@@ -79,7 +79,7 @@ function groupFrom(copy) {
  * @param {object} node A rule tree node.
  * @return {{leaves: number, unfinished: number}} The counts.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
  */
 export function tally(node) {
 	if (Array.isArray(node?.children)) {
@@ -95,7 +95,7 @@ export function tally(node) {
  * @param {Array<object>} children The group's children.
  * @return {{leaves: number, unfinished: number}} The counts.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
  */
 function groupTally(children) {
 	if (children.length === 0) {
@@ -120,7 +120,7 @@ function groupTally(children) {
  * @param {object} node The condition.
  * @return {{leaves: number, unfinished: number}} The counts.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
+ * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
  */
 function leafTally(node) {
 	const unfinished = !node?.field || !node?.operator || hasNoValue(node)

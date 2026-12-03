@@ -8,7 +8,7 @@
 - [x] 1.2 The board look: legend and radios as PqSegmentBuilder draws them, connector column, indented inner card, written Remove group, icon pill for Remove condition (PL5-C items 9 to 11 ride on this)
 - [x] 1.3 Strings in nc-vue's l10n: How the conditions combine, Match all conditions, Match any condition, Where, and, or, all of these, one of these, Add condition, Add group, Remove group, Remove condition, These conditions are kept as written
 - [x] 1.4 Export it, document it in the nc-vue docs beside `CnConditionListEditor`
-- [ ] 1.5 Follow-up, not this change: a `conditionGroup` field in nc-vue's form dialog plus posting to a named endpoint, so `SegmentFormDialog` can become manifest config
+- [x] 1.5 Moved to its own change `segment-form-dialog-as-manifest-config` (3 Dec 2026): a `conditionGroup` field in nc-vue's form dialog plus posting to a named endpoint, so `SegmentFormDialog` can become manifest config
 
 ## 2. pipelinq: the editor
 
@@ -45,7 +45,9 @@
 
 ## 5. Board and live
 
-- [ ] 5.1 The PqSegmentBuilder capture builds the board's tree: Place equals Zuiddrecht, Add group, Match any condition, Industry horeca and detailhandel, then Last contact after a date. Then re-triage PL5-C items 2 to 7 and 12 to 17 against it
+- [x] 5.1 The PqSegmentBuilder capture builds the board's tree: Place equals Zuiddrecht, Add group, Match any condition, Industry horeca and detailhandel, then Last contact after a date. Then re-triage PL5-C items 2 to 7 and 12 to 17 against it
+  - Live 3 Dec 2026 (sandbox NC 34 + PostgreSQL 16, OpenRegister main c9ebbcb5, pipelinq development 3e4ced33 with nc-vue 2.293.0, Zuiddrecht set): a Playwright capture opens Segments, New segment, sets Audience Klanten and the board's description, then builds the board's tree in the dialog: Place equals Zuiddrecht, Add group, Match any condition, two Industry rows (horeca, detailhandel), then Last contact after 7 Oct 2025. The editor builds it (4 rows, 1 nested group, connectors en / een van deze / of / en, written Remove group, Add group on the root only), estimate 0 (no Horeca/Detailhandel client in the set, as 5.2).
+  - Re-triage against the board, the original PL5-C list not being on any branch, so per the proposal's items 1 to 4 and the board drawing: radio combinator under a legend, connector words, the caption before the inner group, the written Remove group, Add group on the root only all MATCH. One real defect: every row's operator select covered its value field (NcSelect's own min-width 260px outranked the row's grid column) and the value field drew a floating label the board does not; fixed in nc-vue CnConditionRow (nextcloud-vue#2740, development; proven live by injecting the same rule), reaches pipelinq with its next nc-vue bump. Not a defect: Industry offers only Contains, because `industry` is a list on the client schema and a list takes Contains (the board's own error note says so for Afgenomen diensten); the board's 'Is gelijk aan' on Branche is drawn on a single value. Small, left to the pixel pass: Remove group is drawn in the error colour on the board, live in the main text colour.
 - [x] 5.2 Live: build the board's segment on PqSegmentBuilder and read its size (shares the open live task 1.3 of `segment-last-contact-signal`)
   - Done with segment-last-contact-signal 1.3 (25 Nov 2026, evidence there): the board's tree is valid live, estimatedSize 0 on the Zuiddrecht set (no Horeca/Detailhandel client), 1 without the Branche group.
 

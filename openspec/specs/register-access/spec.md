@@ -7,7 +7,7 @@ Pipelinq's registers are readable only by staff: the CRM group works them, an op
 
 ### Requirement: Pipelinq's registers are closed to everybody outside the staff
 
-The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, update, delete and export only to the staff group `sales` and the system account `user:pipelinq-system` (administrators bypass OpenRegister's checks). No schema rule SHALL name `authenticated`, except the read and export of the shared vocabularies partyKind, partyFieldSet, partyIndicator, product and productCategory. The service-account grants (`pipelinq-messaging-service`, `pipelinq-portal-service`) and the `public` create on `lead` SHALL be kept.
+The `pipelinq`, `pipelinq-portal` and `sla` registers SHALL grant read, create, update, delete and export only to the staff group `sales` and the system account `user:pipelinq-system` (administrators bypass OpenRegister's checks). No schema rule SHALL name `authenticated`, except the read and export of the shared vocabularies partyKind, partyFieldSet, partyIndicator, product and productCategory, and rules that admit a user to an object only through a `match` on that user (a booking's handler, below). The service-account grants (`pipelinq-messaging-service`, `pipelinq-portal-service`) and the `public` create on `lead` SHALL be kept.
 
 #### Scenario: A signed-in account outside the staff reads no tickets or clients
 - **GIVEN** a Nextcloud account in no group, or only in the resident group
@@ -70,3 +70,27 @@ When the app config `crm_read_group` names a group, pipelinq SHALL grant it `rea
 - **WHEN** its appConfig is applied
 - **THEN** `crm_group` is the cast's KCC group and `crm_read_group` is the cast's staff group, so a registration employee reads a client and its contact moments and changes neither
 - @e2e exclude PHPUnit `KvkExampleSetTest::testTheStaffReadTheCrmAndTheKccWorksIt`; the kvk-demo smoke test checks the instance
+
+### Requirement: The handler of a booking reads and updates it
+
+An appointment booking SHALL be readable and updatable by the Nextcloud user named in its `assignee`, also when that
+user is in none of the staff groups. Create, delete and export SHALL stay with the staff (the `sales` group, the
+configured CRM group and the system account). The rule SHALL follow the field: a booking whose `assignee` names
+another user SHALL NOT be readable through this rule.
+
+#### Scenario: a case handler outside the CRM group counts their own appointment
+- **GIVEN** a booking today with `assignee` `sanne`, and `sanne` in no staff group
+- **WHEN** `sanne` counts bookings with `assignee = @me` starting today
+- **THEN** the count is 1
+- @e2e exclude enforced by OpenRegister from the shipped register; PHPUnit `BookingHandlerAccessTest::testOpenRegisterAdmitsOnlyTheHandler` runs OpenRegister's ConditionMatcher on the merged rule
+
+#### Scenario: another employee's booking stays closed
+- **GIVEN** a booking with `assignee` `yusuf`
+- **WHEN** `sanne`, in no staff group, lists bookings
+- **THEN** that booking is not in the list
+- @e2e exclude PHPUnit `BookingHandlerAccessTest::testOpenRegisterAdmitsOnlyTheHandler` (another user, null and a missing assignee are refused)
+
+#### Scenario: the staff keep their rights
+- **WHEN** the register configuration is imported
+- **THEN** the booking's create, delete and export lists equal the `pipelinq` register's staff block
+- @e2e exclude a property of the shipped register; PHPUnit `BookingHandlerAccessTest::testOtherVerbsStayWithTheStaff`

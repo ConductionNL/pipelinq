@@ -10730,7 +10730,11 @@ OC.L10N.register(
         "True when the establishment trades.": "Waar als de vestiging handel drijft.",
         "Until": "Tot",
         "What the code means, in words.": "Wat de code betekent, in woorden.",
-        "Where the establishment is.": "Waar de vestiging is."
+        "Where the establishment is.": "Waar de vestiging is.",
+        "New ticket from this mail": "Nieuw ticket uit deze mail",
+        "New lead from this mail": "Nieuwe lead uit deze mail",
+        "Ticket created from the mail.": "Ticket aangemaakt uit de mail.",
+        "Lead created from the mail.": "Lead aangemaakt uit de mail."
     },
     "nplurals=2; plural=(n != 1);"
 )

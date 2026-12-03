@@ -6,7 +6,7 @@
  * The ticket page shows suggested agents for a request, never on a contact
  * moment: a call is handled by whoever takes it.
  *
- * @spec openspec/changes/routing-suggestions-not-on-calls/specs/skill-routing/spec.md
+ * @spec openspec/specs/skill-routing/spec.md
  */
 
 import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'

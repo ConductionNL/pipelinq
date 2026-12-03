@@ -1,39 +1,26 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
 <!--
-  - The segment rule editor: an AND/OR tree of conditions in nc-vue's
-  - CnConditionGroupEditor, validated and sized by a debounced
-  - POST /api/segments/preview.
+  - The segment form's estimate, mounted under the rules field as its
+  - `hintWidget` (src/manifest.d/75-marketing-blasts.json). The rules are
+  - edited by nc-vue's condition-group field; this asks a debounced
+  - POST /api/segments/preview to validate and size them.
   -
-  - Unfinished conditions are caught here before anything is sent, so a row
-  - the user has only just added is not reported as an error. Once every
-  - condition is filled in, the server's verdict decides validity, and its
-  - error is shown on the row its path points at.
+  - Unfinished conditions are caught before anything is sent, so a row the
+  - user has only just added is not reported as an error. Once every
+  - condition is filled in, the server's verdict decides: until it says the
+  - rules are valid the form's Save is held (`invalid`), and a rejection lands
+  - on the condition its path names (`node-errors`) or here.
   -->
 <template>
-	<div class="segment-builder">
-		<div class="segment-builder__header">
-			<h3 class="segment-builder__title">
-				{{ t('pipelinq', 'Rules') }}
-			</h3>
-		</div>
-
-		<CnConditionGroupEditor
-			:modelValue="tree"
-			:fields="translatedFields"
-			:operators="operatorsFor"
-			:maxDepth="1"
-			:errors="errors"
-			:emptyText="t('pipelinq', 'No conditions yet. Add a condition to decide who belongs to this segment.')"
-			@update:modelValue="onTreeUpdate" />
-
-		<div class="segment-builder__estimate" role="status" aria-live="polite">
+	<div class="segment-estimate">
+		<div class="segment-estimate__note" role="status" aria-live="polite">
 			<template v-if="status === 'checking'">
 				<NcLoadingIcon :size="16" />
 				{{ t('pipelinq', 'Checking rules…') }}
 			</template>
 			<template v-else-if="status === 'valid'">
-				<span class="segment-builder__count">
+				<span class="segment-estimate__count">
 					<AccountGroup :size="18" />
 					{{ t('pipelinq', 'Estimated members:') }}
 					<strong>{{ estimatedSize }}</strong>
@@ -41,29 +28,25 @@
 				<span>{{ t('pipelinq', 'Updates as the data changes. A segment is a living rule, not a fixed list.') }}</span>
 			</template>
 			<span v-else-if="status === 'incomplete'">
-				{{
-					t(
-						'pipelinq',
-						'Complete every condition to see the estimate.',
-					)
-				}}
+				{{ t('pipelinq', 'Complete every condition to see the estimate.') }}
+			</span>
+			<span v-else>
+				{{ t('pipelinq', 'No conditions yet. Add a condition to decide who belongs to this segment.') }}
 			</span>
 		</div>
 
-		<NcNoteCard v-if="generalError" type="error" class="segment-builder__error">
+		<NcNoteCard v-if="generalError && Object.keys(nodeErrors).length === 0" type="error" class="segment-estimate__error">
 			{{ generalError }}
 		</NcNoteCard>
 	</div>
 </template>
 
 <script>
-import { CnConditionGroupEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
-import { segmentOperatorsFor } from '../services/segmentOperators.js'
-import { cloneTree, emptyTree, tally } from '../services/segmentRules.js'
+import { cloneTree, tally } from '../services/segmentRules.js'
 
 const PREVIEW_DEBOUNCE_MS = 400
 
@@ -72,42 +55,36 @@ const PREVIEW_DEBOUNCE_MS = 400
 const ERROR_PATH = /^(\$(?:\.children\[\d+\])*):\s*(.*)$/s
 
 export default {
-	name: 'SegmentBuilder',
+	name: 'SegmentEstimate',
 	components: {
 		AccountGroup,
-		CnConditionGroupEditor,
 		NcLoadingIcon,
 		NcNoteCard,
 	},
 
 	props: {
-		modelValue: {
+		/** The rules tree (the field's value). */
+		value: {
+			type: [Object, Array],
+			default: null,
+		},
+
+		/** Every answer of the form; `entityType` is the audience. */
+		formData: {
 			type: Object,
-			default: () => emptyTree(),
-		},
-
-		entityType: {
-			type: String,
-			required: true,
-			validator: (v) => ['contact', 'customer'].includes(v),
-		},
-
-		fieldOptions: {
-			type: Array,
-			default: () => [],
+			default: () => ({}),
 		},
 	},
 
-	emits: ['update:modelValue', 'validityChange', 'statusChange'],
+	emits: ['invalid', 'nodeErrors'],
 
 	data() {
 		return {
-			tree: cloneTree(this.modelValue),
 			// empty | incomplete | checking | valid | invalid | failed
 			status: 'empty',
 			estimatedSize: null,
-			errors: {},
 			generalError: '',
+			nodeErrors: {},
 			previewTimer: null,
 			// Only the newest request may set the result; an older one can
 			// come back later.
@@ -116,57 +93,56 @@ export default {
 	},
 
 	computed: {
+		tree() {
+			return cloneTree(this.value)
+		},
+
+		entityType() {
+			return this.formData?.entityType || 'contact'
+		},
+
 		/**
-		 * The field options with translated labels.
+		 * What the preview depends on, as one string, so an equal tree does not ask again.
 		 *
-		 * @return {Array<object>} The options.
-		 *
-		 * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+		 * @return {string}
 		 */
-		translatedFields() {
-			return this.fieldOptions.map((o) => ({
-				...o,
-				label: this.t('pipelinq', o.label),
-			}))
+		previewKey() {
+			return JSON.stringify([this.entityType, this.tree])
 		},
 	},
 
 	watch: {
-		/**
-		 * Take a tree the parent replaced, and re-check it.
-		 *
-		 * @param {object} next The new rule tree.
-		 *
-		 * @spec openspec/specs/marketing-ui/spec.md#requirement-segment-builder-ui-composes-rule-trees
-		 */
-		modelValue(next) {
-			const tree = cloneTree(next)
-			if (JSON.stringify(tree) !== JSON.stringify(this.tree)) {
-				this.tree = tree
-				this.evaluate()
-			}
+		previewKey() {
+			this.evaluate()
 		},
 
 		/**
-		 * Report the validation status, and whether the tree is valid.
+		 * Tell the form whether Save may go: only a tree the server called valid
+		 * (or one the form itself already holds as empty or unfinished).
 		 *
 		 * @param {string} next The new status.
 		 *
 		 * @spec openspec/specs/marketing-ui/spec.md#scenario-visual-rule-tree-with-live-validation
 		 */
-		status(next) {
-			this.$emit('statusChange', next)
-			this.$emit('validityChange', next === 'valid')
+		status: {
+			immediate: true,
+			handler(next) {
+				const holds = {
+					checking: this.t('pipelinq', 'Checking rules…'),
+					invalid: this.generalError || this.t('pipelinq', 'Invalid rules.'),
+					failed: this.t('pipelinq', 'Could not validate rules.'),
+				}
+				this.$emit('invalid', holds[next] ?? null)
+			},
 		},
 	},
 
 	/**
-	 * Report the starting status and check the initial tree.
+	 * Check the initial tree.
 	 *
-	 * @spec openspec/specs/marketing-ui/spec.md#scenario-visual-rule-tree-with-live-validation
+	 * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
 	 */
 	mounted() {
-		this.$emit('statusChange', this.status)
 		this.evaluate()
 	},
 
@@ -176,45 +152,17 @@ export default {
 
 	methods: {
 		/**
-		 * The operators of a field, labels translated.
-		 *
-		 * @param {object|undefined} field The field option.
-		 * @return {Array<{value: string, label: string}>} The operators.
-		 *
-		 * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
-		 */
-		operatorsFor(field) {
-			return segmentOperatorsFor(field).map((o) => ({
-				value: o.value,
-				label: this.t('pipelinq', o.label),
-			}))
-		},
-
-		/**
-		 * Take an edited tree from the group editor, pass it up and re-check it.
-		 *
-		 * @param {object} updated The edited rule tree.
-		 *
-		 * @spec openspec/specs/marketing-ui/spec.md#requirement-segment-builder-ui-composes-rule-trees
-		 */
-		onTreeUpdate(updated) {
-			this.tree = cloneTree(updated)
-			this.$emit('update:modelValue', cloneTree(updated))
-			this.evaluate()
-		},
-
-		/**
 		 * Settle what can be told locally, and schedule a preview only for a
 		 * tree whose every condition is filled in.
 		 *
-		 * @spec openspec/specs/marketing-ui/spec.md#requirement-segment-builder-ui-composes-rule-trees
+		 * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
 		 */
 		evaluate() {
 			clearTimeout(this.previewTimer)
 			this.requestSeq++
-			this.errors = {}
 			this.generalError = ''
 			this.estimatedSize = null
+			this.setNodeErrors({})
 
 			const { leaves, unfinished } = tally(this.tree)
 			if (leaves === 0 && this.tree.children?.length === 0) {
@@ -235,8 +183,7 @@ export default {
 		/**
 		 * Validate and size the unsaved tree in one request.
 		 *
-		 * @spec openspec/specs/marketing-ui/spec.md#scenario-live-size-estimate-shown
-		 * @spec openspec/specs/marketing-ui/spec.md#scenario-visual-rule-tree-with-live-validation
+		 * @spec openspec/specs/marketing-ui/spec.md#scenario-the-preview-counts-the-whole-tree
 		 */
 		async runPreview() {
 			const seq = this.requestSeq
@@ -280,8 +227,8 @@ export default {
 				return
 			}
 			if (data.valid === false) {
-				this.status = 'invalid'
 				this.placeError(data.error || this.t('pipelinq', 'Invalid rules.'))
+				this.status = 'invalid'
 				return
 			}
 			this.estimatedSize = data.estimatedSize ?? 0
@@ -289,8 +236,8 @@ export default {
 		},
 
 		/**
-		 * Show the validator's message on the node its path names, or under
-		 * the rules when the path is missing or points nowhere shown.
+		 * Show the validator's message on the node its path names, or here when
+		 * the path is missing or is the root.
 		 *
 		 * @param {string} message The validator's error.
 		 *
@@ -299,36 +246,35 @@ export default {
 		placeError(message) {
 			const match = ERROR_PATH.exec(message)
 			if (match && match[1] !== '$') {
-				this.errors = { [match[1]]: match[2] }
+				this.generalError = match[2]
+				this.setNodeErrors({ [match[1]]: match[2] })
 				return
 			}
 			this.generalError = match ? match[2] : message
+		},
+
+		/**
+		 * @param {object} errors Messages by node path, passed to the form's condition group.
+		 */
+		setNodeErrors(errors) {
+			if (JSON.stringify(errors) !== JSON.stringify(this.nodeErrors)) {
+				this.nodeErrors = errors
+				this.$emit('nodeErrors', errors)
+			}
 		},
 	},
 }
 </script>
 
 <style scoped>
-.segment-builder {
+.segment-estimate {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
+	margin-top: 12px;
 }
 
-.segment-builder__header {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px 12px;
-}
-
-.segment-builder__title {
-	margin: 0;
-	font-size: 1.1em;
-}
-
-.segment-builder__estimate {
+.segment-estimate__note {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
@@ -338,7 +284,7 @@ export default {
 	color: var(--color-primary-element-light-text, var(--color-main-text));
 }
 
-.segment-builder__count {
+.segment-estimate__count {
 	display: inline-flex;
 	align-items: center;
 	gap: 12px;
@@ -347,7 +293,7 @@ export default {
 	line-height: 1.5;
 }
 
-.segment-builder__error {
+.segment-estimate__error {
 	margin: 0;
 }
 </style>

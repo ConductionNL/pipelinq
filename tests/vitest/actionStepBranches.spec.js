@@ -32,7 +32,7 @@ beforeAll(async () => {
 	globalThis.OC = { requestToken: 'tok' }
 	manager = (await import('../../src/views/settings/PipelineManager.vue')).default
 	dialButton = (await import('../../src/components/CtiClickToDialButton.vue')).default
-	builder = (await import('../../src/components/SegmentBuilder.vue')).default
+	builder = (await import('../../src/components/SegmentEstimate.vue')).default
 }, 60000)
 
 beforeEach(() => {
@@ -143,7 +143,7 @@ describe('CtiClickToDialButton.dial', () => {
 	})
 })
 
-describe('SegmentBuilder.runPreview', () => {
+describe('SegmentEstimate.runPreview', () => {
 	/**
 	 * @param {object} state The builder's state.
 	 * @return {object} A builder context.
