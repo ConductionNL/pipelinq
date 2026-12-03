@@ -125,6 +125,14 @@ import RoutingSuggestionSection from './components/RoutingSuggestionSection.vue'
 //     response-rate widget. ---
 import ClientSatisfactionSection from './components/satisfaction/ClientSatisfactionSection.vue'
 import SurveyResponseRateWidget from './components/satisfaction/SurveyResponseRateWidget.vue'
+// --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
+//     the list, the new-blast wizard (BlastWizardDialog, which embeds the
+//     missing-consent modal) and the live monitor, which polls /api/blasts/:id
+//     every 2s and stops on terminal status.
+//     The segment form is manifest config (segment-form-dialog-as-manifest-config):
+//     nc-vue's conditionGroup field with the handlers below and SegmentEstimate
+//     as its hint widget. ---
+import SegmentEstimate from './components/SegmentEstimate.vue'
 import SlaAttainmentBreakdownSection from './components/sla/SlaAttainmentBreakdownSection.vue'
 // --- Ticket page, simple structure (simple-ticket-page): the conversation to
 //     read, and the Answer dialog that wraps CustomerReplySection. ---
@@ -170,7 +178,6 @@ import LeadCreateDialog from './dialogs/LeadCreateDialog.vue'
 import LeadEditDialog from './dialogs/LeadEditDialog.vue'
 import OrganisationEnrichDialog from './dialogs/OrganisationEnrichDialog.vue'
 import RequestCreateDialog from './dialogs/RequestCreateDialog.vue'
-import SegmentFormDialog from './dialogs/SegmentFormDialog.vue'
 import TaxAuthorityExportDialog from './dialogs/TaxAuthorityExportDialog.vue'
 import TemplateFormDialog from './dialogs/TemplateFormDialog.vue'
 import TicketAnswerDialog from './dialogs/TicketAnswerDialog.vue'
@@ -190,13 +197,6 @@ import WebFormBindingModal from './modals/WebFormBindingModal.vue'
 import WebFormLinkFormsModal from './modals/WebFormLinkFormsModal.vue'
 import WebFormPublishModal from './modals/WebFormPublishModal.vue'
 import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
-// --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
-//     the list, the new-blast wizard (BlastWizardDialog, which embeds the
-//     missing-consent modal) and the live monitor, which polls /api/blasts/:id
-//     every 2s and stops on terminal status.
-//     SegmentBuilder lives under components/ and mounts nc-vue's
-//     CnConditionGroupEditor; SegmentFormDialog above mounts it
-//     (segment-groups-its-rules). ---
 import BlastMonitorView from './views/blasts/BlastMonitor.vue'
 import BlastPerformanceDashboardView from './views/blasts/PerformanceDashboard.vue'
 import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
@@ -306,6 +306,7 @@ import { sectionWidget } from './components/widgets/sectionWidget.js'
 //     + single scroll region). One small host widget remains: the header
 //     agent-availability toggle. ---
 import { createWithContact } from './services/contactSyncApi.js'
+import { segmentConditionFields, segmentConditionOperators } from './services/segmentForm.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
 
@@ -1479,12 +1480,6 @@ const registry = {
 		propsSchema: null,
 		_note: "New-blast wizard in the Blasts index page's form-dialog slot: basics, audience, content, delivery, A/B test and review, gated on template validation and a consent preflight before POST /api/blasts, then opens the new blast's monitor.",
 	},
-	SegmentFormDialog: {
-		kind: 'modal',
-		component: SegmentFormDialog,
-		propsSchema: null,
-		_note: "Segment create/edit, mounted in the Segments index page's form-dialog slot. Custom rather than the built-in form: SegmentBuilder wraps nc-vue's CnConditionGroupEditor with a debounced preview call, and saving must go through POST/PATCH /api/segments, the only path that validates the rules.",
-	},
 	TemplateFormDialog: {
 		kind: 'modal',
 		component: TemplateFormDialog,
@@ -1534,6 +1529,22 @@ const registry = {
 		kind: 'handler',
 		handler: ticketStatusTargets,
 		_note: 'The Tickets board view\'s `board.moveTargetsHandler`: the statuses the lifecycle allows from the ticket\'s own.',
+	},
+	SegmentEstimate: {
+		kind: 'section',
+		component: SegmentEstimate,
+		propsSchema: null,
+		_note: "The segment form's estimate, the `hintWidget` under the rules field on the Segments page: a debounced POST /api/segments/preview validates and sizes the unsaved rules for the chosen audience.",
+	},
+	segmentConditionFields: {
+		kind: 'handler',
+		handler: segmentConditionFields,
+		_note: 'The fields a segment condition may name, for the form\'s audience (`conditionGroup.fields` of the Segments form).',
+	},
+	segmentConditionOperators: {
+		kind: 'handler',
+		handler: segmentConditionOperators,
+		_note: 'The operators a segment condition offers per field, SegmentService\'s own names (`conditionGroup.operators` of the Segments form).',
 	},
 	ticketPhoneSearch: {
 		kind: 'handler',

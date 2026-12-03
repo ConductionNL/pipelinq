@@ -911,7 +911,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "// @spec openspec/changes/segment-groups-its-rules/tasks.md#4.2",
+                  "// @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/tasks.md#4.2",
                   "pm.test('Status code is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
@@ -1031,7 +1031,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "// @spec openspec/changes/segment-groups-its-rules/tasks.md#4.2",
+                  "// @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/tasks.md#4.2",
                   "pm.test('Status code is 403 for a non-privileged user', function () {",
                   "  pm.response.to.have.status(403);",
                   "});",
@@ -1106,7 +1106,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "// @spec openspec/changes/segment-groups-its-rules/tasks.md#4.2",
+                  "// @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/tasks.md#4.2",
                   "pm.test('Status code is 200', function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
