@@ -35,6 +35,16 @@ describe('lean bundles', () => {
 		expect(splitChunks.chunks(chunk('main', true))).toBe(true)
 	})
 
+	it('keeps the Mail-page entry out of every shared chunk, which Mail\'s page never loads', () => {
+		for (const [key, group] of Object.entries(splitChunks.cacheGroups)) {
+			if (group === false) {
+				continue
+			}
+			const select = group.chunks ?? splitChunks.chunks
+			expect(typeof select === 'function' ? select(chunk('mailCreateDialog', true)) : select, key).toBe(false)
+		}
+	})
+
 	it('never puts an async chunk into a shared chunk', () => {
 		expect(splitChunks.chunks(chunk('lazy-editor', false))).toBe(false)
 		for (const [key, group] of Object.entries(splitChunks.cacheGroups)) {

@@ -256,8 +256,10 @@ webpackConfig.resolve.fallback = {
 // across every widget/page in the app.
 // Entries whose pages load no shared chunk: the web chat embed runs on somebody
 // else's page and its window in a frame of it; the Outlook add-in's task pane
-// (templates/mail-add-in.php) loads its own bundle only.
-const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn']
+// (templates/mail-add-in.php) loads its own bundle only; on Nextcloud Mail's
+// page only the mailCreateDialog entry is loaded (its @nextcloud/l10n import
+// resolves to nextcloud-vue's lean module, which -shared-nc-vue would take).
+const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn', 'mailCreateDialog']
 
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
