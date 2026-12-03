@@ -11640,8 +11640,8 @@
 					},
 					{
 						"id": "my-answer-today",
-						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The page reads it once on load, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=answer-today&scope=@workspace.scope&member=@workspace.member", "field": "items", "op": "notEmpty" },
+						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=answer-today&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Answer today",
 						"viewport": "wide",
@@ -11728,8 +11728,8 @@
 					},
 					{
 						"id": "my-waiting-on-me",
-						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The page reads it once on load, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-me&scope=@workspace.scope&member=@workspace.member", "field": "items", "op": "notEmpty" },
+						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-me&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Waiting on me",
 						"viewport": "wide",
@@ -11816,8 +11816,8 @@
 					},
 					{
 						"id": "my-waiting-on-customer",
-						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The page reads it once on load, so a group you empty while working keeps its empty line until the next visit.",
-						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-customer&scope=@workspace.scope&member=@workspace.member", "field": "items", "op": "notEmpty" },
+						"_visibleWhenNote": "Empty groups are hidden (specs/my-work, Grouping by what to do): the group shows only when the bucket holds an open item of yours. The condition reads the same url as the list (endpointSource), so its answer is the list the group shows and the list is not read a second time (nextcloud-vue dashboard-conditions-read-the-page-context). The page reads it on load and when a page filter it names changes, so a group you empty while working keeps its empty line until the next visit.",
+						"visibleWhen": { "endpoint": "/apps/pipelinq/api/worklist/items?bucket=waiting-on-customer&lens=@workspace.lens&sort=@workspace.sort&done=@workspace.showDone&scope=@workspace.scope&member=@workspace.member&priority=@workspace.priority&pipeline=@workspace.pipeline", "field": "items", "op": "notEmpty" },
 						"type": "record-list",
 						"title": "Waiting on the customer",
 						"viewport": "wide",
