@@ -86,7 +86,9 @@
 							"operators": "segmentConditionOperators",
 							"maxDepth": 1
 						},
-						"hintWidget": "SegmentEstimate"
+						"hintWidget": "SegmentEstimate",
+						"description": "",
+						"descriptionLong": ""
 					}
 				},
 				"saveEndpoint": {
@@ -102,6 +104,15 @@
 				},
 				"formEyebrow": "Marketing · segments",
 				"formSubtitle": "Who belongs to it follows from the rules, every time the segment is used",
+				"formTitle": {
+					"create": "New segment",
+					"edit": "Edit segment"
+				},
+				"formConfirmLabel": {
+					"create": "Create segment",
+					"edit": "Save changes"
+				},
+				"formColumns": 2,
 				"createSuccessMessage": "Segment created.",
 				"columnOverrides": {
 					"createdBy": {
