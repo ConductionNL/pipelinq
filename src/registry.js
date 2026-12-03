@@ -24,21 +24,11 @@
 //     its availability endpoint and falls back to the existing Shillinq
 //     deep-link — same self-fetching-by-props pattern as the sections above. ---
 import * as NextcloudVue from '@conduction/nextcloud-vue'
-import ClientBillingHandoffSection from './components/billing/ClientBillingHandoffSection.vue'
+import { lazyComponent } from '@conduction/nextcloud-vue'
 // BookingDetail is now a declarative type:"detail" page (pipelinq-pos-mdm-detail-
 // declarative); its array-on-object tables + computed timeline + notes editor
 // stay in the page body via this kind:'section', and its TIME-WINDOW-gated admin
 // actions are the page's actionsComponent.
-import BookingAssignments from './components/bookings/BookingAssignments.vue'
-import BookingDetailSection from './components/bookings/BookingDetailSection.vue'
-import BookingHeaderActions from './components/bookings/BookingHeaderActions.vue'
-import BookingsCard from './components/bookings/BookingsCard.vue'
-import BrpContactPanel from './components/BrpContactPanel.vue'
-import ClientOtherDetails from './components/ClientOtherDetails.vue'
-import ClientHistorySummarySection from './components/clients/ClientHistorySummarySection.vue'
-import ClientIdentifiersSection from './components/clients/ClientIdentifiersSection.vue'
-import ClientRiskSection from './components/clients/ClientRiskSection.vue'
-import CommunicationHistory from './components/CommunicationHistory.vue'
 // --- Client / Contact 360 detail sub-features (pipelinq-client-contact-detail-
 //     declarative). The ClientDetail / ContactDetail monolithic page-host views
 //     are gone — the pages are declarative type:"detail" manifest entries whose
@@ -47,28 +37,10 @@ import CommunicationHistory from './components/CommunicationHistory.vue'
 //     org link from `relationLinks`, and these rich sub-features stay in the
 //     page body via `bodyWidgets` (kind:'section'). Each reads the live object
 //     via props (token-resolved `@objectId`) — no page host needed. ---
-import ContactChannelsSection from './components/ContactChannelsSection.vue'
-import ContactLinks from './components/ContactLinks.vue'
-import ContactmomentQuickLog from './components/ContactmomentQuickLog.vue'
-import ContactRelationships from './components/ContactRelationships.vue'
-import ContactsSyncSection from './components/ContactsSyncSection.vue'
-import CustomerReplySection from './components/CustomerReplySection.vue'
 // --- Billing categories (billable-categories-and-tags): list view with a
 //     bespoke color-swatch + DBA / active badge column layout the
 //     declarative type:"index" page cannot express. Donut widget for the
 //     dashboard (hours per billing category) registered as a slot. ---
-import BillingCategoryWidget from './components/dashboard/BillingCategoryWidget.vue'
-import DossierSnapshotSection from './components/DossierSnapshotSection.vue'
-import LeadContactRoles from './components/LeadContactRoles.vue'
-import LeadExchangeRate from './components/leads/LeadExchangeRate.vue'
-import LogVisitAction from './components/LogVisitAction.vue'
-import CampaignLandingPageSection from './components/marketing/CampaignLandingPageSection.vue'
-import JourneyRunsSection from './components/marketing/JourneyRunsSection.vue'
-import ListSignupFormSection from './components/marketing/ListSignupFormSection.vue'
-import ListSubscriberViewSection from './components/marketing/ListSubscriberViewSection.vue'
-import SocialPostHeaderActions from './components/marketing/SocialPostHeaderActions.vue'
-import SocialPostVariantsSection from './components/marketing/SocialPostVariantsSection.vue'
-import SocialPublicationsSection from './components/marketing/SocialPublicationsSection.vue'
 // --- Mailing-list memberships (marketing-lists-and-double-opt-in). One
 //     kind:'section' bound either to a list (the mailing list detail page) or
 //     to a contact (the contact detail page): the row is the same row read
@@ -77,27 +49,19 @@ import SocialPublicationsSection from './components/marketing/SocialPublications
 //     because a membership is read through its STATE and needs the chip
 //     vocabulary, and because the list view leads with per-state counts that
 //     summaryAggregates cannot express. ---
-import SubscriptionsSection from './components/marketing/SubscriptionsSection.vue'
-import RecordMergesSection from './components/merge/RecordMergesSection.vue'
-import PartyContactStrip from './components/PartyContactStrip.vue'
-import PartyIndicatorPanel from './components/PartyIndicatorPanel.vue'
 // --- Cash-shift detail — declarative type:"detail": the closing count is its
 //     actionsComponent; the drops (with Add drop) and the latest/pending
 //     cashDiff variance are grid widgets. ---
-import CashShiftDropsWidget from './components/pos/CashShiftDropsWidget.vue'
 // --- POS refund detail — declarative type:"detail" (pipelinq-pos-mdm-detail-
 //     declarative): refund fields auto-render; the manager-gated confirm/reject
 //     actions are its actionsComponent, and the cross-schema "Returned items"
 //     join and the totals are grid widgets. ---
-import PosRefundItemsWidget from './components/pos/PosRefundItemsWidget.vue'
 // --- POS transactions. The detail page is a declarative type:"detail" page
 //     (pipelinq-pos-mdm-detail-declarative). The status-gated actions are its
 //     actionsComponent (bespoke /api/pos-transactions endpoints); the totals
 //     and the tender / provider payment panel are grid widgets beside the
 //     schema-driven data, related and line-item widgets. The form is a bespoke
 //     cart editor. ---
-import PosTransactionPaymentWidget from './components/pos/PosTransactionPaymentWidget.vue'
-import PosTransactionTotalsWidget from './components/pos/PosTransactionTotalsWidget.vue'
 // --- POS end-of-day Z-report. The per-report page is now a declarative
 //     type:"detail" page (pipelinq-detail-pages-declarative-r3): the Z-report's
 //     flat fields auto-render via CnObjectDataWidget; the BTW + payment-method
@@ -105,43 +69,19 @@ import PosTransactionTotalsWidget from './components/pos/PosTransactionTotalsWid
 //     bookkeeping-status projection + manager-gated re-raise live in one
 //     grid widget in the Overview tab (ZReportBookkeepingWidget). The GL journal
 //     itself is owned by shillinq (pipelinq-bookkeeping-to-shillinq). ---
-import ZReportBookkeepingWidget from './components/pos/ZReportBookkeepingWidget.vue'
-import AgentPerformanceSection from './components/rapportage/AgentPerformanceSection.vue'
-import ChannelComparisonSection from './components/rapportage/ChannelComparisonSection.vue'
 // --- Reporting dashboards (lib gap: no chart-widget page type). ---
-import ChannelDistributionSection from './components/rapportage/ChannelDistributionSection.vue'
 // --- Lead-management analytics dashboard (lead-management REQ-LM-006..008).
 //     Declarative type:"dashboard" (pipelinq-dashboards-declarative): the four
 //     bespoke chart/table widgets are hosted in one kind:'section' bodyWidget
 //     (LeadAnalyticsSection) that self-fetches /api/rapportage/pipeline-stats
 //     once and keeps the in-widget filtering (pipeline selector + win/loss
 //     date-range re-fetch) the legacy view had. ---
-import LeadAnalyticsSection from './components/rapportage/LeadAnalyticsSection.vue'
 // What the resident reads of a request ticket (portal-resident-view-preview). ---
-import ResidentViewSection from './components/ResidentViewSection.vue'
-import RoutingSuggestionSection from './components/RoutingSuggestionSection.vue'
 // Customer satisfaction, closed loop (customer-satisfaction-closed-loop): the
 //     client page's satisfaction panel and the Operational dashboard's
 //     response-rate widget. ---
-import ClientSatisfactionSection from './components/satisfaction/ClientSatisfactionSection.vue'
-import SurveyResponseRateWidget from './components/satisfaction/SurveyResponseRateWidget.vue'
-// --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
-//     the list, the new-blast wizard (BlastWizardDialog, which embeds the
-//     missing-consent modal) and the live monitor, which polls /api/blasts/:id
-//     every 2s and stops on terminal status.
-//     The segment form is manifest config (segment-form-dialog-as-manifest-config):
-//     nc-vue's conditionGroup field with the handlers below and SegmentEstimate
-//     as its hint widget. ---
-import SegmentEstimate from './components/SegmentEstimate.vue'
-import SlaAttainmentBreakdownSection from './components/sla/SlaAttainmentBreakdownSection.vue'
 // --- Ticket page, simple structure (simple-ticket-page): the conversation to
 //     read, and the Answer dialog that wraps CustomerReplySection. ---
-import TicketConversationSection from './components/TicketConversationSection.vue'
-import TicketDecisionRoutes from './components/tickets/TicketDecisionRoutes.vue'
-import WooConversionSection from './components/WooConversionSection.vue'
-import XWikiArticleViewer from './components/xwiki/XWikiArticleViewer.vue'
-import XWikiSidebarTabComponent from './components/xwiki/XWikiSidebarTab.vue'
-import XWikiWidgetComponent from './components/xwiki/XWikiWidget.vue'
 // --- AVG (GDPR data-subject request) workflow removed by consume-or-dsar
 //     (ADR-047 Phase 3): the data-subject request workflow is owned by
 //     OpenRegister's case engine; pipelinq deep-links handlers into OR's AVG
@@ -166,105 +106,54 @@ import XWikiWidgetComponent from './components/xwiki/XWikiWidget.vue'
 // --- Form-dialog slot replacements (page.slots): the new-blast wizard,
 //     and segment / template create and edit
 //     (marketing-segments-ui-repair) on their index pages. ---
-import BlastWizardDialog from './dialogs/BlastWizardDialog.vue'
-import BrpClientCheckDialog from './dialogs/BrpClientCheckDialog.vue'
-import CampaignFormDialog from './dialogs/CampaignFormDialog.vue'
-import ClientCreateDialog from './dialogs/ClientCreateDialog.vue'
-import ContactCreateDialog from './dialogs/ContactCreateDialog.vue'
-import ContactImportDialog from './dialogs/ContactImportDialog.vue'
-import ContactLogDialog from './dialogs/ContactLogDialog.vue'
-import JourneyFormDialog from './dialogs/JourneyFormDialog.vue'
-import LeadCreateDialog from './dialogs/LeadCreateDialog.vue'
-import LeadEditDialog from './dialogs/LeadEditDialog.vue'
-import OrganisationEnrichDialog from './dialogs/OrganisationEnrichDialog.vue'
-import RequestCreateDialog from './dialogs/RequestCreateDialog.vue'
-import TaxAuthorityExportDialog from './dialogs/TaxAuthorityExportDialog.vue'
-import TemplateFormDialog from './dialogs/TemplateFormDialog.vue'
-import TicketAnswerDialog from './dialogs/TicketAnswerDialog.vue'
-import BulkChangeFieldModal from './modals/BulkChangeFieldModal.vue'
-import BulkFillFromKvkModal from './modals/BulkFillFromKvkModal.vue'
 // Make a letter from a filinq template (work-letter-from-filinq-template): the
 //     header action on ClientDetail and TicketDetail opens this dialog. ---
 // Paste or scan (clients-contact-capture): the header action on the Clients and
 //     Contacts index pages opens ContactCaptureModal. ---
-import ContactCaptureModal from './modals/ContactCaptureModal.vue'
-import EmailReceiptModal from './modals/EmailReceiptModal.vue'
-import LetterFromTemplateModal from './modals/LetterFromTemplateModal.vue'
-import LinkSubmissionToClientModal from './modals/LinkSubmissionToClientModal.vue'
-import PrintReceiptModal from './modals/PrintReceiptModal.vue'
-import SendQuoteModal from './modals/SendQuoteModal.vue'
-import WebFormBindingModal from './modals/WebFormBindingModal.vue'
-import WebFormLinkFormsModal from './modals/WebFormLinkFormsModal.vue'
-import WebFormPublishModal from './modals/WebFormPublishModal.vue'
-import PosCustomerSettingsView from './views/admin/PosCustomerSettings.vue'
-import BlastMonitorView from './views/blasts/BlastMonitor.vue'
-import BlastPerformanceDashboardView from './views/blasts/PerformanceDashboard.vue'
-import MyBookingLinkView from './views/bookings/MyBookingLink.vue'
-import ResourceDetailView from './views/bookings/ResourceDetail.vue'
+// --- Marketing segmentation + blast (marketing-segmentation-and-blast 07):
+//     the list, the new-blast wizard (BlastWizardDialog, which embeds the
+//     missing-consent modal) and the live monitor, which polls /api/blasts/:id
+//     every 2s and stops on terminal status.
+//     The segment form is manifest config (segment-form-dialog-as-manifest-config):
+//     nc-vue's conditionGroup field with the handlers below and SegmentEstimate
+//     as its hint widget. ---
 // --- Appointment booking — admin surface (appointment-booking 11 of 12).
 //     Service / Resource / Booking list + detail views; resolved by the v2
 //     renderer from the manifest.d fragment at render time. ---
-import ServiceDetailView from './views/bookings/ServiceDetail.vue'
-import BulkChangesView from './views/bulk/BulkChanges.vue'
-import ContractInvoicingSection from './views/contracts/ContractInvoicingSection.vue'
 // --- Dashboard (manifest-driven type:"dashboard") — header actions and
 //     per-widget slot components. The page itself is rendered by
 //     CnDashboardPage from `config.widgets[]` + `config.layout[]`. ---
-import MyWorkWidget from './views/dashboard/widgets/MyWorkWidget.vue'
 // --- Navi AI conversational analytics (openspec/changes/dashboard). ---
-import NaviAnalyticsWidget from './views/dashboard/widgets/NaviAnalyticsWidget.vue'
-import ReportExportPanel from './views/dashboard/widgets/ReportExportPanel.vue'
 // --- xWiki integration (xwiki-integration): dashboard widget wrapper +
 //     reusable widget / sidebar / viewer / list components. ---
-import XWikiDashboardWidget from './views/dashboard/widgets/XWikiDashboardWidget.vue'
-import ExportDestinationFormView from './views/export/ExportDestinationForm.vue'
-import ExportDestinationsView from './views/export/ExportDestinations.vue'
-import ExportJobFormView from './views/export/ExportJobForm.vue'
 // --- BI export + data-warehouse sink (lib gap: declarative index/detail pages
 //     cannot express the bespoke test-connection / test-run / enable / retry
 //     actions on the export controllers, nor the run-detail manifest +
 //     schema-snapshot drill-down). Object CRUD still flows through the shared
 //     object store; these views add the action surface. ---
-import ExportJobsView from './views/export/ExportJobs.vue'
-import ExportRunDetailView from './views/export/ExportRunDetail.vue'
-import ExportRunsView from './views/export/ExportRuns.vue'
 // --- Features & roadmap page. Was type:"roadmap", dispatched straight to
 //     the library's CnFeaturesAndRoadmapPage, which renders two tabs and
 //     declares no slots. FeaturesRoadmapView renders that page unchanged and
 //     adds one link to the help desk comparison on pipelinq.conduction.nl. ---
-import FeaturesRoadmapView from './views/FeaturesRoadmapView.vue'
 // --- Flows (ADR-110 Decision 4). The list and the canvas are the shared
 //     `flows` / `flow-detail` manifest page types; only the SIDEBAR is an
 //     app component, because CnFlowSidebar has to mount in the NC app
 //     sidebar for the canvas to keep full width. ---
-import FlowDetailSidebar from './views/flows/FlowDetailSidebar.vue'
 // --- Forecast roll-up (lib gap: no forecast/quota/override page type). ---
-import ForecastDashboardView from './views/forecast/ForecastDashboard.vue'
-import ForecastTrendView from './views/forecast/ForecastTrend.vue'
-import LeadForecastTab from './views/leads/LeadForecastTab.vue'
 // --- Leads list (lead-management spec REQ-LM-002 / REQ-LM-004 / REQ-LM-005).
 //     Wraps CnIndexPage to add the stale filter, overdue row highlighting
 //     and CSV import/export via the platform mass dialogs. ---
-import LeadListView from './views/leads/LeadList.vue'
-import LoyaltyAccountCreationView from './views/loyalty/LoyaltyAccountCreation.vue'
-import CampaignReportView from './views/marketing/CampaignReport.vue'
 // --- Search intelligence (marketing-search-intelligence, phase 5): the
 //     four derivations over those same rows, the competitor watches, and
 //     the follow audit. Each is a computed read, not a row list. ---
-import CompetitorWatchesView from './views/marketing/CompetitorWatches.vue'
-import KeywordIntelligenceView from './views/marketing/KeywordIntelligence.vue'
 // --- Search Console top queries (marketing-campaign-attribution): an
 //     aggregation over searchQueryDaily rows, not a row list. ---
-import SearchQueriesView from './views/marketing/SearchQueries.vue'
-import WeeklyReviewView from './views/marketing/WeeklyReview.vue'
 // --- Outbound WhatsApp/SMS conversation section (outbound-messaging-
 //     provider-wiring): self-fetches conversation/message rows by contactId
 //     + the composer preflight facts, and hosts the SendMessageModal
 //     composer. Same self-fetching-by-props pattern as the sections above. ---
-import MessagingConversationSection from './views/messaging/MessagingConversationSection.vue'
 // Bespoke kanban board with in-memory search (REQ-PIPE-022).
 // See openspec/changes/2026-03-20-pipeline/design.md.
-import PipelineBoardView from './views/pipeline/PipelineBoard.vue'
 // --- Cash register audit log (pos-kassakoppeling-audit): append-only HMAC-SHA256
 //     signed register actions chained per register, with an admin-only tax
 //     authority export. The list keeps its date range and export dialog; the
@@ -274,28 +163,13 @@ import PipelineBoardView from './views/pipeline/PipelineBoard.vue'
 //     the drops are a relatedCollections table, and the variance/diff projection
 //     + drop/count/reconcile actions (bespoke /api/pos-shifts endpoints) are a
 //     kind:'section' bodyWidget. ---
-import PosRefundFormView from './views/pos/PosRefundForm.vue'
-import PosTransactionFormView from './views/pos/PosTransactionForm.vue'
-import ProspectsView from './views/prospects/ProspectsView.vue'
-import LeadAgingWidget from './views/rapportage/LeadAgingWidget.vue'
-import PipelineFunnelWidget from './views/rapportage/PipelineFunnelWidget.vue'
-import SourcePerformanceWidget from './views/rapportage/SourcePerformanceWidget.vue'
-import WinLossWidget from './views/rapportage/WinLossWidget.vue'
 // --- ADR-051 semantic-object-handoff emit side (semantic-handoff-emit):
 //     "Convert to case" (request → ns#Case) and "Send to invoicing"
 //     (contract → ns#Invoice) in-body actions. Both self-fetch their
 //     availability endpoint and hide when no installed app implements the
 //     kind — same self-fetching-by-props pattern as the sections above. ---
-import RequestConversionSection from './views/requests/RequestConversionSection.vue'
-import RetentionReviewView from './views/settings/RetentionReview.vue'
-import SocialAccountsView from './views/social/SocialAccountsView.vue'
-import SocialPerformanceView from './views/social/SocialPerformanceView.vue'
-import SocialPostFormView from './views/social/SocialPostFormView.vue'
-import MobileTimerView from './views/timer/MobileTimer.vue'
 // --- Store — REMOTE objects, which the object-backed index renderer
 //     cannot address (ADR-080). ---
-import WerkplekClientSelect from './views/werkplek/widgets/WerkplekClientSelect.vue'
-import WerkplekHeaderActions from './views/werkplek/widgets/WerkplekHeaderActions.vue'
 import { ProductSupplyCard, ProductTariffsCard } from './components/products/productCards.js'
 import ContactAwareObjectListWidget from './components/widgets/ContactAwareObjectListWidget.js'
 import { sectionWidget } from './components/widgets/sectionWidget.js'
@@ -309,6 +183,136 @@ import { createWithContact } from './services/contactSyncApi.js'
 import { segmentConditionFields, segmentConditionOperators } from './services/segmentForm.js'
 import { moveTicketStatus, ticketStatusTargets } from './utils/ticketBoardMoves.js'
 import { ticketPhoneSearch } from './utils/ticketPhoneSearch.js'
+
+// Every component here loads with the page, widget or dialog that uses it, not
+// with the app: the entry bundle holds the registry, not the components (as dossiq).
+const ClientBillingHandoffSection = lazyComponent(() => import('./components/billing/ClientBillingHandoffSection.vue'), 'ClientBillingHandoffSection')
+const BookingAssignments = lazyComponent(() => import('./components/bookings/BookingAssignments.vue'), 'BookingAssignments')
+const BookingDetailSection = lazyComponent(() => import('./components/bookings/BookingDetailSection.vue'), 'BookingDetailSection')
+const BookingHeaderActions = lazyComponent(() => import('./components/bookings/BookingHeaderActions.vue'), 'BookingHeaderActions')
+const BookingsCard = lazyComponent(() => import('./components/bookings/BookingsCard.vue'), 'BookingsCard')
+const BrpContactPanel = lazyComponent(() => import('./components/BrpContactPanel.vue'), 'BrpContactPanel')
+const ClientOtherDetails = lazyComponent(() => import('./components/ClientOtherDetails.vue'), 'ClientOtherDetails')
+const ClientHistorySummarySection = lazyComponent(() => import('./components/clients/ClientHistorySummarySection.vue'), 'ClientHistorySummarySection')
+const ClientIdentifiersSection = lazyComponent(() => import('./components/clients/ClientIdentifiersSection.vue'), 'ClientIdentifiersSection')
+const ClientRiskSection = lazyComponent(() => import('./components/clients/ClientRiskSection.vue'), 'ClientRiskSection')
+const CommunicationHistory = lazyComponent(() => import('./components/CommunicationHistory.vue'), 'CommunicationHistory')
+const ContactChannelsSection = lazyComponent(() => import('./components/ContactChannelsSection.vue'), 'ContactChannelsSection')
+const ContactLinks = lazyComponent(() => import('./components/ContactLinks.vue'), 'ContactLinks')
+const ContactmomentQuickLog = lazyComponent(() => import('./components/ContactmomentQuickLog.vue'), 'ContactmomentQuickLog')
+const ContactRelationships = lazyComponent(() => import('./components/ContactRelationships.vue'), 'ContactRelationships')
+const ContactsSyncSection = lazyComponent(() => import('./components/ContactsSyncSection.vue'), 'ContactsSyncSection')
+const CustomerReplySection = lazyComponent(() => import('./components/CustomerReplySection.vue'), 'CustomerReplySection')
+const BillingCategoryWidget = lazyComponent(() => import('./components/dashboard/BillingCategoryWidget.vue'), 'BillingCategoryWidget')
+const DossierSnapshotSection = lazyComponent(() => import('./components/DossierSnapshotSection.vue'), 'DossierSnapshotSection')
+const LeadContactRoles = lazyComponent(() => import('./components/LeadContactRoles.vue'), 'LeadContactRoles')
+const LeadExchangeRate = lazyComponent(() => import('./components/leads/LeadExchangeRate.vue'), 'LeadExchangeRate')
+const LogVisitAction = lazyComponent(() => import('./components/LogVisitAction.vue'), 'LogVisitAction')
+const CampaignLandingPageSection = lazyComponent(() => import('./components/marketing/CampaignLandingPageSection.vue'), 'CampaignLandingPageSection')
+const JourneyRunsSection = lazyComponent(() => import('./components/marketing/JourneyRunsSection.vue'), 'JourneyRunsSection')
+const ListSignupFormSection = lazyComponent(() => import('./components/marketing/ListSignupFormSection.vue'), 'ListSignupFormSection')
+const ListSubscriberViewSection = lazyComponent(() => import('./components/marketing/ListSubscriberViewSection.vue'), 'ListSubscriberViewSection')
+const SocialPostHeaderActions = lazyComponent(() => import('./components/marketing/SocialPostHeaderActions.vue'), 'SocialPostHeaderActions')
+const SocialPostVariantsSection = lazyComponent(() => import('./components/marketing/SocialPostVariantsSection.vue'), 'SocialPostVariantsSection')
+const SocialPublicationsSection = lazyComponent(() => import('./components/marketing/SocialPublicationsSection.vue'), 'SocialPublicationsSection')
+const SubscriptionsSection = lazyComponent(() => import('./components/marketing/SubscriptionsSection.vue'), 'SubscriptionsSection')
+const RecordMergesSection = lazyComponent(() => import('./components/merge/RecordMergesSection.vue'), 'RecordMergesSection')
+const PartyContactStrip = lazyComponent(() => import('./components/PartyContactStrip.vue'), 'PartyContactStrip')
+const PartyIndicatorPanel = lazyComponent(() => import('./components/PartyIndicatorPanel.vue'), 'PartyIndicatorPanel')
+const CashShiftDropsWidget = lazyComponent(() => import('./components/pos/CashShiftDropsWidget.vue'), 'CashShiftDropsWidget')
+const PosRefundItemsWidget = lazyComponent(() => import('./components/pos/PosRefundItemsWidget.vue'), 'PosRefundItemsWidget')
+const PosTransactionPaymentWidget = lazyComponent(() => import('./components/pos/PosTransactionPaymentWidget.vue'), 'PosTransactionPaymentWidget')
+const PosTransactionTotalsWidget = lazyComponent(() => import('./components/pos/PosTransactionTotalsWidget.vue'), 'PosTransactionTotalsWidget')
+const ZReportBookkeepingWidget = lazyComponent(() => import('./components/pos/ZReportBookkeepingWidget.vue'), 'ZReportBookkeepingWidget')
+const AgentPerformanceSection = lazyComponent(() => import('./components/rapportage/AgentPerformanceSection.vue'), 'AgentPerformanceSection')
+const ChannelComparisonSection = lazyComponent(() => import('./components/rapportage/ChannelComparisonSection.vue'), 'ChannelComparisonSection')
+const ChannelDistributionSection = lazyComponent(() => import('./components/rapportage/ChannelDistributionSection.vue'), 'ChannelDistributionSection')
+const LeadAnalyticsSection = lazyComponent(() => import('./components/rapportage/LeadAnalyticsSection.vue'), 'LeadAnalyticsSection')
+const ResidentViewSection = lazyComponent(() => import('./components/ResidentViewSection.vue'), 'ResidentViewSection')
+const RoutingSuggestionSection = lazyComponent(() => import('./components/RoutingSuggestionSection.vue'), 'RoutingSuggestionSection')
+const ClientSatisfactionSection = lazyComponent(() => import('./components/satisfaction/ClientSatisfactionSection.vue'), 'ClientSatisfactionSection')
+const SurveyResponseRateWidget = lazyComponent(() => import('./components/satisfaction/SurveyResponseRateWidget.vue'), 'SurveyResponseRateWidget')
+const SegmentEstimate = lazyComponent(() => import('./components/SegmentEstimate.vue'), 'SegmentEstimate')
+const SlaAttainmentBreakdownSection = lazyComponent(() => import('./components/sla/SlaAttainmentBreakdownSection.vue'), 'SlaAttainmentBreakdownSection')
+const TicketConversationSection = lazyComponent(() => import('./components/TicketConversationSection.vue'), 'TicketConversationSection')
+const TicketDecisionRoutes = lazyComponent(() => import('./components/tickets/TicketDecisionRoutes.vue'), 'TicketDecisionRoutes')
+const WooConversionSection = lazyComponent(() => import('./components/WooConversionSection.vue'), 'WooConversionSection')
+const XWikiArticleViewer = lazyComponent(() => import('./components/xwiki/XWikiArticleViewer.vue'), 'XWikiArticleViewer')
+const XWikiSidebarTabComponent = lazyComponent(() => import('./components/xwiki/XWikiSidebarTab.vue'), 'XWikiSidebarTabComponent')
+const XWikiWidgetComponent = lazyComponent(() => import('./components/xwiki/XWikiWidget.vue'), 'XWikiWidgetComponent')
+const BlastWizardDialog = lazyComponent(() => import('./dialogs/BlastWizardDialog.vue'), 'BlastWizardDialog')
+const BrpClientCheckDialog = lazyComponent(() => import('./dialogs/BrpClientCheckDialog.vue'), 'BrpClientCheckDialog')
+const CampaignFormDialog = lazyComponent(() => import('./dialogs/CampaignFormDialog.vue'), 'CampaignFormDialog')
+const ClientCreateDialog = lazyComponent(() => import('./dialogs/ClientCreateDialog.vue'), 'ClientCreateDialog')
+const ContactCreateDialog = lazyComponent(() => import('./dialogs/ContactCreateDialog.vue'), 'ContactCreateDialog')
+const ContactImportDialog = lazyComponent(() => import('./dialogs/ContactImportDialog.vue'), 'ContactImportDialog')
+const ContactLogDialog = lazyComponent(() => import('./dialogs/ContactLogDialog.vue'), 'ContactLogDialog')
+const JourneyFormDialog = lazyComponent(() => import('./dialogs/JourneyFormDialog.vue'), 'JourneyFormDialog')
+const LeadCreateDialog = lazyComponent(() => import('./dialogs/LeadCreateDialog.vue'), 'LeadCreateDialog')
+const LeadEditDialog = lazyComponent(() => import('./dialogs/LeadEditDialog.vue'), 'LeadEditDialog')
+const OrganisationEnrichDialog = lazyComponent(() => import('./dialogs/OrganisationEnrichDialog.vue'), 'OrganisationEnrichDialog')
+const RequestCreateDialog = lazyComponent(() => import('./dialogs/RequestCreateDialog.vue'), 'RequestCreateDialog')
+const TaxAuthorityExportDialog = lazyComponent(() => import('./dialogs/TaxAuthorityExportDialog.vue'), 'TaxAuthorityExportDialog')
+const TemplateFormDialog = lazyComponent(() => import('./dialogs/TemplateFormDialog.vue'), 'TemplateFormDialog')
+const TicketAnswerDialog = lazyComponent(() => import('./dialogs/TicketAnswerDialog.vue'), 'TicketAnswerDialog')
+const BulkChangeFieldModal = lazyComponent(() => import('./modals/BulkChangeFieldModal.vue'), 'BulkChangeFieldModal')
+const BulkFillFromKvkModal = lazyComponent(() => import('./modals/BulkFillFromKvkModal.vue'), 'BulkFillFromKvkModal')
+const ContactCaptureModal = lazyComponent(() => import('./modals/ContactCaptureModal.vue'), 'ContactCaptureModal')
+const EmailReceiptModal = lazyComponent(() => import('./modals/EmailReceiptModal.vue'), 'EmailReceiptModal')
+const LetterFromTemplateModal = lazyComponent(() => import('./modals/LetterFromTemplateModal.vue'), 'LetterFromTemplateModal')
+const LinkSubmissionToClientModal = lazyComponent(() => import('./modals/LinkSubmissionToClientModal.vue'), 'LinkSubmissionToClientModal')
+const PrintReceiptModal = lazyComponent(() => import('./modals/PrintReceiptModal.vue'), 'PrintReceiptModal')
+const SendQuoteModal = lazyComponent(() => import('./modals/SendQuoteModal.vue'), 'SendQuoteModal')
+const WebFormBindingModal = lazyComponent(() => import('./modals/WebFormBindingModal.vue'), 'WebFormBindingModal')
+const WebFormLinkFormsModal = lazyComponent(() => import('./modals/WebFormLinkFormsModal.vue'), 'WebFormLinkFormsModal')
+const WebFormPublishModal = lazyComponent(() => import('./modals/WebFormPublishModal.vue'), 'WebFormPublishModal')
+const PosCustomerSettingsView = lazyComponent(() => import('./views/admin/PosCustomerSettings.vue'), 'PosCustomerSettingsView')
+const BlastMonitorView = lazyComponent(() => import('./views/blasts/BlastMonitor.vue'), 'BlastMonitorView')
+const BlastPerformanceDashboardView = lazyComponent(() => import('./views/blasts/PerformanceDashboard.vue'), 'BlastPerformanceDashboardView')
+const MyBookingLinkView = lazyComponent(() => import('./views/bookings/MyBookingLink.vue'), 'MyBookingLinkView')
+const ResourceDetailView = lazyComponent(() => import('./views/bookings/ResourceDetail.vue'), 'ResourceDetailView')
+const ServiceDetailView = lazyComponent(() => import('./views/bookings/ServiceDetail.vue'), 'ServiceDetailView')
+const BulkChangesView = lazyComponent(() => import('./views/bulk/BulkChanges.vue'), 'BulkChangesView')
+const ContractInvoicingSection = lazyComponent(() => import('./views/contracts/ContractInvoicingSection.vue'), 'ContractInvoicingSection')
+const MyWorkWidget = lazyComponent(() => import('./views/dashboard/widgets/MyWorkWidget.vue'), 'MyWorkWidget')
+const NaviAnalyticsWidget = lazyComponent(() => import('./views/dashboard/widgets/NaviAnalyticsWidget.vue'), 'NaviAnalyticsWidget')
+const ReportExportPanel = lazyComponent(() => import('./views/dashboard/widgets/ReportExportPanel.vue'), 'ReportExportPanel')
+const XWikiDashboardWidget = lazyComponent(() => import('./views/dashboard/widgets/XWikiDashboardWidget.vue'), 'XWikiDashboardWidget')
+const ExportDestinationFormView = lazyComponent(() => import('./views/export/ExportDestinationForm.vue'), 'ExportDestinationFormView')
+const ExportDestinationsView = lazyComponent(() => import('./views/export/ExportDestinations.vue'), 'ExportDestinationsView')
+const ExportJobFormView = lazyComponent(() => import('./views/export/ExportJobForm.vue'), 'ExportJobFormView')
+const ExportJobsView = lazyComponent(() => import('./views/export/ExportJobs.vue'), 'ExportJobsView')
+const ExportRunDetailView = lazyComponent(() => import('./views/export/ExportRunDetail.vue'), 'ExportRunDetailView')
+const ExportRunsView = lazyComponent(() => import('./views/export/ExportRuns.vue'), 'ExportRunsView')
+const FeaturesRoadmapView = lazyComponent(() => import('./views/FeaturesRoadmapView.vue'), 'FeaturesRoadmapView')
+const FlowDetailSidebar = lazyComponent(() => import('./views/flows/FlowDetailSidebar.vue'), 'FlowDetailSidebar')
+const ForecastDashboardView = lazyComponent(() => import('./views/forecast/ForecastDashboard.vue'), 'ForecastDashboardView')
+const ForecastTrendView = lazyComponent(() => import('./views/forecast/ForecastTrend.vue'), 'ForecastTrendView')
+const LeadForecastTab = lazyComponent(() => import('./views/leads/LeadForecastTab.vue'), 'LeadForecastTab')
+const LeadListView = lazyComponent(() => import('./views/leads/LeadList.vue'), 'LeadListView')
+const LoyaltyAccountCreationView = lazyComponent(() => import('./views/loyalty/LoyaltyAccountCreation.vue'), 'LoyaltyAccountCreationView')
+const CampaignReportView = lazyComponent(() => import('./views/marketing/CampaignReport.vue'), 'CampaignReportView')
+const CompetitorWatchesView = lazyComponent(() => import('./views/marketing/CompetitorWatches.vue'), 'CompetitorWatchesView')
+const KeywordIntelligenceView = lazyComponent(() => import('./views/marketing/KeywordIntelligence.vue'), 'KeywordIntelligenceView')
+const SearchQueriesView = lazyComponent(() => import('./views/marketing/SearchQueries.vue'), 'SearchQueriesView')
+const WeeklyReviewView = lazyComponent(() => import('./views/marketing/WeeklyReview.vue'), 'WeeklyReviewView')
+const MessagingConversationSection = lazyComponent(() => import('./views/messaging/MessagingConversationSection.vue'), 'MessagingConversationSection')
+const PipelineBoardView = lazyComponent(() => import('./views/pipeline/PipelineBoard.vue'), 'PipelineBoardView')
+const PosRefundFormView = lazyComponent(() => import('./views/pos/PosRefundForm.vue'), 'PosRefundFormView')
+const PosTransactionFormView = lazyComponent(() => import('./views/pos/PosTransactionForm.vue'), 'PosTransactionFormView')
+const ProspectsView = lazyComponent(() => import('./views/prospects/ProspectsView.vue'), 'ProspectsView')
+const LeadAgingWidget = lazyComponent(() => import('./views/rapportage/LeadAgingWidget.vue'), 'LeadAgingWidget')
+const PipelineFunnelWidget = lazyComponent(() => import('./views/rapportage/PipelineFunnelWidget.vue'), 'PipelineFunnelWidget')
+const SourcePerformanceWidget = lazyComponent(() => import('./views/rapportage/SourcePerformanceWidget.vue'), 'SourcePerformanceWidget')
+const WinLossWidget = lazyComponent(() => import('./views/rapportage/WinLossWidget.vue'), 'WinLossWidget')
+const RequestConversionSection = lazyComponent(() => import('./views/requests/RequestConversionSection.vue'), 'RequestConversionSection')
+const RetentionReviewView = lazyComponent(() => import('./views/settings/RetentionReview.vue'), 'RetentionReviewView')
+const SocialAccountsView = lazyComponent(() => import('./views/social/SocialAccountsView.vue'), 'SocialAccountsView')
+const SocialPerformanceView = lazyComponent(() => import('./views/social/SocialPerformanceView.vue'), 'SocialPerformanceView')
+const SocialPostFormView = lazyComponent(() => import('./views/social/SocialPostFormView.vue'), 'SocialPostFormView')
+const MobileTimerView = lazyComponent(() => import('./views/timer/MobileTimer.vue'), 'MobileTimerView')
+const WerkplekClientSelect = lazyComponent(() => import('./views/werkplek/widgets/WerkplekClientSelect.vue'), 'WerkplekClientSelect')
+const WerkplekHeaderActions = lazyComponent(() => import('./views/werkplek/widgets/WerkplekHeaderActions.vue'), 'WerkplekHeaderActions')
 
 /*
  * Grid metadata required for every kind:"widget" entry by the ADR-036
