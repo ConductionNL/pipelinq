@@ -19,7 +19,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/booking-handler-reads-own-booking/specs/register-access/spec.md#requirement-the-handler-of-a-booking-reads-and-updates-it
+ * @spec openspec/specs/register-access/spec.md#requirement-the-handler-of-a-booking-reads-and-updates-it
  */
 
 declare(strict_types=1);
