@@ -70,6 +70,7 @@ class VoorbeeldzakenExampleSetTest extends TestCase {
 				'mvz-client-groenewijken'        => '6b766b00-0000-4000-8003-000000000003',
 				'mvz-client-energiekwesterbroek' => '6b766b00-0000-4000-8003-000000000004',
 				'mvz-client-zuiddrecht'          => '6b766b00-0000-4000-8003-000000000005',
+				'mvz-client-koepel'              => '6b766b00-0000-4000-8003-000000000006',
 				'mvz-client-esther'              => '6b766b00-0000-4000-8004-000000000001',
 			],
 			actual: $refs
@@ -102,4 +103,25 @@ class VoorbeeldzakenExampleSetTest extends TestCase {
 		self::assertSame(expected: 'false', actual: ($config['walkthrough_autostart'] ?? null));
 		self::assertSame(expected: '1', actual: ($config['setup_dismissed_version'] ?? null));
 	}//end testTheAppSettings()
+
+	/**
+	 * The koepel of board rijkshuisstijl/PqOrganisation: Femke keeps the relation, Hanna Veldkamp is the fixed contact of four.
+	 *
+	 * @return void
+	 */
+	public function testTheKoepelHasItsContactsAndItsConsultationResponse(): void {
+		$objects  = $this->set()['objects'];
+		$clientId = '{{object:mvz-client-koepel.id}}';
+		$byKey    = array_column($objects, null, 'key');
+
+		self::assertSame(expected: '{{cast:femke.uid}}', actual: $byKey['mvz-client-koepel']['data']['accountOwner']);
+
+		$contacts = array_values(array_filter($objects, static fn (array $o): bool => $o['schema'] === 'contact' && $o['data']['client'] === $clientId));
+		self::assertCount(expectedCount: 4, haystack: $contacts);
+		$main = array_values(array_filter($contacts, static fn (array $o): bool => $o['data']['mainContact'] === true));
+		self::assertSame(expected: ['{{cast:hanna.displayName}}'], actual: array_map(static fn (array $o): string => $o['data']['name'], $main));
+
+		self::assertStringContainsString(needle: 'Wdto', haystack: $byKey['mvz-moment-hanna-consultatie']['data']['title']);
+		self::assertSame(expected: $clientId, actual: $byKey['mvz-moment-hanna-consultatie']['data']['client']);
+	}//end testTheKoepelHasItsContactsAndItsConsultationResponse()
 }//end class

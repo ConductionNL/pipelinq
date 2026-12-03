@@ -1,6 +1,6 @@
 {
 	"set": "voorbeeldzaken",
-	"$comment": "pipelinq's part of the Voorbeeldzaken example set: the relations of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. A ministry has no sales, so there are no leads, quotes or pipeline: its relations are the five organisations of OpenRegister's cast (Dagblad De Voorbode, Tweede Kamer der Voorbeeldstaten, Stichting Groene Wijken Voorbeeldstad, Coöperatie Energiek Westerbroek U.A. and Gemeente Zuiddrecht) with their contacts, and resident Esther van Dam as a person. Nine contact moments of the last week fit the ministry's public-information desk: Esther asks after her Woo request MVZ-2026-1187 (Dossiq's fragment holds the case), journalist Rik Hofman hears his Woo term is extended, the committee clerk warns that Kamerlid Overdam's questions fall due in five working days (an open request with a deadline), Groene Wijken asks when its subsidy decision comes, Energiek Westerbroek has its preliminary talk and Gemeente Zuiddrecht replies to the consultation on the policy note. Three follow-up tasks are open for Femke de Wit, Yasmin Bouzid and Lieke Brouwer, and two object notes sit on the press and parliament relations. Each client carries the masterEntityRef Dossiq's voorbeeldzaken fragment gives it (organisations 6b766b00-0000-4000-8003-0000000000NN, persons 6b766b00-0000-4000-8004-0000000000NN), so a relation's Zaken card lists its cases. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the case handlers the CRM group, all staff readers, and keeps the setup wizard and the tour out of the way.",
+	"$comment": "pipelinq's part of the Voorbeeldzaken example set: the relations of the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for workspace-demo's ministry setup. A ministry has no sales, so there are no leads, quotes or pipeline: its relations are the five organisations of OpenRegister's cast (Dagblad De Voorbode, Tweede Kamer der Voorbeeldstaten, Stichting Groene Wijken Voorbeeldstad, Coöperatie Energiek Westerbroek U.A. and Gemeente Zuiddrecht) with their contacts, and resident Esther van Dam as a person. Nine contact moments of the last week fit the ministry's public-information desk: Esther asks after her Woo request MVZ-2026-1187 (Dossiq's fragment holds the case), journalist Rik Hofman hears his Woo term is extended, the committee clerk warns that Kamerlid Overdam's questions fall due in five working days (an open request with a deadline), Groene Wijken asks when its subsidy decision comes, Energiek Westerbroek has its preliminary talk and Gemeente Zuiddrecht replies to the consultation on the policy note. Three follow-up tasks are open for Femke de Wit, Yasmin Bouzid and Lieke Brouwer, and two object notes sit on the press and parliament relations. Each client carries the masterEntityRef Dossiq's voorbeeldzaken fragment gives it (organisations 6b766b00-0000-4000-8003-0000000000NN, persons 6b766b00-0000-4000-8004-0000000000NN), so a relation's Zaken card lists its cases. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the case handlers the CRM group, all staff readers, and keeps the setup wizard and the tour out of the way. Koepel Digitale Gemeenten (voorbeeld), with Hanna Veldkamp as its contact for the Wdto, follows board rijkshuisstijl/PqOrganisation: its consultation response on the Wdto, questions about the implementation check, and the bestuurlijk overleg Femke de Wit prepares.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -251,6 +251,96 @@
 			}
 		},
 		{
+			"key": "mvz-client-koepel",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:koepel.name}}",
+				"type": "organization",
+				"legalForm": "vereniging",
+				"customerNumber": "REL-2026-0106",
+				"masterEntityRef": "6b766b00-0000-4000-8003-000000000006",
+				"email": "{{cast:koepel.email}}",
+				"website": "https://{{cast:koepel.website}}",
+				"address": "{{cast:koepel.address.street}} {{cast:koepel.address.number}}, {{cast:koepel.address.postcode}} {{cast:koepel.address.city}}",
+				"place": "{{cast:koepel.address.city}}",
+				"country": "NL",
+				"contactsUid": "{{cast:koepel.contactsUid}}",
+				"accountOwner": "{{cast:femke.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"description": "Fictieve koepelorganisatie van gemeenten (342 leden). Consultatiepartij en uitvoerder bij het wetsvoorstel digitale toegang overheidsdiensten (Wdto).",
+				"notes": "Standpunt in de consultatie: steunt het doel van de wet; vraagt 24 maanden invoeringstermijn in plaats van 18, een vangnet per gemeente in plaats van per dienst en een landelijke voorziening voor identificatie. Terugkoppeling per brief na het besluit van de minister; bestuurlijk overleg volgt."
+			}
+		},
+		{
+			"key": "mvz-contact-hanna",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:hanna.displayName}}",
+				"email": "{{cast:hanna.email}}",
+				"role": "{{cast:hanna.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-ruud",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:ruud.displayName}}",
+				"email": "{{cast:ruud.email}}",
+				"role": "{{cast:ruud.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:ruud.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-sanne-koepel",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:sannekoepel.displayName}}",
+				"email": "{{cast:sannekoepel.email}}",
+				"role": "{{cast:sannekoepel.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:sannekoepel.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
+			"key": "mvz-contact-pieter-koepel",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:pieterkoepel.displayName}}",
+				"email": "{{cast:pieterkoepel.email}}",
+				"role": "{{cast:pieterkoepel.function}}",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:pieterkoepel.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl"
+			}
+		},
+		{
 			"key": "mvz-client-esther",
 			"register": "pipelinq",
 			"schema": "client",
@@ -455,6 +545,66 @@
 			}
 		},
 		{
+			"key": "mvz-moment-hanna-consultatie",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Consultatiereactie op het wetsvoorstel Wdto",
+				"description": "Hanna Veldkamp stuurt de reactie van de koepel via de internetconsultatie, 1 van 23 reacties. Drie punten: invoeringstermijn van 24 maanden, vangnet per gemeente, landelijke identificatievoorziening. Verwerkt in versie 3 van de hoofdlijnennota (MVZ-2026-4021).",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"assignee": "{{cast:wouter.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-5 14:10}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-hanna.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-sanne-uitvoeringstoets",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vragen over de uitvoeringstoets",
+				"description": "Sanne Mulder vraagt welke gemeentelijke diensten onder de uitvoeringstoets van de Wdto vallen. Femke de Wit beantwoordt de vragen de volgende dag.",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:sannekoepel.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-13 11:20}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-sanne-koepel.id}}"
+			}
+		},
+		{
+			"key": "mvz-moment-hanna-overleg-plannen",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Bestuurlijk overleg over de invoeringstermijn ingepland",
+				"description": "Femke de Wit belt Hanna Veldkamp om het bestuurlijk overleg met directeur Ruud Bakker te plannen, na het besluit van de minister.",
+				"client": "{{object:mvz-client-koepel.id}}",
+				"contactsUid": "{{cast:hanna.contactsUid}}",
+				"assignee": "{{cast:femke.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-1 10:40}}",
+				"direction": "outbound",
+				"outcome": "handled",
+				"contact": "{{object:mvz-contact-hanna.id}}"
+			}
+		},
+		{
 			"key": "mvz-taak-esther-terugbellen",
 			"register": "pipelinq",
 			"schema": "crmTask",
@@ -505,6 +655,23 @@
 				"createdBy": "{{cast:lieke.uid}}",
 				"contactMomentSummary": "Stichting wil in het voorjaar starten en vraagt naar de datum van de beschikking."
 			}
+		},
+		{
+			"key": "mvz-taak-koepel-overleg",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Bestuurlijk overleg met de koepel voorbereiden",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:5 17:00}}",
+				"assigneeUserId": "{{cast:femke.uid}}",
+				"assigneeGroupId": "{{cast:woo.gid}}",
+				"clientId": "{{object:mvz-client-koepel.id}}",
+				"createdBy": "{{cast:femke.uid}}",
+				"contactMomentSummary": "Voorstel: 24 maanden invoeringstermijn overnemen in het wetsvoorstel; de koepel levert een overzicht van gemeenten die eerder kunnen."
+			}
 		}
 	],
 	"notes": [
@@ -524,6 +691,15 @@
 				"objectUuid": "{{object:mvz-client-voorbeeldkamer.id}}",
 				"message": "Uitstelberichten gaan via de griffier, nooit rechtstreeks naar het Kamerlid.",
 				"createdAt": "{{datetime:-7 10:00}}"
+			}
+		},
+		{
+			"key": "mvz-note-femke-koepel",
+			"data": {
+				"user": "{{cast:femke.uid}}",
+				"objectUuid": "{{object:mvz-client-koepel.id}}",
+				"message": "Hanna is het vaste contact voor de Wdto; Ruud Bakker alleen voor bestuurlijk overleg, via het secretariaat. Persvragen over de consultatie gaan naar Pieter Jansen.",
+				"createdAt": "{{datetime:-4 09:30}}"
 			}
 		}
 	]
