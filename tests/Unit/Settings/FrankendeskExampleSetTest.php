@@ -91,4 +91,24 @@ class FrankendeskExampleSetTest extends TestCase {
 		self::assertSame(expected: 'false', actual: ($config['walkthrough_autostart'] ?? null));
 		self::assertSame(expected: '1', actual: ($config['setup_dismissed_version'] ?? null));
 	}//end testTheTourAndWizardAreAnswered()
+	/**
+	 * Stadt Freiburg carries the master entity ref Dossiq's frankendesk set gives it, so the Zaken card lists its cases.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-data/spec.md#requirement-the-la-frankendesk-organisation-page-lists-the-organisations-cases
+	 */
+	public function testFreiburgCarriesTheMasterEntityRefOfItsCases(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/frankendesk.json'), true);
+
+		$client = null;
+		foreach ($set['objects'] as $object) {
+			if ($object['key'] === 'fd-client-freiburg') {
+				$client = $object['data'];
+			}
+		}
+
+		self::assertIsArray(actual: $client);
+		self::assertSame(expected: '6b766b00-0000-4000-8002-000000000087', actual: ($client['masterEntityRef'] ?? null));
+	}//end testFreiburgCarriesTheMasterEntityRefOfItsCases()
 }//end class

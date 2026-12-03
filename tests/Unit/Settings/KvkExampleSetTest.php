@@ -328,4 +328,39 @@ class KvkExampleSetTest extends TestCase {
 			actual: $open
 		);
 	}//end testSanneHasTheThreeKccQuestionsOfHerBoards()
+
+	/**
+	 * Nine counter bookings start today at the three Utrecht counters, three of them for an inschrijving, and
+	 * Sanne has exactly one: Fenna Roelofs at 11:00 at balie 2 (boards kvk/LpTeamLead and kvk/LpStart).
+	 *
+	 * @spec openspec/specs/kvk-example-set/spec.md#requirement-the-kvk-set-books-todays-counter-appointments-in-utrecht
+	 *
+	 * @return void
+	 */
+	public function testNineCounterBookingsStartToday(): void {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/kvk.json'), true);
+
+		$today = [];
+		foreach ($set['objects'] as $object) {
+			if ($object['schema'] === 'appointmentBooking' && str_starts_with(haystack: $object['data']['startAt'], needle: '{{datetime:0 ') === true) {
+				$today[$object['key']] = $object['data'];
+			}
+		}
+
+		self::assertCount(expectedCount: 9, haystack: $today);
+
+		$inschrijving = array_filter(array: $today, callback: static fn (array $b): bool => $b['serviceId'] === '{{object:kvk-dienst-inschrijving.id}}');
+		self::assertCount(expectedCount: 3, haystack: $inschrijving);
+
+		foreach ($today as $booking) {
+			self::assertStringEndsWith(suffix: 'KVK-kantoor Utrecht', string: $booking['location']);
+		}
+
+		$sanne = array_filter(array: $today, callback: static fn (array $b): bool => $b['assignee'] === '{{cast:sanneverhoeven.uid}}');
+		self::assertSame(expected: ['kvk-afspraak-fenna-inschrijving'], actual: array_keys($sanne));
+		$fenna = $sanne['kvk-afspraak-fenna-inschrijving'];
+		self::assertSame(expected: '{{object:kvk-client-fenna.id}}', actual: $fenna['customerId']);
+		self::assertSame(expected: '{{datetime:0 11:00}}', actual: $fenna['startAt']);
+		self::assertSame(expected: '{{object:kvk-resource-balie-2.id}}', actual: $fenna['resourceAssignments'][0]['resourceId']);
+	}//end testNineCounterBookingsStartToday()
 }//end class

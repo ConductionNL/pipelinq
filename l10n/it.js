@@ -2421,7 +2421,11 @@ OC.L10N.register(
         "The ticket's title.": "Il titolo del ticket.",
         "The ticket's status when the call arrived.": "Lo stato del ticket all'arrivo della chiamata.",
         "Last contact": "Ultimo contatto",
-        "No contact yet": "Ancora nessun contatto"
+        "No contact yet": "Ancora nessun contatto",
+        "New ticket from this mail": "Nuovo ticket da questa e-mail",
+        "New lead from this mail": "Nuovo lead da questa e-mail",
+        "Ticket created from the mail.": "Ticket creato dall’e-mail.",
+        "Lead created from the mail.": "Lead creato dall’e-mail."
     },
     "nplurals=2; plural=(n != 1);"
 )

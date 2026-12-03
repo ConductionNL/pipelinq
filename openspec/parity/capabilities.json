@@ -4743,7 +4743,7 @@
 					"openspec/specs/marketing-segmentation :: Segments Are Live, Not Frozen Lists"
 				],
 				"change": [
-					"openspec/changes/segment-groups-its-rules",
+					"openspec/changes/archive/2026-12-03-segment-groups-its-rules",
 					"openspec/changes/archive/2026-11-25-segment-last-contact-signal"
 				]
 			},

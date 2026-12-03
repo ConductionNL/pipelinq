@@ -105,6 +105,13 @@ webpackConfig.entry = {
 		import: path.join(__dirname, 'src', 'mailAddIn.js'),
 		filename: appId + '-mailAddIn.js',
 	},
+	// On Mail's page: offers pipelinq's New ticket / New lead dialogs to
+	// OpenRegister's Mail panel (mail-new-ticket-or-lead). Tiny on purpose;
+	// the dialog itself is an on-demand chunk.
+	mailCreateDialog: {
+		import: path.join(__dirname, 'src', 'mail-create-dialog.js'),
+		filename: appId + '-mail-create-dialog.js',
+	},
 }
 
 // @conduction/nextcloud-vue resolves normally from node_modules. To build
