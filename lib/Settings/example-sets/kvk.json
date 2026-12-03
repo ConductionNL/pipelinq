@@ -3,7 +3,7 @@
 	"after": [
 		"dossiq"
 	],
-	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. Sanne Verhoeven (registratie) has the three KCC questions of boards kvk/Dashboard and kvk/LpStart: KC-2026-2232 Tim Bos about the deregistratie letter (in progress, due today, so it is in her Vandaag eerst), KC-2026-2233 the notary's UBO question by mail and KC-2026-2234 Sem de Bruijn's callback request. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. manifest_delta gives the KCC of this story its own words in the navigation (Mijn verzoeken, Wachtrij KCC, Verzoeken, Personen, Ondernemingen; no Afspraken, no Gemeenten) the Relaties and Verzoeken page titles, the Personen and Ondernemingen views of the relations list (title, add button, count; an organisation row opens the organisation page) and the organisation page's breadcrumb back to Ondernemingen, and on a running call (an interaction ticket in progress) the buttons Doorverbinden and Terugbelverzoek with Contactmoment afronden as the primary action (board PqContactMoment), instead of the municipal Inwoners en bedrijven. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Each client carries the masterEntityRef Dossiq's kvk set gives the same company (6b766b00-0000-4000-8000-0000 plus the KVK number) or person (6b766b00-0000-4000-8001-0000000000nn: fenna 01, tim 02, sem 03), so the company page lists the company's cases from Dossiq (GET /api/clients/{id}/cases reads them by master entity). Install with `occ openregister:example-set:install kvk`.",
+	"$comment": "pipelinq's part of the kvk example set: the KCC of the demo. The eight companies of the cast are clients, Sem de Bruijn, Fenna Roelofs and Tim Bos are clients as persons, the other entrepreneurs are contacts of their company, with relationships between owners, directors, partners and the notary. KCC advisers esmee and bas handle the questions, as the boards PqContact and PqOnderneming draw them: KC-2026-2231, Esmée Vos on the phone with Tim Bos about the deregistratie letter (dossiq HR-2026-0388) and shielding his home address, with his earlier contact moments; the three contact moments of Groenwerk Van Dijk B.V. (UBO status from the notary, when the vof was deregistered, a new ID copy); registering as a zzp'er, a letter about dissolution, a missing uittreksel, turboliquidatie and an urgent shielding request after a threat, plus two complaints. Sanne Verhoeven (registratie) has the three KCC questions of boards kvk/Dashboard and kvk/LpStart: KC-2026-2232 Tim Bos about the deregistratie letter (in progress, due today, so it is in her Vandaag eerst), KC-2026-2233 the notary's UBO question by mail and KC-2026-2234 Sem de Bruijn's callback request. References are KC-<year>-<n>, given so the listener keeps them. Each question has its contact moments as interaction tickets on telefoon, e-mail, balie and chat. Request channels use the default channel tags (phone, email, counter, website). Each ticket about a dossiq case finds that case by its identifier (HR-2026-nnnn, dossiq's kvk set) with a lookup and links it: a request in caseReference, a contact moment in caseReferences with its primaryCaseReference, so KC-2026-2231 is filed on HR-2026-0388 and HR-2026-0393. The fragment installs after dossiq's (`after`), and needs it: a lookup that finds no case refuses the set. KC-2026-2108 (Mila's ID copy, HR-2026-0398) stays unlinked because dossiq's set has no such case. appConfig makes the cast's KCC group the CRM group and the BRP group; crm_read_group lets every KvK colleague (the cast's medewerkers group) read the parties, contact moments and indicators Dossiq's party panel shows, with no CRM write right. manifest_delta gives the KCC of this story its own words in the navigation (Mijn verzoeken, Wachtrij KCC, Verzoeken, Personen, Ondernemingen; no Afspraken, no Gemeenten) the Relaties and Verzoeken page titles, the Personen and Ondernemingen views of the relations list (title, add button, count; an organisation row opens the organisation page) and the organisation page's breadcrumb back to Ondernemingen, and on a running call (an interaction ticket in progress) the buttons Doorverbinden and Terugbelverzoek with Contactmoment afronden as the primary action (board PqContactMoment), instead of the municipal Inwoners en bedrijven. walkthrough_autostart false keeps the getting-started tour from covering the page for the cast on their first visit (it stays a replay in the user settings), and currency plus setup_dismissed_version mark the setup wizard answered, as in the Zuiddrecht set. Each client carries the masterEntityRef Dossiq's kvk set gives the same company (6b766b00-0000-4000-8000-0000 plus the KVK number) or person (6b766b00-0000-4000-8001-0000000000nn: fenna 01, tim 02, sem 03), so the company page lists the company's cases from Dossiq (GET /api/clients/{id}/cases reads them by master entity). Install with `occ openregister:example-set:install kvk`. Today's counter appointments in Utrecht: nine bookings at balie 1, 2 and 3 (three inschrijvingen), as board LpTeamLead counts them in 'afspraken balie vandaag'; Sanne Verhoeven has one, Fenna Roelofs at 11:00 at balie 2 (board LpStart), the others are Yusuf Demir's and Lotte de Graaf's.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -1655,6 +1655,474 @@
 				"occurredAt": "{{datetime:-4 13:30}}",
 				"complaintCategory": "service",
 				"slaDeadline": "{{datetime:38 17:00}}"
+			}
+		},
+		{
+			"key": "kvk-resource-balie-1",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Balie 1, KVK-kantoor Utrecht",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-resource-balie-2",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Balie 2, KVK-kantoor Utrecht",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-resource-balie-3",
+			"register": "pipelinq",
+			"schema": "appointmentResource",
+			"data": {
+				"name": "Balie 3, KVK-kantoor Utrecht",
+				"type": "room",
+				"skills": [],
+				"bookable": true,
+				"maxConcurrent": 1,
+				"status": "active",
+				"workingHours": [
+					{
+						"day": "monday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "tuesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "wednesday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "thursday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					},
+					{
+						"day": "friday",
+						"openTime": "08:30",
+						"closeTime": "17:00"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-dienst-inschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Inschrijving aan de balie",
+				"description": "Een onderneming of rechtspersoon inschrijven in het Handelsregister, met controle van de identiteit en de handtekening.",
+				"durationMinutes": 30,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 0,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"room"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active"
+			}
+		},
+		{
+			"key": "kvk-dienst-wijziging",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Wijziging doorgeven aan de balie",
+				"description": "Een wijziging in het Handelsregister doorgeven, zoals een nieuwe bestuurder, een ander adres of een omzetting.",
+				"durationMinutes": 20,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 0,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"room"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active"
+			}
+		},
+		{
+			"key": "kvk-dienst-uitschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentService",
+			"data": {
+				"name": "Uitschrijving aan de balie",
+				"description": "Een onderneming uitschrijven of een uitschrijving bespreken, met de stukken die erbij horen.",
+				"durationMinutes": 20,
+				"bufferBeforeMinutes": 0,
+				"bufferAfterMinutes": 0,
+				"bookableOnline": true,
+				"requiredResourceTypes": [
+					"room"
+				],
+				"requiresDeposit": false,
+				"cancellationPolicy": "free",
+				"currency": "EUR",
+				"status": "active"
+			}
+		},
+		{
+			"key": "kvk-afspraak-sem-inschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-sem.id}}",
+				"serviceId": "{{object:kvk-dienst-inschrijving.id}}",
+				"startAt": "{{datetime:0 08:45}}",
+				"endAt": "{{datetime:0 09:15}}",
+				"status": "completed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Geboekt via Mijn KVK",
+						"changedAt": "{{datetime:-6 20:12}}"
+					},
+					{
+						"status": "completed",
+						"reason": "Afgehandeld aan de balie",
+						"changedAt": "{{datetime:0 09:12}}",
+						"changedBy": "{{cast:yusuf.uid}}"
+					}
+				],
+				"source": "portal",
+				"subject": "Inschrijving eenmanszaak",
+				"location": "Balie 1, KVK-kantoor Utrecht",
+				"assignee": "{{cast:yusuf.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-1.id}}",
+						"startAt": "{{datetime:0 08:45}}",
+						"endAt": "{{datetime:0 09:15}}"
+					}
+				],
+				"notes": "Sem de Bruijn start als zelfstandig webdesigner. Inschrijving gedaan, zaak HR-2026-0414 staat in de wachtrij."
+			}
+		},
+		{
+			"key": "kvk-afspraak-groenwerkbv-wijziging",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-groenwerkbv.id}}",
+				"serviceId": "{{object:kvk-dienst-wijziging.id}}",
+				"startAt": "{{datetime:0 09:30}}",
+				"endAt": "{{datetime:0 09:50}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Telefonisch geboekt",
+						"changedAt": "{{datetime:-3 10:40}}"
+					}
+				],
+				"source": "phone",
+				"subject": "Omzetting vof naar bv: aandeelhoudersregister",
+				"location": "Balie 3, KVK-kantoor Utrecht",
+				"assignee": "{{cast:lotte.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-3.id}}",
+						"startAt": "{{datetime:0 09:30}}",
+						"endAt": "{{datetime:0 09:50}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-afspraak-kwakkel-wijziging",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-kwakkel.id}}",
+				"serviceId": "{{object:kvk-dienst-wijziging.id}}",
+				"startAt": "{{datetime:0 10:00}}",
+				"endAt": "{{datetime:0 10:20}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Telefonisch geboekt",
+						"changedAt": "{{datetime:-2 14:05}}"
+					}
+				],
+				"source": "phone",
+				"subject": "Deponering jaarrekening 2025",
+				"location": "Balie 3, KVK-kantoor Utrecht",
+				"assignee": "{{cast:lotte.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-3.id}}",
+						"startAt": "{{datetime:0 10:00}}",
+						"endAt": "{{datetime:0 10:20}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-afspraak-buurtkracht-wijziging",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-buurtkracht.id}}",
+				"serviceId": "{{object:kvk-dienst-wijziging.id}}",
+				"startAt": "{{datetime:0 10:30}}",
+				"endAt": "{{datetime:0 10:50}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Geboekt via Mijn KVK",
+						"changedAt": "{{datetime:-4 19:30}}"
+					}
+				],
+				"source": "portal",
+				"subject": "Bestuurswijziging stichting",
+				"location": "Balie 1, KVK-kantoor Utrecht",
+				"assignee": "{{cast:yusuf.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-1.id}}",
+						"startAt": "{{datetime:0 10:30}}",
+						"endAt": "{{datetime:0 10:50}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-afspraak-fenna-inschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-fenna.id}}",
+				"serviceId": "{{object:kvk-dienst-inschrijving.id}}",
+				"startAt": "{{datetime:0 11:00}}",
+				"endAt": "{{datetime:0 11:30}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Geboekt via Mijn KVK",
+						"changedAt": "{{datetime:-5 21:02}}"
+					}
+				],
+				"source": "portal",
+				"subject": "Inschrijving eenmanszaak",
+				"location": "Balie 2, KVK-kantoor Utrecht",
+				"assignee": "{{cast:sanneverhoeven.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-2.id}}",
+						"startAt": "{{datetime:0 11:00}}",
+						"endAt": "{{datetime:0 11:30}}"
+					}
+				],
+				"notes": "Fenna Roelofs schrijft Bakkerij De Gouden Korst in (HR-2026-0412). Identiteitsbewijs en huurcontract meenemen."
+			}
+		},
+		{
+			"key": "kvk-afspraak-tim-uitschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-tim.id}}",
+				"serviceId": "{{object:kvk-dienst-uitschrijving.id}}",
+				"startAt": "{{datetime:0 13:00}}",
+				"endAt": "{{datetime:0 13:20}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Telefonisch geboekt",
+						"changedAt": "{{datetime:0 09:20}}"
+					}
+				],
+				"source": "phone",
+				"subject": "Voorgenomen uitschrijving: facturen laten zien",
+				"location": "Balie 1, KVK-kantoor Utrecht",
+				"assignee": "{{cast:yusuf.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-1.id}}",
+						"startAt": "{{datetime:0 13:00}}",
+						"endAt": "{{datetime:0 13:20}}"
+					}
+				],
+				"notes": "Tim Bos laat zijn facturen van oktober en november zien (zaak HR-2026-0388, KC-2026-2229)."
+			}
+		},
+		{
+			"key": "kvk-afspraak-nordlicht-inschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-nordlicht.id}}",
+				"serviceId": "{{object:kvk-dienst-inschrijving.id}}",
+				"startAt": "{{datetime:0 13:30}}",
+				"endAt": "{{datetime:0 14:00}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Telefonisch geboekt",
+						"changedAt": "{{datetime:-7 11:15}}"
+					}
+				],
+				"source": "phone",
+				"subject": "Inschrijving nevenvestiging",
+				"location": "Balie 3, KVK-kantoor Utrecht",
+				"assignee": "{{cast:lotte.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-3.id}}",
+						"startAt": "{{datetime:0 13:30}}",
+						"endAt": "{{datetime:0 14:00}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-afspraak-notariskantoor-wijziging",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-notariskantoor.id}}",
+				"serviceId": "{{object:kvk-dienst-wijziging.id}}",
+				"startAt": "{{datetime:0 14:30}}",
+				"endAt": "{{datetime:0 14:50}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Aan de balie ingepland",
+						"changedAt": "{{datetime:-1 16:45}}"
+					}
+				],
+				"source": "walk-in",
+				"subject": "Stukken omzetting Groenwerk",
+				"location": "Balie 1, KVK-kantoor Utrecht",
+				"assignee": "{{cast:yusuf.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-1.id}}",
+						"startAt": "{{datetime:0 14:30}}",
+						"endAt": "{{datetime:0 14:50}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-afspraak-groenwerkvof-uitschrijving",
+			"register": "pipelinq",
+			"schema": "appointmentBooking",
+			"data": {
+				"customerId": "{{object:kvk-client-groenwerkvof.id}}",
+				"serviceId": "{{object:kvk-dienst-uitschrijving.id}}",
+				"startAt": "{{datetime:0 15:00}}",
+				"endAt": "{{datetime:0 15:20}}",
+				"status": "confirmed",
+				"statusHistory": [
+					{
+						"status": "confirmed",
+						"reason": "Geboekt via Mijn KVK",
+						"changedAt": "{{datetime:-2 08:55}}"
+					}
+				],
+				"source": "portal",
+				"subject": "Uitschrijving vof na omzetting",
+				"location": "Balie 3, KVK-kantoor Utrecht",
+				"assignee": "{{cast:lotte.uid}}",
+				"resourceAssignments": [
+					{
+						"stepIndex": 0,
+						"resourceId": "{{object:kvk-resource-balie-3.id}}",
+						"startAt": "{{datetime:0 15:00}}",
+						"endAt": "{{datetime:0 15:20}}"
+					}
+				]
 			}
 		}
 	]

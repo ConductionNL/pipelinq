@@ -119,3 +119,39 @@ tabs and card titles, and MUST NOT change the page for an install without the se
 
 - **GIVEN** an install without the `frankendesk` example set
 - **THEN** `manifest_delta` is unset and the client page is as before
+
+### Requirement: The frankendesk example set gives the organisation its contact moments and notes as board PqOrganisation draws them
+
+The `frankendesk` example set MUST seed six contact moments for Stadt Freiburg, each with a contact person and a
+channel the organisation page's feed maps, and two notes on the organisation. Its `manifest_delta` MUST show the newest
+four moments with the channel as a pill, and MUST NOT change the page for an install without the set.
+
+#### Scenario: Inês reads the contact moments of Stadt Freiburg
+
+- **GIVEN** the `frankendesk` example set is installed
+- **WHEN** Inês opens Stadt Freiburg
+- **THEN** the Contactmomenten tab counts 6
+- **AND** the overview's Contactmomenten card lists the newest four, with the pills Chat, E-mail, Gesprek and Telefoon
+- **AND** the card has a link Alles to the Contactmomenten tab
+
+#### Scenario: Inês reads the notes on Stadt Freiburg
+
+- **GIVEN** the `frankendesk` example set is installed
+- **WHEN** Inês opens Stadt Freiburg
+- **THEN** the Notities card shows her note of yesterday 16:40 and Sofia Oliveira's note of day -5
+
+#### Scenario: Another install keeps its feed
+
+- **GIVEN** an install without the `frankendesk` example set
+- **THEN** the client page's contact moments feed is as before
+
+### Requirement: The La Frankendesk organisation page lists the organisation's cases
+
+The `frankendesk` example set SHALL give client Stadt Freiburg the master entity ref Dossiq's frankendesk set gives the
+same organisation, so the organisation page's Zaken card lists its cases.
+
+#### Scenario: Inês opens Stadt Freiburg
+
+- **GIVEN** Dossiq's and Pipelinq's `frankendesk` example sets are installed
+- **WHEN** Inês opens the organisation page of Stadt Freiburg
+- **THEN** the Zaken card lists 2026-0412, 2026-0401 and 2026-0420

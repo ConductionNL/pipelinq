@@ -2420,7 +2420,11 @@
         "The ticket's title.": "El título del ticket.",
         "The ticket's status when the call arrived.": "El estado del ticket cuando llegó la llamada.",
         "Last contact": "Último contacto",
-        "No contact yet": "Aún sin contacto"
+        "No contact yet": "Aún sin contacto",
+        "New ticket from this mail": "Nuevo ticket a partir de este correo",
+        "New lead from this mail": "Nuevo cliente potencial a partir de este correo",
+        "Ticket created from the mail.": "Ticket creado a partir del correo.",
+        "Lead created from the mail.": "Cliente potencial creado a partir del correo."
     },
     "plurals": null
 }
