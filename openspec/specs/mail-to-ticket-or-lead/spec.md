@@ -30,6 +30,8 @@ page only for a signed-in user. The dialog SHALL open with the mail's values
 filled in. When the sender's address belongs to a pipelinq contact the dialog
 SHALL pick that contact and its client. A lead SHALL be put in the default sales
 pipeline. The person SHALL be able to change every filled-in value before saving.
+Each offered dialog SHALL carry the schema's name in the reader's language as its
+`title`, which the panel uses to title the schema's section.
 
 #### Scenario: A ticket from a known sender
 - **GIVEN** a mail from anna@bakkerij-korenschoof.nl with subject "Vraag over mijn factuur", and Anna is a pipelinq contact of client Bakkerij de Korenschoof
@@ -41,6 +43,11 @@ pipeline. The person SHALL be able to change every filled-in value before saving
 - **GIVEN** a mail with subject "Offerte 40 taarten"
 - **WHEN** the person presses "New Lead from this mail" and saves the dialog
 - **THEN** an open lead "Offerte 40 taarten" with source email MUST exist in the default sales pipeline
+
+#### Scenario: The sections read in the reader's language
+- **GIVEN** a person whose Nextcloud language has a pipelinq translation for "Ticket" and "Lead"
+- **WHEN** the person opens OpenRegister's panel on a mail
+- **THEN** the ticket and lead sections MUST be titled with those translations, not the schemas' stored English titles
 
 #### Scenario: The dialog is closed without saving
 - **WHEN** the person closes the dialog without saving

@@ -9,7 +9,26 @@
  * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
  */
 
+import { translate as t } from '@nextcloud/l10n'
+
 export const MAIL_CREATE_KINDS = ['ticket', 'lead']
+
+/**
+ * The kind's name in the reader's language. OpenRegister's Mail panel titles
+ * the schema's section with it instead of the schema's stored English title.
+ *
+ * @param {string} kind `ticket` or `lead`.
+ * @return {string|null} The name, or null for another schema.
+ */
+export function mailCreateTitle(kind) {
+	if (kind === 'ticket') {
+		return t('pipelinq', 'Ticket')
+	}
+	if (kind === 'lead') {
+		return t('pipelinq', 'Lead')
+	}
+	return null
+}
 
 /**
  * The form shows the fields in the order given, the mail's text in a

@@ -32,7 +32,7 @@ vi.mock('../../src/pinia.js', () => ({ default: {} }))
 vi.mock('../../src/registry.js', () => ({ default: {} }))
 vi.mock('../../src/manifest.json', () => ({ default: { pages: [] } }))
 
-const { MAIL_CREATE_KINDS, actionFromMail, mailCreateAction } = await import('../../src/mailCreateDialog/kinds.js')
+const { MAIL_CREATE_KINDS, actionFromMail, mailCreateAction, mailCreateTitle } = await import('../../src/mailCreateDialog/kinds.js')
 const { defaultLeadPipeline, senderAddress, senderParty } = await import('../../src/mailCreateDialog/mailContext.js')
 const { installPageContext, mailValues, openMailCreateDialog } = await import('../../src/mailCreateDialog/openMailCreateDialog.js')
 
@@ -62,6 +62,12 @@ describe('the Mail entry', () => {
 		expect(entries.map((entry) => [entry.register, entry.schema])).toEqual([['pipelinq', 'ticket'], ['pipelinq', 'lead']])
 		expect(entries.every((entry) => typeof entry.open === 'function')).toBe(true)
 		expect(MAIL_CREATE_KINDS).toEqual(['ticket', 'lead'])
+	})
+
+	it('names each section in the reader\'s language', async () => {
+		const entries = window.OCA.OpenRegister.mailCreateDialogs
+		expect(entries.map((entry) => entry.title)).toEqual(['Ticket', 'Lead'])
+		expect(mailCreateTitle('contact')).toBeNull()
 	})
 })
 
