@@ -726,9 +726,10 @@ test.describe('Blasts ledger and wizard', () => {
 /* ══════════════════════════════════════════════════════════════════════════
  * Segments and Templates — marketing-segments-ui-repair (pipelinq#773).
  *
- * `SegmentFormDialog.vue` hosts the rule-tree editor (`SegmentBuilder.vue`
- * over nc-vue's `CnConditionGroupEditor`) as a modal in the Segments index page's form-dialog
- * slot, opened by the page's Add button and its row Edit action.
+ * The Segments index page's built-in form, declared in the manifest
+ * (segment-form-dialog-as-manifest-config): the rules are nc-vue's
+ * conditionGroup field over `CnConditionGroupEditor`, with `SegmentEstimate`
+ * under it, opened by the page's Add button and its row Edit action.
  * ══════════════════════════════════════════════════════════════════════════ */
 test.describe('Segments', () => {
 	// @e2e openspec/specs/marketing-ui/spec.md#visual-rule-tree-with-live-validation
@@ -753,7 +754,7 @@ test.describe('Segments', () => {
 
 		await dialog.getByLabel('Segment name').fill('E2E gate-19 segment')
 
-		const builder = dialog.locator('.segment-builder')
+		const builder = dialog.locator('.cn-form-dialog__condition-group-wrapper')
 		await expect(builder).toBeVisible({ timeout: 20000 })
 		const saveButton = dialog.getByRole('button', { name: 'Create segment' })
 
@@ -764,7 +765,7 @@ test.describe('Segments', () => {
 		// the footer says why, with no error on the row.
 		await builder.getByRole('button', { name: 'Add condition' }).click()
 		await expect(dialog).toContainText(
-			'Complete or remove the unfinished conditions.',
+			'Complete every condition, or remove it.',
 		)
 		await expect(builder.locator('.cn-condition-row__error')).toHaveCount(0)
 		await expect(saveButton).toBeDisabled()
@@ -781,7 +782,7 @@ test.describe('Segments', () => {
 		// A boolean field defaults to Yes, so the condition is complete. The
 		// debounced preview (400ms) validates it, Save enables, and the estimate
 		// renders as "Estimated members: N".
-		await expect(builder.locator('.segment-builder__estimate')).toContainText(
+		await expect(dialog.locator('.segment-estimate__note')).toContainText(
 			'Estimated members:',
 			{ timeout: 10000 },
 		)
@@ -805,7 +806,7 @@ test.describe('Segments', () => {
 
 		const dialog = page.getByRole('dialog', { name: 'New segment' })
 		await expect(dialog).toBeVisible({ timeout: 20000 })
-		const builder = dialog.locator('.segment-builder')
+		const builder = dialog.locator('.cn-form-dialog__condition-group-wrapper')
 		await expect(builder).toBeVisible({ timeout: 20000 })
 
 		await builder.getByRole('button', { name: 'Add condition' }).click()
@@ -819,7 +820,7 @@ test.describe('Segments', () => {
 		await expect(inner.getByText('How the conditions combine')).toBeVisible()
 		await expect(inner.getByRole('button', { name: 'Remove group' })).toBeVisible()
 		await expect(inner.getByRole('button', { name: 'Add group' })).toHaveCount(0)
-		await expect(builder.locator('.segment-builder__estimate')).toContainText(
+		await expect(dialog.locator('.segment-estimate__note')).toContainText(
 			'Complete every condition to see the estimate.',
 		)
 

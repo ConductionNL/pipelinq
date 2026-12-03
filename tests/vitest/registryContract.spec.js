@@ -10,7 +10,8 @@
  *    or a handler function.
  *  - every widget entry carries the grid metadata CnAppRoot's validator wants.
  *  - every component / handler name the bundled manifest and its fragments
- *    use resolves to a registry entry.
+ *    use resolves to a registry entry (hint widgets and a condition group's
+ *    fields and operators included).
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -19,7 +20,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 const SRC = resolve(__dirname, '../../src')
 const KINDS = ['page', 'modal', 'widget', 'section', 'handler', 'create-override']
-const REFERENCE_KEYS = /^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride)$/
+const REFERENCE_KEYS = /^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride|hintWidget)$/
 
 let registry
 
@@ -42,6 +43,14 @@ function manifestReferences() {
 			for (const [key, value] of Object.entries(node)) {
 				if (REFERENCE_KEYS.test(key) && typeof value === 'string') {
 					refs.add(value)
+				}
+				// A condition-group field names its fields and operators functions.
+				if (key === 'conditionGroup' && value && typeof value === 'object') {
+					for (const name of [value.fields, value.operators]) {
+						if (typeof name === 'string') {
+							refs.add(name)
+						}
+					}
 				}
 				walk(value)
 			}
