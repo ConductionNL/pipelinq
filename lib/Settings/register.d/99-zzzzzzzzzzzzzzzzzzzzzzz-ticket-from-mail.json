@@ -1,0 +1,30 @@
+{
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "configuration": {
+          "linkedTypes": [
+            "deck",
+            "flow",
+            "time-tracker",
+            "xwiki",
+            "email",
+            "calendar",
+            "forms",
+            "mail"
+          ],
+          "mailObjectTemplate": {
+            "ticketType": "request",
+            "channel": "email",
+            "status": "new",
+            "priority": "normal",
+            "title": "{{subject}}",
+            "occurredAt": "{{datetime}}",
+            "description": "From: {{senderName}} <{{sender}}>\nReceived: {{date}}\nMail: {{mailRef}}\n\n{{preview}}"
+          }
+        }
+      }
+    }
+  }
+}

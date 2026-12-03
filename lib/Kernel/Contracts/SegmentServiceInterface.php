@@ -207,7 +207,7 @@ interface SegmentServiceInterface {
 	 *
 	 * Backs the SegmentEdit page (marketing-segments-ui-repair): a marketer
 	 * changes the name, description or rule tree of a saved Segment through
-	 * SegmentBuilder, and the tree is re-validated with the same
+	 * the segment form, and the tree is re-validated with the same
 	 * `validateRules()` path `createSegment()` uses before anything is
 	 * persisted. Fields omitted from `$payload` keep their existing value
 	 * so a partial edit (e.g. name only) does not clobber the rule tree.

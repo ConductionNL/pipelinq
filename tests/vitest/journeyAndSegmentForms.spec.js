@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The journey form (defaults, loading a journey, the saved journey and the flow
- * engine warning) and the segment form (audience, rule state hints, loading and
- * saving), mounted with their services doubled.
+ * engine warning), mounted with its services doubled. The segment form is
+ * manifest config since segment-form-dialog-as-manifest-config.
  *
  * @spec openspec/specs/marketing-integrated-campaigns/spec.md
  */
@@ -37,11 +37,9 @@ vi.mock('@nextcloud/dialogs', () => ({
 }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('../../src/services/journeysApi.js', () => ({ fetchJourney: vi.fn(), saveJourney: vi.fn() }))
-vi.mock('../../src/components/SegmentBuilder.vue', () => ({ default: stub('SegmentBuilder') }))
 
 const journeys = await import('../../src/services/journeysApi.js')
 const { default: JourneyFormDialog } = await import('../../src/dialogs/JourneyFormDialog.vue')
-const { default: SegmentFormDialog } = await import('../../src/dialogs/SegmentFormDialog.vue')
 
 /**
  * Mount a hosted dialog, open, and let it load.
@@ -124,72 +122,3 @@ describe('JourneyFormDialog', () => {
 	})
 })
 
-describe('SegmentFormDialog', () => {
-	it('opens blank, and hints what is missing before it can be saved', async () => {
-		const w = await openDialog(SegmentFormDialog)
-		expect([w.vm.isEditing, w.vm.entityTypeOption.value, w.vm.canSave]).toEqual([false, 'contact', false])
-		expect(w.vm.saveHint).toBe('Give the segment a name.')
-		w.vm.model.name = 'Active'
-		expect(w.vm.saveHint).toBe('Add at least one condition.')
-		w.vm.rulesStatus = 'incomplete'
-		expect(w.vm.saveHint).toBe('Complete or remove the unfinished conditions.')
-		w.vm.rulesStatus = 'valid'
-		expect([w.vm.saveHint, w.vm.canSave]).toEqual(['', true])
-		expect(w.vm.fieldOptions.length).toBeGreaterThan(0)
-	})
-
-	it('clears the rules when the audience changes, and says so beforehand', async () => {
-		const w = await openDialog(SegmentFormDialog)
-		w.vm.model.rules = { type: 'AND', children: [{ field: 'city' }] }
-		expect(w.vm.audienceHint).toBe('Changing the audience clears the rules.')
-		w.vm.entityTypeOption = { value: 'contact' }
-		expect(w.vm.model.rules.children).toHaveLength(1)
-		w.vm.entityTypeOption = { value: 'customer' }
-		expect([w.vm.model.entityType, w.vm.model.rules]).toEqual(['customer', { type: 'AND', children: [] }])
-		w.vm.entityTypeOption = null
-		expect(w.vm.model.entityType).toBe('contact')
-		expect(w.vm.audienceHint).toBe('')
-	})
-
-	it('creates a segment with a copy of its rules', async () => {
-		const close = vi.fn()
-		const refresh = vi.fn()
-		const w = await openDialog(SegmentFormDialog, { close, refresh })
-		const rules = { type: 'AND', children: [{ field: 'city', operator: 'equals', value: 'Utrecht' }] }
-		Object.assign(w.vm.model, { name: ' Utrecht ', rules })
-		w.vm.rulesStatus = 'valid'
-		axios.post.mockResolvedValueOnce({})
-		await w.vm.save()
-		const [url, payload] = axios.post.mock.calls[0]
-		expect(url).toMatch(/\/apps\/pipelinq\/api\/segments$/)
-		expect(payload).toEqual({ name: 'Utrecht', description: '', entityType: 'contact', rules })
-		expect(payload.rules).not.toBe(rules)
-		expect([toasts, close.mock.calls.length, refresh.mock.calls.length]).toEqual([[['success', 'Segment created.']], 1, 1])
-	})
-
-	it('loads and updates an existing segment, and saves nothing that is not ready', async () => {
-		axios.get.mockResolvedValueOnce({ data: { name: 'Old', entityType: 'customer' } })
-		const w = await openDialog(SegmentFormDialog, { item: { id: 's1' } })
-		expect(axios.get.mock.calls[0][0]).toMatch(/\/apps\/pipelinq\/api\/segments\/s1$/)
-		expect(w.vm.model).toEqual({ name: 'Old', description: '', entityType: 'customer', rules: { type: 'AND', children: [] } })
-		await w.vm.save()
-		expect(axios.patch).not.toHaveBeenCalled()
-		w.vm.rulesStatus = 'valid'
-		axios.patch.mockResolvedValueOnce({})
-		await w.vm.save()
-		expect(axios.patch.mock.calls[0][0]).toMatch(/\/segments\/s1$/)
-		expect(toasts).toEqual([['success', 'Segment saved.']])
-	})
-
-	it('shows a failed load and a refused save', async () => {
-		axios.get.mockRejectedValueOnce({})
-		const w = await openDialog(SegmentFormDialog, { item: { uuid: 's2' } })
-		expect([w.vm.loadError, w.vm.saveHint]).toEqual(['Could not load this segment.', ''])
-		w.vm.loadError = ''
-		Object.assign(w.vm.model, { name: 'X' })
-		w.vm.rulesStatus = 'valid'
-		axios.patch.mockRejectedValueOnce({ response: { data: { error: 'Invalid rule' } } })
-		await w.vm.save()
-		expect([w.vm.saveError, w.vm.saving]).toEqual(['Invalid rule', false])
-	})
-})

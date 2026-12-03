@@ -7,29 +7,29 @@ status: in-progress
 **OpenSpec changes**: [marketing-segments-ui-repair](../../changes/marketing-segments-ui-repair/) _(in progress)_ — mounts `SegmentBuilder.vue` into a Segments page and adds a Templates page, both reachable from the Marketing menu; removes the `@e2e exclude` on "Segment Builder UI Composes Rule Trees" now that the component is reachable.
 
 ## Purpose
-Provides the marketing blast user interface: a SegmentBuilder for visually composing AND/OR rule trees with live validation and member-size estimates, a BlastForm wizard that walks the marketer through name, segment, template, channel, schedule, and A/B and gates sending on compliance, and a BlastMonitor that polls for real-time send progress, totals, and events and can cancel a sending blast.
+Provides the marketing blast user interface: a segment form (manifest config over nc-vue's condition-group editor) for visually composing AND/OR rule trees with live validation and member-size estimates, a BlastForm wizard that walks the marketer through name, segment, template, channel, schedule, and A/B and gates sending on compliance, and a BlastMonitor that polls for real-time send progress, totals, and events and can cancel a sending blast.
 
 ## Requirements
 
 ### Requirement: Segment Builder UI Composes Rule Trees
 
-`src/components/SegmentBuilder.vue` (which mounts nextcloud-vue's `CnConditionGroupEditor`; `SegmentRuleNode.vue` was removed by segment-groups-its-rules) is mounted by `SegmentFormDialog` (`src/dialogs/SegmentFormDialog.vue`), the modal the Segments index page opens from its Add action and its row Edit action (marketing-segments-ui-repair, pipelinq#773). Both scenarios below are exercised end to end by `tests/e2e/spec-coverage/marketing.spec.ts` ("the Segment builder holds save until the rules are complete and valid, then estimates").
+The Segments index page's Add action and row Edit action open the built-in form, declared in `src/manifest.d/75-marketing-blasts.json` (segment-form-dialog-as-manifest-config): the rules are nc-vue's `conditionGroup` field over `CnConditionGroupEditor`, with `src/components/SegmentEstimate.vue` under it as the field's hint widget (`SegmentRuleNode.vue`, `SegmentBuilder.vue` and `SegmentFormDialog.vue` are gone). Both scenarios below are exercised end to end by `tests/e2e/spec-coverage/marketing.spec.ts` ("the Segment builder holds save until the rules are complete and valid, then estimates").
 
-The SegmentBuilder Vue component SHALL allow marketers to construct rule
-trees visually using AND/OR logic with leaf predicates, validate them, and
-show a live size estimate before commit.
+The segment form SHALL allow marketers to construct rule trees visually
+using AND/OR logic with leaf predicates, validate them, and show a live size
+estimate before commit.
 
 #### Scenario: Visual rule tree with live validation
 
-- **GIVEN** a marketer opens SegmentBuilder for entityType "contact"
+- **GIVEN** a marketer opens the segment form for entityType "contact"
 - **WHEN** a predicate is unfinished, or the backend validator rejects it
-- **THEN** the component SHALL disable save until resolved, and SHALL display a rejection as an error on the predicate it names
+- **THEN** the form SHALL disable save until resolved, and SHALL display a rejection as an error on the predicate it names
 
 #### Scenario: Live size estimate shown
 
 - **GIVEN** a valid rule tree
 - **WHEN** the rules change
-- **THEN** the component SHALL show "Estimated members: N" from a debounced backend call
+- **THEN** the form SHALL show "Estimated members: N" from a debounced backend call
 
 ### Requirement: Blast Creation Wizard Gates on Compliance
 
@@ -257,3 +257,24 @@ have a Remove condition button. The editor SHALL be nc-vue's
 - **WHEN** a marketer opens it
 - **THEN** every level renders, and Add group shows on the root only
 - **AND** the NOT group shows as a locked row "These conditions are kept as written" with Remove
+
+### Requirement: The segment form is declared in the manifest
+
+The Segments page SHALL open a segment form declared in the app manifest,
+not an app-owned dialog component. The form's `rules` field SHALL be nc-vue's
+condition-group field over pipelinq's fields and operators, and the form SHALL
+save through `POST /api/segments` and `PATCH /api/segments/{id}`, so the rule
+tree is validated and the privilege is checked exactly as before.
+
+#### Scenario: A segment is created through the declared form
+
+- **GIVEN** a privileged marketer on the Segments page
+- **WHEN** the marketer clicks New segment, names it, builds "Place equals Zuiddrecht" and a group, and clicks Create segment
+- **THEN** one `POST /api/segments` stores the tree, inner group included
+- **AND** no pipelinq-owned dialog component is mounted
+
+#### Scenario: A refused tree shows its reason on the rules field
+
+- **GIVEN** the form open with a tree the endpoint refuses
+- **WHEN** the marketer saves
+- **THEN** the endpoint's message shows on the rules field and nothing is stored

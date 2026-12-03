@@ -482,7 +482,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * Backs the SegmentEdit page (marketing-segments-ui-repair): a marketer
 	 * changes the name, description or rule tree of a saved Segment through
-	 * SegmentBuilder, and the tree is re-validated with the same
+	 * the segment form, and the tree is re-validated with the same
 	 * `validateRules()` path `createSegment()` uses before anything is
 	 * persisted. Fields omitted from `$payload` keep their existing value
 	 * so a partial edit (e.g. name only) does not clobber the rule tree.
@@ -2417,7 +2417,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Entity payloads.
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function loadEntitiesForType(string $entityType, ?array $rules = null): array {
 		$register = $this->getRegisterSlug();
@@ -2509,7 +2509,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function narrowingWhere(?array $rules, string $entityType): ?array {
 		if ($rules === null || $this->whereCapability === null || $this->whereCapability->isAvailable() === false) {
