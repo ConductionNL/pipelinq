@@ -56,6 +56,11 @@ class SystemServiceAccount {
 	public const DISPLAY_NAME = 'Pipelinq system';
 
 	/**
+	 * Appended to the random password: an upper case letter, a digit and a special character.
+	 */
+	private const PASSWORD_POLICY_SUFFIX = '-Pq7!';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IUserManager  $userManager Finds or creates the account.
@@ -125,7 +130,8 @@ class SystemServiceAccount {
 			return $account;
 		}
 
-		$password = $this->random->generate(64);
+		// The suffix brings a special character and a digit, which a password_policy may enforce.
+		$password = $this->random->generate(64).self::PASSWORD_POLICY_SUFFIX;
 		$account  = $this->userManager->createUser(self::USER_ID, $password);
 		if ($account === false) {
 			throw new RuntimeException('The '.self::USER_ID.' account could not be created.');

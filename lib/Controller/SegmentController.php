@@ -228,7 +228,7 @@ class SegmentController extends Controller {
 	/**
 	 * POST /api/segments/preview — validate + estimate an unsaved rule tree.
 	 *
-	 * Backs the SegmentBuilder live-validation and debounced size-estimate
+	 * Backs the segment form's live-validation and debounced size-estimate
 	 * calls (marketing-ui) before a Segment has been persisted — there is
 	 * no `:id` yet for `refreshSize()` to recompute against. Delegates to
 	 * `SegmentService.previewRulePayload()`, which runs the same
