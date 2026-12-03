@@ -46,7 +46,15 @@ describe('Mijn werk lists as the board draws them', () => {
 	it('hides a group without items: each bucket list shows only when its bucket holds one', () => {
 		BUCKETS.forEach((id) => {
 			const bucket = id.replace(/^my-/, '')
-			expect(widget(id).visibleWhen).toEqual({ endpoint: `/apps/pipelinq/api/worklist/items?bucket=${bucket}&scope=@workspace.scope&member=@workspace.member`, field: 'items', op: 'notEmpty' })
+			expect(widget(id).visibleWhen).toEqual({ endpoint: widget(id).content.endpointSource.url, field: 'items', op: 'notEmpty' })
+			expect(widget(id).visibleWhen.endpoint).toContain(`bucket=${bucket}&`)
+		})
+	})
+
+	it('reads the list the group shows for its condition, so the list is read once', () => {
+		BUCKETS.forEach((id) => {
+			expect(widget(id).visibleWhen.endpoint).toBe(widget(id).content.endpointSource.url)
+			expect(widget(id).visibleWhen.endpoint).toContain('scope=@workspace.scope&member=@workspace.member')
 		})
 	})
 
