@@ -15,9 +15,9 @@ import { describe, expect, it } from 'vitest'
 
 describe('the segment estimate note title', () => {
 	it('is 14px bold on a 1.5 line, 12px after the icon', () => {
-		const src = readFileSync(resolve(__dirname, '../../src/components/SegmentBuilder.vue'), 'utf8')
+		const src = readFileSync(resolve(__dirname, '../../src/components/SegmentEstimate.vue'), 'utf8')
 		const style = src.slice(src.indexOf('<style'))
-		const start = style.indexOf('.segment-builder__count {')
+		const start = style.indexOf('.segment-estimate__count {')
 		const rule = style.slice(start, style.indexOf('}', start))
 		expect(rule).toContain('gap: 12px;')
 		expect(rule).toContain('font-size: 14px;')
