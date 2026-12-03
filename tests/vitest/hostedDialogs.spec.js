@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The four marketing form dialogs a manifest page opens (campaign, journey,
- * segment, template): the props the host passes, no attribute fallthrough,
+ * The three marketing form dialogs a manifest page opens (campaign, journey,
+ * template; the segment form is manifest config since
+ * segment-form-dialog-as-manifest-config): the props the host passes, no attribute fallthrough,
  * and a load each time the dialog opens.
  *
  * @spec openspec/changes/marketing-campaigns/specs/marketing-campaigns/spec.md#requirement-a-campaign-owns-its-campaign-value-and-its-channel-vocabulary
@@ -14,12 +15,11 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcDateTimePickerNative: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextArea: {}, NcTextField: {} }))
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showWarning: vi.fn(), showError: vi.fn() }))
-vi.mock('../../src/components/SegmentBuilder.vue', () => ({ default: {} }))
 vi.mock('../../src/components/templates/MailBlockEditor.vue', () => ({ default: {} }))
 
-const names = ['CampaignFormDialog', 'JourneyFormDialog', 'SegmentFormDialog', 'TemplateFormDialog']
-/** What each dialog runs when it opens: the two edit forms read their record, the other two reset. */
-const onOpen = { CampaignFormDialog: 'load', JourneyFormDialog: 'load', SegmentFormDialog: 'reset', TemplateFormDialog: 'reset' }
+const names = ['CampaignFormDialog', 'JourneyFormDialog', 'TemplateFormDialog']
+/** What each dialog runs when it opens: the two edit forms read their record, the template form resets. */
+const onOpen = { CampaignFormDialog: 'load', JourneyFormDialog: 'load', TemplateFormDialog: 'reset' }
 const dialogs = {}
 
 beforeAll(async () => {

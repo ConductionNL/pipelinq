@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Pipelinq\Service\Marketing;
 /**
  * Normalises a segment rule tree and measures its depth.
  *
- * @spec openspec/changes/segment-groups-its-rules/design.md
+ * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
  */
 class SegmentRuleTree {
 
@@ -51,7 +51,7 @@ class SegmentRuleTree {
 	 *
 	 * @return array<string, mixed> A group: `type` AND, OR or NOT, and `children`.
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function normalise(mixed $rules): array {
 		if (is_array($rules) === false || $rules === []) {
@@ -84,7 +84,7 @@ class SegmentRuleTree {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function depth(array $node): int {
 		return $this->depthBelow(node: $node, level: 0);
@@ -101,7 +101,7 @@ class SegmentRuleTree {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/specs/marketing-segmentation/spec.md#requirement-stored-rules-read-as-one-group
+	 * @spec openspec/specs/marketing-segmentation/spec.md#requirement-stored-rules-read-as-one-group
 	 */
 	public function pathPastDepth(array $node): ?string {
 		return $this->pathPastDepthAt(node: $node, path: '$');
