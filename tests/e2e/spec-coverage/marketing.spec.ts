@@ -790,9 +790,9 @@ test.describe('Segments', () => {
 		await assertNoHardError(page)
 	})
 
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#build-a-group
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#mix-and-and-or
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
+	// @e2e openspec/specs/marketing-ui/spec.md#build-a-group
+	// @e2e openspec/specs/marketing-ui/spec.md#mix-and-and-or
+	// @e2e openspec/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
 	test('the Segment builder groups its rules as PqSegmentBuilder draws them', async ({
 		page,
 	}) => {

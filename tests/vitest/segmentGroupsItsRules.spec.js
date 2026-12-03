@@ -14,7 +14,7 @@ import { flushPromises, mount } from '@vue/test-utils'
  * the editor itself (radios, captions, Add group on the root only, NOT as a
  * locked row) is nc-vue's and has its own tests there.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+ * @spec openspec/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

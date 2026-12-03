@@ -2417,7 +2417,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Entity payloads.
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function loadEntitiesForType(string $entityType, ?array $rules = null): array {
 		$register = $this->getRegisterSlug();
@@ -2509,7 +2509,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	private function narrowingWhere(?array $rules, string $entityType): ?array {
 		if ($rules === null || $this->whereCapability === null || $this->whereCapability->isAvailable() === false) {
