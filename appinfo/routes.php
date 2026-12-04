@@ -96,6 +96,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
+        // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).
+        ['name' => 'prospectAbroad#search', 'url' => '/api/prospects/abroad', 'verb' => 'GET'],
 
         // Prospect settings (admin only; camelCase slug matches ProspectSettingsController class name)
         ['name' => 'prospectSettings#index', 'url' => '/api/prospect-settings', 'verb' => 'GET'],

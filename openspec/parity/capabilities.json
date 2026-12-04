@@ -1570,12 +1570,12 @@
 			"odoo-crm": "yes",
 			"kiss": "no",
 			"provider": "external",
-			"providerHow": "the register is OpenCorporates; pipelinq calls it at lib/Service/OpenCorporatesApiClient.php:96",
+			"providerHow": "the register is OpenCorporates; pipelinq searches it by name and country at lib/Service/CompanyAbroadSearch.php:91 (Prospects page, Look up a company abroad)",
 			"feature": "prospect-discovery",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/OpenCorporatesApiClient.php:96",
+				"evidence": "lib/Service/CompanyAbroadSearch.php:91",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/prospect-discovery",
 				"requirement": "openspec/changes/specify-capability-rows/specs/client-management :: An organisation abroad can be looked up in an international company register"

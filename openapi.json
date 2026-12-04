@@ -13520,6 +13520,64 @@
                 }
             }
         },
+        "/prospects/abroad": {
+            "get": {
+                "operationId": "prospect-abroad-search",
+                "summary": "Look up a company abroad",
+                "description": "The companies in one country's company register whose name matches, through OpenCorporates: name, registration number, place, address, country and whether the register calls it active. The countries are the EU, the EEA, Switzerland and the United Kingdom. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "required": true,
+                        "description": "The company name.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": true,
+                        "description": "The ISO 3166-1 alpha-2 country code.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No name, or a country the search does not cover.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/rapportage/agents": {
             "get": {
                 "operationId": "reporting-get-agents",

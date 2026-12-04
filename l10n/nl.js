@@ -10746,7 +10746,17 @@ OC.L10N.register(
         "Open items": "Open items",
         "The call panel could not be loaded.": "Het gesprekspaneel kon niet worden geladen.",
         "Unknown caller": "Onbekende beller",
-        "Several clients or contacts have this number": "Meerdere klanten of contactpersonen hebben dit nummer"
+        "Several clients or contacts have this number": "Meerdere klanten of contactpersonen hebben dit nummer",
+        "Could not create the organisation": "Kon de organisatie niet aanmaken",
+        "Create organisation": "Organisatie aanmaken",
+        "Created {name} as an organisation": "{name} is aangemaakt als organisatie",
+        "inactive": "inactief",
+        "Look up a company abroad": "Bedrijf in het buitenland opzoeken",
+        "No company found in this register.": "Geen bedrijf gevonden in dit register.",
+        "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.": "Bron: OpenCorporates. Aanmaken vult naam, adres, registratienummer en land in op een nieuwe organisatie.",
+        "The company register could not be searched.": "Het bedrijfsregister kon niet worden doorzocht.",
+        "Type the name of the company.": "Typ de naam van het bedrijf.",
+        "Choose the country of the company.": "Kies het land van het bedrijf."
     },
     "nplurals=2; plural=(n != 1);"
 )

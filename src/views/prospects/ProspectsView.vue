@@ -1,4 +1,5 @@
 <template>
+	<div class="prospects-page">
 	<CnIndexPage
 		class="prospects-view"
 		:title="t('pipelinq', 'Prospects')"
@@ -127,6 +128,8 @@
 			</NcEmptyContent>
 		</template>
 	</CnIndexPage>
+	<CompanyAbroadLookup class="prospects-page__abroad" />
+	</div>
 </template>
 
 <script>
@@ -141,6 +144,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcEmptyContent } from '@nextcloud/vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import CompanyAbroadLookup from './CompanyAbroadLookup.vue'
 import { createWithContact } from '../../services/contactSyncApi.js'
 import { icpFacts } from '../../services/icpFacts.js'
 import { matchesProspectLens, prospectMatches } from '../../services/prospectLenses.js'
@@ -152,6 +156,7 @@ export default {
 		CnDetailCard,
 		CnIndexPage,
 		CnQuickFilterBar,
+		CompanyAbroadLookup,
 		NcButton,
 		NcEmptyContent,
 		Magnify,
@@ -571,6 +576,10 @@ export default {
 </script>
 
 <style scoped>
+.prospects-page__abroad {
+	margin-inline: 24px;
+}
+
 .prospects-view__icp {
 	margin-bottom: 16px;
 }
