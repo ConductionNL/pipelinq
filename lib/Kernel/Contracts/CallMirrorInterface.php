@@ -31,8 +31,8 @@ namespace OCA\Pipelinq\Kernel\Contracts;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 interface CallMirrorInterface {
 
@@ -44,8 +44,8 @@ interface CallMirrorInterface {
 	 *
 	 * @return string|null The row's id (the existing one on a repeat), or null when nothing was written.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function mirror(array $call, ?int $now = null): ?string;
 
@@ -56,7 +56,7 @@ interface CallMirrorInterface {
 	 *
 	 * @return int How many rows were removed.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function purgeExpired(?int $now = null): int;
 }//end interface

@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
  * A mirrored call holds a phone number and is only worth keeping as long as
  * the telephony source keeps its own record: thirty days.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallMirrorRetentionJob extends TimedJob {
 	/**
@@ -62,7 +62,7 @@ class CallMirrorRetentionJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by TimedJob::run().
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	protected function run(mixed $argument): void {
 		$removed = $this->mirror->purgeExpired();

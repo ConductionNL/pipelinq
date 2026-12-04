@@ -11,7 +11,7 @@
   - writes to its own addressbook, which Nextcloud makes when the account
   - first signs in, so an account that never did is named here.
   -
-  - @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+  - @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
   - @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
   -->
 <template>
@@ -72,7 +72,7 @@ export default {
 		 *
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+		 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 		 */
 		serviceAccountUrl() {
 			return generateUrl('/apps/pipelinq/api/background/service-account')

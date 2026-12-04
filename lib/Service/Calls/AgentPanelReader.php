@@ -1,0 +1,96 @@
+<?php
+
+/**
+ * Pipelinq AgentPanelReader.
+ *
+ * Answers the contact-centre agent panel: the agent's open calls and who is on the line.
+ *
+ * @category Service
+ * @package  OCA\Pipelinq\Service\Calls
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Calls;
+
+use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
+
+/**
+ * The agent panel's answer for one agent.
+ *
+ * The calls come from the call mirror, read as the background service account
+ * and only the agent's own ({@see MirroredCallReader}). Who the caller is in
+ * pipelinq is NOT taken from the mirror, which resolved it without access
+ * checks: the focused call's number is looked up again as the signed-in agent,
+ * so the panel never shows a client or ticket the agent may not read.
+ *
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ */
+class AgentPanelReader implements AgentPanelReaderInterface {
+	/**
+	 * Constructor.
+	 *
+	 * @param MirroredCallReader $mirror Reads the agent's open calls from the call mirror.
+	 * @param CallerResolver $resolver Looks the caller's number up in pipelinq.
+	 */
+	public function __construct(
+		private MirroredCallReader $mirror,
+		private CallerResolver $resolver,
+	) {
+	}//end __construct()
+
+	/**
+	 * What the agent panel shows for an agent: their open mirrored calls and the focused one.
+	 *
+	 * A `callId` that names one of the agent's open calls focuses it; any other
+	 * value, or none, focuses the newest. A colleague's call id focuses nothing
+	 * of theirs: only the agent's own calls are in the list.
+	 *
+	 * @param string $userId The agent's Nextcloud uid.
+	 * @param string|null $callId The call a link asked to focus; null focuses the newest.
+	 * @param int|null $now Unix time to measure a call's age against; null is the clock.
+	 *
+	 * @return array{enabled: bool, calls: array<int, array<string, string>>, call: array<string, mixed>|null}
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
+		if ($this->mirror->isActive() === false) {
+			return ['enabled' => false, 'calls' => [], 'call' => null];
+		}
+
+		$calls = $this->mirror->openCallsFor(agentId: $userId, now: $now);
+		if ($calls === []) {
+			return ['enabled' => true, 'calls' => [], 'call' => null];
+		}
+
+		$focused = $calls[0];
+		foreach ($calls as $call) {
+			if ($callId !== null && $callId !== '' && $call['callId'] === $callId) {
+				$focused = $call;
+				break;
+			}
+		}
+
+		$focused['inPipelinq'] = $this->resolver->inPipelinqForSignedInUser(e164: $focused['fromNumber']);
+
+		return [
+			'enabled' => true,
+			'calls' => array_map(
+				static fn (array $call): array => ['callId' => $call['callId'], 'fromNumber' => $call['fromNumber'], 'startedAt' => $call['startedAt']],
+				$calls
+			),
+			'call' => $focused,
+		];
+	}//end forAgent()
+}//end class

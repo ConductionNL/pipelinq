@@ -216,6 +216,10 @@
             "description": "Controller for the POS Kassakoppeling audit log endpoints."
         },
         {
+            "name": "kcc-agent-panel",
+            "description": "The contact-centre agent panel: the signed-in agent's open calls and who is on the line."
+        },
+        {
             "name": "kcc-werkplek",
             "description": "REST controller for the KCC Werkplek workspace state."
         },
@@ -4807,6 +4811,45 @@
                 "description": "The open inbound call on the signed-in agent's own line. The uid comes from the session, never from the request, so an agent can only ever ask about their own line. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "incoming-call"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/kcc/agent-panel": {
+            "get": {
+                "operationId": "kcc-agent-panel-show",
+                "summary": "The signed-in agent's open calls for the agent panel",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "kcc-agent-panel"
+                ],
+                "parameters": [
+                    {
+                        "name": "callId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The call to focus; without it, or when it names none of the agent's open calls, the newest is focused.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {

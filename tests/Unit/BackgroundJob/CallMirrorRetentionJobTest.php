@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Pipelinq\BackgroundJob\CallMirrorRetentionJob
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallMirrorRetentionJobTest extends TestCase {
 	/**

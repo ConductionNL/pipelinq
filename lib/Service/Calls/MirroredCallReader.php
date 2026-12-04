@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -37,13 +37,15 @@ use Throwable;
  * No user reads the `mirroredCall` schema, so the read runs as the background
  * service account with OpenRegister's access checks on. What decides who gets
  * a call is this class: an agent gets a call only when the row names that
- * agent, compared again here after the store answered. The agent gets the
- * number and the times of the call and nothing else. The clients, contacts
+ * agent, compared again here after the store answered. The card gets the
+ * number and the times of the call and nothing else; the agent panel also gets
+ * what the telephony source said about the caller and where the caller is
+ * known in other apps (display name and location only). The clients, contacts
  * and tickets the mirror found for the number were read without access
  * checks, so they are never handed on: the card looks the number up again as
  * the agent.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
  */
 class MirroredCallReader {
 	use SerialisedToArray;
@@ -86,7 +88,7 @@ class MirroredCallReader {
 	 *
 	 * @return bool True when a mirrored call can be read.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function isActive(): bool {
 		if ($this->appConfig->getValueString(Application::APP_ID, 'register', '') === '') {
@@ -108,11 +110,42 @@ class MirroredCallReader {
 	 *
 	 * @return array{id: string, fromNumber: string, startedAt: string, answeredAt: string}|null The call, or null.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function openCallFor(string $agentId, ?int $now = null): ?array {
-		if ($agentId === '' || $this->isActive() === false) {
+		$calls = $this->openCallsFor(agentId: $agentId, now: $now);
+		if ($calls === []) {
 			return null;
+		}
+
+		return [
+			'id' => $calls[0]['id'],
+			'fromNumber' => $calls[0]['fromNumber'],
+			'startedAt' => $calls[0]['startedAt'],
+			'answeredAt' => $calls[0]['answeredAt'],
+		];
+	}//end openCallFor()
+
+	/**
+	 * Every call that rang for this agent and has not ended, newest first, for the agent panel.
+	 *
+	 * Beside the number and the times it carries what the telephony source said
+	 * about the caller (`callerName`, `openCases`) and where the caller is known
+	 * in other apps (`elsewhere`: the app, the row and its display name only,
+	 * as OpenRegister's identifier match answers it). The clients, contacts and
+	 * tickets the mirror found in pipelinq are never handed on.
+	 *
+	 * @param string $agentId The agent's user id.
+	 * @param int|null $now Unix time to measure against; null is the clock.
+	 *
+	 * @return array<int, array<string, mixed>> Per call: id, callId, fromNumber, callerName, startedAt,
+	 *     answeredAt, openCases (reference and source) and elsewhere (app, register, schema, id, name).
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	public function openCallsFor(string $agentId, ?int $now = null): array {
+		if ($agentId === '' || $this->isActive() === false) {
+			return [];
 		}
 
 		try {
@@ -133,48 +166,104 @@ class MirroredCallReader {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('MirroredCallReader: the mirror could not be read', ['exception' => $e->getMessage()]);
-			return null;
+			return [];
 		}//end try
 
-		return $this->newestOpen(rows: $rows, agentId: $agentId, now: ($now ?? time()));
-	}//end openCallFor()
+		return $this->openCalls(rows: $rows, agentId: $agentId, now: ($now ?? time()));
+	}//end openCallsFor()
 
 	/**
-	 * Pick the newest call of this agent that no later event closed.
+	 * The open calls of this agent that rang less than two hours ago, newest first.
 	 *
 	 * @param array<int, mixed> $rows The agent's newest call events.
 	 * @param string $agentId The agent's user id.
 	 * @param int $now Unix time.
 	 *
-	 * @return array{id: string, fromNumber: string, startedAt: string, answeredAt: string}|null The call, or null.
+	 * @return array<int, array<string, mixed>> The calls, see {@see self::openCallsFor()}.
 	 */
-	private function newestOpen(array $rows, string $agentId, int $now): ?array {
-		$calls = $this->eventsPerCall(rows: $rows, agentId: $agentId);
-
-		$newest = null;
-		$newestStart = 0;
-		foreach ($calls as $events) {
-
-			$started = strtotime((string)($events['ringing']['mirroredAt'] ?? ''));
-			if ($started === false || ($now - $started) > self::MAX_AGE_SECONDS || $started <= $newestStart) {
+	private function openCalls(array $rows, string $agentId, int $now): array {
+		$open = [];
+		foreach ($this->eventsPerCall(rows: $rows, agentId: $agentId) as $events) {
+			$ringing = $events['ringing'];
+			$started = strtotime((string)($ringing['mirroredAt'] ?? ''));
+			$id = (string)($ringing['id'] ?? ($ringing['uuid'] ?? ''));
+			if ($started === false || ($now - $started) > self::MAX_AGE_SECONDS || $id === '') {
 				continue;
 			}
 
-			$newestStart = $started;
-			$newest = [
-				'id' => (string)($events['ringing']['id'] ?? ($events['ringing']['uuid'] ?? '')),
-				'fromNumber' => (string)($events['ringing']['callerNumber'] ?? ''),
-				'startedAt' => (string)$events['ringing']['mirroredAt'],
-				'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
+			$open[] = [
+				'started' => $started,
+				'call' => [
+					'id' => $id,
+					'callId' => (string)($ringing['callId'] ?? ''),
+					'fromNumber' => (string)($ringing['callerNumber'] ?? ''),
+					'callerName' => (string)($ringing['callerName'] ?? ''),
+					'startedAt' => (string)$ringing['mirroredAt'],
+					'answeredAt' => (string)($events['answered']['mirroredAt'] ?? ''),
+					'openCases' => self::openCasesOf(value: ($ringing['openCases'] ?? [])),
+					'elsewhere' => self::elsewhereOf(value: ($ringing['elsewhere'] ?? [])),
+				],
 			];
 		}//end foreach
 
-		if ($newest === null || $newest['id'] === '') {
-			return null;
+		usort($open, static fn (array $a, array $b): int => ($b['started'] <=> $a['started']));
+
+		return array_map(static fn (array $entry): array => $entry['call'], $open);
+	}//end openCalls()
+
+	/**
+	 * The case references of a row, as reference and source only.
+	 *
+	 * @param mixed $value The row's openCases.
+	 *
+	 * @return array<int, array{reference: string, source: string}>
+	 */
+	private static function openCasesOf(mixed $value): array {
+		$cases = [];
+		if (is_array($value) === false) {
+			return $cases;
 		}
 
-		return $newest;
-	}//end newestOpen()
+		foreach ($value as $case) {
+			if (is_array($case) === false || is_string($case['reference'] ?? null) === false || $case['reference'] === '') {
+				continue;
+			}
+
+			$cases[] = ['reference' => $case['reference'], 'source' => (string)($case['source'] ?? '')];
+		}
+
+		return $cases;
+	}//end openCasesOf()
+
+	/**
+	 * The matches elsewhere of a row: the app, the row and its display name only.
+	 *
+	 * @param mixed $value The row's elsewhere.
+	 *
+	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
+	 */
+	private static function elsewhereOf(mixed $value): array {
+		$matches = [];
+		if (is_array($value) === false) {
+			return $matches;
+		}
+
+		foreach ($value as $match) {
+			if (is_array($match) === false || (string)($match['app'] ?? '') === '' || (string)($match['id'] ?? '') === '') {
+				continue;
+			}
+
+			$matches[] = [
+				'app' => (string)$match['app'],
+				'register' => (string)($match['register'] ?? ''),
+				'schema' => (string)($match['schema'] ?? ''),
+				'id' => (string)$match['id'],
+				'name' => (string)($match['name'] ?? ''),
+			];
+		}
+
+		return $matches;
+	}//end elsewhereOf()
 
 	/**
 	 * The agent's call events per call, without the calls a later event closed or that never rang.

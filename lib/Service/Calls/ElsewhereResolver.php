@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * `x-openregister-identifier` and answers only where the row lives and its
  * name. Without that seam (an older OpenRegister) there are no matches.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class ElsewhereResolver {
 	/**
@@ -74,7 +74,7 @@ class ElsewhereResolver {
 	 *
 	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function elsewhere(string $e164, array $identifiers): array {
 		$asked = $identifiers;

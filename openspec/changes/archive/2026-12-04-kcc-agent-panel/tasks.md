@@ -4,7 +4,7 @@
 > (ADR-032 `kind: code`). The proposal left implementation out of scope.
 > Decision 231 (Ruben, 12 October 2026) started it: the call mirror is generic
 > and lives here, the telephony adapter lives in integriq. Task 1 is built;
-> the page waits for its board.
+> the page follows the Gesprekspaneel section board PqIncomingCall now draws.
 
 ## Implementation tasks
 
@@ -33,7 +33,7 @@
 - [x] 1c (live pass, decision 139) With integriq installed and a CTI source of the log binding: post a `ringing` event, see one `mirroredCall` row with `occ` or the admin object API; post it again, still one row
   - Live 28 Nov 2026 (sandbox NC 34.0.6 + MariaDB, OpenRegister main, integriq and pipelinq development): background service account `pqbg` assigned through `PUT /api/background/service-account` (usable, group `pipelinq-background-service`); integriq source `type: cti`, `configuration.provider: log` with a shared secret. `POST /apps/integriq/api/cti/{source}/events` with `X-Api-Key` and `{kind: ringing, callId: kcc-1, callerNumber: 0612345678, agentId: agent1}` answers `{"received":1}`, and the admin object API lists one `mirroredCall` row (`kcc-1`, `ringing`) with `inPipelinq` resolved once to client Anna de Vries and her open tickets. The same event again: still one row.
 
-### Task 2: The agent panel page (UI waits for board PqGesprekspaneel, decision 162)
+### Task 2: The agent panel page (board PqIncomingCall, section Gesprekspaneel)
 - **spec_ref**: `openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items`
 - **files**: `src/manifest.json` (page `KccAgentPanel`), a component for the
   live call/identity/items view, `tests/vitest/kccAgentPanel.spec.js`
@@ -45,8 +45,18 @@
   - Each "Elsewhere" match links to its source app's own page; no shared
     component or iframe is introduced
   - `?callId=` focuses one call; its absence shows the newest active one
-- [ ] Implement
-- [ ] Test
+- [x] Implement
+  - Board: the backlog board PqGesprekspaneel (decision 157) was drawn as the section "Gesprekspaneel" on board PqIncomingCall (caller name, a line under it, Open items: type badge, linked title, owning app; "Unknown caller" with an empty items area). The page follows that section.
+  - Data: `GET /api/kcc/agent-panel[?callId=]` (`KccAgentPanelController`, `AgentPanelReader` behind `AgentPanelReaderInterface`): the signed-in agent's open calls from `MirroredCallReader::openCallsFor()` (read as the background service account, only rows naming the agent, newest first, ended/transferred and older than two hours left out), the focused one in full. The focused number's clients, contacts and open tickets are looked up AGAIN as the agent (`CallerResolver::inPipelinqForSignedInUser()`, access checks and organisation scoping on): the mirror's own `inPipelinq` was read without access checks and is never handed on, the rule task 1b set for the card. The telephony source's `callerName`, `openCases` and the `elsewhere` matches (app, row, display name only) are handed on as the spec says. In `openapi.json`.
+  - Page: manifest fragment `src/manifest.d/85-kcc-agent-panel.json` (page `KccAgentPanel`, route `/kcc/agent-panel`, custom component `KccAgentPanelView`, no menu entry: reached by link), `src/views/kcc/KccAgentPanel.vue`, helpers in `src/services/agentPanelApi.js`. Items in the board's order: open tickets (link to the ticket, as the board draws; the caller's name links to the one matched client or contact), case references (text: a reference carries no id to open), matches elsewhere.
+  - Decision (lane, 4 Dec 2026): "subscribes to the pipelinq-mirroredCall collection" cannot hold, since no user may read that schema (task 1); the panel polls its endpoint every 5 seconds, which meets the requirement "updates without a manual refresh".
+  - Decision (lane, 4 Dec 2026): a match elsewhere links to the row's OpenRegister object page `/apps/openregister/objects/{register}/{schema}/{id}`: the identifier match answers only app, register, schema and id, and no fleet convention maps those to an app's own detail route. The row opens under its owner's access checks; no shared component or iframe.
+- [x] Test
+  - PHPUnit: `MirroredCallReaderTest` (+1: all open calls, newest first, no `inPipelinq`), `AgentPanelReaderTest` (focus by `callId`, unknown id focuses the newest, looked up as the agent, no mirror/no call), `CallerResolverTest` (system context for the mirror, access checks on for the panel), `KccAgentPanelControllerTest` (route, session uid, 401/403).
+  - Vitest: `tests/vitest/kccAgentPanelPage.spec.js` (known client with ticket/case/elsewhere and their links, unknown caller empty state, several records on one number, `?callId=` focus, a new call appears on the next poll, mirror off, first load failed).
+  - Playwright: `tests/e2e/kcc-agent-panel.spec.ts` (the spec's @e2e include: a run-scoped service account seeds two mirrored calls for the signed-in agent, a client with a run-unique number and an open ticket; `?callId=` focuses the first with the client and the ticket link, no `callId` shows the newest, unknown caller with an empty items area; everything removed and the previous service account put back afterwards).
+  - Live 4 Dec 2026 (sandbox NC 34.0.6 + PostgreSQL 16, OpenRegister main 246a8e23, this branch on pipelinq development 92a0e4db, `tests/e2e/ci-seed.sh` run): e2e 2/2 three runs in a row. By hand as agent `noor` (group sales) with three mirrored calls (42 for noor from a client's number, whose mirror row carried a planted `inPipelinq` entry; 43 for noor, newer, unknown number; 44 for henk): the endpoint lists 43 and 42 only, `?callId=44` still focuses noor's own newest, `?callId=42` shows the client and open ticket looked up as noor and NOT the planted mirror entry, the case reference and the match elsewhere; admin gets no calls; anonymous 401. In the browser the panel draws the board's section (name linked to the client, Ticket/Case/Elsewhere badges, owning app), the ticket opens its page, and writing an `ended` event for 43 moves the open panel to 42 without a reload; 0 page errors.
+  - Several matches and no name from the source: the panel says "Several clients or contacts have this number" and lists all their tickets, rather than picking one or calling a known number unknown (found live: two clients shared the test number).
 
 ### Task 3: Cross-app link convention documented
 - **spec_ref**: `openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url`

@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\Pipelinq\Service\BackgroundServiceAccount;
 /**
  * Creates the background service group and enrols the configured account.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 class CreateBackgroundServiceGroup extends CreateServiceGroup {
 	/**
@@ -47,7 +47,7 @@ class CreateBackgroundServiceGroup extends CreateServiceGroup {
 	 * The repair step's name.
 	 *
 	 * @return string The name.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function getName(): string {
 		return 'Create the group Pipelinq background work writes with';
@@ -57,7 +57,7 @@ class CreateBackgroundServiceGroup extends CreateServiceGroup {
 	 * The warning while no account is picked yet.
 	 *
 	 * @return string The warning.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	protected function noAccountWarning(): string {
 		return 'Pipelinq background work has no service account yet, so incoming calls are not logged. Pick one in the Pipelinq settings.';

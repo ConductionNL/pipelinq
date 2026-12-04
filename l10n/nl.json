@@ -10877,6 +10877,18 @@
         "New ticket from this mail": "Nieuw ticket uit deze mail",
         "New lead from this mail": "Nieuwe lead uit deze mail",
         "Ticket created from the mail.": "Ticket aangemaakt uit de mail.",
-        "Lead created from the mail.": "Lead aangemaakt uit de mail."
+        "Lead created from the mail.": "Lead aangemaakt uit de mail.",
+        "Call panel": "Gesprekspaneel",
+        "Calls are not mirrored on this instance, so there is no call to show.": "Gesprekken worden op deze omgeving niet gespiegeld, dus er is geen gesprek om te tonen.",
+        "Client · {number}": "Klant · {number}",
+        "Contact · {number}": "Contactpersoon · {number}",
+        "during the call, next to the workspace": "tijdens het gesprek, naast de werkplek",
+        "No active call. The panel shows the next call as soon as it rings.": "Geen actief gesprek. Het paneel toont het volgende gesprek zodra de telefoon gaat.",
+        "No open items for this caller.": "Geen open items voor deze beller.",
+        "Number withheld": "Nummer afgeschermd",
+        "Open items": "Open items",
+        "The call panel could not be loaded.": "Het gesprekspaneel kon niet worden geladen.",
+        "Unknown caller": "Onbekende beller",
+        "Several clients or contacts have this number": "Meerdere klanten of contactpersonen hebben dit nummer"
     }
 }
