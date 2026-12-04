@@ -26,7 +26,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IAppConfig;
 /**
  * Takes the new Facebook and Instagram messages into the Queue.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
  */
 class SocialInboxService {
 
@@ -84,7 +84,7 @@ class SocialInboxService {
 	 *
 	 * @return array{accounts: int, messages: int, tickets: int, refused: int} What the pass did.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
 	public function run(): array {
 		$totals = ['accounts' => 0, 'messages' => 0, 'tickets' => 0, 'refused' => 0];
@@ -112,7 +112,7 @@ class SocialInboxService {
 	 *
 	 * @return array{messages: int, tickets: int, refused: int} What the pass did for this account.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#scenario-a-page-without-messaging-permission-says-so
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#scenario-a-page-without-messaging-permission-says-so
 	 */
 	public function runAccount(array $account, FacebookPageAdapter $adapter): array {
 		$counts    = ['messages' => 0, 'tickets' => 0, 'refused' => 0];

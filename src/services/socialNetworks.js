@@ -87,7 +87,7 @@ const MESSAGING_STATES = {
  * @return {{state: string, reason: string}|null} The state
  *   (`receiving`, `relink`, `paused`, `retrying` or `waiting`) and the stored
  *   reason, or null for a network without messages.
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
  */
 export function messagingLine(account) {
 	if (!MESSAGING_NETWORKS.includes(account?.network)) {

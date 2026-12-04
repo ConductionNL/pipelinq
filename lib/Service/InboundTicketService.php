@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Turns an inbound message into a ticket, or adds it to its thread's open ticket.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
  */
 class InboundTicketService {
 	use CastingPayloadToArray {
@@ -98,7 +98,7 @@ class InboundTicketService {
 	 * @param ITimeFactory    $timeFactory The time a message is recorded at.
 	 * @param LoggerInterface $logger      Where a failed intake is logged.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
 	 */
 	public function __construct(
 		private readonly TicketService $tickets,
@@ -120,7 +120,7 @@ class InboundTicketService {
 	 * @throws InvalidArgumentException When the channel or the thread key is missing.
 	 * @throws RuntimeException When the open ticket cannot be looked up or the ticket cannot be written.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
 	 */
 	public function receive(array $message): array {
 		$channel   = trim((string) ($message['channel'] ?? ''));
@@ -152,7 +152,7 @@ class InboundTicketService {
 	 *
 	 * @return string The ticket the message is on, or '' when the intake failed.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
 	 */
 	public function tryReceive(array $message): string {
 		try {
