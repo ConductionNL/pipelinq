@@ -3,7 +3,7 @@
 ### Requirement: CRM CRUD tools are declared on the schema, not hand-coded
 
 The Pipelinq CRM CRUD tool surface SHALL be **declared** via the `x-openregister-mcp`
-dialect (ADR-063) on the `client`, `contact`, `lead`, `ticket`, `task`, `product`, and
+dialect (ADR-063) on the `client`, `contact`, `lead`, `ticket`, `crmTask`, `product`, and
 `leadProduct` schemas rather than hand-coded in a per-app `IMcpToolProvider`
 implementation. Each opted-in schema SHALL carry an `x-openregister-mcp` block with
 `enabled: true` and a `tools` map declaring the verbs OpenRegister derives, each with a
@@ -12,7 +12,7 @@ optional `filters`. The derived verb sets SHALL be:
 
 - `client`: `search`, `get` (scope `read`) and `create`, `update` (scope `create`/`update`) — client writes are plain object saves with no app-side invariant
 - `contact`: `search`, `get`, `create`, `update` (new block; filter `client` on `search`)
-- `task`: `search`, `get`, `create`, `update` (new block; filters `type`, `status`, `clientId` on `search`)
+- `crmTask`: `search`, `get`, `create`, `update` (new block; filters `type`, `status`, `clientId` on `search`)
 - `lead`: `search`, `get` only — `create`/`update` SHALL stay disabled because the curated `pipelinq.createLead`/`pipelinq.updateLead` service tools are the write path (`stageEnteredAt` maintenance)
 - `ticket`: `search`, `get` only — `create`/`update` SHALL stay disabled because ticket writes MUST pass `TicketService::save()` (date normalisation + `ticketType` discriminator) via the curated tools
 - `product`: `search`, `get` only — the product master is not agent-writable
@@ -27,12 +27,12 @@ verbs.
 
 **Feature tier**: V1
 
-#### Scenario: contact and task schemas gain full derived CRUD
+#### Scenario: contact and crmTask schemas gain full derived CRUD
 
 `@e2e exclude` static assertion about imported register JSON plus tools derived and served over MCP JSON-RPC by OpenRegister — no app route, no browser surface; declaration + fragment-merge survival asserted by unit tests over `lib/Settings/pipelinq_register.json`.
 
-- **WHEN** the `contact` and `task` schemas' `x-openregister-mcp` blocks are imported
-- **THEN** OpenRegister derives `pipelinq.contact.{search,get,create,update}` and `pipelinq.task.{search,get,create,update}` with the declared scopes, reaches, and filters
+- **WHEN** the `contact` and `crmTask` schemas' `x-openregister-mcp` blocks are imported
+- **THEN** OpenRegister derives `pipelinq.contact.{search,get,create,update}` and `pipelinq.crmTask.{search,get,create,update}` with the declared scopes, reaches, and filters
 - **AND** each write verb enforces OpenRegister validation (`required`, enums, formats) and RBAC exactly as the UI's own saves do
 
 #### Scenario: leadProduct lines become correctable and removable
@@ -66,7 +66,7 @@ verbs.
 
 #### Scenario: derived reads carry the declarative lead calculations
 - **WHEN** a derived lead read (`pipelinq.lead.get`/`pipelinq.lead.search`) resolves a lead
-- **THEN** the returned object includes the schema's declarative `qualificationScore`, `weightedValue`, and `winProbability` calculated fields as materialised by OpenRegister
+- **THEN** the returned object includes the schema's declarative `qualificationScore`, `weightedValue`, and `winProbability` calculated fields as OpenRegister gives them (`qualificationScore` materialised on save, the other two evaluated on the read)
 - **AND** the provider does not recompute or alias any of them
 
 ### Requirement: Hand-written service tools take precedence over derived tools
@@ -291,20 +291,21 @@ per performed action.
 
 #### Scenario: Which of my leads went stale this month
 
-`@e2e exclude` MCP JSON-RPC read flow through OpenRegister's registry — no pipelinq route or view; the calculation is materialised by OpenRegister (`lead.configuration.x-openregister-calculations.daysSinceActivity`), covered by the register declaration and OR's own suite.
+`@e2e exclude` MCP JSON-RPC read flow through OpenRegister's registry — no pipelinq route or view; the calculation is a virtual one (`materialise: false`) that OpenRegister evaluates on the derived read (`lead.configuration.x-openregister-calculations.daysSinceActivity`), covered by the register declaration and OR's own suite.
 
 - **GIVEN** an agent holding only `read`-scope grants for pipelinq
 - **WHEN** the user asks "which of my leads went stale this month?" and the agent invokes `pipelinq.lead.search` filtered by `status: open`
-- **THEN** the RBAC-scoped results carry the materialised `daysSinceActivity` field, letting the agent report the stale leads without any write grant or approval prompt
+- **THEN** the RBAC-scoped results carry the calculated `daysSinceActivity` field, letting the agent report the stale leads without any write grant or approval prompt
 - **AND** the derived lead reads keep exposing the register's declarative `daysSinceActivity`, `daysInStage`, `weightedValue`, `winProbability` and `qualificationScore` as OpenRegister materialises them, so no new aggregation tool is needed
 
 #### Scenario: Log a call and create a follow-up task
 
-`@e2e exclude` MCP JSON-RPC write flow (two in-process tools plus hermiq's approval UX, which is hermiq's surface, not pipelinq's). Pipelinq's halves are asserted by the `logContactmoment` unit tests and the derived `task.create` declaration.
+`@e2e exclude` MCP JSON-RPC write flow (two in-process tools plus hermiq's approval UX, which is hermiq's surface, not pipelinq's). Pipelinq's halves are asserted by the `logContactmoment` unit tests and the derived `crmTask.create` declaration.
 
-- **GIVEN** an agent granted `create` scope at `instance` reach for `pipelinq.logContactmoment` and `pipelinq.task.create`
-- **WHEN** the user says "log my call with Jansen BV and create a follow-up task for Friday" and the agent resolves the client via `pipelinq.client.search`, then invokes `pipelinq.logContactmoment` (channel `telefoon`) and `pipelinq.task.create` (`type: followUpTask`, `deadline` set, `clientId` linked)
+- **GIVEN** an agent granted `create` scope at `instance` reach for `pipelinq.logContactmoment` and `pipelinq.crmTask.create`
+- **WHEN** the user says "log my call with Jansen BV and create a follow-up task for Friday" and the agent resolves the client via `pipelinq.client.search`, then invokes `pipelinq.logContactmoment` (channel `telefoon`) and `pipelinq.crmTask.create` (`type: followUpTask`, `deadline` set, `clientId` linked)
 - **THEN** each write passes hermiq's approval gate individually and lands through the app's standard write paths
+- **AND** the gate is hermiq policy, not the grant: an organisation guardrail policy that classifies the two tools `confirm` raises one approval per write; without such a policy a granted `instance`-reach write runs at once (hermiq's default, decision 176)
 - **AND** an agent without those write grants can complete no part of the flow beyond the read
 
 #### Scenario: Build a quote line from chat
@@ -318,7 +319,7 @@ per performed action.
 
 ### Requirement: Excluded surfaces are never agent-invocable
 
-Only the `client`, `contact`, `lead`, `ticket`, `task`, `product` and `leadProduct`
+Only the `client`, `contact`, `lead`, `ticket`, `crmTask`, `product` and `leadProduct`
 schemas SHALL carry an `x-openregister-mcp` block, and `#[McpTool]` attributes SHALL
 exist only on `LeadService` and `TicketService`. Every other Pipelinq surface SHALL NOT
 be exposed as an MCP tool, derived or curated. Conformance SHALL be asserted as an
