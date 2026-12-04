@@ -1,0 +1,18 @@
+{
+  "_note": "lead-intake-answers. A portal form (PortalIQ intake bound with destination.answersAt) files a lead with the visitor's answers gathered in one object, as dossiq's case.intakeAnswers: board zuidwaard/PtQuote's quote request (soort, verwarming nu, toelichting, ISDE, opbrengstschatting, the home and the contact). Flat fields the lead does not declare would be dropped on save. Named to merge after the last lead fragment so its version wins.",
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "version": "1.12.0",
+        "properties": {
+          "intakeAnswers": {
+            "type": "object",
+            "title": "Answers from the form",
+            "description": "What the visitor filled in on the portal form that created this lead, by field."
+          }
+        }
+      }
+    }
+  }
+}

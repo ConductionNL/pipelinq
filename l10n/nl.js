@@ -10759,7 +10759,9 @@ OC.L10N.register(
         "Choose the country of the company.": "Kies het land van het bedrijf.",
         "Site visits": "Websitebezoek",
         "Matomo not connected": "Matomo niet gekoppeld",
-        "on the website in the same period, from Matomo": "bezoeken in dezelfde periode, uit Matomo"
+        "on the website in the same period, from Matomo": "bezoeken in dezelfde periode, uit Matomo",
+        "Answers from the form": "Antwoorden uit het formulier",
+        "What the visitor filled in on the portal form that created this lead, by field.": "Wat de bezoeker invulde op het portaalformulier waarmee deze lead is gemaakt, per veld."
     },
     "nplurals=2; plural=(n != 1);"
 )
