@@ -32,7 +32,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress MissingDependency    Same — the OR interface is resolved at
  *         boot on a gated install only.
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 class PipelinqApRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	/**
@@ -96,7 +96,7 @@ class PipelinqApRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
@@ -117,7 +117,7 @@ class PipelinqApRegulatorEscalateProvider implements RegulatorEscalateProvider {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OR's RegulatorEscalateResult is a value
 	 *  object constructed only through its named static factories.
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function escalate(string $caseUuid, array $case): RegulatorEscalateResult {
 		$kenmerk = $this->extractReference(case: $case);

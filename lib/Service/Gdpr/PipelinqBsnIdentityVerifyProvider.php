@@ -31,7 +31,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress MissingDependency    Same — the OR interface is resolved at
  *         boot on a gated install only.
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	/**
@@ -117,7 +117,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
@@ -141,7 +141,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OR's IdentityVerifyResult is a value
 	 *  object constructed only through its named static factories.
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		[$state, $message] = $this->verdict(caseUuid: $caseUuid, case: $case);

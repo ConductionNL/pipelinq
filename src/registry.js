@@ -1316,8 +1316,8 @@ const registry = {
 	// --- AVG (GDPR data-subject request) workflow migrated to OpenRegister
 	//     (ADR-047 Phase 3 / consume-or-dsar): the dashboard/detail/intake views
 	//     and their bespoke components were removed. OR's case engine owns the
-	//     DSAR lifecycle; the AvgRequests nav entry deep-links to OR's AVG page
-	//     (/apps/openregister/avg). Pipelinq contributes evidence via
+	//     DSAR lifecycle; handlers reach OR's AVG page (/apps/openregister/avg)
+	//     from OpenRegister's own menu. Pipelinq contributes evidence via
 	//     PipelinqEvidenceSourceProvider. ---
 	// --- Master Data Management (MDM) steward surfaces migrated to OpenRegister
 	//     (ADR-045 #D): the list/detail, duplicate-candidates, data-quality and
