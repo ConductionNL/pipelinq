@@ -10756,7 +10756,10 @@ OC.L10N.register(
         "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.": "Bron: OpenCorporates. Aanmaken vult naam, adres, registratienummer en land in op een nieuwe organisatie.",
         "The company register could not be searched.": "Het bedrijfsregister kon niet worden doorzocht.",
         "Type the name of the company.": "Typ de naam van het bedrijf.",
-        "Choose the country of the company.": "Kies het land van het bedrijf."
+        "Choose the country of the company.": "Kies het land van het bedrijf.",
+        "Site visits": "Websitebezoek",
+        "Matomo not connected": "Matomo niet gekoppeld",
+        "on the website in the same period, from Matomo": "bezoeken in dezelfde periode, uit Matomo"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -26,7 +26,7 @@ describe('sales overview', () => {
 		})
 	})
 
-	it('shows the six KPI tiles in a row above the grid', () => {
+	it('shows the KPI tiles in a row above the grid, site visits last', () => {
 		expect(dashboard.config.kpiRow).toEqual([
 			'revenue',
 			'won-value',
@@ -34,6 +34,7 @@ describe('sales overview', () => {
 			'avg-deal-size',
 			'weighted-forecast',
 			'mrr',
+			'site-visits',
 		])
 		const placed = dashboard.config.layout.map((item) => item.widgetId)
 		for (const id of dashboard.config.kpiRow) {

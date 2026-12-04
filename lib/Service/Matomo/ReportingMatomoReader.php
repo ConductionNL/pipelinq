@@ -70,4 +70,22 @@ class ReportingMatomoReader implements MatomoReportServiceInterface {
 
 		return $read['report'];
 	}//end report()
+
+	/**
+	 * The site visits for a window; how the read went goes to the connection row.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array<string, mixed> `{connected, reason, from, to, visits}`.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	#[Override]
+	public function visits(string $from, string $to): array {
+		$read = $this->reader->readVisits(from: $from, to: $to);
+		$this->connections->reportMatomoRead(outcome: $read['outcome']);
+
+		return $read['report'];
+	}//end visits()
 }//end class

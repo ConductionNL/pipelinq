@@ -8997,6 +8997,51 @@
                 }
             }
         },
+        "/marketing/matomo/visits": {
+            "get": {
+                "operationId": "marketing-connector-site-visits",
+                "summary": "The site visits for one period of the sales overview, and for the period before",
+                "description": "The site visits Matomo counts for the last 7, 30, 90 or 365 days ending today, and for the same span before it. `visits` is null with a `reason` when Matomo is not connected or refuses the read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "marketing-connector"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "`week`, `month` (default), `quarter` or `year`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "week",
+                                "month",
+                                "quarter",
+                                "year"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/marketing/search-queries": {
             "get": {
                 "operationId": "search-console-index",

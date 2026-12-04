@@ -980,6 +980,32 @@
 						}
 					},
 					{
+						"id": "site-visits",
+						"type": "stat",
+						"title": "Site visits",
+						"content": {
+							"label": "Site visits",
+							"route": {
+								"name": "CampaignReportPage"
+							},
+							"format": {
+								"decimals": 0
+							},
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/marketing/matomo/visits",
+								"params": {
+									"period": "@workspace.datePreset?"
+								}
+							},
+							"valueField": "visits",
+							"previousField": "previousPeriod.visits",
+							"goodDirection": "up",
+							"noPreviousText": "No earlier period to compare with",
+							"emptyText": "Matomo not connected",
+							"caption": "on the website in the same period, from Matomo"
+						}
+					},
+					{
 						"id": "revenue-over-time",
 						"type": "chart",
 						"title": "Revenue per month",
@@ -1365,7 +1391,8 @@
 					"win-rate",
 					"avg-deal-size",
 					"weighted-forecast",
-					"mrr"
+					"mrr",
+					"site-visits"
 				],
 				"showWidgetActions": false,
 				"showActionsMenu": false,

@@ -46,4 +46,16 @@ interface MatomoReportServiceInterface {
 	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
 	public function report(string $from, string $to): array;
+
+	/**
+	 * The site visits Matomo counts for a window, or the reason there are none.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array<string, mixed> `{connected, reason, from, to, visits}`; `visits` is null when unread.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	public function visits(string $from, string $to): array;
 }//end interface
