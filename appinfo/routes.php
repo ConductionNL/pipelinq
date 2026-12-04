@@ -259,6 +259,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'cti#webhook',          'url' => '/api/cti/webhook/{platform}',         'verb' => 'POST'],
         ['name' => 'cti#screenPop',        'url' => '/api/cti/screen-pop',                 'verb' => 'POST'],
         ['name' => 'incomingCall#show',    'url' => '/api/cti/incoming-call',              'verb' => 'GET'],
+        // The contact-centre agent panel's data (kcc-agent-panel task 2).
+        ['name' => 'kccAgentPanel#show',   'url' => '/api/kcc/agent-panel',                'verb' => 'GET'],
         ['name' => 'cti#clickToDial',      'url' => '/api/cti/click-to-dial',              'verb' => 'POST'],
         ['name' => 'incomingCall#dialLine', 'url' => '/api/cti/dial-line',                  'verb' => 'GET'],
         ['name' => 'ownLineDial#call',      'url' => '/api/cti/dial-line/calls',            'verb' => 'POST'],

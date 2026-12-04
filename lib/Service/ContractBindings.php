@@ -113,6 +113,7 @@ use OCA\Pipelinq\Kernel\Contracts\GiftCardServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\HeldObjectDrainInterface;
 use OCA\Pipelinq\Kernel\Contracts\IcpConfigServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\IntegrationDetectorInterface;
 use OCA\Pipelinq\Kernel\Contracts\JourneyServiceInterface;
@@ -283,6 +284,7 @@ use OCA\Pipelinq\Service\Calls\CallMirror;
 use OCA\Pipelinq\Service\Competitor\CompetitorWatchService;
 use OCA\Pipelinq\Service\Competitor\WatchEventStore;
 use OCA\Pipelinq\Service\Cti\DialLineReader;
+use OCA\Pipelinq\Service\Calls\AgentPanelReader;
 use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
@@ -675,6 +677,7 @@ final class ContractBindings {
 	private function registerTelephonyContracts(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DialLineReaderInterface::class, DialLineReader::class);
 		$context->registerServiceAlias(IncomingCallFinderInterface::class, IncomingCallFinder::class);
+		$context->registerServiceAlias(AgentPanelReaderInterface::class, AgentPanelReader::class);
 	}//end registerTelephonyContracts()
 
 	/**
