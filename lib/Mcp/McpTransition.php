@@ -28,7 +28,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * One lifecycle transition, answered as an MCP envelope.
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
  */
 class McpTransition {
 
@@ -87,7 +87,7 @@ class McpTransition {
 	 *
 	 * @return array<string, mixed> `[$subject => object]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function run(string $objectId, string $action, string $subject): array {
 		$objectId = trim($objectId);
@@ -122,7 +122,7 @@ class McpTransition {
 	 *
 	 * @return array<string, mixed> A forbidden, not_found, conflict or internal_error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	private function refusal(Throwable $error, string $action, string $subject): array {
 		$short = (new ReflectionClass($error))->getShortName();

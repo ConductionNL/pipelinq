@@ -486,7 +486,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-crm-crud-tools-are-declared-on-the-schema-not-hand-coded
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-crm-crud-tools-are-declared-on-the-schema-not-hand-coded
 	 */
 	public function testFragmentVerbsAreAddedToTheBaseToolsMap(): void {
 		$monolith = [

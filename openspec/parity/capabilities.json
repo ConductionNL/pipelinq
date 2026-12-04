@@ -7717,7 +7717,7 @@
 					"openspec/specs/crm-mcp-tool-surface :: CRM CRUD tools are declared on the schema, not hand-coded",
 					"openspec/specs/crm-mcp-tool-surface :: MCP provider exposes RBAC-guarded CRM write tools"
 				],
-				"change": "openspec/changes/mcp-full-action-coverage"
+				"change": "openspec/changes/archive/2026-12-04-mcp-full-action-coverage"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude the connector can \"Create and update HubSpot CRM records ... Log activities\"; \"During approval, Super Admins select which data permissions the connector can access and who in the account can install it\", and \"Users can access only the data allowed by their existing HubSpot permissions\". All products and plans. Note: Was partial; admin-scoped permissions for an AI assistant are documented.",
