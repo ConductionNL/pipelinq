@@ -1,4 +1,10 @@
-## ADDED Requirements
+# avg-or-seam-bindings Specification
+
+## Purpose
+
+pipelinq plugs into OpenRegister's DSAR case engine through its seams: a BSN/BRP identity-verify provider (`pipelinq-bsn-brp`) and an AP-complaint regulator-escalate provider (`pipelinq-ap-complaint`), registered first-wins from pipelinq's bootstrap (ADR-019). The AVG case surface itself is OpenRegister's. From change avg-consume-or-workflow.
+
+## Requirements
 
 ### Requirement: pipelinq registers a BSN/BRP identity-verify provider into OR's registry
 pipelinq SHALL register an `IdentityVerifyProvider` implementing BSN/BRP/RvIG data-subject identity verification into OpenRegister's `IdentityVerifyRegistry` from pipelinq's own bootstrap, first-wins per ADR-019.
@@ -32,18 +38,18 @@ The provider MUST expose a stable id (matching the NL pack's `regulatorEscalateP
 
 @e2e On a gated install, a steward escalates a case and it routes through pipelinq's registered AP-complaint provider, returning a regulator reference and status.
 
-### Requirement: The AvgRequests nav entry deep-links into OR's AVG case surface
-pipelinq SHALL replace the `AvgRequests` internal route with a deep-link menu entry into OpenRegister's AVG case surface, per the ADR-019 deep-link registry and ADR-044 menu architecture.
-The `AvgRequests` menu entry MUST become an external deep-link (an `href` into the `openregister` app's AVG case UI / `AvgIndex.vue` Cases tab), and pipelinq MUST NOT retain any internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route or page. The entry MUST remain reachable from pipelinq's settings foldout so handlers can still find the AVG surface.
+### Requirement: pipelinq keeps no AVG case surface and leaves it to OpenRegister's own menu
+pipelinq SHALL NOT render an AVG/DSAR case page of its own. OpenRegister's AVG case surface (`/apps/openregister/avg`, `AvgIndex.vue`) is the one place handlers work AVG requests, reached from OpenRegister's own navigation.
+pipelinq MUST NOT retain any internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route or page, and MUST NOT carry an AVG menu entry of its own: the deep-link entry this change first added was dropped by the nav-ia-cleanup IA revision (`_removalsNote` in `src/menu-layout.json`), because a bare link into another app's surface is noise in pipelinq's menu (ADR-044, ADR-047 Phase 3).
 
-#### Scenario: The nav entry opens OR's case surface
-- **WHEN** a handler selects the AVG entry in pipelinq's settings foldout
-- **THEN** it MUST deep-link into OpenRegister's AVG case surface (Cases tab)
+#### Scenario: A handler reaches the AVG cases in OpenRegister
+- **WHEN** a handler opens OpenRegister's "GDPR / AVG processing register" menu entry
+- **THEN** OpenRegister's AVG case surface MUST open at `/apps/openregister/avg`
 - **AND** pipelinq MUST NOT render its own AVG dashboard/intake/detail pages
 
 #### Scenario: No internal AVG route remains
-- **WHEN** pipelinq's manifest and router are inspected after this change
-- **THEN** no internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route or page component MUST remain
-- **AND** the AVG entry MUST resolve to the OR deep-link
+- **WHEN** pipelinq's manifest, menu layout and router are inspected after this change
+- **THEN** no internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route, page component or menu entry MUST remain
+- **AND** opening a former AVG path in pipelinq MUST NOT render an AVG page
 
-@e2e A handler clicks the AVG entry in pipelinq's settings foldout and lands on OpenRegister's AVG case list, with no pipelinq-internal AVG page rendered.
+@e2e exclude Verified live in the change's task 4.2 (pipelinq's former AVG paths fall through to the werkplek; OpenRegister's /avg answers its case surface); the surface itself is OpenRegister's and covered by its own e2e.

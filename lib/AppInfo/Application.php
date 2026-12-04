@@ -77,7 +77,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) A flat DI registration
@@ -274,7 +274,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();

@@ -8408,8 +8408,12 @@
 				"state": "built",
 				"evidence": "lib/Service/Gdpr/PipelinqBsnIdentityVerifyProvider.php:125",
 				"owner": "ConductionNL/pipelinq",
-				"change": "avg-consume-or-workflow",
-				"requirement": "openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings :: pipelinq registers a BSN/BRP identity-verify provider into OR's registry"
+				"change": [
+					"openspec/changes/archive/2026-12-04-avg-consume-or-workflow"
+				],
+				"requirement": "openspec/specs/avg-or-seam-bindings :: pipelinq registers a BSN/BRP identity-verify provider into OR's registry",
+				"spec": "openspec/specs/avg-or-seam-bindings",
+				"readOn": "2026-12-04"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/privacy-and-consent/manage-data-privacy-requests the request page sends a \"verification email sent to users\" and can use reCAPTCHA; that proves control of the mailbox, not identity (no DigiD or document check). All products and plans. Note: Was no; email verification exists.",
@@ -8420,7 +8424,7 @@
 			},
 			"screen": {
 				"board": null,
-				"reason": "no screen in pipelinq: OpenRegister owns the AVG surface; pipelinq deep-links to it"
+				"reason": "no screen in pipelinq: OpenRegister owns the AVG surface (/apps/openregister/avg, reached from its own menu)"
 			}
 		},
 		{

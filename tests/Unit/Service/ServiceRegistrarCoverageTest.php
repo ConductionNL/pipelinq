@@ -47,7 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider
  * @uses   \OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 class ServiceRegistrarCoverageTest extends TestCase {
 
