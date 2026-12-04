@@ -32,6 +32,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
+import { catalogueUrl as catalogueUrlNextTo, onDemandCatalogue } from './l10nOnDemand.js'
+
 /**
  * The `v` cache key the entry script was served with, for the stylesheet link.
  * Read while the entry runs: `document.currentScript` is null afterwards.
@@ -47,8 +49,6 @@ const version = (() => {
 // Where the entry was served from, and its CSP nonce, for the catalogue.
 const ownScript = (typeof document !== 'undefined' && document.currentScript) || null
 
-let translations = null
-
 /**
  * The URL of pipelinq's catalogue in the page's language, next to the entry
  * script (`apps/pipelinq/l10n/<lang>.js`), or null when the page names none.
@@ -59,18 +59,7 @@ let translations = null
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function catalogueUrl(script, lang) {
-	if (!script || !script.src || !lang) {
-		return null
-	}
-	try {
-		const url = new URL(`../l10n/${lang.replace(/-/g, '_')}.js`, script.src)
-		if (version) {
-			url.searchParams.set('v', version)
-		}
-		return url.toString()
-	} catch {
-		return null
-	}
+	return catalogueUrlNextTo(script, lang)
 }
 
 /**
@@ -80,27 +69,7 @@ export function catalogueUrl(script, lang) {
  * @return {Promise<void>} Settles when the catalogue is in, or failed.
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
-export function loadTranslations() {
-	if (translations === null) {
-		translations = new Promise((resolve) => {
-			const registry = window._oc_l10n_registry_translations
-			const src = catalogueUrl(ownScript, document.documentElement.getAttribute('lang') || '')
-			if ((registry && registry.pipelinq) || src === null) {
-				resolve()
-				return
-			}
-			const tag = document.createElement('script')
-			tag.src = src
-			if (ownScript && ownScript.nonce) {
-				tag.nonce = ownScript.nonce
-			}
-			tag.onload = () => resolve()
-			tag.onerror = () => resolve()
-			document.head.appendChild(tag)
-		})
-	}
-	return translations
-}
+export const loadTranslations = onDemandCatalogue('pipelinq', ownScript)
 
 /**
  * Register one Nextcloud dashboard widget backed by a Vue 3 SFC.

@@ -70,8 +70,8 @@ class MailCreateDialogListenerTest extends TestCase {
 	 * @spec openspec/changes/mail-entry-translations-on-demand/specs/mail-to-ticket-or-lead/spec.md
 	 */
 	public function testMailsPageCarriesTheTranslatedTitles(): void {
-		$state = $this->createMock(IInitialState::class);
-		$l10n = $this->createMock(IL10N::class);
+		$state = $this->createMock(originalClassName: IInitialState::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['Ticket' => 'Verzoek', 'Lead' => 'Kans'][$text] ?? $text);
 		$state->expects($this->once())->method('provideInitialState')->with('mailCreateTitles', ['ticket' => 'Verzoek', 'lead' => 'Kans']);
 
