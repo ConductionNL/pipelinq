@@ -174,6 +174,16 @@ class WorklistServiceTest extends TestCase {
 				}
 				$filters = ($config['filters'] ?? []);
 				$key = (string)($filters['schema'] ?? '');
+				if (isset($filters['ticketType']) === true && is_array($filters['ticketType']) === true) {
+					// One read of several subtypes: every subtype's fixtures, each row naming its subtype.
+					$rows = [];
+					foreach ($filters['ticketType'] as $ticketType) {
+						foreach (($this->byCollection[$key . ':' . $ticketType] ?? []) as $row) {
+							$rows[] = $row + ['ticketType' => $ticketType];
+						}
+					}
+					return $rows;
+				}
 				if (isset($filters['ticketType']) === true) {
 					$key .= ':' . (string)$filters['ticketType'];
 				}
@@ -232,6 +242,31 @@ class WorklistServiceTest extends TestCase {
 			workScope: $workScope ?? $this->workScope(),
 		);
 	}
+
+	/**
+	 * Every ticket read of the most recently built service, one entry per
+	 * subtype `{ticketType, filters, limit}`: the findByType() calls, and each
+	 * subtype of a one-query read of several (its limit per subtype).
+	 *
+	 * @return array<int, array<string, mixed>> The reads, in call order.
+	 */
+	private function ticketCalls(): array {
+		$calls = $this->ticketCalls;
+		foreach ($this->objectService->calls as $config) {
+			$filters = ($config['filters'] ?? []);
+			if (is_array($filters['ticketType'] ?? null) === false) {
+				continue;
+			}
+
+			$types = $filters['ticketType'];
+			unset($filters['register'], $filters['schema'], $filters['ticketType']);
+			foreach ($types as $ticketType) {
+				$calls[] = ['ticketType' => $ticketType, 'filters' => $filters, 'limit' => intdiv((int)$config['limit'], count($types))];
+			}
+		}
+
+		return $calls;
+	}//end ticketCalls()
 
 	/**
 	 * A scope resolver over one team manager group `leads` holding the given
@@ -304,7 +339,7 @@ class WorklistServiceTest extends TestCase {
 		$result = $service->getMine(userId: 'manager', scope: WorkScope::TEAM);
 
 		$this->assertSame(expected: ['bob', 'carol', 'manager'], actual: $this->leadQueryAssignees());
-		$ticketAssignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls)));
+		$ticketAssignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls())));
 		$this->assertSame(expected: ['bob', 'carol', 'manager'], actual: $ticketAssignees);
 		// The fake answers every query with the same lead, once per member.
 		$this->assertSame(expected: 3, actual: $result['leadCount']);
@@ -340,7 +375,7 @@ class WorklistServiceTest extends TestCase {
 		$service->getMine(userId: 'admin', scope: WorkScope::ORGANISATION);
 
 		$this->assertSame(expected: [null], actual: $this->leadQueryAssignees());
-		foreach ($this->ticketCalls as $call) {
+		foreach ($this->ticketCalls() as $call) {
 			$this->assertArrayNotHasKey(key: 'assignee', array: $call['filters']);
 		}
 	}
@@ -665,10 +700,10 @@ class WorklistServiceTest extends TestCase {
 		$service = $this->buildService(byCollection: []);
 		$service->getMine(userId: 'alice');
 
-		// Leads + pipelines go straight to OpenRegister; requests go through
-		// the ticket resolver, so only two raw findAll() calls remain.
+		// Leads + pipelines go straight to OpenRegister, and every ticket
+		// subtype comes from ONE more read of the unified ticket schema.
 		$calls = $this->objectService->calls;
-		$this->assertCount(2, $calls);
+		$this->assertCount(3, $calls);
 
 		$byQueriedSchema = [];
 		foreach ($calls as $call) {
@@ -697,7 +732,7 @@ class WorklistServiceTest extends TestCase {
 			];
 		}
 
-		$this->assertSame($expected, $this->ticketCalls);
+		$this->assertSame($expected, $this->ticketCalls());
 	}
 
 	/**
@@ -910,9 +945,9 @@ class WorklistServiceTest extends TestCase {
 		$this->assertSame('mine', $stats['scope']);
 		$this->assertSame(
 			['request', 'complaint', 'interaction', 'melding'],
-			array_column($this->ticketCalls, 'ticketType')
+			array_column($this->ticketCalls(), 'ticketType')
 		);
-		foreach ($this->ticketCalls as $call) {
+		foreach ($this->ticketCalls() as $call) {
 			$this->assertSame(['assignee' => 'pieter'], $call['filters']);
 		}
 	}//end testWeekStatsCountTheUsersAnswersOfThisWeek()
@@ -1003,7 +1038,7 @@ class WorklistServiceTest extends TestCase {
 
 		$stats = $service->getWeekStats(userId: 'manager', scope: 'team');
 
-		$assignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls)));
+		$assignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls())));
 		$this->assertSame(expected: ['bob', 'manager'], actual: $assignees);
 		$this->assertSame(expected: 'team', actual: $stats['scope']);
 	}//end testWeekStatsInTheTeamScopeReadEveryMember()
@@ -1023,9 +1058,33 @@ class WorklistServiceTest extends TestCase {
 		try {
 			$service->getWeekStats(userId: 'pieter', scope: 'team');
 		} finally {
-			$this->assertSame([], $this->ticketCalls);
+			$this->assertSame([], $this->ticketCalls());
 		}
 	}//end testWeekStatsRefuseAnotherScope()
+
+	/**
+	 * A caller that shows no client asks for none: no client query is made
+	 * and the items carry no clientName (My work's Recent activity).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 *
+	 * @return void
+	 */
+	public function testItemsWithoutClientNamesMakeNoClientQuery(): void {
+		$service = $this->buildService(byCollection: [
+			'ticket_schema:request' => [['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2']],
+			'client_schema' => [['uuid' => 'c2', 'name' => 'Café De Kroon']],
+		]);
+
+		$items = $service->items(userId: 'pieter', view: ['clientNames' => false])['items'];
+
+		self::assertSame(expected: ['t1'], actual: array_column($items, 'id'));
+		self::assertArrayNotHasKey(key: 'clientName', array: $items[0]);
+		self::assertSame(
+			expected: [],
+			actual: array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])))
+		);
+	}//end testItemsWithoutClientNamesMakeNoClientQuery()
 
 	/**
 	 * The client names of the items come from ONE query by their ids, not one

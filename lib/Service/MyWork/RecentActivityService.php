@@ -69,7 +69,8 @@ class RecentActivityService implements RecentActivityServiceInterface {
 	 */
 	public function forUser(string $userId): array {
 		try {
-			$items = $this->worklist->items(userId: $userId)['items'];
+			// The section names no client, so the client-name read is skipped.
+			$items = $this->worklist->items(userId: $userId, view: ['clientNames' => false])['items'];
 		} catch (Throwable $e) {
 			$this->logger->info('Pipelinq: My work read no work for its recent activity', ['exception' => $e->getMessage()]);
 			return [];

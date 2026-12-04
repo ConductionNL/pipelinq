@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -277,15 +278,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @return array<int, array<string, mixed>> The tickets.
 	 */
 	private function assignedTickets(array $filters): array {
-		$requests = [];
-		foreach (self::WORK_TICKET_TYPES as $ticketType) {
-			$requests = array_merge(
-				$requests,
-				$this->findTickets(ticketType: $ticketType, filters: $filters)
-			);
-		}
-
-		return $requests;
+		return array_merge(...array_values($this->findTickets(ticketTypes: self::WORK_TICKET_TYPES, filters: $filters)));
 	}//end assignedTickets()
 
 	/**
@@ -451,6 +444,7 @@ class WorklistService implements WorklistServiceInterface {
 	 *   - member: with `team`, one member of the team; '' for the whole team.
 	 *   - priority: comma-separated priorities to keep (`urgent,high`); '' for all (REQ-MW-200).
 	 *   - pipeline: keep only the leads of this pipeline id; tickets and follow-ups stay; '' for every pipeline.
+	 *   - clientNames: false to leave out each item's `clientName` (one read less), for a caller that shows none.
 	 *
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).
@@ -480,6 +474,10 @@ class WorklistService implements WorklistServiceInterface {
 		);
 		$rows  = $this->openWorkRows(assigneeFilters: $filters, done: ($view['done'] ?? false) === true);
 		$items = (new WorkBuckets())->listed(rows: $rows, list: $list);
+
+		if (($view['clientNames'] ?? true) === false) {
+			return ['items' => $items, 'total' => count($items)];
+		}
 
 		return ['items' => $this->withClientNames(items: $items), 'total' => count($items)];
 	}//end items()
@@ -534,8 +532,8 @@ class WorklistService implements WorklistServiceInterface {
 	 */
 	private function workTickets(array $filters, bool $done): array {
 		$found = [];
-		foreach ([...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING] as $ticketType) {
-			foreach ($this->findTickets(ticketType: $ticketType, filters: $filters) as $ticket) {
+		foreach ($this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filters) as $ticketType => $tickets) {
+			foreach ($tickets as $ticket) {
 				if ($done === true || in_array((string)($ticket['status'] ?? ''), self::TERMINAL_TICKET_STATUSES, true) === false) {
 					$found[] = ['kind' => (string)($ticket['ticketType'] ?? $ticketType), 'record' => $ticket];
 				}
@@ -599,9 +597,8 @@ class WorklistService implements WorklistServiceInterface {
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
-			foreach ([...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING] as $ticketType) {
-				$tickets = array_merge($tickets, $this->findTickets(ticketType: $ticketType, filters: $filter));
-			}
+			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filter);
+			$tickets = array_merge($tickets, ...array_values($grouped));
 		}
 
 		return (new WeekStats())->of(tickets: $tickets, now: new DateTimeImmutable()) + ['scope' => $scope];
@@ -913,7 +910,7 @@ class WorklistService implements WorklistServiceInterface {
 	}//end toTimestamp()
 
 	/**
-	 * Query tickets of one subtype via the shared TicketService.
+	 * Query tickets of some subtypes via the shared TicketService.
 	 *
 	 * The legacy `request` / `complaint` / `contactmoment` schemas were merged
 	 * into the unified `ticket` schema; a subtype is selected with the
@@ -923,23 +920,25 @@ class WorklistService implements WorklistServiceInterface {
 	 * unreachable OpenRegister yields an empty row set (logged there), which
 	 * degrades the worklist to its lead rows only.
 	 *
-	 * @param string $ticketType One of the TicketService::TYPE_* constants.
-	 * @param array<string, mixed> $filters Additional equality filters.
+	 * Every subtype is read in one query ({@see WorkTicketReads}).
 	 *
-	 * @return array<int, array<string, mixed>> At most REQUEST_FETCH_LIMIT tickets.
+	 * @param array<int, string>   $ticketTypes TicketService::TYPE_* constants.
+	 * @param array<string, mixed> $filters     Additional equality filters.
+	 *
+	 * @return array<string, array<int, array<string, mixed>>> Per subtype, in the given order, at most REQUEST_FETCH_LIMIT tickets each.
 	 *
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
-	private function findTickets(string $ticketType, array $filters): array {
-		$results = $this->ticketService->findByType(
-			ticketType: $ticketType,
+	private function findTickets(array $ticketTypes, array $filters): array {
+		$grouped = (new WorkTicketReads(tickets: $this->ticketService, logger: $this->logger))->byTypes(
+			ticketTypes: $ticketTypes,
 			extraFilters: $filters,
 			limit: self::REQUEST_FETCH_LIMIT
 		);
 
 		$objects = [];
-		foreach ($results as $result) {
-			$objects[] = $this->toArray(value: $result);
+		foreach ($grouped as $ticketType => $results) {
+			$objects[$ticketType] = array_map(fn ($result): array => $this->toArray(value: $result), $results);
 		}
 
 		return $objects;

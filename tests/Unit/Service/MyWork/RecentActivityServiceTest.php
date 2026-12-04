@@ -77,7 +77,7 @@ class RecentActivityServiceTest extends TestCase {
 	 */
 	private function service(array $items, array $trails, array &$read=[]): RecentActivityService {
 		$worklist = $this->createMock(originalClassName: WorklistService::class);
-		$worklist->expects($this->once())->method('items')->with('daan')->willReturn(['items' => $items, 'total' => count($items)]);
+		$worklist->expects($this->once())->method('items')->with('daan', ['clientNames' => false])->willReturn(['items' => $items, 'total' => count($items)]);
 
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('getLogs')->willReturnCallback(
