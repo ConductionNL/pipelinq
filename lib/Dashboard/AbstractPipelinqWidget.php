@@ -35,7 +35,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 * translation catalogue with a script unless its file name holds "l10n";
 	 * the registrar loads the catalogue itself when the widget is drawn.
 	 *
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public const SCRIPT_SUFFIX = '-l10nOnDemand';
 
@@ -74,7 +74,7 @@ abstract class AbstractPipelinqWidget implements IWidget {
 	 * @SuppressWarnings(PHPMD.StaticAccess) — Nextcloud Util API is static by design
 	 * @spec openspec/specs/dashboard/spec.md#requirement-crm-dashboard-layout
 	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
-	 * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+	 * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
 	 */
 	public function load(): void {
 		// Only the widget's small registrar: Nextcloud runs load() for every enabled
