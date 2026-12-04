@@ -109,6 +109,6 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistrarNameKeepsTheCatalogueOut(): void {
-		$this->assertStringContainsString('l10n', AbstractPipelinqWidget::SCRIPT_SUFFIX);
+		$this->assertStringContainsString(needle: 'l10n', haystack: AbstractPipelinqWidget::SCRIPT_SUFFIX);
 	}//end testRegistrarNameKeepsTheCatalogueOut()
 }//end class
