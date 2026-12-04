@@ -264,7 +264,7 @@ class LeadService {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) An MCP tool's arguments are its parameters.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
 	 */
 	public function updateLead(
@@ -322,7 +322,7 @@ class LeadService {
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	private function applyLeadUpdate(string $id, array $changes, array $config): array {
 		$objectService = $this->getObjectService();
@@ -388,7 +388,7 @@ class LeadService {
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function winLead(string $id): array {
 		return $this->transition(id: $id, action: 'win');
@@ -415,7 +415,7 @@ class LeadService {
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function loseLead(string $id): array {
 		return $this->transition(id: $id, action: 'lose');
@@ -429,7 +429,7 @@ class LeadService {
 	 *
 	 * @return array<string, mixed> `['lead' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	private function transition(string $id, string $action): array {
 		if ($this->transitions === null) {
