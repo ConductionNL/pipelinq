@@ -273,6 +273,7 @@ const MyBookingLinkView = lazyComponent(() => import('./views/bookings/MyBooking
 const ResourceDetailView = lazyComponent(() => import('./views/bookings/ResourceDetail.vue'), 'ResourceDetailView')
 const ServiceDetailView = lazyComponent(() => import('./views/bookings/ServiceDetail.vue'), 'ServiceDetailView')
 const BulkChangesView = lazyComponent(() => import('./views/bulk/BulkChanges.vue'), 'BulkChangesView')
+const KccAgentPanelView = lazyComponent(() => import('./views/kcc/KccAgentPanel.vue'), 'KccAgentPanelView')
 const ContractInvoicingSection = lazyComponent(() => import('./views/contracts/ContractInvoicingSection.vue'), 'ContractInvoicingSection')
 const MyWorkWidget = lazyComponent(() => import('./views/dashboard/widgets/MyWorkWidget.vue'), 'MyWorkWidget')
 const NaviAnalyticsWidget = lazyComponent(() => import('./views/dashboard/widgets/NaviAnalyticsWidget.vue'), 'NaviAnalyticsWidget')
@@ -1073,6 +1074,11 @@ const registry = {
 		kind: 'page',
 		component: ExportDestinationFormView,
 		_note: 'Export-destination create/edit form (type, OpenConnector source, path template, compression, encryption) with an inline Test-connection action.',
+	},
+	KccAgentPanelView: {
+		kind: 'page',
+		component: KccAgentPanelView,
+		_note: 'The contact-centre agent panel during a call: who is on the line and their open items in pipelinq and other apps, from the agent\'s own mirrored call (kcc-agent-panel task 2).',
 	},
 	BulkChangesView: {
 		kind: 'page',

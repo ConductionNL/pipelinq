@@ -10871,6 +10871,18 @@
         "New ticket from this mail": "New ticket from this mail",
         "New lead from this mail": "New lead from this mail",
         "Ticket created from the mail.": "Ticket created from the mail.",
-        "Lead created from the mail.": "Lead created from the mail."
+        "Lead created from the mail.": "Lead created from the mail.",
+        "Call panel": "Call panel",
+        "Calls are not mirrored on this instance, so there is no call to show.": "Calls are not mirrored on this instance, so there is no call to show.",
+        "Client · {number}": "Client · {number}",
+        "Contact · {number}": "Contact · {number}",
+        "during the call, next to the workspace": "during the call, next to the workspace",
+        "No active call. The panel shows the next call as soon as it rings.": "No active call. The panel shows the next call as soon as it rings.",
+        "No open items for this caller.": "No open items for this caller.",
+        "Number withheld": "Number withheld",
+        "Open items": "Open items",
+        "The call panel could not be loaded.": "The call panel could not be loaded.",
+        "Unknown caller": "Unknown caller",
+        "Several clients or contacts have this number": "Several clients or contacts have this number"
     }
 }
