@@ -10896,6 +10896,8 @@
         "Choose the country of the company.": "Choose the country of the company.",
         "Site visits": "Site visits",
         "Matomo not connected": "Matomo not connected",
-        "on the website in the same period, from Matomo": "on the website in the same period, from Matomo"
+        "on the website in the same period, from Matomo": "on the website in the same period, from Matomo",
+        "Answers from the form": "Answers from the form",
+        "What the visitor filled in on the portal form that created this lead, by field.": "What the visitor filled in on the portal form that created this lead, by field."
     }
 }
