@@ -19,14 +19,20 @@ The system SHALL let a user set the kind of a client from the party kinds the ad
 
 ### Requirement: An organisation abroad can be looked up in an international company register
 
-The system SHALL let a user search an international company register by name and country and fill a new organisation client from the chosen result.
+The system SHALL let a user search an international company register by name and country and make a new organisation client from the chosen result, as board PqProspects draws it ("Bedrijf in het buitenland opzoeken" under the prospect list).
 
-#### Scenario: A German company fills the form
+#### Scenario: A German company becomes an organisation
 
-- GIVEN a user is creating an organisation client
-- WHEN they search the international register for Siemens in Germany and pick a result
-- THEN the form holds the registered name, address and registration number from the register
-- AND the user can change them before saving
+- GIVEN a user on the Prospects page
+- WHEN they search the international register for Aachen in Germany
+- THEN each company found shows its name, its registration number and place, and whether the register calls it active
+- AND Create organisation makes an organisation client with the registered name, address, place, country and registration number, and opens its page, where the user can change them
+
+#### Scenario: A search the register cannot take is refused
+
+- GIVEN a user on the Prospects page
+- WHEN they search without a name, or for a country the search does not cover (the Netherlands is looked up in the KVK)
+- THEN the search is refused with the reason and nothing is asked of the register
 
 ### Requirement: The client page shows who changed what and when
 

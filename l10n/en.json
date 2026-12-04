@@ -10883,6 +10883,16 @@
         "Open items": "Open items",
         "The call panel could not be loaded.": "The call panel could not be loaded.",
         "Unknown caller": "Unknown caller",
-        "Several clients or contacts have this number": "Several clients or contacts have this number"
+        "Several clients or contacts have this number": "Several clients or contacts have this number",
+        "Could not create the organisation": "Could not create the organisation",
+        "Create organisation": "Create organisation",
+        "Created {name} as an organisation": "Created {name} as an organisation",
+        "inactive": "inactive",
+        "Look up a company abroad": "Look up a company abroad",
+        "No company found in this register.": "No company found in this register.",
+        "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.": "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.",
+        "The company register could not be searched.": "The company register could not be searched.",
+        "Type the name of the company.": "Type the name of the company.",
+        "Choose the country of the company.": "Choose the country of the company."
     }
 }
