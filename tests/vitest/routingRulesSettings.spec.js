@@ -6,7 +6,7 @@
  * first save, stores and publishes the rules, and shows OpenRegister's
  * refusal as it comes.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -9901,16 +9901,19 @@
 			"feature": "email-calendar-sync",
 			"featureConfidence": "medium",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Service/EmailMatchService.php:278 \"matchAndLinkMessage\" links a user's Mail message to the matching client or contact by address or domain; lib/Service/RoutingService.php:92 suggests agents for an existing ticket by skill. Nothing reads a shared mailbox, turns mail into a ticket or routes it to a team by admin-managed rules",
+				"state": "built",
+				"evidence": "lib/Service/MailIntake/MailIntakeService.php:84 \"run\" reads every ticket mailbox an administrator named (MailIntakeAdminController, TicketMailboxSettings.vue) into the Queue, one ticket per thread via InboundTicketService.php:125 \"receive\"; the flow \"Route incoming tickets\" (lib/Settings/register.d/99-inbound-ticket-intake.json) sets category and priority from an admin-edited rule table on channel, sender address, sender domain, mailbox and client (RoutingRulesSettings.vue)",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "nothing",
-				"readOn": "2026-09-26",
-				"change": "requests-inbound-to-queue",
+				"reachedOn": "Settings > Ticket mailboxes and Routing rules; the Queue page (category facet)",
+				"readOn": "2026-12-04",
+				"change": [
+					"openspec/changes/archive/2026-12-04-requests-inbound-to-queue"
+				],
 				"requirement": [
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An administrator names the ticket mailboxes (REQ-ITQ-003)",
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An administrator routes new tickets by rules (REQ-ITQ-005)"
-				]
+					"openspec/specs/inbound-ticket-intake :: An administrator names the ticket mailboxes (REQ-ITQ-003)",
+					"openspec/specs/inbound-ticket-intake :: An administrator routes new tickets by rules (REQ-ITQ-005)"
+				],
+				"spec": "openspec/specs/inbound-ticket-intake"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/help-desk/route-tickets-in-help-desk \"set up automatic routing rules so that tickets are automatically routed to specific users and teams\" including \"tickets created manually or via email\", and \"Set up automatic ticket assignment for team email channels\"; skill-based routing too. Service Hub Professional, Enterprise; inbox routing rules on all plans with a paid seat (https://knowledge.hubspot.com/inbox/set-your-conversations-routing-rules).",
@@ -9925,7 +9928,7 @@
 				"intelligence-db requirements#174066 (Kadaster CRM, 2025-07-19: routering op basis van regels zoals e-mailadres, domein of afzendergroep, beheerd door geautoriseerde gebruikers, gelogd)",
 				"intelligence-db requirements#210381 (Gemeente Amsterdam omnichannel, 2022-03-21: inkomende e-mails intelligent doorzetten naar de juiste behandelaarsgroep)"
 			],
-			"note": "Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass).",
+			"note": "Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Built and archived 2026-12-04 (openspec/changes/archive/2026-12-04-requests-inbound-to-queue): ticket mailboxes and admin-managed routing rules; own rating left for the next corrections pass.",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": "PqQueue"
@@ -10353,18 +10356,21 @@
 			"feature": "omnichannel-registratie",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Service/WhatsAppAdapter.php:602 \"handleInboundWebhook\" stores inbound WhatsApp in channelConversation, shown on contact and client detail by src/views/messaging/MessagingConversationSection.vue (src/manifest.json:2137); a ticket's channel can be set to 'social' by hand (lib/Settings/register.d/99-unify-ticket-supertype.json:235). No inbound reader for Facebook, Instagram, X or LinkedIn messages: lib/Service/Social/ only publishes posts. Corrections round 8 (2026-09-28), pipelinq#2073: the text of an inbound WhatsApp never shows on the contact, because the Messages section fetches the unregistered type 'message' (src/views/messaging/MessagingConversationSection.vue:409, error swallowed at :418-419); only the conversation, with its last inbound time, is listed (:435), at 9a5e95c.",
+				"state": "built",
+				"evidence": "lib/Service/InboundTicketService.php:125 \"receive\" puts inbound WhatsApp, SMS, ticket-mailbox mail and Facebook/Instagram messages in the Queue as request tickets; lib/Service/Social/SocialInboxService.php:89 \"run\" reads each connected Page and Instagram account's conversations through the meta-graph broker (openregister#11453)",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "ClientDetail and ContactDetail (Messages section); nothing puts social messages in the Queue page",
-				"readOn": "2026-09-26",
-				"change": "requests-inbound-to-queue",
+				"reachedOn": "the Queue page; Social accounts page Messages line",
+				"readOn": "2026-12-04",
+				"change": [
+					"openspec/changes/archive/2026-12-04-requests-inbound-to-queue"
+				],
 				"requirement": [
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An agent answers a social media message from its ticket (REQ-ITQ-006)",
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: Facebook and Instagram messages reach the Queue (REQ-ITQ-004)"
-				]
+					"openspec/specs/inbound-ticket-intake :: An agent answers a social media message from its ticket (REQ-ITQ-006)",
+					"openspec/specs/inbound-ticket-intake :: Facebook and Instagram messages reach the Queue (REQ-ITQ-004)"
+				],
+				"spec": "openspec/specs/inbound-ticket-intake"
 			},
-			"note": "WhatsApp arrives but lands per contact, not in the shared queue next to mail and phone; social network direct messages are not ingested at all. Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Corrections round 8 (2026-09-28): the inbound WhatsApp text is not shown on the contact, pipelinq#2073; rating kept at partial because inbound WhatsApp is still received and stored (lib/Service/WhatsAppAdapter.php:602) and its conversation shows on the contact. The display fix is task 1.1 of openspec/changes/messaging-saved-replies-and-resend.",
+			"note": "WhatsApp arrives but lands per contact, not in the shared queue next to mail and phone; social network direct messages are not ingested at all. Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Corrections round 8 (2026-09-28): the inbound WhatsApp text is not shown on the contact, pipelinq#2073; rating kept at partial because inbound WhatsApp is still received and stored (lib/Service/WhatsAppAdapter.php:602) and its conversation shows on the contact. The display fix is task 1.1 of openspec/changes/messaging-saved-replies-and-resend. Built and archived 2026-12-04 (openspec/changes/archive/2026-12-04-requests-inbound-to-queue). Facebook and Instagram messages arrive only once Meta grants pages_messaging and instagram_manage_messages (App Review not submitted on 2026-12-04); until then the Social accounts page says \"Messages: waiting on Meta\". Own rating stays partial for that reason.",
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/chatflows/create-a-facebook-messenger-chatflow \"When you connect your Facebook Messenger account to help desk or the conversations inbox\" messages land in the same inbox as email and chat; WhatsApp connects the same way (https://knowledge.hubspot.com/help-desk/connect-a-whatsapp-channel-to-help-desk listed in the knowledge base). All products and plans for Messenger.",
 				"pipedrive": "https://support.pipedrive.com/en/article/whatsapp-send-and-manage-messages WhatsApp conversations linked to deals and contacts are handled in Pipedrive (Growth and up, beta); Facebook, Instagram or other social messaging in the same queue is not described, and the Channels API for messaging apps was deprecated from 1 February 2026 (https://developers.pipedrive.com/changelog).",

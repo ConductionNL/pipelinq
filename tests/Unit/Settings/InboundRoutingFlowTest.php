@@ -19,7 +19,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 
 declare(strict_types=1);
@@ -98,7 +98,7 @@ class InboundRoutingFlowTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#scenario-routing-is-off-until-someone-switches-it-on
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#scenario-routing-is-off-until-someone-switches-it-on
 	 */
 	public function testTheFlowShipsDisabledUnderItsName(): void {
 		$flow = $this->flow();

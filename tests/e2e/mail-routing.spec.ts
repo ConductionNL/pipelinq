@@ -14,9 +14,9 @@
  * The flow runs asynchronously; the test waits for the run, so the instance
  * needs Nextcloud's background jobs (cron) running.
  *
- * @e2e requests-inbound-to-queue/inbound-ticket-intake::routing-is-off-until-someone-switches-it-on
- * @e2e requests-inbound-to-queue/inbound-ticket-intake::mail-from-a-partner-domain-goes-to-its-team
- * @e2e requests-inbound-to-queue/inbound-ticket-intake::a-team-opens-its-part-of-the-queue
+ * @e2e inbound-ticket-intake::routing-is-off-until-someone-switches-it-on
+ * @e2e inbound-ticket-intake::mail-from-a-partner-domain-goes-to-its-team
+ * @e2e inbound-ticket-intake::a-team-opens-its-part-of-the-queue
  */
 import type { Page } from '@playwright/test'
 

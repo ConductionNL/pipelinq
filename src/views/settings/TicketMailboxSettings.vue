@@ -7,7 +7,7 @@
   - mailbox is added as a Mail account first, for example on a functional user,
   - with background sync on; it then shows here to be ticked.
   -
-  - @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+  - @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
   -->
 <template>
 	<NcSettingsSection
@@ -86,7 +86,7 @@ export default {
 		 *
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 		 */
 		url() {
 			return generateUrl('/apps/pipelinq/api/admin/mail-intake/accounts')
@@ -105,7 +105,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 		 */
 		async load() {
 			this.loading = true
@@ -128,7 +128,7 @@ export default {
 		 * @param {boolean} on Whether it is a ticket mailbox.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 		 */
 		toggle(id, on) {
 			this.saved = false
@@ -141,7 +141,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 		 */
 		async save() {
 			this.saving = true
@@ -163,7 +163,7 @@ export default {
 		 * @param {{address: string, owner: string}} account The Mail account.
 		 * @return {string} The label.
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 		 */
 		label(account) {
 			return t('pipelinq', '{address} (account of {owner})', {

@@ -23,7 +23,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Pipelinq\Service\Social;
  *
  * The using class supplies {@see messagingPlatform()} and the Graph version.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
  */
 trait ReadsMetaConversations {
 
@@ -44,7 +44,7 @@ trait ReadsMetaConversations {
 	 *
 	 * @return string `messenger` or `instagram`.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
 	abstract public function messagingPlatform(): string;
 
@@ -55,7 +55,7 @@ trait ReadsMetaConversations {
 	 *
 	 * @return SocialAdapterCall|null The request, or null when the account names no page.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
 	public function conversationsCall(array $account): ?SocialAdapterCall {
 		$pageId = trim((string) ($account['externalAccountId'] ?? ''));
@@ -91,7 +91,7 @@ trait ReadsMetaConversations {
 	 * @return list<array{conversationId: string, messageId: string, text: string, fromId: string, fromName: string, createdAt: int}>
 	 *         The messages; a message without text, time or sender, or sent by the page, is left out.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 	 */
 	public function visitorMessages(array $payload, array $account): array {
 		$pageId = trim((string) ($account['externalAccountId'] ?? ''));
