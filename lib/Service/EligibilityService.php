@@ -117,17 +117,7 @@ class EligibilityService implements EligibilityServiceInterface {
 			return [];
 		}
 
-		$required = $this->normaliseSkillList(value: ($service['requiredSkills'] ?? []));
-		$resources = $this->loadResources();
-
-		$eligible = [];
-		foreach ($resources as $resource) {
-			if ($this->matchesSkillRequirements(resource: $resource, requiredSkills: $required) === true) {
-				$eligible[] = $resource;
-			}
-		}
-
-		return $eligible;
+		return $this->eligibleAmong(service: $service, resources: $this->loadResources());
 	}//end getEligibleResources()
 
 	/**
@@ -156,10 +146,48 @@ class EligibilityService implements EligibilityServiceInterface {
 			return [];
 		}
 
+		return $this->matchingAmong(service: $service, resources: $this->loadResources());
+	}//end getMatchingResources()
+
+	/**
+	 * The resources among `$resources` whose skills cover the Service's required skills.
+	 *
+	 * @param array<string, mixed>             $service   The Service entity.
+	 * @param array<int, array<string, mixed>> $resources The resources to choose from.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/appointment-booking/spec.md
+	 */
+	private function eligibleAmong(array $service, array $resources): array {
+		$required = $this->normaliseSkillList(value: ($service['requiredSkills'] ?? []));
+
+		$eligible = [];
+		foreach ($resources as $resource) {
+			if ($this->matchesSkillRequirements(resource: $resource, requiredSkills: $required) === true) {
+				$eligible[] = $resource;
+			}
+		}
+
+		return $eligible;
+	}//end eligibleAmong()
+
+	/**
+	 * The resources among `$resources` that match the Service: skill-eligible,
+	 * active and bookable, and of a type the Service asks for.
+	 *
+	 * @param array<string, mixed>             $service   The Service entity.
+	 * @param array<int, array<string, mixed>> $resources The resources to choose from.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
+	 */
+	private function matchingAmong(array $service, array $resources): array {
 		$types = $this->normaliseSkillList(value: ($service['requiredResourceTypes'] ?? []));
 
 		$matching = [];
-		foreach ($this->getEligibleResources(serviceId: $serviceId) as $resource) {
+		foreach ($this->eligibleAmong(service: $service, resources: $resources) as $resource) {
 			if ($this->isActiveBookable(resource: $resource) === false) {
 				continue;
 			}
@@ -172,7 +200,7 @@ class EligibilityService implements EligibilityServiceInterface {
 		}
 
 		return $matching;
-	}//end getMatchingResources()
+	}//end matchingAmong()
 
 	/**
 	 * The number of Resources that match a Service.
@@ -198,19 +226,25 @@ class EligibilityService implements EligibilityServiceInterface {
 	 * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-each-service-shows-the-resources-that-match-it-req-srg-002
 	 */
 	public function matchingResourceCounts(array $serviceIds = []): array {
-		$ids = $serviceIds;
-		if ($ids === []) {
-			$ids = $this->allServiceIds();
+		// One resource read for the whole list; with no ids, the listed service
+		// rows are counted as read instead of loading each service again.
+		$resources = $this->loadResources();
+		if ($serviceIds === []) {
+			return $this->countsForEveryService(resources: $resources);
 		}
 
 		$counts = [];
-		foreach ($ids as $serviceId) {
+		foreach ($serviceIds as $serviceId) {
 			$id = (string)$serviceId;
 			if ($id === '' || array_key_exists($id, $counts) === true) {
 				continue;
 			}
 
-			$counts[$id] = $this->countMatchingResources(serviceId: $id);
+			$service = $this->loadService(serviceId: $id);
+			$counts[$id] = 0;
+			if ($service !== null) {
+				$counts[$id] = count($this->matchingAmong(service: $service, resources: $resources));
+			}
 		}
 
 		return $counts;
@@ -237,14 +271,16 @@ class EligibilityService implements EligibilityServiceInterface {
 	}//end isActiveBookable()
 
 	/**
-	 * The ids of every Service on the configured register/schema.
+	 * The matching-resource count of every Service on the configured register/schema.
 	 *
-	 * @return array<int, string>
+	 * @param array<int, array<string, mixed>> $resources Every resource.
+	 *
+	 * @return array<string, int> Service id to matching-resource count.
 	 */
-	private function allServiceIds(): array {
+	private function countsForEveryService(array $resources): array {
 		$rows = $this->listRows(schemaKey: self::SERVICE_SCHEMA_KEY, failure: 'Pipelinq: service list failed for eligibility counts');
 
-		$ids = [];
+		$counts = [];
 		foreach ($rows as $row) {
 			$service = $this->toArray(object: $row);
 			if ($service === null) {
@@ -252,13 +288,13 @@ class EligibilityService implements EligibilityServiceInterface {
 			}
 
 			$id = $this->serviceIdOf(service: $service);
-			if ($id !== '') {
-				$ids[] = $id;
+			if ($id !== '' && array_key_exists($id, $counts) === false) {
+				$counts[$id] = count($this->matchingAmong(service: $service, resources: $resources));
 			}
 		}
 
-		return $ids;
-	}//end allServiceIds()
+		return $counts;
+	}//end countsForEveryService()
 
 	/**
 	 * Every row of a schema on the configured register ([] when unconfigured or unreadable).
