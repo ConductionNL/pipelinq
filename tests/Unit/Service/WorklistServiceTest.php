@@ -223,6 +223,27 @@ class WorklistServiceTest extends TestCase {
 				return $byCollection['ticket_schema:' . $ticketType] ?? [];
 			}
 		);
+		// The worklist reads every subtype in one findByTypes() call; the stub
+		// answers it per subtype and records one call per subtype, so the
+		// assertions on types, filters and per-type cap keep their meaning.
+		$ticketService->method('findByTypes')->willReturnCallback(
+			function (array $ticketTypes, array $extraFilters = [], int $limit = 10000) use ($byCollection,
+				$registerMissing,
+				$throwFromObjectService
+			): array {
+				$grouped = [];
+				foreach ($ticketTypes as $ticketType) {
+					$this->ticketCalls[] = [
+						'ticketType' => $ticketType,
+						'filters' => $extraFilters,
+						'limit' => $limit,
+					];
+					$grouped[$ticketType] = ($registerMissing === true || $throwFromObjectService === true) ? [] : ($byCollection['ticket_schema:' . $ticketType] ?? []);
+				}
+
+				return $grouped;
+			}
+		);
 
 		return new WorklistService(
 			appConfig: $appConfig,
@@ -1026,6 +1047,30 @@ class WorklistServiceTest extends TestCase {
 			$this->assertSame([], $this->ticketCalls);
 		}
 	}//end testWeekStatsRefuseAnotherScope()
+
+	/**
+	 * A caller that shows no client asks for none: no client query is made
+	 * and the items carry no clientName (My work's Recent activity).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 *
+	 * @return void
+	 */
+	public function testItemsWithoutClientNamesMakeNoClientQuery(): void {
+		$service = $this->buildService(byCollection: [
+			'ticket_schema:request' => [['id' => 't1', 'title' => 'Afvalpas', 'ticketType' => 'request', 'status' => 'new', 'client' => 'c2']],
+			'client_schema' => [['uuid' => 'c2', 'name' => 'Café De Kroon']],
+		]);
+
+		$items = $service->items(userId: 'pieter', view: ['clientNames' => false])['items'];
+
+		self::assertSame(expected: ['t1'], actual: array_column($items, 'id'));
+		self::assertArrayNotHasKey(key: 'clientName', array: $items[0]);
+		self::assertSame(
+			expected: [],
+			actual: array_values(array_filter($this->objectService->calls, static fn (array $config): bool => isset($config['ids'])))
+		);
+	}//end testItemsWithoutClientNamesMakeNoClientQuery()
 
 	/**
 	 * The client names of the items come from ONE query by their ids, not one

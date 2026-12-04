@@ -275,6 +275,76 @@ class TicketService implements TicketServiceInterface {
 	}//end findByType()
 
 	/**
+	 * Tickets of several subtypes in one read, grouped by subtype.
+	 *
+	 * Answers what one findByType() call per subtype answers (each subtype
+	 * capped at $limit, in the store's order), from one query on the list of
+	 * subtypes instead of one query each. Only when that read fills its whole
+	 * cap could a busy subtype have pushed another out of it; then each
+	 * subtype is read on its own, as before.
+	 *
+	 * @param array<int, string>   $ticketTypes  TYPE_* constants, in the order the answer keeps.
+	 * @param array<string, mixed> $extraFilters Additional OR filters merged in.
+	 * @param int                  $limit        Max rows per subtype.
+	 *
+	 * @return array<string, array<int, mixed>> The matching ticket rows per subtype; [] for a subtype without any.
+	 *
+	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-unified-tickets-workspace
+	 */
+	public function findByTypes(array $ticketTypes, array $extraFilters = [], int $limit = 10000): array {
+		$grouped = array_fill_keys($ticketTypes, []);
+		if ($this->isConfigured() === false || $grouped === []) {
+			return $grouped;
+		}
+
+		$cap = ($limit * count($grouped));
+		$filters = array_merge(
+			[
+				'register' => $this->getRegisterId(),
+				'schema' => $this->getSchemaId(),
+				'ticketType' => array_keys($grouped),
+			],
+			$extraFilters
+		);
+		$rows = $this->findAllLogged(query: ['filters' => $filters, 'limit' => $cap], ticketType: implode(',', array_keys($grouped)));
+		if (count($rows) >= $cap) {
+			foreach (array_keys($grouped) as $ticketType) {
+				$grouped[$ticketType] = $this->findByType(ticketType: (string)$ticketType, extraFilters: $extraFilters, limit: $limit);
+			}
+
+			return $grouped;
+		}
+
+		foreach ($rows as $row) {
+			$ticketType = $this->ticketTypeOf(row: $row);
+			if (isset($grouped[$ticketType]) === true && count($grouped[$ticketType]) < $limit) {
+				$grouped[$ticketType][] = $row;
+			}
+		}
+
+		return $grouped;
+	}//end findByTypes()
+
+	/**
+	 * The subtype a ticket row names; '' when it names none.
+	 *
+	 * @param mixed $row The row: an entity or an array.
+	 *
+	 * @return string The ticketType.
+	 */
+	private function ticketTypeOf(mixed $row): string {
+		if ($row instanceof \JsonSerializable) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return '';
+		}
+
+		return (string)($row['ticketType'] ?? '');
+	}//end ticketTypeOf()
+
+	/**
 	 * The tickets matching the query, none (logged) when OpenRegister fails.
 	 *
 	 * @param array<string, mixed> $query      The findAll query.
