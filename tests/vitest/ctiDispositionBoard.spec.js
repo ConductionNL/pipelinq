@@ -24,7 +24,7 @@ vi.mock('@nextcloud/vue', () => {
 
 const root = resolve(__dirname, '../..')
 const source = readFileSync(resolve(root, 'src/modals/CtiDispositionModal.vue'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('CtiDispositionModal as board PqCallOutcome', () => {
 	it('names the six outcomes with the board words in Dutch', async () => {

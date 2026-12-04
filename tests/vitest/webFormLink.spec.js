@@ -178,7 +178,7 @@ describe('the list and the registry', () => {
 	})
 
 	it('has its strings in Dutch', () => {
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		for (const text of ['Link a form from Nextcloud Forms', 'Link', 'Form in Nextcloud Forms', 'A submit becomes', 'Name in pipelinq', 'Form {id}',
 			'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.',
 			'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.']) {

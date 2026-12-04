@@ -41,8 +41,8 @@ const base = readJson('src', 'manifest.json').pages.find(
 	(page) => page.id === 'Queue',
 )
 const routes = read('appinfo', 'routes.php')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the queue, simple structure', () => {
 	it('leaves the full structure as it was', () => {

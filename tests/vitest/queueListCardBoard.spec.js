@@ -24,7 +24,7 @@ const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 	.map((name) => readJson('src', 'manifest.d', name))
 const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(readJson('src', 'menu-layout.simple.json'), []))
 const simple = built.pages.find((page) => page.id === 'Queue').config
-const l10n = (lang) => readJson('l10n', `${lang}.json`).translations
+const l10n = (lang) => readJson('l10n', 'source', `${lang}.json`).translations
 
 describe('the queue list card (PqQueue)', () => {
 	it('keeps the lenses above the card as DqTeamQueue does, the channel strip under them', () => {

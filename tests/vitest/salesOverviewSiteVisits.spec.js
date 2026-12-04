@@ -50,7 +50,7 @@ describe('sales overview site visits', () => {
 	})
 
 	it('has its words in Dutch', () => {
-		const nl = read('l10n/nl.json').translations
+		const nl = read('l10n/source/nl.json').translations
 		for (const key of [tile.title, tile.content.emptyText, tile.content.caption]) {
 			expect(nl[key], key).toBeTruthy()
 			expect(nl[key]).not.toBe(key)

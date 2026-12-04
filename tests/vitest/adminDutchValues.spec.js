@@ -30,8 +30,8 @@ function readJson(...parts) {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 }
 
-const EN = readJson('l10n', 'en.json').translations
-const NL = readJson('l10n', 'nl.json').translations
+const EN = readJson('l10n', 'source', 'en.json').translations
+const NL = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * Deep-merge like ConfigFileLoaderService::deepMergeConfig.

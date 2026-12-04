@@ -39,8 +39,8 @@ describe('the ticket related side card (PqTicket)', () => {
 
 	it('has the link label in Dutch and English', () => {
 		const label = related.content.extraSources[0].itemLabel
-		expect(readJson('l10n', 'nl.json').translations[label]).toBe('Afspraak: {subject}, {startAt|longdate}')
-		expect(readJson('l10n', 'en.json').translations[label]).toBe(label)
+		expect(readJson('l10n', 'source', 'nl.json').translations[label]).toBe('Afspraak: {subject}, {startAt|longdate}')
+		expect(readJson('l10n', 'source', 'en.json').translations[label]).toBe(label)
 	})
 
 	it('leaves the task\'s related rows as they are (board PqTask draws rows)', () => {

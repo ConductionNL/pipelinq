@@ -20,7 +20,7 @@ import { CAMPAIGN_CHANNEL_LABELS } from '../../src/utils/enumLabels.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const NL = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 ).translations
 
 const axiosGet = vi.hoisted(() => vi.fn())

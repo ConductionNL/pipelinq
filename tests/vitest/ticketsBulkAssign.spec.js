@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
 const tickets = manifest.pages.find((page) => page.id === 'Tickets')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const icons = readFileSync(resolve(__dirname, '../../src/icons.js'), 'utf8')
 
 describe('the tickets bulk assign', () => {

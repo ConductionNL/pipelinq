@@ -13,8 +13,8 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../../')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-const en = JSON.parse(readFileSync(resolve(root, 'l10n/en.json'), 'utf8')).translations
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const en = JSON.parse(readFileSync(resolve(root, 'l10n/source/en.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 const tiles = manifest.pages
 	.flatMap((p) => p.config?.widgets ?? [])

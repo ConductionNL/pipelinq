@@ -23,7 +23,7 @@ vi.mock('../../src/services/journeysApi.js', () => ({ fetchJourneyRuns: vi.fn(as
 const read = (path) => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
 const detail = read('src/manifest.d/79-marketing-journeys.json').pages.find((p) => p.id === 'JourneyDetail')
 const runs = detail.config.widgets.find((w) => w.id === 'journey-runs')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the journey runs card', () => {
 	it('asks the library for the titled card and names its line under the title', () => {

@@ -60,8 +60,8 @@ describe('lead list board look', () => {
 		// library catalogue's verb "Openen".
 		const lens = LeadList.computed.quickFilters.call(list())[0]
 		expect(lens.label).toBe('Open (lead status)')
-		const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/en.json'), 'utf8')).translations
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/en.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect([en[lens.label], nl[lens.label]]).toEqual(['Open', 'Open'])
 	})
 

@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const board = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
 const card = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineCard.vue'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * @param {string} source The SFC text.

@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { adminPageSource } from './support/adminPageSource.js'
 
 const read = (p) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('admin add buttons', () => {
 	it.each([

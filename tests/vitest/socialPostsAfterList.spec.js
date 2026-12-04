@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const posts = read('src/manifest.d/78-social-publishing.json').pages.find((p) => p.id === 'SocialPosts').config
 
 describe('social posts after-list cards (board PqSocial)', () => {

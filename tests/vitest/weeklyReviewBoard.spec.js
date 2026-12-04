@@ -44,7 +44,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 
 globalThis.t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
 const { default: WeeklyReview } = await import('../../src/views/marketing/WeeklyReview.vue')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * @return {Promise<object>} The mounted page.

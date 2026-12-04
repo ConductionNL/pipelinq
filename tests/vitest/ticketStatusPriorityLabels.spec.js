@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 const read = (p) => JSON.parse(readFileSync(resolve(__dirname, '../..', p), 'utf8'))
 const ticket = read('lib/Settings/register.d/99-unify-ticket-supertype.json').components.schemas.ticket
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('ticket status and priority labels', () => {
 	it.each(['status', 'priority'])('labels every %s value, in Dutch too', (field) => {

@@ -231,7 +231,7 @@ async function expectDeclarativeIndex(page: Page, heading: string): Promise<void
  * `cnTranslate` is wired by pipelinq to `t('pipelinq', key)` in src/App.vue
  * (`translateForApp`). Several declared labels are Dutch source strings that
  * pipelinq's own catalogues translate, so the visible text can differ from the
- * declaration: `l10n/en.json` maps `"Datum"` → `"Date"`. That is why run
+ * declaration: `l10n/source/en.json` maps `"Datum"` → `"Date"`. That is why run
  * 31473685688 found no `Datum` header on the ZReports index while the table
  * itself was rendering — the header said "Date". Resolving through the SHIPPED
  * catalogue keeps the assertion exact (it is still one specific string, derived
@@ -244,7 +244,7 @@ async function expectDeclarativeIndex(page: Page, heading: string): Promise<void
 function renderedLabel(label: string, lang: string): string {
 	const candidates = [lang, lang.split(/[-_]/)[0], 'en']
 	for (const code of candidates) {
-		const file = path.join(APP_ROOT, 'l10n', `${code}.json`)
+		const file = path.join(APP_ROOT, 'l10n', 'source', `${code}.json`)
 		if (!fs.existsSync(file)) continue
 		const translations =
 			JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
@@ -325,7 +325,7 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	// Asserted as it RENDERS, not as the manifest spells it. Since
 	// @conduction/nextcloud-vue 2.12 (#734) the library routes manifest page
 	// chrome through the host translate function, so `title` is a translation
-	// key. l10n/en.json maps "Boekhoudkundige Afhandeling" -> "Bookkeeping
+	// key. l10n/source/en.json maps "Boekhoudkundige Afhandeling" -> "Bookkeeping
 	// settlement" and this suite runs in English, so that is the heading on
 	// screen. The Dutch source only rendered while the title went untranslated.
 	await expectDeclarativeIndex(page, 'Z reports')

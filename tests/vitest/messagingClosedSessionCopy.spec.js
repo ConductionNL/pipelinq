@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../..')
 const source = readFileSync(resolve(root, 'src/views/messaging/MessagingConversationSection.vue'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the messages card session line', () => {
 	it('words a closed session with a comma, in English and Dutch', () => {

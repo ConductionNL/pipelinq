@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const dashboard = manifest.pages.find((p) => p.id === 'Dashboard')
 const widget = (id) => dashboard.config.widgets.find((w) => w.id === id)
 const placed = (id) => dashboard.config.layout.find((item) => item.widgetId === id)

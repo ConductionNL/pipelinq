@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const ROOT = resolve(__dirname, '../..')
-const NL = JSON.parse(readFileSync(resolve(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const NL = JSON.parse(readFileSync(resolve(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const sections = JSON.parse(
 	readFileSync(resolve(ROOT, 'src/views/settings/adminSections.json'), 'utf8'),
 )

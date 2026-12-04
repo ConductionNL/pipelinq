@@ -67,8 +67,8 @@ const fullFile = readJson('src', 'menu-layout.json')
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const registrySource = read('src', 'registry.js')
 const iconsSource = read('src', 'icons.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const manifest = () => readJson('src', 'manifest.json')
 function build(file) {

@@ -48,7 +48,7 @@ describe('Product page: variant attributes', () => {
 	})
 
 	it('has its empty text in Dutch', () => {
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[card.content.emptyText]).toBe('Geen variantkenmerken vastgelegd. Een variant mag elk kenmerk noemen.')
 		expect(nl[card.title]).toBe('Variantkenmerken')
 	})

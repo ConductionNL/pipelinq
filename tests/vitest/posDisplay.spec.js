@@ -12,7 +12,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import en from '../../l10n/en.json'
+import en from '../../l10n/source/en.json'
 import manifest from '../../src/manifest.json'
 
 const TYPE_ID = 'b1a0e0c0-0001-4001-a001-000000000001'

@@ -54,7 +54,7 @@ const part = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/76-marke
 const page = part.pages.find((p) => p.id === 'MailingListDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
 const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the mailing list page as the board', () => {
 	it('shows every list detail, none behind Show all and none edited inline', () => {

@@ -16,8 +16,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'en.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'en.json'), 'utf8')).translations
 const page = (id) => manifest.pages.find((p) => p.id === id).config
 const widget = (pageId, id) => page(pageId).widgets.find((w) => w.id === id)
 const titleOf = (w) => w.content.fields.find((f) => f.as === 'title')

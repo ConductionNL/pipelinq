@@ -214,7 +214,7 @@ describe('the page and the registry', () => {
 	})
 
 	it('has its strings in Dutch', () => {
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		for (const text of ['Link questions', 'Save binding', 'Binding: {form} (Nextcloud Forms)', 'Question in the form', 'Field of the destination',
 			'Unknown question: no longer on the form', 'Remove this line', 'Not linked', '{type}, required', 'long text', 'The binding is saved.']) {
 			expect(nl[text], text).toBeTruthy()

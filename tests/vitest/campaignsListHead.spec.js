@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
 
 const config = campaigns.pages.find((p) => p.id === 'Campaigns').config
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 describe('the campaigns list head (board PqCampaigns)', () => {
 	it('shows the title without an icon', () => {
