@@ -56,7 +56,7 @@ let translations = null
  * @param {HTMLScriptElement|null} script The entry's script element.
  * @param {string} lang The page's language (`<html lang>`, `nl` or `de-DE`).
  * @return {string|null} The URL.
- * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function catalogueUrl(script, lang) {
 	if (!script || !script.src || !lang) {
@@ -78,7 +78,7 @@ export function catalogueUrl(script, lang) {
  * catalogue that does not load leaves the widgets in English.
  *
  * @return {Promise<void>} Settles when the catalogue is in, or failed.
- * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function loadTranslations() {
 	if (translations === null) {
@@ -109,7 +109,7 @@ export function loadTranslations() {
  * @param {(() => Promise<object>)|object} loadComponent `() => import('./views/widgets/X.vue')`, loaded when the widget is drawn; a component object is mounted as is.
  * @return {void}
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
- * @spec openspec/changes/dashboard-widgets-translations-on-demand/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function registerDashboardWidget(widgetId, loadComponent) {
 	OCA.Dashboard.register(widgetId, (el, { widget }) => {
