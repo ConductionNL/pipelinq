@@ -112,7 +112,9 @@ webpackConfig.entry = {
 	// the dialog itself is an on-demand chunk.
 	mailCreateDialog: {
 		import: path.join(__dirname, 'src', 'mail-create-dialog.js'),
-		filename: appId + '-mail-create-dialog.js',
+		// "l10n" in the name: Nextcloud adds no pipelinq catalogue to Mail's page
+		// with it; a dialog loads it when it opens.
+		filename: appId + '-mail-create-dialog-l10nOnDemand.js',
 	},
 }
 

@@ -69,6 +69,50 @@ describe('the Mail entry', () => {
 		expect(entries.map((entry) => entry.title)).toEqual(['Ticket', 'Lead'])
 		expect(mailCreateTitle('contact')).toBeNull()
 	})
+
+	it('names them with the titles the page carries, so Mail needs no pipelinq catalogue (mail-entry-translations-on-demand)', async () => {
+		vi.resetModules()
+		window.OCA = {}
+		const carried = document.createElement('input')
+		carried.type = 'hidden'
+		carried.id = 'initial-state-pipelinq-mailCreateTitles'
+		carried.value = btoa(JSON.stringify({ ticket: 'Verzoek', lead: 'Kans' }))
+		document.body.appendChild(carried)
+		try {
+			await import('../../src/mail-create-dialog.js')
+			expect(window.OCA.OpenRegister.mailCreateDialogs.map((entry) => entry.title)).toEqual(['Verzoek', 'Kans'])
+		} finally {
+			carried.remove()
+		}
+	})
+
+	it('asks for no catalogue until a dialog opens, then loads it first (mail-entry-translations-on-demand)', async () => {
+		vi.resetModules()
+		window.OCA = {}
+		const own = document.createElement('script')
+		own.src = 'http://localhost/apps/pipelinq/js/pipelinq-mail-create-dialog-l10nOnDemand.js?v=k1'
+		Object.defineProperty(document, 'currentScript', { value: own, configurable: true })
+		document.documentElement.setAttribute('lang', 'nl')
+		const dialog = vi.fn(() => 'opened')
+		vi.doMock('../../src/mailCreateDialog/openMailCreateDialog.js', () => ({ openMailCreateDialog: dialog }))
+		try {
+			await import('../../src/mail-create-dialog.js')
+			Object.defineProperty(document, 'currentScript', { value: null, configurable: true })
+			const tags = () => [...document.head.querySelectorAll('script')].filter((tag) => tag.src.includes('/l10n/'))
+			expect(tags()).toHaveLength(0)
+			const opening = window.OCA.OpenRegister.mailCreateDialogs[0].open({ message: {} })
+			await vi.waitFor(() => expect(tags()).toHaveLength(1))
+			expect(tags()[0].src).toBe('http://localhost/apps/pipelinq/l10n/nl.js?v=k1')
+			expect(dialog).not.toHaveBeenCalled()
+			tags()[0].onload()
+			await expect(opening).resolves.toBe('opened')
+			expect(dialog).toHaveBeenCalledWith('ticket', { message: {} })
+		} finally {
+			vi.doUnmock('../../src/mailCreateDialog/openMailCreateDialog.js')
+			document.documentElement.removeAttribute('lang')
+			document.head.innerHTML = ''
+		}
+	})
 })
 
 describe('the form a mail opens', () => {
