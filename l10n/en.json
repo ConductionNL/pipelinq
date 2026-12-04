@@ -10893,6 +10893,9 @@
         "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.": "Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.",
         "The company register could not be searched.": "The company register could not be searched.",
         "Type the name of the company.": "Type the name of the company.",
-        "Choose the country of the company.": "Choose the country of the company."
+        "Choose the country of the company.": "Choose the country of the company.",
+        "Site visits": "Site visits",
+        "Matomo not connected": "Matomo not connected",
+        "on the website in the same period, from Matomo": "on the website in the same period, from Matomo"
     }
 }
