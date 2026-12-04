@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * checks, so they are never handed on: the card looks the number up again as
  * the agent.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
  */
 class MirroredCallReader {
 	use SerialisedToArray;
@@ -88,7 +88,7 @@ class MirroredCallReader {
 	 *
 	 * @return bool True when a mirrored call can be read.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function isActive(): bool {
 		if ($this->appConfig->getValueString(Application::APP_ID, 'register', '') === '') {
@@ -110,7 +110,7 @@ class MirroredCallReader {
 	 *
 	 * @return array{id: string, fromNumber: string, startedAt: string, answeredAt: string}|null The call, or null.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function openCallFor(string $agentId, ?int $now = null): ?array {
 		$calls = $this->openCallsFor(agentId: $agentId, now: $now);
@@ -141,7 +141,7 @@ class MirroredCallReader {
 	 * @return array<int, array<string, mixed>> Per call: id, callId, fromNumber, callerName, startedAt,
 	 *     answeredAt, openCases (reference and source) and elsewhere (app, register, schema, id, name).
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
 	public function openCallsFor(string $agentId, ?int $now = null): array {
 		if ($agentId === '' || $this->isActive() === false) {

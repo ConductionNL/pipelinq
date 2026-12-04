@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IUserSession;
 /**
  * Reads and picks the background service account.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 class BackgroundServiceAccountController extends Controller {
 	/**
@@ -62,7 +62,7 @@ class BackgroundServiceAccountController extends Controller {
 	 * @auth admin-only Names the account background writes run as; the body additionally checks the caller is an admin.
 	 *
 	 * @return JSONResponse `{userId, usable, reason, group, addressBook}`, or 403.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function show(): JSONResponse {
 		if ($this->isAdmin() === false) {
@@ -79,7 +79,7 @@ class BackgroundServiceAccountController extends Controller {
 	 * @auth admin-only Chooses the identity background writes run as; the body additionally checks the caller is an admin.
 	 *
 	 * @return JSONResponse The new status, 400 when the account cannot be used, or 403.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function save(): JSONResponse {
 		if ($this->isAdmin() === false) {

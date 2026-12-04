@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
@@ -35,7 +35,7 @@ use OCP\SetupCheck\SetupResult;
 /**
  * Warns while the background service account is unset, unknown, disabled or outside its group.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	/**
@@ -84,7 +84,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	 * The name in the administration overview.
 	 *
 	 * @return string The name.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function getName(): string {
 		return $this->l10n->t('Pipelinq background service account');

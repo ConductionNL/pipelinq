@@ -9,7 +9,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string|null} callId The call to focus; null focuses the newest.
  * @return {Promise<{enabled: boolean, calls: Array<object>, call: object|null}>} The panel's answer.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export async function agentPanel(callId = null) {
 	const params = callId ? { callId } : {}
@@ -28,7 +28,7 @@ export async function agentPanel(callId = null) {
  *
  * @param {object|null} call The focused call of the panel's answer.
  * @return {Array<{key: string, kind: string, title: string, source: string, to: object|null, href: string}>} The items.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function panelItems(call) {
 	if (!call || typeof call !== 'object') {
@@ -86,7 +86,7 @@ export function panelItems(call) {
  *
  * @param {{register: string, schema: string, id: string}} match A match elsewhere.
  * @return {string} The URL, or '' when the match does not say where the row lives.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function elsewhereUrl(match) {
 	if (!match || !match.register || !match.schema || !match.id) {
@@ -108,7 +108,7 @@ export function elsewhereUrl(match) {
  *
  * @param {object|null} call The focused call of the panel's answer.
  * @return {{name: string, type: string, to: object|null, several: boolean}|null} The caller, or null.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function callerOf(call) {
 	if (!call || typeof call !== 'object') {

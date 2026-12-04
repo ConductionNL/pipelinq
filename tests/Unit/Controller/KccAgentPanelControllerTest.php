@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Controller\KccAgentPanelController
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths

@@ -9,7 +9,7 @@
   mirror (GET /api/kcc/agent-panel), which no user may read as register
   objects; no declarative page type reads that endpoint.
 
-  @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+  @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 -->
 <template>
 	<div class="kcc-agent-panel">
@@ -160,7 +160,7 @@ export default {
 		 * and only reports when nothing was ever loaded.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+		 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 		 */
 		async refresh() {
 			try {

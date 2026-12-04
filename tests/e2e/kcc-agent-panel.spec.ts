@@ -10,10 +10,10 @@
  * assigns for the run (the previous assignment is put back afterwards). The
  * signed-in user (admin) is the agent the calls ring for.
  *
- * Covers, from openspec/changes/kcc-agent-panel:
+ * Covers, from openspec/specs/kcc-agent-panel:
  *   "The panel shows the caller and their open items" (@e2e include)
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 import type { APIRequestContext } from '@playwright/test'
 

@@ -29,7 +29,7 @@ const MAX_CALL_ID_LENGTH = 255
  * @param {string|number|null} [callId] The call to focus; none links to the live queue.
  * @param {object} [options] Options handed to `generateUrl()` (e.g. `baseURL`).
  * @return {string} The panel URL.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
  */
 export function agentPanelUrl(callId = null, options = undefined) {
 	const id = normaliseCallId(callId)
@@ -46,7 +46,7 @@ export function agentPanelUrl(callId = null, options = undefined) {
  *
  * @param {string|URLSearchParams} search The query string (`?callId=42`) or its params.
  * @return {string|null} The call id, or null.
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
  */
 export function focusedCallId(search) {
 	const params = search instanceof URLSearchParams ? search : new URLSearchParams(String(search ?? ''))

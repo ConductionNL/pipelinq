@@ -8,7 +8,7 @@
  * `GET /api/kcc/agent-panel`. The tests start at that answer, the way the
  * page starts for the browser.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

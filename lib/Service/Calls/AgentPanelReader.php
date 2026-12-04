@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
  * checks: the focused call's number is looked up again as the signed-in agent,
  * so the panel never shows a client or ticket the agent may not read.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 class AgentPanelReader implements AgentPanelReaderInterface {
 	/**
@@ -62,7 +62,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	 *
 	 * @return array{enabled: bool, calls: array<int, array<string, string>>, call: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
 		if ($this->mirror->isActive() === false) {

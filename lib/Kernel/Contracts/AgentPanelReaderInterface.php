@@ -44,7 +44,7 @@ interface AgentPanelReaderInterface {
 	 *
 	 * @return array{enabled: bool, calls: array<int, array<string, string>>, call: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array;
 }//end interface
