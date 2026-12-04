@@ -7,7 +7,7 @@
  * app builds it, with the real `@nextcloud/router`, and read back the way
  * the panel reads it.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-another-app-links-in-with-a-plain-url
  */
 
 import { generateUrl } from '@nextcloud/router'

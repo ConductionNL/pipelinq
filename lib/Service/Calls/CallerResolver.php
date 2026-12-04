@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * stored on the mirrored call, which only the server reads. The agent panel
  * looks the number up again as the signed-in agent, with access checks on.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallerResolver {
 	/**
@@ -94,7 +94,7 @@ class CallerResolver {
 	 *
 	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function inPipelinq(string $e164): array {
 		return $this->matches(e164: $e164, access: self::SYSTEM);
@@ -110,7 +110,7 @@ class CallerResolver {
 	 *
 	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
 	public function inPipelinqForSignedInUser(string $e164): array {
 		return $this->matches(e164: $e164, access: self::SIGNED_IN_USER);
@@ -165,7 +165,7 @@ class CallerResolver {
 	 *
 	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function elsewhere(string $e164, array $identifiers): array {
 		return (new ElsewhereResolver(container: $this->container, logger: $this->logger))->elsewhere(e164: $e164, identifiers: $identifiers);
