@@ -53,6 +53,7 @@ use OCA\Pipelinq\Service\Worklist\WeekStats;
 use OCA\Pipelinq\Service\Worklist\WorkBuckets;
 use OCA\Pipelinq\Service\Worklist\WorkClientNames;
 use OCA\Pipelinq\Service\Worklist\WorkScope;
+use OCA\Pipelinq\Service\Worklist\WorkTicketReads;
 use OCA\Pipelinq\Util\PayloadToArray;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -596,7 +597,8 @@ class WorklistService implements WorklistServiceInterface {
 	public function getWeekStats(string $userId, string $scope='mine'): array {
 		$tickets = [];
 		foreach ($this->workScope->assigneeFilters(userId: $userId, scope: $scope) as $filter) {
-			$tickets = array_merge($tickets, ...array_values($this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filter)));
+			$grouped = $this->findTickets(ticketTypes: [...self::WORK_TICKET_TYPES, TicketService::TYPE_MELDING], filters: $filter);
+			$tickets = array_merge($tickets, ...array_values($grouped));
 		}
 
 		return (new WeekStats())->of(tickets: $tickets, now: new DateTimeImmutable()) + ['scope' => $scope];
@@ -918,7 +920,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * unreachable OpenRegister yields an empty row set (logged there), which
 	 * degrades the worklist to its lead rows only.
 	 *
-	 * Every subtype is read in one query (TicketService::findByTypes()).
+	 * Every subtype is read in one query ({@see WorkTicketReads}).
 	 *
 	 * @param array<int, string>   $ticketTypes TicketService::TYPE_* constants.
 	 * @param array<string, mixed> $filters     Additional equality filters.
@@ -928,7 +930,7 @@ class WorklistService implements WorklistServiceInterface {
 	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-ticket-supertype-schema
 	 */
 	private function findTickets(array $ticketTypes, array $filters): array {
-		$grouped = $this->ticketService->findByTypes(
+		$grouped = (new WorkTicketReads(tickets: $this->ticketService, logger: $this->logger))->byTypes(
 			ticketTypes: $ticketTypes,
 			extraFilters: $filters,
 			limit: self::REQUEST_FETCH_LIMIT

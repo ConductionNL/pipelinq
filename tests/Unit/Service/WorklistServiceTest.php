@@ -174,6 +174,16 @@ class WorklistServiceTest extends TestCase {
 				}
 				$filters = ($config['filters'] ?? []);
 				$key = (string)($filters['schema'] ?? '');
+				if (isset($filters['ticketType']) === true && is_array($filters['ticketType']) === true) {
+					// One read of several subtypes: every subtype's fixtures, each row naming its subtype.
+					$rows = [];
+					foreach ($filters['ticketType'] as $ticketType) {
+						foreach (($this->byCollection[$key . ':' . $ticketType] ?? []) as $row) {
+							$rows[] = $row + ['ticketType' => $ticketType];
+						}
+					}
+					return $rows;
+				}
 				if (isset($filters['ticketType']) === true) {
 					$key .= ':' . (string)$filters['ticketType'];
 				}
@@ -223,27 +233,6 @@ class WorklistServiceTest extends TestCase {
 				return $byCollection['ticket_schema:' . $ticketType] ?? [];
 			}
 		);
-		// The worklist reads every subtype in one findByTypes() call; the stub
-		// answers it per subtype and records one call per subtype, so the
-		// assertions on types, filters and per-type cap keep their meaning.
-		$ticketService->method('findByTypes')->willReturnCallback(
-			function (array $ticketTypes, array $extraFilters = [], int $limit = 10000) use ($byCollection,
-				$registerMissing,
-				$throwFromObjectService
-			): array {
-				$grouped = [];
-				foreach ($ticketTypes as $ticketType) {
-					$this->ticketCalls[] = [
-						'ticketType' => $ticketType,
-						'filters' => $extraFilters,
-						'limit' => $limit,
-					];
-					$grouped[$ticketType] = ($registerMissing === true || $throwFromObjectService === true) ? [] : ($byCollection['ticket_schema:' . $ticketType] ?? []);
-				}
-
-				return $grouped;
-			}
-		);
 
 		return new WorklistService(
 			appConfig: $appConfig,
@@ -253,6 +242,31 @@ class WorklistServiceTest extends TestCase {
 			workScope: $workScope ?? $this->workScope(),
 		);
 	}
+
+	/**
+	 * Every ticket read of the most recently built service, one entry per
+	 * subtype `{ticketType, filters, limit}`: the findByType() calls, and each
+	 * subtype of a one-query read of several (its limit per subtype).
+	 *
+	 * @return array<int, array<string, mixed>> The reads, in call order.
+	 */
+	private function ticketCalls(): array {
+		$calls = $this->ticketCalls;
+		foreach ($this->objectService->calls as $config) {
+			$filters = ($config['filters'] ?? []);
+			if (is_array($filters['ticketType'] ?? null) === false) {
+				continue;
+			}
+
+			$types = $filters['ticketType'];
+			unset($filters['register'], $filters['schema'], $filters['ticketType']);
+			foreach ($types as $ticketType) {
+				$calls[] = ['ticketType' => $ticketType, 'filters' => $filters, 'limit' => intdiv((int)$config['limit'], count($types))];
+			}
+		}
+
+		return $calls;
+	}//end ticketCalls()
 
 	/**
 	 * A scope resolver over one team manager group `leads` holding the given
@@ -325,7 +339,7 @@ class WorklistServiceTest extends TestCase {
 		$result = $service->getMine(userId: 'manager', scope: WorkScope::TEAM);
 
 		$this->assertSame(expected: ['bob', 'carol', 'manager'], actual: $this->leadQueryAssignees());
-		$ticketAssignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls)));
+		$ticketAssignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls())));
 		$this->assertSame(expected: ['bob', 'carol', 'manager'], actual: $ticketAssignees);
 		// The fake answers every query with the same lead, once per member.
 		$this->assertSame(expected: 3, actual: $result['leadCount']);
@@ -361,7 +375,7 @@ class WorklistServiceTest extends TestCase {
 		$service->getMine(userId: 'admin', scope: WorkScope::ORGANISATION);
 
 		$this->assertSame(expected: [null], actual: $this->leadQueryAssignees());
-		foreach ($this->ticketCalls as $call) {
+		foreach ($this->ticketCalls() as $call) {
 			$this->assertArrayNotHasKey(key: 'assignee', array: $call['filters']);
 		}
 	}
@@ -686,10 +700,10 @@ class WorklistServiceTest extends TestCase {
 		$service = $this->buildService(byCollection: []);
 		$service->getMine(userId: 'alice');
 
-		// Leads + pipelines go straight to OpenRegister; requests go through
-		// the ticket resolver, so only two raw findAll() calls remain.
+		// Leads + pipelines go straight to OpenRegister, and every ticket
+		// subtype comes from ONE more read of the unified ticket schema.
 		$calls = $this->objectService->calls;
-		$this->assertCount(2, $calls);
+		$this->assertCount(3, $calls);
 
 		$byQueriedSchema = [];
 		foreach ($calls as $call) {
@@ -718,7 +732,7 @@ class WorklistServiceTest extends TestCase {
 			];
 		}
 
-		$this->assertSame($expected, $this->ticketCalls);
+		$this->assertSame($expected, $this->ticketCalls());
 	}
 
 	/**
@@ -931,9 +945,9 @@ class WorklistServiceTest extends TestCase {
 		$this->assertSame('mine', $stats['scope']);
 		$this->assertSame(
 			['request', 'complaint', 'interaction', 'melding'],
-			array_column($this->ticketCalls, 'ticketType')
+			array_column($this->ticketCalls(), 'ticketType')
 		);
-		foreach ($this->ticketCalls as $call) {
+		foreach ($this->ticketCalls() as $call) {
 			$this->assertSame(['assignee' => 'pieter'], $call['filters']);
 		}
 	}//end testWeekStatsCountTheUsersAnswersOfThisWeek()
@@ -1024,7 +1038,7 @@ class WorklistServiceTest extends TestCase {
 
 		$stats = $service->getWeekStats(userId: 'manager', scope: 'team');
 
-		$assignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls)));
+		$assignees = array_values(array_unique(array_map(static fn (array $call): string => $call['filters']['assignee'], $this->ticketCalls())));
 		$this->assertSame(expected: ['bob', 'manager'], actual: $assignees);
 		$this->assertSame(expected: 'team', actual: $stats['scope']);
 	}//end testWeekStatsInTheTeamScopeReadEveryMember()
@@ -1044,7 +1058,7 @@ class WorklistServiceTest extends TestCase {
 		try {
 			$service->getWeekStats(userId: 'pieter', scope: 'team');
 		} finally {
-			$this->assertSame([], $this->ticketCalls);
+			$this->assertSame([], $this->ticketCalls());
 		}
 	}//end testWeekStatsRefuseAnotherScope()
 
