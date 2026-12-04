@@ -101,13 +101,18 @@
 
 ## 6. Verification
 
-- [ ] 6.1 Live chat-flow verification against hermiq on :8080
+- [x] 6.1 Live chat-flow verification against hermiq on :8080
   - **spec_ref**: `specs/crm-mcp-tool-surface/spec.md#requirement-the-crm-core-action-surface-is-chat-commandable`
   - **files**: —
   - **acceptance_criteria**:
     - Read-only agent answers the stale-leads question via `pipelinq.lead.search` (`daysSinceActivity` present) with zero approval prompts
     - Write-granted agent completes "log call + follow-up task" with one approval per write; ungranted agent is refused at the grant layer (default-deny observed, not assumed)
     - `pipelinq.winLead` on an open seeded lead transitions it; second invocation returns `conflict`
+  - **evidence (2026-12-04, helper-pipelinq-1)**: own sandbox, not :8080's shared container: NC 34.0.6 + PostgreSQL 16 + Redis (distributed cache and locking), php -S, OpenRegister main 8a16f37e, pipelinq development 95e41853 with `pipelinq:demo:seed`, hermiq development 2275a8c with `engine.enabled`. The model is a scripted OpenAI-compatible endpoint on 127.0.0.1 (provider `openai-compatible`, `ownNetwork`, allowed by an organisation model policy) that makes the tool calls named in the user's message, one per turn. hermiq's real engine, grant resolver, guardrail policy and approval gate run unchanged; only the model's choice is scripted. Everything runs through hermiq's chat (`POST /apps/hermiq/api/chat/send`).
+    - Read: agent "Leesagent" holds `pipelinq.lead.search` and `pipelinq.lead.get` only. It is offered exactly those two tools, and "Which of my leads went stale this month?" is answered from `pipelinq.lead.search` with no approval raised. **RED on OpenRegister main**: the derived read returned only the stored row, so `daysSinceActivity` (and `daysInStage`, `weightedValue`, `winProbability`, all `materialise: false`) were absent. Fixed in openregister#11651 (derived search and get ask for `_extend=calculations`). With it, every lead carries `daysSinceActivity`, `daysInStage`, `weightedValue` and `winProbability`.
+    - Write: agent "Schrijfagent" holds `pipelinq.client.search`, `pipelinq.logContactmoment`, `pipelinq.crmTask.create`, `pipelinq.lead.search` and `pipelinq.winLead`; the task tool's id is `crmTask`, after the schema slug, not `task` (the delta spec is corrected). With no guardrail policy, both writes of "log my call with Anna Jansen and create a follow-up task for Friday" ran at once: a granted `instance`-reach write is not gated by default (decision 176, as dossiq's hermiq-ai-tooling 5.3 measured). With an organisation guardrail policy classifying `pipelinq.logContactmoment`, `pipelinq.crmTask.create` and `pipelinq.winLead` as `confirm`, each write answered `approval_required` and left exactly one pending `toolcall` approval carrying its arguments, and nothing was written. Approval alone ran nothing (`ran: false`). The agent's next turn in the same conversation wrote the contact moment (ticket `ticketType: interaction`, channel `telefoon`) and the `followUpTask` with its deadline and client.
+    - Ungranted: agent "Zonder-grant" holds only `pipelinq.lead.search`. It is offered only that tool, so default-deny happens at the grant layer before the model chooses. A scripted call to `pipelinq_crmTask_create` anyway ends the turn ("tried to call pipelinq_crmTask_create which doesn't exist", LLPhant, HTTP 500, already noted for hermiq). No task was written and no approval was queued.
+    - Lifecycle: `pipelinq.winLead` on the open seeded lead "Koffieabonnement kantoor" (status open) went through its approval and set status `won`. The second invocation, approved as well, answered `{"error":{"code":"conflict","message":"Transition \"win\" is not allowed from current state \"won\"."}}` and the lead stayed `won`.
 
 - [x] 6.2 Gates + spec hygiene
   - **spec_ref**: all
