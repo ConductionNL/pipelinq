@@ -26,7 +26,7 @@ const root = resolve(__dirname, '../..')
 const read = (...parts) => JSON.parse(readFileSync(resolve(root, ...parts), 'utf8'))
 const fragment = read('src', 'manifest.d', '26-intake-forms.json')
 const schema = read('lib', 'Settings', 'register.d', '26-web-form.json').components.schemas.webForm
-const nl = read('l10n', 'nl.json').translations
+const nl = read('l10n', 'source', 'nl.json').translations
 
 describe('the Intake forms list', () => {
 	const page = fragment.pages.find((entry) => entry.id === 'IntakeForms')

@@ -33,7 +33,7 @@ describe('the organisations list', () => {
 
 	it('names its add button for an organisation, as PqOrganisations draws it', () => {
 		expect(preset.addLabel).toBe('Add organisation')
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[preset.addLabel]).toBe('Organisatie toevoegen')
 	})
 })

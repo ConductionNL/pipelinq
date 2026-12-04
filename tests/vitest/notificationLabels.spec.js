@@ -68,8 +68,8 @@ function declaredRules() {
 	return rules.sort()
 }
 
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const identity = (app, text) => text
 
 describe('notification rule labels', () => {

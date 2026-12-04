@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
 const registrySource = readFileSync(resolve(__dirname, '../../src/registry.js'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 const page = manifest.pages.find((p) => p.id === 'ClientDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)

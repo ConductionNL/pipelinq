@@ -101,7 +101,7 @@ describe('the A/B and Toeschrijving cards as the boards draw them', () => {
 	})
 
 	it('writes the rates as one Dutch word', () => {
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['Click rate']).toBe('Klikratio')
 		expect(nl['Open rate']).toBe('Openratio')
 	})

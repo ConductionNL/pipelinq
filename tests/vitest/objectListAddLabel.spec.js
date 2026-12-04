@@ -19,7 +19,7 @@ import CnObjectListWidget from '@conduction/nextcloud-vue/src/components/CnObjec
 const ROOT = path.resolve(__dirname, '../..')
 function catalogue(lang) {
 	return JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'l10n', `${lang}.json`), 'utf8'),
+		fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${lang}.json`), 'utf8'),
 	).translations
 }
 

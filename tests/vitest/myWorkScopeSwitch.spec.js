@@ -14,7 +14,7 @@ import { workspaceDefaults } from '@conduction/nextcloud-vue/src/utils/workspace
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))

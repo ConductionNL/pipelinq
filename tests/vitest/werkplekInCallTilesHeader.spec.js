@@ -16,8 +16,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
-const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/en.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const en = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/en.json'), 'utf8')).translations
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 const inCall = page.config.layoutWhen[0].layout
 const callActive = { workspace: 'callActive', op: 'eq', value: true }

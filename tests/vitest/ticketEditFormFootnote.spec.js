@@ -30,8 +30,8 @@ describe('the ticket edit form note (PqEditTicket)', () => {
 	})
 
 	it('has the note in Dutch and English', () => {
-		expect(readJson('l10n', 'nl.json').translations[NOTE]).toBe('De status wijzig je hier niet: die verandert via de stappen van het ticket, De klant beantwoorden, Afronden of Afwijzen, zodat elke wijziging wordt gecontroleerd.')
-		expect(readJson('l10n', 'en.json').translations[NOTE]).toBe(NOTE)
+		expect(readJson('l10n', 'source', 'nl.json').translations[NOTE]).toBe('De status wijzig je hier niet: die verandert via de stappen van het ticket, De klant beantwoorden, Afronden of Afwijzen, zodat elke wijziging wordt gecontroleerd.')
+		expect(readJson('l10n', 'source', 'en.json').translations[NOTE]).toBe(NOTE)
 	})
 
 	it('names only steps the simple ticket page has', () => {

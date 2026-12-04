@@ -56,7 +56,7 @@ const { default: TagManager } =
 describe('dashboard widget submit labels', () => {
 	it('has a Dutch translation for the werkplek submit label', () => {
 		const nl = JSON.parse(
-			readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
+			readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
 		).translations
 		expect(nl['Save contact moment']).toBe('Contactmoment opslaan')
 	})

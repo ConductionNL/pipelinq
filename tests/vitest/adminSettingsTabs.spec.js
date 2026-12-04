@@ -17,7 +17,7 @@ import { adminPageScripts, adminPageSource } from './support/adminPageSource.js'
 const source = `${adminPageSource()}\n${adminPageScripts()}`
 const template = source.slice(0, source.indexOf('<script>'))
 const nl = JSON.parse(
-	readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
 ).translations
 
 /**

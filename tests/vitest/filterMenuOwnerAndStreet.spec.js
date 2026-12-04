@@ -20,8 +20,8 @@ const base = read('src/manifest.json')
 const contracts = read('src/manifest.d/96-contracts.json')
 const events = read('src/manifest.d/78-campaign-events.json')
 const register = read('lib/Settings/register.d/96-contract-renewal.json')
-const en = read('l10n/en.json').translations
-const nl = read('l10n/nl.json').translations
+const en = read('l10n/source/en.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 const page = (pages, id) => pages.find((p) => p.id === id)
 const ownerEntry = { key: 'ownerId', label: 'Owner', referenceType: 'nextcloud-user' }

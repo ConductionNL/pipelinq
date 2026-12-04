@@ -73,7 +73,7 @@ describe('party warnings are mounted', () => {
 		const panel = readFileSync(resolve(root, 'src/components/PartyIndicatorPanel.vue'), 'utf8')
 		expect(panel).toContain("t('pipelinq', 'No warnings on this contact person.')")
 		expect(panel).toMatch(/'party-indicators--framed': compact && framed/)
-		const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['No warnings on this contact person.']).toBe('Geen waarschuwingen bij deze contactpersoon.')
 		expect(nl.Call).toBe('Bellen')
 	})

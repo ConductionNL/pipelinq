@@ -18,8 +18,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
 const page = readJson('src', 'manifest.json').pages.find((item) => item.id === 'Reports')
 const simple = readJson('src', 'menu-layout.simple.json').pages.find((item) => item.id === 'Reports')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 describe('the Reports page as board PqReports', () => {
 	it('is a catalogue with New analysis report beside the buildiq square', () => {

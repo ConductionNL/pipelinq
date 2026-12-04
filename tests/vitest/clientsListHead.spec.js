@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
 const page = manifest.pages.find((p) => p.id === 'Clients')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 describe('the clients list head (board PqCustomersSelection)', () => {
 	it('shows the title without an icon', () => {

@@ -24,7 +24,7 @@ const advanced = read('src/manifest.d/99-advanced.json').pages[0]
 const audit = read(
 	'src/manifest.d/79-marketing-search-intelligence.json',
 ).pages.find((page) => page.id === 'ConnectionAudit')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Advanced page', () => {
 	it('is a links page at /advanced with the board groups in order', () => {

@@ -43,8 +43,8 @@ function listConfig(node) {
 const config = listConfig(read('src/menu-layout.simple.json'))
 const preset = config.queryPresets.find((entry) => entry.id === 'contact-moments')
 const column = (key) => preset.columns.find((entry) => entry.key === key)
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 
 describe('the contact moments list (pl2 PqContactMoments)', () => {
 	it('has Log contact as its primary button, a contact moment form', () => {

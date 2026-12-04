@@ -102,7 +102,7 @@ describe('FeaturesRoadmapView', () => {
 		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
 		const page = manifest.pages.find((p) => p.id === 'FeaturesRoadmap')
 		expect(page.config.board.subtitle).toBe('What Pipelinq does now and what is coming, {count} features')
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8'))
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'))
 		expect(nl.translations[page.config.board.subtitle]).toBe('Wat Pipelinq nu doet en wat eraan komt, {count} functies')
 	})
 })

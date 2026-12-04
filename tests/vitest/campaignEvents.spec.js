@@ -78,14 +78,14 @@ describe('the event page', () => {
 	it('marks the page as an event with a purple type pill beside the status, as the board', () => {
 		const pill = page(events.pages, 'CampaignEventDetail').config.typePill
 		expect(pill).toEqual({ text: 'Campaign event', variant: 'purple' })
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl[pill.text]).toBe('Evenement')
 	})
 
 	it('reads the places of the event under the registered count', () => {
 		const tile = widget(page(events.pages, 'CampaignEventDetail'), 'event-kpi-registered')
 		expect(tile.content.caption).toBe('of @object.capacity places')
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl[tile.content.caption]).toBe('van @object.capacity plaatsen')
 	})
 
@@ -117,7 +117,7 @@ describe('the event page', () => {
 		// nextcloud-vue footer-unfiltered-total: read under the event filter only.
 		expect(list.content.countValues).toEqual({ allRegistrations: { metric: 'count', unfiltered: true } })
 		expect(list.content.footerNote).toBe('{allRegistrations} registrations in total')
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		expect(nl[list.content.footerNote]).toBe('{allRegistrations} aanmeldingen in totaal')
 	})
 

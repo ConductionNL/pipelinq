@@ -95,7 +95,7 @@ describe('the ticket page declares a Decisions tab', () => {
 			emptyText: 'A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here.',
 			createLabel: 'Create a proposal for this ticket',
 		})
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['No decision linked']).toBe('Geen besluit gekoppeld')
 		expect(nl['Create a proposal for this ticket']).toBe('Voorstel maken voor dit ticket')
 		expect(nl[leaf.labels.emptyText]).toBeTruthy()

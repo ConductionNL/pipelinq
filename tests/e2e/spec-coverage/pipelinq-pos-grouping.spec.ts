@@ -52,7 +52,7 @@ import {
  *
  * `src/manifest.json` declares these menu entries with Dutch labels
  * (`Kassabon`, `Retouren`, `Kassalade`, `Cash register audit`) and CnAppNav
- * puts every one of them through `t('pipelinq', …)`. `l10n/en.json` translates
+ * puts every one of them through `t('pipelinq', …)`. `l10n/source/en.json` translates
  * two of the four — `Retouren` → `Returns` and `Kassalade` → `Cash drawer` —
  * and passes the other two through unchanged. The CI instance runs in English,
  * so a lookup by the MANIFEST label matches nothing for exactly those two.

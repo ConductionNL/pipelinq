@@ -18,7 +18,7 @@ import { CELL_FORMATTERS, timeOfDay } from '../../src/services/cellFormatters.js
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const config = manifest.pages.find((p) => p.id === 'CashShiftDetail').config
 const widget = (id) => config.widgets.find((w) => w.id === id)
 

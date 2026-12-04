@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/78-marketing-campaigns.json'
 import { CELL_FORMATTERS } from '../../src/services/cellFormatters.js'
 
