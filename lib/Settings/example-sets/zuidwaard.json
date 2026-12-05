@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and four follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks and five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
 	"groups": [
 		{
 			"group": "sales",
@@ -573,7 +573,9 @@
 				"assignee": "{{cast:joost.uid}}",
 				"stageEnteredAt": "{{datetime:-6 14:30}}",
 				"category": "Zonnepanelen",
-				"expectedCloseDate": "{{date:14}}"
+				"expectedCloseDate": "{{date:14}}",
+				"description": "Wil vooral weten wat de panelen per jaar opleveren. Schuin dak op het zuidwesten zonder schaduw, twaalf panelen passen. Denkt na over een thuisbatterij, maar niet nu.",
+				"notes": "Adviesgesprek bij de klant thuis: dak schuin op het zuidwesten, geen schaduw. Verwachte opbrengst ongeveer 4.300 kWh per jaar. Panelen en omvormer op voorraad bij Zonnehandel Delta, montage kan binnen drie weken na akkoord."
 			}
 		},
 		{
@@ -1288,6 +1290,143 @@
 				"createdBy": "{{cast:joost.uid}}",
 				"completedAt": "{{datetime:-4 11:20}}",
 				"resultText": "Berekening gemaild: ongeveer 4.300 kWh per jaar."
+			}
+		},
+		{
+			"key": "zw-taak-ahmed-thuisbatterij",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "informationRequest",
+				"subject": "Vraag over de thuisbatterij beantwoorden",
+				"status": "open",
+				"priority": "high",
+				"deadline": "{{datetime:0 17:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-ahmed.id}}",
+				"leadId": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"createdBy": "{{cast:joost.uid}}",
+				"description": "Via Mijn Zuidwaard. Noem de thuisbatterij van 10 kWh die sinds deze week in de prijslijst staat."
+			}
+		},
+		{
+			"key": "zw-taak-ahmed-navragen",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Offerte navragen",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:7 10:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-ahmed.id}}",
+				"leadId": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"createdBy": "{{cast:joost.uid}}",
+				"description": "Twee weken na het versturen van offerte OFF-2026-0141."
+			}
+		},
+		{
+			"key": "zw-moment-ahmed-aanvraag",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Aanvraag via de website",
+				"reference": "ZW-CM-2026-0207",
+				"direction": "inbound",
+				"channel": "web",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"assignee": "{{cast:lotte.uid}}",
+				"occurredAt": "{{datetime:-14 20:41}}",
+				"description": "Formulier Offerte aanvragen: zonnepanelen, koopwoning, schuin dak. Lotte heeft de lead aan Joost gegeven.",
+				"category": "zonnepanelen",
+				"source": "offerte-aanvragen"
+			}
+		},
+		{
+			"key": "zw-moment-ahmed-adviesgesprek",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Adviesgesprek bij de klant thuis",
+				"reference": "ZW-CM-2026-0219",
+				"direction": "outbound",
+				"channel": "bezoek",
+				"outcome": "handled",
+				"status": "closed",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:-9 10:00}}",
+				"description": "Molenstraat 3: dak bekeken, twaalf panelen op het zuidwesten, de meterkast heeft een vrije groep.",
+				"category": "zonnepanelen"
+			}
+		},
+		{
+			"key": "zw-moment-ahmed-offerte",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Offerte OFF-2026-0141 verstuurd",
+				"reference": "ZW-CM-2026-0226",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "followUpAction",
+				"status": "closed",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:-6 14:30}}",
+				"description": "E-mail met de pdf en de link naar Mijn Zuidwaard. De klant heeft de offerte de volgende dag geopend in Mijn Zuidwaard.",
+				"category": "zonnepanelen"
+			}
+		},
+		{
+			"key": "zw-moment-ahmed-opbrengst",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Opbrengstberekening gemaild: ongeveer 4.300 kWh per jaar",
+				"reference": "ZW-CM-2026-0231",
+				"direction": "outbound",
+				"channel": "email",
+				"outcome": "resolved",
+				"status": "closed",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:-4 11:20}}",
+				"description": "Taak Opbrengstberekening sturen afgerond.",
+				"category": "zonnepanelen"
+			}
+		},
+		{
+			"key": "zw-moment-ahmed-thuisbatterij",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vraag via Mijn Zuidwaard: wat als ik later een thuisbatterij wil?",
+				"reference": "ZW-CM-2026-0244",
+				"direction": "inbound",
+				"channel": "portal",
+				"status": "new",
+				"client": "{{object:zw-client-ahmed.id}}",
+				"lead": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:0 09:12}}",
+				"description": "Bericht van de klant in Mijn Zuidwaard, nog niet beantwoord: kan er later een thuisbatterij bij, en moet de omvormer daar nu al op gekozen worden?",
+				"category": "zonnepanelen",
+				"source": "mijn-zuidwaard"
 			}
 		}
 	]
