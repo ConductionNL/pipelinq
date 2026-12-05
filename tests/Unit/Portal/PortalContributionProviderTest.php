@@ -302,7 +302,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// cases moved to OpenRegister's data-subject-requests register.
 		// salesQuote: the client's own quotes (board zuidwaard/PtQuoteAccept).
 		// ticket: the client's portal messages (board zuidwaard/PtMessages).
-		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuotes'], $this->sortedKeys($collections));
+		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuoteLines', 'myQuotes'], $this->sortedKeys($collections));
 		$this->assertSame('inbox', $collections['myMessages']['kind']);
 		$this->assertSame('clientRef', $collections['myMessages']['scopeClaim']);
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);

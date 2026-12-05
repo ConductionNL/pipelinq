@@ -587,9 +587,9 @@ class PortalContributionProvider {
 		// pointed at OR's register is a portal follow-up, not part of this change.
 		return [
 			'label' => self::GROUP_CUSTOMER,
-			'pages' => [...$this->customerPages(), PortalQuotes::page()],
+			'pages' => [...$this->customerPages(), PortalQuotes::page(), PortalQuotes::recordPage()],
 			// The client's portal messages land in the portal's own inbox (board zuidwaard/PtMessages).
-			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalMessages::collection()],
+			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalQuotes::linesCollection(), PortalMessages::collection()],
 			'actions' => [PortalQuotes::acceptAction()],
 			'notifications' => [],
 		];

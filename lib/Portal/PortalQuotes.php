@@ -54,6 +54,13 @@ final class PortalQuotes {
 	];
 
 	/**
+	 * The lines collection id.
+	 *
+	 * @var string
+	 */
+	public const LINES = 'myQuoteLines';
+
+	/**
 	 * The quote fields the client reads.
 	 *
 	 * @var array<int, string>
@@ -71,6 +78,7 @@ final class PortalQuotes {
 		'total',
 		'acceptedAt',
 		'acceptedName',
+		'openedAt',
 	];
 
 	/**
@@ -94,6 +102,9 @@ final class PortalQuotes {
 			'label' => 'Offertes',
 			'listable' => true,
 			'fields' => self::FIELDS,
+			// Portaliq writes the first time the client opens a quote, so
+			// the lead and quote pages read "door de klant geopend op ...".
+			'openedAtField' => 'openedAt',
 			'columns' => [
 				['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
 				['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
@@ -142,8 +153,68 @@ final class PortalQuotes {
 	}//end collection()
 
 	/**
-	 * The page of the client's quotes: the list and the one opened, with the
-	 * accept form on a quote that waits for it.
+	 * The lines of the client's quotes, read through their quote's client
+	 * (a line names its quote, the quote its client).
+	 *
+	 * @return array<string, mixed> The collection declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public static function linesCollection(): array {
+		return [
+			'id' => self::LINES,
+			'register' => 'pipelinq',
+			'schema' => 'salesQuoteLine',
+			'scopeField' => 'quote',
+			'scopeClaim' => 'clientRef',
+			'via' => [
+				'register' => 'pipelinq',
+				'schema' => 'salesQuote',
+				'scopeField' => 'client',
+				'targetField' => 'id',
+				'match' => 'scopeField',
+			],
+			'label' => 'Wat je krijgt',
+			'listable' => true,
+			'fields' => ['quote', 'name', 'description', 'quantity', 'unitPrice', 'discount', 'total', 'sortOrder'],
+			'columns' => [
+				['field' => 'name', 'label' => 'Omschrijving', 'render' => 'text'],
+				['field' => 'quantity', 'label' => 'Aantal', 'render' => 'text'],
+				['field' => 'unitPrice', 'label' => 'Prijs', 'render' => 'currency'],
+				['field' => 'total', 'label' => 'Bedrag', 'render' => 'currency'],
+			],
+			'sums' => [
+				['label' => 'Subtotaal', 'field' => 'total'],
+			],
+			'defaultSort' => ['field' => 'sortOrder', 'direction' => 'asc'],
+		];
+	}//end linesCollection()
+
+	/**
+	 * The page one quote opens on (board zuidwaard/PtQuoteAccept): the
+	 * quote's title as the heading, its facts, its lines with their
+	 * subtotal, and the accept form while it waits. Out of the menu.
+	 *
+	 * @return array<string, mixed> The page declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public static function recordPage(): array {
+		return [
+			'id' => 'quote',
+			'label' => 'Offerte',
+			'group' => 'Offertes',
+			'menu' => false,
+			'record' => ['collection' => self::COLLECTION, 'titleFields' => ['title'], 'heading' => 'record'],
+			'blocks' => [
+				['type' => 'detail', 'collection' => self::COLLECTION],
+				['type' => 'collection', 'collection' => self::LINES, 'recordField' => 'quote'],
+			],
+		];
+	}//end recordPage()
+
+	/**
+	 * The page of the client's quotes: the list; a quote opens on its own page.
 	 *
 	 * @return array<string, mixed> The page declaration.
 	 *
@@ -154,9 +225,9 @@ final class PortalQuotes {
 			'id' => 'quotes',
 			'label' => 'Offertes',
 			'group' => 'Offertes',
+			// A quote opens on its own page (`quote`), with its lines.
 			'blocks' => [
 				['type' => 'collection', 'collection' => self::COLLECTION],
-				['type' => 'detail', 'collection' => self::COLLECTION],
 			],
 		];
 	}//end page()
