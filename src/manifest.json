@@ -7011,6 +7011,15 @@
 						}
 					},
 					{
+						"id": "side-signals",
+						"type": "LeadSignalsWidget",
+						"title": "Signals",
+						"icon": "AlertCircleOutline",
+						"content": {
+							"portalName": ""
+						}
+					},
+					{
 						"id": "side-suggested",
 						"type": "RoutingSuggestionWidget",
 						"title": "Suggested colleagues",
@@ -7050,7 +7059,7 @@
 							"register": "pipelinq",
 							"schema": "crmTask",
 							"filter": {
-								"lead": "@objectId",
+								"leadId": "@objectId",
 								"status": {
 									"ne": "completed"
 								}
@@ -7121,6 +7130,7 @@
 				],
 				"sideColumn": [
 					"side-client",
+					"side-signals",
 					"side-assignment",
 					"side-suggested",
 					"side-win-chance",

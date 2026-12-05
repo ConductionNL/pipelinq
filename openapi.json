@@ -19481,6 +19481,80 @@
                 }
             }
         },
+        "/leads/{id}/quotes/reminder": {
+            "post": {
+                "operationId": "quote-remind",
+                "summary": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them",
+                "description": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them. Body: `quoteId`, a quote of this lead that is sent and not accepted. Mails the lead's contact (else the client) a reminder with the quote number, the day it was sent and until when it holds, and logs an outbound contact moment on the email channel; filinq is not needed. Refuses, in this order: no user (401), no quote id (400), a lead the caller may not read (404), a quote that is not this lead's or cannot be read (404), a quote that no longer waits (409), no recipient (422), a mail that failed (502). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lead id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "quoteId"
+                                ],
+                                "properties": {
+                                    "quoteId": {
+                                        "type": "string",
+                                        "description": "The quote, sent and not accepted."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
         "/booking-link": {
             "get": {
                 "operationId": "booking-link-show",

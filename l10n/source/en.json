@@ -10935,6 +10935,14 @@
         "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Have you had a chance to look at it? Reply to this mail if you have any questions.",
         "Add an email address to the contact or the client of this lead, then send the reminder.": "Add an email address to the contact or the client of this lead, then send the reminder.",
         "Reminder for quote %s": "Reminder for quote %s",
-        "Reminder for quote %1$s sent to %2$s.": "Reminder for quote %1$s sent to %2$s."
+        "Reminder for quote %1$s sent to %2$s.": "Reminder for quote %1$s sent to %2$s.",
+        "Signals": "Signals",
+        "Quote opened in {portal} on {date}, not accepted yet": "Quote opened in {portal} on {date}, not accepted yet",
+        "Quote opened by the client on {date}, not accepted yet": "Quote opened by the client on {date}, not accepted yet",
+        "A question from the client is open": "A question from the client is open",
+        "A new question from the client has been open since this morning": "A new question from the client has been open since this morning",
+        "A new question from the client has been open since this afternoon": "A new question from the client has been open since this afternoon",
+        "A question from the client has been open since {date}": "A question from the client has been open since {date}",
+        "Lines the adviser should know before the next contact, such as stock news or a price-list change.": "Lines the adviser should know before the next contact, such as stock news or a price-list change."
     }
 }

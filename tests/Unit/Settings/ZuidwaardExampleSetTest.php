@@ -350,4 +350,25 @@ class ZuidwaardExampleSetTest extends TestCase {
 			}
 		}
 	}//end testTheLeadPageCarriesTheBoardsTabs()
+
+	/**
+	 * Board zuidwaard/PqLead's Signalen card: Ahmed's lead carries the two free-text lines and the
+	 * delta names Mijn Zuidwaard in the card's quote line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-page-shows-signals-before-the-next-contact-req-lead-signals-001
+	 */
+	public function testTheSolarLeadCarriesTheBoardsSignals(): void {
+		$signals = $this->objects()['zw-lead-ahmed-zonnepanelen']['data']['signals'];
+		self::assertSame(expected: ['success', 'info'], actual: array_column($signals, 'tone'));
+		self::assertStringStartsWith(prefix: 'Panelen en omvormer op voorraad', string: $signals[0]['text']);
+		self::assertStringStartsWith(prefix: 'Thuisbatterij 10 kWh', string: $signals[1]['text']);
+
+		$set   = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$found = array_values(array_filter($set['appConfig'], static fn (array $e): bool => $e['key'] === 'manifest_delta'));
+		$delta = json_decode($found[0]['value'], true);
+		$cards = array_column($delta['pages'][0]['config']['widgets'], 'content', 'id');
+		self::assertSame(expected: 'Mijn Zuidwaard', actual: $cards['side-signals']['portalName']);
+	}//end testTheSolarLeadCarriesTheBoardsSignals()
 }//end class
