@@ -1,0 +1,103 @@
+<?php
+
+/**
+ * Pipelinq PortalNewsNotice.
+ *
+ * News from the organisation in the client's portal inbox, under the rule
+ * key `pipelinq.news`: portaliq lists it in the inbox and e-mails it only to
+ * a resident who switched news on (portaliq a-resident-opts-in-to-news).
+ *
+ * @category  Service
+ * @package   OCA\Pipelinq\Service\Portal
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT: <git_id>
+ * @link      https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Service\Portal;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Pipelinq\Kernel\Contracts\PortalContributionInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalNewsNoticeInterface;
+use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Writes a news message to a resident's portal inbox.
+ *
+ * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+ */
+class PortalNewsNotice implements PortalNewsNoticeInterface {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ObjectServiceInterface $objectService Writes the message as the system.
+	 * @param LoggerInterface        $logger        Records a message that could not be written.
+	 */
+	public function __construct(
+		private readonly ObjectServiceInterface $objectService,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Write one news message. Never throws.
+	 *
+	 * @param string $subjectRef The resident's portal subject reference.
+	 * @param string $title      The news title.
+	 * @param string $text       The news text.
+	 *
+	 * @return bool Whether the message was written.
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+	 */
+	#[Override]
+	public function tell(string $subjectRef, string $title, string $text): bool {
+		$subjectRef = trim($subjectRef);
+		$title      = trim($title);
+		if ($subjectRef === '' || $title === '') {
+			return false;
+		}
+
+		$message = [
+			'subjectRef' => $subjectRef,
+			'subject' => $title,
+			'body' => trim($text),
+			'read' => false,
+			'receivedAt' => gmdate('c'),
+			'ruleKey' => PortalContributionInterface::RULE_NEWS,
+		];
+
+		try {
+			$this->objectService->runAsSystem(
+				fn (): mixed => $this->objectService->saveObject(
+					object: $message,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(
+							register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
+							schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
+						)),
+					_rbac: false,
+					_multitenancy: false
+				)
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('PortalNewsNotice: the news message could not be written', ['error' => $e->getMessage()]);
+			return false;
+		}
+
+		return true;
+	}//end tell()
+}//end class
