@@ -316,4 +316,34 @@ class RecentActivityServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $service->forUser(userId: 'daan'));
 	}//end testUnreadableWorkIsNoActivity()
+
+	/**
+	 * An item's trail is read in its own register and schema; one without them is read without filters.
+	 *
+	 * @return void
+	 */
+	public function testTheTrailIsReadInTheItemsOwnTable(): void {
+		$scoped = self::item(uuid: 't1', kind: 'request', title: 'Parking permit', updated: '2026-11-21T07:00:00+00:00');
+		$scoped['record']['@self'] += ['register' => 12, 'schema' => '34'];
+		$bare = self::item(uuid: 't2', kind: 'request', title: 'Bin', updated: '2026-11-20T07:00:00+00:00');
+
+		$worklist = $this->createMock(originalClassName: WorklistService::class);
+		$worklist->method('items')->willReturn(['items' => [$scoped, $bare], 'total' => 2]);
+		$filters = [];
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('getLogs')->willReturnCallback(
+			static function (string $uuid, array $given=[]) use (&$filters): array {
+				$filters[$uuid] = $given;
+				return [];
+			}
+		);
+
+		(new RecentActivityService(
+			worklist: $worklist,
+			objectService: $objects,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		))->forUser(userId: 'daan');
+
+		$this->assertSame(expected: ['t1' => ['register' => '12', 'schema' => '34'], 't2' => []], actual: $filters);
+	}//end testTheTrailIsReadInTheItemsOwnTable()
 }//end class
