@@ -306,4 +306,48 @@ class ZuidwaardExampleSetTest extends TestCase {
 			}
 		}
 	}//end testWilmaReadsSixPortalMessagesTwoOfThemNew()
+
+	/**
+	 * Board zuidwaard/PqLead: the set's manifest_delta gives the lead page the board's tab strip,
+	 * Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie; the other tabs go under Meer,
+	 * and Contacten shows only for a lead whose client is an organisation.
+	 *
+	 * @return void
+	 */
+	public function testTheLeadPageCarriesTheBoardsTabs(): void {
+		$set   = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$found = array_values(array_filter($set['appConfig'], static fn (array $e): bool => $e['key'] === 'manifest_delta'));
+		self::assertCount(expectedCount: 1, haystack: $found);
+
+		$delta = json_decode($found[0]['value'], true);
+		self::assertSame(expected: 'LeadDetail', actual: $delta['pages'][0]['id']);
+		$widget = $delta['pages'][0]['config']['widgets'][0];
+		self::assertSame(expected: 'lead-panels', actual: $widget['id']);
+
+		$tabs  = $widget['content']['tabs'];
+		$strip = array_values(array_filter($tabs, static fn (array $t): bool => ($t['overflow'] ?? false) !== true));
+		self::assertSame(
+			expected: ['Overview', 'Offerte', 'Contact moments', 'Tasks', 'Files', 'Historie'],
+			actual: array_map(static fn (array $t): string => $t['label'], $strip)
+		);
+
+		$contacts = array_values(array_filter($tabs, static fn (array $t): bool => ($t['widgetId'] ?? '') === 'lead-contacts-tab'));
+		self::assertTrue(condition: $contacts[0]['overflow']);
+		self::assertSame(expected: 'organization', actual: $contacts[0]['visibleWhen']['value']);
+		self::assertStringContainsString(needle: '@object.client', haystack: $contacts[0]['visibleWhen']['endpoint']);
+
+		$manifest = json_decode((string) file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
+		$widgets  = [];
+		foreach ($manifest['pages'] as $page) {
+			if ($page['id'] === 'LeadDetail') {
+				$widgets = array_column($page['config']['widgets'], 'id');
+			}
+		}
+
+		foreach ($tabs as $tab) {
+			foreach ((array) ($tab['widgetIds'] ?? [$tab['widgetId']]) as $id) {
+				self::assertContains(needle: $id, haystack: $widgets, message: 'the delta names a widget the lead page has');
+			}
+		}
+	}//end testTheLeadPageCarriesTheBoardsTabs()
 }//end class
