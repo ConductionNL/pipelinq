@@ -34,11 +34,8 @@
                 ]
             },
             {
-                "TicketServiceInterface::getSchemaId": []
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadRequestTicket": [
+                    "sample-id"
                 ]
             }
         ]
@@ -78,11 +75,8 @@
                 ]
             },
             {
-                "TicketServiceInterface::getSchemaId": []
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadRequestTicket": [
+                    "sample-id"
                 ]
             }
         ]
@@ -103,14 +97,8 @@
         },
         "trace": [
             {
-                "IAppConfig::getValueString": [
-                    "pipelinq",
-                    "contract_schema"
-                ]
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadContract": [
+                    "sample-id"
                 ]
             }
         ]
@@ -123,14 +111,8 @@
         },
         "trace": [
             {
-                "IAppConfig::getValueString": [
-                    "pipelinq",
-                    "contract_schema"
-                ]
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadContract": [
+                    "sample-id"
                 ]
             }
         ]
@@ -151,14 +133,8 @@
         },
         "trace": [
             {
-                "IAppConfig::getValueString": [
-                    "pipelinq",
-                    "contract_schema"
-                ]
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadContract": [
+                    "sample-id"
                 ]
             }
         ]
@@ -171,14 +147,8 @@
         },
         "trace": [
             {
-                "IAppConfig::getValueString": [
-                    "pipelinq",
-                    "contract_schema"
-                ]
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
+                "SemanticHandover::loadContract": [
+                    "sample-id"
                 ]
             }
         ]

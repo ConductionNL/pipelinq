@@ -89,6 +89,8 @@
         "Failed to save tender type": "Betaalmethode kan niet worden opgeslagen",
         "From": "Van",
         "In progress": "In behandeling",
+        "incoming": "inkomend",
+        "outgoing": "uitgaand",
         "internal": "intern",
         "Invalid entity type": "Ongeldig entiteitstype",
         "Invalid object type": "Ongeldig objecttype",
@@ -615,6 +617,12 @@
         "filinq is not available, so the quote cannot be sent for signing.": "filinq is niet beschikbaar, dus de offerte kan niet ter ondertekening worden verstuurd.",
         "Add an email address to the contact or the client of this lead, then send the quote for signing.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en laat de offerte dan ondertekenen.",
         "No PDF of quote %s is filed with the quote or its lead.": "Er staat geen pdf van offerte %s bij de offerte of de lead.",
-        "filinq did not take the signing request.": "filinq heeft het verzoek om te ondertekenen niet aangenomen."
+        "filinq did not take the signing request.": "filinq heeft het verzoek om te ondertekenen niet aangenomen.",
+        "Convert a request to a case": "Een verzoek omzetten naar een zaak",
+        "Hand a request over to the case app as a new case, and note the case on the request.": "Draag een verzoek als nieuwe zaak over aan de zaakapp, en noteer de zaak op het verzoek.",
+        "Send a contract to invoicing": "Een contract naar facturatie sturen",
+        "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Draag een lopend contract over aan de facturatieapp, en noteer de factuur op het contract.",
+        "Turn a question into a Woo request": "Een vraag omzetten naar een Woo-verzoek",
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet."
     }
 }

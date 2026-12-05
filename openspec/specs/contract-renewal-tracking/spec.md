@@ -95,6 +95,19 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the contract MUST become `renewed`
 - AND a successor contract MUST exist with status `draft`, startDate 2027-07-01, and predecessorContractRef pointing at the renewed contract
 
+#### Scenario: Renewing from the action list drafts the successor once
+
+- GIVEN an `expiring` contract whose renewal lead is won
+- WHEN a colleague runs the `renew` move from OpenRegister's action list, or the engine reconciles it
+- THEN the contract MUST become `renewed`
+- AND exactly one successor contract MUST name it as predecessorContractRef, however many of those paths ran
+
+#### Scenario: Renew and cancel keep their conditions in the lifecycle
+
+- GIVEN a contract whose renewal lead is not won, or a cancel without a cancellationReason
+- WHEN the `renew` or `cancel` move is run through OpenRegister
+- THEN the move MUST be refused with the lifecycle's message, and nothing MUST be drafted
+
 #### Scenario: Lost renewal churns the contract
 
 - GIVEN an `expiring` contract whose renewal lead is marked lost
