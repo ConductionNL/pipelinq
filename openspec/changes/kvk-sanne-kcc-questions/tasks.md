@@ -1,3 +1,0 @@
-- [x] Three tickets for Sanne in kvk.json
-- [x] KvkExampleSetTest covers them
-- [ ] compdiff kvk-LpStart / kvk-Dashboard on kvk-demo after the PIPELINQ_REF bump
