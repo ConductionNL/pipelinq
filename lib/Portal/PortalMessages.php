@@ -35,6 +35,7 @@ namespace OCA\Pipelinq\Portal;
  * an empty one counts as new in the portal's badge.
  *
  * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 final class PortalMessages {
 
@@ -96,4 +97,54 @@ final class PortalMessages {
 			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end collection()
+
+	/**
+	 * The reply action id.
+	 *
+	 * @var string
+	 */
+	public const REPLY_ACTION = 'replyToMessage';
+
+	/**
+	 * The most files one reply carries.
+	 *
+	 * @var int
+	 */
+	public const REPLY_MAX_FILES = 5;
+
+	/**
+	 * The client's reply to one of their messages, with files: an endpoint
+	 * row action on the inbox. Portaliq proves the message is the client's
+	 * through this collection's scope, stamps its id into `message` and
+	 * forwards the files multipart under `files`; the receiver checks the
+	 * client again.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public static function replyAction(): array {
+		return [
+			'id'             => self::REPLY_ACTION,
+			'label'          => 'Reageren',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages/reply',
+			'method'         => 'POST',
+			'attachTo'       => ['app' => 'pipelinq', 'schema' => 'ticket', 'collection' => self::COLLECTION],
+			'rowField'       => 'message',
+			'scopeClaim'     => 'clientRef',
+			'fields'         => ['message', 'text'],
+			'requiredFields' => ['text'],
+			'fieldConfigs'   => [
+				'message' => ['visible' => false, 'required' => true],
+				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
+			],
+			'files'          => [
+				'field' => 'files',
+				'max'   => self::REPLY_MAX_FILES,
+				'label' => 'Foto of bestand toevoegen',
+			],
+			'submitLabel'    => 'Reactie versturen',
+			'successMessage' => 'Je reactie is verstuurd.',
+		];
+	}//end replyAction()
 }//end class

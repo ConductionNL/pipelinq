@@ -320,6 +320,10 @@
             "description": "Routes for the party panel, the blocking question and the tree."
         },
         {
+            "name": "portal-message",
+            "description": "Receives portaliq's forwarded reply to a client's portal message."
+        },
+        {
             "name": "portal-question",
             "description": "Receives portaliq's forwarded question actions."
         },
@@ -10711,6 +10715,41 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/Problem422"
+                    }
+                }
+            }
+        },
+        "/portal/messages/reply": {
+            "post": {
+                "operationId": "portal-message-reply",
+                "summary": "`replyToMessage`: the client replies to their own portal message, with files",
+                "description": "`replyToMessage`: the client replies to their own portal message, with up to five files sent multipart under `files`. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The reply was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }

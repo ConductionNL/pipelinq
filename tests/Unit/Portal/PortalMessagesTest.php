@@ -60,4 +60,29 @@ class PortalMessagesTest extends TestCase {
 			$this->assertContains(needle: $field, haystack: $collection['fields']);
 		}
 	}//end testTheInboxReadsTheInteractionsPortalFieldsOnly()
+
+	/**
+	 * The reply is an endpoint row action on the inbox that carries files
+	 * under a field that is neither a text field nor the row field.
+	 *
+	 * @return void
+	 */
+	public function testTheClientRepliesOnTheirMessageWithFiles(): void {
+		$action = PortalMessages::replyAction();
+
+		$this->assertSame(expected: 'replyToMessage', actual: $action['id']);
+		$this->assertSame(expected: '/index.php/apps/pipelinq/api/portal/messages/reply', actual: $action['endpoint']);
+		$this->assertSame(expected: 'POST', actual: $action['method']);
+		$this->assertSame(
+			expected: ['app' => 'pipelinq', 'schema' => 'ticket', 'collection' => PortalMessages::COLLECTION],
+			actual: $action['attachTo']
+		);
+		$this->assertSame(expected: 'message', actual: $action['rowField']);
+		$this->assertSame(expected: 'clientRef', actual: $action['scopeClaim']);
+		$this->assertSame(expected: ['text'], actual: $action['requiredFields']);
+		$this->assertSame(expected: 'files', actual: $action['files']['field']);
+		$this->assertSame(expected: 5, actual: $action['files']['max']);
+		$this->assertNotContains(needle: $action['files']['field'], haystack: $action['fields']);
+		$this->assertNotSame(expected: $action['rowField'], actual: $action['files']['field']);
+	}//end testTheClientRepliesOnTheirMessageWithFiles()
 }//end class
