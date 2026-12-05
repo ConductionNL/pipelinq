@@ -53,21 +53,10 @@ class DeclaredObjectActionsTest extends TestCase {
 		$action = $ticket['configuration']['x-openregister-action']['assign-to-me'];
 
 		self::assertSame(expected: ['field' => 'assignee'], actual: $action['selfAssign']);
+		self::assertNotEmpty(actual: $action['name'], message: 'name and description make it a verb the authorization block may grant');
+		self::assertNotEmpty(actual: $action['description']);
 		self::assertArrayHasKey(key: 'assignee', array: $ticket['properties']);
 		self::assertContains(needle: 'sales', haystack: $ticket['authorization']['assign-to-me']);
 		self::assertContains(needle: 'sales', haystack: $ticket['authorization']['update'], message: 'the existing grants stay');
 	}//end testTicketDeclaresAssignToMe()
-
-	/**
-	 * An article declares publish as its lifecycle's own publish move.
-	 *
-	 * @return void
-	 */
-	public function testArticleDeclaresPublishAsItsTransition(): void {
-		$article = $this->schemas()['article'];
-
-		self::assertSame(expected: 'publish', actual: $article['configuration']['x-openregister-action']['publish']['transition']);
-		self::assertArrayHasKey(key: 'publish', array: $article['x-openregister-lifecycle']['transitions']);
-		self::assertArrayHasKey(key: 'objectNameField', array: $article['configuration'], message: 'the article configuration keeps its keys');
-	}//end testArticleDeclaresPublishAsItsTransition()
 }//end class

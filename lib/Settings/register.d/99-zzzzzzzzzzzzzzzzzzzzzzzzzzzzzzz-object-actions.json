@@ -1,5 +1,5 @@
 {
-    "$comment": "object-actions-declared-and-run (openregister, design D-9): verbs that were bespoke routes become actions the schema declares, so OpenRegister lists, checks, runs and audits them. ticket `assign-to-me` takes an unassigned ticket for the caller (selfAssign: the uid comes from the session, and the write only lands while assignee is still empty, so two colleagues cannot both take it; a ticket somebody already holds goes through pass-on). article `publish` is the lifecycle's own publish move, listed as an action; ArticleService still stamps publishedAt. The routes /api/tickets/{id}/assign-to-me and /api/contracts/{id}/transition stay one release as deprecated aliases. ticket 1.11.0 -> 1.12.0, article 1.1.0 -> 1.2.0.",
+    "$comment": "object-actions-declared-and-run (openregister, design D-9): a verb that was a bespoke route becomes an action the schema declares, so OpenRegister lists, checks, runs and audits it. ticket `assign-to-me` takes an unassigned ticket for the caller (selfAssign: the uid comes from the session, and the write only lands while assignee is still empty, so two colleagues cannot both take it; a ticket somebody already holds goes through pass-on). It carries name and description, which make it a declared verb the authorization block may grant, and label for people. Article publish is not declared here: marketing articles moved to portaliq (marketing-articles-move-to-portaliq). The routes /api/tickets/{id}/assign-to-me and /api/contracts/{id}/transition stay one release as deprecated aliases. ticket 1.11.0 -> 1.12.0.",
     "components": {
         "schemas": {
             "ticket": {
@@ -8,13 +8,11 @@
                 "configuration": {
                     "x-openregister-action": {
                         "assign-to-me": {
+                            "name": "Assign to me",
+                            "description": "Take this ticket on; it is on your My Work afterwards.",
                             "label": {
                                 "nl": "Aan mij toewijzen",
                                 "en": "Assign to me"
-                            },
-                            "description": {
-                                "nl": "Neem dit ticket op; het staat daarna op je Mijn werk.",
-                                "en": "Take this ticket on; it is on your My Work afterwards."
                             },
                             "icon": "AccountArrowLeftOutline",
                             "surfaces": [
@@ -32,30 +30,6 @@
                         "sales",
                         "user:pipelinq-system"
                     ]
-                }
-            },
-            "article": {
-                "slug": "article",
-                "version": "1.2.0",
-                "configuration": {
-                    "x-openregister-action": {
-                        "publish": {
-                            "label": {
-                                "nl": "Publiceren",
-                                "en": "Publish"
-                            },
-                            "description": {
-                                "nl": "Maak het artikel beschikbaar voor een mailing, een bericht en een pagina.",
-                                "en": "Make the article available to a mailing, a post and a page."
-                            },
-                            "icon": "Publish",
-                            "surfaces": [
-                                "header",
-                                "row"
-                            ],
-                            "transition": "publish"
-                        }
-                    }
                 }
             }
         }
