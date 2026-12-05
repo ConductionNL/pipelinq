@@ -447,7 +447,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	private static function tooLarge(int $bytes): PortalException {
 		$message = 'Bestand mag maximaal 25 MB zijn.';
 		if ($bytes > self::MAX_BYTES) {
-			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil($bytes / 1024 / 1024));
+			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil((float)$bytes / 1048576.0));
 		}
 
 		return new PortalException(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, 'fileTooLarge', $message);

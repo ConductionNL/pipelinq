@@ -110,6 +110,54 @@ class ElsewhereResolverTest extends TestCase {
 	}//end testAMatchKeepsWhereItLivesAndItsNameOnly()
 
 	/**
+	 * The owning app's page OpenRegister answered is kept, so the panel opens that app's own page.
+	 *
+	 * @return void
+	 */
+	public function testTheOwningAppsPageIsKept(): void {
+		$answer = self::answerWith(url: '/apps/dossiq/contacts/' . self::UUID);
+
+		$matches = $this->resolver(seam: $this->seamAnswering(rows: [$answer]))
+			->elsewhere(e164: '', identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
+
+		$this->assertSame(expected: '/apps/dossiq/contacts/' . self::UUID, actual: $matches[0]['url']);
+	}//end testTheOwningAppsPageIsKept()
+
+	/**
+	 * A page on another host, with a scheme or with control characters is not kept; the match stays.
+	 *
+	 * @return void
+	 */
+	public function testAPageOffThisInstanceIsDropped(): void {
+		$urls = ['https://evil.example/x', '//evil.example/x', '/apps/x' . "\n" . 'y', 'javascript:alert(1)', str_repeat('/a', 300)];
+		foreach ($urls as $url) {
+			$matches = $this->resolver(seam: $this->seamAnswering(rows: [self::answerWith(url: $url)]))
+				->elsewhere(e164: '', identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
+
+			$this->assertCount(expectedCount: 1, haystack: $matches);
+			$this->assertArrayNotHasKey(key: 'url', array: $matches[0], message: $url);
+		}
+	}//end testAPageOffThisInstanceIsDropped()
+
+	/**
+	 * An identifier match answer for dossiq's requester row with this page.
+	 *
+	 * @param string $url The answered page.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function answerWith(string $url): array {
+		return [
+			'app' => 'dossiq',
+			'register' => 'dossiq',
+			'schema' => 'brpPerson',
+			'id' => self::UUID,
+			'displayName' => 'Anna de Vries',
+			'url' => $url,
+		];
+	}//end answerWith()
+
+	/**
 	 * The same row found twice is one match; pipelinq's own rows and rows without an app or id are left out.
 	 *
 	 * @return void

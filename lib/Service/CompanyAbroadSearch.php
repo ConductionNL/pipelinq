@@ -29,6 +29,7 @@ use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Searches one country's company register by name (board PqProspects, "Bedrijf in het buitenland opzoeken").
@@ -88,6 +89,7 @@ class CompanyAbroadSearch implements CompanyAbroadSearchInterface {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
 	 */
+	#[Override]
 	public function search(string $name, string $country): array {
 		$country = strtoupper(trim($country));
 		$name = trim($name);
