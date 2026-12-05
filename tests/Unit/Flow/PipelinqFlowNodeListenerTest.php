@@ -22,9 +22,11 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\Pipelinq\Flow\CompetitorWatchRunNode;
+use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
 use OCA\Pipelinq\Flow\JourneyActionNode;
 use OCA\Pipelinq\Flow\PipelinqFlowNodeListener;
 use OCA\Pipelinq\Flow\ProvisionContactIdentityNode;
+use OCA\Pipelinq\Flow\SendContractToInvoicingNode;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -63,13 +65,19 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 
 	/**
-	 * The three nodes, in registration order.
+	 * The five nodes, in registration order.
 	 *
 	 * @return void
 	 */
 	public function testNodeClasses(): void {
 		$this->assertSame(
-			[CompetitorWatchRunNode::class, JourneyActionNode::class, ProvisionContactIdentityNode::class],
+			[
+				CompetitorWatchRunNode::class,
+				JourneyActionNode::class,
+				ProvisionContactIdentityNode::class,
+				ConvertRequestToCaseNode::class,
+				SendContractToInvoicingNode::class,
+			],
 			PipelinqFlowNodeListener::nodeClasses()
 		);
 	}//end testNodeClasses()
@@ -86,7 +94,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(3))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
+		$container->expects($this->exactly(5))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$event = $this->recordingEvent();
@@ -123,7 +131,7 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame(expected: [$first, $third], actual: $this->registered);
+		$this->assertSame(expected: [$first, $third, $third, $third], actual: $this->registered);
 	}//end testSkipsANodeThatCannotBeBuilt()
 
 	/**

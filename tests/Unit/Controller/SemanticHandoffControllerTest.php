@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SemanticHandoffController;
+use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\SemanticHandoffService;
@@ -194,19 +195,23 @@ class SemanticHandoffControllerTest extends TestCase {
 		$this->controller = new SemanticHandoffController(
 			request: ($this->requestMock ?? $this->createMock(originalClassName: IRequest::class)),
 			handoffService: $this->handoffService,
-			container: $this->container,
+			handover: new SemanticHandover(
+				handoffService: $this->handoffService,
+				container: $this->container,
+				appConfig: $this->appConfig,
+				ticketService: $this->ticketService,
+				accessPolicy: new ObjectOwnerAccessPolicy(
+					groupManager: $groupManager,
+					appConfig: $this->createMock(originalClassName: IAppConfig::class)
+				),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				l10n: $this->l10n(),
+			),
 			appConfig: $this->appConfig,
-			ticketService: $this->ticketService,
 			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
 				groupManager: $groupManager,
 				appConfig: $this->createMock(originalClassName: IAppConfig::class)
 			)),
-			accessPolicy: new ObjectOwnerAccessPolicy(
-				groupManager: $groupManager,
-				appConfig: $this->createMock(originalClassName: IAppConfig::class)
-			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			l10n: $this->l10n(),
 		);
 	}//end rebuildControllerWithGroupManager()
 

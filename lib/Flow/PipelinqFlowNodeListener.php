@@ -78,6 +78,9 @@ class PipelinqFlowNodeListener implements IEventListener {
 		// builder never offers it, and a flow declaring its type is refused at
 		// save with "the node does not exist on this instance".
 		ProvisionContactIdentityNode::class,
+		// The steps of the declared hand-over actions (object-actions-declared-and-run 5.4).
+		ConvertRequestToCaseNode::class,
+		SendContractToInvoicingNode::class,
 	];
 
 	/**
