@@ -380,6 +380,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Pipelinq\Command\ConsentMigrateCommand</command>
         <command>OCA\Pipelinq\Command\RemoveMockPipelinesCommand</command>
         <command>OCA\Pipelinq\Command\ContactsSyncCommand</command>
+        <command>OCA\Pipelinq\Command\PortalNewsCommand</command>
     </commands>
 
     <settings>

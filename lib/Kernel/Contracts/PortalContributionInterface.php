@@ -44,6 +44,14 @@ interface PortalContributionInterface {
 	public const RULE_QUESTION_ANSWERED = 'pipelinq.question.answered';
 
 	/**
+	 * The rule key of news to the client (PortalNewsNotice); portaliq's
+	 * news kind, off until the resident opts in.
+	 *
+	 * @var string
+	 */
+	public const RULE_NEWS = 'pipelinq.news';
+
+	/**
 	 * Build the declarative portal manifest for one resolved subject.
 	 *
 	 * @param array<string, mixed> $subject The resolved portal subject.

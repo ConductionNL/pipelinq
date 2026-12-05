@@ -27,5 +27,5 @@ ticket's interactions from staff and from the customer.
 - A conversation's earlier messages (Kees's line of 1 Dec and Wilma's of 30 Nov) shown in one
   thread: portaliq has no thread grouping in its inbox yet.
 - A reply, with a file, that becomes a customer interaction on the same ticket.
-- The filter chips on the portal's inbox, and the preferences block (e-mail per new message,
-  SMS a day before an appointment, news opt-in).
+- The filter chips on the portal's inbox, and the preferences block (e-mail per new message and a
+  news opt-in; the board's SMS row is not built until an SMS transport exists, Ruben 5 Dec 2026).

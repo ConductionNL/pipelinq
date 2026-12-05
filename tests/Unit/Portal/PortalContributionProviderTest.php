@@ -1057,7 +1057,8 @@ final class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(['pipelinq.question.answered'], $manifest['notifications']);
 		}
 
-		$this->assertSame([], $this->provider->getContribution(self::CUSTOMER_SUBJECT)['notifications']);
+		// The customer hears news only (REQ-CMP-005): portaliq's opt-in kind.
+		$this->assertSame(['pipelinq.news'], $this->provider->getContribution(self::CUSTOMER_SUBJECT)['notifications']);
 	}//end testTheAnswerNoticeIsADeclaredKeyNotAChangeRule()
 
 	/**

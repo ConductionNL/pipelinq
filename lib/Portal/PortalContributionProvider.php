@@ -596,7 +596,9 @@ class PortalContributionProvider {
 			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalQuotes::linesCollection(), PortalMessages::collection()],
 			// The client replies to a message, with files (REQ-CMP-003).
 			'actions' => [PortalQuotes::acceptAction(), PortalMessages::replyAction()],
-			'notifications' => [],
+			// News from the organisation (PortalNewsNotice): a portaliq news
+			// rule, so the inbox settings offer the opt-in (REQ-CMP-005).
+			'notifications' => [PortalContributionInterface::RULE_NEWS],
 		];
 	}//end customerContribution()
 

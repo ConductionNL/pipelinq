@@ -75,3 +75,27 @@ conversation of Kees's message of today.
 - WHEN she opens Berichten
 - THEN she reads six conversations, Kees's of today among them once
 - AND opening it shows Kees on 1 December and her own question of 30 November under "Eerder in dit gesprek"
+
+### Requirement: the client opts in to news in the portal (REQ-CMP-005)
+
+The customer contribution MUST declare the rule key `pipelinq.news`, portaliq's news kind, so the
+portal's notification settings offer a News choice next to the e-mail per new message; the choice is
+off until the client switches it on (portaliq a-resident-opts-in-to-news, REQ-NAP-014). News from
+the organisation MUST reach the client as a portal message with that rule key and the sending portal
+organisation (`occ pipelinq:portal:news <subjectRef>... --organisation=<slug> --title=... [--text=...]`;
+portaliq lists a message only in the inbox of the organisation it names); portaliq e-mails it only to a
+client who opted in. There is no SMS choice and no appointment reminder a day before: no SMS
+transport exists (Ruben, 5 Dec 2026: build only what sends; the board's SMS row is not built).
+
+#### Scenario: Wilma switches news on
+
+- GIVEN Wilma Brands signed in to Mijn Zuidwaard and opens Berichten' notification settings
+- THEN she sees "Nieuws" unchecked beside "Nieuwe berichten", and no SMS row
+- WHEN she checks "Nieuws" for e-mail and saves, and Zuidwaard sends news to her
+- THEN the news is in her inbox and she gets an e-mail "Nieuws van Zuidwaard"
+
+#### Scenario: a client who did not opt in
+
+- GIVEN a client who never switched news on
+- WHEN Zuidwaard sends news to them
+- THEN the news is in their inbox and no e-mail is sent
