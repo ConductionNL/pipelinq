@@ -351,7 +351,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 		// The customer actions: accepting their own quote (PtQuoteAccept) and
 		// replying to their own portal message, with files (REQ-CMP-003).
-		$this->assertSame(['acceptQuote', 'replyToMessage'], array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['acceptQuote', 'replyToMessage'], actual: array_column($manifest['actions'], 'id'));
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
@@ -391,7 +391,10 @@ final class PortalContributionProviderTest extends TestCase {
 					continue;
 				}
 
-				$this->assertMatchesRegularExpression('#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#', $action['endpoint']);
+				$this->assertMatchesRegularExpression(
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#',
+					string: $action['endpoint']
+				);
 				$this->assertSame('POST', $action['method']);
 				$this->assertArrayNotHasKey('register', $action, 'an endpoint action never lets portaliq write directly');
 				$this->assertArrayNotHasKey('schema', $action);

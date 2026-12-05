@@ -169,7 +169,7 @@ class PortalMessageReplyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReplyJoinsTheMessagesOwnConversation(): void {
-		$this->reader->method('find')->willReturn($this->keesMessage(['parentTicket' => 'msg-first', '@self' => []]));
+		$this->reader->method('find')->willReturn($this->keesMessage(extra: ['parentTicket' => 'msg-first', '@self' => []]));
 		$this->attachments->expects($this->never())->method('storeOn');
 		$this->reader->expects($this->once())->method('save')->with(
 			'ticket',
@@ -192,9 +192,9 @@ class PortalMessageReplyTest extends TestCase {
 	public function testAnotherClientsMessageIsNotFound(): void {
 		$this->reader->method('find')->willReturnMap(
 			[
-				['ticket', 'msg-other', $this->keesMessage(['client' => 'client-ahmed'])],
-				['ticket', 'msg-call', $this->keesMessage(['channel' => 'telefoon'])],
-				['ticket', 'msg-request', $this->keesMessage(['ticketType' => 'request'])],
+				['ticket', 'msg-other', $this->keesMessage(extra: ['client' => 'client-ahmed'])],
+				['ticket', 'msg-call', $this->keesMessage(extra: ['channel' => 'telefoon'])],
+				['ticket', 'msg-request', $this->keesMessage(extra: ['ticketType' => 'request'])],
 				['ticket', 'msg-gone', null],
 				['ticket', 'msg-kees', $this->keesMessage()],
 			]
@@ -224,13 +224,24 @@ class PortalMessageReplyTest extends TestCase {
 		$this->reader->expects($this->never())->method('save');
 
 		$service = $this->service();
-		$this->assertSame(expected: 'incomplete', actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: '  ', uploads: [])['status']);
 		$this->assertSame(
 			expected: 'incomplete',
-			actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: str_repeat('a', (PortalMessageReply::MAX_TEXT + 1)), uploads: [])['status']
+			actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: '  ', uploads: [])['status']
+		);
+		$this->assertSame(
+			expected: 'incomplete',
+			actual: $service->reply(
+				clientRef: 'client-wilma',
+				messageId: 'msg-kees',
+				text: str_repeat('a', (PortalMessageReply::MAX_TEXT + 1)),
+				uploads: []
+			)['status']
 		);
 		$six = array_fill(0, 6, ['name' => 'a.pdf', 'tmp_name' => '/tmp/a', 'error' => 0, 'size' => 1]);
-		$this->assertSame(expected: 'too_many_files', actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Hier', uploads: $six)['status']);
+		$this->assertSame(
+			expected: 'too_many_files',
+			actual: $service->reply(clientRef: 'client-wilma', messageId: 'msg-kees', text: 'Hier', uploads: $six)['status']
+		);
 	}//end testAnIncompleteReplyIsRefused()
 
 	/**
@@ -241,11 +252,15 @@ class PortalMessageReplyTest extends TestCase {
 	public function testARefusedFileWritesNothing(): void {
 		$this->reader->method('find')->willReturn($this->keesMessage());
 		$this->attachments->method('checkedFile')->willThrowException(
-			new PortalException(Http::STATUS_UNSUPPORTED_MEDIA_TYPE, 'fileTypeNotAllowed', 'Dit soort bestand kan niet worden toegevoegd.')
+			new PortalException(
+				status: Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+				errorCode: 'fileTypeNotAllowed',
+				message: 'Dit soort bestand kan niet worden toegevoegd.'
+			)
 		);
 		$this->reader->expects($this->never())->method('save');
 
-		$this->expectException(PortalException::class);
+		$this->expectException(exception: PortalException::class);
 		$this->service()->reply(
 			clientRef: 'client-wilma',
 			messageId: 'msg-kees',

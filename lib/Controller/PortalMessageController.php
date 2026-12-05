@@ -46,6 +46,12 @@ use Throwable;
  * message: the client comes only from the verified assertion, never from the
  * body; the files arrive multipart under `files`.
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Most of the count is the
+ *  OCP attribute and response classes a public portal endpoint carries; the
+ *  collaborators are only the gate, the reply service and the logger.
+ * @SuppressWarnings(PHPMD.StaticAccess) PortalUploads::listOf() is a stateless
+ *  normaliser of the raw multipart array; there is nothing to inject.
+ *
  * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 class PortalMessageController extends Controller {

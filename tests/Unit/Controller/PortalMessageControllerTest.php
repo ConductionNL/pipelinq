@@ -53,10 +53,15 @@ class PortalMessageControllerTest extends TestCase {
 	/** @var IThrottler&MockObject */
 	private IThrottler $throttler;
 
+	/**
+	 * Builds the reply service and throttler doubles.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->replies   = $this->createMock(PortalMessageReply::class);
-		$this->throttler = $this->createMock(IThrottler::class);
+		$this->replies   = $this->createMock(originalClassName: PortalMessageReply::class);
+		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
 	}//end setUp()
 
 	/**
@@ -69,16 +74,28 @@ class PortalMessageControllerTest extends TestCase {
 	 * @return PortalMessageController
 	 */
 	private function controller(string $assertion, array $params, mixed $files = null): PortalMessageController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'X-Portal-Subject') ? $assertion : '');
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
+			if ($name === 'X-Portal-Subject') {
+				return $assertion;
+			}
+
+			return '';
+		});
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-		$request->method('getUploadedFile')->willReturnCallback(static fn (string $key): mixed => ($key === 'files') ? $files : null);
+		$request->method('getUploadedFile')->willReturnCallback(static function (string $key) use ($files): mixed {
+			if ($key === 'files') {
+				return $files;
+			}
+
+			return null;
+		});
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
 		return new PortalMessageController(
 			request: $request,
 			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			replies: $this->replies
 		);
 	}//end controller()
@@ -93,7 +110,18 @@ class PortalMessageControllerTest extends TestCase {
 	 */
 	private function assertion(string $audience = 'customer', string $secret = self::SECRET): string {
 		$iat = time();
-		$claims = ['sub' => 'subj-wilma', 'audience' => $audience, 'clientRef' => 'client-wilma', 'organisation' => '', 'trust' => 'substantial', 'jti' => 'jti-1', 'use' => 'assertion', 'iat' => $iat, 'exp' => ($iat + 60), 'iss' => 'portaliq'];
+		$claims = [
+			'sub'          => 'subj-wilma',
+			'audience'     => $audience,
+			'clientRef'    => 'client-wilma',
+			'organisation' => '',
+			'trust'        => 'substantial',
+			'jti'          => 'jti-1',
+			'use'          => 'assertion',
+			'iat'          => $iat,
+			'exp'          => ($iat + 60),
+			'iss'          => 'portaliq',
+		];
 		$h = $this->b64(bytes: (string)json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
 		$c = $this->b64(bytes: (string)json_encode($claims));
 
@@ -165,7 +193,11 @@ class PortalMessageControllerTest extends TestCase {
 		$outcomes = [
 			['status' => 'incomplete'],
 			['status' => 'too_many_files'],
-			new PortalException(Http::STATUS_UNSUPPORTED_MEDIA_TYPE, 'fileTypeNotAllowed', 'Dit soort bestand kan niet worden toegevoegd.'),
+			new PortalException(
+				status: Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+				errorCode: 'fileTypeNotAllowed',
+				message: 'Dit soort bestand kan niet worden toegevoegd.'
+			),
 			new RuntimeException('store down'),
 		];
 		$this->replies->method('reply')->willReturnCallback(
@@ -185,7 +217,12 @@ class PortalMessageControllerTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [Http::STATUS_UNPROCESSABLE_ENTITY, Http::STATUS_UNPROCESSABLE_ENTITY, Http::STATUS_UNSUPPORTED_MEDIA_TYPE, Http::STATUS_SERVICE_UNAVAILABLE],
+			expected: [
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+				Http::STATUS_SERVICE_UNAVAILABLE,
+			],
 			actual: $statuses
 		);
 	}//end testRefusalsKeepTheirStatus()
@@ -203,7 +240,8 @@ class PortalMessageControllerTest extends TestCase {
 			expected: Http::STATUS_UNAUTHORIZED,
 			actual: $this->controller(assertion: $this->assertion(secret: 'another-secret-entirely-0123456789'), params: [])->reply()->getStatus()
 		);
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(assertion: $this->assertion(audience: 'citizen'), params: [])->reply()->getStatus());
+		$controller = $this->controller(assertion: $this->assertion(audience: 'citizen'), params: []);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->reply()->getStatus());
 	}//end testOnlyAVerifiedCustomerMayReply()
 
 	/**
@@ -222,7 +260,10 @@ class PortalMessageControllerTest extends TestCase {
 		for ($i = 0; $i < 8; $i++) {
 			$many['name'][] = 'f' . $i . '.pdf';
 			$many['type'][] = 'application/pdf';
-			$many['tmp_name'][] = ($i === 0) ? '' : '/tmp/f' . $i;
+			$many['tmp_name'][] = '/tmp/f' . $i;
+			if ($i === 0) {
+				$many['tmp_name'][$i] = '';
+			}
 			$many['error'][] = 0;
 			$many['size'][] = 1;
 		}
