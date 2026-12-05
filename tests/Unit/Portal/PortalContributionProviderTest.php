@@ -301,7 +301,10 @@ final class PortalContributionProviderTest extends TestCase {
 		// consume-or-dsar removed the customerAvgVerzoeken collection: DSAR
 		// cases moved to OpenRegister's data-subject-requests register.
 		// salesQuote: the client's own quotes (board zuidwaard/PtQuoteAccept).
-		$this->assertSame(['customerBookings', 'customerLoyalty', 'myQuotes'], $this->sortedKeys($collections));
+		// ticket: the client's portal messages (board zuidwaard/PtMessages).
+		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuotes'], $this->sortedKeys($collections));
+		$this->assertSame('inbox', $collections['myMessages']['kind']);
+		$this->assertSame('clientRef', $collections['myMessages']['scopeClaim']);
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
 		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
 
@@ -323,8 +326,12 @@ final class PortalContributionProviderTest extends TestCase {
 		$schemas = array_column($manifest['collections'], 'schema');
 		$this->assertContains('appointmentBooking', $schemas, 'booking is now field-projected in, not excluded');
 		$this->assertNotContains('berichtenboxMessage', $schemas, 'Berichtenbox stays BSN-scoped, not contact/customer-scoped — no inbox');
+		// The one inbox is the client's portal messages, scoped by their client record, never by a BSN.
 		foreach ($manifest['collections'] as $collection) {
-			$this->assertArrayNotHasKey('kind', $collection, 'No inbox collections ship');
+			if (array_key_exists('kind', $collection) === true) {
+				$this->assertSame('myMessages', $collection['id'], 'Only the client-scoped messages inbox ships');
+				$this->assertSame('client', $collection['scopeField']);
+			}
 		}
 	}//end testCustomerCollectionsAreSubjectScoped()
 

@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Eight households and four organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn, Bakkerij Het Korenveld) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds twelve leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); nine quotes with their lines (six sent and waiting for an answer, three accepted; the six are the list on board zuidwaard/LpSales) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast, except four clients only sales sees (Ingrid de Boer, Frank van Dam, Esther Smit and Bakkerij Het Korenveld, each with a lead and a sent quote), which are written here; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Eight households and four organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn, Bakkerij Het Korenveld) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds twelve leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); nine quotes with their lines (six sent and waiting for an answer, three accepted; the six are the list on board zuidwaard/LpSales) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast, except four clients only sales sees (Ingrid de Boer, Frank van Dam, Esther Smit and Bakkerij Het Korenveld, each with a lead and a sent quote), which are written here; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron). Wilma Brands' messages in Mijn Zuidwaard (boards zuidwaard/PtMessages and PtOverview) are six portal interactions on her record, the newest of each conversation: technician Kees Rozendaal today about the meter cupboard and adviser Joost Hermans yesterday about the ISDE amounts (both unread, so her badge reads 2), the planning confirming the installation, Femke Stam about invoice 2026-0944, the planning about the survey visit, and her own question about the side wall, answered by Joost. The first three were portaliq portalMessages until pipelinq became their source.",
 	"groups": [
 		{
 			"group": "sales",
@@ -1957,6 +1957,151 @@
 				"description": "Bericht van de klant in Mijn Zuidwaard, nog niet beantwoord: kan er later een thuisbatterij bij, en moet de omvormer daar nu al op gekozen worden?",
 				"category": "zonnepanelen",
 				"source": "mijn-zuidwaard"
+			}
+		},
+		{
+			"key": "zw-message-wilma-kees-vandaag",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vanmiddag kom ik om 14.00 uur, is de meterkast vrij?",
+				"reference": "ZW-CM-2026-0251",
+				"direction": "outbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:kees.uid}}",
+				"occurredAt": "{{datetime:0 07:50}}",
+				"description": "Goedemorgen Wilma,\n\nVanmiddag om 14.00 uur stel ik je warmtepomp in bedrijf. Ik moet dan bij de groepen in de meterkast kunnen. Wil je zorgen dat er niets voor staat?\n\nIk bel je een half uur voordat ik er ben. Daarna leg ik de thermostaat en de app uit, dat duurt ongeveer twee en een half uur.\n\nGroet,\nKees Rozendaal\nmonteur, Zuidwaard Installatietechniek",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Kees Rozendaal",
+				"portalAbout": "Mijn project",
+				"portalAboutLink": "/mijn/planninq/clientProjects",
+				"portalTab": "Over mijn project"
+			}
+		},
+		{
+			"key": "zw-message-wilma-joost-isde",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "De ISDE-bedragen voor 2027 zijn bekend: jij valt nog onder 2026",
+				"reference": "ZW-CM-2026-0249",
+				"direction": "outbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:-1 16:20}}",
+				"description": "Hoi Wilma,\n\nDe overheid heeft de ISDE-bedragen voor 2027 bekendgemaakt. Voor jou verandert er niets: je hebt de offerte dit jaar getekend, dus de bedragen van 2026 gelden. We verwachten € 2.850.\n\nWe vragen de subsidie voor je aan zodra je de oplevering hebt getekend. Daar hoef je zelf niets voor te doen.\n\nGroet,\nJoost Hermans\nadviseur, Zuidwaard Installatietechniek",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Joost Hermans",
+				"portalAbout": "Mijn project",
+				"portalAboutLink": "/mijn/planninq/clientProjects",
+				"portalTab": "Over mijn project"
+			}
+		},
+		{
+			"key": "zw-message-wilma-femke-factuur",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Factuur 2026-0944: eerste termijn",
+				"reference": "ZW-CM-2026-0238",
+				"direction": "outbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:femke.uid}}",
+				"occurredAt": "{{datetime:-7 11:02}}",
+				"description": "Beste Wilma,\n\nIn Mijn Zuidwaard staat factuur 2026-0944 voor de eerste termijn van je warmtepomp: 30 procent, 4.920 euro. Je betaalt hem met iDEAL of je maakt het bedrag binnen 14 dagen over.\n\nMet vriendelijke groet,\nFemke Stam\nfinanciële administratie, Zuidwaard Installatietechniek",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Femke Stam",
+				"portalAbout": "Factuur 2026-0944",
+				"portalAboutLink": "/mijn/shillinq/salesInvoices",
+				"portalTab": "Facturen",
+				"portalReadAt": "{{datetime:-7 19:40}}"
+			}
+		},
+		{
+			"key": "zw-message-wilma-planning-datum",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Je montage is bevestigd",
+				"reference": "ZW-CM-2026-0231",
+				"direction": "outbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:ilse.uid}}",
+				"occurredAt": "{{datetime:-8 11:30}}",
+				"description": "Beste Wilma,\n\nPloeg 1 komt twee dagen om je warmtepomp te monteren. De monteurs zijn er beide dagen vanaf 8.00 uur. Ze plaatsen de buitenunit in de achtertuin, de binnenunit en het boilervat, en ze halen de cv-ketel weg.\n\nDe dag na de montage komt Kees Rozendaal om 14.00 uur de warmtepomp in bedrijf stellen. Dan legt hij ook de thermostaat en de app uit.\n\nKan het op deze dagen niet? Verzet de afspraak in Mijn Zuidwaard of bel ons.\n\nMet vriendelijke groet,\nPlanning Zuidwaard Installatietechniek",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Zuidwaard planning",
+				"portalAbout": "Mijn project",
+				"portalAboutLink": "/mijn/planninq/clientAppointments",
+				"portalTab": "Over mijn project",
+				"portalReadAt": "{{datetime:-8 12:15}}"
+			}
+		},
+		{
+			"key": "zw-message-wilma-planning-schouw",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Schouw bij je thuis",
+				"reference": "ZW-CM-2026-0219",
+				"direction": "outbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:ilse.uid}}",
+				"occurredAt": "{{datetime:-28 14:00}}",
+				"description": "Hoi Wilma,\n\nJoost Hermans komt bij je langs voor de schouw. Hij kijkt waar de buitenunit en het boilervat komen en meet de leidingen na. Het duurt ongeveer een uur.\n\nMet vriendelijke groet,\nPlanning Zuidwaard Installatietechniek",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Zuidwaard planning",
+				"portalAbout": "Mijn project",
+				"portalAboutLink": "/mijn/planninq/clientAppointments",
+				"portalTab": "Over mijn project",
+				"portalReadAt": "{{datetime:-28 18:05}}"
+			}
+		},
+		{
+			"key": "zw-message-wilma-vraag-gevel",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kan de buitenunit aan de zijgevel?",
+				"reference": "ZW-CM-2026-0226",
+				"direction": "inbound",
+				"channel": "portal",
+				"status": "closed",
+				"client": "{{object:zw-client-wilma.id}}",
+				"lead": "{{object:zw-lead-wilma-warmtepomp.id}}",
+				"assignee": "{{cast:joost.uid}}",
+				"occurredAt": "{{datetime:-15 20:41}}",
+				"description": "Kan de buitenunit ook aan de zijgevel in plaats van in de achtertuin? Dan staat hij verder van de slaapkamer.\n\nAntwoord van Joost Hermans: dat kan. De leidingen worden dan twee meter langer, en dat valt binnen de offerte. We passen de tekening aan.",
+				"category": "warmtepompen",
+				"source": "mijn-zuidwaard",
+				"portalSender": "Jij",
+				"portalReadAt": "{{datetime:-14 09:15}}"
 			}
 		}
 	]

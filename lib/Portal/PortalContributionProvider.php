@@ -588,7 +588,8 @@ class PortalContributionProvider {
 		return [
 			'label' => self::GROUP_CUSTOMER,
 			'pages' => [...$this->customerPages(), PortalQuotes::page()],
-			'collections' => [...$this->customerCollections(), PortalQuotes::collection()],
+			// The client's portal messages land in the portal's own inbox (board zuidwaard/PtMessages).
+			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalMessages::collection()],
 			'actions' => [PortalQuotes::acceptAction()],
 			'notifications' => [],
 		];
