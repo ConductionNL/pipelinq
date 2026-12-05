@@ -7,6 +7,8 @@
  * action (RenewedContractSuccessorAction) and the renewal engine ask for it,
  * and a renewal by the engine passes through both, so the draft is skipped
  * when a contract already names the renewed one as `predecessorContractRef`.
+ * It looks and saves as the system (ContractSystemStore): the engine runs
+ * from cron without a user, and the renew move was already authorised.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service
@@ -40,10 +42,12 @@ class ContractSuccessorDrafter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContractService $contractService Contract drafting and storage.
+	 * @param ContractService     $contractService Builds the successor draft.
+	 * @param ContractSystemStore $store           Looks up and saves contracts as the system.
 	 */
 	public function __construct(
 		private ContractService $contractService,
+		private ContractSystemStore $store,
 	) {
 	}//end __construct()
 
@@ -55,6 +59,8 @@ class ContractSuccessorDrafter {
 	 * @return bool True when a draft was saved, false when one already existed.
 	 *
 	 * @throws RuntimeException When the predecessor has no id or the draft cannot be saved.
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
 	public function draftOnce(array $predecessor): bool {
 		$predecessorId = (string)($predecessor['id'] ?? ($predecessor['uuid'] ?? ''));
@@ -62,32 +68,15 @@ class ContractSuccessorDrafter {
 			throw new RuntimeException('A renewed contract without an id cannot get a successor draft.');
 		}
 
-		if ($this->hasSuccessor(predecessorId: $predecessorId) === true) {
+		if ($this->store->hasSuccessor(predecessorId: $predecessorId) === true) {
 			return false;
 		}
 
 		$successor = $this->contractService->buildSuccessorDraft(predecessor: $predecessor);
-		if ($this->contractService->save(data: $successor) === null) {
+		if ($this->store->save(data: $successor) === null) {
 			throw new RuntimeException('The successor draft of the renewed contract could not be saved.');
 		}
 
 		return true;
 	}//end draftOnce()
-
-	/**
-	 * Whether a contract already names this one as its predecessor.
-	 *
-	 * @param string $predecessorId The renewed contract's id.
-	 *
-	 * @return bool
-	 */
-	private function hasSuccessor(string $predecessorId): bool {
-		foreach ($this->contractService->loadAll() as $contract) {
-			if ((string)($contract['predecessorContractRef'] ?? '') === $predecessorId) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasSuccessor()
 }//end class
