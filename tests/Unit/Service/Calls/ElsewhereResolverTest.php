@@ -75,17 +75,18 @@ class ElsewhereResolverTest extends TestCase {
 		$asked = [];
 		$seam  = $this->createMock(originalClassName: IdentifierMatchInterface::class);
 		$seam->method('findByIdentifier')->willReturnCallback(
-			function (string $kind, string $value, array $kinds) use (&$asked): array {
-				$asked[] = [$kind, $value, $kinds];
+			function (string $kind, string $value, array $kinds, string $callingApp='') use (&$asked): array {
+				$asked[] = [$kind, $value, $kinds, $callingApp];
 				return [];
 			}
 		);
 
 		$this->resolver(seam: $seam)->elsewhere(e164: self::PHONE, identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
 
+		// pipelinq names itself, so OpenRegister logs a BSN match against it.
 		$expected = [
-			['bsn', self::BSN, ElsewhereResolver::KINDS],
-			['phone', self::PHONE, ElsewhereResolver::KINDS],
+			['bsn', self::BSN, ElsewhereResolver::KINDS, 'pipelinq'],
+			['phone', self::PHONE, ElsewhereResolver::KINDS, 'pipelinq'],
 		];
 		$this->assertSame(expected: $expected, actual: $asked);
 	}//end testThePhoneAndEveryIdentifierAreAskedForAcrossRequesterAndCustomer()

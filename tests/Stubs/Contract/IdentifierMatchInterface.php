@@ -37,9 +37,10 @@ if (interface_exists(IdentifierMatchInterface::class, false) === false) {
 		 * @param string             $identifier One of self::KINDS.
 		 * @param string             $value      The number, exactly as stored.
 		 * @param array<int, string> $kindUris   The semantic kinds to search.
+		 * @param string             $callingApp The app that asks; a reveal-only match is logged against it.
 		 *
 		 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 		 */
-		public function findByIdentifier(string $identifier, string $value, array $kindUris): array;
+		public function findByIdentifier(string $identifier, string $value, array $kindUris, string $callingApp=''): array;
 	}//end interface
 }//end if
