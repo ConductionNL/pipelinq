@@ -169,6 +169,12 @@ describe('the panel helpers', () => {
 		expect(panelItems(null)).toEqual([])
 	})
 
+	it('opens the owning app\'s own page for a match elsewhere when OpenRegister answered one', () => {
+		expect(elsewhereUrl({ app: 'dossiq', register: 'dossiq', schema: 'brpPerson', id: 'r1', url: '/apps/dossiq/contacts/r1' })).toContain('/apps/dossiq/contacts/r1')
+		expect(elsewhereUrl({ app: 'dossiq', register: 'dossiq', schema: 'brpPerson', id: 'r1', url: '//evil.example/x' })).toContain('/apps/openregister/objects/dossiq/brpPerson/r1')
+		expect(elsewhereUrl({ app: 'dossiq', register: 'dossiq', schema: 'brpPerson', id: 'r1', url: '/apps/dossiq/people/{bsn}' })).toContain('/apps/openregister/objects/dossiq/brpPerson/r1')
+	})
+
 	it('is a manifest page at the documented route, with a registered component', () => {
 		const fragment = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.d/85-kcc-agent-panel.json'), 'utf8'))
 		expect(fragment.pages[0]).toMatchObject({ id: 'KccAgentPanel', route: '/kcc/agent-panel', type: 'custom', component: 'KccAgentPanelView' })
