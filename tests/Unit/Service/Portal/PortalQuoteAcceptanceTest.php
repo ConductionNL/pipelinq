@@ -155,5 +155,6 @@ class PortalQuoteAcceptanceTest extends TestCase {
 
 		$this->assertContains(needle: 'acceptedName', haystack: $action['requiredFields']);
 		$this->assertSame(expected: 'client', actual: PortalQuotes::collection()['scopeField']);
+		$this->assertNotContains(needle: 'draft', haystack: PortalQuotes::collection()['filter']['status'], message: 'a draft quote never reaches the client');
 	}//end testTheActionAsksTheStatementsAndTheName()
 }//end class

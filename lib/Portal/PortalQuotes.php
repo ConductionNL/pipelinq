@@ -87,6 +87,9 @@ final class PortalQuotes {
 			'schema' => 'salesQuote',
 			'scopeField' => 'client',
 			'scopeClaim' => 'clientRef',
+			// A quote reaches the client once it is sent: never a draft
+			// (portaliq reads a list filter as one of its values, as OpenRegister does).
+			'filter' => ['status' => ['sent', 'accepted', 'rejected', 'expired', 'ordered']],
 			// The page's own name, so the table needs no second heading.
 			'label' => 'Offertes',
 			'listable' => true,
