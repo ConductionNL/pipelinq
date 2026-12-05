@@ -752,6 +752,15 @@
                 "schema": "salesQuote",
                 "scopeField": "client",
                 "scopeClaim": "clientRef",
+                "filter": {
+                    "status": [
+                        "sent",
+                        "accepted",
+                        "rejected",
+                        "expired",
+                        "ordered"
+                    ]
+                },
                 "label": "Offertes",
                 "listable": true,
                 "fields": [
