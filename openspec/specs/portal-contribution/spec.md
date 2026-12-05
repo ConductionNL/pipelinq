@@ -141,3 +141,19 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
 - @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
+
+### Requirement: A client accepts their own quote in the portal
+
+Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientRef`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
+
+#### Scenario: Ahmed accepts quote OFF-2026-0141 in Mijn Zuidwaard
+- GIVEN Ahmed Benali's portal account names his client and quote OFF-2026-0141 is sent to him
+- WHEN he opens Offertes, opens the quote, ticks the three statements, types his name and chooses "Akkoord geven op deze offerte"
+- THEN the quote is accepted, with his name, the moment and the three statements, as board zuidwaard/PtQuoteAccept
+- @e2e exclude pinned by `PortalQuoteAcceptanceTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
+#### Scenario: Another client's quote stays out of reach
+- GIVEN a quote whose client is someone else
+- WHEN its id is sent to the receiver under Ahmed's assertion
+- THEN the answer is 404 and nothing is written
+- @e2e exclude pinned by `PortalQuoteAcceptanceTest::testAnotherClientsQuoteIsNotFound`

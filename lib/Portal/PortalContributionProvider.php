@@ -587,9 +587,9 @@ class PortalContributionProvider {
 		// pointed at OR's register is a portal follow-up, not part of this change.
 		return [
 			'label' => self::GROUP_CUSTOMER,
-			'pages' => $this->customerPages(),
-			'collections' => $this->customerCollections(),
-			'actions' => [],
+			'pages' => [...$this->customerPages(), PortalQuotes::page()],
+			'collections' => [...$this->customerCollections(), PortalQuotes::collection()],
+			'actions' => [PortalQuotes::acceptAction()],
 			'notifications' => [],
 		];
 	}//end customerContribution()

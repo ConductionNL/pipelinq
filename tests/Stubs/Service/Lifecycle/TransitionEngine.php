@@ -67,4 +67,19 @@ class TransitionEngine {
 	public function transition(string $objectId, string $action, array $data = []): ObjectEntity {
 		return new ObjectEntity();
 	}//end transition()
+
+	/**
+	 * Apply a transition approved by an app rather than a user (OpenRegister's
+	 * `transitionAsSystem`, same signature).
+	 *
+	 * @param string $objectId Object id/uuid/slug.
+	 * @param string $action   Transition action name.
+	 * @param string $app      The app that approves the move.
+	 * @param array  $data     Declared transition inputs (ignored by this stub).
+	 *
+	 * @return ObjectEntity The saved object after the transition.
+	 */
+	public function transitionAsSystem(string $objectId, string $action, string $app, array $data = []): ObjectEntity {
+		return new ObjectEntity();
+	}//end transitionAsSystem()
 }//end class
