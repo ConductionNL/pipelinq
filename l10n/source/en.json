@@ -10966,6 +10966,12 @@
         "Signed by": "Signed by",
         "The client who signed the quote.": "The client who signed the quote.",
         "Signed copy": "Signed copy",
-        "The file name of the signed copy, stored with the quote.": "The file name of the signed copy, stored with the quote."
+        "The file name of the signed copy, stored with the quote.": "The file name of the signed copy, stored with the quote.",
+        "Convert a request to a case": "Convert a request to a case",
+        "Hand a request over to the case app as a new case, and note the case on the request.": "Hand a request over to the case app as a new case, and note the case on the request.",
+        "Send a contract to invoicing": "Send a contract to invoicing",
+        "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Hand a running contract over to the invoicing app, and note the invoice on the contract.",
+        "Keep the request open": "Keep the request open",
+        "Tell the customer the case number": "Tell the customer the case number"
     }
 }
