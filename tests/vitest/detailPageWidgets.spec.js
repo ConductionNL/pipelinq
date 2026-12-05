@@ -106,6 +106,8 @@ describe('lead detail', () => {
 		])
 		expect(lead.config.sideColumn).toEqual([
 			'side-client',
+			// Board PqLead's Signalen card; drawn only when it has a line.
+			'side-signals',
 			// Shown only when lead rotation wrote a reason (pipeline-lead-rotation).
 			'side-assignment',
 			'side-suggested',

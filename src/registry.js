@@ -230,6 +230,7 @@ const ChannelDistributionSection = lazyComponent(() => import('./components/rapp
 const LeadAnalyticsSection = lazyComponent(() => import('./components/rapportage/LeadAnalyticsSection.vue'), 'LeadAnalyticsSection')
 const ResidentViewSection = lazyComponent(() => import('./components/ResidentViewSection.vue'), 'ResidentViewSection')
 const RoutingSuggestionSection = lazyComponent(() => import('./components/RoutingSuggestionSection.vue'), 'RoutingSuggestionSection')
+const LeadSignalsSection = lazyComponent(() => import('./components/LeadSignalsSection.vue'), 'LeadSignalsSection')
 const ClientSatisfactionSection = lazyComponent(() => import('./components/satisfaction/ClientSatisfactionSection.vue'), 'ClientSatisfactionSection')
 const SurveyResponseRateWidget = lazyComponent(() => import('./components/satisfaction/SurveyResponseRateWidget.vue'), 'SurveyResponseRateWidget')
 const SegmentEstimate = lazyComponent(() => import('./components/SegmentEstimate.vue'), 'SegmentEstimate')
@@ -1021,6 +1022,20 @@ const registry = {
 		kind: 'section',
 		component: ResidentViewSection,
 		_note: 'What the resident sees on a request ticket (portal-resident-view-preview): the resident portal panel and, with portaliq and a client, the organisation portal panel, both from GET /api/tickets/{id}/resident-view, plus the line that everything else stays internal. Renders nothing on complaint and interaction tickets, so it carries its own heading instead of a section title.',
+	},
+	LeadSignalsWidget: {
+		kind: 'widget',
+		component: sectionWidget(
+			'LeadSignalsWidget',
+			LeadSignalsSection,
+			({ objectId, objectData, content }) => ({
+				leadId: String(objectId),
+				signals: Array.isArray(objectData.signals) ? objectData.signals : [],
+				portalName: content.portalName || '',
+			}),
+		),
+		...PANEL_WIDGET_META,
+		_note: 'The Signalen card of board PqLead as a side-column card: an opened, not accepted quote and an open portal question derived, then the lead\'s own signals. Draws its own card and nothing when there is no line; content.portalName names the portal in the quote line.',
 	},
 	RoutingSuggestionWidget: {
 		kind: 'widget',
