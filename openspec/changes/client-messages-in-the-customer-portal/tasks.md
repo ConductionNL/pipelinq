@@ -1,0 +1,12 @@
+# Tasks: client-messages-in-the-customer-portal
+
+- [x] **T01**: ticket 1.11.0 gets `portalSender`, `portalAbout`, `portalAboutLink`, `portalTab`, `portalReadAt` (register.d fragment)
+- [x] **T02**: `PortalMessages::collection()`: the customer contribution's `myMessages` inbox over the client's portal interactions, scoped by `clientRef`, only the portal fields projected (REQ-CMP-001)
+  - PHPUnit `PortalMessagesTest`, `PortalContributionProviderTest`, golden updated
+- [x] **T03**: Zuidwaard example set: Wilma's six conversations as drawn, Kees and Joost unread (badge 2) (REQ-CMP-002)
+  - PHPUnit `ZuidwaardExampleSetTest::testWilmaReadsSixPortalMessagesTwoOfThemNew`
+- [x] **T04**: Live: Nextcloud 34 + PostgreSQL 16 with OpenRegister, portaliq, pipelinq and shillinq; Wilma signs in to Mijn Zuidwaard and Berichten lists her six messages newest first, two new, each with sender and about line
+  - Verified 5 Dec 2026 at 1440 and 390: badge 2, six messages, five about lines, the overview's Nieuwe berichten reads Kees and Joost, Markeren als gelezen writes `portalReadAt` (badge 1 after a reload), no page errors. planninq was not installed, so the about links to Mijn project open an empty page there
+- [ ] **T05**: Threads: a conversation's earlier messages under its newest one (portaliq inbox grouping; Kees's 1 Dec and Wilma's 30 Nov lines in the Kees thread)
+- [ ] **T06**: A reply with a file becomes an inbound portal interaction on the same ticket that the staff member sees in Pipelinq
+- [ ] **T07**: The filter chips Alle / Nieuw / Over mijn project / Facturen on Mijn Zuidwaard's Berichten, and the preferences block from the portal account's notification settings

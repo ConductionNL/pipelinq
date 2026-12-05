@@ -942,6 +942,44 @@
                     "field": "sortOrder",
                     "direction": "asc"
                 }
+            },
+            {
+                "id": "myMessages",
+                "kind": "inbox",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "scopeField": "client",
+                "scopeClaim": "clientRef",
+                "filter": {
+                    "ticketType": "interaction",
+                    "channel": "portal"
+                },
+                "label": "Berichten",
+                "fields": [
+                    "title",
+                    "description",
+                    "occurredAt",
+                    "direction",
+                    "portalSender",
+                    "portalAbout",
+                    "portalAboutLink",
+                    "portalTab",
+                    "portalReadAt"
+                ],
+                "messageFields": {
+                    "subject": "title",
+                    "body": "description",
+                    "receivedAt": "occurredAt",
+                    "readAt": "portalReadAt"
+                },
+                "senderRoleField": "portalSender",
+                "aboutField": "portalAbout",
+                "aboutLinkField": "portalAboutLink",
+                "tabField": "portalTab",
+                "defaultSort": {
+                    "field": "occurredAt",
+                    "direction": "desc"
+                }
             }
         ],
         "actions": [

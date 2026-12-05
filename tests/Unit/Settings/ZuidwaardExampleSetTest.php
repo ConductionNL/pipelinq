@@ -273,4 +273,37 @@ class ZuidwaardExampleSetTest extends TestCase {
 			self::assertGreaterThan(expected: 1000, actual: filesize($path), message: $file['path']);
 		}
 	}//end testTheSolarLeadCarriesTheBoardsThreeFiles()
+
+	/**
+	 * Board zuidwaard/PtMessages: Wilma reads six conversations in Mijn Zuidwaard,
+	 * two of them new, under the chips Over mijn project and Facturen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 */
+	public function testWilmaReadsSixPortalMessagesTwoOfThemNew(): void {
+		$messages = array_values(array_filter(
+			$this->objects(),
+			static fn (array $object): bool => $object['schema'] === 'ticket'
+				&& ($object['data']['client'] ?? '') === '{{object:zw-client-wilma.id}}'
+				&& ($object['data']['channel'] ?? '') === 'portal'
+		));
+
+		self::assertCount(expectedCount: 6, haystack: $messages);
+		$unread = array_filter($messages, static fn (array $m): bool => isset($m['data']['portalReadAt']) === false);
+		self::assertCount(expectedCount: 2, haystack: $unread);
+
+		$tabs = array_unique(array_filter(array_map(static fn (array $m): string => ($m['data']['portalTab'] ?? ''), $messages)));
+		sort($tabs);
+		self::assertSame(expected: ['Facturen', 'Over mijn project'], actual: $tabs);
+
+		foreach ($messages as $message) {
+			self::assertSame(expected: 'interaction', actual: $message['data']['ticketType']);
+			self::assertNotSame(expected: '', actual: $message['data']['portalSender']);
+			if (isset($message['data']['portalAboutLink']) === true) {
+				self::assertStringStartsWith(prefix: '/mijn/', string: $message['data']['portalAboutLink']);
+			}
+		}
+	}//end testWilmaReadsSixPortalMessagesTwoOfThemNew()
 }//end class
