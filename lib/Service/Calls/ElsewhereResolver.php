@@ -205,10 +205,12 @@ class ElsewhereResolver {
 	 * @return object|null
 	 */
 	private function seam(): ?object {
-		if (interface_exists(self::SEAM) === false || $this->container->has(self::SEAM) === false) {
+		if (interface_exists(self::SEAM) === false) {
 			return null;
 		}
 
+		// Pipelinq's own container answers has() false for another app's
+		// service, while get() resolves it through the server container.
 		try {
 			$seam = $this->container->get(self::SEAM);
 		} catch (Throwable $e) {
