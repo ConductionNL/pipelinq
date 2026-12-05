@@ -50,13 +50,15 @@ class PortalMessagesTest extends TestCase {
 		$this->assertSame(expected: 'portalAbout', actual: $collection['aboutField']);
 		$this->assertSame(expected: 'portalAboutLink', actual: $collection['aboutLinkField']);
 		$this->assertSame(expected: 'portalTab', actual: $collection['tabField']);
+		$this->assertSame(expected: 'parentTicket', actual: $collection['threadField']);
 
 		foreach (['assignee', 'notes', 'transcript', 'recording_url', 'handoverNote', 'channelMetadata'] as $internal) {
 			$this->assertNotContains(needle: $internal, haystack: $collection['fields']);
 		}
 
 		// Every field the inbox maps is one the client may read.
-		foreach (array_merge(array_values($collection['messageFields']), ['portalSender', 'portalAbout', 'portalAboutLink', 'portalTab']) as $field) {
+		$mapped = ['portalSender', 'portalAbout', 'portalAboutLink', 'portalTab', 'parentTicket'];
+		foreach (array_merge(array_values($collection['messageFields']), $mapped) as $field) {
 			$this->assertContains(needle: $field, haystack: $collection['fields']);
 		}
 	}//end testTheInboxReadsTheInteractionsPortalFieldsOnly()

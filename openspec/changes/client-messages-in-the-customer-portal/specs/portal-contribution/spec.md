@@ -59,3 +59,19 @@ anything is written.
 - GIVEN a portal account whose `clientRef` is not the message's client
 - WHEN it sends a reply to that message
 - THEN the reply is refused as not found and nothing is written
+
+### Requirement: a conversation reads as one thread in the customer portal (REQ-CMP-004)
+
+The `myMessages` inbox MUST name `parentTicket` as its `threadField` and project it, so the portal
+lists a conversation once, by its newest message, and shows its other messages under the opened one
+("Eerder in dit gesprek"). A message that opens a conversation has no `parentTicket`; every later
+message of it, staff's and the client's own reply alike, names that first message. The Zuidwaard
+example set MUST put Wilma's question of 30 November and Kees's answer of 1 December in the
+conversation of Kees's message of today.
+
+#### Scenario: Wilma opens Kees's message
+
+- GIVEN the Zuidwaard example set is installed and Wilma Brands signed in to Mijn Zuidwaard
+- WHEN she opens Berichten
+- THEN she reads six conversations, Kees's of today among them once
+- AND opening it shows Kees on 1 December and her own question of 30 November under "Eerder in dit gesprek"
