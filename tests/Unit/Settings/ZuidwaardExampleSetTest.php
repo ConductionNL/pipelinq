@@ -151,4 +151,34 @@ class ZuidwaardExampleSetTest extends TestCase {
 
 		self::assertSame(expected: 5, actual: $quotes);
 	}//end testAQuoteAddsUp()
+
+	/**
+	 * Ahmed Benali's lead carries what board zuidwaard/PqLead draws: what he wants, three tasks
+	 * (one done) and five contact moments on the lead, the newest an open question from Mijn Zuidwaard.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadCarriesItsContactMomentsAndTasks(): void {
+		$objects = $this->objects();
+		$lead    = 'zw-lead-ahmed-zonnepanelen';
+		self::assertNotSame(expected: '', actual: $objects[$lead]['data']['description'] ?? '');
+
+		$tasks = self::children(objects: $objects, schema: 'crmTask', field: 'leadId', parent: $lead);
+		self::assertCount(expectedCount: 3, haystack: $tasks);
+		$open = array_filter($tasks, static fn (array $t): bool => $t['data']['status'] === 'open');
+		self::assertCount(expectedCount: 2, haystack: $open);
+
+		$moments = self::children(objects: $objects, schema: 'ticket', field: 'lead', parent: $lead);
+		self::assertCount(expectedCount: 5, haystack: $moments);
+		foreach ($moments as $moment) {
+			self::assertSame(expected: 'interaction', actual: $moment['data']['ticketType']);
+			self::assertSame(expected: '{{object:zw-client-ahmed.id}}', actual: $moment['data']['client']);
+			self::assertMatchesRegularExpression(pattern: '/^\{\{datetime:-?\d+ \d\d:\d\d\}\}$/', string: $moment['data']['occurredAt']);
+		}
+
+		$fromPortal = array_values(array_filter($moments, static fn (array $m): bool => $m['data']['channel'] === 'portal'));
+		self::assertCount(expectedCount: 1, haystack: $fromPortal);
+		self::assertSame(expected: 'new', actual: $fromPortal[0]['data']['status']);
+		self::assertSame(expected: 'inbound', actual: $fromPortal[0]['data']['direction']);
+	}//end testTheSolarLeadCarriesItsContactMomentsAndTasks()
 }//end class
