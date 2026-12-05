@@ -90,6 +90,8 @@ class PipelineStageData {
 			'color' => '#6b7280',
 			'isClosed' => true,
 			'isWon' => false,
+			// A side exit: off the lead page's stage strip unless the lead is in it.
+			'offPath' => true,
 		],
 	];
 

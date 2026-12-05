@@ -2694,7 +2694,8 @@
                                 "name": "Lost",
                                 "order": 6,
                                 "probability": 0,
-                                "isClosed": true
+                                "isClosed": true,
+                                "offPath": true
                             }
                         ]
                     },

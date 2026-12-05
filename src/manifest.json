@@ -6504,7 +6504,7 @@
 						"title": "Stages",
 						"showTitle": false,
 						"icon": "ChevronDoubleRight",
-						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`.",
+						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`. A side exit (`offPath`, the lost stage) is left off unless the lead is in it: board PqLead's strip ends at Gewonnen.",
 						"content": {
 							"currentField": "stage",
 							"stagesEndpoint": {
@@ -6513,7 +6513,8 @@
 								"idField": "name",
 								"labelField": "name",
 								"orderField": "order",
-								"finalField": "isClosed"
+								"finalField": "isClosed",
+								"offPathField": "offPath"
 							},
 							"transition": {
 								"kind": "lifecycle"
@@ -7143,6 +7144,58 @@
 					"variant": "purple"
 				},
 				"headerMeta": "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee|user}",
+				"_headerMetaWhenNote": "Board PqLead: the line names how the lead came in, in words ('via de website', 'telefonisch', 'via een klant'); the stored source stays the raw value and any other source reads 'via {source}'.",
+				"headerMetaWhen": [
+					{
+						"when": {
+							"field": "source",
+							"op": "in",
+							"value": [
+								"website",
+								"webformulier",
+								"web-form",
+								"webform",
+								"website-contact",
+								"offerte-aanvragen"
+							]
+						},
+						"text": "via the website · {stageEnteredAt|days} days in this stage · owner {assignee|user}"
+					},
+					{
+						"when": {
+							"field": "source",
+							"op": "in",
+							"value": [
+								"telefoon",
+								"phone",
+								"cold-call"
+							]
+						},
+						"text": "by phone · {stageEnteredAt|days} days in this stage · owner {assignee|user}"
+					},
+					{
+						"when": {
+							"field": "source",
+							"op": "in",
+							"value": [
+								"e-mail",
+								"email"
+							]
+						},
+						"text": "by e-mail · {stageEnteredAt|days} days in this stage · owner {assignee|user}"
+					},
+					{
+						"when": {
+							"field": "source",
+							"op": "in",
+							"value": [
+								"doorverwijzing",
+								"referral"
+							]
+						},
+						"text": "via a client · {stageEnteredAt|days} days in this stage · owner {assignee|user}"
+					}
+				],
 				"stageField": "stage",
 				"headerActions": [
 					{
