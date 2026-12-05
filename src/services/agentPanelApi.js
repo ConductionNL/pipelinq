@@ -80,15 +80,19 @@ export function panelItems(call) {
 }
 
 /**
- * The page of a caller's record in another app. Every fleet app keeps its
- * records in OpenRegister, so the row's own object page opens it, with that
- * app's access checks; no shared component and no iframe is needed.
+ * The page of a caller's record in another app: the owning app's own page
+ * when OpenRegister answered one (`url`, from that app's deep link, such as
+ * dossiq's contact page), else the row's OpenRegister object page. Either
+ * opens with that app's access checks; no shared component and no iframe.
  *
- * @param {{register: string, schema: string, id: string}} match A match elsewhere.
+ * @param {{register: string, schema: string, id: string, url?: string}} match A match elsewhere.
  * @return {string} The URL, or '' when the match does not say where the row lives.
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function elsewhereUrl(match) {
+	if (match && typeof match.url === 'string' && /^\/[^/\\]/.test(match.url) && !/[\s{}]/.test(match.url)) {
+		return generateUrl(match.url)
+	}
 	if (!match || !match.register || !match.schema || !match.id) {
 		return ''
 	}

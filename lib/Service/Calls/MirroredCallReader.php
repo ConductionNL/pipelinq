@@ -236,11 +236,11 @@ class MirroredCallReader {
 	}//end openCasesOf()
 
 	/**
-	 * The matches elsewhere of a row: the app, the row and its display name only.
+	 * The matches elsewhere of a row: the app, the row, its display name and the owning app's page, if any.
 	 *
 	 * @param mixed $value The row's elsewhere.
 	 *
-	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
+	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string, url?: string}>
 	 */
 	private static function elsewhereOf(mixed $value): array {
 		$matches = [];
@@ -253,13 +253,20 @@ class MirroredCallReader {
 				continue;
 			}
 
-			$matches[] = [
+			$entry = [
 				'app' => (string)$match['app'],
 				'register' => (string)($match['register'] ?? ''),
 				'schema' => (string)($match['schema'] ?? ''),
 				'id' => (string)$match['id'],
 				'name' => (string)($match['name'] ?? ''),
 			];
+			// The owning app's page, as the mirror kept it (a path on this instance).
+			$url = (string)($match['url'] ?? '');
+			if (str_starts_with($url, '/') === true && str_starts_with($url, '//') === false) {
+				$entry['url'] = $url;
+			}
+
+			$matches[] = $entry;
 		}
 
 		return $matches;

@@ -47,6 +47,11 @@ class ElsewhereResolver {
 	private const SEAM = 'OCA\\OpenRegister\\Contract\\IdentifierMatchInterface';
 
 	/**
+	 * The longest page url kept, the mirroredCall schema's bound.
+	 */
+	private const MAX_URL = 512;
+
+	/**
 	 * The semantic kinds a caller's row elsewhere implements.
 	 */
 	public const KINDS = [
@@ -129,7 +134,7 @@ class ElsewhereResolver {
 	 *
 	 * @param mixed $row One answer of the identifier match.
 	 *
-	 * @return array{app: string, register: string, schema: string, id: string, name: string}|null
+	 * @return array{app: string, register: string, schema: string, id: string, name: string, url?: string}|null
 	 */
 	private static function matchOf(mixed $row): ?array {
 		if (is_array($row) === false) {
@@ -147,8 +152,31 @@ class ElsewhereResolver {
 			return null;
 		}
 
+		$url = self::pageOf(value: ($row['url'] ?? ''));
+		if ($url !== '') {
+			$match['url'] = $url;
+		}
+
 		return $match;
 	}//end matchOf()
+
+	/**
+	 * The owning app's page as OpenRegister answered it: a path on this
+	 * instance, '' for anything else (another host, a scheme, control characters).
+	 *
+	 * @param mixed $value The answered url.
+	 *
+	 * @return string
+	 */
+	private static function pageOf(mixed $value): string {
+		if (is_string($value) === false || mb_strlen($value) > self::MAX_URL
+			|| preg_match('#^/[^/\\\\]#', $value) !== 1 || preg_match('/[\x00-\x20\x7F]/', $value) !== 0
+		) {
+			return '';
+		}
+
+		return $value;
+	}//end pageOf()
 
 	/**
 	 * One line of text, without control characters, cut to the schema's bound.
@@ -177,10 +205,12 @@ class ElsewhereResolver {
 	 * @return object|null
 	 */
 	private function seam(): ?object {
-		if (interface_exists(self::SEAM) === false || $this->container->has(self::SEAM) === false) {
+		if (interface_exists(self::SEAM) === false) {
 			return null;
 		}
 
+		// Pipelinq's own container answers has() false for another app's
+		// service, while get() resolves it through the server container.
 		try {
 			$seam = $this->container->get(self::SEAM);
 		} catch (Throwable $e) {
