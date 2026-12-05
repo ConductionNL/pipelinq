@@ -120,7 +120,10 @@ class ZuidwaardExampleSetTest extends TestCase {
 	}//end testALeadIsWorthItsLines()
 
 	/**
-	 * A quote's subtotal is the sum of its lines after discount, and its total adds 21% VAT.
+	 * A quote's subtotal is the sum of its lines after discount, and its total adds the quote's VAT rate.
+	 *
+	 * Solar panels at a home carry 0% VAT in the Netherlands, so Ahmed Benali's quote OFF-2026-0141
+	 * (boards zuidwaard/PqLead and PtQuoteAccept) totals its subtotal; the heat-pump quotes carry 21%.
 	 *
 	 * @return void
 	 */
@@ -145,12 +148,29 @@ class ZuidwaardExampleSetTest extends TestCase {
 
 			$quote = $object['data'];
 			self::assertEqualsWithDelta(expected: $subtotal, actual: $quote['subtotal'], delta: 0.001, message: $key);
-			self::assertEqualsWithDelta(expected: round($subtotal * 0.21, 2), actual: $quote['vatAmount'], delta: 0.001, message: $key);
+			self::assertEqualsWithDelta(expected: round($subtotal * $quote['vatRate'] / 100, 2), actual: $quote['vatAmount'], delta: 0.001, message: $key);
 			self::assertEqualsWithDelta(expected: $quote['subtotal'] + $quote['vatAmount'], actual: $quote['total'], delta: 0.001, message: $key);
 		}
 
 		self::assertSame(expected: 5, actual: $quotes);
+		self::assertSame(expected: 0, actual: $objects['zw-quote-ahmed']['data']['vatRate']);
+		self::assertEqualsWithDelta(expected: 4750.0, actual: $objects['zw-quote-ahmed']['data']['total'], delta: 0.001);
 	}//end testAQuoteAddsUp()
+
+	/**
+	 * Ahmed Benali's lead lines carry 0% VAT, so a quote drawn from the lead does not fall back to the
+	 * products' 21% (QuoteService::lineRate reads the line's rate first).
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadLinesCarryZeroVat(): void {
+		$objects = $this->objects();
+		$lines   = self::children(objects: $objects, schema: 'leadProduct', field: 'lead', parent: 'zw-lead-ahmed-zonnepanelen');
+		self::assertCount(expectedCount: 3, haystack: $lines);
+		foreach ($lines as $line) {
+			self::assertSame(expected: 0, actual: $line['data']['vatRate']);
+		}
+	}//end testTheSolarLeadLinesCarryZeroVat()
 
 	/**
 	 * Ahmed Benali's lead carries what board zuidwaard/PqLead draws: what he wants, three tasks
