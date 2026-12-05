@@ -13,6 +13,8 @@ import {
 	createTicketHandlers,
 } from '../../src/services/ticketAssign.js'
 
+const ROW = (id) => ({ id, '@self': { id, register: '5', schema: '12' } })
+
 function deps(post) {
 	return {
 		generateUrl: (path) => `/index.php${path}`,
@@ -25,16 +27,17 @@ function deps(post) {
 }
 
 describe('assignTicketToMe', () => {
-	it('posts to the assign endpoint, then opens the ticket', async () => {
+	it('runs the declared action through OpenRegister, then opens the ticket', async () => {
 		const post = vi.fn().mockResolvedValue({ data: {} })
 		const d = deps(post)
 		const ok = await createTicketHandlers(d).assignTicketToMe({
-			item: { id: 't-1' },
+			item: ROW('t-1'),
 		})
 
 		expect(ok).toBe(true)
 		expect(post).toHaveBeenCalledWith(
-			'/index.php/apps/pipelinq/api/tickets/t-1/assign-to-me',
+			'/index.php/apps/openregister/api/objects/5/12/t-1/actions/assign-to-me',
+			{ inputs: {} },
 		)
 		expect(d.router.push).toHaveBeenCalledWith({
 			name: 'TicketDetail',
@@ -45,29 +48,29 @@ describe('assignTicketToMe', () => {
 
 	it('reports a refusal and stays on the Queue', async () => {
 		const post = vi.fn().mockRejectedValue({
-			response: { data: { error: 'You cannot change this ticket' } },
+			response: { data: { message: 'Somebody already took this ticket.' } },
 		})
 		const d = deps(post)
 		const ok = await createTicketHandlers(d).assignTicketToMe({
-			item: { id: 't-2' },
+			item: ROW('t-2'),
 		})
 
 		expect(ok).toBe(false)
-		expect(d.showError).toHaveBeenCalledWith('You cannot change this ticket')
+		expect(d.showError).toHaveBeenCalledWith('Somebody already took this ticket.')
 		expect(d.router.push).not.toHaveBeenCalled()
 	})
 
-	it('does nothing without a row id', async () => {
+	it('does nothing without a row id, register or schema', async () => {
 		const post = vi.fn()
-		expect(await createTicketHandlers(deps(post)).assignTicketToMe({})).toBe(
-			false,
-		)
+		const handlers = createTicketHandlers(deps(post))
+		expect(await handlers.assignTicketToMe({})).toBe(false)
+		expect(await handlers.assignTicketToMe({ item: { id: 't-3' } })).toBe(false)
 		expect(post).not.toHaveBeenCalled()
 	})
 
-	it('escapes the id in the path', () => {
-		expect(assignToMePath('a/b')).toBe(
-			'/apps/pipelinq/api/tickets/a%2Fb/assign-to-me',
+	it('escapes the parts of the path', () => {
+		expect(assignToMePath({ id: 'a/b', '@self': { register: 'r 1', schema: 's' } })).toBe(
+			'/apps/openregister/api/objects/r%201/s/a%2Fb/actions/assign-to-me',
 		)
 	})
 })
@@ -85,12 +88,12 @@ describe('the bundled manifest', () => {
 		)
 	})
 
-	it('offers Assign to me on the ticket page', () => {
-		expect(page('TicketDetail').config.headerActions).toContainEqual(
-			expect.objectContaining({
-				type: 'api-call',
-				url: '/apps/pipelinq/api/tickets/@objectId/assign-to-me',
-			}),
+	it('offers the declared Assign to me on the ticket page', () => {
+		const config = page('TicketDetail').config
+		expect(config.actionsFrom).toBe('openregister')
+		expect(config.actionsInclude).toEqual(['assign-to-me'])
+		expect(config.headerActions).not.toContainEqual(
+			expect.objectContaining({ id: 'assign-to-me' }),
 		)
 	})
 })

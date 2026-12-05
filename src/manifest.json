@@ -4753,6 +4753,8 @@
 				"register": "pipelinq",
 				"schema": "ticket",
 				"_linkedTypesNote": "Every entry of the ticket schema's linkedTypes is mounted on this page or named here (leaf-integration-broadening; tests/Unit/LinkedTypesConformanceTest.php reads this note). Deferred until the ticket board workflow is settled: `deck` and `forms`, and the comms leaves `email` and `calendar`, which this page does not mount either. Not mounted on purpose: `flow` and `time-tracker` (as on every CRM page) and `xwiki` (the knowledge base is mounted app-level on xwiki-knowledge). Mounted outside this page: `mail` is the Mail app's own link, where a mail becomes a ticket or is connected to one through the schema's mailObjectTemplate (mail-new-ticket-or-lead); it has no leaf here.",
+				"actionsFrom": "openregister",
+				"actionsInclude": ["assign-to-me"],
 				"headerActions": [
 					{
 						"id": "link-to-client",
@@ -4775,16 +4777,6 @@
 							"op": "eq",
 							"value": true
 						}
-					},
-					{
-						"id": "assign-to-me",
-						"type": "api-call",
-						"label": "Assign to me",
-						"icon": "AccountArrowLeftOutline",
-						"url": "/apps/pipelinq/api/tickets/@objectId/assign-to-me",
-						"method": "POST",
-						"successMessage": "Assigned to you. It is on your My Work now.",
-						"errorMessage": "Could not assign this ticket to you."
 					},
 					{
 						"id": "web-chat-take",

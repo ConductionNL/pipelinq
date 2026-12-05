@@ -188,14 +188,35 @@ class ContractController extends Controller {
 	 * group — no IDOR), validates the transition through ContractService, and
 	 * persists it. A won renewal (`renewed`) drafts a successor contract.
 	 *
+	 * Deprecated: the salesContract schema declares these moves in its
+	 * lifecycle, which OpenRegister lists and runs as object actions. This
+	 * route stays until the successor draft on `renewed` runs from the
+	 * lifecycle as well; it answers with a Deprecation header meanwhile.
+	 *
 	 * @param string $id The contract UUID.
 	 *
 	 * @return JSONResponse The updated contract or an error.
+	 *
+	 * @deprecated Use the salesContract lifecycle through OpenRegister's object actions.
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
 	 */
 	#[NoAdminRequired]
 	public function transition(string $id): JSONResponse {
+		$response = $this->runTransition(id: $id);
+		$response->addHeader('Deprecation', 'true');
+
+		return $response;
+	}//end transition()
+
+	/**
+	 * The transition itself, behind the deprecated route.
+	 *
+	 * @param string $id The contract UUID.
+	 *
+	 * @return JSONResponse The updated contract or an error.
+	 */
+	private function runTransition(string $id): JSONResponse {
 		$uid = $this->privilege->actingUserId();
 		if ($uid === '') {
 			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
@@ -211,7 +232,7 @@ class ContractController extends Controller {
 		}
 
 		return $this->applyTransition(id: $id, contract: $contract);
-	}//end transition()
+	}//end runTransition()
 
 	/**
 	 * Validate and persist the requested transition on an authorised contract.

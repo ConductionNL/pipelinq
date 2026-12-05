@@ -109,6 +109,10 @@ class TicketAssignControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['id' => 't-1', 'assignee' => 'alice'], $response->getData());
+		// Response::getHeaders() needs a running server; read the headers this response added.
+		$headers = (new \ReflectionProperty(class: \OCP\AppFramework\Http\Response::class, property: 'headers'))->getValue(object: $response);
+		$this->assertSame('true', ($headers['Deprecation'] ?? null), 'the route is a deprecated alias of the declared action');
+		$this->assertSame('</apps/openregister/api/objects/20/40/t-1/actions/assign-to-me>; rel="successor-version"', ($headers['Link'] ?? null));
 	}//end testAssignsTheSignedInUser()
 
 	/**
