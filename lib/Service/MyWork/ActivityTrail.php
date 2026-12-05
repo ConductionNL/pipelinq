@@ -130,7 +130,7 @@ class ActivityTrail {
 	 */
 	private function trailOf(array $item): array {
 		try {
-			return array_values($this->objectService->getLogs(uuid: $this->uuidOf(item: $item)));
+			return array_values($this->objectService->getLogs(uuid: $this->uuidOf(item: $item), filters: $this->tableOf(item: $item)));
 		} catch (Throwable $e) {
 			$this->logger->info('Pipelinq: My work read no audit trail for an item', ['exception' => $e->getMessage()]);
 			return [];
@@ -286,6 +286,31 @@ class ActivityTrail {
 
 		return (string)($record['@self']['id'] ?? ($record['id'] ?? ($item['id'] ?? '')));
 	}//end uuidOf()
+
+	/**
+	 * The item's register and schema from `@self`, so OpenRegister finds it in its own
+	 * table instead of across every one; empty when either is unknown.
+	 *
+	 * @param array<string, mixed> $item The work item.
+	 *
+	 * @return array<string, string> The register and schema filters.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	private function tableOf(array $item): array {
+		$self = ($this->recordOf(item: $item)['@self'] ?? null);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		$register = ($self['register'] ?? null);
+		$schema = ($self['schema'] ?? null);
+		if (is_scalar($register) === false || is_scalar($schema) === false || (string)$register === '' || (string)$schema === '') {
+			return [];
+		}
+
+		return ['register' => (string)$register, 'schema' => (string)$schema];
+	}//end tableOf()
 
 	/**
 	 * When the item last changed, as stored in `@self.updated`; '' when unknown.
