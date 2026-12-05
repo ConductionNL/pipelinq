@@ -47,7 +47,8 @@ class PortalNewsNoticeTest extends TestCase {
 	 */
 	private function notice(bool $fails = false): PortalNewsNotice {
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('runAsSystem')->willReturnCallback(fn (callable $operation): mixed => $operation());
+		// A system operation would withhold the creation event portaliq mails from.
+		$objects->expects($this->never())->method('runAsSystem');
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options) use ($fails): ObjectEntity {
 				if ($fails === true) {

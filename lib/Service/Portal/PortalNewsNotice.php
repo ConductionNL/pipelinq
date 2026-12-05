@@ -82,16 +82,16 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 		];
 
 		try {
-			$this->objectService->runAsSystem(
-				fn (): mixed => $this->objectService->saveObject(
-					object: $message,
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(
-							register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
-							schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
-						)),
-					_rbac: false,
-					_multitenancy: false
-				)
+			// Not under runAsSystem: a system operation withholds OpenRegister's
+			// creation event, and portaliq mails the message from that event.
+			$this->objectService->saveObject(
+				object: $message,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(
+						register: QuestionAnsweredNotice::PORTAL_MESSAGE_REGISTER,
+						schema: QuestionAnsweredNotice::PORTAL_MESSAGE_SCHEMA
+					)),
+				_rbac: false,
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('PortalNewsNotice: the news message could not be written', ['error' => $e->getMessage()]);
