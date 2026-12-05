@@ -63,6 +63,8 @@ class RenewedContractSuccessorAction implements ContextLifecycleActionInterface 
 	 * @return array<string,mixed> The incoming object, unchanged.
 	 *
 	 * @throws \RuntimeException When the draft cannot be saved (the transition then rolls back).
+	 *
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-renewal-lead-automation
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$this->drafter->draftOnce(
