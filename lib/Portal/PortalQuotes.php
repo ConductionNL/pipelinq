@@ -78,6 +78,7 @@ final class PortalQuotes {
 		'total',
 		'acceptedAt',
 		'acceptedName',
+		'openedAt',
 	];
 
 	/**
@@ -101,6 +102,9 @@ final class PortalQuotes {
 			'label' => 'Offertes',
 			'listable' => true,
 			'fields' => self::FIELDS,
+			// Portaliq writes the first time the client opens a quote, so
+			// the lead and quote pages read "door de klant geopend op ...".
+			'openedAtField' => 'openedAt',
 			'columns' => [
 				['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
 				['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],

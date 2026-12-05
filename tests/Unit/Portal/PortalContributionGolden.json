@@ -795,8 +795,10 @@
                     "vatAmount",
                     "total",
                     "acceptedAt",
-                    "acceptedName"
+                    "acceptedName",
+                    "openedAt"
                 ],
+                "openedAtField": "openedAt",
                 "columns": [
                     {
                         "field": "number",
