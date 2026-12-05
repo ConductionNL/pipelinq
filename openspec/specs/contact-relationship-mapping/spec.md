@@ -122,6 +122,30 @@ The system MUST provide configurable relationship types with defined inverse lab
 
 ---
 
+### Requirement: Relationship ends match their type and are read from either side [V1]
+A relationship SHALL NOT point a party at itself, and a shipped relationship type SHALL declare the party kind (`naturalPerson` or `organization`) it accepts at each end; a relationship whose ends are not those kinds SHALL be refused with HTTP 422 naming the end, on every write path. A type that declares no kinds (a free-text or custom type, a CRM role on a lead) refuses nothing about its ends. Reading a party's relationships SHALL return each one once, labelled for the direction it is read from (its `type` when the row starts at the party, its `inverseType` when it only ends there), with an ended relationship listed as history rather than current. Origin: openregister `relations-that-travel-and-what-they-expose` REQ-RTE-003 (pipelinq owns the relationship schema).
+
+#### Scenario: An organisation cannot be somebody's ouder
+- GIVEN the type "ouder" accepts a person at both ends
+- WHEN a relationship "ouder" is saved from an organisation client to a contact
+- THEN it is refused with HTTP 422 naming `fromContact`
+
+#### Scenario: A party cannot be related to itself
+- WHEN a relationship is saved with the same party as `fromContact` and `toContact`
+- THEN it is refused with HTTP 422 naming `toContact`
+
+#### Scenario: One row read from both parties
+- GIVEN one relationship row "ouder" from Pieter to Sophie with inverseType "kind" and no mirror row
+- WHEN `GET /api/parties/{id}/relationships` is read for Pieter and for Sophie
+- THEN Pieter reads "ouder" with Sophie, and Sophie reads "kind" with Pieter
+
+#### Scenario: An ended relationship stops being current
+- GIVEN a relationship whose endDate has passed
+- WHEN the party's relationships are read
+- THEN it is under `history`, not under `current`
+
+---
+
 ### Requirement: Contact roles in deals [V1]
 The system MUST support CRM-specific contact roles that indicate a contact's function in a sales deal or organizational decision.
 
