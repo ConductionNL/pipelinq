@@ -301,7 +301,7 @@ final class PortalContributionProviderTest extends TestCase {
 		// consume-or-dsar removed the customerAvgVerzoeken collection: DSAR
 		// cases moved to OpenRegister's data-subject-requests register.
 		// salesQuote: the client's own quotes (board zuidwaard/PtQuoteAccept).
-		$this->assertSame(['customerBookings', 'customerLoyalty', 'myQuotes'], $this->sortedKeys($collections));
+		$this->assertSame(['customerBookings', 'customerLoyalty', 'myQuoteLines', 'myQuotes'], $this->sortedKeys($collections));
 		$this->assertSame('client', $collections['myQuotes']['scopeField']);
 		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
 
