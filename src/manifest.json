@@ -6337,7 +6337,6 @@
 			"route": "/leads/:id",
 			"type": "detail",
 			"title": "Lead",
-			"actionsComponent": "LogVisitAction",
 			"slots": {
 				"form-dialog": "LeadEditDialog"
 			},
@@ -7341,6 +7340,13 @@
 						}
 					},
 					{
+						"id": "log-visit",
+						"label": "Log a visit",
+						"type": "open-modal",
+						"target": "LogVisitModal",
+						"icon": "MapMarkerCheckOutline"
+					},
+					{
 						"id": "send-reminder",
 						"label": "Send reminder",
 						"type": "open-modal",
@@ -7405,7 +7411,7 @@
 						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead: Log contact moment, Send reminder and Record acceptance on the header (the last primary while the quote is out); Close as won / lost and the rest under More.",
+				"_quickActionsNote": "Board PqLead: Log contact moment, Send reminder and Record acceptance on the header (the last primary while the quote is out); Close as won / lost, Log a visit and the rest under More.",
 				"quickActions": [
 					"log-contact",
 					"send-reminder",
