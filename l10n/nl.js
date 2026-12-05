@@ -10798,7 +10798,15 @@ OC.L10N.register(
         "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Heeft u de offerte al kunnen bekijken? Beantwoord deze mail als u vragen heeft.",
         "Add an email address to the contact or the client of this lead, then send the reminder.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en stuur dan de herinnering.",
         "Reminder for quote %s": "Herinnering voor offerte %s",
-        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s."
+        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s.",
+        "Signals": "Signalen",
+        "Quote opened in {portal} on {date}, not accepted yet": "Offerte geopend in {portal} op {date}, nog geen akkoord",
+        "Quote opened by the client on {date}, not accepted yet": "Offerte door de klant geopend op {date}, nog geen akkoord",
+        "A question from the client is open": "Er staat een vraag van de klant open",
+        "A new question from the client has been open since this morning": "Nieuwe vraag van de klant staat open sinds vanmorgen",
+        "A new question from the client has been open since this afternoon": "Nieuwe vraag van de klant staat open sinds vanmiddag",
+        "A question from the client has been open since {date}": "Een vraag van de klant staat open sinds {date}",
+        "Lines the adviser should know before the next contact, such as stock news or a price-list change.": "Wat de adviseur voor het volgende contact moet weten, zoals voorraadnieuws of een wijziging in de prijslijst."
     },
     "nplurals=2; plural=(n != 1);"
 )

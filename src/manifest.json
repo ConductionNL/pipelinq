@@ -6432,13 +6432,7 @@
 								{
 									"label": "Tasks",
 									"widgetId": "lead-tasks",
-									"countFrom": {
-										"register": "pipelinq",
-										"schema": "crmTask",
-										"filter": {
-											"lead": "@objectId"
-										}
-									}
+									"countFrom": "widget"
 								},
 								{
 									"label": "Appointments",
@@ -6458,7 +6452,10 @@
 								{
 									"label": "Files",
 									"widgetId": "lead-files",
-									"countFrom": "widget"
+									"countFrom": {
+										"endpoint": "/apps/openregister/api/objects/pipelinq/lead/@objectId/files",
+										"field": "total"
+									}
 								},
 								{
 									"label": "Decisions",
@@ -7014,6 +7011,15 @@
 						}
 					},
 					{
+						"id": "side-signals",
+						"type": "LeadSignalsWidget",
+						"title": "Signals",
+						"icon": "AlertCircleOutline",
+						"content": {
+							"portalName": ""
+						}
+					},
+					{
 						"id": "side-suggested",
 						"type": "RoutingSuggestionWidget",
 						"title": "Suggested colleagues",
@@ -7053,7 +7059,7 @@
 							"register": "pipelinq",
 							"schema": "crmTask",
 							"filter": {
-								"lead": "@objectId",
+								"leadId": "@objectId",
 								"status": {
 									"ne": "completed"
 								}
@@ -7124,6 +7130,7 @@
 				],
 				"sideColumn": [
 					"side-client",
+					"side-signals",
 					"side-assignment",
 					"side-suggested",
 					"side-win-chance",
