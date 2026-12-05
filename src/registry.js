@@ -267,6 +267,7 @@ const SendQuoteModal = lazyComponent(() => import('./modals/SendQuoteModal.vue')
 const RecordAcceptanceModal = lazyComponent(() => import('./modals/RecordAcceptanceModal.vue'), 'RecordAcceptanceModal')
 const LogVisitModal = lazyComponent(() => import('./modals/LogVisitModal.vue'), 'LogVisitModal')
 const SendQuoteReminderModal = lazyComponent(() => import('./modals/SendQuoteReminderModal.vue'), 'SendQuoteReminderModal')
+const SendQuoteForSigningModal = lazyComponent(() => import('./modals/SendQuoteForSigningModal.vue'), 'SendQuoteForSigningModal')
 const WebFormBindingModal = lazyComponent(() => import('./modals/WebFormBindingModal.vue'), 'WebFormBindingModal')
 const WebFormLinkFormsModal = lazyComponent(() => import('./modals/WebFormLinkFormsModal.vue'), 'WebFormLinkFormsModal')
 const WebFormPublishModal = lazyComponent(() => import('./modals/WebFormPublishModal.vue'), 'WebFormPublishModal')
@@ -1432,6 +1433,13 @@ const registry = {
 		component: SendQuoteReminderModal,
 		propsSchema: null,
 		_note: 'Remind the client of the lead\'s sent quote that waits for them (board zuidwaard/PqLead, Herinnering sturen): a mail to the lead\'s recipient and an outbound contact moment, through POST /api/leads/{id}/quotes/reminder. Target of the send-reminder header action on LeadDetail; reads the lead id from the route.',
+	},
+
+	SendQuoteForSigningModal: {
+		kind: 'modal',
+		component: SendQuoteForSigningModal,
+		propsSchema: null,
+		_note: 'Send the lead\'s sent quote that waits for the client to them to sign (capability row portal-sign): filinq mails the lead\'s recipient a signing link for the quote\'s PDF and the client signs in the portal, through POST /api/leads/{id}/quotes/signing. Target of the send-for-signing header action on LeadDetail, shown only while filinq is there; reads the lead id from the route.',
 	},
 
 	SendQuoteModal: {

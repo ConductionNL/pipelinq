@@ -7371,6 +7371,19 @@
 						}
 					},
 					{
+						"id": "send-for-signing",
+						"label": "Send for signing",
+						"type": "open-modal",
+						"target": "SendQuoteForSigningModal",
+						"icon": "FileSign",
+						"visibleWhen": {
+							"endpoint": "/apps/pipelinq/api/letters/templates",
+							"field": "available",
+							"op": "eq",
+							"value": true
+						}
+					},
+					{
 						"id": "lock-record",
 						"type": "api-call",
 						"label": "Lock",
