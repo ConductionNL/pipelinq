@@ -86,3 +86,21 @@ export async function sendQuoteReminder(leadId, quoteId) {
 	)
 	return data
 }
+
+/**
+ * Send a quote that waits for the client to them to sign (capability row
+ * portal-sign): filinq mails the lead's recipient a signing link for the
+ * quote's PDF, and the quote records the request.
+ *
+ * @param {string} leadId The lead.
+ * @param {string} quoteId The quote, sent and not accepted.
+ * @return {Promise<{number: string, signingRequestId: string, signer: {name: string, email: string}, level: string}>}
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ */
+export async function sendQuoteForSigning(leadId, quoteId) {
+	const { data } = await axios.post(
+		generateUrl(`/apps/pipelinq/api/leads/${encodeURIComponent(leadId)}/quotes/signing`),
+		{ quoteId },
+	)
+	return data
+}

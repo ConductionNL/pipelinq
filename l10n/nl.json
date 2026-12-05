@@ -611,6 +611,10 @@
         "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Heeft u de offerte al kunnen bekijken? Beantwoord deze mail als u vragen heeft.",
         "Add an email address to the contact or the client of this lead, then send the reminder.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en stuur dan de herinnering.",
         "Reminder for quote %s": "Herinnering voor offerte %s",
-        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s."
+        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s.",
+        "filinq is not available, so the quote cannot be sent for signing.": "filinq is niet beschikbaar, dus de offerte kan niet ter ondertekening worden verstuurd.",
+        "Add an email address to the contact or the client of this lead, then send the quote for signing.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en laat de offerte dan ondertekenen.",
+        "No PDF of quote %s is filed with the quote or its lead.": "Er staat geen pdf van offerte %s bij de offerte of de lead.",
+        "filinq did not take the signing request.": "filinq heeft het verzoek om te ondertekenen niet aangenomen."
     }
 }
