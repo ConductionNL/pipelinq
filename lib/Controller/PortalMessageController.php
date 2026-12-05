@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) PortalUploads::listOf() is a stateless
  *  normaliser of the raw multipart array; there is nothing to inject.
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 class PortalMessageController extends Controller {
 	/**
@@ -98,7 +98,7 @@ class PortalMessageController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the reply id; 401, 403, 404, 422, a file refusal, or 503.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	#[AnonRateLimit(limit: 20, period: 60)]

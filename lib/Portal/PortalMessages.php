@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
  */
 
 declare(strict_types=1);
@@ -34,9 +34,9 @@ namespace OCA\Pipelinq\Portal;
  * from the interaction's own portal fields; `portalReadAt` marks it read, so
  * an empty one counts as new in the portal's badge.
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
  */
 final class PortalMessages {
 
@@ -71,8 +71,8 @@ final class PortalMessages {
 	 *
 	 * @return array<string, mixed> The collection declaration.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
 	 */
 	public static function collection(): array {
 		return [
@@ -128,7 +128,7 @@ final class PortalMessages {
 	 *
 	 * @return array<string, mixed> The action declaration.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public static function replyAction(): array {
 		return [

@@ -280,7 +280,7 @@ class ZuidwaardExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
 	 */
 	public function testWilmaReadsSixPortalMessagesTwoOfThemNew(): void {
 		$messages = array_values(array_filter(

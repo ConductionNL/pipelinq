@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * rejected call: 401 for a missing or forged assertion (counted), 403 for an
  * audience the action is not for.
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
  */
 final class PortalAssertionGate {
 	/**
@@ -63,7 +63,7 @@ final class PortalAssertionGate {
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function claims(IRequest $request, array $audiences, string $throttle): array|JSONResponse {
 		$claims = $this->verifier->verify((string)$request->getHeader(PortalAssertionVerifierInterface::HEADER));
@@ -87,7 +87,7 @@ final class PortalAssertionGate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function reject(IRequest $request, string $throttle): void {
 		try {

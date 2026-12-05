@@ -244,7 +244,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function testAFileIsCheckedWithoutStoringIt(): void {
 		$service = $this->build(ticket: []);
@@ -268,7 +268,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function testACheckedFileIsStoredOnTheNamedTicket(): void {
 		$result = $this->build(ticket: [], onTicket: ['foto.jpg'])->storeOn(ticketId: 'reply-1', register: '28', name: 'foto.jpg', content: 'bytes');
