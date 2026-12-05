@@ -6432,13 +6432,7 @@
 								{
 									"label": "Tasks",
 									"widgetId": "lead-tasks",
-									"countFrom": {
-										"register": "pipelinq",
-										"schema": "crmTask",
-										"filter": {
-											"lead": "@objectId"
-										}
-									}
+									"countFrom": "widget"
 								},
 								{
 									"label": "Appointments",
@@ -6458,7 +6452,10 @@
 								{
 									"label": "Files",
 									"widgetId": "lead-files",
-									"countFrom": "widget"
+									"countFrom": {
+										"endpoint": "/apps/openregister/api/objects/pipelinq/lead/@objectId/files",
+										"field": "total"
+									}
 								},
 								{
 									"label": "Decisions",
