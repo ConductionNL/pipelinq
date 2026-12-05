@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Settings;
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Service\DefaultPipelineService;
 use OCA\Pipelinq\Service\DefaultSkillService;
+use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCA\Pipelinq\Service\SettingsLoadService;
 use OCA\Pipelinq\Service\SettingsService;
@@ -108,7 +109,7 @@ final class MenuStructureTest extends TestCase {
 			[MenuStructure::KEY => MenuStructure::SIMPLE, MenuStructure::MODULES_KEY => ''],
 			$this->initialStateFrom(appConfig: $appConfig)
 		);
-		$this->assertSame([['pipelinq', MenuStructure::KEY], ['pipelinq', MenuStructure::MODULES_KEY]], $asked);
+		$this->assertSame([['pipelinq', MenuStructure::KEY], ['pipelinq', MenuStructure::MODULES_KEY], ['pipelinq', 'manifest_delta']], $asked);
 	}//end testAnInstanceThatNeverSetTheKeysShowsTheSimpleStructureWithNoModules()
 
 	/**
@@ -121,6 +122,7 @@ final class MenuStructureTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnMap([
 			['pipelinq', MenuStructure::KEY, '', false, 'FULL'],
 			['pipelinq', MenuStructure::MODULES_KEY, '', false, 'pos, nonsense, sales'],
+			['pipelinq', 'manifest_delta', '', false, ''],
 		]);
 
 		$this->assertSame(
@@ -236,6 +238,7 @@ final class MenuStructureTest extends TestCase {
 			$appConfig,
 			new MenuStructure(),
 			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
 		);
 		$controller->page();
 

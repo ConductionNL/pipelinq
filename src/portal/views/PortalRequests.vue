@@ -71,6 +71,21 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					:aria-describedby="error ? 'portal-requests-error' : null"
 					:aria-invalid="error ? 'true' : null" />
 			</div>
+			<div v-if="categories.length" class="portal-field">
+				<label for="portal-category">{{ t('pipelinq', 'Category') }}</label>
+				<select
+					id="portal-category"
+					v-model="form.categoryId"
+					required
+					data-testid="portal-request-category">
+					<option value="" disabled>
+						{{ t('pipelinq', 'Choose a category') }}
+					</option>
+					<option v-for="category in categories" :key="category.key" :value="category.key">
+						{{ category.name }}
+					</option>
+				</select>
+			</div>
 			<div class="portal-field">
 				<label for="portal-body">{{ t('pipelinq', 'Message') }}</label>
 				<textarea
@@ -79,6 +94,21 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					required
 					:aria-describedby="error ? 'portal-requests-error' : null"
 					:aria-invalid="error ? 'true' : null" />
+			</div>
+			<div class="portal-field">
+				<label for="portal-attachments">{{ t('pipelinq', 'Attachments (optional)') }}</label>
+				<input
+					id="portal-attachments"
+					ref="attachments"
+					type="file"
+					multiple
+					accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic,.txt,.csv,.doc,.docx,.xls,.xlsx,.pptx,.odt,.ods,.odp"
+					aria-describedby="portal-attachments-hint"
+					data-testid="portal-request-attachments"
+					@change="pickFiles">
+				<p id="portal-attachments-hint" class="portal-hint">
+					{{ t('pipelinq', 'PDF, image, text or office document, at most 25 MB each and 10 per request.') }}
+				</p>
 			</div>
 			<p
 				v-if="submitMessage"
@@ -108,17 +138,42 @@ export default {
 			detail: null,
 			replyText: '',
 			form: { subject: '', body: '', categoryId: '' },
+			/** The files picked for the new request, uploaded once it is filed. */
+			files: [],
+			/** The categories a client may file under; none means the intake asks for none. */
+			categories: [],
 			submitMessage: '',
 			error: '',
 			submitting: false,
 		}
 	},
 
+	/**
+	 * Load the client's requests and the categories they may file under.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
 	mounted() {
 		this.load()
+		this.loadCategories()
 	},
 
 	methods: {
+		/**
+		 * Read the categories a desk opened to clients; none when that fails.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 */
+		async loadCategories() {
+			try {
+				const result = await portalApi.requestCategories()
+				this.categories = Array.isArray(result?.categories) ? result.categories : []
+			} catch {
+				this.categories = []
+			}
+		},
+
 		async load() {
 			this.error = ''
 			try {
@@ -150,6 +205,42 @@ export default {
 			}
 		},
 
+		/**
+		 * Keep the files the client picked.
+		 *
+		 * @param {Event} event The file input's change event.
+		 * @return {void}
+		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 */
+		pickFiles(event) {
+			this.files = Array.from(event?.target?.files ?? [])
+		},
+
+		/**
+		 * Upload the picked files onto the filed request, one at a time.
+		 *
+		 * @param {string} requestId The filed request.
+		 * @return {Promise<Array<string>>} The names of the files that could not be added, each with why.
+		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 */
+		async uploadFiles(requestId) {
+			const failed = []
+			for (const file of this.files) {
+				try {
+					await portalApi.attachToRequest(requestId, file)
+				} catch (e) {
+					failed.push(`${file.name}: ${e.message || t('pipelinq', 'could not be added')}`)
+				}
+			}
+			return failed
+		},
+
+		/**
+		 * File the request with the chosen category, add the picked files to it, then read the list again.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 */
 		async submit() {
 			this.error = ''
 			this.submitMessage = ''
@@ -161,6 +252,7 @@ export default {
 					categoryId: this.form.categoryId,
 					attachments: [],
 				})
+				const failed = await this.uploadFiles(result.requestId)
 				this.submitMessage = t(
 					'pipelinq',
 					'Your request has been submitted ({id}). Expected response: {eta}.',
@@ -171,7 +263,15 @@ export default {
 				)
 				this.form.subject = ''
 				this.form.body = ''
+				this.form.categoryId = ''
+				this.files = []
+				if (this.$refs.attachments) {
+					this.$refs.attachments.value = ''
+				}
 				await this.load()
+				if (failed.length) {
+					this.error = t('pipelinq', 'Your request was filed, but these files were not added: {files}', { files: failed.join('; ') })
+				}
 			} catch (e) {
 				this.error =
 					e.errorCode === 'rateLimited'
@@ -187,3 +287,11 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+.portal-hint {
+	margin: 0.25rem 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
+}
+</style>

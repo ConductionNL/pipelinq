@@ -14,7 +14,7 @@ import {
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
-// @e2e openspec/specs/product-service-catalog/spec.md#products-index
+// @e2e openspec/specs/product-service-catalog/spec.md
 test('Products: navigates from sidebar and shows index surface', async ({
 	page,
 }) => {
@@ -33,13 +33,13 @@ test('Products: navigates from sidebar and shows index surface', async ({
 	expect(errs(), `pipelinq console errors: ${errs().join(' || ')}`).toEqual([])
 })
 
-// @e2e openspec/specs/product-service-catalog/spec.md#products-list-table
+// @e2e openspec/specs/product-service-catalog/spec.md
 test('Products: list table and primary actions render', async ({ page }) => {
 	await openApp(page)
 	await navClick(page, 'Products', /\/products/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Product' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'New product' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -47,7 +47,7 @@ test('Products: list table and primary actions render', async ({ page }) => {
 	).toBeVisible()
 })
 
-// @e2e openspec/specs/product-service-catalog/spec.md#products-create-modal
+// @e2e openspec/specs/product-service-catalog/spec.md
 test('Products: Add Product opens a create modal with a form', async ({ page }) => {
 	await openApp(page)
 	await navClick(page, 'Products', /\/products/)
@@ -55,7 +55,7 @@ test('Products: Add Product opens a create modal with a form', async ({ page }) 
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Product' })
+		.getByRole('button', { name: 'New product' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })

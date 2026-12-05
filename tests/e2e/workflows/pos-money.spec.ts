@@ -111,6 +111,28 @@ async function fillLine(
 	return row
 }
 
+/**
+ * Format an amount the way the POS form does: euros in the signed-in user's
+ * locale (REQ pos-amounts-and-labels-follow-the-user). The suite's admin
+ * reads English, so 24.2 is "€24.20"; a Dutch reader sees "€ 24,20". Read
+ * from the page so the expectation follows the reader, not a fixed locale.
+ *
+ * @param page The page showing the POS form.
+ * @return A formatter for amounts.
+ */
+async function moneyIn(page: Page): Promise<(amount: number) => string> {
+	const locale = await page.evaluate(
+		() => document.documentElement.dataset.locale || document.documentElement.lang || 'en',
+	)
+	const format = new Intl.NumberFormat(locale.replace('_', '-'), {
+		style: 'currency',
+		currency: 'EUR',
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	})
+	return (amount: number) => format.format(amount).replace(/\s+/g, ' ')
+}
+
 /** Read the totals panel as a single normalised string. */
 async function totalsText(page: Page): Promise<string> {
 	return (await page.locator('.pos-totals').innerText())
@@ -125,6 +147,7 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 		test.setTimeout(120000)
 		await openApp(page)
 		await openPosForm(page)
+		const eur = await moneyIn(page)
 
 		// --- Case A: 2 × €10.00 @ 21% ----------------------------------------
 		await page.getByRole('button', { name: /Add line/i }).click()
@@ -134,14 +157,12 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			qty: '2',
 			unitPrice: '10',
 		})
-		await expect(rowA.locator('.pos-line-row__total')).toHaveText('€ 24,20')
+		await expect(rowA.locator('.pos-line-row__total')).toHaveText(`${eur(24.20)}`)
 
 		let totals = await totalsText(page)
-		expect(totals, 'subtotal after case A').toContain('Subtotal € 20,00')
-		expect(totals, 'VAT 21% line after case A').toContain(
-			'VAT 21% (base € 20,00) € 4,20',
-		)
-		expect(totals, 'grand total after case A').toContain('Total € 24,20')
+		expect(totals, 'subtotal after case A').toContain(`Excl. VAT ${eur(20.00)}`)
+		expect(totals, 'VAT 21% line after case A').toContain(`VAT 21% ${eur(4.20)}`)
+		expect(totals, 'grand total after case A').toContain(`Incl. VAT ${eur(24.20)}`)
 
 		// --- Case B: add 3 × €4.00 @ 9% (second rate bucket) ------------------
 		await page.getByRole('button', { name: /Add line/i }).click()
@@ -153,19 +174,19 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			vat: '9',
 		})
 		// net 12.00, tax 9% = 1.08, line total 13.08
-		await expect(rowB.locator('.pos-line-row__total')).toHaveText('€ 13,08')
+		await expect(rowB.locator('.pos-line-row__total')).toHaveText(`${eur(13.08)}`)
 
 		totals = await totalsText(page)
 		expect(totals, 'subtotal sums both lines (20 + 12)').toContain(
-			'Subtotal € 32,00',
+			`Excl. VAT ${eur(32.00)}`,
 		)
 		expect(totals, '21% bucket unchanged').toContain(
-			'VAT 21% (base € 20,00) € 4,20',
+			`VAT 21% (base ${eur(20.00)}) ${eur(4.20)}`,
 		)
-		expect(totals, '9% bucket present').toContain('VAT 9% (base € 12,00) € 1,08')
+		expect(totals, '9% bucket present').toContain(`VAT 9% (base ${eur(12.00)}) ${eur(1.08)}`)
 		// grand total = 32.00 + 4.20 + 1.08 = 37.28
 		expect(totals, 'grand total = subtotal + both VAT buckets').toContain(
-			'Total € 37,28',
+			`Incl. VAT ${eur(37.28)}`,
 		)
 
 		// --- Case C: a discounted line on a fresh cart ------------------------
@@ -180,17 +201,15 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			unitPrice: '100',
 			discount: '10',
 		})
-		await expect(rowC.locator('.pos-line-row__total')).toHaveText('€ 108,90')
+		await expect(rowC.locator('.pos-line-row__total')).toHaveText(`${eur(108.90)}`)
 
 		totals = await totalsText(page)
 		expect(totals, 'discounted subtotal is the net base').toContain(
-			'Subtotal € 90,00',
+			`Excl. VAT ${eur(90.00)}`,
 		)
 		expect(totals, 'discount line surfaced').toContain('Discount')
-		expect(totals, 'VAT on the discounted net').toContain(
-			'VAT 21% (base € 90,00) € 18,90',
-		)
-		expect(totals, 'discounted grand total').toContain('Total € 108,90')
+		expect(totals, 'VAT on the discounted net').toContain(`VAT 21% ${eur(18.90)}`)
+		expect(totals, 'discounted grand total').toContain(`Incl. VAT ${eur(108.90)}`)
 	})
 
 	/**
@@ -236,6 +255,8 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			unitPrice: '10',
 		})
 		await page.locator('[data-testid="checkout"]').click()
+		// Checking out opens Payment received; the whole amount goes to the rest.
+		await page.locator('[data-testid="payment-confirm"]').click()
 		// The sale persisted and the app navigated to the new transaction detail.
 		await page.waitForURL(/pos\/[0-9a-f-]{36}/i, { timeout: 10000 })
 		const txId = page.url().match(/pos\/([0-9a-f-]{36})/i)![1]
@@ -322,6 +343,7 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			.toBe(true)
 
 		await openPosForm(page)
+		const eur = await moneyIn(page)
 		await page.getByRole('button', { name: /Add line/i }).click()
 		await page.waitForTimeout(400)
 
@@ -345,7 +367,7 @@ test.describe('POS — PosTransactionForm money workflow computes correct totals
 			.locator('.pos-line-row__num input[type="number"]')
 			.nth(1)
 		await expect(unitPrice).toHaveValue('7.5')
-		await expect(row.locator('.pos-line-row__total')).toHaveText('€ 8,18')
+		await expect(row.locator('.pos-line-row__total')).toHaveText(`${eur(8.18)}`)
 
 		await fx.cleanup()
 	})

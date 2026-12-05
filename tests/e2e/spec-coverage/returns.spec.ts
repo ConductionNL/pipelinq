@@ -21,7 +21,7 @@ import {
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
-// @e2e openspec/specs/pos-refund-return/spec.md#returns-page
+// @e2e openspec/specs/pos-refund-return/spec.md
 test('Returns: navigates from sidebar and mounts the index chrome', async ({
 	page,
 }) => {
@@ -32,7 +32,7 @@ test('Returns: navigates from sidebar and mounts the index chrome', async ({
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible()
 })
 
-// @e2e openspec/specs/pos-refund-return/spec.md#returns-add-item
+// @e2e openspec/specs/pos-refund-return/spec.md
 test('Returns: the create entry point is reachable from the Actions menu', async ({
 	page,
 }) => {
@@ -58,7 +58,7 @@ test('Returns: the create entry point is reachable from the Actions menu', async
 	// The label is asserted as it RENDERS, not as the manifest spells it.
 	// @conduction/nextcloud-vue 2.12 (#734) routes manifest-authored page
 	// chrome through the host translate function, so a headerActions label is
-	// now a translation key rather than literal output. This app's l10n/en.json
+	// now a translation key rather than literal output. This app's l10n/source/en.json
 	// maps "Nieuwe retour" -> "New refund", and the e2e suite runs in English,
 	// so the rendered label is the English one. Asserting the Dutch source here
 	// would pass only while the string was NOT being translated.
@@ -68,7 +68,7 @@ test('Returns: the create entry point is reachable from the Actions menu', async
 	})
 })
 
-// @e2e openspec/specs/pos-refund-return/spec.md#returns-list
+// @e2e openspec/specs/pos-refund-return/spec.md
 test('Returns: refund list data surface renders without a registration error', async ({
 	page,
 }) => {

@@ -1,0 +1,384 @@
+<?php
+
+/**
+ * The zuidwaard example set: the sales of a fictitious installer of heat pumps
+ * and solar panels add up.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Settings
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Settings;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Reads lib/Settings/example-sets/zuidwaard.json.
+ */
+class ZuidwaardExampleSetTest extends TestCase {
+
+	/**
+	 * The set's objects by key.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function objects(): array {
+		$set = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+
+		$objects = [];
+		foreach ($set['objects'] as $object) {
+			$objects[$object['key']] = $object;
+		}
+
+		return $objects;
+	}//end objects()
+
+	/**
+	 * The ids of the objects of one schema whose field names the given object.
+	 *
+	 * @param array<string, array<string, mixed>> $objects The set's objects
+	 * @param string                              $schema  The child schema
+	 * @param string                              $field   The field that points at the parent
+	 * @param string                              $parent  The parent's key
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function children(array $objects, string $schema, string $field, string $parent): array {
+		return array_values(
+			array_filter(
+				$objects,
+				static fn (array $o): bool => $o['schema'] === $schema && ($o['data'][$field] ?? '') === '{{object:' . $parent . '.id}}'
+			)
+		);
+	}//end children()
+
+	/**
+	 * Every lead sits in the set's own pipeline, at a stage that pipeline declares, with the order and status of that stage.
+	 *
+	 * @return void
+	 */
+	public function testEveryLeadSitsAtAStageOfThePipeline(): void {
+		$objects = $this->objects();
+		$stages  = [];
+		foreach ($objects['zw-pipeline']['data']['stages'] as $stage) {
+			$stages[$stage['name']] = $stage;
+		}
+
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] !== 'lead') {
+				continue;
+			}
+
+			$lead = $object['data'];
+			self::assertSame(expected: '{{object:zw-pipeline.id}}', actual: $lead['pipeline'], message: $key);
+			self::assertArrayHasKey(key: $lead['stage'], array: $stages, message: $key);
+			self::assertSame(expected: $stages[$lead['stage']]['order'], actual: $lead['stageOrder'], message: $key);
+			$status = 'open';
+			if (($stages[$lead['stage']]['isWon'] ?? false) === true) {
+				$status = 'won';
+			} else if (($stages[$lead['stage']]['isClosed'] ?? false) === true) {
+				$status = 'lost';
+			}
+
+			self::assertSame(expected: $status, actual: $lead['status'], message: $key);
+		}
+	}//end testEveryLeadSitsAtAStageOfThePipeline()
+
+	/**
+	 * A lead with product lines is worth what its lines add up to.
+	 *
+	 * @return void
+	 */
+	public function testALeadIsWorthItsLines(): void {
+		$objects = $this->objects();
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] !== 'lead') {
+				continue;
+			}
+
+			$lines = self::children(objects: $objects, schema: 'leadProduct', field: 'lead', parent: $key);
+			if ($lines === []) {
+				continue;
+			}
+
+			$sum = array_sum(array_map(static fn (array $l): float => $l['data']['quantity'] * $l['data']['unitPrice'], $lines));
+			self::assertEqualsWithDelta(expected: $sum, actual: $object['data']['value'], delta: 0.001, message: $key);
+		}
+	}//end testALeadIsWorthItsLines()
+
+	/**
+	 * A quote's subtotal is the sum of its lines after discount, and its total adds the quote's VAT rate.
+	 *
+	 * Solar panels at a home carry 0% VAT in the Netherlands, so Ahmed Benali's quote OFF-2026-0141
+	 * (boards zuidwaard/PqLead and PtQuoteAccept) totals its subtotal; the heat-pump quotes carry 21%.
+	 *
+	 * @return void
+	 */
+	public function testAQuoteAddsUp(): void {
+		$objects = $this->objects();
+		$quotes  = 0;
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] !== 'salesQuote') {
+				continue;
+			}
+
+			$quotes++;
+			$lines = self::children(objects: $objects, schema: 'salesQuoteLine', field: 'quote', parent: $key);
+			self::assertNotSame(expected: [], actual: $lines, message: $key);
+			$subtotal = 0.0;
+			foreach ($lines as $line) {
+				$data  = $line['data'];
+				$total = round($data['quantity'] * $data['unitPrice'] * (1 - ($data['discount'] / 100)), 2);
+				self::assertEqualsWithDelta(expected: $total, actual: $data['total'], delta: 0.001, message: $key);
+				$subtotal += $total;
+			}
+
+			$quote = $object['data'];
+			self::assertEqualsWithDelta(expected: $subtotal, actual: $quote['subtotal'], delta: 0.001, message: $key);
+			self::assertEqualsWithDelta(expected: round($subtotal * $quote['vatRate'] / 100, 2), actual: $quote['vatAmount'], delta: 0.001, message: $key);
+			self::assertEqualsWithDelta(expected: $quote['subtotal'] + $quote['vatAmount'], actual: $quote['total'], delta: 0.001, message: $key);
+		}
+
+		self::assertSame(expected: 9, actual: $quotes);
+		self::assertSame(expected: 0, actual: $objects['zw-quote-ahmed']['data']['vatRate']);
+		self::assertEqualsWithDelta(expected: 4750.0, actual: $objects['zw-quote-ahmed']['data']['total'], delta: 0.001);
+	}//end testAQuoteAddsUp()
+
+	/**
+	 * Board zuidwaard/LpSales lists six quotes waiting for an answer: who, the total with VAT, sent and valid until
+	 * (in days from the board's today). The sales start page reads them live, so the set carries exactly these as sent.
+	 *
+	 * @return void
+	 */
+	public function testTheSalesStartPageListsSixQuotesWaitingForAnAnswer(): void {
+		$objects = $this->objects();
+		$sent    = [];
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] === 'salesQuote' && $object['data']['status'] === 'sent') {
+				$sent[$key] = [$object['data']['total'], $object['data']['sentAt'], $object['data']['expiresAt']];
+			}
+		}
+
+		ksort($sent);
+		self::assertSame(
+			expected: [
+				'zw-quote-ahmed'     => [4750.0, '{{date:-6}}', '{{date:24}}'],
+				'zw-quote-deboer'    => [14850.0, '{{date:-20}}', '{{date:1}}'],
+				'zw-quote-korenveld' => [24600.0, '{{date:-4}}', '{{date:26}}'],
+				'zw-quote-parkzicht' => [27965.52, '{{date:-9}}', '{{date:21}}'],
+				'zw-quote-smit'      => [21296.0, '{{date:-6}}', '{{date:24}}'],
+				'zw-quote-vandam'    => [7950.0, '{{date:-14}}', '{{date:2}}'],
+			],
+			actual: $sent
+		);
+
+		foreach (array_keys($sent) as $key) {
+			$lead = substr((string)$objects[$key]['data']['lead'], strlen('{{object:'), -strlen('.id}}'));
+			self::assertSame(expected: 'Offerte verstuurd', actual: $objects[$lead]['data']['stage'], message: $key);
+			self::assertSame(expected: $objects[$lead]['data']['client'], actual: $objects[$key]['data']['client'], message: $key);
+		}
+	}//end testTheSalesStartPageListsSixQuotesWaitingForAnAnswer()
+
+	/**
+	 * Board zuidwaard/PqLead: Ahmed Benali opened his quote in Mijn Zuidwaard the day after it was sent and has not accepted it yet.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarQuoteIsOpenedButNotAccepted(): void {
+		$quote = $this->objects()['zw-quote-ahmed']['data'];
+		self::assertSame(expected: 'sent', actual: $quote['status']);
+		self::assertSame(expected: '{{date:-6}}', actual: $quote['sentAt']);
+		self::assertSame(expected: '{{datetime:-5 19:42}}', actual: $quote['openedAt']);
+		self::assertArrayNotHasKey(key: 'acceptedAt', array: $quote);
+	}//end testTheSolarQuoteIsOpenedButNotAccepted()
+
+	/**
+	 * Ahmed Benali's lead lines carry 0% VAT, so a quote drawn from the lead does not fall back to the
+	 * products' 21% (QuoteService::lineRate reads the line's rate first).
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadLinesCarryZeroVat(): void {
+		$objects = $this->objects();
+		$lines   = self::children(objects: $objects, schema: 'leadProduct', field: 'lead', parent: 'zw-lead-ahmed-zonnepanelen');
+		self::assertCount(expectedCount: 3, haystack: $lines);
+		foreach ($lines as $line) {
+			self::assertSame(expected: 0, actual: $line['data']['vatRate']);
+		}
+	}//end testTheSolarLeadLinesCarryZeroVat()
+
+	/**
+	 * Ahmed Benali's lead carries what board zuidwaard/PqLead draws: what he wants, three tasks
+	 * (one done) and five contact moments on the lead, the newest an open question from Mijn Zuidwaard.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadCarriesItsContactMomentsAndTasks(): void {
+		$objects = $this->objects();
+		$lead    = 'zw-lead-ahmed-zonnepanelen';
+		self::assertNotSame(expected: '', actual: $objects[$lead]['data']['description'] ?? '');
+
+		$tasks = self::children(objects: $objects, schema: 'crmTask', field: 'leadId', parent: $lead);
+		self::assertCount(expectedCount: 3, haystack: $tasks);
+		$open = array_filter($tasks, static fn (array $t): bool => $t['data']['status'] === 'open');
+		self::assertCount(expectedCount: 2, haystack: $open);
+
+		$moments = self::children(objects: $objects, schema: 'ticket', field: 'lead', parent: $lead);
+		self::assertCount(expectedCount: 5, haystack: $moments);
+		foreach ($moments as $moment) {
+			self::assertSame(expected: 'interaction', actual: $moment['data']['ticketType']);
+			self::assertSame(expected: '{{object:zw-client-ahmed.id}}', actual: $moment['data']['client']);
+			self::assertMatchesRegularExpression(pattern: '/^\{\{datetime:-?\d+ \d\d:\d\d\}\}$/', string: $moment['data']['occurredAt']);
+		}
+
+		$fromPortal = array_values(array_filter($moments, static fn (array $m): bool => $m['data']['channel'] === 'portal'));
+		self::assertCount(expectedCount: 1, haystack: $fromPortal);
+		self::assertSame(expected: 'new', actual: $fromPortal[0]['data']['status']);
+		self::assertSame(expected: 'inbound', actual: $fromPortal[0]['data']['direction']);
+	}//end testTheSolarLeadCarriesItsContactMomentsAndTasks()
+
+	/**
+	 * Ahmed Benali's lead carries the three files board zuidwaard/PqLead lists, each a real file in the set's folder.
+	 *
+	 * OpenRegister names an attached file after its path's basename, so the basenames are the names the board shows.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadCarriesTheBoardsThreeFiles(): void {
+		$files = $this->objects()['zw-lead-ahmed-zonnepanelen']['files'] ?? [];
+		$names = array_map(static fn (array $f): string => basename($f['path']), $files);
+		self::assertSame(
+			expected: ['Offerte OFF-2026-0141.pdf', 'Opbrengstberekening Molenstraat 3.pdf', 'Dak Molenstraat 3.jpg'],
+			actual: $names
+		);
+
+		$dir = realpath(__DIR__ . '/../../../lib/Settings/example-sets');
+		foreach ($files as $file) {
+			$path = realpath($dir . '/' . $file['path']);
+			self::assertNotFalse(condition: $path, message: $file['path']);
+			self::assertStringStartsWith(prefix: $dir . '/zuidwaard/', string: $path);
+			self::assertGreaterThan(expected: 1000, actual: filesize($path), message: $file['path']);
+		}
+	}//end testTheSolarLeadCarriesTheBoardsThreeFiles()
+
+	/**
+	 * Board zuidwaard/PtMessages: Wilma reads six conversations in Mijn Zuidwaard,
+	 * two of them new, under the chips Over mijn project and Facturen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 */
+	public function testWilmaReadsSixPortalMessagesTwoOfThemNew(): void {
+		$messages = array_values(array_filter(
+			$this->objects(),
+			static fn (array $object): bool => $object['schema'] === 'ticket'
+				&& ($object['data']['client'] ?? '') === '{{object:zw-client-wilma.id}}'
+				&& ($object['data']['channel'] ?? '') === 'portal'
+		));
+
+		// Eight messages in six conversations: Wilma's question of 30 November
+		// and Kees's answer of 1 December sit under Kees's message of today.
+		self::assertCount(expectedCount: 8, haystack: $messages);
+		$opened = array_filter($messages, static fn (array $m): bool => isset($m['data']['parentTicket']) === false);
+		self::assertCount(expectedCount: 6, haystack: $opened);
+		$thread = '{{object:zw-message-wilma-vraag-inbedrijfstelling.id}}';
+		$inKees = array_filter($messages, static fn (array $m): bool => ($m['data']['parentTicket'] ?? null) === $thread);
+		self::assertSame(
+			expected: ['zw-message-wilma-kees-antwoord', 'zw-message-wilma-kees-vandaag'],
+			actual: array_values(array_map(static fn (array $m): string => $m['key'], $inKees))
+		);
+		$unread = array_filter($messages, static fn (array $m): bool => isset($m['data']['portalReadAt']) === false);
+		self::assertCount(expectedCount: 2, haystack: $unread);
+
+		$tabs = array_unique(array_filter(array_map(static fn (array $m): string => ($m['data']['portalTab'] ?? ''), $messages)));
+		sort($tabs);
+		self::assertSame(expected: ['Facturen', 'Over mijn project'], actual: $tabs);
+
+		foreach ($messages as $message) {
+			self::assertSame(expected: 'interaction', actual: $message['data']['ticketType']);
+			self::assertNotSame(expected: '', actual: $message['data']['portalSender']);
+			if (isset($message['data']['portalAboutLink']) === true) {
+				self::assertStringStartsWith(prefix: '/mijn/', string: $message['data']['portalAboutLink']);
+			}
+		}
+	}//end testWilmaReadsSixPortalMessagesTwoOfThemNew()
+
+	/**
+	 * Board zuidwaard/PqLead: the set's manifest_delta gives the lead page the board's tab strip,
+	 * Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie; the other tabs go under Meer,
+	 * and Contacten shows only for a lead whose client is an organisation.
+	 *
+	 * @return void
+	 */
+	public function testTheLeadPageCarriesTheBoardsTabs(): void {
+		$set   = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$found = array_values(array_filter($set['appConfig'], static fn (array $e): bool => $e['key'] === 'manifest_delta'));
+		self::assertCount(expectedCount: 1, haystack: $found);
+
+		$delta = json_decode($found[0]['value'], true);
+		self::assertSame(expected: 'LeadDetail', actual: $delta['pages'][0]['id']);
+		$widget = $delta['pages'][0]['config']['widgets'][0];
+		self::assertSame(expected: 'lead-panels', actual: $widget['id']);
+
+		$tabs  = $widget['content']['tabs'];
+		$strip = array_values(array_filter($tabs, static fn (array $t): bool => ($t['overflow'] ?? false) !== true));
+		self::assertSame(
+			expected: ['Overview', 'Offerte', 'Contact moments', 'Tasks', 'Files', 'Historie'],
+			actual: array_map(static fn (array $t): string => $t['label'], $strip)
+		);
+
+		$contacts = array_values(array_filter($tabs, static fn (array $t): bool => ($t['widgetId'] ?? '') === 'lead-contacts-tab'));
+		self::assertTrue(condition: $contacts[0]['overflow']);
+		self::assertSame(expected: 'organization', actual: $contacts[0]['visibleWhen']['value']);
+		self::assertStringContainsString(needle: '@object.client', haystack: $contacts[0]['visibleWhen']['endpoint']);
+
+		$manifest = json_decode((string) file_get_contents(__DIR__ . '/../../../src/manifest.json'), true);
+		$widgets  = [];
+		foreach ($manifest['pages'] as $page) {
+			if ($page['id'] === 'LeadDetail') {
+				$widgets = array_column($page['config']['widgets'], 'id');
+			}
+		}
+
+		foreach ($tabs as $tab) {
+			foreach ((array) ($tab['widgetIds'] ?? [$tab['widgetId']]) as $id) {
+				self::assertContains(needle: $id, haystack: $widgets, message: 'the delta names a widget the lead page has');
+			}
+		}
+	}//end testTheLeadPageCarriesTheBoardsTabs()
+
+	/**
+	 * Board zuidwaard/PqLead's Signalen card: Ahmed's lead carries the two free-text lines and the
+	 * delta names Mijn Zuidwaard in the card's quote line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-page-shows-signals-before-the-next-contact-req-lead-signals-001
+	 */
+	public function testTheSolarLeadCarriesTheBoardsSignals(): void {
+		$signals = $this->objects()['zw-lead-ahmed-zonnepanelen']['data']['signals'];
+		self::assertSame(expected: ['success', 'info'], actual: array_column($signals, 'tone'));
+		self::assertStringStartsWith(prefix: 'Panelen en omvormer op voorraad', string: $signals[0]['text']);
+		self::assertStringStartsWith(prefix: 'Thuisbatterij 10 kWh', string: $signals[1]['text']);
+
+		$set   = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$found = array_values(array_filter($set['appConfig'], static fn (array $e): bool => $e['key'] === 'manifest_delta'));
+		$delta = json_decode($found[0]['value'], true);
+		$cards = array_column($delta['pages'][0]['config']['widgets'], 'content', 'id');
+		self::assertSame(expected: 'Mijn Zuidwaard', actual: $cards['side-signals']['portalName']);
+	}//end testTheSolarLeadCarriesTheBoardsSignals()
+}//end class

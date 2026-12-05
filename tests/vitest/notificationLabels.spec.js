@@ -33,6 +33,9 @@ function readJson(...parts) {
  */
 function merge(base, override) {
 	for (const [key, value] of Object.entries(override)) {
+		if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+			continue
+		}
 		const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v)
 		if (isObject(value) && isObject(base[key])) {
 			merge(base[key], value)
@@ -65,8 +68,8 @@ function declaredRules() {
 	return rules.sort()
 }
 
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const identity = (app, text) => text
 
 describe('notification rule labels', () => {

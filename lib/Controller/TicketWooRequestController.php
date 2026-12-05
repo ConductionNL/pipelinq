@@ -22,29 +22,28 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\AppInfo\Application;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\Portal\MainRegisterReader;
-use OCA\Pipelinq\Service\WooRequestConversionService;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use RuntimeException;
 
 /**
  * Offers and performs the conversion of a question into a Woo request.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
 class TicketWooRequestController extends Controller {
 	/**
@@ -58,21 +57,19 @@ class TicketWooRequestController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request      The request.
-	 * @param WooRequestConversionService $conversion   Calls dossiq's intake.
-	 * @param MainRegisterReader          $tickets      Reads the ticket under the user's RBAC.
-	 * @param IUserSession                $userSession  The signed-in employee.
-	 * @param ObjectOwnerAccessPolicy     $accessPolicy Who may act on tickets.
+	 * @param WooRequestConversionServiceInterface $conversion   Calls dossiq's intake.
+	 * @param MainRegisterReaderInterface          $tickets      Reads the ticket under the user's RBAC.
+	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WooRequestConversionService $conversion,
-		private readonly MainRegisterReader $tickets,
-		private readonly IUserSession $userSession,
-		private readonly ObjectOwnerAccessPolicy $accessPolicy,
+		private readonly WooRequestConversionServiceInterface $conversion,
+		private readonly MainRegisterReaderInterface $tickets,
+		private readonly CrmPrivilegeCheck $privilege,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -82,25 +79,16 @@ class TicketWooRequestController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	#[NoAdminRequired]
 	public function availability(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->accessPolicy->isPrivileged(uid: $user->getUID()) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$ticket = $this->callerTicket(id: $id);
+		if ($ticket instanceof JSONResponse) {
+			return $ticket;
 		}
 
 		try {
-			$ticket = $this->tickets->find(schemaKey: self::TICKET, id: $id);
-			if ($ticket === null) {
-				return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
-			}
-
 			return new JSONResponse($this->conversion->availability(ticket: $ticket));
 		} catch (RuntimeException $e) {
 			return new JSONResponse(['status' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
@@ -114,28 +102,19 @@ class TicketWooRequestController extends Controller {
 	 *
 	 * @return JSONResponse 200 converted; 409 not available or not convertible; 502 intake failed.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	#[NoAdminRequired]
 	public function convert(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		// The same privileged-group check the case handoff uses; the ticket
 		// itself is read under the employee's OpenRegister RBAC, so a ticket
 		// they may not read answers 404.
-		if ($this->accessPolicy->isPrivileged(uid: $user->getUID()) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$ticket = $this->callerTicket(id: $id);
+		if ($ticket instanceof JSONResponse) {
+			return $ticket;
 		}
 
 		try {
-			$ticket = $this->tickets->find(schemaKey: self::TICKET, id: $id);
-			if ($ticket === null) {
-				return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
-			}
-
 			$result = $this->conversion->convert(ticketId: $id, ticket: $ticket);
 		} catch (RuntimeException $e) {
 			// OpenRegister is not configured or not reachable; nothing was written.
@@ -148,6 +127,39 @@ class TicketWooRequestController extends Controller {
 			default => Http::STATUS_OK,
 		};
 
-		return new JSONResponse($result, $status);
+		$response = new JSONResponse($result, $status);
+		// Deprecated: the ticket's declared `convert-to-woo-request` action runs the same conversion.
+		$response->addHeader('Deprecation', '@1796428800');
+		$successor = '/index.php/apps/openregister/api/objects/pipelinq/ticket/' . rawurlencode($id) . '/actions/convert-to-woo-request';
+		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
+
+		return $response;
 	}//end convert()
+
+	/**
+	 * The ticket as the caller may read it, or the 401/403, 404 or 503 that refuses it.
+	 *
+	 * @param string $id The ticket id.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 */
+	private function callerTicket(string $id): array|JSONResponse {
+		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$ticket = $this->tickets->findAsCaller(schemaKey: self::TICKET, id: $id);
+		} catch (RuntimeException $e) {
+			// OpenRegister is not configured or not reachable.
+			return new JSONResponse(['status' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		if ($ticket === null) {
+			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return $ticket;
+	}//end callerTicket()
 }//end class

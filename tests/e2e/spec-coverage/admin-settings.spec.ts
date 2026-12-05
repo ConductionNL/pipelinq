@@ -39,11 +39,21 @@ test('admin settings loads without uncaught errors', async ({ page }) => {
 // @e2e openspec/specs/admin-settings/spec.md#settings-page-structure (second occurrence)
 test('settings navigation available in sidebar', async ({ page }) => {
 	await page.goto('/apps/pipelinq/')
-	// Settings is a button at the bottom of the app navigation
-	const settingsBtn = page
+	// Board PqAdvancedHub: the foot of the app navigation is "Advanced",
+	// which opens one page of link cards; its Administrator group links to
+	// this admin settings page.
+	const advanced = page
 		.locator('#app-navigation-vue button')
-		.filter({ hasText: 'Settings' })
-	await expect(settingsBtn).toBeVisible({ timeout: 10000 })
+		.filter({ hasText: 'Advanced' })
+	await expect(advanced).toBeVisible({ timeout: 10000 })
+
+	await page.goto('/apps/pipelinq/advanced')
+	const adminCard = page
+		.getByRole('link')
+		.filter({ hasText: 'Administration settings' })
+		.first()
+	await expect(adminCard).toBeVisible({ timeout: 15000 })
+	await expect(adminCard).toHaveAttribute('href', /\/settings\/admin\/pipelinq/)
 })
 
 // @e2e openspec/specs/admin-settings/spec.md#register-mapping-groups-displayed

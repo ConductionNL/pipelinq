@@ -23,19 +23,18 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\KvkApiClientInterface;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Client for the KVK Handelsregister Zoeken API.
  *
  * @spec openspec/specs/prospect-discovery/spec.md#requirement-kvk-api-integration
  */
-class KvkApiClient {
+class KvkApiClient implements KvkApiClientInterface {
 	/**
 	 * Default KVK API base URL when unconfigured.
 	 *
@@ -55,14 +54,14 @@ class KvkApiClient {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param KvkResultMapper $resultMapper The result mapper.
-	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR leaf endpoint).
+	 * @param CompanyRegistryLeaf $leaf OpenRegister's company leaves, called in process.
 	 */
 	public function __construct(
 		private IClientService $clientService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private KvkResultMapper $resultMapper,
-		private IURLGenerator $urlGenerator,
+		private CompanyRegistryLeaf $leaf,
 	) {
 	}//end __construct()
 
@@ -74,7 +73,7 @@ class KvkApiClient {
 	private function getApiBase(): string {
 		return rtrim(
 			$this->appConfig->getValueString(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				'kvk.api_base_url',
 				self::DEFAULT_API_BASE
 			),
@@ -83,7 +82,8 @@ class KvkApiClient {
 	}//end getApiBase()
 
 	/**
-	 * Search the KVK API for companies matching the given criteria.
+	 * Search the KVK API for companies matching the given criteria. Without an
+	 * API key only OpenRegister's KvK source is asked.
 	 *
 	 * @param string $apiKey The KVK API key.
 	 * @param array $criteria The search criteria.
@@ -93,35 +93,57 @@ class KvkApiClient {
 	 * @spec openspec/specs/prospect-discovery/spec.md#requirement-kvk-api-integration
 	 */
 	public function search(string $apiKey, array $criteria): array {
-		if ($apiKey === '') {
-			return [];
-		}
-
 		$results = [];
 		$sbiCodes = $criteria['sbiCodes'] ?? [];
 
 		foreach ($sbiCodes as $sbiCode) {
-			$this->searchBySbiCode(apiKey: $apiKey, sbiCode: $sbiCode, results: $results);
+			$results = array_replace($results, $this->searchBySbiCode(apiKey: $apiKey, sbiCode: $sbiCode));
 		}
 
 		return array_values(array: $results);
 	}//end search()
 
 	/**
-	 * Search for a single SBI code and merge results.
+	 * The KvK rows for one KvK number, through OpenRegister's KvK source.
+	 *
+	 * @param string $kvkNumber The KvK number.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; empty when the source answers nothing.
+	 *
+	 * @spec openspec/specs/client-management/spec.md
+	 */
+	public function companyByNumber(string $kvkNumber): array {
+		return ($this->getViaOpenRegister(path: 'company', query: ['kvkNumber' => $kvkNumber]) ?? []);
+	}//end companyByNumber()
+
+	/**
+	 * The KvK rows for a company name, through OpenRegister's KvK source.
+	 *
+	 * @param string $name The company name.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; empty when the source answers nothing.
+	 *
+	 * @spec openspec/specs/client-management/spec.md
+	 */
+	public function searchByName(string $name): array {
+		return ($this->getViaOpenRegister(path: 'search', query: ['q' => $name, 'limit' => 10, 'page' => 1]) ?? []);
+	}//end searchByName()
+
+	/**
+	 * Search for a single SBI code; a failed search keeps the rows mapped before it failed.
 	 *
 	 * @param string $apiKey The KVK API key.
 	 * @param string $sbiCode The SBI code to search.
-	 * @param array $results The results array to populate (by reference).
 	 *
-	 * @return void
+	 * @return array<string, array<string, mixed>> The mapped rows, keyed by KvK number.
 	 */
-	private function searchBySbiCode(string $apiKey, string $sbiCode, array &$results): void {
+	private function searchBySbiCode(string $apiKey, string $sbiCode): array {
+		$results = [];
 		try {
 			$body = $this->fetchResults(apiKey: $apiKey, sbiCode: $sbiCode);
 
 			if (isset($body['resultaten']) === false) {
-				return;
+				return $results;
 			}
 
 			foreach ($body['resultaten'] as $item) {
@@ -136,6 +158,8 @@ class KvkApiClient {
 				context: ['sbi' => $sbiCode, 'error' => $e->getMessage()]
 			);
 		}//end try
+
+		return $results;
 	}//end searchBySbiCode()
 
 	/**
@@ -157,6 +181,11 @@ class KvkApiClient {
 			return ['resultaten' => $viaOr];
 		}
 
+		// The direct KvK path needs a key; OpenRegister's source holds its own.
+		if ($apiKey === '') {
+			return [];
+		}
+
 		$queryParams = [
 			'apikey' => $apiKey,
 			'type' => 'hoofdvestiging',
@@ -166,30 +195,15 @@ class KvkApiClient {
 		];
 
 		$url = $this->getApiBase() . '/zoeken?' . http_build_query(data: $queryParams);
-
-		$client = $this->clientService->newClient();
-		$response = $client->get(
-			uri: $url,
-			options: [
-				'headers' => ['Accept' => 'application/json'],
-				'timeout' => 15,
-			]
-		);
-
-		$decoded = json_decode(json: $response->getBody(), associative: true);
-
-		if (is_array(value: $decoded) === true) {
-			return $decoded;
-		}
-
-		return [];
+		return $this->http()->getJson(url: $url);
 	}//end fetchResults()
 
 	/**
 	 * Fetch raw KvK rows via OpenRegister's OpenConnector-routed leaf (ADR-022).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/kvk/search` server-side
-	 * (internal, OCS-APIREQUEST, allow_local_address). On HTTP 200 returns the
+	 * Calls OpenRegister's KvK leaf in process through {@see CompanyRegistryLeaf}
+	 * (a loopback HTTP call carried no session and was answered 401). When the
+	 * source answers it returns the
 	 * raw KvK rows under `results` (the same shape the legacy `/zoeken` path
 	 * yields under `resultaten`), so {@see searchBySbiCode()} maps them through
 	 * {@see KvkResultMapper} exactly as today. Returns null when the OR `kvk`
@@ -206,50 +220,68 @@ class KvkApiClient {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-lookups-via-or-leaf/specs/company-lookup/spec.md
 	 */
 	private function fetchViaOpenRegister(string $sbiCode): ?array {
-		$params = http_build_query(
-			[
+		return $this->getViaOpenRegister(
+			path: 'search',
+			query: [
 				'sbiHoofdActiviteit' => $sbiCode,
 				'type' => 'hoofdvestiging',
 				'limit' => 50,
 				'page' => 1,
 			]
 		);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/kvk/search?' . $params);
-
-		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$url,
-				[
-					'timeout' => 15,
-					'connect_timeout' => 3,
-					'headers' => ['OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
-					'nextcloud' => ['allow_local_address' => true],
-				]
-			);
-		} catch (Throwable $e) {
-			// 503 (source not usable) surfaces as a client exception here — fall
-			// back to the legacy path. Also covers connection refused / OR absent.
-			$this->logger->debug('KVK OR search unavailable, falling back to direct path', ['exception' => $e]);
-			return null;
-		}
-
-		if ($response->getStatusCode() !== 200) {
-			return null;
-		}
-
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === false || isset($decoded['results']) === false || is_array($decoded['results']) === false) {
-			return null;
-		}
-
-		$rows = [];
-		foreach ($decoded['results'] as $row) {
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
-		}
-
-		return $rows;
 	}//end fetchViaOpenRegister()
+
+	/**
+	 * GET one of OpenRegister's KvK endpoints and return its result rows.
+	 *
+	 * @param string               $path  `search` or `company`.
+	 * @param array<string, mixed> $query The query parameters.
+	 *
+	 * @return array<int, array<string, mixed>>|null The rows, or null when the source is not usable.
+	 */
+	private function getViaOpenRegister(string $path, array $query): ?array {
+		return $this->getViaLeaf(path: $path, query: $query);
+	}//end getViaOpenRegister()
+
+	/**
+	 * The shared registry HTTP plumbing on this client's HTTP client and logger.
+	 *
+	 * @return CompanyRegistryHttp The plumbing.
+	 */
+	/**
+	 * The OpenRegister KvK leaf, called in process: a loopback HTTP call carries
+	 * no session and OpenRegister answers it 401.
+	 *
+	 * @param string              $path  `search` or `company`.
+	 * @param array<string,mixed> $query The query the HTTP leaf took.
+	 *
+	 * @return array<int,array<string,mixed>>|null The rows, or null when the source is not usable.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 */
+	private function getViaLeaf(string $path, array $query): ?array {
+		if ($path === 'company') {
+			return $this->leaf->kvkCompany(kvkNumber: (string)($query['kvkNumber'] ?? ''));
+		}
+
+		$criteria = array_intersect_key($query, array_flip(['plaats', 'type', 'sbiHoofdActiviteit']));
+
+		return $this->leaf->kvkSearch(
+			query: (string)($query['q'] ?? ''),
+			limit: (int)($query['limit'] ?? 25),
+			page: (int)($query['page'] ?? 1),
+			criteria: $criteria
+		);
+	}//end getViaLeaf()
+
+	/**
+	 * The HTTP client the lookups share.
+	 *
+	 * @return CompanyRegistryHttp The client.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 */
+	private function http(): CompanyRegistryHttp {
+		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
+	}//end http()
 }//end class

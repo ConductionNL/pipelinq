@@ -27,7 +27,7 @@ import {
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
-// @e2e openspec/specs/klachtenregistratie/spec.md#complaints-index
+// @e2e openspec/specs/klachtenregistratie/spec.md
 test('Complaints: reachable as a ticket-type tab on the Tickets workspace', async ({
 	page,
 }) => {
@@ -38,7 +38,7 @@ test('Complaints: reachable as a ticket-type tab on the Tickets workspace', asyn
 	await expect(
 		page
 			.locator('#content-vue')
-			.getByRole('heading', { name: 'Tickets' })
+			.getByRole('heading', { name: 'Questions and reports' })
 			.first(),
 	).toBeVisible()
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible()
@@ -50,7 +50,7 @@ test('Complaints: reachable as a ticket-type tab on the Tickets workspace', asyn
 	expect(errs(), `pipelinq console errors: ${errs().join(' || ')}`).toEqual([])
 })
 
-// @e2e openspec/specs/klachtenregistratie/spec.md#complaints-list-table
+// @e2e openspec/specs/klachtenregistratie/spec.md
 test('Complaints: the tab narrows the list to complaint tickets', async ({
 	page,
 }) => {
@@ -59,7 +59,7 @@ test('Complaints: the tab narrows the list to complaint tickets', async ({
 	await clickQuickFilter(page, 'Complaints')
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Ticket' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'New request' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -103,8 +103,8 @@ test('Complaints: the tab narrows the list to complaint tickets', async ({
 	).toHaveCount(0, { timeout: 15000 })
 })
 
-// @e2e openspec/specs/klachtenregistratie/spec.md#complaints-create-modal
-test('Complaints: Add Ticket opens a create modal with a form', async ({ page }) => {
+// @e2e openspec/specs/klachtenregistratie/spec.md
+test('Complaints: New request opens a create modal with a form', async ({ page }) => {
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)
 	await clickQuickFilter(page, 'Complaints')
@@ -112,7 +112,7 @@ test('Complaints: Add Ticket opens a create modal with a form', async ({ page })
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Ticket' })
+		.getByRole('button', { name: 'New request' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })

@@ -10,11 +10,6 @@
   Note: the built-in flow is openregister's generic server-side bulk import/
   export; the spec's lead-specific behaviour (default-stage assignment, title
   validation, "X geïmporteerd / Y overgeslagen" summary) is not yet wired.
-
-  The base CnIndexPage from @conduction/nextcloud-vue handles search, sort,
-  pagination and the column rendering driven by the manifest `columns` list.
-  We provide a slot override for the expectedCloseDate cell so overdue leads
-  render the "Xd te laat" treatment without forking the index page.
 -->
 <template>
 	<CnIndexPage
@@ -23,17 +18,27 @@
 		:register="register"
 		:schema="schema"
 		:columns="columns"
+		:rowClass="rowClassFor"
 		:sidebar="sidebarConfig"
 		:quickFilters="quickFilters"
 		:quickFilterMaxVisible="6"
 		:showTitle="true"
 		:showTitleIcon="false"
-		:headerFilters="false"
+		:viewSwitch="viewSwitch"
+		:viewSwitchLinks="viewSwitchLinks"
 		rowTitle="plain"
 		:searchPlaceholder="t('pipelinq', 'Filter by title or client')"
 		:headerButtons="headerButtons"
-		:headerActions="headerActions"
-		:countText="t('pipelinq', '{shown} of {total} leads')"
+		:countText="
+			t(
+				'pipelinq',
+				'{shown} of {total} open leads · {pipeline|currency:EUR} in the pipeline, {weighted|currency:EUR} weighted · win chance first',
+			)
+		"
+		:countValues="countValues"
+		:defaultFilters="defaultFilters"
+		:appConfig="appConfig"
+		:extend="['client', 'calculations']"
 		:footerNote="
 			t(
 				'pipelinq',
@@ -50,12 +55,18 @@
 
 <script>
 import { CnIndexPage, openRowTarget } from '@conduction/nextcloud-vue'
+import { generateUrl } from '@nextcloud/router'
 import { CALL_FIRST_SORT, isCallFirstSort } from '../../services/leadScore.js'
+import { choosePipeline } from '../../services/pipelineOrphans.js'
 import {
+	defaultPipelineFor,
 	getOverdueDays,
 	getStaleThreshold,
 	isLeadOverdue,
+	pipelineAppliesTo,
 } from '../../services/pipelineUtils.js'
+import { jsonRequestHeaders } from '../../services/requestHeaders.js'
+import { STAGE_COLORS } from '../../services/stageColors.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useSettingsStore } from '../../store/modules/settings.js'
 
@@ -65,6 +76,10 @@ export default {
 		CnIndexPage,
 	},
 
+	// The page config the renderer hands a custom page (columns, sort, actions)
+	// would fall through onto CnIndexPage and replace what this list declares.
+	inheritAttrs: false,
+
 	data() {
 		return {
 			register: 'pipelinq',
@@ -73,9 +88,14 @@ export default {
 				{
 					key: 'title',
 					label: t('pipelinq', 'Lead'),
-					secondary: '{source}',
+					secondary: '{client.name} · {source}',
 				},
-				{ key: 'stage', label: t('pipelinq', 'Stage') },
+				{
+					key: 'stage',
+					label: t('pipelinq', 'Stage'),
+					widget: 'badge',
+					widgetProps: { colorMap: STAGE_COLORS },
+				},
 				{
 					key: 'value',
 					label: t('pipelinq', 'Value'),
@@ -83,10 +103,29 @@ export default {
 					formatterOptions: { decimals: 0 },
 				},
 				{
-					key: 'qualificationScore',
+					// The stage chance decayed by how long the lead stood still: a
+					// `materialise: false` calculation OpenRegister computes only on
+					// `_extend[]=calculations` (lead-win-probability-recency).
+					key: 'winProbability',
 					label: t('pipelinq', 'Win chance'),
+					widget: 'progress',
+					widgetProps: {
+						fallbackFields: ['probability'],
+						thresholds: { good: 60, warn: 30 },
+						badge: {
+							label: t('pipelinq', 'Out of date {days} days'),
+							dateField: '@self.updated',
+							afterDays: 14,
+							when: { status: 'open' },
+						},
+					},
+				},
+				{
+					// The lead score keeps its own label (REQ-LSCORE-001).
+					key: 'qualificationScore',
+					label: t('pipelinq', 'Lead score'),
+					widget: 'lead-score',
 					sortable: true,
-					widget: 'lead-win-chance',
 				},
 				{
 					key: 'expectedCloseDate',
@@ -103,14 +142,29 @@ export default {
 					key: 'assignee',
 					label: t('pipelinq', 'Owner'),
 					widget: 'avatar',
-					widgetProps: { user: true },
+					// The Pq boards draw the owner as a 28px grey chip.
+					widgetProps: { user: true, tone: 'neutral', size: 28 },
 				},
 			],
 
+			// The board's view switch: table and cards in place, the
+			// board is the Pipeline page.
+			viewSwitch: ['table', 'cards', 'board', 'map'],
+			viewSwitchLinks: { board: { route: 'Pipeline' } },
 			callFirst: false,
 			// The sort Call first replaced, restored when it is switched off.
 			sortBeforeCallFirst: [],
 			stages: [],
+			// The default pipeline the list opens on, once it is read.
+			defaultPipelineId: '',
+			// The board opens on the default pipeline, as a removable filter.
+			defaultFilters: { pipeline: '@config.defaultPipeline?' },
+			// The open pipeline's value and its win-chance weighted forecast,
+			// both under the list's filters.
+			countValues: {
+				pipeline: { metric: 'sum', field: 'value', filter: { status: 'open' } },
+				weighted: { endpoint: '/apps/pipelinq/api/analytics/commercial', path: 'weightedForecast', followFilters: true },
+			},
 		}
 	},
 
@@ -150,7 +204,10 @@ export default {
 		quickFilters() {
 			return [
 				{
-					label: t('pipelinq', 'Open'),
+					// The key, untranslated: the bar translates its labels, and a
+					// label whose translation equals its key ("Open") falls back to
+					// the library catalogue, where Open is the verb "Openen".
+					label: 'Open (lead status)',
 					filter: { status: 'open' },
 					default: true,
 					showCount: true,
@@ -161,6 +218,16 @@ export default {
 					showCount: true,
 				},
 				{
+					label: t('pipelinq', 'Closes this month'),
+					filter: {
+						status: 'open',
+						'expectedCloseDate[gte]': '@monthStart',
+						'expectedCloseDate[lte]': '@monthEnd',
+					},
+
+					showCount: true,
+				},
+				{
 					label: t('pipelinq', 'Out of date'),
 					filter: {
 						status: 'open',
@@ -168,11 +235,7 @@ export default {
 					},
 
 					// The row badge and this list filter both read `@self.updated`.
-					// The count request goes to OpenRegister's aggregation endpoint,
-					// which ignores `@self[updated]` and answered 0, so no count is
-					// shown until the library can send a date filter that endpoint
-					// understands (library-gaps.md).
-					showCount: false,
+					showCount: true,
 				},
 				{
 					label: t('pipelinq', 'Won'),
@@ -188,7 +251,7 @@ export default {
 		},
 
 		/**
-		 * The header buttons in the board's order: Download, Actions, New lead.
+		 * The header buttons in the board's order: Download, then New lead.
 		 *
 		 * @return {Array<object>}
 		 *
@@ -197,7 +260,6 @@ export default {
 		headerButtons() {
 			return [
 				{ action: 'export', label: t('pipelinq', 'Download') },
-				{ action: 'actions-menu' },
 				{
 					action: 'add',
 					variant: 'primary',
@@ -208,23 +270,14 @@ export default {
 		},
 
 		/**
-		 * Call first sits in the Actions menu: it sorts by score, highest first.
+		 * The app config the list's default filter reads: the default
+		 * pipeline, once it is read.
 		 *
-		 * @return {Array<object>}
-		 * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-list-shows-and-sorts-by-score-req-lscore-001
+		 * @return {object}
+		 * @spec openspec/specs/leads-list-board-line/spec.md#requirement-the-leads-list-is-the-board
 		 */
-		headerActions() {
-			return [
-				{
-					id: 'call-first',
-					label: this.callFirst
-						? t('pipelinq', 'Sort as before')
-						: t('pipelinq', 'Call first'),
-
-					icon: 'SortDescending',
-					handler: () => this.setCallFirst(!this.callFirst),
-				},
-			]
+		appConfig() {
+			return this.defaultPipelineId ? { defaultPipeline: this.defaultPipelineId } : {}
 		},
 
 		/**
@@ -236,14 +289,14 @@ export default {
 	},
 
 	/**
-	 * Keep the Call first button in step with the list's sort, then load the
-	 * settings and the default pipeline's stages.
+	 * Track whether the list is sorted Call first, open it that way, then load
+	 * the settings and the default pipeline's stages.
 	 *
 	 * @spec openspec/specs/lead-management/spec.md#requirement-the-lead-list-shows-and-sorts-by-score-req-lscore-001
 	 */
 	async mounted() {
 		// Read from the page's own sort, so a column click, a saved view or a
-		// sort restored from the URL all show on the button.
+		// sort restored from the URL all count.
 		this.$watch(
 			() => this.$refs.index?.effectiveSortKeys,
 			(keys) => {
@@ -251,6 +304,11 @@ export default {
 			},
 			{ immediate: true },
 		)
+		// The list opens win chance first, as its count line says, unless the
+		// address already carries a sort.
+		if (!this.$route?.query?._order && !this.callFirst) {
+			this.setCallFirst(true)
+		}
 		await this.settingsStore.fetchSettings()
 		await this.loadDefaultPipeline()
 	},
@@ -317,15 +375,62 @@ export default {
 					'pipeline',
 					{ _limit: 50 },
 				)
-				if (!Array.isArray(pipelines)) return
-				const defaultPipeline =
-					pipelines.find((p) => p.isDefault) || pipelines[0]
+				const defaultPipeline = await this.openingPipeline(pipelines)
+				if (defaultPipeline && defaultPipeline.id) {
+					this.defaultPipelineId = String(defaultPipeline.id)
+				}
 				if (defaultPipeline && Array.isArray(defaultPipeline.stages)) {
 					this.stages = defaultPipeline.stages
 				}
 			} catch {
 				// Non-fatal — overdue calc falls back to the date check
 				// without stage isClosed information.
+			}
+		},
+
+		/**
+		 * The lead pipeline the list opens on: where the pipeline board opens
+		 * (REQ-RAF-021), the default pipeline when it has open leads, else the
+		 * one with the most. With one lead pipeline no leads are read.
+		 *
+		 * Found live: with the shipped default Sales pipeline (no leads) next to
+		 * the demo seed's default pipeline, Leads opened on '0 of 0 open leads'
+		 * while the board showed the seeded leads.
+		 *
+		 * @param {Array<object>} pipelines The pipelines.
+		 * @return {Promise<object|null>} The pipeline, or null when no lead pipeline exists.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
+		 */
+		async openingPipeline(pipelines) {
+			const fallback = defaultPipelineFor(pipelines, 'lead')
+			const leadPipelines = (Array.isArray(pipelines) ? pipelines : [])
+				.filter((p) => p && p.id && pipelineAppliesTo(p, 'lead'))
+			if (leadPipelines.length < 2) return fallback
+			const leads = await this.fetchOpenLeadPipelines()
+			const id = choosePipeline(leadPipelines, leads)
+			return leadPipelines.find((p) => String(p.id) === String(id)) || fallback
+		},
+
+		/**
+		 * The open leads, read for their pipeline only (at most 500), so the list
+		 * can open where they are. A failed read answers none.
+		 *
+		 * @return {Promise<Array<object>>} The leads, each with its `pipeline`.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-the-board-opens-where-the-open-leads-are-req-raf-021
+		 */
+		async fetchOpenLeadPipelines() {
+			const config = this.objectStore?.objectTypeRegistry?.lead
+			if (!config) return []
+			try {
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${config.register}/${config.schema}?status=open&_fields=pipeline&_limit=500`,
+				)
+				const response = await fetch(url, { headers: jsonRequestHeaders() })
+				if (!response.ok) return []
+				const data = await response.json()
+				return Array.isArray(data.results) ? data.results : []
+			} catch {
+				return []
 			}
 		},
 	},

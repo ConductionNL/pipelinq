@@ -22,7 +22,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
  */
 
 declare(strict_types=1);
@@ -38,14 +38,14 @@ use Throwable;
 /**
  * Body line and headers for one mail.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
  */
 class UnsubscribeMail {
 
 	/**
 	 * OpenRegister's shared helper, named by string so pipelinq loads without it.
 	 */
-	public const HEADER_HELPER = 'OCA\\OpenRegister\\Service\\Notification\\UnsubscribeHeaders';
+	public const HEADER_HELPER = 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\UnsubscribeHeaders';
 
 	/**
 	 * Constructor.
@@ -68,7 +68,7 @@ class UnsubscribeMail {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	public function bodyLine(?array $unsubscribe): string {
 		$url = trim((string)($unsubscribe['url'] ?? ''));
@@ -76,7 +76,7 @@ class UnsubscribeMail {
 			return '';
 		}
 
-		return $this->l10n->t('Wilt u deze berichten niet meer ontvangen? Meld u af: %s', [$url]);
+		return $this->l10n->t('No longer want these messages? Unsubscribe: %s', [$url]);
 	}//end bodyLine()
 
 	/**
@@ -87,7 +87,7 @@ class UnsubscribeMail {
 	 *
 	 * @return string The body.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	public function appendLine(string $body, ?array $unsubscribe): string {
 		$line = $this->bodyLine(unsubscribe: $unsubscribe);
@@ -106,7 +106,7 @@ class UnsubscribeMail {
 	 *
 	 * @return bool True when both headers were set.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
 	 */
 	public function applyHeaders(IMessage $message, ?array $unsubscribe): bool {
 		if ($unsubscribe === null || $unsubscribe === []) {

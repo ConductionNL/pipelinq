@@ -33,7 +33,7 @@ test.describe('app chrome (ADR-114)', () => {
 		})
 	})
 
-	test('the footer reads Documentation, Store, Features & roadmap, each with a glyph', async ({
+	test('the footer reads Documentation, Marketplace, Features & roadmap, each with a glyph', async ({
 		page,
 	}) => {
 		const footer = page.locator(
@@ -50,11 +50,11 @@ test.describe('app chrome (ADR-114)', () => {
 		// 160/180/200/230 while openregister runs 1/2, and both read correctly:
 		// ADR-114 fixes the sequence and leaves the numbers to the app.
 		const seen = texts.filter((t) =>
-			/Documentation|Store|Reports|roadmap/i.test(t),
+			/Documentation|Marketplace|Reports|roadmap/i.test(t),
 		)
 		expect(seen.length).toBe(3)
 		expect(seen[0]).toMatch(/Documentation/i)
-		expect(seen[1]).toMatch(/Store/i)
+		expect(seen[1]).toMatch(/Marketplace/i)
 		expect(seen[2]).toMatch(/roadmap/i)
 
 		for (const row of await rows.all()) {
@@ -64,7 +64,7 @@ test.describe('app chrome (ADR-114)', () => {
 		}
 	})
 
-	test('Reports carries all six reports as cards', async ({ page }) => {
+	test('Reports carries all eight reports as cards', async ({ page }) => {
 		// Reports sits in the Advanced foldout, so open it first.
 		await page
 			.locator('[data-testid="cn-nav"] [data-testid="cn-nav-settings"]')
@@ -88,9 +88,11 @@ test.describe('app chrome (ADR-114)', () => {
 			'Reporting',
 			'Contact reporting',
 			'Channel analytics',
-			'Agent performance',
+			'Staff performance',
 			'Forecast',
 			'Loyalty reporting',
+			'Campaign report',
+			'Weekly review',
 		]) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible(
 				{ timeout: 15_000 },
@@ -133,7 +135,7 @@ test.describe('app chrome (ADR-114)', () => {
 		}
 	})
 
-	test('Store opens the hosted store surface and asks nothing of the network', async ({
+	test('Marketplace opens the hosted store surface and asks nothing of the network', async ({
 		page,
 	}) => {
 		// The whole fleet's Store is one declarative surface: openregister hosts
@@ -160,7 +162,7 @@ test.describe('app chrome (ADR-114)', () => {
 			'[data-testid="cn-nav"] .cn-app-nav__footer-list',
 		)
 		await footer
-			.getByRole('link', { name: /^Store$/ })
+			.getByRole('link', { name: /^Marketplace$/ })
 			.first()
 			.click()
 

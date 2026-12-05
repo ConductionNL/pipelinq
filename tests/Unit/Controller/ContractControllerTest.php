@@ -3,8 +3,10 @@
 /**
  * Contract tests for ContractController.
  *
- * Covers `POST /api/contracts/{id}/transition` (the guarded lifecycle state
- * machine) and `GET /api/contracts/metrics/renewal` (a period aggregate).
+ * Covers `POST /api/contracts` (numbering and term defaults),
+ * `GET /api/contracts/{id}/figures` and `GET /api/contracts/metrics/renewal`
+ * (a period aggregate). Lifecycle moves run through OpenRegister's object
+ * actions on the salesContract lifecycle, not through this controller.
  *
  * ContractService and RecurringRevenueService are the REAL classes; only the
  * OpenRegister ObjectService is replaced by an in-memory double that mirrors
@@ -31,7 +33,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\ContractController;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCA\Pipelinq\Service\ContractFiguresService;
 use OCA\Pipelinq\Service\ContractService;
 use OCA\Pipelinq\Service\RecurringRevenueService;
 use OCP\AppFramework\Http;
@@ -43,6 +47,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * ContractController contract coverage.
@@ -144,7 +150,7 @@ class ContractControllerTest extends TestCase {
 			 * `find($id, $registerId, $schemaId)`, the positional call the
 			 * controller actually shipped. Against the real service that call
 			 * puts a string into `?array $_extend` and raises a TypeError, so
-			 * `ContractController::transition` returned 404 to *every* caller,
+			 * `ContractController::transition` (since removed) returned 404 to *every* caller,
 			 * owner included, and its `isAuthorized()` guard never ran (#801).
 			 * A double shaped to what the caller passes cannot detect that the
 			 * caller is wrong.
@@ -162,14 +168,15 @@ class ContractControllerTest extends TestCase {
 			 */
 			public function find(
 				int|string $id,
-				?array $_extend = [],
-				bool $files = false,
-				mixed $register = null,
-				mixed $schema = null,
+				?ObjectFindOptions $options = null,
 				bool $_rbac = true,
-				bool $_multitenancy = true,
-				bool $_render = true,
+				bool $_multitenancy = true
 			): ?array {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
+				$_render = $options?->render ?? true;
 				$row = ($this->store[(string)$id] ?? null);
 				if ($row === null || ($row['_deleted'] ?? null) !== null) {
 					return null;
@@ -222,11 +229,14 @@ class ContractControllerTest extends TestCase {
 			 */
 			public function saveObject(
 				array $object,
-				?array $extend = [],
-				mixed $register = null,
-				mixed $schema = null,
-				?string $uuid = null,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
 			): array {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$key = ($uuid ?? ('new-' . (count($this->store) + 1)));
 				$object['id'] = $key;
 				$object['@self'] = ['id' => $key, 'register' => (string)$register, 'schema' => (string)$schema];
@@ -291,11 +301,14 @@ class ContractControllerTest extends TestCase {
 			 */
 			public function find(
 				int|string $id,
-				?array $_extend = [],
-				bool $files = false,
-				mixed $register = null,
-				mixed $schema = null,
+				?ObjectFindOptions $options = null,
+				bool $_rbac = true,
+				bool $_multitenancy = true
 			): ?array {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				return ($this->store[(string)$id] ?? null);
 			}//end find()
 
@@ -330,11 +343,14 @@ class ContractControllerTest extends TestCase {
 			 */
 			public function saveObject(
 				array $object,
-				?array $extend = [],
-				mixed $register = null,
-				mixed $schema = null,
-				?string $uuid = null,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
 			): array {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$key = ($uuid ?? 'new');
 				$object['id'] = $key;
 				$this->store[$key] = $object;
@@ -385,13 +401,19 @@ class ContractControllerTest extends TestCase {
 				container: $container,
 				logger: $logger,
 			),
-			userSession: $this->userSession,
+			privilege: new CrmPrivilegeCheck($this->userSession, new ObjectOwnerAccessPolicy(
+				groupManager: $this->groupManager,
+				appConfig: $this->createMock(IAppConfig::class)
+			)),
 			accessPolicy: new ObjectOwnerAccessPolicy(
 				groupManager: $this->groupManager,
 				appConfig: $this->createMock(IAppConfig::class)
 			),
 			container: $container,
 			logger: $logger,
+			figuresService: new ContractFiguresService(
+				revenueService: new RecurringRevenueService(appConfig: $appConfig, container: $container, logger: $logger),
+			),
 		);
 	}//end buildController()
 
@@ -423,197 +445,50 @@ class ContractControllerTest extends TestCase {
 	}//end withBody()
 
 	/**
-	 * Unauthenticated transition is refused with 401 and writes nothing.
+	 * A contract made from a won lead gets its own number, starts today as a
+	 * draft, takes the lead's value per interval and names the lead.
 	 *
 	 * @return void
-	 */
-	public function testTransitionRequiresAuthentication(): void {
-		$this->userSession->method('getUser')->willReturn(null);
-		$this->withBody(['status' => 'active']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-1');
-
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
-		$this->assertSame(['message' => 'Authentication required'], $response->getData());
-		$this->assertSame([], $this->objects->saves);
-	}//end testTransitionRequiresAuthentication()
-
-	/**
-	 * An unknown contract id is 404 and writes nothing.
 	 *
-	 * @return void
+	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
-	public function testTransitionOnUnknownContractReturnsNotFound(): void {
+	public function testCreateFromAWonLeadFillsTheTermAndNamesTheLead(): void {
 		$this->signIn();
-		$this->withBody(['status' => 'active']);
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->objects->seed('c-1', 'salesContract', ['contractNumber' => 'CON-'.date('Y').'-0001', 'status' => 'active', 'ownerId' => 'owner-1']);
+		$this->withBody(body: ['title' => 'Onderhoud', 'clientRef' => 'client-1', 'value' => 5200, 'sourceLeadRef' => 'lead-1', '_route' => 'x']);
 
-		$response = $this->buildController($this->objects)->transition(id: 'nope');
+		$response = $this->buildController(store: $this->objects)->create();
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertSame(['message' => 'Contract not found'], $response->getData());
-		$this->assertSame([], $this->objects->saves);
-	}//end testTransitionOnUnknownContractReturnsNotFound()
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$saved = end($this->objects->saves);
+		$this->assertSame(expected: 'draft', actual: $saved['status']);
+		$this->assertSame(expected: 'client-1', actual: $saved['clientRef']);
+		$this->assertSame(expected: 5200, actual: $saved['valuePerInterval']);
+		$this->assertSame(expected: 5200, actual: $saved['value']);
+		$this->assertSame(expected: 'lead-1', actual: $saved['sourceLeadRef']);
+		$this->assertSame(expected: date('Y-m-d'), actual: $saved['startDate']);
+		$this->assertNotSame(expected: 'CON-'.date('Y').'-0001', actual: $saved['contractNumber']);
+		$this->assertArrayNotHasKey(key: '_route', array: $saved);
+	}//end testCreateFromAWonLeadFillsTheTermAndNamesTheLead()
 
 	/**
-	 * A caller who neither owns the contract nor sits in a privileged group is
-	 * refused with 403 and the contract is untouched.
+	 * A start date and a value per interval that are given are kept.
 	 *
 	 * @return void
 	 */
-	public function testTransitionByAnUnrelatedUserIsForbidden(): void {
-		$this->signIn(uid: 'intruder');
-		$this->groupManager->method('isInGroup')->willReturn(false);
-		$this->objects->seed('c-1', 'salesContract', ['status' => 'draft', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'active']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-1');
-
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame(['message' => 'Forbidden'], $response->getData());
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('draft', $this->objects->store['c-1']['status']);
-	}//end testTransitionByAnUnrelatedUserIsForbidden()
-
-	/**
-	 * A legal transition (draft -> active) returns 200 with the saved contract
-	 * and persists the new status.
-	 *
-	 * @return void
-	 */
-	public function testTransitionAppliesALegalEdgeAndPersistsIt(): void {
+	public function testCreateKeepsAGivenTerm(): void {
 		$this->signIn();
-		$this->objects->seed('c-2', 'salesContract', ['status' => 'draft', 'ownerId' => 'owner-1', 'title' => 'Support']);
-		$this->withBody(['status' => 'active']);
+		$this->groupManager->method('isInGroup')->willReturn(true);
+		$this->withBody(body: ['title' => 'Support', 'clientRef' => 'client-1', 'value' => 100, 'valuePerInterval' => 80, 'startDate' => '2027-01-01']);
 
-		$response = $this->buildController($this->objects)->transition(id: 'c-2');
+		$this->buildController(store: $this->objects)->create();
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$data = $response->getData();
-		$this->assertSame('active', $data['status']);
-		$this->assertSame('Support', $data['title']);
-		$this->assertSame('active', $this->objects->store['c-2']['status']);
-		$this->assertCount(1, $this->objects->saves);
-	}//end testTransitionAppliesALegalEdgeAndPersistsIt()
-
-	/**
-	 * A transition out of a terminal state is rejected with 422 and nothing is
-	 * written.
-	 *
-	 * @return void
-	 */
-	public function testTransitionOutOfATerminalStateIsRejectedAndNotPersisted(): void {
-		$this->signIn();
-		$this->objects->seed('c-3', 'salesContract', ['status' => 'churned', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'active']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-3');
-
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('terminal state', $response->getData()['message']);
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('churned', $this->objects->store['c-3']['status']);
-	}//end testTransitionOutOfATerminalStateIsRejectedAndNotPersisted()
-
-	/**
-	 * A status outside the schema enum is rejected with 422 and not persisted.
-	 *
-	 * @return void
-	 */
-	public function testTransitionToAnUnknownStatusIsRejectedAndNotPersisted(): void {
-		$this->signIn();
-		$this->objects->seed('c-4', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'archived']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-4');
-
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('Unknown contract status', $response->getData()['message']);
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('active', $this->objects->store['c-4']['status']);
-	}//end testTransitionToAnUnknownStatusIsRejectedAndNotPersisted()
-
-	/**
-	 * `expiring` is reserved for the renewal engine — a caller-driven request
-	 * for it is rejected with 422 and not persisted.
-	 *
-	 * @return void
-	 */
-	public function testTransitionToExpiringIsReservedForTheEngine(): void {
-		$this->signIn();
-		$this->objects->seed('c-5', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'expiring']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-5');
-
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('renewal engine', $response->getData()['message']);
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('active', $this->objects->store['c-5']['status']);
-	}//end testTransitionToExpiringIsReservedForTheEngine()
-
-	/**
-	 * `renewed` without a won renewal lead is rejected with 422, no successor
-	 * draft is created and nothing is persisted.
-	 *
-	 * @return void
-	 */
-	public function testTransitionToRenewedWithoutAWonLeadIsRejected(): void {
-		$this->signIn();
-		$this->objects->seed('c-6', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'renewed']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-6');
-
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('won renewal lead', $response->getData()['message']);
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('active', $this->objects->store['c-6']['status']);
-	}//end testTransitionToRenewedWithoutAWonLeadIsRejected()
-
-	/**
-	 * `cancelled` without a cancellation reason is rejected with 422 and not
-	 * persisted.
-	 *
-	 * @return void
-	 */
-	public function testTransitionToCancelledWithoutAReasonIsRejected(): void {
-		$this->signIn();
-		$this->objects->seed('c-7', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
-		$this->withBody(['status' => 'cancelled']);
-
-		$response = $this->buildController($this->objects)->transition(id: 'c-7');
-
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
-		$this->assertStringContainsString('cancellationReason', $response->getData()['message']);
-		$this->assertSame([], $this->objects->saves);
-		$this->assertSame('active', $this->objects->store['c-7']['status']);
-	}//end testTransitionToCancelledWithoutAReasonIsRejected()
-
-	/**
-	 * Against an ObjectService declaring the upstream `find()` signature, the
-	 * contract lookup must still resolve an existing contract — the endpoint
-	 * may not answer 404 for a row that is present.
-	 *
-	 * @return void
-	 */
-	public function testTransitionResolvesTheContractAgainstTheUpstreamFindSignature(): void {
-		$store = $this->buildUpstreamSignatureStore();
-		$store->seed('c-8', 'salesContract', ['status' => 'draft', 'ownerId' => 'owner-1']);
-		$this->signIn();
-		$this->withBody(['status' => 'active']);
-
-		$response = $this->buildController($store)->transition(id: 'c-8');
-
-		// ⚠️ This assertion used to sit behind
-		// `if ($response->getStatus() === 404) { markTestSkipped(<the bug>); }`.
-		// A conditional self-skip whose condition IS the defect can never fail:
-		// it was green for the whole life of the bug and would have gone green
-		// again once fixed, so it reported "pass" in both worlds and the
-		// security control it protects never ran. The skip is removed; the
-		// assertion now stands on its own.
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('active', $response->getData()['status']);
-	}//end testTransitionResolvesTheContractAgainstTheUpstreamFindSignature()
+		$saved = end($this->objects->saves);
+		$this->assertSame(expected: '2027-01-01', actual: $saved['startDate']);
+		$this->assertSame(expected: 80, actual: $saved['valuePerInterval']);
+		$this->assertSame(expected: 80, actual: $saved['value']);
+	}//end testCreateKeepsAGivenTerm()
 
 	/**
 	 * Unauthenticated renewal metrics are refused with 401.
@@ -720,4 +595,46 @@ class ContractControllerTest extends TestCase {
 		$this->assertSame(0, $response->getData()['churned']);
 		$this->assertSame(0.0, $response->getData()['churnedMrr']);
 	}//end testRenewalMetricsExcludesSoftDeletedContracts()
+	/**
+	 * The figures endpoint answers the contract's figures to its owner.
+	 *
+	 * @return void
+	 */
+	public function testFiguresReadTheContract(): void {
+		$this->signIn();
+		$this->objects->seed('c-9', 'salesContract', ['status' => 'expiring', 'ownerId' => 'owner-1', 'billingInterval' => 'annual', 'valuePerInterval' => 42000]);
+
+		$response = $this->buildController($this->objects)->figures(id: 'c-9');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(3500.0, $response->getData()['monthlyValue']);
+	}//end testFiguresReadTheContract()
+
+	/**
+	 * A stranger gets no figures.
+	 *
+	 * @return void
+	 */
+	public function testFiguresAreRefusedToAStranger(): void {
+		$this->signIn(uid: 'intruder');
+		$this->groupManager->method('isInGroup')->willReturn(false);
+		$this->objects->seed('c-9', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
+
+		$response = $this->buildController($this->objects)->figures(id: 'c-9');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testFiguresAreRefusedToAStranger()
+
+	/**
+	 * Without a session the figures are refused.
+	 *
+	 * @return void
+	 */
+	public function testFiguresRequireAuthentication(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$response = $this->buildController($this->objects)->figures(id: 'c-9');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testFiguresRequireAuthentication()
 }//end class

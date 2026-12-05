@@ -30,7 +30,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
+ * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  *     is a real class-string, but with IFlowNode unresolvable psalm reads the
  *     ::class literals as mixed and rejects the narrowing.
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
+ * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
  */
 class PipelinqFlowNodeListener implements IEventListener {
 
@@ -78,6 +78,10 @@ class PipelinqFlowNodeListener implements IEventListener {
 		// builder never offers it, and a flow declaring its type is refused at
 		// save with "the node does not exist on this instance".
 		ProvisionContactIdentityNode::class,
+		// The steps of the declared hand-over actions (object-actions-declared-and-run 5.4).
+		ConvertRequestToCaseNode::class,
+		SendContractToInvoicingNode::class,
+		ConvertTicketToWooRequestNode::class,
 	];
 
 	/**
@@ -86,7 +90,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 	 * @param ContainerInterface $container Resolves each node.
 	 * @param LoggerInterface $logger The logger.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -101,7 +105,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof RegisterFlowNodesEvent === false) {
@@ -129,7 +133,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 	 *
 	 * @return array<int, class-string>
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-a-watch-runs-on-an-openregister-flow-schedule-and-never-on-a-job-of-ours
 	 */
 	public static function nodeClasses(): array {
 		return self::NODES;

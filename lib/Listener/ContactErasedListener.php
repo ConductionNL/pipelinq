@@ -37,7 +37,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
  */
 
 declare(strict_types=1);
@@ -47,8 +47,8 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\Pipelinq\Service\ClientManagementIntegration;
-use OCA\Pipelinq\Service\SchemaMapService;
+use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
+use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -57,19 +57,19 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
  */
 class ContactErasedListener implements IEventListener {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ClientManagementIntegration $integration Erases the consent history.
-	 * @param SchemaMapService            $schemaMap   Tells a contact from other objects.
+	 * @param ClientManagementIntegrationInterface $integration Erases the consent history.
+	 * @param SchemaMapServiceInterface            $schemaMap   Tells a contact from other objects.
 	 */
 	public function __construct(
-		private readonly ClientManagementIntegration $integration,
-		private readonly SchemaMapService $schemaMap,
+		private readonly ClientManagementIntegrationInterface $integration,
+		private readonly SchemaMapServiceInterface $schemaMap,
 	) {
 	}//end __construct()
 
@@ -80,8 +80,8 @@ class ContactErasedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
-	 * @spec openspec/changes/erase-on-soft-delete/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-contact-erasure-keeps-the-opt-out-in-integriq-req-cii-005
+	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
 	 */
 	public function handle(Event $event): void {
 		$object = $this->erasedObject(event: $event);
@@ -108,7 +108,7 @@ class ContactErasedListener implements IEventListener {
 	 *
 	 * @return ObjectEntity|null The object, or null.
 	 *
-	 * @spec openspec/changes/erase-on-soft-delete/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
+	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
 	 */
 	private function erasedObject(Event $event): ?ObjectEntity {
 		if ($event instanceof ObjectDeletedEvent) {

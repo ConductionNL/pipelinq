@@ -74,7 +74,7 @@ existing Segment's name, description, audience or rule tree, re-validating
 the rule tree with `SegmentService.validateRules()` before persisting exactly
 as `POST /api/segments` does. It SHALL also expose `POST /api/segments/preview`
 to validate and estimate a rule tree that has not been persisted yet — the
-call SegmentBuilder's live-validation and debounced size-estimate need before
+call the segment form's live-validation and debounced size-estimate need before
 a Segment has an id to call `POST /api/segments/{id}/size` against.
 
 #### Scenario: PATCH updates a Segment after re-validation

@@ -36,7 +36,9 @@ Skill-based routing enables intelligent work distribution by matching requests t
 | `isAvailable` | boolean | -- | No | true |
 
 ---
+
 ## Requirements
+
 ### Requirement: Skill Definition Entity [Enterprise]
 
 The system SHALL support defining skills as OpenRegister objects. Skills represent areas of expertise that can be assigned to agents and matched to request categories for routing. Each skill SHALL be stored with `@type` set to `schema:DefinedTerm`.
@@ -216,3 +218,34 @@ Operations for skill-routing suggestion panel MUST tolerate missing, empty, or m
 - THEN it MUST return a safe default or a validation result
 - AND it MUST NOT raise an unhandled exception
 
+### Requirement: Team today shows each colleague once, by name
+
+`GET /api/routing/team-load` MUST return one row per agent profile user id, the first profile read when there are more. A row's `displayName` MUST be the profile's `displayName`, else the Nextcloud user's display name, else the user id.
+
+#### Scenario: A profile without a display name
+- GIVEN an agent profile for user `fatma.yildiz` without `displayName`, and that Nextcloud user is named "Fatma Yildiz"
+- WHEN the queue's Team today card reads the team load
+- THEN the row reads "Fatma Yildiz"
+
+#### Scenario: Two profiles for one colleague
+- GIVEN two agent profiles with user id `fatma`
+- WHEN the team load is read
+- THEN it holds one row for `fatma`, from the first profile
+
+### Requirement: Suggested agents appear only where a ticket can be routed
+The ticket page SHALL show the suggested agents section for a ticket that can be routed, and SHALL NOT show it for a contact moment (ticketType `interaction`). A colleague whom the suggestions API refuses (403) SHALL see no suggestions rather than an error.
+
+#### Scenario: A contact moment shows no suggested agents
+- GIVEN a ticket with ticketType `interaction`
+- WHEN its page opens
+- THEN the Suggested agents section is not rendered
+
+#### Scenario: A request still shows suggested agents
+- GIVEN a ticket with ticketType `request`
+- WHEN its page opens
+- THEN the Suggested agents section is rendered
+
+#### Scenario: A refused colleague sees no error
+- GIVEN the suggestions API answers 403
+- WHEN the panel loads
+- THEN no alert is shown and the panel shows its empty state

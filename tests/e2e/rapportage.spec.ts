@@ -6,7 +6,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoAppRoute } from './helpers/pipelinq.ts'
+import { gotoAppRoute, openReportCard } from './helpers/pipelinq.ts'
 
 test.describe('Rapportage (Reporting)', () => {
 	// This raise was taken when every test here ran openApp() — booting the
@@ -141,11 +141,7 @@ test.describe('Rapportage (Reporting)', () => {
 		// line navigated straight off it.
 		await gotoAppRoute(page, '/reports')
 
-		await page
-			.getByTestId('cn-report-card')
-			.filter({ hasText: /Channel analytics|Kanaalanalyse/i })
-			.first()
-			.click()
+		await openReportCard(page, /Channel analytics|Kanaalanalyse/i)
 
 		await expect(page).toHaveURL(/rapportage\/channels/, { timeout: 10000 })
 		await expect(
@@ -160,11 +156,7 @@ test.describe('Rapportage (Reporting)', () => {
 		// line navigated straight off it.
 		await gotoAppRoute(page, '/reports')
 
-		await page
-			.getByTestId('cn-report-card')
-			.filter({ hasText: /Agent performance|Agentprestaties/i })
-			.first()
-			.click()
+		await openReportCard(page, /Staff performance|Agent performance|Agentprestaties|Medewerkerprestaties/i)
 
 		await expect(page).toHaveURL(/rapportage\/agents/, { timeout: 10000 })
 		await expect(
@@ -190,7 +182,7 @@ test.describe('Rapportage (Reporting)', () => {
 			'Reporting',
 			'Contact reporting',
 			'Channel analytics',
-			'Agent performance',
+			'Staff performance',
 			'Forecast',
 			'Loyalty reporting',
 			'Campaign report',

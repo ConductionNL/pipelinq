@@ -1,18 +1,8 @@
 ---
-status: not-implemented
+status: done
 ---
 
 # time-entry-mobile Specification
-
-> **Not implemented in pipelinq.** The front matter said `status: done`; nothing
-> here is built. `TimerMobile.vue`, `useOfflineTimer` and `useSyncQueue` — named
-> by the scenarios below — do not exist in `src/`, there is no `.webmanifest`
-> anywhere in the tree, and there is no IndexedDB buffer or sync queue. The only
-> time-related code in this app is the WIP hand-off to Shillinq
-> (`lib/Controller/TimeEntryWipController.php`,
-> `lib/Service/TimeBillingHandoffService.php`), which is a different capability;
-> `lib/Settings/register.d/90-time-wip.json:17` records that "capture
-> (timer/grid) is owned by OpenRegister's time-tracker leaf per ADR-022".
 
 ## Purpose
 Provides a mobile, installable PWA timer that captures hours offline and submits them to the OpenRegister time-tracker leaf rather than a Pipelinq schema. The mobile-specific layer is limited to a PWA shell, an IndexedDB offline buffer, and a sync queue that idempotently flushes buffered captures to the leaf on reconnect, renders responsively with touch-sized controls, and attaches optional GPS as leaf capture metadata.
@@ -24,7 +14,7 @@ leaf's capture endpoints; Pipelinq SHALL NOT introduce or extend a `timeEntry`
 schema for the mobile path (hydra ADR-022).
 
 #### Scenario: Buffered entries submit to the leaf on reconnect
-@e2e exclude not implemented: no offline buffer or sync queue exists in src/ — nothing renders for a browser to drive. Re-tag when a mobile timer is built here.
+@e2e tests/e2e/mobile-timer.spec.ts
 
 - **GIVEN** a user starts/pauses/stops the timer on a mobile browser with no
   network
@@ -37,19 +27,24 @@ schema for the mobile path (hydra ADR-022).
 
 ### Requirement: REQ-002 — PWA shell and offline buffering are the only mobile-specific code
 
-The mobile-specific layer SHALL consist of a PWA shell, an IndexedDB offline
-buffer, and a sync queue; it SHALL NOT contain a parallel timer engine or
-capture data model.
+The mobile-specific layer SHALL consist of a PWA shell, an offline buffer and a sync queue; it SHALL NOT contain a parallel timer engine or capture data model. The offline buffer and sync queue SHALL be the generic nextcloud-vue composable `useOfflineQueue` (IndexedDB-backed, one idempotency key per pending write, flushed on the `online` event), so any app can reuse it; pipelinq SHALL NOT keep a time-specific copy. The mobile timer page SHALL show how many entries are waiting to be sent while offline.
 
 #### Scenario: Offline buffer + sync queue wrap the leaf capture action
-@e2e exclude not implemented: TimerMobile.vue, useOfflineTimer and useSyncQueue named by this scenario do not exist anywhere in src/. Re-tag when a mobile timer is built here.
+@e2e tests/e2e/mobile-timer.spec.ts
 
-- **GIVEN** the mobile timer view `TimerMobile.vue`
+- **GIVEN** the mobile timer page
 - **WHEN** the user records time offline
-- **THEN** `useOfflineTimer` SHALL buffer the events in IndexedDB
-- **AND** `useSyncQueue` SHALL flush them to the leaf on the `online` event
-- **AND** the timer state/duration semantics SHALL match the leaf's, not a
-  pipelinq-local definition.
+- **THEN** `useOfflineQueue` SHALL keep each capture in IndexedDB with an idempotency key
+- **AND** SHALL flush them to the leaf on the `online` event
+- **AND** the timer state/duration semantics SHALL match the leaf's, not a pipelinq-local definition.
+
+#### Scenario: Pending entries are visible
+@e2e tests/e2e/mobile-timer.spec.ts
+
+- **GIVEN** the user recorded three entries without a connection
+- **WHEN** they look at the mobile timer page
+- **THEN** it says "3 entries waiting to be sent"
+- **AND** after the connection returns and the queue is flushed it no longer shows the line
 
 ### Requirement: REQ-003 — Mobile view meets touch + responsive targets
 
@@ -57,9 +52,9 @@ The mobile timer view SHALL render without horizontal scrolling at 375 px and
 768 px and provide touch targets of at least 48×48 px.
 
 #### Scenario: Responsive, installable mobile timer
-@e2e exclude not implemented: there is no PWA manifest in the tree and no mobile timer view to size. Re-tag when a mobile timer is built here.
+@e2e tests/e2e/mobile-timer.spec.ts
 
-- **GIVEN** the PWA manifest and `TimerMobile.vue`
+- **GIVEN** the PWA manifest and the mobile timer page
 - **WHEN** loaded on a mobile viewport ≤768 px or in `standalone` display mode
 - **THEN** the view SHALL render full-viewport with ≥48×48 px Start/Pause/Stop
   targets and an offline status banner
@@ -71,7 +66,7 @@ When GPS is granted, the captured location SHALL be attached to the leaf capture
 as metadata; Pipelinq SHALL NOT add a schema field for it.
 
 #### Scenario: GPS attaches to the leaf capture
-@e2e exclude not implemented: there is no capture path to attach coordinates to; GPS capture exists nowhere in src/. Re-tag when a mobile timer is built here.
+@e2e exclude device geolocation read once at Start; covered by Vitest tests/vitest/timerLocation.spec.js and mobileTimer.spec.js
 
 - **GIVEN** the user has granted location permission and GPS capture is enabled
 - **WHEN** the timer starts

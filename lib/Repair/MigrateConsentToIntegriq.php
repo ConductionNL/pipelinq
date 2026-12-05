@@ -21,14 +21,14 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
-use OCA\Pipelinq\Service\ConsentMigrationService;
+use OCA\Pipelinq\Kernel\Contracts\ConsentMigrationServiceInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -37,18 +37,18 @@ use Throwable;
 /**
  * Runs the consent migration once per upgrade; it is idempotent.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
  */
 class MigrateConsentToIntegriq implements IRepairStep {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ConsentMigrationService $migration The migration.
+	 * @param ConsentMigrationServiceInterface $migration The migration.
 	 * @param LoggerInterface         $logger    Logs a failed run.
 	 */
 	public function __construct(
-		private readonly ConsentMigrationService $migration,
+		private readonly ConsentMigrationServiceInterface $migration,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -58,7 +58,7 @@ class MigrateConsentToIntegriq implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function getName(): string {
 		return 'Move pipelinq consent records into integriq (opt-out-before-send)';
@@ -71,7 +71,7 @@ class MigrateConsentToIntegriq implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function run(IOutput $output): void {
 		try {

@@ -373,13 +373,23 @@ export async function navClick(
  * strip (src/manifest.json, page id `Tickets`).
  */
 export async function clickQuickFilter(page: Page, label: string): Promise<void> {
-	const tab = page
-		.locator('#content-vue')
-		.getByRole('tab', { name: label, exact: true })
+	const content = page.locator('#content-vue')
+	// The board look (nextcloud-vue 2.25x) paints the strip as toggle buttons
+	// in a "Quick filters" group, marked with aria-pressed; the classic look
+	// paints tabs marked with aria-selected. Accept either.
+	const chip = content
+		.getByRole('group', { name: 'Quick filters' })
+		.getByRole('button', { name: label, exact: true })
 		.first()
-	await expect(tab).toBeVisible({ timeout: 10000 })
-	await tab.click()
-	await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	const tab = content.getByRole('tab', { name: label, exact: true }).first()
+	const control = chip.or(tab).first()
+	await expect(control).toBeVisible({ timeout: 10000 })
+	await control.click()
+	if ((await control.getAttribute('role')) === 'tab') {
+		await expect(control).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	} else {
+		await expect(control).toHaveAttribute('aria-pressed', 'true', { timeout: 10000 })
+	}
 }
 
 /**
@@ -408,6 +418,18 @@ export async function clickQuickFilter(page: Page, label: string): Promise<void>
  * `#content-vue` — so both the toggle click and the field lookup are page-wide.
  */
 export async function openIndexSearch(page: Page): Promise<Locator> {
+	// The board look of CnActionsBar (nextcloud-vue 2.25x) draws the search
+	// field inline under the quick filters, "Search in this list", and offers
+	// no "Search and columns" toggle any more. Use that field when it is there.
+	const inline = page
+		.locator('#content-vue input.cn-actions-bar__search-input')
+		.first()
+	try {
+		await inline.waitFor({ state: 'visible', timeout: 10000 })
+		return inline
+	} catch {
+		// No inline field: the classic look with the sidebar search below.
+	}
 	const field = page
 		.locator('.app-sidebar input.input-field__input[type="text"]')
 		.first()
@@ -449,9 +471,14 @@ export async function openActionsOverflow(page: Page): Promise<void> {
 	// (set on the NcActions in CnActionsBar) but only survives if NcActions keeps
 	// a single root node to inherit the attribute onto; the accessible name comes
 	// from `menu-name="Actions"` with `force-name`, which is NC's contract.
+	// A detail page draws its menu in the page head (`cn-detail-page-actions`,
+	// labelled "More" under the board look); its tab strip has an "Actions"
+	// menu of its own, so the head menu is matched first.
 	const toggle = page
-		.locator('#content-vue [data-testid="cn-actions"] button')
+		.locator('#content-vue [data-testid="cn-detail-page-actions"] button')
 		.first()
+		.or(page.locator('#content-vue button[data-testid="cn-detail-page-actions"]').first())
+		.or(page.locator('#content-vue [data-testid="cn-actions"] button').first())
 		.or(
 			page
 				.locator('#content-vue')
@@ -474,6 +501,16 @@ export async function clickHeaderAction(
 	page: Page,
 	label: string | RegExp,
 ): Promise<void> {
+	// A page whose manifest declares header buttons draws the action in the
+	// page head (`cn-index-header-button-<action>`); use that when it is there.
+	const headButton = page
+		.locator('#content-vue [data-testid^="cn-index-header-button-"]')
+		.filter({ hasText: label })
+		.first()
+	if (await headButton.isVisible().catch(() => false)) {
+		await headButton.click()
+		return
+	}
 	await openActionsOverflow(page)
 	// NcActionButton renders `<li class="action"><button class="action-button">`,
 	// and NcActions teleports the popover to the document body — so the entry is
@@ -600,4 +637,20 @@ export async function assertAppShellServed(
 	expect(response?.status(), 'app must be served, not an NC error page').toBe(200)
 	await expect(nextcloudErrorPage(page)).toHaveCount(0)
 	await expect(page.locator('#content-vue')).toBeVisible({ timeout: 15000 })
+}
+
+/**
+ * Open one report from the Reports page.
+ *
+ * The Reports page draws each report as a card (`cn-report-card`) with an
+ * Open link (`cn-report-open`); the card body itself does not navigate. Find
+ * the card by its title and follow its Open link.
+ *
+ * @param page  The page, on /reports.
+ * @param title The card's title, as text or pattern.
+ */
+export async function openReportCard(page: Page, title: string | RegExp): Promise<void> {
+	const card = page.getByTestId('cn-report-card').filter({ hasText: title }).first()
+	await expect(card).toBeVisible({ timeout: 15000 })
+	await card.getByTestId('cn-report-open').click()
 }

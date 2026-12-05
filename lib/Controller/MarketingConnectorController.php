@@ -24,7 +24,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+ * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
  */
 
 declare(strict_types=1);
@@ -33,21 +33,20 @@ namespace OCA\Pipelinq\Controller;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\Matomo\MatomoReportService;
-use OCA\Pipelinq\Service\Social\ConnectionAuditService;
+use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The Matomo report and the connection audit.
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+ * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
  */
 class MarketingConnectorController extends Controller {
 
@@ -59,26 +58,37 @@ class MarketingConnectorController extends Controller {
 	public const DEFAULT_WINDOW_DAYS = 28;
 
 	/**
+	 * Days per period of the sales overview's period control, as the
+	 * commercial figures count them.
+	 *
+	 * @var array<string, int>
+	 */
+	public const PERIOD_DAYS = [
+		'week' => 7,
+		'month' => 30,
+		'quarter' => 90,
+		'year' => 365,
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $appName App name.
 	 * @param IRequest $request Request.
-	 * @param MatomoReportService $matomo The Matomo reader.
-	 * @param ConnectionAuditService $audit The connection audit.
+	 * @param MatomoReportServiceInterface $matomo The Matomo reader.
+	 * @param ConnectionAuditServiceInterface $audit The connection audit.
 	 * @param ITimeFactory $time Time factory for the default window.
-	 * @param IUserSession $userSession Session.
-	 * @param ObjectOwnerAccessPolicy $policy CRM privilege check.
+	 * @param CrmPrivilegeCheck $privilege The session user and the CRM privilege check.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly MatomoReportService $matomo,
-		private readonly ConnectionAuditService $audit,
+		private readonly MatomoReportServiceInterface $matomo,
+		private readonly ConnectionAuditServiceInterface $audit,
 		private readonly ITimeFactory $time,
-		private readonly IUserSession $userSession,
-		private readonly ObjectOwnerAccessPolicy $policy,
+		private readonly CrmPrivilegeCheck $privilege,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -91,11 +101,11 @@ class MarketingConnectorController extends Controller {
 	 *
 	 * @return JSONResponse `{connected, reason, from, to, campaigns[], referrerTypes[], goals}`.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
 	#[NoAdminRequired]
 	public function matomo(?string $from = null, ?string $to = null): JSONResponse {
-		$refusal = $this->refuseUnprivileged();
+		$refusal = $this->privilege->refusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -106,17 +116,56 @@ class MarketingConnectorController extends Controller {
 	}//end matomo()
 
 	/**
+	 * The site visits for one period of the sales overview, and for the period before.
+	 *
+	 * The window ends today and spans the period's days, so the visits stand
+	 * beside the pipeline figures the same page counts for that period.
+	 *
+	 * @param string $period `week`, `month`, `quarter` or `year`.
+	 *
+	 * @return JSONResponse `{connected, reason, from, to, visits, period, previousPeriod: {from, to, visits}}`, or 400.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	#[NoAdminRequired]
+	public function siteVisits(string $period = 'month'): JSONResponse {
+		$refusal = $this->privilege->refusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$days = (self::PERIOD_DAYS[$period] ?? null);
+		if ($days === null) {
+			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$today         = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		$start         = $today->modify('-' . ($days - 1) . ' days');
+		$previousEnd   = $start->modify('-1 day');
+		$previousStart = $previousEnd->modify('-' . ($days - 1) . ' days');
+
+		$current  = $this->matomo->visits(from: $start->format('Y-m-d'), to: $today->format('Y-m-d'));
+		$previous = ['visits' => null, 'from' => $previousStart->format('Y-m-d'), 'to' => $previousEnd->format('Y-m-d')];
+		if (($current['connected'] ?? false) === true) {
+			$read     = $this->matomo->visits(from: $previous['from'], to: $previous['to']);
+			$previous = ['visits' => ($read['visits'] ?? null), 'from' => $previous['from'], 'to' => $previous['to']];
+		}
+
+		return new JSONResponse($current + ['period' => $period, 'previousPeriod' => $previous]);
+	}//end siteVisits()
+
+	/**
 	 * The stored connection audit, and optionally a fresh run of it.
 	 *
 	 * @param string $refresh `true` to re-run the audit before answering.
 	 *
 	 * @return JSONResponse `{rows[], summary}`.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons
 	 */
 	#[NoAdminRequired]
 	public function connectionAudit(string $refresh = 'false'): JSONResponse {
-		$refusal = $this->refuseUnprivileged();
+		$refusal = $this->privilege->refusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -166,22 +215,4 @@ class MarketingConnectorController extends Controller {
 
 		return new DateTimeImmutable((trim($value) . 'T00:00:00'), new DateTimeZone('UTC'));
 	}//end day()
-
-	/**
-	 * Refuse a caller without the CRM privilege.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
-	 */
-	private function refuseUnprivileged(): ?JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->policy->isPrivileged(uid: $user->getUID()) === false) {
-			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end refuseUnprivileged()
 }//end class
