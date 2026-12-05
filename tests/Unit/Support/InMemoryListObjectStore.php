@@ -51,6 +51,13 @@ class InMemoryListObjectStore extends ListObjectStore {
 	public array $writes = [];
 
 	/**
+	 * How many times findAll() was called, per schema.
+	 *
+	 * @var array<string, int>
+	 */
+	public array $reads = [];
+
+	/**
 	 * Next generated id.
 	 *
 	 * @var int
@@ -105,6 +112,7 @@ class InMemoryListObjectStore extends ListObjectStore {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	public function findAll(string $schemaSlug, array $filters = []): array {
+		$this->reads[$schemaSlug] = (($this->reads[$schemaSlug] ?? 0) + 1);
 		$out = [];
 		foreach (($this->rows[$schemaSlug] ?? []) as $row) {
 			$matches = true;
