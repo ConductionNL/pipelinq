@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Eight households and four organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn, Bakkerij Het Korenveld) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds twelve leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); nine quotes with their lines (six sent and waiting for an answer, three accepted; the six are the list on board zuidwaard/LpSales) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast, except four clients only sales sees (Ingrid de Boer, Frank van Dam, Esther Smit and Bakkerij Het Korenveld, each with a lead and a sent quote), which are written here; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
 	"groups": [
 		{
 			"group": "sales",
@@ -443,6 +443,91 @@
 				"language": "nl",
 				"correspondenceLanguage": "nl",
 				"description": "Autogarage met werkplaats en showroom."
+			}
+		},
+		{
+			"key": "zw-client-deboer",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Ingrid de Boer",
+				"type": "person",
+				"email": "ingrid.deboer@example.nl",
+				"contactsUid": "example-set-zuidwaard-deboer",
+				"address": "Schoolstraat 22, 2999DE Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:lotte.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Wil van het gas af en tegelijk zonnepanelen. Twee keer gebeld over de offerte, geen gehoor."
+			}
+		},
+		{
+			"key": "zw-client-vandam",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Frank van Dam",
+				"type": "person",
+				"email": "frank.vandam@example.nl",
+				"contactsUid": "example-set-zuidwaard-vandam",
+				"address": "Kerkweg 8, 2998AC Westerdrecht",
+				"place": "Westerdrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Kiest tussen een hybride warmtepomp nu of volledig elektrisch over een paar jaar."
+			}
+		},
+		{
+			"key": "zw-client-smit",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Esther Smit",
+				"type": "person",
+				"email": "esther.smit@example.nl",
+				"contactsUid": "example-set-zuidwaard-smit",
+				"address": "Lindelaan 17, 2999DF Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Verbouwt de begane grond en wil meteen vloerverwarming met een warmtepomp."
+			}
+		},
+		{
+			"key": "zw-client-korenveld",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Bakkerij Het Korenveld",
+				"type": "organization",
+				"email": "info@hetkorenveld.example.nl",
+				"contactsUid": "example-set-zuidwaard-korenveld",
+				"address": "Marktplein 4, 2999CL Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"legalForm": "eenmanszaak",
+				"description": "Warme bakker met winkel en bakkerij; plat dak van 400 m² en een bestelbus die elektrisch wordt."
 			}
 		},
 		{
@@ -897,6 +982,98 @@
 			}
 		},
 		{
+			"key": "zw-lead-deboer-warmtepomp",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Lucht-water warmtepomp en tien zonnepanelen Schoolstraat 22",
+				"client": "{{object:zw-client-deboer.id}}",
+				"source": "website",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 12272.73,
+				"currency": "EUR",
+				"assignee": "{{cast:lotte.uid}}",
+				"stageEnteredAt": "{{datetime:-20 11:15}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:1}}",
+				"description": "Van het gas af met een lucht-water warmtepomp van 6 kW, en tien panelen op het achterdak."
+			}
+		},
+		{
+			"key": "zw-lead-vandam-hybride",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Hybride warmtepomp Kerkweg 8",
+				"client": "{{object:zw-client-vandam.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 6570.25,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-14 15:40}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:2}}",
+				"description": "Cv-ketel is twaalf jaar oud. Wil eerst hybride, de radiatoren blijven."
+			}
+		},
+		{
+			"key": "zw-lead-smit-vloerverwarming",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Warmtepomp en vloerverwarming Lindelaan 17",
+				"client": "{{object:zw-client-smit.id}}",
+				"source": "website",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 17600,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-6 10:05}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:20}}",
+				"description": "Verbouwing van de begane grond in januari. Vloerverwarming in 65 m², lucht-water warmtepomp met boilervat."
+			}
+		},
+		{
+			"key": "zw-lead-korenveld-zonnedak",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Zonnedak 36 panelen en laadpaal bakkerij",
+				"client": "{{object:zw-client-korenveld.id}}",
+				"source": "doorverwijzing",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "normal",
+				"probability": 50,
+				"value": 20330.58,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-4 09:30}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:21}}",
+				"description": "Plat dak boven de bakkerij, ovens draaien overdag. Wil een laadpaal voor de elektrische bestelbus."
+			}
+		},
+		{
 			"key": "zw-quote-ahmed",
 			"register": "pipelinq",
 			"schema": "salesQuote",
@@ -1230,6 +1407,344 @@
 				"discount": 0,
 				"total": 2380.0,
 				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quote-deboer",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0412",
+				"title": "Warmtepomp en zonnepanelen Schoolstraat 22",
+				"lead": "{{object:zw-lead-deboer-warmtepomp.id}}",
+				"client": "{{object:zw-client-deboer.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:lotte.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 12272.73,
+				"vatAmount": 2577.27,
+				"total": 14850.0,
+				"sentAt": "{{date:-20}}",
+				"expiresAt": "{{date:1}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-deboer-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-deboer.id}}",
+				"kind": "own",
+				"name": "Lucht-water warmtepomp 6 kW",
+				"description": "Voor een tussenwoning tot 140 m², met buitenunit aan de achtergevel.",
+				"quantity": 1,
+				"unitPrice": 7022.73,
+				"discount": 0,
+				"total": 7022.73,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-deboer-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-deboer.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"kind": "catalogue",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"description": "Inclusief afvoer van de cv-ketel.",
+				"quantity": 1,
+				"unitPrice": 2250,
+				"discount": 0,
+				"total": 2250,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-deboer-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-deboer.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Zonnepaneel 430 Wp",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"quantity": 10,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 2150,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quoteline-deboer-4",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-deboer.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Montage per paneel",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"quantity": 10,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 850,
+				"sortOrder": 4
+			}
+		},
+		{
+			"key": "zw-quote-vandam",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0405",
+				"title": "Hybride warmtepomp Kerkweg 8",
+				"lead": "{{object:zw-lead-vandam-hybride.id}}",
+				"client": "{{object:zw-client-vandam.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 6570.25,
+				"vatAmount": 1379.75,
+				"total": 7950.0,
+				"sentAt": "{{date:-14}}",
+				"expiresAt": "{{date:2}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-vandam-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-vandam.id}}",
+				"product": "{{object:zw-product-wp-hybride.id}}",
+				"kind": "catalogue",
+				"name": "Hybride warmtepomp 5 kW",
+				"description": "Werkt samen met de bestaande cv-ketel.",
+				"quantity": 1,
+				"unitPrice": 4950,
+				"discount": 0,
+				"total": 4950,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-vandam-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-vandam.id}}",
+				"kind": "own",
+				"name": "Montage en inbedrijfstelling hybride warmtepomp",
+				"description": "Buitenunit op de platte aanbouw, aansluiten op de cv-ketel en de thermostaat.",
+				"quantity": 1,
+				"unitPrice": 1620.25,
+				"discount": 0,
+				"total": 1620.25,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quote-smit",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0418",
+				"title": "Warmtepomp en vloerverwarming Lindelaan 17",
+				"lead": "{{object:zw-lead-smit-vloerverwarming.id}}",
+				"client": "{{object:zw-client-smit.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 17600,
+				"vatAmount": 3696,
+				"total": 21296.0,
+				"sentAt": "{{date:-6}}",
+				"expiresAt": "{{date:24}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-smit-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-smit.id}}",
+				"product": "{{object:zw-product-wp-luchtwater.id}}",
+				"kind": "catalogue",
+				"name": "Lucht-water warmtepomp 8 kW",
+				"description": "Volledig elektrisch, ook voor warm water.",
+				"quantity": 1,
+				"unitPrice": 9850,
+				"discount": 0,
+				"total": 9850,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-smit-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-smit.id}}",
+				"product": "{{object:zw-product-boiler.id}}",
+				"kind": "catalogue",
+				"name": "Boilervat 200 liter",
+				"description": "Warm water voor een gezin van vier.",
+				"quantity": 1,
+				"unitPrice": 1450,
+				"discount": 0,
+				"total": 1450,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-smit-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-smit.id}}",
+				"product": "{{object:zw-product-montage-wp.id}}",
+				"kind": "catalogue",
+				"name": "Montage en inbedrijfstelling warmtepomp",
+				"description": "Inclusief afvoer van de cv-ketel.",
+				"quantity": 1,
+				"unitPrice": 2250,
+				"discount": 0,
+				"total": 2250,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quoteline-smit-4",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-smit.id}}",
+				"kind": "own",
+				"name": "Vloerverwarming begane grond, 65 m²",
+				"description": "Frezen in de bestaande vloer, verdeler in de meterkast, per ruimte te regelen.",
+				"quantity": 1,
+				"unitPrice": 4050,
+				"discount": 0,
+				"total": 4050,
+				"sortOrder": 4
+			}
+		},
+		{
+			"key": "zw-quote-korenveld",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0421",
+				"title": "Zonnedak en laadpaal Bakkerij Het Korenveld",
+				"lead": "{{object:zw-lead-korenveld-zonnedak.id}}",
+				"client": "{{object:zw-client-korenveld.id}}",
+				"status": "sent",
+				"version": 1,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 20330.58,
+				"vatAmount": 4269.42,
+				"total": 24600.0,
+				"sentAt": "{{date:-4}}",
+				"expiresAt": "{{date:26}}"
+			}
+		},
+		{
+			"key": "zw-quoteline-korenveld-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-korenveld.id}}",
+				"product": "{{object:zw-product-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Zonnepaneel 430 Wp",
+				"description": "Zwart paneel, 25 jaar productgarantie.",
+				"quantity": 36,
+				"unitPrice": 215,
+				"discount": 0,
+				"total": 7740,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-korenveld-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-korenveld.id}}",
+				"product": "{{object:zw-product-omvormer.id}}",
+				"kind": "catalogue",
+				"name": "Omvormer 5 kW",
+				"description": "Met app voor de opbrengst.",
+				"quantity": 2,
+				"unitPrice": 1150,
+				"discount": 0,
+				"total": 2300,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-korenveld-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-korenveld.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"kind": "catalogue",
+				"name": "Montage per paneel",
+				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
+				"quantity": 36,
+				"unitPrice": 85,
+				"discount": 0,
+				"total": 3060,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quoteline-korenveld-4",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-korenveld.id}}",
+				"kind": "own",
+				"name": "Montagesysteem plat dak",
+				"description": "Frames op het oosten en westen met ballast, zonder het dak te doorboren.",
+				"quantity": 1,
+				"unitPrice": 4380.58,
+				"discount": 0,
+				"total": 4380.58,
+				"sortOrder": 4
+			}
+		},
+		{
+			"key": "zw-quoteline-korenveld-5",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-korenveld.id}}",
+				"kind": "own",
+				"name": "Laadpaal 22 kW met installatie",
+				"description": "Aan de gevel bij de laadplaats van de bestelbus, met een eigen groep in de meterkast.",
+				"quantity": 1,
+				"unitPrice": 2850,
+				"discount": 0,
+				"total": 2850,
+				"sortOrder": 5
 			}
 		},
 		{

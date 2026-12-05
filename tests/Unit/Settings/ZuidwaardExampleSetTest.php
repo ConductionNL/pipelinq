@@ -152,10 +152,45 @@ class ZuidwaardExampleSetTest extends TestCase {
 			self::assertEqualsWithDelta(expected: $quote['subtotal'] + $quote['vatAmount'], actual: $quote['total'], delta: 0.001, message: $key);
 		}
 
-		self::assertSame(expected: 5, actual: $quotes);
+		self::assertSame(expected: 9, actual: $quotes);
 		self::assertSame(expected: 0, actual: $objects['zw-quote-ahmed']['data']['vatRate']);
 		self::assertEqualsWithDelta(expected: 4750.0, actual: $objects['zw-quote-ahmed']['data']['total'], delta: 0.001);
 	}//end testAQuoteAddsUp()
+
+	/**
+	 * Board zuidwaard/LpSales lists six quotes waiting for an answer: who, the total with VAT, sent and valid until
+	 * (in days from the board's today). The sales start page reads them live, so the set carries exactly these as sent.
+	 *
+	 * @return void
+	 */
+	public function testTheSalesStartPageListsSixQuotesWaitingForAnAnswer(): void {
+		$objects = $this->objects();
+		$sent    = [];
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] === 'salesQuote' && $object['data']['status'] === 'sent') {
+				$sent[$key] = [$object['data']['total'], $object['data']['sentAt'], $object['data']['expiresAt']];
+			}
+		}
+
+		ksort($sent);
+		self::assertSame(
+			expected: [
+				'zw-quote-ahmed'     => [4750.0, '{{date:-6}}', '{{date:24}}'],
+				'zw-quote-deboer'    => [14850.0, '{{date:-20}}', '{{date:1}}'],
+				'zw-quote-korenveld' => [24600.0, '{{date:-4}}', '{{date:26}}'],
+				'zw-quote-parkzicht' => [27965.52, '{{date:-9}}', '{{date:21}}'],
+				'zw-quote-smit'      => [21296.0, '{{date:-6}}', '{{date:24}}'],
+				'zw-quote-vandam'    => [7950.0, '{{date:-14}}', '{{date:2}}'],
+			],
+			actual: $sent
+		);
+
+		foreach (array_keys($sent) as $key) {
+			$lead = substr((string)$objects[$key]['data']['lead'], strlen('{{object:'), -strlen('.id}}'));
+			self::assertSame(expected: 'Offerte verstuurd', actual: $objects[$lead]['data']['stage'], message: $key);
+			self::assertSame(expected: $objects[$lead]['data']['client'], actual: $objects[$key]['data']['client'], message: $key);
+		}
+	}//end testTheSalesStartPageListsSixQuotesWaitingForAnAnswer()
 
 	/**
 	 * Board zuidwaard/PqLead: Ahmed Benali opened his quote in Mijn Zuidwaard the day after it was sent and has not accepted it yet.
