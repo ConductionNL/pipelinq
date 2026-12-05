@@ -265,6 +265,7 @@ const LinkSubmissionToClientModal = lazyComponent(() => import('./modals/LinkSub
 const PrintReceiptModal = lazyComponent(() => import('./modals/PrintReceiptModal.vue'), 'PrintReceiptModal')
 const SendQuoteModal = lazyComponent(() => import('./modals/SendQuoteModal.vue'), 'SendQuoteModal')
 const RecordAcceptanceModal = lazyComponent(() => import('./modals/RecordAcceptanceModal.vue'), 'RecordAcceptanceModal')
+const LogVisitModal = lazyComponent(() => import('./modals/LogVisitModal.vue'), 'LogVisitModal')
 const SendQuoteReminderModal = lazyComponent(() => import('./modals/SendQuoteReminderModal.vue'), 'SendQuoteReminderModal')
 const WebFormBindingModal = lazyComponent(() => import('./modals/WebFormBindingModal.vue'), 'WebFormBindingModal')
 const WebFormLinkFormsModal = lazyComponent(() => import('./modals/WebFormLinkFormsModal.vue'), 'WebFormLinkFormsModal')
@@ -1410,6 +1411,13 @@ const registry = {
 		component: LetterFromTemplateModal,
 		propsSchema: null,
 		_note: 'Make a letter. Target of the make-letter header action on ClientDetail and TicketDetail; reads the record id from the route.',
+	},
+
+	LogVisitModal: {
+		kind: 'modal',
+		component: LogVisitModal,
+		propsSchema: null,
+		_note: 'Log a visit from the lead page\'s More menu (board zuidwaard/PqLead keeps three buttons): LogVisitDialog, a visit contact moment on the lead and its client, an optional follow-up task. Target of the log-visit header action on LeadDetail; reads the lead id from the route.',
 	},
 
 	RecordAcceptanceModal: {
