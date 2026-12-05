@@ -36,6 +36,7 @@ namespace OCA\Pipelinq\Portal;
  *
  * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
  * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
  */
 final class PortalMessages {
 
@@ -62,6 +63,7 @@ final class PortalMessages {
 		'portalAboutLink',
 		'portalTab',
 		'portalReadAt',
+		'parentTicket',
 	];
 
 	/**
@@ -70,6 +72,7 @@ final class PortalMessages {
 	 * @return array<string, mixed> The collection declaration.
 	 *
 	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
 	 */
 	public static function collection(): array {
 		return [
@@ -94,6 +97,10 @@ final class PortalMessages {
 			'aboutField'       => 'portalAbout',
 			'aboutLinkField'   => 'portalAboutLink',
 			'tabField'         => 'portalTab',
+			// A reply names the message that opened its conversation, so
+			// the portal lists the conversation once and shows its earlier
+			// messages under the opened one.
+			'threadField'      => 'parentTicket',
 			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
 		];
 	}//end collection()

@@ -964,7 +964,8 @@
                     "portalAbout",
                     "portalAboutLink",
                     "portalTab",
-                    "portalReadAt"
+                    "portalReadAt",
+                    "parentTicket"
                 ],
                 "messageFields": {
                     "subject": "title",
@@ -976,6 +977,7 @@
                 "aboutField": "portalAbout",
                 "aboutLinkField": "portalAboutLink",
                 "tabField": "portalTab",
+                "threadField": "parentTicket",
                 "defaultSort": {
                     "field": "occurredAt",
                     "direction": "desc"

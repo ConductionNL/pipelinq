@@ -290,7 +290,17 @@ class ZuidwaardExampleSetTest extends TestCase {
 				&& ($object['data']['channel'] ?? '') === 'portal'
 		));
 
-		self::assertCount(expectedCount: 6, haystack: $messages);
+		// Eight messages in six conversations: Wilma's question of 30 November
+		// and Kees's answer of 1 December sit under Kees's message of today.
+		self::assertCount(expectedCount: 8, haystack: $messages);
+		$opened = array_filter($messages, static fn (array $m): bool => isset($m['data']['parentTicket']) === false);
+		self::assertCount(expectedCount: 6, haystack: $opened);
+		$thread = '{{object:zw-message-wilma-vraag-inbedrijfstelling.id}}';
+		$inKees = array_filter($messages, static fn (array $m): bool => ($m['data']['parentTicket'] ?? null) === $thread);
+		self::assertSame(
+			expected: ['zw-message-wilma-kees-antwoord', 'zw-message-wilma-kees-vandaag'],
+			actual: array_values(array_map(static fn (array $m): string => $m['key'], $inKees))
+		);
 		$unread = array_filter($messages, static fn (array $m): bool => isset($m['data']['portalReadAt']) === false);
 		self::assertCount(expectedCount: 2, haystack: $unread);
 
