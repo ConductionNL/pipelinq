@@ -135,6 +135,11 @@ class PartyRelationshipReader {
 	 * @return array<string, mixed>
 	 */
 	private static function item(array $row, string $label, string $other): array {
+		$direction = 'incoming';
+		if ($other === 'to') {
+			$direction = 'outgoing';
+		}
+
 		return [
 			'id' => (string) ($row['id'] ?? ($row['@self']['id'] ?? '')),
 			'label' => $label,
@@ -144,7 +149,7 @@ class PartyRelationshipReader {
 			'startDate' => $row['startDate'] ?? null,
 			'endDate' => $row['endDate'] ?? null,
 			'provenance' => $row['provenance'] ?? null,
-			'direction' => ($other === 'to') ? 'outgoing' : 'incoming',
+			'direction' => $direction,
 		];
 	}//end item()
 

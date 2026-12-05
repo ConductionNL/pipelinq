@@ -320,6 +320,10 @@
             "description": "Routes for the party panel, the blocking question and the tree."
         },
         {
+            "name": "party-relationship",
+            "description": "Reads a party's relationships from that party's side."
+        },
+        {
             "name": "portal-message",
             "description": "Receives portaliq's forwarded reply to a client's portal message."
         },
@@ -10298,6 +10302,45 @@
                         }
                     }
                 },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/parties/{partyId}/relationships": {
+            "get": {
+                "operationId": "party-relationship-index",
+                "summary": "A party's relationships, read from its own side",
+                "description": "A party's relationships, each labelled for the direction it is read from: the row's type when it starts at the party, its inverse type when it only ends there. A row and its mirror are listed once; a relationship whose end date has passed is under history. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "party-relationship"
+                ],
+                "parameters": [
+                    {
+                        "name": "partyId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contact or client uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",

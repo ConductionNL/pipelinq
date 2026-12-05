@@ -34,11 +34,11 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
-use OCA\Pipelinq\Util\PartyObjectRead;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Refuses a self-relationship and ends that do not match the type's kinds.
@@ -48,7 +48,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
  */
 class RelationshipEndsGuard implements IEventListener {
-	use PartyObjectRead;
 
 	/**
 	 * Constructor.
@@ -203,8 +202,15 @@ class RelationshipEndsGuard implements IEventListener {
 			return null;
 		}
 
-		$client = $this->readLogged(id: $id, failure: 'RelationshipEndsGuard: a client end could not be read', idKey: 'uuid');
-		if ($client === null) {
+		try {
+			$client = $this->objectService->find(id: $id)?->jsonSerialize();
+		} catch (Throwable $e) {
+			$this->logger->debug('RelationshipEndsGuard: a client end could not be read', ['uuid' => $id, 'exception' => $e->getMessage()]);
+
+			return null;
+		}
+
+		if (is_array($client) === false) {
 			return null;
 		}
 

@@ -45,7 +45,9 @@ class RelationshipEndsGuardTest extends TestCase {
 					throw new \RuntimeException('not found');
 				}
 
-				return ['id' => $id, 'type' => $clients[$id]];
+				$client = new ObjectEntity();
+				$client->setObject(['id' => $id, 'type' => $clients[$id]]);
+				return $client;
 			}
 		);
 
