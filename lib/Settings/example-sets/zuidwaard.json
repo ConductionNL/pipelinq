@@ -600,6 +600,7 @@
 				"quantity": 12,
 				"unitPrice": 215,
 				"discount": 0,
+				"vatRate": 0,
 				"total": 2580.0
 			}
 		},
@@ -614,6 +615,7 @@
 				"quantity": 1,
 				"unitPrice": 1150,
 				"discount": 0,
+				"vatRate": 0,
 				"total": 1150.0
 			}
 		},
@@ -628,6 +630,7 @@
 				"quantity": 12,
 				"unitPrice": 85,
 				"discount": 0,
+				"vatRate": 0,
 				"total": 1020.0
 			}
 		},
@@ -907,10 +910,10 @@
 				"assignee": "{{cast:joost.uid}}",
 				"paymentTerm": "30% bij opdracht, 70% na oplevering",
 				"currency": "EUR",
-				"vatRate": 21,
+				"vatRate": 0,
 				"subtotal": 4750.0,
-				"vatAmount": 997.5,
-				"total": 5747.5,
+				"vatAmount": 0.0,
+				"total": 4750.0,
 				"sentAt": "{{date:-6}}",
 				"expiresAt": "{{date:24}}"
 			}
