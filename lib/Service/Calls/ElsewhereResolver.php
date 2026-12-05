@@ -112,7 +112,8 @@ class ElsewhereResolver {
 	 */
 	private function match(object $seam, array $identifier): array {
 		try {
-			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS);
+			// The app id lets OpenRegister log a match on a reveal-only identifier (a BSN) against pipelinq.
+			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS, Application::APP_ID);
 		} catch (Throwable $e) {
 			$this->logger->warning('ElsewhereResolver: the identifier match failed', ['kind' => $identifier['kind'], 'exception' => $e->getMessage()]);
 			return [];
