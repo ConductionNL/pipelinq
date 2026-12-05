@@ -69,7 +69,7 @@ class PortalNewsNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNewsIsAPortalMessageWithTheNewsRuleKey(): void {
-		$this->assertTrue($this->notice()->tell(subjectRef: 'subject-1', title: 'Subsidie voor warmtepompen', text: 'Vanaf januari ...'));
+		$this->assertTrue($this->notice()->tell(subjectRef: 'subject-1', title: 'Subsidie voor warmtepompen', text: 'Vanaf januari ...', organisation: 'zuidwaard'));
 
 		$this->assertCount(1, $this->saved);
 		[$message, $register, $schema] = $this->saved[0];
@@ -78,6 +78,8 @@ class PortalNewsNoticeTest extends TestCase {
 		$this->assertSame('Subsidie voor warmtepompen', $message['subject']);
 		$this->assertSame('pipelinq.news', $message['ruleKey']);
 		$this->assertFalse($message['read']);
+		// Without it portaliq's tenant-scoped inbox never lists the message.
+		$this->assertSame('zuidwaard', $message['organisation']);
 	}//end testNewsIsAPortalMessageWithTheNewsRuleKey()
 
 	/**
@@ -86,10 +88,11 @@ class PortalNewsNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsWrittenWithoutAResidentOrTitleAndAFailureIsFalse(): void {
-		$this->assertFalse($this->notice()->tell(subjectRef: ' ', title: 'Nieuws', text: ''));
-		$this->assertFalse($this->notice()->tell(subjectRef: 'subject-1', title: '', text: ''));
+		$this->assertFalse($this->notice()->tell(subjectRef: ' ', title: 'Nieuws', text: '', organisation: 'zuidwaard'));
+		$this->assertFalse($this->notice()->tell(subjectRef: 'subject-1', title: '', text: '', organisation: 'zuidwaard'));
+		$this->assertFalse($this->notice()->tell(subjectRef: 'subject-1', title: 'Nieuws', text: '', organisation: ' '));
 		$this->assertSame([], $this->saved);
-		$this->assertFalse($this->notice(fails: true)->tell(subjectRef: 'subject-1', title: 'Nieuws', text: ''));
+		$this->assertFalse($this->notice(fails: true)->tell(subjectRef: 'subject-1', title: 'Nieuws', text: '', organisation: 'zuidwaard'));
 	}//end testNothingIsWrittenWithoutAResidentOrTitleAndAFailureIsFalse()
 
 	/**
@@ -100,12 +103,14 @@ class PortalNewsNoticeTest extends TestCase {
 	public function testTheCommandSendsToEachResident(): void {
 		$tester = new CommandTester(new PortalNewsCommand(notice: $this->notice()));
 
-		$this->assertSame(1, $tester->execute(['subjectRef' => ['subject-1']]));
+		$this->assertSame(1, $tester->execute(['subjectRef' => ['subject-1'], '--organisation' => 'zuidwaard']));
+		$this->assertSame(1, $tester->execute(['subjectRef' => ['subject-1'], '--title' => 'Nieuws']));
 		$this->assertSame([], $this->saved);
 
-		$this->assertSame(0, $tester->execute(['subjectRef' => ['subject-1', 'subject-2'], '--title' => 'Nieuws', '--text' => 'Tekst']));
+		$this->assertSame(0, $tester->execute(['subjectRef' => ['subject-1', 'subject-2'], '--organisation' => 'zuidwaard', '--title' => 'Nieuws', '--text' => 'Tekst']));
 		$this->assertCount(2, $this->saved);
 		$this->assertStringContainsString('sent subject-2', $tester->getDisplay());
+		$this->assertSame('zuidwaard', $this->saved[1][0]['organisation']);
 	}//end testTheCommandSendsToEachResident()
 
 	/**

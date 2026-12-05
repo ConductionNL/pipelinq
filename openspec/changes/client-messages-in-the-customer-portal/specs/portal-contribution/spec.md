@@ -81,8 +81,9 @@ conversation of Kees's message of today.
 The customer contribution MUST declare the rule key `pipelinq.news`, portaliq's news kind, so the
 portal's notification settings offer a News choice next to the e-mail per new message; the choice is
 off until the client switches it on (portaliq a-resident-opts-in-to-news, REQ-NAP-014). News from
-the organisation MUST reach the client as a portal message with that rule key
-(`occ pipelinq:portal:news <subjectRef>... --title=... [--text=...]`); portaliq e-mails it only to a
+the organisation MUST reach the client as a portal message with that rule key and the sending portal
+organisation (`occ pipelinq:portal:news <subjectRef>... --organisation=<slug> --title=... [--text=...]`;
+portaliq lists a message only in the inbox of the organisation it names); portaliq e-mails it only to a
 client who opted in. There is no SMS choice and no appointment reminder a day before: no SMS
 transport exists (Ruben, 5 Dec 2026: build only what sends; the board's SMS row is not built).
 

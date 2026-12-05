@@ -56,19 +56,21 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 	/**
 	 * Write one news message. Never throws.
 	 *
-	 * @param string $subjectRef The resident's portal subject reference.
-	 * @param string $title      The news title.
-	 * @param string $text       The news text.
+	 * @param string $subjectRef   The resident's portal subject reference.
+	 * @param string $title        The news title.
+	 * @param string $text         The news text.
+	 * @param string $organisation The portal organisation that sends it.
 	 *
 	 * @return bool Whether the message was written.
 	 *
 	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
 	 */
 	#[Override]
-	public function tell(string $subjectRef, string $title, string $text): bool {
-		$subjectRef = trim($subjectRef);
-		$title      = trim($title);
-		if ($subjectRef === '' || $title === '') {
+	public function tell(string $subjectRef, string $title, string $text, string $organisation): bool {
+		$subjectRef   = trim($subjectRef);
+		$title        = trim($title);
+		$organisation = trim($organisation);
+		if ($subjectRef === '' || $title === '' || $organisation === '') {
 			return false;
 		}
 
@@ -79,6 +81,8 @@ class PortalNewsNotice implements PortalNewsNoticeInterface {
 			'read' => false,
 			'receivedAt' => gmdate('c'),
 			'ruleKey' => PortalContributionInterface::RULE_NEWS,
+			// Portaliq's inbox shows a row only to the session of the same organisation.
+			'organisation' => $organisation,
 		];
 
 		try {

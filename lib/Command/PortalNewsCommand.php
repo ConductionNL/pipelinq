@@ -63,6 +63,7 @@ class PortalNewsCommand extends Command {
 		$this->setName(name: 'pipelinq:portal:news')
 			->setDescription('Write news to residents\' portal inboxes; e-mailed only to who switched news on.')
 			->addArgument(name: 'subjectRef', mode: InputArgument::REQUIRED | InputArgument::IS_ARRAY, description: 'The residents\' portal subject refs.')
+			->addOption(name: 'organisation', mode: InputOption::VALUE_REQUIRED, description: 'The portal organisation that sends it (its slug).')
 			->addOption(name: 'title', mode: InputOption::VALUE_REQUIRED, description: 'The news title.')
 			->addOption(name: 'text', mode: InputOption::VALUE_REQUIRED, description: 'The news text.', default: '');
 	}//end configure()
@@ -85,9 +86,20 @@ class PortalNewsCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		$organisation = trim((string)($input->getOption('organisation') ?? ''));
+		if ($organisation === '') {
+			$output->writeln('<error>Pass --organisation.</error>');
+			return Command::FAILURE;
+		}
+
 		$failed = 0;
 		foreach ((array)$input->getArgument('subjectRef') as $subjectRef) {
-			$written = $this->notice->tell(subjectRef: (string)$subjectRef, title: $title, text: (string)$input->getOption('text'));
+			$written = $this->notice->tell(
+				subjectRef: (string)$subjectRef,
+				title: $title,
+				text: (string)$input->getOption('text'),
+				organisation: $organisation
+			);
 			$output->writeln(sprintf('%s %s', ['failed', 'sent'][(int)$written], (string)$subjectRef));
 			$failed += (int)($written === false);
 		}
