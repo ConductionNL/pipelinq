@@ -269,8 +269,8 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 
 		if ($outcome === 'won') {
 			$this->transition(contract: $contract, newStatus: 'renewed');
-			$successor = $this->contractService->buildSuccessorDraft($contract);
-			$this->contractService->save($successor, null);
+			// The renew lifecycle action may already have drafted it on the save.
+			(new ContractSuccessorDrafter(contractService: $this->contractService))->draftOnce(predecessor: $contract);
 			return 'renewed';
 		}
 
