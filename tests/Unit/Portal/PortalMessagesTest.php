@@ -57,7 +57,8 @@ class PortalMessagesTest extends TestCase {
 		}
 
 		// Every field the inbox maps is one the client may read.
-		foreach (array_merge(array_values($collection['messageFields']), ['portalSender', 'portalAbout', 'portalAboutLink', 'portalTab', 'parentTicket']) as $field) {
+		$mapped = ['portalSender', 'portalAbout', 'portalAboutLink', 'portalTab', 'parentTicket'];
+		foreach (array_merge(array_values($collection['messageFields']), $mapped) as $field) {
 			$this->assertContains(needle: $field, haystack: $collection['fields']);
 		}
 	}//end testTheInboxReadsTheInteractionsPortalFieldsOnly()
