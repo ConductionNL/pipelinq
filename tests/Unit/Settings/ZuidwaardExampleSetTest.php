@@ -181,4 +181,28 @@ class ZuidwaardExampleSetTest extends TestCase {
 		self::assertSame(expected: 'new', actual: $fromPortal[0]['data']['status']);
 		self::assertSame(expected: 'inbound', actual: $fromPortal[0]['data']['direction']);
 	}//end testTheSolarLeadCarriesItsContactMomentsAndTasks()
+
+	/**
+	 * Ahmed Benali's lead carries the three files board zuidwaard/PqLead lists, each a real file in the set's folder.
+	 *
+	 * OpenRegister names an attached file after its path's basename, so the basenames are the names the board shows.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarLeadCarriesTheBoardsThreeFiles(): void {
+		$files = $this->objects()['zw-lead-ahmed-zonnepanelen']['files'] ?? [];
+		$names = array_map(static fn (array $f): string => basename($f['path']), $files);
+		self::assertSame(
+			expected: ['Offerte OFF-2026-0141.pdf', 'Opbrengstberekening Molenstraat 3.pdf', 'Dak Molenstraat 3.jpg'],
+			actual: $names
+		);
+
+		$dir = realpath(__DIR__ . '/../../../lib/Settings/example-sets');
+		foreach ($files as $file) {
+			$path = realpath($dir . '/' . $file['path']);
+			self::assertNotFalse(condition: $path, message: $file['path']);
+			self::assertStringStartsWith(prefix: $dir . '/zuidwaard/', string: $path);
+			self::assertGreaterThan(expected: 1000, actual: filesize($path), message: $file['path']);
+		}
+	}//end testTheSolarLeadCarriesTheBoardsThreeFiles()
 }//end class

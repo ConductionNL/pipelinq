@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks and five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Five households and three organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds eight leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); five quotes with their lines (two sent, three accepted) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron).",
 	"groups": [
 		{
 			"group": "sales",
@@ -576,7 +576,18 @@
 				"expectedCloseDate": "{{date:14}}",
 				"description": "Wil vooral weten wat de panelen per jaar opleveren. Schuin dak op het zuidwesten zonder schaduw, twaalf panelen passen. Denkt na over een thuisbatterij, maar niet nu.",
 				"notes": "Adviesgesprek bij de klant thuis: dak schuin op het zuidwesten, geen schaduw. Verwachte opbrengst ongeveer 4.300 kWh per jaar. Panelen en omvormer op voorraad bij Zonnehandel Delta, montage kan binnen drie weken na akkoord."
-			}
+			},
+			"files": [
+				{
+					"path": "zuidwaard/Offerte OFF-2026-0141.pdf"
+				},
+				{
+					"path": "zuidwaard/Opbrengstberekening Molenstraat 3.pdf"
+				},
+				{
+					"path": "zuidwaard/Dak Molenstraat 3.jpg"
+				}
+			]
 		},
 		{
 			"key": "zw-leadline-ahmed-zonnepanelen-paneel",
