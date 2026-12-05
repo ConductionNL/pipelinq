@@ -122,8 +122,7 @@ describe('the full structure', () => {
 		// The header actions on the full page are Link to a client
 		// (website-submissions-link-to-client, shown while the ticket has no
 		// client), Make a letter (work-letter-from-filinq-template, shown only
-		// with filinq) and Assign to me (detail-pages-read-at-a-glance), which
-		// sets the assignee and changes no status, and Pass on
+		// with filinq), and Pass on
 		// (ticket-handover-history), which passes it to a colleague with a
 		// note for the History tab. Review this call
 		// (contact-moments-call-review) shows for the call review group on a
@@ -133,7 +132,6 @@ describe('the full structure', () => {
 		expect(full.config.headerActions.map((action) => action.id)).toEqual([
 			'link-to-client',
 			'make-letter',
-			'assign-to-me',
 			'web-chat-take',
 			'web-chat-end',
 			'pass-on',
@@ -141,6 +139,11 @@ describe('the full structure', () => {
 			'lock-record',
 			'unlock-record',
 		])
+		// Assign to me (detail-pages-read-at-a-glance) sets the assignee and
+		// changes no status. It is the ticket schema's declared action, which
+		// OpenRegister lists, checks and runs (object-actions-declared-and-run).
+		expect(full.config.actionsFrom).toBe('openregister')
+		expect(full.config.actionsInclude).toEqual(['assign-to-me'])
 		expect(full.config.sideColumn).toBeUndefined()
 	})
 })
