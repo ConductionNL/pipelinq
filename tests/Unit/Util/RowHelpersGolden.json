@@ -1097,121 +1097,6 @@
         "zero": null,
         "false": null
     },
-    "OCA\\Pipelinq\\Controller\\SemanticHandoffController::toArray": {
-        "empty row": [],
-        "id": {
-            "id": "top-id"
-        },
-        "uuid": {
-            "uuid": "top-uuid"
-        },
-        "id and uuid": {
-            "uuid": "top-uuid",
-            "id": "top-id"
-        },
-        "int id": {
-            "id": 42
-        },
-        "zero id": {
-            "id": 0
-        },
-        "empty id": {
-            "id": "",
-            "uuid": "top-uuid"
-        },
-        "null id": {
-            "id": null,
-            "uuid": "top-uuid"
-        },
-        "self id": {
-            "@self": {
-                "id": "self-id"
-            },
-            "id": "top-id"
-        },
-        "self uuid": {
-            "@self": {
-                "uuid": "self-uuid"
-            },
-            "uuid": "top-uuid"
-        },
-        "self both": {
-            "@self": {
-                "uuid": "self-uuid",
-                "id": "self-id"
-            }
-        },
-        "self int id": {
-            "@self": {
-                "id": 42
-            }
-        },
-        "self int uuid": {
-            "@self": {
-                "uuid": 42
-            }
-        },
-        "self empty": {
-            "@self": [],
-            "id": "top-id"
-        },
-        "self empty id": {
-            "@self": {
-                "id": ""
-            },
-            "id": "top-id"
-        },
-        "self null id": {
-            "@self": {
-                "id": null,
-                "uuid": "self-uuid"
-            }
-        },
-        "self not array": {
-            "@self": "text",
-            "id": "top-id"
-        },
-        "no identity": {
-            "subject": "x"
-        },
-        "object plain": [],
-        "object empty": [],
-        "json array": {
-            "id": "json-id",
-            "from": "json"
-        },
-        "json empty array": [],
-        "json text": [],
-        "json self uuid": {
-            "@self": {
-                "uuid": "json-self-uuid"
-            },
-            "id": "json-id"
-        },
-        "getObject array": {
-            "id": "object-id",
-            "from": "getObject"
-        },
-        "getObject text": [],
-        "toArray array": [],
-        "toArray text": [],
-        "json text, getObject": {
-            "from": "getObject"
-        },
-        "all three": {
-            "from": "json"
-        },
-        "getObject, toArray": {
-            "from": "getObject"
-        },
-        "getObject text, toArray": [],
-        "null": [],
-        "string": [],
-        "empty string": [],
-        "int": [],
-        "zero": [],
-        "false": []
-    },
     "OCA\\Pipelinq\\Lifecycle\\PosRefundManagerGuard::toArray": {
         "empty row": [],
         "id": {
@@ -4005,6 +3890,121 @@
         ]
     },
     "OCA\\Pipelinq\\Service\\GiftCardService::toArray": {
+        "empty row": [],
+        "id": {
+            "id": "top-id"
+        },
+        "uuid": {
+            "uuid": "top-uuid"
+        },
+        "id and uuid": {
+            "uuid": "top-uuid",
+            "id": "top-id"
+        },
+        "int id": {
+            "id": 42
+        },
+        "zero id": {
+            "id": 0
+        },
+        "empty id": {
+            "id": "",
+            "uuid": "top-uuid"
+        },
+        "null id": {
+            "id": null,
+            "uuid": "top-uuid"
+        },
+        "self id": {
+            "@self": {
+                "id": "self-id"
+            },
+            "id": "top-id"
+        },
+        "self uuid": {
+            "@self": {
+                "uuid": "self-uuid"
+            },
+            "uuid": "top-uuid"
+        },
+        "self both": {
+            "@self": {
+                "uuid": "self-uuid",
+                "id": "self-id"
+            }
+        },
+        "self int id": {
+            "@self": {
+                "id": 42
+            }
+        },
+        "self int uuid": {
+            "@self": {
+                "uuid": 42
+            }
+        },
+        "self empty": {
+            "@self": [],
+            "id": "top-id"
+        },
+        "self empty id": {
+            "@self": {
+                "id": ""
+            },
+            "id": "top-id"
+        },
+        "self null id": {
+            "@self": {
+                "id": null,
+                "uuid": "self-uuid"
+            }
+        },
+        "self not array": {
+            "@self": "text",
+            "id": "top-id"
+        },
+        "no identity": {
+            "subject": "x"
+        },
+        "object plain": [],
+        "object empty": [],
+        "json array": {
+            "id": "json-id",
+            "from": "json"
+        },
+        "json empty array": [],
+        "json text": [],
+        "json self uuid": {
+            "@self": {
+                "uuid": "json-self-uuid"
+            },
+            "id": "json-id"
+        },
+        "getObject array": {
+            "id": "object-id",
+            "from": "getObject"
+        },
+        "getObject text": [],
+        "toArray array": [],
+        "toArray text": [],
+        "json text, getObject": {
+            "from": "getObject"
+        },
+        "all three": {
+            "from": "json"
+        },
+        "getObject, toArray": {
+            "from": "getObject"
+        },
+        "getObject text, toArray": [],
+        "null": [],
+        "string": [],
+        "empty string": [],
+        "int": [],
+        "zero": [],
+        "false": []
+    },
+    "OCA\\Pipelinq\\Service\\Handover\\SemanticHandover::toArray": {
         "empty row": [],
         "id": {
             "id": "top-id"

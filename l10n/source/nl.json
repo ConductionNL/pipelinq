@@ -10972,6 +10972,12 @@
         "Signed by": "Ondertekend door",
         "The client who signed the quote.": "De klant die de offerte heeft ondertekend.",
         "Signed copy": "Ondertekend exemplaar",
-        "The file name of the signed copy, stored with the quote.": "De bestandsnaam van het ondertekende exemplaar, opgeslagen bij de offerte."
+        "The file name of the signed copy, stored with the quote.": "De bestandsnaam van het ondertekende exemplaar, opgeslagen bij de offerte.",
+        "Convert a request to a case": "Een verzoek omzetten naar een zaak",
+        "Hand a request over to the case app as a new case, and note the case on the request.": "Draag een verzoek als nieuwe zaak over aan de zaakapp, en noteer de zaak op het verzoek.",
+        "Send a contract to invoicing": "Een contract naar facturatie sturen",
+        "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Draag een lopend contract over aan de facturatieapp, en noteer de factuur op het contract.",
+        "Keep the request open": "Het verzoek open laten",
+        "Tell the customer the case number": "Het zaaknummer aan de klant laten weten"
     }
 }
