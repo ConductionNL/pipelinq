@@ -1,0 +1,211 @@
+<?php
+
+/**
+ * Pipelinq QuoteSigningConcludedListener.
+ *
+ * Hears filinq's SigningConcludedEvent for a quote pipelinq sent for signing
+ * (QuoteSigningRequester) and writes the outcome on the quote: when the
+ * client signed, who and when, and the signed copy is stored with the quote;
+ * otherwise the status filinq reported (declined, expired, cancelled).
+ *
+ * The event is named by string: without filinq this listener never runs.
+ *
+ * @category Listener
+ * @package  OCA\Pipelinq\Listener
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Listener;
+
+use DateTimeImmutable;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\Portal\MainRegisterReader;
+use OCA\Pipelinq\Service\Quote\QuoteSigningDocument;
+use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
+use Override;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Records filinq's signing outcome on the quote it was for.
+ *
+ * @template-implements IEventListener<Event>
+ *
+ * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ */
+class QuoteSigningConcludedListener implements IEventListener {
+
+	/**
+	 * Filinq's conclusion event.
+	 *
+	 * @var string
+	 */
+	public const EVENT = 'OCA\\Filinq\\Event\\SigningConcludedEvent';
+
+	/**
+	 * The outcomes filinq reports.
+	 *
+	 * @var list<string>
+	 */
+	public const OUTCOMES = ['signed', 'declined', 'expired', 'cancelled'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param MainRegisterReader   $quotes    Reads and writes the quote, unscoped (the client signs without a Nextcloud user).
+	 * @param QuoteSigningDocument $document  Stores the signed copy with the quote.
+	 * @param IAppConfig           $appConfig Holds the register.
+	 * @param LoggerInterface      $logger    Logger.
+	 */
+	public function __construct(
+		private readonly MainRegisterReader $quotes,
+		private readonly QuoteSigningDocument $document,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Handle filinq's conclusion when it is for one of pipelinq's quotes.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	#[Override]
+	public function handle(Event $event): void {
+		if (self::isConclusion(event: $event) === false) {
+			return;
+		}
+
+		$read   = static fn (string $method): string => (string) ($event->{$method}() ?? '');
+		$app    = $read('getSourceApp');
+		$schema = $read('getSubjectSchema');
+		if ($app !== AppIdentity::APP_ID || $schema !== QuoteSigningRequester::SUBJECT_SCHEMA) {
+			return;
+		}
+
+		try {
+			$this->record(
+				quoteId: $read('getSubjectId'),
+				requestId: $read('getSigningRequestId'),
+				status: $read('getStatus'),
+				signedAt: $read('getSignedAt'),
+				signedDocumentRef: $read('getSignedDocumentRef')
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Pipelinq: a signing outcome could not be recorded on the quote',
+				['quote' => $read('getSubjectId'), 'exception' => $e->getMessage()]
+			);
+		}
+	}//end handle()
+
+	/**
+	 * Whether the event is filinq's conclusion, with the getters this listener reads.
+	 *
+	 * The class is named by string: without filinq no event is ever one.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 */
+	private static function isConclusion(Event $event): bool {
+		if (in_array(self::EVENT, array_merge([$event::class], array_values(class_parents($event))), true) === false) {
+			return false;
+		}
+
+		$getters = ['getSourceApp', 'getSubjectSchema', 'getSubjectId', 'getSigningRequestId', 'getStatus', 'getSignedAt', 'getSignedDocumentRef'];
+		foreach ($getters as $method) {
+			if (method_exists($event, $method) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isConclusion()
+
+	/**
+	 * Write the outcome on the quote that waits for exactly this request.
+	 *
+	 * @param string      $quoteId           The quote.
+	 * @param string      $requestId         filinq's signing request id.
+	 * @param string      $status            signed, declined, expired or cancelled.
+	 * @param string|null $signedAt          When the client signed.
+	 * @param string|null $signedDocumentRef The signed copy, a Nextcloud file id.
+	 *
+	 * @return bool Whether a quote took the outcome.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function record(string $quoteId, string $requestId, string $status, ?string $signedAt, ?string $signedDocumentRef): bool {
+		if ($quoteId === '' || $requestId === '' || in_array($status, self::OUTCOMES, true) === false) {
+			return false;
+		}
+
+		$quote = $this->quotes->find(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, id: $quoteId);
+		if ($quote === null || (string) ($quote['signingRequestId'] ?? '') !== $requestId) {
+			$this->logger->info(
+				'Pipelinq: a signing outcome for a request no quote waits on was ignored',
+				['quote' => $quoteId, 'signingRequest' => $requestId]
+			);
+
+			return false;
+		}
+
+		$quote['signingStatus'] = $status;
+		if ($status === 'signed') {
+			$quote['signedAt'] = self::moment(value: $signedAt);
+			$quote['signedBy'] = (string) ($quote['signingSigner']['name'] ?? ($quote['signingSigner']['email'] ?? ''));
+			if ($signedDocumentRef !== null && $signedDocumentRef !== '') {
+				$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
+				$stored   = $this->document->storeSigned(quoteId: $quoteId, registerId: $register, fileRef: $signedDocumentRef);
+				if ($stored !== '') {
+					$quote['signedDocument'] = $stored;
+				}
+			}
+		}
+
+		$this->quotes->save(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, data: $quote, id: $quoteId);
+
+		return true;
+	}//end record()
+
+	/**
+	 * The signing moment as an ATOM date-time; now when filinq gave none or an unreadable one.
+	 *
+	 * @param string|null $value filinq's signedAt.
+	 *
+	 * @return string
+	 */
+	private static function moment(?string $value): string {
+		$value = trim((string) $value);
+		if ($value !== '') {
+			try {
+				return (new DateTimeImmutable($value))->format(DATE_ATOM);
+			} catch (Throwable $e) {
+				// An unreadable moment falls through to now.
+				unset($e);
+			}
+		}
+
+		return (new DateTimeImmutable())->format(DATE_ATOM);
+	}//end moment()
+}//end class

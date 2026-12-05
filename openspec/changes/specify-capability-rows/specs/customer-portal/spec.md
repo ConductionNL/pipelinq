@@ -146,3 +146,16 @@ The portal SHALL let a client open a document from a link sent to them and sign 
 - WHEN they open it and confirm their signature
 - THEN the quote is marked signed with the signer and the time
 - AND the signed copy is stored with the record
+
+#### Scenario: Sending a quote for signing
+
+- GIVEN a lead with a sent quote that waits for the client, a contact or client with an email address, and the quote's PDF filed with the quote or the lead
+- WHEN the adviser chooses Send for signing on the lead
+- THEN filinq is asked to have that PDF signed by the lead's recipient, and mails them the signing link
+- AND the quote records the signing request, when it was sent and who was asked to sign
+
+#### Scenario: The client does not sign
+
+- GIVEN a quote sent for signing
+- WHEN filinq reports that the client declined, or that the request expired or was cancelled
+- THEN the quote records that outcome and is not marked signed
