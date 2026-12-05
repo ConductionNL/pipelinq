@@ -3702,7 +3702,8 @@
 				"columns": [
 					{
 						"key": "title",
-						"label": "Subject"
+						"label": "Subject",
+						"secondary": "{reference}"
 					},
 					{
 						"key": "client",
