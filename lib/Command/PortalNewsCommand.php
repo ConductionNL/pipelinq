@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Sends news to residents' portal inboxes.
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
  */
 class PortalNewsCommand extends Command {
 
@@ -56,7 +56,7 @@ class PortalNewsCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
 	 */
 	#[Override]
 	protected function configure(): void {
@@ -76,7 +76,7 @@ class PortalNewsCommand extends Command {
 	 *
 	 * @return int 0 when every message was written.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
 	 */
 	#[Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

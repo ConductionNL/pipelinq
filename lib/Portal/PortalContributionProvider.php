@@ -577,7 +577,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The customer manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PortalQuotes and PortalMessages are
 	 *  stateless declaration builders over constants; there is nothing to inject.

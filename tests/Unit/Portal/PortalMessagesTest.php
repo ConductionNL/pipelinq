@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Board zuidwaard/PtMessages: the client's portal messages as a portal inbox collection.
  *
- * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
  */
 class PortalMessagesTest extends TestCase {
 

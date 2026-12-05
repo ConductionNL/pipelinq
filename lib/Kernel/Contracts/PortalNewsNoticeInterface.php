@@ -40,7 +40,7 @@ interface PortalNewsNoticeInterface {
 	 *
 	 * @return bool Whether the message was written.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-client-opts-in-to-news-in-the-portal-req-cmp-005
 	 */
 	public function tell(string $subjectRef, string $title, string $text, string $organisation): bool;
 }//end interface

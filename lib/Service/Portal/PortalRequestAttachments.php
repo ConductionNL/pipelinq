@@ -176,7 +176,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @throws PortalException When no file arrived or it is refused.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function checkedFile(array $upload): array {
 		$content = $this->content(upload: $upload);
@@ -198,7 +198,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @throws PortalException When it could not be stored.
 	 *
-	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
 	 */
 	public function storeOn(string $ticketId, string $register, string $name, string $content): array {
 		return $this->store(target: [$ticketId, $register], name: $name, content: $content);
