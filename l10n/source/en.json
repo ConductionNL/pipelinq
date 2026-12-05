@@ -4565,7 +4565,7 @@
         "Verzoeken": "Requests",
         "Verzoekreden": "Reason for request",
         "A request reason and a purpose binding are required.": "A request reason and a purpose binding are required.",
-        "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee}": "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee}",
+        "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee|user}": "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee|user}",
         "View": "View",
         "View all": "View all",
         "View all ({count})": "View all ({count})",

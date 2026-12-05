@@ -4521,7 +4521,7 @@
         "Verzoeken": "Verzoeken",
         "Verzoekreden": "Verzoekreden",
         "A request reason and a purpose binding are required.": "Verzoekreden en doelbinding zijn verplicht.",
-        "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee}": "via {source} · {stageEnteredAt|days} dagen in deze fase · eigenaar {assignee}",
+        "via {source} · {stageEnteredAt|days} days in this stage · owner {assignee|user}": "via {source} · {stageEnteredAt|days} dagen in deze fase · eigenaar {assignee|user}",
         "View": "Bekijken",
         "View all": "Alles bekijken",
         "View all ({count})": "Alles bekijken ({count})",
