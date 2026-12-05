@@ -43,9 +43,13 @@ class ElsewhereResolverTest extends TestCase {
 	 * @return ElsewhereResolver
 	 */
 	private function resolver(?IdentifierMatchInterface $seam): ElsewhereResolver {
+		// Like pipelinq's real app container: has() is false for another app's
+		// service, get() resolves it (measured live, NC 34 with OpenRegister).
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('has')->willReturn($seam !== null);
-		$container->method('get')->willReturn($seam);
+		$container->method('has')->willReturn(false);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($seam ?? throw new \RuntimeException('No service ' . $id))
+		);
 		return new ElsewhereResolver(container: $container, logger: new NullLogger());
 	}//end resolver()
 
