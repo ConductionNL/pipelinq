@@ -264,6 +264,7 @@ const LinkSubmissionToClientModal = lazyComponent(() => import('./modals/LinkSub
 const PrintReceiptModal = lazyComponent(() => import('./modals/PrintReceiptModal.vue'), 'PrintReceiptModal')
 const SendQuoteModal = lazyComponent(() => import('./modals/SendQuoteModal.vue'), 'SendQuoteModal')
 const RecordAcceptanceModal = lazyComponent(() => import('./modals/RecordAcceptanceModal.vue'), 'RecordAcceptanceModal')
+const SendQuoteReminderModal = lazyComponent(() => import('./modals/SendQuoteReminderModal.vue'), 'SendQuoteReminderModal')
 const WebFormBindingModal = lazyComponent(() => import('./modals/WebFormBindingModal.vue'), 'WebFormBindingModal')
 const WebFormLinkFormsModal = lazyComponent(() => import('./modals/WebFormLinkFormsModal.vue'), 'WebFormLinkFormsModal')
 const WebFormPublishModal = lazyComponent(() => import('./modals/WebFormPublishModal.vue'), 'WebFormPublishModal')
@@ -1401,6 +1402,13 @@ const registry = {
 		component: RecordAcceptanceModal,
 		propsSchema: null,
 		_note: 'Record that the client accepted the lead\'s sent quote (board zuidwaard/PqLead, Akkoord vastleggen): the name and moment on the quote, then its accept transition, as the user. Target of the record-acceptance header action on LeadDetail; reads the lead id from the route.',
+	},
+
+	SendQuoteReminderModal: {
+		kind: 'modal',
+		component: SendQuoteReminderModal,
+		propsSchema: null,
+		_note: 'Remind the client of the lead\'s sent quote that waits for them (board zuidwaard/PqLead, Herinnering sturen): a mail to the lead\'s recipient and an outbound contact moment, through POST /api/leads/{id}/quotes/reminder. Target of the send-reminder header action on LeadDetail; reads the lead id from the route.',
 	},
 
 	SendQuoteModal: {

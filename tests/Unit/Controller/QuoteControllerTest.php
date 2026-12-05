@@ -117,6 +117,7 @@ class QuoteControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
 				'lead_schema' => '17',
+				'salesQuote_schema' => '21',
 				default => $default,
 			}
 		);
@@ -323,6 +324,51 @@ class QuoteControllerTest extends TestCase {
 		);
 		$this->assertSame(expected: ['recipient' => null], actual: $this->controller()->recipient(id: self::LEAD)->getData());
 	}//end testTheRecipientPreview()
+
+	/**
+	 * The reminder: 400 without a quote, 404 for another lead's quote, 409 for one that no longer waits, else the sender's answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testTheReminderRefusesWhatDoesNotWait(): void {
+		$this->leads['q-other']    = ['number' => 'OFF-2026-0001', 'lead' => 'another-lead', 'status' => 'sent'];
+		$this->leads['q-accepted'] = ['number' => 'OFF-2026-0002', 'lead' => self::LEAD, 'status' => 'accepted', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->leads['q-signed']   = ['number' => 'OFF-2026-0003', 'lead' => self::LEAD, 'status' => 'sent', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->sender->expects($this->never())->method('remind');
+
+		$this->assertSame(expected: 401, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: null)->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 400, actual: $this->controller()->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: 'joost')->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-missing'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-accepted'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-signed'])->remind(id: self::LEAD)->getStatus());
+	}//end testTheReminderRefusesWhatDoesNotWait()
+
+	/**
+	 * A quote of this lead that is sent and not accepted is handed to the sender.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testTheReminderGoesOut(): void {
+		$this->leads['q-1'] = ['number' => 'OFF-2026-0141', 'lead' => self::LEAD, 'status' => 'sent', 'sentAt' => '2026-11-28'];
+		$this->sender->expects($this->once())->method('remind')
+			->with(
+				self::LEAD,
+				['title' => 'Nieuw kantoor', 'assignee' => 'sanne', 'client' => 'c-1', 'id' => self::LEAD],
+				$this->callback(static fn (array $quote): bool => ($quote['number'] ?? '') === 'OFF-2026-0141')
+			)
+			->willReturn(['number' => 'OFF-2026-0141', 'recipient' => ['email' => 'ahmed@example.nl'], 'contactMomentId' => 'cm-2']);
+
+		$response = $this->controller(params: ['quoteId' => 'q-1'])->remind(id: self::LEAD);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'cm-2', actual: $response->getData()['contactMomentId']);
+	}//end testTheReminderGoesOut()
 
 	/**
 	 * The validity date: thirty days without one, the date asked for, never the past.

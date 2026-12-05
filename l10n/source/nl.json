@@ -10929,6 +10929,18 @@
         "Accepted by": "Akkoord gegeven door",
         "The name the client typed as their signature when accepting.": "De naam die de klant als handtekening typte bij het akkoord.",
         "Statements agreed to": "Aangevinkte verklaringen",
-        "The statements the client ticked when accepting, in the words they read.": "De verklaringen die de klant aanvinkte bij het akkoord, in de woorden die de klant las."
+        "The statements the client ticked when accepting, in the words they read.": "De verklaringen die de klant aanvinkte bij het akkoord, in de woorden die de klant las.",
+        "A reminder about quote {number} goes to {name} ({email}).": "Een herinnering over offerte {number} gaat naar {name} ({email}).",
+        "This lead has no contact or client with an email address. Add one, then send the reminder.": "Deze lead heeft geen contactpersoon of klant met een e-mailadres. Voeg er een toe en stuur dan de herinnering.",
+        "A reminder about quote {number} was sent to {email}.": "Een herinnering over offerte {number} is verstuurd naar {email}.",
+        "The reminder was sent, but it could not be logged as a contact moment.": "De herinnering is verstuurd, maar kon niet als contactmoment worden vastgelegd.",
+        "Reminder: quote %s": "Herinnering: offerte %s",
+        "On %1$s we sent you quote %2$s.": "Op %1$s hebben we u offerte %2$s gestuurd.",
+        "We sent you quote %s.": "We hebben u offerte %s gestuurd.",
+        "It is valid until %s.": "De offerte is geldig tot %s.",
+        "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Heeft u de offerte al kunnen bekijken? Beantwoord deze mail als u vragen heeft.",
+        "Add an email address to the contact or the client of this lead, then send the reminder.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en stuur dan de herinnering.",
+        "Reminder for quote %s": "Herinnering voor offerte %s",
+        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s."
     }
 }

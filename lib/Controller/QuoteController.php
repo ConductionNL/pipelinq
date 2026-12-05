@@ -161,6 +161,88 @@ class QuoteController extends Controller {
 	}//end recipient()
 
 	/**
+	 * POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them.
+	 *
+	 * Body: `quoteId`, a quote of this lead that is sent and not accepted.
+	 * Mails the lead's recipient and logs the outbound contact moment; filinq
+	 * is not needed. Refuses, in this order: no user (401), no quote id (400),
+	 * a lead the caller may not read (404), a quote that is not this lead's or
+	 * cannot be read (404), a quote that no longer waits (409), no recipient
+	 * (422), a mail that failed (502).
+	 *
+	 * @param string $id The lead id.
+	 *
+	 * @return JSONResponse `{number, recipient, contactMomentId}`, or the refusal.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	#[NoAdminRequired]
+	public function remind(string $id): JSONResponse {
+		$uid = $this->userId();
+		if ($uid === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
+		if ($quoteId === '') {
+			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$lead = $this->readLead(id: $id, uid: $uid);
+		if ($lead === null) {
+			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
+		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
+			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if (self::waitsForClient(quote: $quote) === false) {
+			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
+		}
+
+		try {
+			return new JSONResponse($this->sender->remind(leadId: $id, lead: $lead, quote: $quote));
+		} catch (QuoteRefusedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()] + $e->getDetails(), $e->getStatus());
+		}
+	}//end remind()
+
+	/**
+	 * Whether a quote still waits for the client: sent, and not accepted.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return bool True when a reminder makes sense.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public static function waitsForClient(array $quote): bool {
+		return ($quote['status'] ?? '') === 'sent' && trim((string) ($quote['acceptedAt'] ?? '')) === '';
+	}//end waitsForClient()
+
+	/**
+	 * The id of the quote's lead, whether stored as a uuid string or an object with an id.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return string The lead id, or '' when there is none.
+	 */
+	private static function leadOf(array $quote): string {
+		$lead = ($quote['lead'] ?? '');
+		if (is_array($lead) === true) {
+			$lead = ($lead['id'] ?? ($lead['uuid'] ?? ''));
+		}
+
+		if (is_string($lead) === false) {
+			return '';
+		}
+
+		return trim($lead);
+	}//end leadOf()
+
+	/**
 	 * The last day a quote holds: the date asked for, or thirty days from today.
 	 *
 	 * @param string            $value The requested date, or ''.

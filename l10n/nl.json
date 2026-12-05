@@ -272,6 +272,7 @@
         "outbound": "uitgaand",
         "phone": "telefoon",
         "stage": "fase",
+        "The reminder could not be sent.": "De herinnering kon niet worden verstuurd.",
         "Reminder: %s": "Herinnering: %s",
         "%s is cancelled": "%s gaat niet door",
         "We are sorry: %1$s on %2$s is cancelled. Your registration lapses; you do not need to do anything.": "Het spijt ons: %1$s op %2$s gaat niet door. Je aanmelding vervalt; je hoeft niets te doen.",
@@ -602,6 +603,14 @@
         "%1$s has no addressbook yet, so public forms save leads without their contact. Sign in as %1$s once to create it.": "%1$s heeft nog geen adresboek, dus openbare formulieren slaan leads op zonder hun contact. Meld u één keer aan als %1$s om het aan te maken.",
         "inactive": "inactief",
         "Type the name of the company.": "Typ de naam van het bedrijf.",
-        "Choose the country of the company.": "Kies het land van het bedrijf."
+        "Choose the country of the company.": "Kies het land van het bedrijf.",
+        "Reminder: quote %s": "Herinnering: offerte %s",
+        "On %1$s we sent you quote %2$s.": "Op %1$s hebben we u offerte %2$s gestuurd.",
+        "We sent you quote %s.": "We hebben u offerte %s gestuurd.",
+        "It is valid until %s.": "De offerte is geldig tot %s.",
+        "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Heeft u de offerte al kunnen bekijken? Beantwoord deze mail als u vragen heeft.",
+        "Add an email address to the contact or the client of this lead, then send the reminder.": "Voeg een e-mailadres toe aan de contactpersoon of de klant van deze lead en stuur dan de herinnering.",
+        "Reminder for quote %s": "Herinnering voor offerte %s",
+        "Reminder for quote %1$s sent to %2$s.": "Herinnering voor offerte %1$s verstuurd naar %2$s."
     }
 }

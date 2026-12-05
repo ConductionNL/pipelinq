@@ -7334,6 +7334,18 @@
 						}
 					},
 					{
+						"id": "send-reminder",
+						"label": "Send reminder",
+						"type": "open-modal",
+						"target": "SendQuoteReminderModal",
+						"icon": "BellRingOutline",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "open"
+						}
+					},
+					{
 						"id": "record-acceptance",
 						"label": "Record acceptance",
 						"type": "open-modal",
@@ -7386,9 +7398,10 @@
 						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead: Log contact moment and Record acceptance on the header (the latter primary while the quote is out); Close as won / lost and the rest under More.",
+				"_quickActionsNote": "Board PqLead: Log contact moment, Send reminder and Record acceptance on the header (the last primary while the quote is out); Close as won / lost and the rest under More.",
 				"quickActions": [
 					"log-contact",
+					"send-reminder",
 					"record-acceptance"
 				],
 				"actionsMenu": {
