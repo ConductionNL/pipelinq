@@ -47,6 +47,8 @@ use RuntimeException;
  * Quotes sent from a lead.
  *
  * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The quote surfaces of a lead (send, reminder, signing) share its access checks.
  */
 class QuoteController extends Controller {
 
@@ -66,6 +68,7 @@ class QuoteController extends Controller {
 	 * @param IUserSession                 $userSession  The acting user.
 	 * @param CallerObjectReaderInterface  $reader       Reads the lead as the caller.
 	 * @param ObjectOwnerAccessPolicy      $accessPolicy Who may act on a lead.
+	 * @param QuoteSigningRequester        $signing      Sends a quote to the client to sign through filinq.
 	 */
 	public function __construct(
 		IRequest $request,

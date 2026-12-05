@@ -32,10 +32,6 @@
         "catalogue": "Catalogue",
         "pos-setup": "POS setup",
         "loyalty-programme": "Loyalty programme",
-        "connector": "Connector",
-        "filinq is not available, so the quote cannot be sent for signing.": "filinq is not available, so the quote cannot be sent for signing.",
-        "Add an email address to the contact or the client of this lead, then send the quote for signing.": "Add an email address to the contact or the client of this lead, then send the quote for signing.",
-        "No PDF of quote %s is filed with the quote or its lead.": "No PDF of quote %s is filed with the quote or its lead.",
-        "filinq did not take the signing request.": "filinq did not take the signing request."
+        "connector": "Connector"
     }
 }

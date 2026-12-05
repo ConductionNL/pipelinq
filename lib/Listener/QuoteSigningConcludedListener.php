@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -88,28 +89,58 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
+	#[Override]
 	public function handle(Event $event): void {
-		$eventClass = self::EVENT;
-		// `instanceof` autoloads nothing: without filinq it is simply false.
-		if (($event instanceof $eventClass) === false
-			|| $event->getSourceApp() !== AppIdentity::APP_ID
-			|| (string) ($event->getSubjectSchema() ?? '') !== QuoteSigningRequester::SUBJECT_SCHEMA
-		) {
+		if (self::isConclusion(event: $event) === false) {
+			return;
+		}
+
+		$read   = static fn (string $method): string => (string) ($event->{$method}() ?? '');
+		$app    = $read('getSourceApp');
+		$schema = $read('getSubjectSchema');
+		if ($app !== AppIdentity::APP_ID || $schema !== QuoteSigningRequester::SUBJECT_SCHEMA) {
 			return;
 		}
 
 		try {
 			$this->record(
-				quoteId: (string) ($event->getSubjectId() ?? ''),
-				requestId: $event->getSigningRequestId(),
-				status: $event->getStatus(),
-				signedAt: $event->getSignedAt(),
-				signedDocumentRef: $event->getSignedDocumentRef()
+				quoteId: $read('getSubjectId'),
+				requestId: $read('getSigningRequestId'),
+				status: $read('getStatus'),
+				signedAt: $read('getSignedAt'),
+				signedDocumentRef: $read('getSignedDocumentRef')
 			);
 		} catch (Throwable $e) {
-			$this->logger->error('Pipelinq: a signing outcome could not be recorded on the quote', ['quote' => $event->getSubjectId(), 'exception' => $e->getMessage()]);
+			$this->logger->error(
+				'Pipelinq: a signing outcome could not be recorded on the quote',
+				['quote' => $read('getSubjectId'), 'exception' => $e->getMessage()]
+			);
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event is filinq's conclusion, with the getters this listener reads.
+	 *
+	 * The class is named by string: without filinq no event is ever one.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 */
+	private static function isConclusion(Event $event): bool {
+		if (in_array(self::EVENT, array_merge([$event::class], array_values(class_parents($event))), true) === false) {
+			return false;
+		}
+
+		$getters = ['getSourceApp', 'getSubjectSchema', 'getSubjectId', 'getSigningRequestId', 'getStatus', 'getSignedAt', 'getSignedDocumentRef'];
+		foreach ($getters as $method) {
+			if (method_exists($event, $method) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isConclusion()
 
 	/**
 	 * Write the outcome on the quote that waits for exactly this request.
@@ -131,7 +162,10 @@ class QuoteSigningConcludedListener implements IEventListener {
 
 		$quote = $this->quotes->find(schemaKey: QuoteSigningRequester::SUBJECT_SCHEMA, id: $quoteId);
 		if ($quote === null || (string) ($quote['signingRequestId'] ?? '') !== $requestId) {
-			$this->logger->info('Pipelinq: a signing outcome for a request no quote waits on was ignored', ['quote' => $quoteId, 'signingRequest' => $requestId]);
+			$this->logger->info(
+				'Pipelinq: a signing outcome for a request no quote waits on was ignored',
+				['quote' => $quoteId, 'signingRequest' => $requestId]
+			);
 
 			return false;
 		}

@@ -36,6 +36,7 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Http;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -119,6 +120,8 @@ class QuoteSigningRequester {
 	 * Whether filinq is there to take a signing request.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function filinqAvailable(): bool {
 		return class_exists(self::REQUESTED_EVENT) === true && class_exists(self::PROVENANCE) === true;
@@ -164,7 +167,12 @@ class QuoteSigningRequester {
 			);
 		}
 
-		$signer    = ['name' => (string) ($recipient['name'] ?: $recipient['email']), 'email' => (string) $recipient['email']];
+		$name = trim((string) ($recipient['name'] ?? ''));
+		if ($name === '') {
+			$name = (string) $recipient['email'];
+		}
+
+		$signer    = ['name' => $name, 'email' => (string) $recipient['email']];
 		$level     = $this->level();
 		$requestId = $this->raise(
 			quoteId: $quoteId,
@@ -187,6 +195,8 @@ class QuoteSigningRequester {
 	 * The signature level this instance asks for: `signing.level` when it holds SES, AES or QES, else SES.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function level(): string {
 		$level = strtoupper(trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::LEVEL_KEY, 'SES')));
@@ -211,31 +221,41 @@ class QuoteSigningRequester {
 	 * @throws QuoteRefusedException When filinq did not take the request.
 	 */
 	private function raise(string $quoteId, string $label, string $fileId, array $signer, string $level): string {
-		$eventClass      = self::REQUESTED_EVENT;
-		$provenanceClass = self::PROVENANCE;
-		$event           = null;
+		$event = null;
 		try {
-			$event = new $eventClass(
-				provenance: new $provenanceClass(
-					sourceApp: AppIdentity::APP_ID,
-					subjectRegister: $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
-					subjectSchema: self::SUBJECT_SCHEMA,
-					subjectId: $quoteId,
-					externalReference: $quoteId,
-					correlationId: bin2hex(random_bytes(16)),
-				),
-				subjectLabel: $label,
-				documentReference: $fileId,
-				signers: [['displayName' => $signer['name'], 'email' => $signer['email']]],
-				signatureLevel: $level,
+			$event = self::instantiate(
+				class: self::REQUESTED_EVENT,
+				args: [
+					'provenance' => self::instantiate(
+						class: self::PROVENANCE,
+						args: [
+							'sourceApp' => AppIdentity::APP_ID,
+							'subjectRegister' => $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', ''),
+							'subjectSchema' => self::SUBJECT_SCHEMA,
+							'subjectId' => $quoteId,
+							'externalReference' => $quoteId,
+							'correlationId' => bin2hex(random_bytes(16)),
+						]
+					),
+					'subjectLabel' => $label,
+					'documentReference' => $fileId,
+					'signers' => [['displayName' => $signer['name'], 'email' => $signer['email']]],
+					'signatureLevel' => $level,
+				]
 			);
-			$this->dispatcher->dispatchTyped($event);
+			if ($event instanceof Event) {
+				$this->dispatcher->dispatchTyped($event);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning('Pipelinq: the signing request for a quote could not be raised', ['quote' => $quoteId, 'exception' => $e->getMessage()]);
 		}
 
 		$requestId = '';
-		if ($event !== null && $event->isHandled() === true) {
+		if (is_object($event) === true
+			&& method_exists($event, 'isHandled') === true
+			&& method_exists($event, 'getSigningRequestId') === true
+			&& $event->isHandled() === true
+		) {
 			$requestId = (string) ($event->getSigningRequestId() ?? '');
 		}
 
@@ -251,11 +271,25 @@ class QuoteSigningRequester {
 	}//end raise()
 
 	/**
+	 * Make one of filinq's classes, named by string because filinq is optional.
+	 *
+	 * @param string               $class The class name.
+	 * @param array<string, mixed> $args  The constructor's named arguments.
+	 *
+	 * @return object
+	 */
+	private static function instantiate(string $class, array $args): object {
+		return new $class(...$args);
+	}//end instantiate()
+
+	/**
 	 * The quote's number, or its title without one.
 	 *
 	 * @param array<string, mixed> $quote The quote.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function numberOf(array $quote): string {
 		$number = trim((string) ($quote['number'] ?? ''));
