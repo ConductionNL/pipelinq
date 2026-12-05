@@ -21,6 +21,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\Service\ClientRiskService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +61,13 @@ class ClientRiskServiceTest extends TestCase {
 	 * @var array<int, array<int, mixed>>
 	 */
 	private array $saved = [];
+
+	/**
+	 * Per save: whether ReadOnlyStamp let churnRisk and name through on the saved client.
+	 *
+	 * @var list<array{churnRisk: bool, name: bool}>
+	 */
+	private array $stamps = [];
 
 	/**
 	 * The reads made, as [config, rbac, multitenancy].
@@ -134,6 +142,10 @@ class ClientRiskServiceTest extends TestCase {
 
 				// Positional: object, extend, register, schema, uuid, _rbac, _multitenancy.
 				$this->saved[] = [$args[0], $args[4], $args[5]];
+				$this->stamps[] = [
+					'churnRisk' => ReadOnlyStamp::allows(uuid: $args[4], property: 'churnRisk'),
+					'name'      => ReadOnlyStamp::allows(uuid: $args[4], property: 'name'),
+				];
 				return $this->createMock(ObjectEntityInterface::class);
 			}
 		);
@@ -351,6 +363,22 @@ class ClientRiskServiceTest extends TestCase {
 		$this->assertFalse($service->store(['name' => 'no id'], $risk, 'r', 'client'));
 		$this->assertFalse($this->service(fails: true)->store(['id' => 'c-1'], $risk, 'r', 'client'));
 	}//end testStoreWritesOnlyOnChange()
+
+	/**
+	 * churnRisk is readOnly and this service is its only author: the save
+	 * stamps exactly that field of exactly that client, so OpenRegister does
+	 * not refuse the update; every other field is still checked, and nothing
+	 * is stamped once the save is done.
+	 *
+	 * @return void
+	 */
+	public function testTheRiskIsStampedPastReadOnly(): void {
+		$risk = ['level' => 'low', 'score' => 0, 'reasons' => [], 'computedAt' => self::NOW];
+
+		$this->assertTrue($this->service()->store(['id' => 'c-1', 'name' => 'Bakkerij Jansen'], $risk, 'r', 'client'));
+		$this->assertSame([['churnRisk' => true, 'name' => false]], $this->stamps);
+		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'c-1', property: 'churnRisk'));
+	}//end testTheRiskIsStampedPastReadOnly()
 
 	/**
 	 * recompute() reads the client as the system and stores its risk once.
