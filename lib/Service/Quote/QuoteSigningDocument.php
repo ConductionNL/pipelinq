@@ -122,7 +122,8 @@ class QuoteSigningDocument {
 
 		try {
 			$files = $this->container->get(self::FILE_SERVICE);
-			$name  = PortalRequestAttachments::freeName(name: $signed->getName(), taken: self::names(files: $files->getFiles($quoteId)));
+			$taken = self::names(files: $files->getFiles($quoteId));
+			$name  = PortalRequestAttachments::freeName(name: self::originalName(name: $signed->getName()), taken: $taken);
 			$files->addFile(
 				objectEntity: $quoteId,
 				registerId: $registerId,
@@ -197,19 +198,23 @@ class QuoteSigningDocument {
 	}//end folder()
 
 	/**
-	 * The file behind a Nextcloud file id, wherever it lives.
+	 * The file behind filinq's reference, wherever it lives.
 	 *
-	 * @param string $fileRef The file id.
+	 * Filinq writes the signed bytes over the document and refers to that
+	 * version as `<fileId>:signed:<tag>`; a bare file id is read as well.
+	 *
+	 * @param string $fileRef The reference.
 	 *
 	 * @return File|null
 	 */
 	private function fileById(string $fileRef): ?File {
-		if (ctype_digit($fileRef) === false) {
+		$fileId = self::fileIdOf(fileRef: $fileRef);
+		if ($fileId === null) {
 			return null;
 		}
 
 		try {
-			$node = $this->rootFolder->getFirstNodeById((int) $fileRef);
+			$node = $this->rootFolder->getFirstNodeById($fileId);
 		} catch (Throwable $e) {
 			$node = null;
 		}
@@ -220,6 +225,36 @@ class QuoteSigningDocument {
 
 		return null;
 	}//end fileById()
+
+	/**
+	 * The name without the ` (2)` Nextcloud adds to a second copy in the signing folder.
+	 *
+	 * @param string $name The copy's name.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public static function originalName(string $name): string {
+		return (string) preg_replace('/ \(\d+\)(\.[^.]+)$/', '$1', $name);
+	}//end originalName()
+
+	/**
+	 * The file id in filinq's reference: `<fileId>:signed:<tag>` or a bare id.
+	 *
+	 * @param string $fileRef The reference.
+	 *
+	 * @return integer|null The file id, or null when the reference holds none.
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public static function fileIdOf(string $fileRef): ?int {
+		if (preg_match('/^(\d+)(?::signed:[0-9a-f]+)?$/', trim($fileRef), $match) !== 1) {
+			return null;
+		}
+
+		return (int) $match[1];
+	}//end fileIdOf()
 
 	/**
 	 * The names of the files already on the record.

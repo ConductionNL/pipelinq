@@ -249,7 +249,7 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if (self::waitsForClient(quote: $quote) === false) {
+		if (self::waitsForClient(quote: $quote) === false || ($quote['signingStatus'] ?? '') === 'signed') {
 			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
 		}
 
