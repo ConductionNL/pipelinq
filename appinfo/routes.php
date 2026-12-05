@@ -233,6 +233,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'partyKind#link',    'url' => '/api/party-links',                  'verb' => 'POST'],
         ['name' => 'partyKind#import',  'url' => '/api/party-links/import',           'verb' => 'POST'],
         ['name' => 'partyKind#endLink', 'url' => '/api/party-links/{linkId}',         'verb' => 'DELETE'],
+        ['name' => 'partyRelationship#index', 'url' => '/api/parties/{partyId}/relationships', 'verb' => 'GET'],
 
         // The language a party asked to be written in, and the published
         // resolver a consuming app calls instead of reading the property
