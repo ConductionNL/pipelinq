@@ -159,7 +159,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	}//end testEverySchemaDeclaresExactlyItsVerbs()
 
 	/**
-	 * Reads are read-only and writes are not; a declared reach follows the read/write split.
+	 * Reads are read-only and writes are not; every tool declares a reach that follows the read/write split.
 	 *
 	 * @return void
 	 */
@@ -177,17 +177,14 @@ class McpSurfaceConformanceTest extends TestCase {
 					$this->assertNotTrue(condition: ($tool['readOnlyHint'] ?? false), message: "$label is a write");
 				}
 
-				// Until openregister accepts `reach` in a tool entry (companion
-				// mcp-reach-annotation) none is declared; once one is, it must
-				// follow the same split as the curated tools.
-				if (isset($tool['reach']) === true) {
-					$expectedReach = 'instance';
-					if ($scope === 'read') {
-						$expectedReach = 'user';
-					}
-
-					$this->assertSame(expected: $expectedReach, actual: $tool['reach'], message: "$label reach");
+				// Every derived tool declares its reach (openregister mcp-reach-annotation):
+				// reads `user`, writes `instance`, the same split as the curated tools.
+				$expectedReach = 'instance';
+				if ($scope === 'read') {
+					$expectedReach = 'user';
 				}
+
+				$this->assertSame(expected: $expectedReach, actual: ($tool['reach'] ?? null), message: "$label reach");
 			}
 		}
 	}//end testDerivedToolsFollowTheReadWriteSplit()

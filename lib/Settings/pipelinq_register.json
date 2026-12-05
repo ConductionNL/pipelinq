@@ -82,11 +82,13 @@
               "search": {
                 "description": "Search clients (people or organizations) in the CRM by name, email, industry, or type. Returns RBAC-scoped client summaries, newest first.",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               },
               "get": {
                 "description": "Get a single client by id, including its full CRM profile (contact details, industry, address, notes).",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               }
             }
@@ -428,6 +430,7 @@
               "search": {
                 "description": "Search sales leads/opportunities, optionally filtered by lifecycle status, pipeline stage, or associated client. Returns RBAC-scoped lead summaries, newest first, including the declarative qualificationScore, weightedValue, and recency-decayed winProbability calculated fields.",
                 "scope": "read",
+                "reach": "user",
                 "filters": [
                   "status",
                   "stage",
@@ -438,6 +441,7 @@
               "get": {
                 "description": "Get a single lead by id, including the declarative qualificationScore, weightedValue, and recency-decayed winProbability calculated fields materialised by OpenRegister.",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               }
             }
@@ -1040,6 +1044,7 @@
               "search": {
                 "description": "Search the product/service catalogue by name, SKU, category or status. Read this BEFORE adding a line to an offer: a line needs a real product id and its list unitPrice, and there is no other way to discover either. Returns RBAC-scoped products.",
                 "scope": "read",
+                "reach": "user",
                 "filters": [
                   "category",
                   "status",
@@ -1050,6 +1055,7 @@
               "get": {
                 "description": "Get a single product by id, including its list unitPrice, unit and tax class.",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               }
             }
@@ -1403,12 +1409,14 @@
               "create": {
                 "description": "Add a priced line to a lead: one product with its quantity, unit price and optional discount. This is how an offer/quotation is built: create the lead first (pipelinq_createLead), then add one line per product. Do NOT send `total`: it is calculated by OpenRegister as quantity * unitPrice minus the discount (percent or amount, per discountType), so a supplied value would be overwritten and any figure quoted from it would be wrong.",
                 "scope": "create",
+                "reach": "instance",
                 "destructiveHint": false,
                 "idempotentHint": false
               },
               "search": {
                 "description": "List the priced lines on a lead: the body of an offer/quotation. Filter by `lead` to get one offer's lines. Each line carries the materialised `total`.",
                 "scope": "read",
+                "reach": "user",
                 "filters": [
                   "lead",
                   "product"
@@ -1418,6 +1426,7 @@
               "get": {
                 "description": "Get a single offer line by id, including its materialised `total`.",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               }
             }
