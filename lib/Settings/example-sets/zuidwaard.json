@@ -915,6 +915,7 @@
 				"vatAmount": 0.0,
 				"total": 4750.0,
 				"sentAt": "{{date:-6}}",
+				"openedAt": "{{datetime:-5 19:42}}",
 				"expiresAt": "{{date:24}}"
 			}
 		},

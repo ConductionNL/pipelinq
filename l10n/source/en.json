@@ -10898,6 +10898,16 @@
         "Matomo not connected": "Matomo not connected",
         "on the website in the same period, from Matomo": "on the website in the same period, from Matomo",
         "Answers from the form": "Answers from the form",
-        "What the visitor filled in on the portal form that created this lead, by field.": "What the visitor filled in on the portal form that created this lead, by field."
+        "What the visitor filled in on the portal form that created this lead, by field.": "What the visitor filled in on the portal form that created this lead, by field.",
+        "Opened by the client": "Opened by the client",
+        "accepted {acceptedAt|date} by {acceptedName} · prices excl. VAT": "accepted {acceptedAt|date} by {acceptedName} · prices excl. VAT",
+        "sent {sentAt|date} · opened by the client {openedAt|date} · prices excl. VAT": "sent {sentAt|date} · opened by the client {openedAt|date} · prices excl. VAT",
+        "When the client first opened the quote in a customer portal. Empty while they have not.": "When the client first opened the quote in a customer portal. Empty while they have not.",
+        "Accepted at": "Accepted at",
+        "When the client accepted the quote.": "When the client accepted the quote.",
+        "Accepted by": "Accepted by",
+        "The name the client typed as their signature when accepting.": "The name the client typed as their signature when accepting.",
+        "Statements agreed to": "Statements agreed to",
+        "The statements the client ticked when accepting, in the words they read.": "The statements the client ticked when accepting, in the words they read."
     }
 }

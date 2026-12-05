@@ -139,10 +139,24 @@
 				"headerMetaWhen": [
 					{
 						"when": {
+							"field": "acceptedAt",
+							"op": "notEmpty"
+						},
+						"text": "accepted {acceptedAt|date} by {acceptedName} · prices excl. VAT"
+					},
+					{
+						"when": {
 							"field": "status",
 							"value": "draft"
 						},
 						"text": "not sent yet · prices excl. VAT"
+					},
+					{
+						"when": {
+							"field": "openedAt",
+							"op": "notEmpty"
+						},
+						"text": "sent {sentAt|date} · opened by the client {openedAt|date} · prices excl. VAT"
 					},
 					{
 						"when": {

@@ -6706,6 +6706,11 @@
 									"key": "expiresAt",
 									"label": "Valid until",
 									"format": "date"
+								},
+								{
+									"key": "openedAt",
+									"label": "Opened by the client",
+									"format": "date"
 								}
 							],
 							"rowRoute": "QuoteDetail",
