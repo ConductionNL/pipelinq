@@ -124,8 +124,8 @@ describe('lead detail', () => {
 		])
 	})
 
-	it('puts logging a contact moment, a visit and recording the acceptance in the header (board PqLead)', () => {
-		expect(lead.config.quickActions).toEqual(['log-contact', 'record-acceptance'])
+	it('puts logging a contact moment, a visit, a reminder and recording the acceptance in the header (board PqLead)', () => {
+		expect(lead.config.quickActions).toEqual(['log-contact', 'send-reminder', 'record-acceptance'])
 		expect(lead.actionsComponent).toBe('LogVisitAction')
 		const won = lead.config.headerActions.find((a) => a.id === 'close-won')
 		expect(won.payload).toEqual({ action: 'win' })

@@ -10923,6 +10923,18 @@
         "Accepted by": "Accepted by",
         "The name the client typed as their signature when accepting.": "The name the client typed as their signature when accepting.",
         "Statements agreed to": "Statements agreed to",
-        "The statements the client ticked when accepting, in the words they read.": "The statements the client ticked when accepting, in the words they read."
+        "The statements the client ticked when accepting, in the words they read.": "The statements the client ticked when accepting, in the words they read.",
+        "A reminder about quote {number} goes to {name} ({email}).": "A reminder about quote {number} goes to {name} ({email}).",
+        "This lead has no contact or client with an email address. Add one, then send the reminder.": "This lead has no contact or client with an email address. Add one, then send the reminder.",
+        "A reminder about quote {number} was sent to {email}.": "A reminder about quote {number} was sent to {email}.",
+        "The reminder was sent, but it could not be logged as a contact moment.": "The reminder was sent, but it could not be logged as a contact moment.",
+        "Reminder: quote %s": "Reminder: quote %s",
+        "On %1$s we sent you quote %2$s.": "On %1$s we sent you quote %2$s.",
+        "We sent you quote %s.": "We sent you quote %s.",
+        "It is valid until %s.": "It is valid until %s.",
+        "Have you had a chance to look at it? Reply to this mail if you have any questions.": "Have you had a chance to look at it? Reply to this mail if you have any questions.",
+        "Add an email address to the contact or the client of this lead, then send the reminder.": "Add an email address to the contact or the client of this lead, then send the reminder.",
+        "Reminder for quote %s": "Reminder for quote %s",
+        "Reminder for quote %1$s sent to %2$s.": "Reminder for quote %1$s sent to %2$s."
     }
 }
