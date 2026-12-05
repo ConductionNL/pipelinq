@@ -403,6 +403,7 @@ class QuoteControllerTest extends TestCase {
 	public function testSigningRefusesWhatDoesNotWait(): void {
 		$this->leads['q-other']    = ['number' => 'OFF-2026-0001', 'lead' => 'another-lead', 'status' => 'sent'];
 		$this->leads['q-accepted'] = ['number' => 'OFF-2026-0002', 'lead' => self::LEAD, 'status' => 'accepted', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->leads['q-signed']   = ['number' => 'OFF-2026-0003', 'lead' => self::LEAD, 'status' => 'sent', 'signingStatus' => 'signed'];
 		$this->signing->expects($this->never())->method('request');
 
 		$this->assertSame(expected: 401, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: null)->requestSignature(id: self::LEAD)->getStatus());
@@ -411,6 +412,7 @@ class QuoteControllerTest extends TestCase {
 		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'])->requestSignature(id: self::LEAD)->getStatus());
 		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-missing'])->requestSignature(id: self::LEAD)->getStatus());
 		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-accepted'])->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-signed'])->requestSignature(id: self::LEAD)->getStatus());
 	}//end testSigningRefusesWhatDoesNotWait()
 
 	/**
