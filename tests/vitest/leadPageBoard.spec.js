@@ -27,7 +27,8 @@ describe('the lead page (board PqLead)', () => {
 		expect(config.quickActions[0]).toBe('log-contact')
 		expect(action('log-contact')).toMatchObject({ type: 'open-form', schema: 'ticket', props: { lead: '@objectId', ticketType: 'interaction' } })
 		expect(action('make-quote')).toMatchObject({ type: 'open-form', schema: 'salesQuote', props: { lead: '@objectId', status: 'draft' } })
-		expect(config.primaryActionByStage).toEqual({ Gekwalificeerd: 'make-quote', Voorstel: 'make-quote' })
+		expect(config.primaryActionByStage).toEqual({ 'Offerte verstuurd': 'record-acceptance', Gekwalificeerd: 'make-quote', Voorstel: 'make-quote' })
+		expect(action('record-acceptance')).toMatchObject({ type: 'open-modal', target: 'RecordAcceptanceModal' })
 	})
 
 	it('draws Make quote without an icon, as PqLead and the Dq what-now buttons', () => {

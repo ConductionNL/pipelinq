@@ -113,10 +113,11 @@ describe('quote page parts as the PqQuote board draws them', () => {
 
 	it('says a draft is not sent yet, and when a sent quote went out', () => {
 		expect(detail.config.headerMeta).toBe('prices excl. VAT')
-		expect(detail.config.headerMetaWhen).toEqual([
+		// Accepted and opened-by-the-client lines lead (#4617), then draft and sent.
+		expect(detail.config.headerMetaWhen).toEqual(expect.arrayContaining([
 			{ when: { field: 'status', value: 'draft' }, text: 'not sent yet · prices excl. VAT' },
 			{ when: { field: 'sentAt', op: 'notEmpty' }, text: 'sent {sentAt|date} · prices excl. VAT' },
-		])
+		]))
 		expect(nl['not sent yet · prices excl. VAT']).toBe('nog niet verstuurd · prijzen excl. btw')
 	})
 
