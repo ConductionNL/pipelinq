@@ -228,8 +228,11 @@ class MirroredCallReaderTest extends TestCase {
 		$this->event(id: 'r4', callId: '40', kind: 'ringing', agentId: 'noor', ago: 30);
 		$this->event(id: 'e4', callId: '40', kind: 'ended', agentId: 'noor', ago: 20);
 		$this->store->rows['r1']['elsewhere'] = [
-			['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries'],
+			['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries',
+				'url' => '/apps/dossiq/contacts/req-1'],
 			['app' => '', 'id' => 'no-app'],
+			['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-2', 'name' => 'J. Bakker',
+				'url' => '//evil.example/x'],
 		];
 
 		$calls = $this->reader()->openCallsFor(agentId: 'noor', now: self::NOW);
@@ -239,9 +242,13 @@ class MirroredCallReaderTest extends TestCase {
 		$this->assertSame('Sanne de Vries', $calls[1]['callerName']);
 		$this->assertSame([['reference' => 'ZAAK-2026-0001', 'source' => 'dossiq']], $calls[1]['openCases']);
 		$this->assertSame(
-			[['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries']],
+			[
+				['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries',
+					'url' => '/apps/dossiq/contacts/req-1'],
+				['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-2', 'name' => 'J. Bakker'],
+			],
 			$calls[1]['elsewhere'],
-			'A match without an app is dropped.'
+			'A match without an app is dropped; the owning app\'s page is kept only as a path on this instance.'
 		);
 		foreach ($calls as $call) {
 			$this->assertArrayNotHasKey('inPipelinq', $call, 'What the mirror read without access checks is never handed on.');
