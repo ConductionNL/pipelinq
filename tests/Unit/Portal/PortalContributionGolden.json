@@ -709,10 +709,30 @@
                     {
                         "type": "collection",
                         "collection": "myQuotes"
-                    },
+                    }
+                ]
+            },
+            {
+                "id": "quote",
+                "label": "Offerte",
+                "group": "Offertes",
+                "menu": false,
+                "record": {
+                    "collection": "myQuotes",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
                     {
                         "type": "detail",
                         "collection": "myQuotes"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "myQuoteLines",
+                        "recordField": "quote"
                     }
                 ]
             }
@@ -861,6 +881,64 @@
                 "defaultSort": {
                     "field": "sentAt",
                     "direction": "desc"
+                }
+            },
+            {
+                "id": "myQuoteLines",
+                "register": "pipelinq",
+                "schema": "salesQuoteLine",
+                "scopeField": "quote",
+                "scopeClaim": "clientRef",
+                "via": {
+                    "register": "pipelinq",
+                    "schema": "salesQuote",
+                    "scopeField": "client",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Wat je krijgt",
+                "listable": true,
+                "fields": [
+                    "quote",
+                    "name",
+                    "description",
+                    "quantity",
+                    "unitPrice",
+                    "discount",
+                    "total",
+                    "sortOrder"
+                ],
+                "columns": [
+                    {
+                        "field": "name",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "quantity",
+                        "label": "Aantal",
+                        "render": "text"
+                    },
+                    {
+                        "field": "unitPrice",
+                        "label": "Prijs",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    }
+                ],
+                "sums": [
+                    {
+                        "label": "Subtotaal",
+                        "field": "total"
+                    }
+                ],
+                "defaultSort": {
+                    "field": "sortOrder",
+                    "direction": "asc"
                 }
             }
         ],

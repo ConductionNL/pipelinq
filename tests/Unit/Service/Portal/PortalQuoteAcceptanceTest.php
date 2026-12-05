@@ -155,6 +155,25 @@ class PortalQuoteAcceptanceTest extends TestCase {
 
 		$this->assertContains(needle: 'acceptedName', haystack: $action['requiredFields']);
 		$this->assertSame(expected: 'client', actual: PortalQuotes::collection()['scopeField']);
-		$this->assertNotContains(needle: 'draft', haystack: PortalQuotes::collection()['filter']['status'], message: 'a draft quote never reaches the client');
+		$states = PortalQuotes::collection()['filter']['status'];
+		$this->assertNotContains(needle: 'draft', haystack: $states, message: 'a draft quote never reaches the client');
 	}//end testTheActionAsksTheStatementsAndTheName()
+	/**
+	 * A quote opens on its own page with its lines, read through the quote's client.
+	 *
+	 * @return void
+	 */
+	public function testAQuoteOpensOnItsPageWithItsLines(): void {
+		$page = PortalQuotes::recordPage();
+		$this->assertSame(expected: PortalQuotes::COLLECTION, actual: $page['record']['collection']);
+		$this->assertFalse(condition: $page['menu']);
+		$linesBlock = ['type' => 'collection', 'collection' => PortalQuotes::LINES, 'recordField' => 'quote'];
+		$this->assertSame(expected: $linesBlock, actual: $page['blocks'][1]);
+		$lines = PortalQuotes::linesCollection();
+		$this->assertSame(expected: 'quote', actual: $lines['scopeField']);
+		$via = ['register' => 'pipelinq', 'schema' => 'salesQuote', 'scopeField' => 'client', 'targetField' => 'id', 'match' => 'scopeField'];
+		$this->assertSame(expected: $via, actual: $lines['via']);
+		$detail = ['type' => 'detail', 'collection' => PortalQuotes::COLLECTION];
+		$this->assertNotContains(needle: $detail, haystack: PortalQuotes::page()['blocks'], message: 'the list opens the quote page');
+	}//end testAQuoteOpensOnItsPageWithItsLines()
 }//end class
