@@ -1043,6 +1043,44 @@
                 },
                 "submitLabel": "Akkoord geven op deze offerte",
                 "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+            },
+            {
+                "id": "replyToMessage",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "myMessages"
+                },
+                "rowField": "message",
+                "scopeClaim": "clientRef",
+                "fields": [
+                    "message",
+                    "text"
+                ],
+                "requiredFields": [
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "message": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "text": {
+                        "label": "Je reactie",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Reactie versturen",
+                "successMessage": "Je reactie is verstuurd."
             }
         ],
         "notifications": []

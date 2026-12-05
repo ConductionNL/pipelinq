@@ -239,6 +239,48 @@ class PortalRequestAttachmentsTest extends TestCase {
 	}//end testTheStoredNameIsSafe()
 
 	/**
+	 * A reply's file is checked as a request's file is: the safe name and the
+	 * content of a PDF, a refusal for anything else; nothing stored or saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function testAFileIsCheckedWithoutStoringIt(): void {
+		$service = $this->build(ticket: []);
+
+		$this->assertSame(
+			expected: ['brief.pdf', self::PDF],
+			actual: $service->checkedFile(upload: $this->upload(name: '../../brief.pdf', content: self::PDF))
+		);
+		$this->assertSame(expected: [], actual: $this->stored);
+
+		$this->assertRefused(
+			code: 'fileTypeNotAllowed',
+			status: 415,
+			call: fn () => $service->checkedFile(upload: $this->upload(name: 'setup.exe', content: self::PDF))
+		);
+	}//end testAFileIsCheckedWithoutStoringIt()
+
+	/**
+	 * A checked file is stored on the ticket named, unshared, under a free name;
+	 * the ticket itself is not saved here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function testACheckedFileIsStoredOnTheNamedTicket(): void {
+		$result = $this->build(ticket: [], onTicket: ['foto.jpg'])->storeOn(ticketId: 'reply-1', register: '28', name: 'foto.jpg', content: 'bytes');
+
+		$this->assertSame(expected: ['501', 'foto (2).jpg'], actual: $result);
+		$this->assertSame(expected: 'reply-1', actual: $this->stored[0]['objectEntity']);
+		$this->assertSame(expected: '28', actual: $this->stored[0]['registerId']);
+		$this->assertFalse(condition: $this->stored[0]['share']);
+		$this->assertSame(expected: [], actual: $this->saved);
+	}//end testACheckedFileIsStoredOnTheNamedTicket()
+
+	/**
 	 * Build the service over a ticket.
 	 *
 	 * @param array<string, mixed> $ticket     The ticket the reader holds.

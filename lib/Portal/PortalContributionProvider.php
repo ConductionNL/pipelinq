@@ -577,6 +577,10 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The customer manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalQuotes and PortalMessages are
+	 *  stateless declaration builders over constants; there is nothing to inject.
 	 */
 	private function customerContribution(): array {
 		// NOTE: the citizen "My privacy requests" collection + "Submit a privacy
@@ -590,7 +594,8 @@ class PortalContributionProvider {
 			'pages' => [...$this->customerPages(), PortalQuotes::page(), PortalQuotes::recordPage()],
 			// The client's portal messages land in the portal's own inbox (board zuidwaard/PtMessages).
 			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalQuotes::linesCollection(), PortalMessages::collection()],
-			'actions' => [PortalQuotes::acceptAction()],
+			// The client replies to a message, with files (REQ-CMP-003).
+			'actions' => [PortalQuotes::acceptAction(), PortalMessages::replyAction()],
 			'notifications' => [],
 		];
 	}//end customerContribution()

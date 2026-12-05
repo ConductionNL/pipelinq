@@ -153,9 +153,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 			);
 		}
 
-		$content = $this->content(upload: $upload);
-		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
-		$this->assertAllowed(name: $name, content: $content);
+		[$name, $content] = $this->checkedFile(upload: $upload);
 
 		$register        = (string)($ticket['@self']['register'] ?? '');
 		[$fileId, $name] = $this->store(target: [$requestId, $register], name: $name, content: $content);
@@ -166,6 +164,45 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
 		return ['id' => $fileId, 'name' => $name, 'size' => strlen($content), 'attachmentCount' => count($ids)];
 	}//end attach()
+
+	/**
+	 * An uploaded file that may be stored: its safe name and its content.
+	 * The same checks as a file on a request: it arrived whole, it is not
+	 * empty or too large, and it is a document, image or plain text.
+	 *
+	 * @param array<string, mixed> $upload PHP's upload descriptor `{name, tmp_name, error, size}`.
+	 *
+	 * @return array{0: string, 1: string} The safe name and the content.
+	 *
+	 * @throws PortalException When no file arrived or it is refused.
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function checkedFile(array $upload): array {
+		$content = $this->content(upload: $upload);
+		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
+		$this->assertAllowed(name: $name, content: $content);
+
+		return [$name, $content];
+	}//end checkedFile()
+
+	/**
+	 * Store a checked file on a ticket, under a name no file on it has yet.
+	 *
+	 * @param string $ticketId The ticket id.
+	 * @param string $register The register the ticket lives in.
+	 * @param string $name     The safe file name.
+	 * @param string $content  The content.
+	 *
+	 * @return array{0: string, 1: string} The stored file's id and name.
+	 *
+	 * @throws PortalException When it could not be stored.
+	 *
+	 * @spec openspec/changes/client-messages-in-the-customer-portal/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function storeOn(string $ticketId, string $register, string $name, string $content): array {
+		return $this->store(target: [$ticketId, $register], name: $name, content: $content);
+	}//end storeOn()
 
 	/**
 	 * A file name that is safe to store: no path, no control characters, not too long.
