@@ -158,6 +158,19 @@ class ZuidwaardExampleSetTest extends TestCase {
 	}//end testAQuoteAddsUp()
 
 	/**
+	 * Board zuidwaard/PqLead: Ahmed Benali opened his quote in Mijn Zuidwaard the day after it was sent and has not accepted it yet.
+	 *
+	 * @return void
+	 */
+	public function testTheSolarQuoteIsOpenedButNotAccepted(): void {
+		$quote = $this->objects()['zw-quote-ahmed']['data'];
+		self::assertSame(expected: 'sent', actual: $quote['status']);
+		self::assertSame(expected: '{{date:-6}}', actual: $quote['sentAt']);
+		self::assertSame(expected: '{{datetime:-5 19:42}}', actual: $quote['openedAt']);
+		self::assertArrayNotHasKey(key: 'acceptedAt', array: $quote);
+	}//end testTheSolarQuoteIsOpenedButNotAccepted()
+
+	/**
 	 * Ahmed Benali's lead lines carry 0% VAT, so a quote drawn from the lead does not fall back to the
 	 * products' 21% (QuoteService::lineRate reads the line's rate first).
 	 *

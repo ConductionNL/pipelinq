@@ -10904,6 +10904,16 @@
         "Matomo not connected": "Matomo niet gekoppeld",
         "on the website in the same period, from Matomo": "bezoeken in dezelfde periode, uit Matomo",
         "Answers from the form": "Antwoorden uit het formulier",
-        "What the visitor filled in on the portal form that created this lead, by field.": "Wat de bezoeker invulde op het portaalformulier waarmee deze lead is gemaakt, per veld."
+        "What the visitor filled in on the portal form that created this lead, by field.": "Wat de bezoeker invulde op het portaalformulier waarmee deze lead is gemaakt, per veld.",
+        "Opened by the client": "Geopend door de klant",
+        "accepted {acceptedAt|date} by {acceptedName} · prices excl. VAT": "akkoord op {acceptedAt|date} door {acceptedName} · prijzen excl. btw",
+        "sent {sentAt|date} · opened by the client {openedAt|date} · prices excl. VAT": "verstuurd op {sentAt|date} · door de klant geopend op {openedAt|date} · prijzen excl. btw",
+        "When the client first opened the quote in a customer portal. Empty while they have not.": "Wanneer de klant de offerte voor het eerst opende in een klantportaal. Leeg zolang dat niet is gebeurd.",
+        "Accepted at": "Akkoord gegeven op",
+        "When the client accepted the quote.": "Wanneer de klant akkoord gaf op de offerte.",
+        "Accepted by": "Akkoord gegeven door",
+        "The name the client typed as their signature when accepting.": "De naam die de klant als handtekening typte bij het akkoord.",
+        "Statements agreed to": "Aangevinkte verklaringen",
+        "The statements the client ticked when accepting, in the words they read.": "De verklaringen die de klant aanvinkte bij het akkoord, in de woorden die de klant las."
     }
 }
