@@ -1,0 +1,25 @@
+{
+  "_note": "Board zuidwaard/PqLead (demo-business-style's 5 Dec answer): a lost stage is the side exit, not a step, so the lead page's stage strip leaves it off unless the lead is in it (CnStagesWidget offPathField). pipeline 3.3.0 -> 3.4.0.",
+  "components": {
+    "schemas": {
+      "pipeline": {
+        "slug": "pipeline",
+        "version": "3.4.0",
+        "properties": {
+          "stages": {
+            "items": {
+              "properties": {
+                "offPath": {
+                  "type": "boolean",
+                  "default": false,
+                  "title": "Side exit",
+                  "description": "A closed stage a lead leaves the path through (such as lost): the lead page's stage strip leaves it off unless the lead is in it."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
