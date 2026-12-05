@@ -7201,11 +7201,11 @@
 					{
 						"id": "log-contact",
 						"type": "open-form",
-						"label": "Log contact",
+						"label": "Log contact moment",
 						"icon": "PhoneLogOutline",
 						"register": "pipelinq",
 						"schema": "ticket",
-						"formTitle": "Log contact",
+						"formTitle": "Log contact moment",
 						"includeFields": [
 							"title",
 							"channel",
@@ -7334,6 +7334,18 @@
 						}
 					},
 					{
+						"id": "record-acceptance",
+						"label": "Record acceptance",
+						"type": "open-modal",
+						"target": "RecordAcceptanceModal",
+						"icon": "HandshakeOutline",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "open"
+						}
+					},
+					{
 						"id": "lock-record",
 						"type": "api-call",
 						"label": "Lock",
@@ -7374,10 +7386,10 @@
 						}
 					}
 				],
+				"_quickActionsNote": "Board PqLead: Log contact moment and Record acceptance on the header (the latter primary while the quote is out); Close as won / lost and the rest under More.",
 				"quickActions": [
 					"log-contact",
-					"close-won",
-					"close-lost"
+					"record-acceptance"
 				],
 				"actionsMenu": {
 					"label": "More"
@@ -7564,6 +7576,7 @@
 					}
 				},
 				"primaryActionByStage": {
+					"Offerte verstuurd": "record-acceptance",
 					"Gekwalificeerd": "make-quote",
 					"Voorstel": "make-quote"
 				},
