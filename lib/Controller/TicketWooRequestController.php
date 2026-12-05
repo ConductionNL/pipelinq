@@ -127,7 +127,13 @@ class TicketWooRequestController extends Controller {
 			default => Http::STATUS_OK,
 		};
 
-		return new JSONResponse($result, $status);
+		$response = new JSONResponse($result, $status);
+		// Deprecated: the ticket's declared `convert-to-woo-request` action runs the same conversion.
+		$response->addHeader('Deprecation', '@1796428800');
+		$successor = '/index.php/apps/openregister/api/objects/pipelinq/ticket/' . rawurlencode($id) . '/actions/convert-to-woo-request';
+		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
+
+		return $response;
 	}//end convert()
 
 	/**

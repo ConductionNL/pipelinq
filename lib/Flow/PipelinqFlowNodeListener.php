@@ -81,6 +81,7 @@ class PipelinqFlowNodeListener implements IEventListener {
 		// The steps of the declared hand-over actions (object-actions-declared-and-run 5.4).
 		ConvertRequestToCaseNode::class,
 		SendContractToInvoicingNode::class,
+		ConvertTicketToWooRequestNode::class,
 	];
 
 	/**

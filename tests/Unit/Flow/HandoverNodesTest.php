@@ -15,7 +15,10 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
+use OCA\Pipelinq\Flow\ConvertTicketToWooRequestNode;
 use OCA\Pipelinq\Flow\SendContractToInvoicingNode;
+use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\WooRequestConversionServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\AppFramework\Http\JSONResponse;
@@ -161,4 +164,31 @@ class HandoverNodesTest extends TestCase {
 		self::assertSame('forbidden', $this->failure(fn () => (new SendContractToInvoicingNode($this->handover, $this->privilege(), $l10n, $urls))->execute($call)));
 		self::assertSame('unauthorized', $this->failure(fn () => (new SendContractToInvoicingNode($this->handover, $this->privilege(uid: ''), $l10n, $urls))->execute($call)));
 	}//end testInvoicingAuthorisesFirst()
+
+	/**
+	 * A question read under the person's rights becomes a Woo request; a refusal fails the step with its status.
+	 *
+	 * @return void
+	 */
+	public function testWooRequestConvertsAndFailsWithTheStatus(): void {
+		$ticket  = ['subjectReference' => ['id' => 'dos-2'], 'portalSubject' => 'Mijn bouwvergunning', 'status' => 'new'];
+		$tickets = $this->createMock(MainRegisterReaderInterface::class);
+		$tickets->method('findAsCaller')->willReturnCallback(static fn (string $schemaKey, string $id): ?array => $id === 'tic-1' ? $ticket : null);
+		$conversion = $this->createMock(WooRequestConversionServiceInterface::class);
+		$conversion->method('convert')->willReturnOnConsecutiveCalls(
+			['status' => 'converted', 'caseReference' => 'woo-7'],
+			['status' => 'not-available']
+		);
+		$l10n = $this->createMock(IL10N::class);
+		$urls = $this->createMock(IURLGenerator::class);
+		$node = new ConvertTicketToWooRequestNode($conversion, $tickets, $this->privilege(), $l10n, $urls);
+		$call = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'tic-1']]]]);
+
+		self::assertSame('woo-7', $node->execute($call)[0]['json']['caseReference']);
+		self::assertSame('not-available', $this->failure(fn () => $node->execute($call)));
+		self::assertSame('not-found', $this->failure(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'other']]]]))));
+
+		$refused = new ConvertTicketToWooRequestNode($conversion, $tickets, $this->privilege(privileged: false), $l10n, $urls);
+		self::assertSame('Only a CRM colleague can turn a question into a Woo request.', $this->failure(fn () => $refused->execute($call)));
+	}//end testWooRequestConvertsAndFailsWithTheStatus()
 }//end class
