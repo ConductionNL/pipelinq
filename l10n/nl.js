@@ -10835,7 +10835,9 @@ OC.L10N.register(
         "Send a contract to invoicing": "Een contract naar facturatie sturen",
         "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Draag een lopend contract over aan de facturatieapp, en noteer de factuur op het contract.",
         "Keep the request open": "Het verzoek open laten",
-        "Tell the customer the case number": "Het zaaknummer aan de klant laten weten"
+        "Tell the customer the case number": "Het zaaknummer aan de klant laten weten",
+        "Turn a question into a Woo request": "Een vraag omzetten naar een Woo-verzoek",
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet."
     },
     "nplurals=2; plural=(n != 1);"
 )

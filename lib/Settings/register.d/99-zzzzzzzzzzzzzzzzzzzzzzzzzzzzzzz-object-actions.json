@@ -1,10 +1,10 @@
 {
-    "$comment": "object-actions-declared-and-run (openregister, design D-9): a verb that was a bespoke route becomes an action the schema declares, so OpenRegister lists, checks, runs and audits it. ticket `assign-to-me` takes an unassigned ticket for the caller (selfAssign: the uid comes from the session, and the write only lands while assignee is still empty, so two colleagues cannot both take it; a ticket somebody already holds goes through pass-on). It carries name and description, which make it a declared verb the authorization block may grant, and label for people. Article publish is not declared here: marketing articles moved to portaliq (marketing-articles-move-to-portaliq). The routes /api/tickets/{id}/assign-to-me and /api/contracts/{id}/transition stay one release as deprecated aliases. ticket 1.11.0 -> 1.12.0. Hand-over (5.4): ticket `convert-to-case` (a request in progress becomes a case through the declared x-openregister-handoff, steps pipelinq.convert-to-case, inputs caseType / keepOpen / informCustomer, granted as assign-to-me) and salesContract `send-to-invoicing` (a running contract goes to invoicing, steps pipelinq.send-to-invoicing, which checks the owner as the route did). The routes /api/handoff/request/{id}/convert-to-case and /api/handoff/contract/{id}/send-to-invoicing stay one release with a Deprecation header. ticket 1.12.0 -> 1.13.0, salesContract 1.4.0 -> 1.5.0.",
+    "$comment": "object-actions-declared-and-run (openregister, design D-9): a verb that was a bespoke route becomes an action the schema declares, so OpenRegister lists, checks, runs and audits it. ticket `assign-to-me` takes an unassigned ticket for the caller (selfAssign: the uid comes from the session, and the write only lands while assignee is still empty, so two colleagues cannot both take it; a ticket somebody already holds goes through pass-on). It carries name and description, which make it a declared verb the authorization block may grant, and label for people. Article publish is not declared here: marketing articles moved to portaliq (marketing-articles-move-to-portaliq). The routes /api/tickets/{id}/assign-to-me and /api/contracts/{id}/transition stay one release as deprecated aliases. ticket 1.11.0 -> 1.12.0. Hand-over (5.4): ticket `convert-to-case` (a request in progress becomes a case through the declared x-openregister-handoff, steps pipelinq.convert-to-case, inputs caseType / keepOpen / informCustomer, granted as assign-to-me) and salesContract `send-to-invoicing` (a running contract goes to invoicing, steps pipelinq.send-to-invoicing, which checks the owner as the route did). The routes /api/handoff/request/{id}/convert-to-case and /api/handoff/contract/{id}/send-to-invoicing stay one release with a Deprecation header. ticket 1.12.0 -> 1.13.0, salesContract 1.4.0 -> 1.5.0. ticket `convert-to-woo-request` (a question about a dossier becomes a Woo request in dossiq, steps pipelinq.convert-to-woo-request; the route /api/tickets/{id}/woo-request stays one release, deprecated). ticket 1.13.0 -> 1.14.0.",
     "components": {
         "schemas": {
             "ticket": {
                 "slug": "ticket",
-                "version": "1.13.0",
+                "version": "1.14.0",
                 "configuration": {
                     "x-openregister-action": {
                         "assign-to-me": {
@@ -85,6 +85,56 @@
                                     "type": "pipelinq.convert-to-case"
                                 }
                             ]
+                        },
+                        "convert-to-woo-request": {
+                            "name": "Turn into a Woo request",
+                            "description": "Start a Woo request in the case app for this question about a dossier, and mark the question converted.",
+                            "label": {
+                                "nl": "Omzetten naar Woo-verzoek",
+                                "en": "Turn into a Woo request"
+                            },
+                            "icon": "FileDocumentArrowRightOutline",
+                            "surfaces": [
+                                "header"
+                            ],
+                            "when": {
+                                "and": [
+                                    {
+                                        "!!": {
+                                            "var": "object.subjectReference.id"
+                                        }
+                                    },
+                                    {
+                                        "!!": {
+                                            "var": "object.portalSubject"
+                                        }
+                                    },
+                                    {
+                                        "!=": [
+                                            {
+                                                "var": "object.status"
+                                            },
+                                            "converted"
+                                        ]
+                                    },
+                                    {
+                                        "!": {
+                                            "var": "object.caseReference"
+                                        }
+                                    }
+                                ]
+                            },
+                            "whenMessage": {
+                                "nl": "Alleen een vraag over een dossier die nog niet is omgezet kan een Woo-verzoek worden.",
+                                "en": "Only a question about a dossier that is not converted yet can become a Woo request."
+                            },
+                            "mode": "sync",
+                            "steps": [
+                                {
+                                    "id": "woo",
+                                    "type": "pipelinq.convert-to-woo-request"
+                                }
+                            ]
                         }
                     }
                 },
@@ -94,6 +144,10 @@
                         "user:pipelinq-system"
                     ],
                     "convert-to-case": [
+                        "sales",
+                        "user:pipelinq-system"
+                    ],
+                    "convert-to-woo-request": [
                         "sales",
                         "user:pipelinq-system"
                     ]

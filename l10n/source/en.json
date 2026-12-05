@@ -10972,6 +10972,8 @@
         "Send a contract to invoicing": "Send a contract to invoicing",
         "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Hand a running contract over to the invoicing app, and note the invoice on the contract.",
         "Keep the request open": "Keep the request open",
-        "Tell the customer the case number": "Tell the customer the case number"
+        "Tell the customer the case number": "Tell the customer the case number",
+        "Turn a question into a Woo request": "Turn a question into a Woo request",
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start a Woo request in the case app for a question about a dossier, and mark the question converted."
     }
 }
