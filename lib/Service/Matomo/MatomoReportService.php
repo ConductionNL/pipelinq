@@ -48,6 +48,7 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Campaign, referrer and goal reports out of Matomo.
@@ -184,6 +185,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
+	#[Override]
 	public function visits(string $from, string $to): array {
 		return $this->readVisits(from: $from, to: $to)['report'];
 	}//end visits()

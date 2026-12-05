@@ -31,6 +31,7 @@ use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
 use OCP\IL10N;
 use OCP\SetupCheck\SetupResult;
+use Override;
 
 /**
  * Warns while the background service account is unset, unknown, disabled or outside its group.
@@ -61,6 +62,7 @@ class BackgroundServiceAccountCheck extends ServiceAccountCheck {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult's named constructors are the only way OCP offers to build one.
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
+	#[Override]
 	public function run(): SetupResult {
 		$result = parent::run();
 		if ($result->getSeverity() !== SetupResult::SUCCESS) {

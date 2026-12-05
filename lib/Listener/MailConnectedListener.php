@@ -31,6 +31,7 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use Override;
 
 /**
  * Files every mail a save added to a ticket's or lead's mail links.
@@ -71,6 +72,7 @@ class MailConnectedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

@@ -29,6 +29,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IL10N;
 use OCP\Util;
+use Override;
 
 /**
  * Loads the small script that offers pipelinq's create dialogs on Mail's page.
@@ -76,6 +77,7 @@ class MailCreateDialogListener implements IEventListener {
 	 * @spec openspec/specs/mail-to-ticket-or-lead/spec.md
 	 * @spec openspec/changes/mail-entry-translations-on-demand/specs/mail-to-ticket-or-lead/spec.md
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($this->rendersMailForASignedInUser(event: $event) === false) {
 			return;

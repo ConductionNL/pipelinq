@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Calls;
 
 use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
+use Override;
 
 /**
  * The agent panel's answer for one agent.
@@ -64,6 +65,7 @@ class AgentPanelReader implements AgentPanelReaderInterface {
 	 *
 	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
 	 */
+	#[Override]
 	public function forAgent(string $userId, ?string $callId = null, ?int $now = null): array {
 		if ($this->mirror->isActive() === false) {
 			return ['enabled' => false, 'calls' => [], 'call' => null];
