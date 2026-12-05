@@ -76,6 +76,7 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: LandingPageFormSubmittedEvent::class, listener: LandingPageFormSubmittedListener::class);
 		$this->registerMergeListeners(context: $context);
 		$this->registerArticleUsageListener(context: $context);
+		$this->registerQuoteSigningListener(context: $context);
 		$context->registerEventListener(event: SchemaUpdatedEvent::class, listener: SchemaChangeListener::class);
 	}//end register()
 
@@ -309,4 +310,19 @@ class ListenerRegistrar {
 	private function registerArticleUsageListener(IRegistrationContext $context): void {
 		$context->registerEventListener(event: ArticleUsageListener::EVENT, listener: ArticleUsageListener::class);
 	}//end registerArticleUsageListener()
+
+	/**
+	 * Filinq reports how a quote's signing ended; pipelinq writes it on the
+	 * quote (capability row portal-sign). Registered by name: without filinq
+	 * the event is never dispatched.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	private function registerQuoteSigningListener(IRegistrationContext $context): void {
+		$context->registerEventListener(event: QuoteSigningConcludedListener::EVENT, listener: QuoteSigningConcludedListener::class);
+	}//end registerQuoteSigningListener()
 }//end class
