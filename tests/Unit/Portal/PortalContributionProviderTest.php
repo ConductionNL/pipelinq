@@ -300,7 +300,10 @@ final class PortalContributionProviderTest extends TestCase {
 		$collections = $this->indexById($manifest['collections']);
 		// consume-or-dsar removed the customerAvgVerzoeken collection: DSAR
 		// cases moved to OpenRegister's data-subject-requests register.
-		$this->assertSame(['customerBookings', 'customerLoyalty'], $this->sortedKeys($collections));
+		// salesQuote: the client's own quotes (board zuidwaard/PtQuoteAccept).
+		$this->assertSame(['customerBookings', 'customerLoyalty', 'myQuotes'], $this->sortedKeys($collections));
+		$this->assertSame('client', $collections['myQuotes']['scopeField']);
+		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
 
 		$loyalty = $collections['customerLoyalty'];
 		$this->assertSame('pipelinq', $loyalty['register']);
@@ -339,7 +342,8 @@ final class PortalContributionProviderTest extends TestCase {
 	public function testCustomerHasNoActionsAfterDsarMovedToOr(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($manifest);
-		$this->assertSame([], $manifest['actions']);
+		// The one customer action is accepting their own quote (PtQuoteAccept).
+		$this->assertSame(['acceptQuote'], array_column($manifest['actions'], 'id'));
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
@@ -379,7 +383,7 @@ final class PortalContributionProviderTest extends TestCase {
 					continue;
 				}
 
-				$this->assertStringStartsWith('/index.php/apps/pipelinq/api/portal/questions', $action['endpoint']);
+				$this->assertMatchesRegularExpression('#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept)#', $action['endpoint']);
 				$this->assertSame('POST', $action['method']);
 				$this->assertArrayNotHasKey('register', $action, 'an endpoint action never lets portaliq write directly');
 				$this->assertArrayNotHasKey('schema', $action);
@@ -944,7 +948,9 @@ final class PortalContributionProviderTest extends TestCase {
 			}
 		}
 
-		$this->assertNull($this->withOpenCatalogi()->getContribution(self::CUSTOMER_SUBJECT)['actions'][0] ?? null, 'customer is not a Woo audience');
+		$customerActions = array_column($this->withOpenCatalogi()->getContribution(self::CUSTOMER_SUBJECT)['actions'], 'id');
+		$this->assertNotContains('askAboutDossier', $customerActions, 'customer is not a Woo audience');
+		$this->assertNotContains('replyToQuestion', $customerActions);
 	}//end testCitizenAndClientMayAskAndReply()
 
 	/**

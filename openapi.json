@@ -324,6 +324,10 @@
             "description": "Receives portaliq's forwarded question actions."
         },
         {
+            "name": "portal-quote",
+            "description": "The client accepts their own quote in the customer portal."
+        },
+        {
             "name": "pos-bookkeeping",
             "description": "Controller for the POS bookkeeping submission action."
         },
@@ -10777,6 +10781,44 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/accept": {
+            "post": {
+                "operationId": "portal-quote-accept",
+                "summary": "`acceptQuote`: the client accepts their own sent quote",
+                "description": "`acceptQuote`: the client accepts their own sent quote, with the three statements ticked and their name as a signature. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
                     }
                 }
             }

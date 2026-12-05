@@ -700,6 +700,21 @@
                         "collection": "customerBookings"
                     }
                 ]
+            },
+            {
+                "id": "quotes",
+                "label": "Offertes",
+                "group": "Offertes",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myQuotes"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "myQuotes"
+                    }
+                ]
             }
         ],
         "collections": [
@@ -730,9 +745,179 @@
                     "depositAmount",
                     "depositPaidAt"
                 ]
+            },
+            {
+                "id": "myQuotes",
+                "register": "pipelinq",
+                "schema": "salesQuote",
+                "scopeField": "client",
+                "scopeClaim": "clientRef",
+                "label": "Offertes",
+                "listable": true,
+                "fields": [
+                    "number",
+                    "title",
+                    "status",
+                    "version",
+                    "sentAt",
+                    "expiresAt",
+                    "paymentTerm",
+                    "subtotal",
+                    "vatAmount",
+                    "total",
+                    "acceptedAt",
+                    "acceptedName"
+                ],
+                "columns": [
+                    {
+                        "field": "number",
+                        "label": "Offerte",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "sentAt",
+                        "label": "Verstuurd",
+                        "render": "date"
+                    },
+                    {
+                        "field": "expiresAt",
+                        "label": "Geldig tot",
+                        "render": "date"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Totaal",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "status",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "number",
+                        "title",
+                        "version",
+                        "sentAt",
+                        "expiresAt",
+                        "paymentTerm",
+                        "subtotal",
+                        "vatAmount",
+                        "total",
+                        "status",
+                        "acceptedAt",
+                        "acceptedName"
+                    ]
+                },
+                "fieldConfigs": {
+                    "status": {
+                        "valueLabels": {
+                            "draft": "In voorbereiding",
+                            "sent": "Wacht op jouw akkoord",
+                            "accepted": "Akkoord gegeven",
+                            "rejected": "Afgewezen",
+                            "expired": "Verlopen",
+                            "ordered": "In opdracht"
+                        }
+                    },
+                    "version": {
+                        "label": "Versie"
+                    },
+                    "paymentTerm": {
+                        "label": "Betaling"
+                    },
+                    "subtotal": {
+                        "label": "Subtotaal",
+                        "format": "eur"
+                    },
+                    "vatAmount": {
+                        "label": "Btw",
+                        "format": "eur"
+                    },
+                    "acceptedAt": {
+                        "label": "Akkoord gegeven op"
+                    },
+                    "acceptedName": {
+                        "label": "Akkoord gegeven door"
+                    }
+                },
+                "defaultSort": {
+                    "field": "sentAt",
+                    "direction": "desc"
+                }
             }
         ],
-        "actions": [],
+        "actions": [
+            {
+                "id": "acceptQuote",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "sent"
+                    ]
+                },
+                "scopeClaim": "clientRef",
+                "fields": [
+                    "quote",
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "requiredFields": [
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "fieldConfigs": {
+                    "quote": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "statementRead": {
+                        "label": "Ik heb de offerte gelezen en de prijs is me duidelijk.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementTerms": {
+                        "label": "Ik ga akkoord met de algemene voorwaarden.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementPayment": {
+                        "label": "Ik ga akkoord met de betaaltermijnen in de offerte.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "acceptedName": {
+                        "label": "Je naam, als handtekening",
+                        "required": true,
+                        "size": "medium",
+                        "help": "Wij slaan je akkoord op met datum en tijd."
+                    }
+                },
+                "submitLabel": "Akkoord geven op deze offerte",
+                "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+            }
+        ],
         "notifications": []
     },
     "contribution: citizen": {

@@ -1,0 +1,200 @@
+<?php
+
+/**
+ * The client's quotes in the customer portal, and accepting one.
+ *
+ * @category Portal
+ * @package  OCA\Pipelinq\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Portal;
+
+/**
+ * Board zuidwaard/PtQuoteAccept: the quotes a client was sent, read in the
+ * portal, and `acceptQuote` on a sent one: three statements ticked and the
+ * client's name as a signature. Scoped by the client the portal account
+ * names (`clientRef`), so a client reads and accepts only their own quotes;
+ * pipelinq's receiver checks that again from the signed assertion.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+ */
+final class PortalQuotes {
+	/**
+	 * The collection id.
+	 *
+	 * @var string
+	 */
+	public const COLLECTION = 'myQuotes';
+
+	/**
+	 * The statements the client ticks, by field, in the words on the form;
+	 * stored in these words on the accepted quote.
+	 *
+	 * @var array<string, string>
+	 */
+	public const STATEMENTS = [
+		'statementRead' => 'Ik heb de offerte gelezen en de prijs is me duidelijk.',
+		'statementTerms' => 'Ik ga akkoord met de algemene voorwaarden.',
+		'statementPayment' => 'Ik ga akkoord met de betaaltermijnen in de offerte.',
+	];
+
+	/**
+	 * The quote fields the client reads.
+	 *
+	 * @var array<int, string>
+	 */
+	private const FIELDS = [
+		'number',
+		'title',
+		'status',
+		'version',
+		'sentAt',
+		'expiresAt',
+		'paymentTerm',
+		'subtotal',
+		'vatAmount',
+		'total',
+		'acceptedAt',
+		'acceptedName',
+	];
+
+	/**
+	 * The client's quotes.
+	 *
+	 * @return array<string, mixed> The collection declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public static function collection(): array {
+		return [
+			'id' => self::COLLECTION,
+			'register' => 'pipelinq',
+			'schema' => 'salesQuote',
+			'scopeField' => 'client',
+			'scopeClaim' => 'clientRef',
+			// The page's own name, so the table needs no second heading.
+			'label' => 'Offertes',
+			'listable' => true,
+			'fields' => self::FIELDS,
+			'columns' => [
+				['field' => 'number', 'label' => 'Offerte', 'render' => 'text'],
+				['field' => 'title', 'label' => 'Omschrijving', 'render' => 'text'],
+				['field' => 'sentAt', 'label' => 'Verstuurd', 'render' => 'date'],
+				['field' => 'expiresAt', 'label' => 'Geldig tot', 'render' => 'date'],
+				['field' => 'total', 'label' => 'Totaal', 'render' => 'currency'],
+				['field' => 'status', 'label' => 'Status', 'render' => 'badge'],
+			],
+			'detail' => [
+				'layout' => 'card',
+				'fields' => [
+					'number',
+					'title',
+					'version',
+					'sentAt',
+					'expiresAt',
+					'paymentTerm',
+					'subtotal',
+					'vatAmount',
+					'total',
+					'status',
+					'acceptedAt',
+					'acceptedName',
+				],
+			],
+			'fieldConfigs' => [
+				'status' => [
+					'valueLabels' => [
+						'draft' => 'In voorbereiding',
+						'sent' => 'Wacht op jouw akkoord',
+						'accepted' => 'Akkoord gegeven',
+						'rejected' => 'Afgewezen',
+						'expired' => 'Verlopen',
+						'ordered' => 'In opdracht',
+					],
+				],
+				'version' => ['label' => 'Versie'],
+				'paymentTerm' => ['label' => 'Betaling'],
+				'subtotal' => ['label' => 'Subtotaal', 'format' => 'eur'],
+				'vatAmount' => ['label' => 'Btw', 'format' => 'eur'],
+				'acceptedAt' => ['label' => 'Akkoord gegeven op'],
+				'acceptedName' => ['label' => 'Akkoord gegeven door'],
+			],
+			'defaultSort' => ['field' => 'sentAt', 'direction' => 'desc'],
+		];
+	}//end collection()
+
+	/**
+	 * The page of the client's quotes: the list and the one opened, with the
+	 * accept form on a quote that waits for it.
+	 *
+	 * @return array<string, mixed> The page declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public static function page(): array {
+		return [
+			'id' => 'quotes',
+			'label' => 'Offertes',
+			'group' => 'Offertes',
+			'blocks' => [
+				['type' => 'collection', 'collection' => self::COLLECTION],
+				['type' => 'detail', 'collection' => self::COLLECTION],
+			],
+		];
+	}//end page()
+
+	/**
+	 * `acceptQuote`: on a sent quote of the client's own, the three
+	 * statements and the name as a signature; pipelinq writes them with the
+	 * moment and moves the quote along its `accept` transition.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-accepts-their-own-quote-in-the-portal
+	 */
+	public static function acceptAction(): array {
+		$fieldConfigs = ['quote' => ['visible' => false, 'required' => true]];
+		foreach (self::STATEMENTS as $field => $words) {
+			$fieldConfigs[$field] = ['label' => $words, 'widget' => 'tick', 'required' => true];
+		}
+
+		$fieldConfigs['acceptedName'] = [
+			'label' => 'Je naam, als handtekening',
+			'required' => true,
+			'size' => 'medium',
+			'help' => 'Wij slaan je akkoord op met datum en tijd.',
+		];
+
+		return [
+			'id' => 'acceptQuote',
+			'label' => 'Akkoord geven',
+			'endpoint' => '/index.php/apps/pipelinq/api/portal/quotes/accept',
+			'method' => 'POST',
+			'attachTo' => ['app' => 'pipelinq', 'schema' => 'salesQuote', 'collection' => self::COLLECTION],
+			'rowField' => 'quote',
+			// Only a quote that waits for the client; portaliq refuses it elsewhere.
+			'rowWhen' => ['field' => 'status', 'in' => ['sent']],
+			'scopeClaim' => 'clientRef',
+			'fields' => ['quote', ...array_keys(self::STATEMENTS), 'acceptedName'],
+			'requiredFields' => [...array_keys(self::STATEMENTS), 'acceptedName'],
+			'fieldConfigs' => $fieldConfigs,
+			'submitLabel' => 'Akkoord geven op deze offerte',
+			'successMessage' => 'Bedankt voor je akkoord. We bellen je voor een montagedatum.',
+		];
+	}//end acceptAction()
+}//end class
