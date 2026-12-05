@@ -6562,7 +6562,8 @@
 								},
 								"value": {
 									"order": 1,
-									"label": "Value"
+									"label": "Value",
+									"formatter": "wholeCurrency"
 								},
 								"calculatedValue": {
 									"order": 1,
