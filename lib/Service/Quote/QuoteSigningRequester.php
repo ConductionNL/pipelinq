@@ -81,6 +81,14 @@ class QuoteSigningRequester {
 	public const LEVEL_KEY = 'signing.level';
 
 	/**
+	 * App config key: the portal page where a client without an account signs.
+	 * Filinq puts it in the client's turn mail.
+	 *
+	 * @var string
+	 */
+	public const PORTAL_URL_KEY = 'signing.portalUrl';
+
+	/**
 	 * The levels filinq knows.
 	 *
 	 * @var list<string>
@@ -101,7 +109,7 @@ class QuoteSigningRequester {
 	 * @param QuoteSigningDocument $document   Finds and copies the quote's PDF.
 	 * @param MainRegisterReader   $quotes     Writes the quote.
 	 * @param IEventDispatcher     $dispatcher Raises filinq's event.
-	 * @param IAppConfig           $appConfig  Holds the signature level and the register.
+	 * @param IAppConfig           $appConfig  Holds the signature level, the portal page and the register.
 	 * @param IL10N                $l10n       Translations for refusals.
 	 * @param LoggerInterface      $logger     Logger.
 	 */
@@ -208,6 +216,23 @@ class QuoteSigningRequester {
 	}//end level()
 
 	/**
+	 * The portal page where the client signs: `signing.portalUrl` when it is an absolute http(s) address, else ''.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function portalUrl(): string {
+		$url    = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::PORTAL_URL_KEY, ''));
+		$scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+		if (in_array($scheme, ['http', 'https'], true) === false || (string) parse_url($url, PHP_URL_HOST) === '') {
+			return '';
+		}
+
+		return $url;
+	}//end portalUrl()
+
+	/**
 	 * Raise filinq's request and return the id of the request filinq made.
 	 *
 	 * @param string                             $quoteId The quote.
@@ -239,7 +264,7 @@ class QuoteSigningRequester {
 					),
 					'subjectLabel' => $label,
 					'documentReference' => $fileId,
-					'signers' => [['displayName' => $signer['name'], 'email' => $signer['email']]],
+					'signers' => [$this->signerEntry(signer: $signer)],
 					'signatureLevel' => $level,
 				]
 			);
@@ -269,6 +294,23 @@ class QuoteSigningRequester {
 
 		return $requestId;
 	}//end raise()
+
+	/**
+	 * The signer as filinq takes it, with the portal page when one is configured.
+	 *
+	 * @param array{name: string, email: string} $signer Who signs.
+	 *
+	 * @return array<string, string>
+	 */
+	private function signerEntry(array $signer): array {
+		$entry  = ['displayName' => $signer['name'], 'email' => $signer['email']];
+		$portal = $this->portalUrl();
+		if ($portal !== '') {
+			$entry['portalUrl'] = $portal;
+		}
+
+		return $entry;
+	}//end signerEntry()
 
 	/**
 	 * Make one of filinq's classes, named by string because filinq is optional.
