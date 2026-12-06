@@ -163,6 +163,12 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Save the CTI configuration; a 422 means the server stored nothing.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {Promise<void>}
+		 */
 		async save() {
 			this.saving = true
 			try {
