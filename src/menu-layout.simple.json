@@ -1382,6 +1382,27 @@
 							"limit": 3,
 							"presentation": "rows",
 							"title": "{title}",
+							"valueLabels": {
+								"channel": {
+									"telefoon": "Phone",
+									"phone": "Phone",
+									"balie": "Counter",
+									"counter": "Counter",
+									"email": "Email",
+									"portal": "Online",
+									"web": "Web form",
+									"website": "Web form",
+									"web-form": "Web form",
+									"chat": "Chat",
+									"brief": "Letter",
+									"letter": "Letter",
+									"post": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp",
+									"social": "Social media"
+								}
+							},
 							"meta": {
 								"parts": [
 									"{occurredAt|date}",
@@ -3155,7 +3176,17 @@
 									"chat": "Chat",
 									"social": "Social media",
 									"brief": "Letter",
-									"portal": "Mijn Zuiddrecht"
+									"portal": "Mijn Zuiddrecht",
+									"phone": "Phone",
+									"counter": "Counter",
+									"web": "Web form",
+									"website": "Web form",
+									"web-form": "Web form",
+									"letter": "Letter",
+									"post": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp"
 								}
 							}
 						},
@@ -3191,7 +3222,13 @@
 								"portal": "Mijn Zuiddrecht",
 								"web": "Web form",
 								"sms": "SMS",
-								"whatsapp": "WhatsApp"
+								"whatsapp": "WhatsApp",
+								"counter": "Counter",
+								"letter": "Letter",
+								"post": "Letter",
+								"visit": "Visit",
+								"website": "Web form",
+								"web-form": "Web form"
 							},
 							"emptyText": "No contact yet today"
 						},
@@ -3614,7 +3651,17 @@
 									"chat": "Chat",
 									"social": "Social media",
 									"brief": "Letter",
-									"portal": "Mijn Zuiddrecht"
+									"portal": "Mijn Zuiddrecht",
+									"phone": "Phone",
+									"counter": "Counter",
+									"web": "Web form",
+									"website": "Web form",
+									"web-form": "Web form",
+									"letter": "Letter",
+									"post": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp"
 								},
 								"direction": {
 									"inbound": "inbound",

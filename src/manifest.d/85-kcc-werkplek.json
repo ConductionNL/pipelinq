@@ -59,11 +59,13 @@
 								},
 								{
 									"key": "channel",
-									"label": "Channel"
+									"label": "Channel",
+									"formatter": "enumLabel"
 								},
 								{
 									"key": "priority",
-									"label": "Priority"
+									"label": "Priority",
+									"formatter": "enumLabel"
 								}
 							]
 						},
