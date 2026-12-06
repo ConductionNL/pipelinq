@@ -84,21 +84,28 @@ export default {
 		return {
 			register: 'pipelinq',
 			schema: 'lead',
+			// Each column carries the width board PqLeads draws (1270px in all):
+			// the fitted board table otherwise shares 1102px between ten columns
+			// and cut the win chance ("62%") and the score band mid-word. Wider
+			// than its card, the table scrolls sideways as the board draws it.
 			columns: [
 				{
 					key: 'title',
 					label: t('pipelinq', 'Lead'),
+					width: '181px',
 					secondary: '{client.name} · {source}',
 				},
 				{
 					key: 'stage',
 					label: t('pipelinq', 'Stage'),
+					width: '131px',
 					widget: 'badge',
 					widgetProps: { colorMap: STAGE_COLORS },
 				},
 				{
 					key: 'value',
 					label: t('pipelinq', 'Value'),
+					width: '141px',
 					formatter: 'objectCurrency',
 					formatterOptions: { decimals: 0 },
 				},
@@ -108,6 +115,7 @@ export default {
 					// `_extend[]=calculations` (lead-win-probability-recency).
 					key: 'winProbability',
 					label: t('pipelinq', 'Win chance'),
+					width: '162px',
 					widget: 'progress',
 					widgetProps: {
 						fallbackFields: ['probability'],
@@ -121,26 +129,31 @@ export default {
 					},
 				},
 				{
-					// The lead score keeps its own label (REQ-LSCORE-001).
+					// The lead score keeps its own label, "Score" as REQ-LSCORE-001
+					// and board PqLeads name it, never "Win chance".
 					key: 'qualificationScore',
-					label: t('pipelinq', 'Lead score'),
+					label: t('pipelinq', 'Score'),
+					width: '123px',
 					widget: 'lead-score',
 					sortable: true,
 				},
 				{
 					key: 'expectedCloseDate',
 					label: t('pipelinq', 'Expected close'),
+					width: '134px',
 					widget: 'lead-close-date',
 					sortable: true,
 				},
 				{
 					key: 'priority',
 					label: t('pipelinq', 'Priority'),
+					width: '125px',
 					formatter: 'enumText',
 				},
 				{
 					key: 'assignee',
 					label: t('pipelinq', 'Owner'),
+					width: '150px',
 					widget: 'avatar',
 					// The Pq boards draw the owner as a 28px grey chip.
 					widgetProps: { user: true, tone: 'neutral', size: 28 },
