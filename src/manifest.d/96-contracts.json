@@ -39,6 +39,7 @@
 					{
 						"key": "status",
 						"label": "Status",
+						"formatter": "enumLabel",
 						"widget": "badge",
 						"widgetProps": {
 							"colorMap": {

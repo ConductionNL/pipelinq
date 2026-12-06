@@ -168,6 +168,21 @@
             }
           }
         }
+      },
+      "salesContract": {
+        "slug": "salesContract",
+        "properties": {
+          "status": {
+            "x-enum-labels": {
+              "draft": "Draft",
+              "active": "Active",
+              "expiring": "Expiring",
+              "renewed": "Renewed",
+              "churned": "Churned",
+              "cancelled": "Terminated"
+            }
+          }
+        }
       }
     }
   }
