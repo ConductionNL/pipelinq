@@ -4992,6 +4992,11 @@
         "{name} — Creditcard": "{name} — Creditcard",
         "{name} — iDEAL": "{name} — iDEAL",
         "{n} min": "{n} min",
+        "_{n} of {max} item_::_{n} of {max} items_": [
+            "{n} van {max} item",
+            "{n} van {max} items"
+        ],
+        "{n} of {max} item": "{n} van {max} item",
         "{n} of {max} items": "{n} van {max} items",
         "{n}h": "{n}u",
         "{value} is not one of the allowed mediums: {allowed}": "{value} staat niet in de toegestane media: {allowed}",
@@ -8610,10 +8615,20 @@
         "Skip, comma separated": "Overslaan, kommagescheiden",
         "Mail from or to these addresses is not linked.": "Mail van of naar deze adressen wordt niet gekoppeld.",
         "Last time": "Laatste keer",
+        "_{linked} of {scanned} mail in the last run_::_{linked} of {scanned} mails in the last run_": [
+            "{linked} van {scanned} mail bij de laatste keer",
+            "{linked} van {scanned} mails bij de laatste keer"
+        ],
+        "{linked} of {scanned} mail in the last run": "{linked} van {scanned} mail bij de laatste keer",
         "{linked} of {scanned} mails in the last run": "{linked} van {scanned} mails bij de laatste keer",
         "Pipelinq keeps the subject, sender and date. You read the content in Nextcloud Mail.": "Pipelinq bewaart onderwerp, afzender en datum. De inhoud lees je in Nextcloud Mail.",
         "Could not load the email settings.": "De e-mailinstellingen konden niet worden geladen.",
         "Could not save the email settings.": "De e-mailinstellingen konden niet worden opgeslagen.",
+        "_{linked} of {scanned} mail linked._::_{linked} of {scanned} mails linked._": [
+            "{linked} van {scanned} mail gekoppeld.",
+            "{linked} van {scanned} mails gekoppeld."
+        ],
+        "{linked} of {scanned} mail linked.": "{linked} van {scanned} mail gekoppeld.",
         "{linked} of {scanned} mails linked.": "{linked} van {scanned} mails gekoppeld.",
         "Could not sync your email.": "Je e-mail kon niet worden gesynchroniseerd.",
         "Invalid account": "Ongeldig account",
@@ -9055,6 +9070,11 @@
         ],
         "Good fit": "Past goed",
         "New this week": "Nieuw deze week",
+        "_{shown} of {total} company from the KVK register that fits your profile_::_{shown} of {total} companies from the KVK register that fit your profile_": [
+            "{shown} van {total} bedrijf uit het KVK-handelsregister dat bij je profiel past",
+            "{shown} van {total} bedrijven uit het KVK-handelsregister die bij je profiel passen"
+        ],
+        "{shown} of {total} company from the KVK register that fits your profile": "{shown} van {total} bedrijf uit het KVK-handelsregister dat bij je profiel past",
         "{shown} of {total} companies from the KVK register that fit your profile": "{shown} van {total} bedrijven uit het KVK-handelsregister die bij je profiel passen",
         "best first": "beste eerst",
         "refreshed today at {time}": "vandaag om {time} vernieuwd",
@@ -9283,6 +9303,11 @@
         ],
         "valid until {date}": "geldig tot {date}",
         "{name} has {points} points": "{name} heeft {points} punten",
+        "_{name}, latest {count} transaction_::_{name}, latest {count} transactions_": [
+            "{name}, laatste {count} transactie",
+            "{name}, laatste {count} transacties"
+        ],
+        "{name}, latest {count} transaction": "{name}, laatste {count} transactie",
         "{name}, latest {count} transactions": "{name}, laatste {count} transacties",
         "_{points} point_::_{points} points_": [
             "{points} punt",
@@ -9469,6 +9494,11 @@
         "The contact person at the client the contract was made with. Optional; the contact page lists the contracts that name it.": "De contactpersoon bij de klant met wie het contract is gesloten. Optioneel; de pagina van de contactpersoon toont de contracten die hem noemen.",
         "Contract {contractNumber}": "Contract {contractNumber}",
         "Reconciliation marker for the renewal lead: 'won' or 'lost'. Empty (stored as null) until the renewal lead closes.": "Markering voor de verlengingslead: 'won' of 'lost'. Leeg (opgeslagen als null) totdat de verlengingslead is afgesloten.",
+        "_{files} of {expected} file_::_{files} of {expected} files_": [
+            "{files} van {expected} bestand",
+            "{files} van {expected} bestanden"
+        ],
+        "{files} of {expected} file": "{files} van {expected} bestand",
         "{files} of {expected} files": "{files} van {expected} bestanden",
         "Every night at {time}": "Elke nacht om {time}",
         "Every day at {time}": "Elke dag om {time}",

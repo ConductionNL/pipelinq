@@ -65,7 +65,8 @@ beforeEach(() => {
 	http.post.mockImplementation((url, body) => Promise.resolve({ data: body }))
 })
 
-const global = { mixins: [{ methods: { t: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text) } }] }
+const t = (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
+const global = { mixins: [{ methods: { t, n: (app, one, many, count, vars) => t(app, count === 1 ? one : many, vars) } }] }
 
 describe('EmailCalendarSettingsSection', () => {
 	it('lists the user\'s own Mail accounts', async () => {

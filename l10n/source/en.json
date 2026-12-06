@@ -5044,6 +5044,11 @@
         "{name} — Creditcard": "{name} — Creditcard",
         "{name} — iDEAL": "{name} — iDEAL",
         "{n} min": "{n} min",
+        "_{n} of {max} item_::_{n} of {max} items_": [
+            "{n} of {max} item",
+            "{n} of {max} items"
+        ],
+        "{n} of {max} item": "{n} of {max} item",
         "{n} of {max} items": "{n} of {max} items",
         "{n}h": "{n}h",
         "{sent} sent, {refused} refused, {failed} failed": "{sent} sent, {refused} refused, {failed} failed",
@@ -8644,10 +8649,20 @@
         "Skip, comma separated": "Skip, comma separated",
         "Mail from or to these addresses is not linked.": "Mail from or to these addresses is not linked.",
         "Last time": "Last time",
+        "_{linked} of {scanned} mail in the last run_::_{linked} of {scanned} mails in the last run_": [
+            "{linked} of {scanned} mail in the last run",
+            "{linked} of {scanned} mails in the last run"
+        ],
+        "{linked} of {scanned} mail in the last run": "{linked} of {scanned} mail in the last run",
         "{linked} of {scanned} mails in the last run": "{linked} of {scanned} mails in the last run",
         "Pipelinq keeps the subject, sender and date. You read the content in Nextcloud Mail.": "Pipelinq keeps the subject, sender and date. You read the content in Nextcloud Mail.",
         "Could not load the email settings.": "Could not load the email settings.",
         "Could not save the email settings.": "Could not save the email settings.",
+        "_{linked} of {scanned} mail linked._::_{linked} of {scanned} mails linked._": [
+            "{linked} of {scanned} mail linked.",
+            "{linked} of {scanned} mails linked."
+        ],
+        "{linked} of {scanned} mail linked.": "{linked} of {scanned} mail linked.",
         "{linked} of {scanned} mails linked.": "{linked} of {scanned} mails linked.",
         "Could not sync your email.": "Could not sync your email.",
         "Invalid account": "Invalid account",
@@ -9049,6 +9064,11 @@
         "Open (lead status)": "Open",
         "Good fit": "Good fit",
         "New this week": "New this week",
+        "_{shown} of {total} company from the KVK register that fits your profile_::_{shown} of {total} companies from the KVK register that fit your profile_": [
+            "{shown} of {total} company from the KVK register that fits your profile",
+            "{shown} of {total} companies from the KVK register that fit your profile"
+        ],
+        "{shown} of {total} company from the KVK register that fits your profile": "{shown} of {total} company from the KVK register that fits your profile",
         "{shown} of {total} companies from the KVK register that fit your profile": "{shown} of {total} companies from the KVK register that fit your profile",
         "best first": "best first",
         "refreshed today at {time}": "refreshed today at {time}",
@@ -9254,6 +9274,11 @@
         ],
         "valid until {date}": "valid until {date}",
         "{name} has {points} points": "{name} has {points} points",
+        "_{name}, latest {count} transaction_::_{name}, latest {count} transactions_": [
+            "{name}, latest {count} transaction",
+            "{name}, latest {count} transactions"
+        ],
+        "{name}, latest {count} transaction": "{name}, latest {count} transaction",
         "{name}, latest {count} transactions": "{name}, latest {count} transactions",
         "_{points} point_::_{points} points_": [
             "{points} point",
@@ -9433,6 +9458,11 @@
         "The contact person at the client the contract was made with. Optional; the contact page lists the contracts that name it.": "The contact person at the client the contract was made with. Optional; the contact page lists the contracts that name it.",
         "Contract {contractNumber}": "Contract {contractNumber}",
         "Reconciliation marker for the renewal lead: 'won' or 'lost'. Empty (stored as null) until the renewal lead closes.": "Reconciliation marker for the renewal lead: 'won' or 'lost'. Empty (stored as null) until the renewal lead closes.",
+        "_{files} of {expected} file_::_{files} of {expected} files_": [
+            "{files} of {expected} file",
+            "{files} of {expected} files"
+        ],
+        "{files} of {expected} file": "{files} of {expected} file",
         "{files} of {expected} files": "{files} of {expected} files",
         "Every night at {time}": "Every night at {time}",
         "Every day at {time}": "Every day at {time}",
