@@ -161,10 +161,11 @@
               "chat": "Chat",
               "brief": "Letter",
               "letter": "Letter",
-              "post": "Post",
+              "post": "Letter",
               "sms": "SMS",
               "whatsapp": "WhatsApp",
-              "social": "Social media"
+              "social": "Social media",
+              "visit": "Visit"
             }
           }
         }
