@@ -53,7 +53,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ reporterEmail }}"
+								"{{runtime:reporterEmail}}"
 							],
 							"externalRecipients": "object",
 							"subject": "Ontvangstbevestiging",
@@ -73,7 +73,7 @@
 							"schema": "ticket",
 							"operation": "update",
 							"match": {
-								"uuid": "{{ id }}"
+								"uuid": "{{runtime:id}}"
 							},
 							"fields": {
 								"portalSender": "Gemeente Zuiddrecht",
@@ -121,7 +121,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ assignee }}"
+								"{{runtime:assignee}}"
 							],
 							"title": "Verzoek nog niet beantwoord",
 							"message": "Dit verzoek staat al twee werkdagen open. Beantwoord het of geef het door."

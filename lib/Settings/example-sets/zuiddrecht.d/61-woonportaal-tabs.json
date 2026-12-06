@@ -273,7 +273,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ assignee }}"
+								"{{runtime:assignee}}"
 							],
 							"title": "Lead gekwalificeerd",
 							"message": "Een lead van jou staat nu op Gekwalificeerd. Plan de volgende stap."
@@ -370,7 +370,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ assignee }}"
+								"{{runtime:assignee}}"
 							],
 							"title": "Lead zonder activiteit",
 							"message": "Op deze lead is al 14 dagen niets gebeurd. Neem contact op of sluit hem af."

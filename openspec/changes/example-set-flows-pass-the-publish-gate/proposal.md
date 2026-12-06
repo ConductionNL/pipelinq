@@ -13,12 +13,14 @@ Each step's `config` is rewritten to the key set its OpenRegister node accepts, 
 | `openregister.switch` | `field` | conditions live on the `exits`; no `field` key (`SwitchNode`) |
 | `openregister.send-email` | `template`, `to` | `recipients`, `body`, optional `externalRecipients`, `account`, `messageCategory` (`SendEmailNode`) |
 | `openregister.object-write` | `target` | `register`, `schema`, `fields`, `operation`, `match`, ... (`ObjectWriteConfigValidator`) |
-| `openregister.wait` | `businessDays` | `for` or `until` (`WaitNode`); working days are a calendar question, not a wait key |
+| `openregister.wait` | `businessDays`, ISO `P2D` | `for` or `until` (`WaitNode`), read by strtotime: `2 weekdays` |
 | `openregister.send-notification` | `to` | `recipients`, `message` (`SendNotificationNode`) |
 | `openregister.link-object` | no `handoff` | `register`, `schema`, `relation`, `data`, `handoff` (`LinkObjectNode`) |
 | `openregister.trigger-schedule` | no `runAs` | `cron`, `runAs` (`TriggerScheduleNode`) |
 
-No code changes in pipelinq; the example set is configuration.
+Run-time step templates (`{{ assignee }}`) are written `{{runtime:assignee}}`: the set fills every placeholder itself, and OpenRegister turns this one into the flow's template (openregister#12914). `openregister.iterate` steps go (it is a paging loop); the read before them fans out. The Woo hand-over runs `pipelinq.convert-to-woo-request`.
+
+No code changes in pipelinq; the example set is configuration, plus one unit test.
 
 ## Impact
 

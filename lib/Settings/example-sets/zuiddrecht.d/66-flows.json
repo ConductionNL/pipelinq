@@ -51,7 +51,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ assignee }}"
+								"{{runtime:assignee}}"
 							],
 							"title": "Termijn verloopt morgen",
 							"message": "De termijn van dit ticket verloopt morgen."
@@ -241,7 +241,7 @@
 						},
 						"config": {
 							"set": {
-								"queue_name": "{{ category }}"
+								"queue_name": "{{runtime:category}}"
 							}
 						}
 					},
@@ -322,7 +322,7 @@
 							"register": "pipelinq",
 							"schema": "client",
 							"filters": {
-								"phone": "{{ from_number }}"
+								"phone": "{{runtime:from_number}}"
 							},
 							"limit": 1,
 							"output": "inwoner"
@@ -341,10 +341,10 @@
 							"schema": "ticket",
 							"operation": "update",
 							"match": {
-								"uuid": "{{ id }}"
+								"uuid": "{{runtime:id}}"
 							},
 							"fields": {
-								"client": "{{ inwoner.0.id }}"
+								"client": "{{runtime:inwoner.0.id}}"
 							}
 						}
 					},
@@ -531,7 +531,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ reporterEmail }}"
+								"{{runtime:reporterEmail}}"
 							],
 							"externalRecipients": "object",
 							"subject": "Hoe hebben we je geholpen?",
@@ -695,7 +695,7 @@
 						},
 						"config": {
 							"recipients": [
-								"{{ assignee }}"
+								"{{runtime:assignee}}"
 							],
 							"subject": "Afspraakherinnering",
 							"body": "Je hebt morgen een afspraak. Je vindt hem in Pipelinq onder Afspraken."

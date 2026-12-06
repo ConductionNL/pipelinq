@@ -1,9 +1,21 @@
 # Tasks: example-set-flows-pass-the-publish-gate
 
-- [ ] 1.1 Rewrite each step config in `zuiddrecht.d/44-flows.json`, `59-welkom-journey-flow.json`, `61-woonportaal-tabs.json`, `66-flows.json` to its node contract (proposal table); keep the step names and positions the boards draw.
-- [ ] 1.2 Check the other example sets (`kvk.json`, `zuidwaard`, `frankendesk.json`, `voorbeeldzaken.json`) for the same keys.
-- [ ] 2.1 Unit test: every flow step in every example set uses only keys its node accepts (a static key list per node type, with a pointer to the OpenRegister node class).
-- [ ] 3.1 Live: `occ openregister:example-set:install zuiddrecht` on NC 34 + PostgreSQL 16 with OpenRegister main publishes all 11 flows and journey-welkom-flow resolves its flow.
+- [x] 1.1 Rewrite each step config in `zuiddrecht.d/44-flows.json`, `59-welkom-journey-flow.json`, `61-woonportaal-tabs.json`, `66-flows.json` to its node contract (proposal table); keep the step names and positions the boards draw.
+- [x] 1.2 Check the other example sets (`kvk.json`, `zuidwaard`, `frankendesk.json`, `voorbeeldzaken.json`) for the same keys.
+  - None of them declares a flow; only `zuiddrecht.d` 44, 59, 61 and 66 do.
+- [x] 2.1 Unit test: every flow step in every example set uses only keys its node accepts (a static key list per node type, with a pointer to the OpenRegister node class).
+  - `tests/Unit/Settings/ExampleSetFlowStepKeysTest.php`: keys per node, no bare `{{ ...}}` template, schedule `runAs`, send recipients/text, wait duration strtotime reads. Fails on the old configs (2 of 2).
+- [x] 3.1 Live: `occ openregister:example-set:install zuiddrecht` on NC 34 + PostgreSQL 16 with OpenRegister main publishes all 11 flows and journey-welkom-flow resolves its flow.
+  - 6 Dec 07:5xZ, NC 34.0.6 + PostgreSQL 16.16, OpenRegister main d5a84812 + openregister#12914 (`{{runtime:...}}`), pipelinq development: before, 11 flows `failed` (FlowNodePreflight); after, 11 `created`, every flow `published` v1 with one version, journey-welkom-flow `created`; `--refresh` refreshed all 12 (also the unpublished afspraak flow). Exit 0.
+
+## What the live run added (integriq-3, 6 Dec)
+
+- The set fills every `{{...}}` itself and refuses what it cannot fill, so a step template the flow fills per item (`{{ assignee }}`, `{{ id }}`) could not be written at all. OpenRegister now takes `{{runtime:<expression>}}` inside a flow and writes `{{ <expression> }}` (openregister#12914, example-sets spec requirement 'A fragment's flow may carry the templates it fills when it runs').
+- `wait.for` is read by strtotime, not ISO 8601: `P2D` was refused. Two working days is `2 weekdays`, which keeps what `businessDays` meant.
+- `openregister.iterate` is a paging loop (`source` + `body`), not 'for each'. The three 'Voor elk ...' steps are dropped and the object-read before them sets `fanOut: true` (one item per object), which is what the later step needs.
+- The Woo hand-over uses pipelinq's own `pipelinq.convert-to-woo-request` node (it writes `caseReference` on the ticket), so the separate link step went.
+- `runAs` is the team lead from the cast (`{{cast:marleen.uid}}`).
+- Left for later, not needed for the gate: the deadline reminder reads open tickets without a 'deadline tomorrow' filter (flow filters take no relative date yet); the flows stay switched off as the set declares.
 
 ## Contract notes (integriq-3, 6 Dec 07:05Z, read from OpenRegister main 5f7b9514 `lib/Service/Flow/Nodes/*::configKeys()` / `validateConfig()`)
 
