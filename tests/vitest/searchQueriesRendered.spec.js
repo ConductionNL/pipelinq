@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.n = (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 })
 
 const axios = vi.hoisted(() => ({ get: vi.fn() }))
@@ -126,7 +127,7 @@ function answer(queryAnswer, auditAnswer = audit) {
  * @return {Promise<object>} The wrapper.
  */
 async function render() {
-	const wrapper = mount(SearchQueries, { global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(SearchQueries, { global: { mocks: { t: globalThis.t, n: globalThis.n } } })
 	await flushPromises()
 	return wrapper
 }

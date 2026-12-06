@@ -102,6 +102,7 @@ const store = {
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 
 globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.n = (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 window.OC = { getCurrentUser: () => ({ uid: 'pieter', displayName: 'Pieter Jansen' }) }
 
 const { default: PosTransactionForm } = await import('../../src/views/pos/PosTransactionForm.vue')
@@ -114,7 +115,7 @@ const { default: PosTransactionForm } = await import('../../src/views/pos/PosTra
 async function mountNew() {
 	const push = vi.fn()
 	const wrapper = mount(PosTransactionForm, {
-		global: { mocks: { t: globalThis.t, $route: { params: {} }, $router: { push } } },
+		global: { mocks: { t: globalThis.t, n: globalThis.n, $route: { params: {} }, $router: { push } } },
 	})
 	await flushPromises()
 	return wrapper
@@ -198,7 +199,7 @@ describe('the new sale (PqPointOfSale)', () => {
 		collections.cashShift = [{ status: 'open', drawer: 'Balie 2, stadskantoor', floatAt: '2026-10-07T08:30:00' }]
 		collections.posTransactionLine = [{ id: 'l1', transaction: 'tx-0871' }, { id: 'l2', transaction: 'tx-other' }]
 		const wrapper = mount(PosTransactionForm, {
-			global: { mocks: { t: globalThis.t, $route: { params: { id: 'tx-parked' } }, $router: { push: vi.fn() } } },
+			global: { mocks: { t: globalThis.t, n: globalThis.n, $route: { params: { id: 'tx-parked' } }, $router: { push: vi.fn() } } },
 		})
 		await flushPromises()
 		const page = wrapper.findComponent({ name: 'CnDetailPage' })
@@ -214,7 +215,7 @@ describe('the new sale (PqPointOfSale)', () => {
 		records['posTransaction/tx-contact'] = { id: 'tx-contact', status: 'parked', terminalId: 'Balie 2, stadskantoor', cashier: 'pieter', customer: 'contact-sanne' }
 		records['contact/contact-sanne'] = { name: 'Sanne de Vries' }
 		const wrapper = mount(PosTransactionForm, {
-			global: { mocks: { t: globalThis.t, $route: { params: { id: 'tx-contact' } }, $router: { push: vi.fn() } } },
+			global: { mocks: { t: globalThis.t, n: globalThis.n, $route: { params: { id: 'tx-contact' } }, $router: { push: vi.fn() } } },
 		})
 		await flushPromises()
 		expect(wrapper.vm.selectedCustomer).toMatchObject({ id: 'contact-sanne', name: 'Sanne de Vries' })

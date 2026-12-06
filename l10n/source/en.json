@@ -2589,7 +2589,10 @@
         "No actions configured.": "No actions configured.",
         "No active billing categories found": "No active billing categories found",
         "No activities yet": "No activities yet",
-        "No activity for over {days} days": "No activity for over {days} days",
+        "_No activity for over {days} day_::_No activity for over {days} days_": [
+            "No activity for over {days} day",
+            "No activity for over {days} days"
+        ],
         "No agent data available": "No agent data available",
         "No agents with matching skills": "No agents with matching skills",
         "No aging data": "No aging data",
@@ -3757,10 +3760,7 @@
         "Sending…": "Sending…",
         "Sent": "Sent",
         "Sent Today": "Sent Today",
-        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": [
-            "Sent to billing — draft invoice {number} created ({count} entry).",
-            "Sent to billing — draft invoice {number} created ({count} entries)."
-        ],
+        "Sent to billing — draft invoice {number} created ({count} entries).": "Sent to billing — draft invoice {number} created ({count} entries).",
         "Serve": "Serve",
         "Served": "Served",
         "Served from cache": "Served from cache",
@@ -4308,10 +4308,7 @@
         "This person is on no mailing list.": "This person is on no mailing list.",
         "This person is on no mailing list. Add them from a list, or send them a preference link.": "This person is on no mailing list. Add them from a list, or send them a preference link.",
         "This pipeline has no stages. Click edit to add stages.": "This pipeline has no stages. Click edit to add stages.",
-        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": [
-            "This pipeline has {count} stage. All stage configuration will be lost.",
-            "This pipeline has {count} stages. All stage configuration will be lost."
-        ],
+        "This pipeline has {count} stages. All stage configuration will be lost.": "This pipeline has {count} stages. All stage configuration will be lost.",
         "This post has not gone out yet.": "This post has not gone out yet.",
         "This post names no accounts yet.": "This post names no accounts yet.",
         "This product is not on any deal lines yet.": "This product is not on any deal lines yet.",
@@ -4850,10 +4847,7 @@
         "Your reply": "Your reply",
         "Your request": "Your request",
         "Your request has been submitted ({id}). Expected response: {eta}.": "Your request has been submitted ({id}). Expected response: {eta}.",
-        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": [
-            "Your session expires in {seconds} second.",
-            "Your session expires in {seconds} seconds."
-        ],
+        "Your session expires in {seconds} seconds.": "Your session expires in {seconds} seconds.",
         "Z-report": "Z-report",
         "Z-report niet gevonden.": "Z-report not found.",
         "Z-report niet kunnen laden.": "Could not load Z-report.",
@@ -4964,7 +4958,10 @@
         "logged": "logged",
         "mTLS Certificaat": "mTLS Certificate",
         "mTLS Certificate": "mTLS Certificate",
-        "matching agent(s) at capacity": "matching agent(s) at capacity",
+        "_%n matching agent at capacity_::_%n matching agents at capacity_": [
+            "%n matching agent at capacity",
+            "%n matching agents at capacity"
+        ],
         "max {n}": "max {n}",
         "max {n} items": "max {n} items",
         "Max. employees": "Max. employees",
@@ -5019,18 +5016,15 @@
         "{amount} (pending)": "{amount} (pending)",
         "{clicks} clicks, {impressions} impressions": "{clicks} clicks, {impressions} impressions",
         "{count} hour(s)": "{count} hour(s)",
-        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": [
-            "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.",
-            "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items."
-        ],
+        "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.",
         "{count} leads imported. {skipped} rows skipped.": "{count} leads imported. {skipped} rows skipped.",
-        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": [
-            "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.",
-            "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."
-        ],
+        "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "{count} matching agent(s) at capacity": "{count} matching agent(s) at capacity",
         "{count} minute(s)": "{count} minute(s)",
-        "{count} queries between {from} and {to}": "{count} queries between {from} and {to}",
+        "_{count} query between {from} and {to}_::_{count} queries between {from} and {to}_": [
+            "{count} query between {from} and {to}",
+            "{count} queries between {from} and {to}"
+        ],
         "{days}d ago": "{days}d ago",
         "{durationMinutes} minutes": "{durationMinutes} minutes",
         "{durationMinutes} minutes · {price|currency}": "{durationMinutes} minutes · {price|currency}",
@@ -9115,7 +9109,10 @@
         "Customer page": "Customer page",
         "No customer in this call yet.": "No customer in this call yet.",
         "Results of your sends": "Results of your sends",
-        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} recipients",
+        "_Variant A {a}%, variant B {b}% · {count} recipient_::_Variant A {a}%, variant B {b}% · {count} recipients_": [
+            "Variant A {a}%, variant B {b}% · {count} recipient",
+            "Variant A {a}%, variant B {b}% · {count} recipients"
+        ],
         "Higher click rate": "Higher click rate",
         "Subject: {subject}": "Subject: {subject}",
         "Variant A {a} click rate, variant B {b} click rate": "Variant A {a} click rate, variant B {b} click rate",
@@ -9248,23 +9245,20 @@
         "Total incl. VAT": "Total incl. VAT",
         "Use the maximum": "Use the maximum",
         "VAT {rate}% (base {base})": "VAT {rate}% (base {base})",
-        "_after this sale {points} point left_::_after this sale {points} points left_": [
-            "after this sale {points} point left",
-            "after this sale {points} points left"
-        ],
+        "after this sale {points} points left": "after this sale {points} points left",
         "balance after this sale {amount}": "balance after this sale {amount}",
-        "loyalty {points} points": "loyalty {points} points",
+        "_loyalty {points} point_::_loyalty {points} points_": [
+            "loyalty {points} point",
+            "loyalty {points} points"
+        ],
         "valid until {date}": "valid until {date}",
-        "_{name} has {points} point_::_{name} has {points} points_": [
-            "{name} has {points} point",
-            "{name} has {points} points"
-        ],
+        "{name} has {points} points": "{name} has {points} points",
         "{name}, latest {count} transactions": "{name}, latest {count} transactions",
-        "{points} points": "{points} points",
-        "_{points} point is {amount}_::_{points} points is {amount}_": [
-            "{points} point is {amount}",
-            "{points} points is {amount}"
+        "_{points} point_::_{points} points_": [
+            "{points} point",
+            "{points} points"
         ],
+        "{points} points is {amount}": "{points} points is {amount}",
         "Preview of the receipt": "Preview of the receipt",
         "Receipt notes": "Receipt notes",
         "Check balance": "Check balance",
@@ -9714,7 +9708,10 @@
         "Give a reason for every fixed rate.": "Give a reason for every fixed rate.",
         "Mark a rate as out of date after (days)": "Mark a rate as out of date after (days)",
         "No rate, counted at face value": "No rate, counted at face value",
-        "Older than {days} days": "Older than {days} days",
+        "_Older than {days} day_::_Older than {days} days_": [
+            "Older than {days} day",
+            "Older than {days} days"
+        ],
         "out of date": "out of date",
         "Rate is out of date": "Rate is out of date",
         "Refresh rate": "Refresh rate",
@@ -11012,23 +11009,61 @@
         "{count} recipients": "{count} recipients",
         "{when}, {count} card updated": "{when}, {count} card updated",
         "{when}, {count} cards updated": "{when}, {count} cards updated",
+        "Older than {days} day": "Older than {days} day",
+        "Older than {days} days": "Older than {days} days",
+        "No activity for over {days} day": "No activity for over {days} day",
+        "No activity for over {days} days": "No activity for over {days} days",
+        "{count} query between {from} and {to}": "{count} query between {from} and {to}",
+        "{count} queries between {from} and {to}": "{count} queries between {from} and {to}",
+        "Variant A {a}%, variant B {b}% · {count} recipient": "Variant A {a}%, variant B {b}% · {count} recipient",
+        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} recipients",
+        "loyalty {points} point": "loyalty {points} point",
+        "loyalty {points} points": "loyalty {points} points",
+        "{points} point": "{points} point",
+        "{points} points": "{points} points",
+        "%n matching agent at capacity": "%n matching agent at capacity",
+        "%n matching agents at capacity": "%n matching agents at capacity",
+        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": [
+            "Sent to billing — draft invoice {number} created ({count} entry).",
+            "Sent to billing — draft invoice {number} created ({count} entries)."
+        ],
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": [
+            "This pipeline has {count} stage. All stage configuration will be lost.",
+            "This pipeline has {count} stages. All stage configuration will be lost."
+        ],
+        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": [
+            "Your session expires in {seconds} second.",
+            "Your session expires in {seconds} seconds."
+        ],
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": [
+            "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.",
+            "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items."
+        ],
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": [
+            "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.",
+            "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."
+        ],
+        "_after this sale {points} point left_::_after this sale {points} points left_": [
+            "after this sale {points} point left",
+            "after this sale {points} points left"
+        ],
+        "_{name} has {points} point_::_{name} has {points} points_": [
+            "{name} has {points} point",
+            "{name} has {points} points"
+        ],
+        "_{points} point is {amount}_::_{points} points is {amount}_": [
+            "{points} point is {amount}",
+            "{points} points is {amount}"
+        ],
         "{name} has {points} point": "{name} has {points} point",
-        "{name} has {points} points": "{name} has {points} points",
         "{points} point is {amount}": "{points} point is {amount}",
-        "{points} points is {amount}": "{points} points is {amount}",
         "after this sale {points} point left": "after this sale {points} point left",
-        "after this sale {points} points left": "after this sale {points} points left",
         "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.": "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.",
-        "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "This pipeline has {count} stage. All stage configuration will be lost.": "This pipeline has {count} stage. All stage configuration will be lost.",
-        "This pipeline has {count} stages. All stage configuration will be lost.": "This pipeline has {count} stages. All stage configuration will be lost.",
         "{count} subscription closed. The withdrawal is recorded.": "{count} subscription closed. The withdrawal is recorded.",
         "Sent to billing — draft invoice {number} created ({count} entry).": "Sent to billing — draft invoice {number} created ({count} entry).",
-        "Sent to billing — draft invoice {number} created ({count} entries).": "Sent to billing — draft invoice {number} created ({count} entries).",
         "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.": "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.",
-        "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.",
         "Your session expires in {seconds} second.": "Your session expires in {seconds} second.",
-        "Your session expires in {seconds} seconds.": "Your session expires in {seconds} seconds.",
         "{count} subscriptions closed. The withdrawal is recorded.": "{count} subscriptions closed. The withdrawal is recorded.",
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": [
             "{count} subscription closed. The withdrawal is recorded.",

@@ -91,7 +91,7 @@ const ticket = {
 async function mountSection(props = {}, provide = {}) {
 	const wrapper = mount(RoutingSuggestionSection, {
 		props: { objectId: 't-1', category: 'vergunningen', ...props },
-		global: { mocks: { t: (app, text) => text }, provide },
+		global: { mocks: { t: (app, text) => text, n: (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) }, provide },
 	})
 	await flushPromises()
 	return wrapper
@@ -260,7 +260,7 @@ describe('RoutingSuggestionSection', () => {
 				entityType: 'lead',
 				objectType: 'lead',
 			},
-			global: { mocks: { t: (app, text) => text } },
+			global: { mocks: { t: (app, text) => text, n: (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) } },
 		})
 		await flushPromises()
 

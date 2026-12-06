@@ -1147,7 +1147,7 @@ OC.L10N.register(
         "No SLA": "Kein SLA",
         "No actions configured.": "Keine Aktionen konfiguriert.",
         "No active billing categories found": "Keine aktiven Abrechnungskategorien gefunden",
-        "No activity for over {days} days": "Keine Aktivität seit über {days} Tagen",
+        "_No activity for over {days} day_::_No activity for over {days} days_": ["Keine Aktivität seit über {days} Tag","Keine Aktivität seit über {days} Tagen"],
         "No agent data available": "Keine Agentendaten verfügbar",
         "No agents with matching skills": "Keine Agenten mit passenden Fähigkeiten",
         "No aging data": "Keine Alterungsdaten",

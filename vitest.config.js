@@ -86,5 +86,9 @@ module.exports = {
 	},
 	resolve: {
 		alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
+		// The library keeps its own nested @nextcloud/dialogs while the app is
+		// on a newer major; one copy in the specs lets a vi.mock of the toasts
+		// reach the library components the specs mount.
+		dedupe: ['@nextcloud/dialogs'],
 	},
 }

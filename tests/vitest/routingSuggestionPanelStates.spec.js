@@ -34,6 +34,7 @@ vi.mock('@nextcloud/vue', () => ({
 const { default: RoutingSuggestionPanel } = await import('../../src/components/RoutingSuggestionPanel.vue')
 
 const t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+const n = (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
 /**
  * Mount the panel.
@@ -44,7 +45,7 @@ const t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) =>
 function open(props = {}) {
 	return mount(RoutingSuggestionPanel, {
 		props: { requestId: 'req-1', ...props },
-		global: { mocks: { t } },
+		global: { mocks: { t, n } },
 	})
 }
 
@@ -134,7 +135,7 @@ describe('RoutingSuggestionPanel states', () => {
 		expect(rows(wrapper)[1].find('.agent-workload').attributes('title')).toBe('5 of 10 items')
 		expect(rows(wrapper)[2].find('.agent-workload').attributes('title')).toBe('0 of 4 items')
 		expect(rows(wrapper)[1].find('.agent-workload').text()).toContain('5/10')
-		expect(wrapper.find('.routing-panel__note').text()).toBe('2 matching agent(s) at capacity')
+		expect(wrapper.find('.routing-panel__note').text()).toBe('2 matching agents at capacity')
 	})
 
 	it('shows the matched skill and marks the current assignee instead of offering Assign', async () => {
