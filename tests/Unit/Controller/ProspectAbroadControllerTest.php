@@ -1,0 +1,109 @@
+<?php
+
+/**
+ * Contract tests for ProspectAbroadController.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Controller;
+
+use OCA\Pipelinq\Controller\ProspectAbroadController;
+use OCA\Pipelinq\Kernel\Contracts\CompanyAbroadSearchInterface;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
+use OCP\AppFramework\Http;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * `GET /api/prospects/abroad`: who may search, and what a search needs.
+ *
+ * @covers \OCA\Pipelinq\Controller\ProspectAbroadController
+ *
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
+ * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
+ * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
+ * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
+ */
+class ProspectAbroadControllerTest extends TestCase {
+	/**
+	 * Build the controller.
+	 *
+	 * @param CompanyAbroadSearchInterface $search The search.
+	 * @param string|null $uid The signed-in uid, or null for anonymous.
+	 * @param bool $privileged Whether that user is in a privileged group.
+	 *
+	 * @return ProspectAbroadController
+	 */
+	private function controller(CompanyAbroadSearchInterface $search, ?string $uid, bool $privileged = true): ProspectAbroadController {
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createConfiguredMock(IUser::class, ['getUID' => $uid]);
+		}
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		return new ProspectAbroadController(
+			$this->createMock(IRequest::class),
+			$search,
+			new CrmPrivilegeCheck($this->createConfiguredMock(IUserSession::class, ['getUser' => $user]), $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => $privileged])),
+			$l10n,
+		);
+	}//end controller()
+
+	/**
+	 * The route names this controller and method.
+	 *
+	 * @return void
+	 */
+	public function testTheRouteNamesThisMethod(): void {
+		$routes = (require dirname(__DIR__, 3) . '/appinfo/routes.php')['routes'];
+		$found = array_values(array_filter($routes, static fn (array $route): bool => $route['url'] === '/api/prospects/abroad'));
+
+		$this->assertCount(1, $found);
+		$this->assertSame('prospectAbroad#search', $found[0]['name']);
+		$this->assertSame('GET', $found[0]['verb']);
+	}//end testTheRouteNamesThisMethod()
+
+	/**
+	 * A name and a covered country are searched, the country upper-cased.
+	 *
+	 * @return void
+	 */
+	public function testANameAndACountryAreSearched(): void {
+		$found = [['name' => 'Stadt Aachen Verkehrsbetriebe GmbH', 'registrationNumber' => 'HRB 1234', 'place' => 'Aachen', 'address' => '', 'country' => 'DE', 'active' => true]];
+		$search = $this->createMock(CompanyAbroadSearchInterface::class);
+		$search->expects($this->once())->method('search')->with('Aachen', 'DE')->willReturn($found);
+
+		$response = $this->controller(search: $search, uid: 'agent-1')->search(name: ' Aachen ', country: 'de');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['results' => $found], $response->getData());
+	}//end testANameAndACountryAreSearched()
+
+	/**
+	 * No name, the Netherlands or an unknown code is a 400; anonymous and unprivileged users are refused; nothing is searched.
+	 *
+	 * @return void
+	 */
+	public function testBadInputAndOutsidersAreRefused(): void {
+		$search = $this->createMock(CompanyAbroadSearchInterface::class);
+		$search->expects($this->never())->method('search');
+		$controller = $this->controller(search: $search, uid: 'agent-1');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: '', country: 'DE')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: str_repeat('a', 121), country: 'DE')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: 'Aachen', country: 'NL')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->search(name: 'Aachen', country: 'XX')->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(search: $search, uid: null)->search(name: 'Aachen', country: 'DE')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(search: $search, uid: 'visitor', privileged: false)->search(name: 'Aachen', country: 'DE')->getStatus());
+	}//end testBadInputAndOutsidersAreRefused()
+}//end class

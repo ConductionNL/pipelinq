@@ -39,10 +39,14 @@ test('contactmomenten is reachable from the sidebar via the Tickets workspace', 
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)
 	// The subtype tab IS the navigation affordance since the unification.
+	// A quick filter chip in the board look, a tab in the classic one.
+	const content = page.locator('#content-vue')
 	await expect(
-		page
-			.locator('#content-vue')
-			.getByRole('tab', { name: 'Contactmomenten', exact: true }),
+		content
+			.getByRole('group', { name: 'Quick filters' })
+			.getByRole('button', { name: 'Contactmomenten', exact: true })
+			.or(content.getByRole('tab', { name: 'Contactmomenten', exact: true }))
+			.first(),
 	).toBeVisible({ timeout: 10000 })
 })
 
@@ -90,7 +94,8 @@ test('contactmomenten list renders seeded contactmoment tickets', async ({
 	// unfiltered list — which is exactly how the first version of this fix
 	// failed, reading 14 request/complaint rows and then passing on retry.
 	await expect(
-		rows.filter({ hasText: /interaction/i }).first(),
+		// The type cell reads its label, "Contact moment".
+		rows.filter({ hasText: /contact moment|interaction/i }).first(),
 		'the Contactmomenten tab must show at least one row of the interaction '
 			+ 'subtype',
 	).toBeVisible({ timeout: 15000 })
@@ -109,7 +114,7 @@ test('contactmomenten list exposes the create entry point', async ({ page }) => 
 	await clickQuickFilter(page, 'Contactmomenten')
 
 	await expect(
-		page.locator('#content-vue').getByRole('button', { name: 'Add Ticket' }),
+		page.locator('#content-vue').getByRole('button', { name: 'New request' }),
 	).toBeVisible()
 })
 

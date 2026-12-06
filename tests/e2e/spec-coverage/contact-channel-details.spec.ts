@@ -83,8 +83,8 @@ test.describe('Contact channels body section', () => {
 
 		await gotoPage(page, `/clients/${clientId}`)
 
-		const section = page.locator('[data-section-id="channels"]')
-		await expect(section).toHaveCount(1)
+		const section = page.getByRole('region', { name: 'Contact channels' })
+		await expect(section).toHaveCount(1, { timeout: 30000 })
 		await expect(section).toBeVisible({ timeout: 15000 })
 
 		// The seeded mobile phone renders as a tel: link.
@@ -116,7 +116,8 @@ test.describe('Contact channels body section', () => {
 
 		await gotoPage(page, `/contacts/${contactId}`)
 
-		await expect(page.locator('[data-section-id="channels"]')).toHaveCount(1)
+		// The contact page draws the channels in its 'Channels' card.
+		await expect(page.getByRole('region', { name: 'Channels', exact: true })).toHaveCount(1, { timeout: 30000 })
 		// An unresolvable section degrades to an inline error card instead of
 		// breaking the page — same guard declarative-view-system.spec.ts uses.
 		await expect(
@@ -125,7 +126,7 @@ test.describe('Contact channels body section', () => {
 	})
 
 	// @e2e openspec/changes/contact-channel-details/specs/contact-channel-details/spec.md#requirement-channels-are-added-edited-and-removed-through-dedicated-modals
-	test('clicking Add on the Emails list opens the add-email modal', async ({
+	test('Add, Email address opens the add-email form in the card', async ({
 		page,
 	}) => {
 		// FixtureSession issues its reads with `page.evaluate(fetch('/index.php/…'))`,
@@ -142,15 +143,24 @@ test.describe('Contact channels body section', () => {
 
 		await gotoPage(page, `/clients/${clientId}`)
 
-		const section = page.locator('[data-section-id="channels"]')
-		await expect(section).toBeVisible({ timeout: 15000 })
+		// Board PqCustomer Contactkanalen: one card, one Add menu in its title
+		// row that offers a list per channel kind.
+		const card = page
+			.locator('.cn-widget-wrapper')
+			.filter({ has: page.getByRole('heading', { name: 'Contact channels' }) })
+		await expect(card.getByRole('region', { name: 'Contact channels' })).toBeVisible({ timeout: 30000 })
 
-		await section.getByTestId('add-email-button').click()
+		await card.getByRole('button', { name: 'Add' }).click()
+		await page.getByRole('menuitem', { name: 'Email address' }).click()
 
-		await expect(page.getByTestId('channel-value-input')).toBeVisible({
+		// The list's add form opens inline in the card: the address, its kind,
+		// Primary and the add button named after the list.
+		const region = card.getByRole('region', { name: 'Contact channels' })
+		await expect(region.getByRole('textbox', { name: 'Email address' })).toBeVisible({
 			timeout: 10000,
 		})
-		await expect(page.getByTestId('channel-modal-save')).toBeVisible()
+		await expect(region.getByRole('combobox', { name: 'Kind' })).toBeVisible()
+		await expect(region.getByRole('button', { name: 'Email address' })).toBeVisible()
 	})
 })
 
@@ -166,7 +176,7 @@ test.describe('Contact channels body section', () => {
  * covered by PHPUnit (BackfillContactChannelArraysTest)
  * @e2e exclude rule-fields-reach-into-array-of-object-properties — the
  * segment rule-builder UI has no page wiring real fieldOptions yet
- * (SegmentBuilder/SegmentRuleNode are reusable components awaiting a
+ * (SegmentBuilder is a reusable component awaiting a
  * forthcoming SegmentEditor surface, per src/registry.js); the engine is
  * covered by PHPUnit (SegmentServiceTest)
  * @e2e exclude client-and-contact-schemas-carry-typed-channel-arrays —

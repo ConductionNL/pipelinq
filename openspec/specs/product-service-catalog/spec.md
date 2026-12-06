@@ -1,5 +1,5 @@
 ---
-status: done
+status: in-progress
 ---
 
 # Product & Service Catalog (PDC)
@@ -7,6 +7,8 @@ status: done
 **Owned by**: Pipelinq (CRM product catalog for citizen service delivery)
 
 ## Purpose
+
+Measured state (28 Nov 2026, change product-service-catalogue-public): built are the catalogue fields on `product` (a service is a product of `type: service`), the publication window with the anonymous read of a published, current service through OpenRegister, the Catalogue card and Published from column on the product pages, and the UPL list import (REQ-PSC-001). Not built: a separate `pdc` register, multilingual content, SLA definitions, zaaktype links, versioning, bundling, analytics and the IPDC taxonomy below.
 
 @e2e exclude backend API spec — PDC public read-only API, UPL conformance, and zaaktype linking are backend/API concerns; covered by Newman and PHPUnit
 
@@ -214,6 +216,8 @@ Product content MUST support at minimum Dutch (nl) and English (en) for SDG cros
 
 Products MUST be accessible via a public API without authentication for integration with municipal websites, citizen portals, and third-party applications. The API MUST follow ADR-002 REST API conventions for URL patterns, pagination, and error responses.
 
+The public API is OpenRegister's object API on the `product` schema of the pipelinq register: `GET /index.php/apps/openregister/api/objects/{register}/product` and `.../product/{id}`, with its `_limit`, `_page`, filters, `_search` and `_facets`, read anonymously through the two conditional public read rules of REQ-PSC-001. The `/api/pdc/products` paths in the scenarios below are not built and not needed; read them as that endpoint.
+
 #### Scenario: Public product listing with pagination
 - **GIVEN** 120 published products in the `pdc` register
 - **WHEN** an unauthenticated client requests `GET /api/pdc/products?_page=1&_limit=30`
@@ -402,6 +406,25 @@ The UPL (Uniforme Productnamenlijst) maintained by VNG/Logius MUST be importable
 - **THEN** new UPL entries MUST be added to the `upl_referentie` schema
 - **AND** deprecated entries MUST be marked as `status: vervallen` (not deleted, for referential integrity)
 - **AND** products referencing deprecated UPL entries MUST be flagged with a warning in the admin UI
+
+### Requirement: A service is a product with catalogue fields, published through OpenRegister (REQ-PSC-001)
+
+A service in the catalogue SHALL be a `product` object with `type: service`, not a separate schema. The `product` schema SHALL carry, additively: `audience` (SDG target groups), `uplReference` (URI from the UPL list), `tariffs` (a table of rows with label, amount and conditions), `publishFrom` and `publishUntil`, `summary`, `contentBlocks`, `applyUrl` and `channels`. A service SHALL be readable without login exactly when it is published in OpenRegister and the current date lies between `publishFrom` and `publishUntil` (or `publishUntil` is empty); otherwise an anonymous read SHALL return 404. The public read SHALL use OpenRegister's public object API with its filters, search, facets and pagination; pipelinq SHALL NOT add a controller that re-serves the objects.
+
+#### Scenario: A published service is public
+- GIVEN the service "Passport application" with `publishFrom` yesterday, published, with two tariff rows
+- WHEN an anonymous client reads the published products of type service through OpenRegister's public API
+- THEN "Passport application" is returned with its summary, audience, UPL reference and both tariff rows
+
+#### Scenario: A service scheduled for next month
+- GIVEN a service with `publishFrom` next month
+- WHEN an anonymous client asks for it by id
+- THEN the response is 404
+
+#### Scenario: Commercial products stay private
+- GIVEN a product of type `goods` used at the till
+- WHEN an anonymous client lists published products
+- THEN it is not returned
 
 ## Current Implementation Status
 - **Not implemented**: No product/service catalog functionality exists in the OpenRegister codebase. There are no UPL, SDG, product, or catalog-related services, controllers, or entities.

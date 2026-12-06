@@ -26,14 +26,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IURLGenerator;
@@ -47,9 +50,9 @@ use Throwable;
  * the caller answers 404 for a foreign object and a missing one alike, so no
  * id can be probed (hydra woo-citizen-journey, Identity).
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
-class DossierQuestionService {
+class DossierQuestionService implements DossierQuestionServiceInterface {
 	/**
 	 * The `subjectReference.type` of a dossier snapshot (C4).
 	 *
@@ -122,7 +125,7 @@ class DossierQuestionService {
 	 * @param ITimeFactory           $time          The clock.
 	 * @param LoggerInterface        $logger        Logger.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function __construct(
 		private readonly MainRegisterReader $tickets,
@@ -145,32 +148,31 @@ class DossierQuestionService {
 	 *
 	 * @throws \RuntimeException When the ticket cannot be saved.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
 	public function ask(string $subjectRef, string $collectionId, string $question, string $title = ''): ?array {
-		$collection = $this->ownedCollection(subjectRef: $subjectRef, collectionId: $collectionId);
-		if ($collection === null) {
+		$dossier = $this->ownedDossier(subjectRef: $subjectRef, collectionId: $collectionId);
+		if ($dossier === null) {
 			return null;
 		}
 
-		$snapshot = $this->snapshot(collectionId: $collectionId, collection: $collection);
-		$subject = trim($title);
-		if ($subject === '') {
-			$subject = $snapshot['title'];
-		}
-
+		$snapshot = $this->snapshot(collectionId: $collectionId, collection: $dossier['collection']);
 		$saved = $this->tickets->save(
 			schemaKey: self::TICKET,
 			data: [
 				'ticketType' => TicketService::TYPE_REQUEST,
-				'title' => $subject,
+				'title' => $this->subjectLine(title: $title, snapshot: $snapshot),
 				'description' => $question,
 				'channel' => self::CHANNEL_PORTAL,
 				'status' => 'new',
 				'occurredAt' => $this->time->getDateTime()->format(DATE_ATOM),
 				'portalSubject' => $subjectRef,
 				'subjectReference' => $snapshot,
-			]
+			],
+			// The question belongs to the organisation that holds the dossier,
+			// which is the portal's: Mijn vragen reads within that organisation.
+			organisation: $dossier['organisation']
 		);
 
 		return [
@@ -178,6 +180,23 @@ class DossierQuestionService {
 			'status' => (string)($saved['status'] ?? 'new'),
 		];
 	}//end ask()
+
+	/**
+	 * The subject line of a question: the resident's own, else the dossier title.
+	 *
+	 * @param string               $title    The optional subject line.
+	 * @param array<string, mixed> $snapshot The dossier snapshot.
+	 *
+	 * @return string
+	 */
+	private function subjectLine(string $title, array $snapshot): string {
+		$subject = trim($title);
+		if ($subject === '') {
+			$subject = $snapshot['title'];
+		}
+
+		return $subject;
+	}//end subjectLine()
 
 	/**
 	 * Add the resident's reply to their own question.
@@ -190,7 +209,7 @@ class DossierQuestionService {
 	 *
 	 * @throws \RuntimeException When the ticket cannot be saved.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function reply(string $subjectRef, string $ticketId, string $message): ?array {
 		$ticket = $this->tickets->find(schemaKey: self::TICKET, id: $ticketId);
@@ -198,19 +217,9 @@ class DossierQuestionService {
 			return null;
 		}
 
-		$replies = [];
-		if (is_array($ticket['portalReplies'] ?? null) === true) {
-			$replies = array_values($ticket['portalReplies']);
-		}
-
-		$replies[] = [
-			'message' => $message,
-			'createdAt' => $this->time->getDateTime()->format(DATE_ATOM),
-		];
+		$replies = $this->repliesWith(ticket: $ticket, message: $message);
 		$ticket['portalReplies'] = $replies;
-		if (($ticket['status'] ?? null) === self::STATUS_AWAITING_CUSTOMER) {
-			$ticket['status'] = self::STATUS_IN_PROGRESS;
-		}
+		$ticket = $this->resumeIfAwaiting(ticket: $ticket);
 
 		$saved = $this->tickets->save(schemaKey: self::TICKET, data: $ticket, id: $ticketId);
 
@@ -220,6 +229,47 @@ class DossierQuestionService {
 			'portalReplies' => $replies,
 		];
 	}//end reply()
+
+	/**
+	 * The ticket's portal replies with the resident's new reply appended.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 * @param string $message The reply text.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 */
+	private function repliesWith(array $ticket, string $message): array {
+		$replies = [];
+		if (is_array($ticket['portalReplies'] ?? null) === true) {
+			$replies = array_values($ticket['portalReplies']);
+		}
+
+		$replies[] = [
+			'message' => $message,
+			'createdAt' => $this->time->getDateTime()->format(DATE_ATOM),
+		];
+
+		return $replies;
+	}//end repliesWith()
+
+	/**
+	 * Move a ticket that awaited the customer back in progress.
+	 *
+	 * @param array<string, mixed> $ticket The ticket.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 */
+	private function resumeIfAwaiting(array $ticket): array {
+		if (($ticket['status'] ?? null) === self::STATUS_AWAITING_CUSTOMER) {
+			$ticket['status'] = self::STATUS_IN_PROGRESS;
+		}
+
+		return $ticket;
+	}//end resumeIfAwaiting()
 
 	/**
 	 * The snapshot of a dossier as the resident sees it now (C4).
@@ -233,7 +283,7 @@ class DossierQuestionService {
 	 *
 	 * @return array{type: string, id: string, title: string, items: array<int, array{title: string, url: string}>}
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
 	 */
 	public function snapshot(string $collectionId, array $collection): array {
 		$items = [];
@@ -262,20 +312,31 @@ class DossierQuestionService {
 	 * @param string $subjectRef   The verified portal subject reference.
 	 * @param string $collectionId The dossier id.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array{collection: array<string, mixed>, organisation: string|null}|null The dossier and the organisation that holds it.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
 	 */
-	private function ownedCollection(string $subjectRef, string $collectionId): ?array {
+	private function ownedDossier(string $subjectRef, string $collectionId): ?array {
 		if ($subjectRef === '' || $collectionId === '') {
 			return null;
 		}
 
-		$collection = $this->read(schema: self::DOSSIER_SCHEMA, id: $collectionId);
-		if ($collection === null || (string)($collection['owner'] ?? '') !== $subjectRef) {
+		$entity = $this->findEntity(schema: self::DOSSIER_SCHEMA, id: $collectionId);
+		$collection = $entity?->getObject();
+		if (is_array($collection) === false || (string)($collection['owner'] ?? '') !== $subjectRef) {
 			return null;
 		}
 
-		return $collection;
-	}//end ownedCollection()
+		$organisation = $entity->getOrganisation();
+		if ($organisation === '') {
+			$organisation = null;
+		}
+
+		return [
+			'collection' => $collection,
+			'organisation' => $organisation,
+		];
+	}//end ownedDossier()
 
 	/**
 	 * One snapshot item: the publication's title and its public link.
@@ -337,11 +398,25 @@ class DossierQuestionService {
 	 * @return array<string, mixed>|null
 	 */
 	private function read(string $schema, string $id): ?array {
+		// The object's own data, never the serialised entity: the dossier's
+		// `owner` property is the resident, while the entity's metadata owner
+		// is a Nextcloud user.
+		return $this->findEntity(schema: $schema, id: $id)?->getObject();
+	}//end read()
+
+	/**
+	 * Find one opencatalogi object, or null.
+	 *
+	 * @param string $schema The opencatalogi schema slug.
+	 * @param string $id     The object id.
+	 *
+	 * @return ObjectEntityInterface|null
+	 */
+	private function findEntity(string $schema, string $id): ?ObjectEntityInterface {
 		try {
-			$entity = $this->objectService->find(
+			return $this->objectService->find(
 				id: $id,
-				register: self::DOSSIER_REGISTER,
-				schema: $schema,
+				options: new ObjectFindOptions(register: self::DOSSIER_REGISTER, schema: $schema),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -349,16 +424,7 @@ class DossierQuestionService {
 			$this->logger->debug('Pipelinq: dossier object not readable', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return null;
 		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		// The object's own data, never the serialised entity: the dossier's
-		// `owner` property is the resident, while the entity's metadata owner
-		// is a Nextcloud user.
-		return $entity->getObject();
-	}//end read()
+	}//end findEntity()
 
 	/**
 	 * The id of a saved object.

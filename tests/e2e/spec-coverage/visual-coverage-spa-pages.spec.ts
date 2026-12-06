@@ -70,7 +70,7 @@ const ABSENT_ID = 'e2e-gate26-no-such-record'
  * @param page  The Playwright page.
  * @param hash  The manifest `route`, e.g. `/my-work`.
  */
-async function openSpaRoute(page: Page, route: string): Promise<void> {
+async function openSpaRoute(page: Page, route: string, landsOn: string = route): Promise<void> {
 	const response = await page.goto(`/apps/pipelinq${route}`)
 	await assertAppShellServed(page, response)
 	// THE SURVIVING PATH IS THE PROOF THE ROUTE MATCHED. `routesFromManifest()`
@@ -79,8 +79,11 @@ async function openSpaRoute(page: Page, route: string): Promise<void> {
 	// Dashboard. Asserting the path survived the mount is therefore the one
 	// cheap check that separates "this page rendered" from "the catch-all sent
 	// me to the dashboard and something dashboard-shaped rendered instead".
+	// A page may write its own default query into the address (Leads adds its
+	// default `_order`), and an old address may redirect to its new one
+	// (`landsOn`), so the path must end on the route with any query after it.
 	await expect(page).toHaveURL(
-		new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
+		new RegExp(`${landsOn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\?.*)?$`),
 		{ timeout: 10000 },
 	)
 	// The first-visit product tour and the fleet support dialog paint over the
@@ -92,19 +95,16 @@ async function openSpaRoute(page: Page, route: string): Promise<void> {
 
 const content = (page: Page) => page.locator('#content-vue')
 
-// ── src/views/MyWork.vue — manifest page `MyWork`, route `/my-work` ──────────
-test('MyWork: /my-work mounts src/views/MyWork.vue', async ({ page }) => {
+// ── manifest page `MyWork`, route `/my-work` (a dashboard of record lists) ────
+test('MyWork: /my-work renders the grouped lists', async ({ page }) => {
 	await openSpaRoute(page, '/my-work')
 
-	// `.my-work` and its `<h2>` sit above every `v-if` in the template, so they
-	// render whether the workload loads, errors or comes back empty.
-	const myWork = content(page).locator('.my-work')
-	await expect(myWork).toBeVisible({ timeout: 15000 })
-	await expect(myWork.getByRole('heading', { name: 'My Work' })).toBeVisible()
-	// The lead/request filter strip is part of the same unconditional header
-	// block, so it distinguishes this page from anything else carrying an
-	// "My Work" heading (the dashboard widget, for instance).
-	await expect(myWork.locator('.my-work__controls .filter-buttons')).toBeVisible()
+	await expect(
+		content(page).getByRole('heading', { name: 'Answer today' }),
+	).toBeVisible({ timeout: 15000 })
+	await expect(
+		content(page).getByRole('heading', { name: 'Waiting on me' }),
+	).toBeVisible()
 })
 
 // ── src/views/leads/LeadList.vue — manifest page `Leads`, route `/leads` ─────
@@ -145,16 +145,15 @@ test('PipelineBoard: /pipeline mounts src/views/pipeline/PipelineBoard.vue', asy
 	const board = content(page).locator('.pipeline-board')
 	await expect(board).toBeVisible({ timeout: 15000 })
 	await expect(board.getByRole('heading', { name: 'Pipeline' })).toBeVisible()
-	// The pipeline selector / search / view-toggle strip is rendered
-	// unconditionally in the board header, so it does not depend on any
-	// pipeline record existing.
-	await expect(
-		board.locator('.pipeline-board__controls .view-toggle'),
-	).toBeVisible()
+	// Board look (PqPipeline): the view switch is the actions bar's 'View
+	// mode' group with Board pressed. It renders without any pipeline record.
+	const viewMode = board.getByRole('group', { name: 'View mode' })
+	await expect(viewMode).toBeVisible()
+	await expect(viewMode.getByRole('button', { name: 'Board' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-// ── src/views/pos/CashShiftList.vue — page `CashShifts`, route `/pos/shifts` ──
-test('CashShiftList: /pos/shifts mounts src/views/pos/CashShiftList.vue', async ({
+// ── page `CashShifts` (declarative index), route `/pos/shifts` ──
+test('CashShifts: /pos/shifts mounts the cash drawer index', async ({
 	page,
 }) => {
 	await openSpaRoute(page, '/pos/shifts')
@@ -183,48 +182,13 @@ test('PosRefundForm: /pos/refunds/new mounts src/views/pos/PosRefundForm.vue', a
 	await expect(form.getByRole('heading', { name: 'New refund' })).toBeVisible()
 })
 
-// ── src/views/kassakoppeling/KassakoppelingAuditList.vue — `/kassakoppeling/audit`
-test('KassakoppelingAuditList: /kassakoppeling/audit mounts src/views/kassakoppeling/KassakoppelingAuditList.vue', async ({
+// ── page `KassakoppelingAuditDetail` (declarative, endpoint record) — `/cash-register-audit/:id`
+test('KassakoppelingAuditDetail: the old /kassakoppeling/audit/:id address opens the declarative entry page', async ({
 	page,
 }) => {
-	await openSpaRoute(page, '/kassakoppeling/audit')
-
-	const list = content(page).locator('.kassakoppeling-audit-list')
-	await expect(list).toBeVisible({ timeout: 15000 })
-	await expect(
-		list.getByRole('heading', { name: 'Cash register audit log' }),
-	).toBeVisible()
-	// The filter strip carries the page's own testid and renders regardless of
-	// whether the append-only register holds any entries.
-	await expect(
-		list.locator('[data-testid="kassakoppeling-audit-filters"]'),
-	).toBeVisible()
-})
-
-// ── src/views/kassakoppeling/KassakoppelingAuditDetail.vue — `/kassakoppeling/audit/:id`
-test('KassakoppelingAuditDetail: /kassakoppeling/audit/:id mounts src/views/kassakoppeling/KassakoppelingAuditDetail.vue', async ({
-	page,
-}) => {
-	await openSpaRoute(page, `/kassakoppeling/audit/${ABSENT_ID}`)
-
-	const detail = content(page).locator('[data-testid="cn-detail-page"]').first()
-	await expect(detail).toBeVisible({ timeout: 15000 })
-	// `load()` answers a non-OK response with `showError()` + `entry = {}`, so
-	// the component's own `title` computed falls back to "Audit entry" and
-	// CnDetailPage's `<h2>` shows it (`displayTitle = objectDisplayName || title`,
-	// and this page passes no object). The shell is what is under test.
-	await expect(detail.locator('.cn-detail-page__title')).toHaveText('Audit entry')
-})
-
-// ── src/views/admin/BrpMonitor.vue — page `BrpMonitor`, `/admin/brp-monitor` ──
-test('BrpMonitor: /admin/brp-monitor mounts src/views/admin/BrpMonitor.vue', async ({
-	page,
-}) => {
-	await openSpaRoute(page, '/admin/brp-monitor')
-
-	const monitor = content(page).locator('[data-testid="brp-monitor"]')
-	await expect(monitor).toBeVisible({ timeout: 15000 })
-	await expect(monitor.getByRole('heading', { name: 'BRP Monitor' })).toBeVisible()
+	await openSpaRoute(page, `/kassakoppeling/audit/${ABSENT_ID}`, `/cash-register-audit/${ABSENT_ID}`)
+	// An absent entry: the endpoint answers 404 and the page shows its not-found state.
+	await expect(content(page).locator('[data-testid="cn-detail-page"]').first()).toBeVisible({ timeout: 15000 })
 })
 
 // ── src/views/admin/PosCustomerSettings.vue — `/admin/pos-customer-link` ──────
@@ -233,9 +197,9 @@ test('PosCustomerSettings: /admin/pos-customer-link mounts src/views/admin/PosCu
 }) => {
 	await openSpaRoute(page, '/admin/pos-customer-link')
 
-	// The whole template is one NcSettingsSection, and its `name` prop is the
+	// The first NcSettingsSection's `name` prop is the
 	// section heading — rendered by the component before any fetch resolves.
 	await expect(
-		content(page).getByRole('heading', { name: 'POS customer lookup' }),
+		content(page).getByRole('heading', { name: 'Customer lookup at the till' }),
 	).toBeVisible({ timeout: 15000 })
 })

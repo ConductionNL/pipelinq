@@ -86,3 +86,14 @@ The admin settings MUST carry a Marketing intelligence section with the crawl so
 #### Scenario: The section shows the fields and no secret input
 - **WHEN** the Pipelinq admin settings are opened
 - **THEN** the Marketing intelligence section is visible with the crawl source, the Matomo fields and the competitor egress source, and the credential reference field explains that the token lives in the broker
+
+### Requirement: Website traffic shows next to the pipeline for the same period
+
+When an analytics source is configured, the system SHALL show the site visits it reports next to the pipeline figures for the same date range.
+
+#### Scenario: Visits and pipeline for the same month
+
+- GIVEN a Matomo source is configured and answers
+- WHEN a user opens the sales overview for last month
+- THEN the page shows the site visits Matomo reports for last month
+- AND it shows them beside the new leads and the pipeline value for that same month

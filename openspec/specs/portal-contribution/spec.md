@@ -131,3 +131,135 @@ Every field declared in a collection `fields` whitelist MUST exist as a property
 - **THEN** every `fields` entry on every collection MUST resolve to a real property on that collection's schema
 - **AND** no manifest for any audience may contain a `berichtenboxMessage` collection
 - `@e2e exclude` register-drift is a static config invariant asserted by PHPUnit against the shipped JSON; no runtime UI
+
+### Requirement: A portal assertion is verified with portaliq's dedicated secret only (REQ-PVS-001)
+
+The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
+
+#### Scenario: Portaliq's secret is missing
+- GIVEN portaliq has no dedicated signing secret
+- WHEN a request arrives with an assertion signed with the Nextcloud instance secret
+- THEN the app refuses it as if it carried no assertion
+- @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
+
+### Requirement: A client accepts their own quote in the portal
+
+Pipelinq MUST contribute to the `customer` audience a collection `myQuotes` of the quotes (`salesQuote`) whose `client` is the client the portal account names (`clientRef`), a page `quotes` that lists them with the one opened, and an endpoint action `acceptQuote` on a quote of that collection whose status is `sent`. The action MUST ask three statements as required ticks and the client's name as a signature. The receiver (`POST /api/portal/quotes/accept`) MUST take the subject and the client only from portaliq's verified assertion, MUST answer 404 for a quote whose `client` is not that client, 409 for a quote that is not `sent` and 422 for a missing statement or a blank name, and otherwise MUST store `acceptedName`, `acceptedAt` and `acceptedStatements` (in the words on the form) and move the quote along its lifecycle's `accept` transition, approved by pipelinq.
+
+The collection MUST declare `openedAtField: openedAt`, so portaliq writes the first moment the client opens a quote (portaliq's portal-contribution-contract requirement "A collection may record when its owner first opened a record") and the lead and quote pages read when the client opened it.
+
+#### Scenario: Ahmed accepts quote OFF-2026-0141 in Mijn Zuidwaard
+- GIVEN Ahmed Benali's portal account names his client and quote OFF-2026-0141 is sent to him
+- WHEN he opens Offertes, opens the quote, ticks the three statements, types his name and chooses "Akkoord geven op deze offerte"
+- THEN the quote is accepted, with his name, the moment and the three statements, as board zuidwaard/PtQuoteAccept
+- @e2e exclude pinned by `PortalQuoteAcceptanceTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
+#### Scenario: Another client's quote stays out of reach
+- GIVEN a quote whose client is someone else
+- WHEN its id is sent to the receiver under Ahmed's assertion
+- THEN the answer is 404 and nothing is written
+- @e2e exclude pinned by `PortalQuoteAcceptanceTest::testAnotherClientsQuoteIsNotFound`
+
+#### Scenario: Ahmed's first open of his quote is recorded once
+- GIVEN quote OFF-2026-0141 has no `openedAt`
+- WHEN Ahmed Benali opens it in Mijn Zuidwaard, and opens it again later
+- THEN `openedAt` holds the moment of the first open and the second open leaves it
+- @e2e exclude pinned by `PortalContributionProviderTest` (golden) and portaliq's `FirstOpenMarkTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: a client reads their messages in the customer portal (REQ-CMP-001)
+
+The customer contribution MUST declare a `kind: inbox` collection over the client's portal
+interactions: tickets with `ticketType` interaction and `channel` portal whose `client` is the
+client the portal account names (`clientRef`). It MUST project only the message's own fields
+(title, text, moment, direction and the `portal*` fields), never the assignee, notes or call
+internals. The portal reads the sender from `portalSender`, the about line and its link from
+`portalAbout` and `portalAboutLink`, the filter chip from `portalTab`, and treats a message without
+`portalReadAt` as new.
+
+#### Scenario: Wilma opens Berichten
+
+- GIVEN Wilma Brands signed in to Mijn Zuidwaard
+- WHEN she opens Berichten
+- THEN she reads the portal messages on her own client record, newest first
+- AND a phone call or visit logged on her record does not show
+- AND a message she has not opened counts in the badge
+
+### Requirement: the Zuidwaard example set carries Wilma's messages (REQ-CMP-002)
+
+The Zuidwaard example set MUST give Wilma Brands the six conversations of board zuidwaard/PtMessages,
+the newest message of each: Kees today about the installation and Joost yesterday about the ISDE
+subsidy (both unread), Femke about invoice 2026-0944, two from planning and her own question,
+answered by Joost.
+
+#### Scenario: the badge
+
+- GIVEN the Zuidwaard example set is installed
+- WHEN Wilma signs in
+- THEN her messages badge reads 2
+
+### Requirement: a client replies to a message, with files, in the customer portal (REQ-CMP-003)
+
+The customer contribution MUST declare an endpoint row action on the `myMessages` inbox that lets
+the client reply to one of their own portal messages, with up to five files. The receiver MUST
+take the client only from the verified portal assertion (`clientRef`), MUST refuse a message that
+is not a portal interaction on that client (404, nothing written), and MUST write the reply as a
+new inbound portal interaction on the same client: linked to the conversation through
+`parentTicket` (the replied message's own parent, or the message itself when it opens the
+conversation), with the message's lead, assignee, category and portal about line and filter chip,
+`portalSender` "Jij", read at the moment it was sent, and status `new` so the staff member it
+reaches sees it as open in Pipelinq. Each file MUST pass the same type and size checks as a file on
+a portal request and is stored on the reply; a refused file refuses the whole reply before
+anything is written.
+
+#### Scenario: Wilma replies to Kees with a photo
+
+- GIVEN Wilma Brands signed in to Mijn Zuidwaard and Kees's message about the installation
+- WHEN she replies "De meterkast is vrij" with a photo of the meter cupboard
+- THEN an inbound portal interaction on Wilma's client record holds her text and the photo
+- AND it names Kees's message as its parent ticket, Kees as assignee and status new
+
+#### Scenario: another client's message
+
+- GIVEN a portal account whose `clientRef` is not the message's client
+- WHEN it sends a reply to that message
+- THEN the reply is refused as not found and nothing is written
+
+### Requirement: a conversation reads as one thread in the customer portal (REQ-CMP-004)
+
+The `myMessages` inbox MUST name `parentTicket` as its `threadField` and project it, so the portal
+lists a conversation once, by its newest message, and shows its other messages under the opened one
+("Eerder in dit gesprek"). A message that opens a conversation has no `parentTicket`; every later
+message of it, staff's and the client's own reply alike, names that first message. The Zuidwaard
+example set MUST put Wilma's question of 30 November and Kees's answer of 1 December in the
+conversation of Kees's message of today.
+
+#### Scenario: Wilma opens Kees's message
+
+- GIVEN the Zuidwaard example set is installed and Wilma Brands signed in to Mijn Zuidwaard
+- WHEN she opens Berichten
+- THEN she reads six conversations, Kees's of today among them once
+- AND opening it shows Kees on 1 December and her own question of 30 November under "Eerder in dit gesprek"
+
+### Requirement: the client opts in to news in the portal (REQ-CMP-005)
+
+The customer contribution MUST declare the rule key `pipelinq.news`, portaliq's news kind, so the
+portal's notification settings offer a News choice next to the e-mail per new message; the choice is
+off until the client switches it on (portaliq a-resident-opts-in-to-news, REQ-NAP-014). News from
+the organisation MUST reach the client as a portal message with that rule key and the sending portal
+organisation (`occ pipelinq:portal:news <subjectRef>... --organisation=<slug> --title=... [--text=...]`;
+portaliq lists a message only in the inbox of the organisation it names); portaliq e-mails it only to a
+client who opted in. There is no SMS choice and no appointment reminder a day before: no SMS
+transport exists (Ruben, 5 Dec 2026: build only what sends; the board's SMS row is not built).
+
+#### Scenario: Wilma switches news on
+
+- GIVEN Wilma Brands signed in to Mijn Zuidwaard and opens Berichten' notification settings
+- THEN she sees "Nieuws" unchecked beside "Nieuwe berichten", and no SMS row
+- WHEN she checks "Nieuws" for e-mail and saves, and Zuidwaard sends news to her
+- THEN the news is in her inbox and she gets an e-mail "Nieuws van Zuidwaard"
+
+#### Scenario: a client who did not opt in
+
+- GIVEN a client who never switched news on
+- WHEN Zuidwaard sends news to them
+- THEN the news is in their inbox and no e-mail is sent

@@ -21,19 +21,21 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\XWikiServiceInterface;
 use OCP\Http\Client\IClientService;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IURLGenerator;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -41,19 +43,35 @@ use Throwable;
 /**
  * XWiki REST proxy service.
  *
- * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) thin proxy over the xWiki REST
  *  API with discovery, caching, XML parsing and sanitisation kept together as one
  *  cohesive read path
+ *
+ * @SuppressWarnings(PHPMD.TooManyMethods) The total is the sum of small private steps; each method stays under the method thresholds.
  */
-class XWikiService {
+class XWikiService implements XWikiServiceInterface {
 	/**
 	 * Default cache TTL (seconds) when admin has not configured a value.
 	 *
 	 * @var int
 	 */
 	private const DEFAULT_CACHE_TTL = 300;
+
+	/**
+	 * The page read of an unconfigured xWiki or an empty page reference.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NO_PAGE = [
+		'title' => '',
+		'content' => '',
+		'url' => '',
+		'modified' => '',
+		'space' => '',
+		'id' => '',
+	];
 
 	/**
 	 * In-memory marker for "xWiki unreachable" status checks so repeated calls
@@ -79,8 +97,8 @@ class XWikiService {
 	 * @param ContainerInterface $container PSR container (used to lazily
 	 *                                      load `OCA\Xwiki\SettingsManager`
 	 *                                      when the xWiki app is present).
-	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR
-	 *                                    xWiki search endpoint — ADR-022).
+	 * @param XwikiLinkServiceInterface $xwikiLinks OpenRegister's xWiki leaf, called in process (a loopback
+	 *                                              HTTP call carried no session and was answered 401).
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
@@ -88,7 +106,7 @@ class XWikiService {
 		private IAppConfig $appConfig,
 		private ICacheFactory $cacheFactory,
 		private ContainerInterface $container,
-		private IURLGenerator $urlGenerator,
+		private XwikiLinkServiceInterface $xwikiLinks,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -97,23 +115,18 @@ class XWikiService {
 	 * Search xWiki pages.
 	 *
 	 * @param string $query Full-text query, may be empty.
-	 * @param string|null $space Optional space filter.
-	 * @param array $tags Optional list of tags to filter on (best-effort
-	 *                    client-side filter — xWiki REST search has no
-	 *                    generic tag filter).
-	 * @param int $limit Max results (1..100).
-	 * @param int $offset Pagination offset (>=0).
+	 * @param array<string, mixed> $filter Optional `space` (string|null), `tags` (list of tags to filter
+	 *                                     on; a best-effort client-side filter, xWiki REST search has no
+	 *                                     generic tag filter), `limit` (1..100, default 10) and `offset`
+	 *                                     (>=0, default 0).
 	 *
 	 * @return array<string, mixed> {results: array, total: int, limit: int, offset: int}
 	 *
 	 * @spec openspec/specs/xwiki-proxy/spec.md
 	 */
-	public function search(string $query, ?string $space = null, array $tags = [], int $limit = 10, int $offset = 0): array {
-		$limit = max(1, min(100, $limit));
-		$offset = max(0, $offset);
-
-		$cacheKey = $this->makeCacheKey(bucket: 'search', parts: [$query, $space ?? '', implode(',', $tags), $limit, $offset]);
-		$cached = $this->fromCache(key: $cacheKey);
+	public function search(string $query, array $filter = []): array {
+		$request = $this->searchRequest(query: $query, filter: $filter);
+		$cached = $this->fromCache(key: $request['cacheKey']);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -122,36 +135,70 @@ class XWikiService {
 		// OpenConnector-routed xWiki search so the consumer never holds a direct
 		// xWiki URL. When OR signals the `xwiki` source is not usable yet
 		// (openconnector-down / -source-missing / upstream-service-down) we fall
-		// back to the legacy SettingsManager/direct-URL path below so configured
-		// envs keep working until an operator enables the OR source. The
-		// post-fetch space/tags filters + caching are shared by both paths.
-		$orResults = $this->searchViaOpenRegister(query: $query, limit: $limit, offset: $offset);
-		if ($orResults !== null) {
-			return $this->finishSearch(results: $orResults, space: $space, tags: $tags, limit: $limit, offset: $offset, cacheKey: $cacheKey);
+		// back to the legacy SettingsManager/direct-URL path so configured envs
+		// keep working until an operator enables the OR source. The post-fetch
+		// space/tags filters + caching are shared by both paths.
+		$results = $this->searchViaOpenRegister(request: $request);
+		if ($results === null) {
+			$results = $this->searchDirect(request: $request);
 		}
 
+		if ($results === null) {
+			return $this->emptyResult(limit: $request['limit'], offset: $request['offset']);
+		}
+
+		return $this->finishSearch(results: $results, request: $request);
+	}//end search()
+
+	/**
+	 * The normalised search request: query, space, tags, the clamped limit
+	 * and offset, and the cache key they make.
+	 *
+	 * @param string $query Full-text query.
+	 * @param array<string, mixed> $filter The filter (see search()).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function searchRequest(string $query, array $filter): array {
+		$request = [
+			'query' => $query,
+			'space' => ($filter['space'] ?? null),
+			'tags' => ($filter['tags'] ?? []),
+			'limit' => max(1, min(100, (int)($filter['limit'] ?? 10))),
+			'offset' => max(0, (int)($filter['offset'] ?? 0)),
+		];
+		$parts = [$query, $request['space'] ?? '', implode(',', $request['tags']), $request['limit'], $request['offset']];
+		$request['cacheKey'] = $this->makeCacheKey(bucket: 'search', parts: $parts);
+		return $request;
+	}//end searchRequest()
+
+	/**
+	 * Search xWiki directly through the base URL of the xWiki app.
+	 *
+	 * @param array<string, mixed> $request The normalised search request (see search()).
+	 *
+	 * @return array<int, array<string, mixed>>|null Result rows, or null when no base URL is known.
+	 */
+	private function searchDirect(array $request): ?array {
 		$base = $this->getBaseUrl();
 		if ($base === '') {
-			return $this->emptyResult(limit: $limit, offset: $offset);
+			return null;
 		}
 
 		$params = [
-			'q' => $query,
-			'number' => $limit,
-			'start' => $offset,
+			'q' => $request['query'],
+			'number' => $request['limit'],
+			'start' => $request['offset'],
 			'media' => 'xml',
 		];
-		if ($space !== null && $space !== '') {
+		if ($request['space'] !== null && $request['space'] !== '') {
 			$params['scope'] = 'name,content,title';
 			$params['wikis'] = 'xwiki';
 		}
 
-		$url = $base . '/rest/wikis/query?' . http_build_query($params);
-		$xml = $this->fetchXml(url: $url);
-		$results = $this->parseSearchResults(xml: $xml);
-
-		return $this->finishSearch(results: $results, space: $space, tags: $tags, limit: $limit, offset: $offset, cacheKey: $cacheKey);
-	}//end search()
+		$xml = $this->fetchXml(url: $base . '/rest/wikis/query?' . http_build_query($params));
+		return $this->parseSearchResults(xml: $xml);
+	}//end searchDirect()
 
 	/**
 	 * Apply the shared space/tags client-side filter, slice to the limit, wrap
@@ -161,105 +208,94 @@ class XWikiService {
 	 * shape + post-filter semantics stay identical regardless of source.
 	 *
 	 * @param array<int,array<string,mixed>> $results Raw normalised result rows.
-	 * @param string|null $space Optional space filter.
-	 * @param array<int,string> $tags Optional tag filter.
-	 * @param int $limit Max results.
-	 * @param int $offset Pagination offset.
-	 * @param string $cacheKey Cache key to store under.
+	 * @param array<string, mixed> $request The normalised search request (see search()).
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/xwiki-proxy/spec.md
 	 */
-	private function finishSearch(array $results, ?string $space, array $tags, int $limit, int $offset, string $cacheKey): array {
+	private function finishSearch(array $results, array $request): array {
+		$space = $request['space'];
 		if ($space !== null && $space !== '') {
 			$results = array_values(array_filter($results, static fn (array $item): bool => ($item['space'] ?? '') === $space));
 		}
 
+		$tags = $request['tags'];
 		if (count($tags) > 0) {
-			$results = array_values(
-				array_filter(
-					$results,
-					static function (array $item) use ($tags): bool {
-						$itemTags = $item['tags'] ?? [];
-						foreach ($tags as $tag) {
-							if (in_array($tag, $itemTags, true) === true) {
-								return true;
-							}
-						}
-
-						return false;
-					}
-				)
-			);
+			$results = array_values(array_filter($results, fn (array $item): bool => $this->hasAnyTag(item: $item, tags: $tags)));
 		}
 
 		$payload = [
-			'results' => array_slice($results, 0, $limit),
+			'results' => array_slice($results, 0, $request['limit']),
 			'total' => count($results),
-			'limit' => $limit,
-			'offset' => $offset,
+			'limit' => $request['limit'],
+			'offset' => $request['offset'],
 		];
 
-		$this->toCache(key: $cacheKey, value: $payload);
+		$this->toCache(key: $request['cacheKey'], value: $payload);
 		return $payload;
 	}//end finishSearch()
 
 	/**
+	 * Whether a result row carries at least one of the tags (strict comparison).
+	 *
+	 * @param array<string, mixed> $item The result row.
+	 * @param array<int, string> $tags The tags asked for.
+	 *
+	 * @return bool
+	 */
+	private function hasAnyTag(array $item, array $tags): bool {
+		$itemTags = $item['tags'] ?? [];
+		foreach ($tags as $tag) {
+			if (in_array($tag, $itemTags, true) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasAnyTag()
+
+	/**
 	 * Search xWiki via OpenRegister's OpenConnector-routed endpoint (ADR-022).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/xwiki/search` server-side.
-	 * Returns the normalised result rows on success (HTTP 200), or `null` when
-	 * the OR `xwiki` source is not usable yet — i.e. OR returns a 503 whose
-	 * `details.cause` is `openconnector-down` / `openconnector-source-missing`
-	 * / `upstream-service-down`, or OR/openregister is absent. A `null` return
+	 * Calls OpenRegister's `XwikiLinkServiceInterface::searchPages()` in process:
+	 * the loopback HTTP call to `/apps/openregister/api/integrations/xwiki/search`
+	 * carried no session, OpenRegister answered 401 and every search came back
+	 * empty (found live 28 Nov 2026). Returns the normalised result rows, or
+	 * `null` when the OR `xwiki` source is not usable yet (the leaf answers
+	 * `unavailable` with its cause, or throws). A `null` return
 	 * tells {@see search()} to fall back to the legacy direct path so configured
 	 * envs keep working until an operator enables the OR source. The OR row
 	 * shape (`{id|reference,title,space,url,...}`) is mapped to the widget shape
 	 * (`{id,title,space,modified,url,tags}`).
 	 *
-	 * @param string $query Full-text query.
-	 * @param int $limit Max results.
-	 * @param int $offset Pagination offset.
+	 * @param array<string, mixed> $request The normalised search request (see search()).
 	 *
 	 * @return array<int,array<string,mixed>>|null Normalised rows, or null to fall back.
 	 *
 	 * @spec openspec/specs/xwiki-proxy/spec.md
 	 */
-	private function searchViaOpenRegister(string $query, int $limit, int $offset): ?array {
-		$params = http_build_query(['q' => $query, 'limit' => $limit, 'offset' => $offset]);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/xwiki/search?' . $params);
-
+	private function searchViaOpenRegister(array $request): ?array {
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$url,
-				[
-					'timeout' => 10,
-					'connect_timeout' => 3,
-					'headers' => ['OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
-					'nextcloud' => ['allow_local_address' => true],
-				]
+			$result = $this->xwikiLinks->searchPages(
+				new ListQuery(limit: (int)$request['limit'], offset: (int)$request['offset'], search: (string)$request['query'])
 			);
 		} catch (Throwable $e) {
-			// 503 (source not usable) surfaces as a client exception here — fall
-			// back to the legacy path. Also covers connection refused / OR absent.
+			// The source is not usable, or OpenRegister is absent: fall back to the legacy path.
 			$this->logger->debug('xWiki OR search unavailable, falling back to direct path', ['exception' => $e]);
 			return null;
 		}
 
-		$status = $response->getStatusCode();
-		if ($status !== 200) {
-			$this->logger->debug('xWiki OR search returned non-200, falling back', ['status' => $status]);
+		if (($result['unavailable'] ?? false) === true) {
+			$this->logger->debug('xWiki OR search unavailable, falling back', ['cause' => ($result['cause'] ?? null)]);
 			return null;
 		}
 
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === false || isset($decoded['results']) === false || is_array($decoded['results']) === false) {
+		if (is_array($result['results'] ?? null) === false) {
 			return null;
 		}
 
-		return $this->mapOpenRegisterRows(rows: $decoded['results']);
+		return $this->mapOpenRegisterRows(rows: $result['results']);
 	}//end searchViaOpenRegister()
 
 	/**
@@ -303,7 +339,7 @@ class XWikiService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function getPages(string $space, int $limit = 10, int $offset = 0): array {
 		$limit = max(1, min(100, $limit));
@@ -315,25 +351,39 @@ class XWikiService {
 			return $cached;
 		}
 
+		return $this->fetchedPages(space: $space, query: ['limit' => $limit, 'offset' => $offset, 'cacheKey' => $cacheKey]);
+	}//end getPages()
+
+	/**
+	 * Fetch one window of a space's pages from xWiki and cache it; an empty
+	 * result, uncached, when xWiki or the space is not set.
+	 *
+	 * @param string                                          $space The xWiki space name.
+	 * @param array{limit: int, offset: int, cacheKey: string} $query The clamped window and its cache key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function fetchedPages(string $space, array $query): array {
 		$base = $this->getBaseUrl();
+		$payload = $this->emptyResult(limit: $query['limit'], offset: $query['offset']);
 		if ($base === '' || $space === '') {
-			return $this->emptyResult(limit: $limit, offset: $offset);
+			return $payload;
 		}
 
 		$wiki = 'xwiki';
-		$url = sprintf('%s/rest/wikis/%s/spaces/%s/pages?media=xml&number=%d&start=%d', $base, $wiki, rawurlencode($space), $limit, $offset);
-		$xml = $this->fetchXml(url: $url);
-		$results = $this->parsePageSummaries(xml: $xml, space: $space);
-
-		$payload = [
-			'results' => $results,
-			'total' => count($results),
-			'limit' => $limit,
-			'offset' => $offset,
-		];
-		$this->toCache(key: $cacheKey, value: $payload);
+		$url = sprintf(
+			'%s/rest/wikis/%s/spaces/%s/pages?media=xml&number=%d&start=%d',
+			$base,
+			$wiki,
+			rawurlencode($space),
+			$query['limit'],
+			$query['offset']
+		);
+		$payload['results'] = $this->parsePageSummaries(xml: $this->fetchXml(url: $url), space: $space);
+		$payload['total'] = count($payload['results']);
+		$this->toCache(key: $query['cacheKey'], value: $payload);
 		return $payload;
-	}//end getPages()
+	}//end fetchedPages()
 
 	/**
 	 * Fetch rendered HTML for a single page.
@@ -343,14 +393,10 @@ class XWikiService {
 	 *
 	 * @return array<string, mixed> {title, content, url, modified, space, id}
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function getPageContent(string $wiki, string $page): array {
-		$wiki = trim($wiki);
-		if ($wiki === '') {
-			$wiki = 'xwiki';
-		}
-
+		$wiki = $this->wikiIdOf(wiki: $wiki);
 		$page = trim($page);
 
 		$cacheKey = $this->makeCacheKey(bucket: 'page', parts: [$wiki, $page]);
@@ -361,45 +407,58 @@ class XWikiService {
 
 		$base = $this->getBaseUrl();
 		if ($base === '' || $page === '') {
-			return [
-				'title' => '',
-				'content' => '',
-				'url' => '',
-				'modified' => '',
-				'space' => '',
-				'id' => '',
-			];
+			return self::NO_PAGE;
 		}
 
-		$segments = array_map('rawurlencode', explode('.', $page));
-		$space = (string)($segments[0] ?? '');
-		$pageName = (string)end($segments);
-		$spacesPath = implode('/spaces/', array_slice($segments, 0, -1));
-		$url = sprintf('%s/rest/wikis/%s/spaces/%s/pages/%s?media=xml', $base, rawurlencode($wiki), $spacesPath, $pageName);
-		$xml = $this->fetchXml(url: $url);
-		$page = $this->parsePage(xml: $xml);
-
-		// Fetch rendered HTML separately via the bin/view URL and extract the
-		// body content (#xwikicontent) so the proxy can return a sanitised HTML
-		// fragment for inline viewing.
-		$viewUrl = sprintf('%s/bin/view/%s', $base, implode('/', $segments));
-		$rawHtml = $this->fetchRaw(url: $viewUrl);
-		$content = $this->extractAndSanitiseHtml(html: $rawHtml);
-
-		$page['content'] = $content;
-		$page['url'] = $viewUrl;
-		$page['space'] = $space;
-
-		$this->toCache(key: $cacheKey, value: $page);
-		return $page;
+		$result = $this->loadPage(base: $base, ref: new XWikiPageRef(wiki: $wiki, page: $page));
+		$this->toCache(key: $cacheKey, value: $result);
+		return $result;
 	}//end getPageContent()
+
+	/**
+	 * The trimmed wiki id, "xwiki" when none is given.
+	 *
+	 * @param string $wiki The requested wiki id.
+	 *
+	 * @return string The wiki id.
+	 */
+	private function wikiIdOf(string $wiki): string {
+		$wiki = trim($wiki);
+		if ($wiki === '') {
+			return 'xwiki';
+		}
+
+		return $wiki;
+	}//end wikiIdOf()
+
+	/**
+	 * Fetch a page's REST record and its rendered body.
+	 *
+	 * The rendered HTML is fetched separately via the bin/view URL and its body
+	 * content (#xwikicontent) extracted, so the proxy can return a sanitised
+	 * HTML fragment for inline viewing.
+	 *
+	 * @param string       $base The xWiki base URL.
+	 * @param XWikiPageRef $ref  The page.
+	 *
+	 * @return array<string, mixed> {title, content, url, modified, space, id}
+	 */
+	private function loadPage(string $base, XWikiPageRef $ref): array {
+		$page = $this->parsePage(xml: $this->fetchXml(url: $base . $ref->restPath()));
+
+		$viewUrl = $base . $ref->viewPath();
+		$page['content'] = $this->extractAndSanitiseHtml(html: $this->fetchRaw(url: $viewUrl));
+		$page['url'] = $viewUrl;
+		$page['space'] = $ref->space();
+		return $page;
+	}//end loadPage()
 
 	/**
 	 * Check xWiki status / availability.
 	 *
 	 * @return array<string, mixed> {available: bool, version: string, baseUrl: string, source: string}
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function getStatus(): array {
 		$base = $this->getBaseUrl();
@@ -413,14 +472,20 @@ class XWikiService {
 		}
 
 		if ($this->availabilityMemo !== null) {
-			return [
-				'available' => $this->availabilityMemo,
-				'version' => '',
-				'baseUrl' => $base,
-				'source' => $this->getInstanceSource(),
-			];
+			return $this->statusOf(base: $base, version: '');
 		}
 
+		return $this->statusOf(base: $base, version: $this->probeVersion(base: $base));
+	}//end getStatus()
+
+	/**
+	 * Probe the xWiki REST root once and remember whether it answered.
+	 *
+	 * @param string $base The xWiki base URL.
+	 *
+	 * @return string The reported version, or '' when none was read.
+	 */
+	private function probeVersion(string $base): string {
 		try {
 			$client = $this->clientService->newClient();
 			$response = $client->get($base . '/rest', ['timeout' => 5, 'connect_timeout' => 3]);
@@ -431,23 +496,30 @@ class XWikiService {
 			}
 
 			$this->availabilityMemo = true;
-			return [
-				'available' => true,
-				'version' => $version,
-				'baseUrl' => $base,
-				'source' => $this->getInstanceSource(),
-			];
+			return $version;
 		} catch (Throwable $e) {
 			$this->logger->debug('xWiki status check failed', ['exception' => $e]);
 			$this->availabilityMemo = false;
-			return [
-				'available' => false,
-				'version' => '',
-				'baseUrl' => $base,
-				'source' => $this->getInstanceSource(),
-			];
+			return '';
 		}//end try
-	}//end getStatus()
+	}//end probeVersion()
+
+	/**
+	 * The status of a configured xWiki, by the remembered availability.
+	 *
+	 * @param string $base    The xWiki base URL.
+	 * @param string $version The reported version, or ''.
+	 *
+	 * @return array<string, mixed> {available: bool, version: string, baseUrl: string, source: string}
+	 */
+	private function statusOf(string $base, string $version): array {
+		return [
+			'available' => $this->availabilityMemo,
+			'version' => $version,
+			'baseUrl' => $base,
+			'source' => $this->getInstanceSource(),
+		];
+	}//end statusOf()
 
 	/**
 	 * Resolve the xWiki base URL from the `OCA\Xwiki` app's SettingsManager.
@@ -500,7 +572,7 @@ class XWikiService {
 	 * @return int
 	 */
 	private function getCacheTtl(): int {
-		$raw = (int)$this->appConfig->getValueString(Application::APP_ID, 'xwiki_cache_ttl', (string)self::DEFAULT_CACHE_TTL);
+		$raw = (int)$this->appConfig->getValueString(AppIdentity::APP_ID, 'xwiki_cache_ttl', (string)self::DEFAULT_CACHE_TTL);
 		if ($raw > 0) {
 			return $raw;
 		}
@@ -574,21 +646,7 @@ class XWikiService {
 	 * @return string
 	 */
 	private function fetchXml(string $url): string {
-		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$url,
-				[
-					'timeout' => 10,
-					'connect_timeout' => 3,
-					'headers' => ['Accept' => 'application/xml'],
-				]
-			);
-			return (string)$response->getBody();
-		} catch (Throwable $e) {
-			$this->logger->debug('xWiki XML fetch failed', ['url' => $url, 'exception' => $e]);
-			return '';
-		}
+		return $this->fetchBody(url: $url, kind: 'XML');
 	}//end fetchXml()
 
 	/**
@@ -599,21 +657,35 @@ class XWikiService {
 	 * @return string
 	 */
 	private function fetchRaw(string $url): string {
+		return $this->fetchBody(url: $url, kind: 'raw');
+	}//end fetchRaw()
+
+	/**
+	 * GET an xWiki resource body; '' on failure, logged at debug.
+	 *
+	 * @param string $url  Absolute URL.
+	 * @param string $kind XML (asks for application/xml) or raw.
+	 *
+	 * @return string The body.
+	 */
+	private function fetchBody(string $url, string $kind): string {
+		$options = [
+			'timeout' => 10,
+			'connect_timeout' => 3,
+		];
+		if ($kind === 'XML') {
+			$options['headers'] = ['Accept' => 'application/xml'];
+		}
+
 		try {
 			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$url,
-				[
-					'timeout' => 10,
-					'connect_timeout' => 3,
-				]
-			);
+			$response = $client->get($url, $options);
 			return (string)$response->getBody();
 		} catch (Throwable $e) {
-			$this->logger->debug('xWiki raw fetch failed', ['url' => $url, 'exception' => $e]);
+			$this->logger->debug('xWiki ' . $kind . ' fetch failed', ['url' => $url, 'exception' => $e]);
 			return '';
 		}
-	}//end fetchRaw()
+	}//end fetchBody()
 
 	/**
 	 * Parse xWiki searchResult XML into array list.
@@ -622,29 +694,20 @@ class XWikiService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function parseSearchResults(string $xml): array {
-		if ($xml === '') {
+		$doc = $this->loadXml(xml: $xml);
+		if ($doc === null) {
 			return [];
 		}
 
-		$previous = libxml_use_internal_errors(true);
-		try {
-			$doc = simplexml_load_string($xml);
-			if ($doc === false) {
-				return [];
-			}
-
-			$results = [];
-			foreach ($doc->xpath('//searchResult') as $node) {
-				$results[] = $this->resultNodeToArray(node: $node);
-			}
-
-			return $results;
-		} finally {
-			libxml_use_internal_errors($previous);
+		$results = [];
+		foreach ($doc->xpath('//searchResult') as $node) {
+			$results[] = $this->resultNodeToArray(node: $node);
 		}
+
+		return $results;
 	}//end parseSearchResults()
 
 	/**
@@ -655,37 +718,28 @@ class XWikiService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function parsePageSummaries(string $xml, string $space): array {
-		if ($xml === '') {
+		$doc = $this->loadXml(xml: $xml);
+		if ($doc === null) {
 			return [];
 		}
 
-		$previous = libxml_use_internal_errors(true);
-		try {
-			$doc = simplexml_load_string($xml);
-			if ($doc === false) {
-				return [];
-			}
+		$results = [];
+		foreach ($doc->xpath('//pageSummary') as $node) {
+			$item = [
+				'id' => (string)($node->id ?? ''),
+				'title' => (string)($node->title ?? ''),
+				'space' => $space,
+				'modified' => (string)($node->modified ?? ''),
+				'url' => (string)($node->xwikiAbsoluteUrl ?? ''),
+				'tags' => [],
+			];
+			$results[] = $item;
+		}
 
-			$results = [];
-			foreach ($doc->xpath('//pageSummary') as $node) {
-				$item = [
-					'id' => (string)($node->id ?? ''),
-					'title' => (string)($node->title ?? ''),
-					'space' => $space,
-					'modified' => (string)($node->modified ?? ''),
-					'url' => (string)($node->xwikiAbsoluteUrl ?? ''),
-					'tags' => [],
-				];
-				$results[] = $item;
-			}
-
-			return $results;
-		} finally {
-			libxml_use_internal_errors($previous);
-		}//end try
+		return $results;
 	}//end parsePageSummaries()
 
 	/**
@@ -695,32 +749,48 @@ class XWikiService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function parsePage(string $xml): array {
-		if ($xml === '') {
+		$doc = $this->loadXml(xml: $xml);
+		if ($doc === null) {
 			return ['title' => '', 'modified' => '', 'id' => '', 'space' => '', 'content' => '', 'url' => ''];
+		}
+
+		return [
+			'id' => (string)($doc->id ?? ''),
+			'title' => (string)($doc->title ?? ''),
+			'modified' => (string)($doc->modified ?? ''),
+			'space' => (string)($doc->space ?? ''),
+			'content' => '',
+			'url' => (string)($doc->xwikiAbsoluteUrl ?? ''),
+		];
+	}//end parsePage()
+
+	/**
+	 * Parse an XML body with libxml errors kept internal.
+	 *
+	 * @param string $xml Raw XML.
+	 *
+	 * @return \SimpleXMLElement|null The document, or null for an empty or unparsable body.
+	 */
+	private function loadXml(string $xml): ?\SimpleXMLElement {
+		if ($xml === '') {
+			return null;
 		}
 
 		$previous = libxml_use_internal_errors(true);
 		try {
 			$doc = simplexml_load_string($xml);
 			if ($doc === false) {
-				return ['title' => '', 'modified' => '', 'id' => '', 'space' => '', 'content' => '', 'url' => ''];
+				return null;
 			}
 
-			return [
-				'id' => (string)($doc->id ?? ''),
-				'title' => (string)($doc->title ?? ''),
-				'modified' => (string)($doc->modified ?? ''),
-				'space' => (string)($doc->space ?? ''),
-				'content' => '',
-				'url' => (string)($doc->xwikiAbsoluteUrl ?? ''),
-			];
+			return $doc;
 		} finally {
 			libxml_use_internal_errors($previous);
 		}
-	}//end parsePage()
+	}//end loadXml()
 
 	/**
 	 * Extract xwikicontent and sanitise HTML (strip script/style/event handlers).
@@ -729,7 +799,7 @@ class XWikiService {
 	 *
 	 * @return string Sanitised HTML fragment.
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function extractAndSanitiseHtml(string $html): string {
 		if ($html === '') {
@@ -755,7 +825,7 @@ class XWikiService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/xwiki-integration/tasks.md#1.1
+	 * @spec openspec/changes/archive/2026-06-14-xwiki-integration/tasks.md#1.1
 	 */
 	public function sanitiseHtml(string $html): string {
 		if ($html === '') {

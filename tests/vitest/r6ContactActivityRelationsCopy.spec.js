@@ -16,9 +16,9 @@
  *    item sits in the closed Advanced foldout.
  * 5. A contact added on the client page did not show in its Related card.
  *
- * @spec openspec/changes/r6-contact-activity-relations-copy/specs/client-management/spec.md
- * @spec openspec/changes/r6-contact-activity-relations-copy/specs/unify-client-contact/spec.md
- * @spec openspec/changes/r6-contact-activity-relations-copy/specs/walkthrough/spec.md
+ * @spec openspec/specs/client-management/spec.md
+ * @spec openspec/specs/unify-client-contact/spec.md
+ * @spec openspec/specs/walkthrough/spec.md
  */
 
 import { splitDescription } from '@conduction/nextcloud-vue/src/utils/schema.js'
@@ -97,8 +97,8 @@ const { default: MessagingConversationSection } =
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const readJson = (...parts) => JSON.parse(read(...parts))
-const EN = readJson('l10n', 'en.json').translations
-const NL = readJson('l10n', 'nl.json').translations
+const EN = readJson('l10n', 'source', 'en.json').translations
+const NL = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * Deep-merge like ConfigFileLoaderService::deepMergeConfig: objects merge
@@ -111,6 +111,9 @@ const NL = readJson('l10n', 'nl.json').translations
 function merge(base, override) {
 	const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v)
 	for (const [key, value] of Object.entries(override)) {
+		if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+			continue
+		}
 		if (isObject(value) && isObject(base[key])) {
 			merge(base[key], value)
 		} else {

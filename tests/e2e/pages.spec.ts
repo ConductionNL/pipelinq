@@ -117,12 +117,25 @@ test.describe('Index pages with a primary action', () => {
 			await expect(
 				page.locator('[data-testid="cn-page-title"]'),
 			).not.toHaveText('')
+			// A page whose manifest declares header buttons (the board look:
+			// Download and New <thing> in the page head) draws its create action
+			// as `cn-index-header-button-add` inside `cn-index-header-buttons`;
+			// the others keep `cn-cta-primary` and the `cn-actions` overflow.
 			await expect(
-				page.locator('[data-testid="cn-cta-primary"]'),
+				page
+					.locator('[data-testid="cn-cta-primary"], [data-testid="cn-index-header-button-add"]')
+					.first(),
 				`${route} must offer its primary create action`,
 			).toBeVisible()
+			// `cn-index-header-buttons` is also drawn for the board look's buildiq
+			// square alone, and stays an empty, hidden box where buildiq is not
+			// installed (Queue). `.first()` then picked that box over the
+			// visible `cn-actions` menu, so pick the first VISIBLE one.
 			await expect(
-				page.locator('[data-testid="cn-actions"]').first(),
+				page
+					.locator('[data-testid="cn-actions"], [data-testid="cn-index-header-buttons"]')
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible()
 		})
 	}

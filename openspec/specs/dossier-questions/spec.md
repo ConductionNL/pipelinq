@@ -9,10 +9,11 @@ pipelinq's part of hydra `woo-citizen-journey` J4.2 and J4.3.
 ### Requirement: A resident reads their question, the dossier it was about and the answers (REQ-QDP-001)
 
 The Vragen page SHALL show the question the resident selects. Its detail SHALL
-show the subject, the status and when it was asked, a timeline with the
-question, every answer and every reply, each with its moment, and the
-documents of the dossier as they were when the resident asked, each with its
-public link when it had one. Every answer the employee saves SHALL be kept with
+show the subject, the status and when it was asked, a timeline under the heading
+"Uw vraag en de antwoorden" with the question, every answer and every reply, each
+with its moment, and under "Documenten bij uw dossier" the documents of the
+dossier as they were when the resident asked, each with its public link when it
+had one. Every answer the employee saves SHALL be kept with
 its moment in `portalAnswers`. Internal notes SHALL never be shown.
 
 #### Scenario: Two answers and a reply
@@ -83,7 +84,7 @@ Gesloten. On `myQuestions`, `converted` MUST read "Omgezet in een Woo-verzoek".
 
 #### Scenario: A question waits for the resident
 - **GIVEN** a question with status `awaiting_customer`
-- **WHEN** the resident opens "Mijn vragen"
+- **WHEN** the resident opens the question, or sees it in "Uw andere vragen"
 - **THEN** the status MUST read "Wacht op uw reactie"
 
 ### Requirement: The answer notice says the question was answered
@@ -109,3 +110,212 @@ own heading, "Replies from the customer", never under "Answer to the customer".
 - **GIVEN** a ticket filed today
 - **WHEN** an employee opens "All tickets"
 - **THEN** it MUST be on the first page
+
+### Requirement: A question asked on the contact page needs its text and is dated
+
+The `askQuestion` action SHALL name its subject and its question in `requiredFields`, so the portal asks both as required, and SHALL name `occurredAt` as its `createdAtField`, so the ticket carries the moment it was asked and Mijn vragen shows it under "Gesteld".
+
+#### Scenario: The question is required
+@e2e exclude declaration contract; covered by PortalContributionProviderTest::testAContactQuestionNeedsItsTextAndIsDated
+- **GIVEN** a resident opens the question form on the contact page
+- **WHEN** the form is drawn
+- **THEN** "Uw vraag" carries no "niet verplicht" mark and an empty question is refused
+
+#### Scenario: The question is dated
+@e2e exclude the stamp is written by portaliq; covered by PortalContributionProviderTest and portaliq CreateBodyTest
+- **GIVEN** a resident sends a question from the contact page
+- **WHEN** she opens Mijn vragen
+- **THEN** "Gesteld" shows the day she asked it
+
+### Requirement: A resident asks a question that is not about a dossier
+
+pipelinq SHALL contribute a create action `askQuestion` to the citizen and client audiences, whether or not opencatalogi is installed. It MUST stamp `ticketType: request`, `channel: portal` and the resident's own reference in `portalSubject` server-side, so the question is listed under Mijn vragen. The resident writes only the subject and the question, both required. The action SHALL ask the portal for the `contact-confirmation` mail with `title` as its topic field, so the mail names the subject and never the question.
+
+#### Scenario: Asking from the contact page
+- GIVEN a signed-in resident opens the site's question form bound to `askQuestion`
+- WHEN she fills in Onderwerp and Uw vraag and sends
+- THEN a request ticket with channel `portal` and her reference is filed
+- AND it is listed under Mijn vragen
+- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testAResidentAsksAQuestionWithoutADossier` and portaliq's contact form tests
+
+### Requirement: The question text is required on the portal form
+
+The `askAboutDossier` action MUST name `question` in its `requiredFields`, and `replyToQuestion` MUST name `message`, so the portal marks these fields required and refuses an empty one before it sends, as the receivers do.
+
+#### Scenario: Asking about a dossier
+- GIVEN a resident opens "Stel een vraag over dit dossier"
+- WHEN the form shows
+- THEN "Uw vraag" carries no "(niet verplicht)"
+- AND sending without a question names the empty field
+- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testCitizenAndClientMayAskAndReply` and portaliq's REQ-SMF-023 tests
+
+### Requirement: A resident asks a question about a dossier they own (REQ-QCD-001)
+
+Implements hydra `woo-citizen-journey` "A question about a dossier MUST carry a
+snapshot of the dossier, not access to it".
+
+The portal contribution SHALL offer the endpoint action `askAboutDossier` to
+the audiences `citizen` and `client`, and only when opencatalogi is installed.
+The receiver SHALL accept the call only with a valid `X-Portal-Subject`
+assertion. It SHALL create a `ticket` with `ticketType` `request`, `channel`
+`portal`, the assertion's subject reference in `portalSubject`, and a
+`subjectReference` snapshot `{type: "opencatalogi.collection", id, title,
+items: [{title, url}]}`. Before it creates anything it SHALL check that the
+collection's `owner` equals the subject reference. A collection owned by
+someone else SHALL answer 404, the same as one that does not exist.
+
+#### Scenario: A resident asks about their own dossier
+
+- GIVEN a signed-in resident who owns a dossier "Windpark Noord" with three publications
+- WHEN they ask "Wanneer valt het besluit over de vergunning?" about it
+- THEN a ticket exists with type request, channel portal and the resident's subject reference
+- AND its subject reference holds the dossier title and the three publication titles with links
+
+#### Scenario: A resident names someone else's dossier
+
+- GIVEN a signed-in resident and a dossier owned by another resident
+- WHEN they ask a question about that dossier
+- THEN the answer is 404
+- AND no ticket is created
+
+#### Scenario: A call without a valid assertion
+
+- GIVEN a request to the ask endpoint without a signed portal assertion
+- WHEN it arrives
+- THEN the answer is 401 and nothing is written
+
+#### Scenario: opencatalogi is not installed
+
+- GIVEN pipelinq without opencatalogi
+- WHEN portaliq asks for pipelinq's contribution
+- THEN the ask action is not offered
+
+### Requirement: The question keeps the dossier as it was when asked (REQ-QCD-002)
+
+Implements hydra `woo-citizen-journey` "A question about a dossier MUST carry a
+snapshot of the dossier, not access to it".
+
+`subjectReference` SHALL be written once, when the question is asked. Nothing
+in pipelinq SHALL read the dossier again for that ticket.
+
+#### Scenario: The dossier changes after the question
+
+- GIVEN a ticket created from a dossier with three items
+- WHEN the resident later removes an item from the dossier
+- THEN the ticket still shows the three items as they were when the question was asked
+
+### Requirement: A resident reads their questions and the answers (REQ-QCD-003)
+
+The contribution SHALL offer `citizen` and `client` the collection
+`myQuestions`: the resident's own portal request tickets, scoped by
+`portalSubject`, projected to `title`, `description`, `status`, `occurredAt`,
+`customerMessage`, `portalReplies` and `subjectReference`.
+
+#### Scenario: A resident opens their questions
+
+- GIVEN a resident with one answered question
+- WHEN they open their questions on the portal
+- THEN they see the question, its status and the answer
+- AND they see no internal notes, assignee or pipeline fields
+
+### Requirement: A resident replies to an answer (REQ-QCD-004)
+
+The contribution SHALL offer `citizen` and `client` the endpoint action
+`replyToQuestion`. The receiver SHALL append the reply to the ticket's
+`portalReplies` with the time it was sent, and move a ticket that awaits the
+customer back to in progress. A ticket that is not the resident's own
+question SHALL answer 404.
+
+#### Scenario: A resident replies
+
+- GIVEN a question of the resident with status awaiting_customer and an answer
+- WHEN the resident replies "Dank u, ik wacht het besluit af"
+- THEN the ticket's replies end with that text and the time it was sent
+- AND the ticket's status is in_progress
+
+#### Scenario: A resident replies to someone else's question
+
+- GIVEN a ticket asked by another resident
+- WHEN a resident sends a reply to it
+- THEN the answer is 404 and the ticket is unchanged
+
+### Requirement: The resident hears that there is an answer (REQ-QCD-005)
+
+Implements hydra `woo-citizen-journey` "Every answer, decision and alert MUST
+reach the resident through portaliq's notice path" (sender side).
+
+The contribution SHALL declare the change rule `pipelinq.question.answered` on
+`myQuestions` for the field `customerMessage`, so portaliq writes the inbox
+notice and dispatches it by email according to the resident's preferences. The
+notice SHALL go to the inbox and by email only, never to Berichtenbox, because
+pipelinq stores no BSN. Saving an answer SHALL NOT depend on portaliq being
+installed.
+
+#### Scenario: The rule is declared for both audiences
+
+- GIVEN pipelinq with opencatalogi installed
+- WHEN portaliq reads the contribution for citizen and for client
+- THEN both declare rule pipelinq.question.answered on myQuestions, field customerMessage
+
+#### Scenario: portaliq is not installed
+
+- GIVEN pipelinq without portaliq
+- WHEN an employee saves an answer
+- THEN the answer is saved and nothing fails
+
+### Requirement: The employee sees what the resident asked about (REQ-QCD-006)
+
+Implements hydra `woo-citizen-journey` scenario "An employee sees what the
+resident asked about".
+
+TicketDetail SHALL show a ticket's `subjectReference`: the dossier title and
+each item's title as a link to the public publication. It SHALL show nothing
+for a ticket without one.
+
+#### Scenario: An employee opens a question about a dossier
+
+- GIVEN a question asked about a dossier with three items
+- WHEN a KCC employee opens the ticket
+- THEN the ticket shows the dossier title and the three items with links
+
+### Requirement: The employee answers from the ticket (REQ-QCD-007)
+
+TicketDetail SHALL offer a request or complaint ticket an answer section: the
+resident's replies oldest first, a text field for the message to the resident,
+"Antwoord opslaan", and "Opslaan en wachten op een reactie", which also sets the
+status to awaiting_customer. Saving SHALL write `customerMessage` on the
+ticket.
+
+#### Scenario: An employee answers a question
+
+- GIVEN an open question from a resident
+- WHEN the KCC employee writes the answer and chooses "Opslaan en wachten op een reactie"
+- THEN the ticket's message to the resident holds the answer
+- AND its status is awaiting_customer
+
+### Requirement: The employee turns a question into a Woo request (REQ-QCD-008)
+
+Implements hydra `woo-citizen-journey` "A Woo request MUST be created by one
+dossiq path, from the portal and from pipelinq alike" (caller side).
+
+TicketDetail SHALL offer "Omzetten naar Woo-verzoek" on a ticket with a
+`subjectReference` that is not yet converted, only when dossiq's
+`OCA\Dossiq\Woo\WooRequestIntake` is available. Converting SHALL call
+`WooRequestIntake::start()` with the ticket's `portalSubject`, the dossier id,
+title and description, `origin` `pipelinq` and the ticket id as
+`originReference`, then set the ticket's status to `converted` and its
+`caseReference` to the returned case id.
+
+#### Scenario: An employee converts a question
+
+- GIVEN a ticket asked from a dossier
+- WHEN the KCC employee converts it into a Woo request
+- THEN dossiq is asked to start a Woo request for the same resident and dossier, with origin pipelinq
+- AND the ticket's status is converted and it references the returned case
+
+#### Scenario: dossiq is not installed
+
+- GIVEN pipelinq without dossiq
+- WHEN a KCC employee opens a question about a dossier
+- THEN no convert action is shown
+- AND a direct call to convert answers 409 and changes nothing

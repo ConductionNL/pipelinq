@@ -9,40 +9,16 @@ status: done
 The Pipelinq CRM dashboard provides an at-a-glance overview of key performance indicators, pipeline health, assigned work, and client activity. It uses the `CnDashboardPage` component from `@conduction/nextcloud-vue` for a configurable grid layout and integrates with the Nextcloud Dashboard Widget API (`OCP\Dashboard\IWidget`) for platform-level widget exposure.
 
 ---
+
 ## Requirements
 
 ### Requirement: CRM Dashboard Layout
 
-The dashboard MUST use the `CnDashboardPage` component to render a configurable widget grid with a 12-column layout system.
+The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with its Operationeel view (pipelinq/PqOperations): the period chips Afgelopen 7, 30, 90 and 365 dagen, Rapport exporteren and the Klantoverzicht. The boards are the layout; the English widget names and the welcome banner are not used.
 
-#### Scenario: Default grid layout on first load
-- GIVEN the user has not customized their dashboard layout
-- WHEN the user navigates to the dashboard
-- THEN the layout MUST render with the default configuration:
-  - Row 1: Four KPI cards (3 columns each, `gridHeight: 2`) spanning the full 12-column width
-  - Row 2: "Requests by Status" chart (6 columns) and "My Work" widget (6 columns) side by side
-  - Row 3: "Client Overview" widget spanning full width (12 columns)
-- AND each widget MUST be rendered inside a `CnDashboardPage` widget slot (`#widget-{widgetId}`)
-
-#### Scenario: Dashboard page title and empty state
-- WHEN the dashboard loads
-- THEN the page title MUST be "Dashboard" (translatable via `t('pipelinq', 'Dashboard')`)
-- AND if no data exists (no leads, requests, or clients), a welcome message MUST be displayed: "Welcome to Pipelinq! Get started by creating your first client, lead, or request using the buttons above."
-
-#### Scenario: Quick action buttons in header
-- WHEN the user views the dashboard
-- THEN the header MUST contain three quick action buttons: "New Lead" (primary style), "New Request", and "New Client"
-- AND clicking each button MUST open the corresponding create dialog (`LeadCreateDialog`, `RequestCreateDialog`, `ClientCreateDialog`)
-- AND upon successful creation, the user MUST be navigated to the detail view of the created entity
-
-#### Scenario: Error state with retry
-@e2e exclude backend API error injection; covered by unit tests
-- GIVEN a network error occurs during dashboard data fetching
-- WHEN the dashboard fails to load
-- THEN an error message MUST be displayed with a "Retry" button
-- AND clicking "Retry" MUST re-invoke the full data fetch
-
----
+#### Scenario: A user opens the dashboard
+- WHEN a user opens Pipelinq
+- THEN the contact centre dashboard opens with the period on Afgelopen 7 dagen and the widgets of PqDashboard
 
 ### Requirement: KPI Cards Row
 
@@ -464,7 +440,7 @@ The dashboard MUST include a Navi AI Analytics widget backed by `NaviController`
 
 - WHEN the user views the dashboard
 - THEN the Navi widget MUST appear in the dashboard grid registered as `widget-id: "navi-analytics"`
-- AND the widget MUST span 12 columns (full width) by default in the layout
+- AND the widget MUST span 6 columns by default, beside the knowledge base card, as board PqOperations draws "Vraag het Navi"
 - AND the widget MUST be reorderable via the `CnDashboardPage` drag-drop interface
 
 ---
@@ -599,57 +575,51 @@ The `AnalyticsController` MUST provide aggregate endpoints consumed by the Analy
 
 ### Requirement: Funder Reporting Export Panel (REQ-DASH-020)
 
-The dashboard MUST include a collapsible "Report Export" panel (`ReportExportPanel.vue`) allowing users to generate and download structured CRM performance reports.
+The Operational dashboard MUST include a "Report export" card (`ReportExportPanel.vue`), as board PqOperations draws it: one line of explanation and a CSV and a PDF button, both exporting the dashboard's figures for the period chosen at the top of the page. There is nothing to configure in the card.
 
 **Feature tier**: V1
 **Frontend**: `ReportExportPanel.vue`
-**Reuses**: `ExportService` via `CnMassExportDialog`
+**Board**: PqOperations ("Rapport exporteren")
 
-#### Scenario: Configure and download a report
+#### Scenario: The card shows one line and two exports
 
-- GIVEN the user expands the Report Export panel
-- WHEN the user selects: entity type (Leads / Requests / Contact Moments / Satisfaction), period (week/month/quarter/year), and format (CSV / Excel / JSON)
-- AND clicks "Download Report"
-- THEN the frontend MUST open `CnMassExportDialog` with the appropriate entity type and applied period filter
-- AND the export MUST be performed by `ExportService` — no custom export controller is permitted
+- WHEN the Operational dashboard loads
+- THEN the Report export card MUST show "Export these figures for the chosen period." and a CSV and a PDF button
+- AND it MUST offer no entity, period or format picker of its own
 
-#### Scenario: Panel collapsed by default
+#### Scenario: CSV exports the figures for the chosen period
 
-- WHEN the dashboard loads
-- THEN the Report Export panel MUST render in a collapsed state showing only the panel title and a brief description
-- AND the user MUST be able to expand it by clicking the panel header
+- GIVEN a period is chosen at the top of the dashboard
+- WHEN the user presses CSV
+- THEN the frontend MUST read `GET /api/analytics/overview` for that period
+- AND download `pipelinq-report-<period>.csv` with one row per overview figure (lead conversion, average request turnaround, contacts, customer satisfaction), holding this period and the period before
+- AND no export controller of its own is added for this card
+
+#### Scenario: PDF goes through the browser's print dialog
+
+- WHEN the user presses PDF
+- THEN the browser's print dialog MUST open for the dashboard, from which it is saved as PDF
 
 #### Scenario: Report export widget registration
 
 - WHEN the dashboard initializes
-- THEN the Report Export panel MUST be registered as `widget-id: "report-export"` in `CnDashboardPage`
-- AND the widget MUST span 12 columns
-- AND the widget MUST appear below the Analytics panel in the default layout
-
-#### Scenario: Supported entity types in report
-
-- WHEN the user opens the Report Export panel
-- THEN the entity type selector MUST list at minimum:
-  - "Leads" (queries `lead` schema)
-  - "Verzoeken" (queries `request` schema)
-  - "Contactmomenten" (queries `contactmoment` schema)
-  - "Tevredenheidsscores" (queries `surveyResponse` schema)
-- AND selecting an entity type MUST update the available field columns shown in `CnMassExportDialog`
+- THEN the Report export card MUST be registered as `widget-id: "report-export"` in `CnDashboardPage`
+- AND it MUST span 6 columns, beside the other half-width cards
+- AND it MUST appear below the analytics figures (lead conversion, average resolution, contact volume) in the default layout
 
 ---
 
 ### Requirement: Report Export Accessibility (REQ-DASH-021)
 
-The Report Export panel MUST meet WCAG AA accessibility standards.
+The Report export card MUST meet WCAG AA accessibility standards.
 
 **Feature tier**: V1
 
 #### Scenario: Keyboard-navigable controls
 
-- WHEN the user navigates the Report Export panel using keyboard only
-- THEN all controls (period selector, entity type selector, format picker, download button) MUST be reachable via Tab
-- AND the expand/collapse toggle MUST respond to Enter and Space keys
-- AND focus MUST not be trapped inside the panel
+- WHEN the user navigates the Report export card using the keyboard only
+- THEN the CSV and PDF buttons MUST be reachable via Tab and MUST respond to Enter and Space
+- AND focus MUST not be trapped inside the card
 
 ---
 
@@ -664,9 +634,9 @@ The existing default dashboard layout MUST be extended to include the three new 
 - GIVEN a user has not customized their dashboard layout
 - WHEN the dashboard renders
 - THEN the default layout MUST include (in addition to existing widgets):
-  - `navi-analytics` widget at gridY: 4, 12 columns, gridHeight: 6
+  - `navi-analytics` widget below the analytics figures, 6 columns (board PqOperations)
   - `unified-analytics` widget at gridY: 3, 12 columns, gridHeight: 5
-  - `report-export` widget at gridY: 10, 12 columns, gridHeight: 3
+  - `report-export` widget below the analytics figures, 6 columns (board PqOperations)
 - AND all existing widget positions (KPI cards at row 1, chart + My Work at row 2, Client Overview at row 3) MUST remain unchanged
 
 #### Scenario: Total widget count updated
@@ -699,6 +669,28 @@ The default Operational dashboard SHALL NOT include a widget whose data source i
 
 - WHEN the Operational dashboard renders after removal
 - THEN the KPI row MUST show no empty grid slot where the widget was
+
+### Requirement: The sales overview says what its figures are made of
+
+Every KPI tile of the sales overview SHALL carry a caption from the commercial overview, the closing and closed deal
+lists SHALL keep their meta line when a part is empty, and a closed deal SHALL show its amount as a pill toned won or
+lost.
+
+#### Scenario: Board PqSalesOverview
+
+- **WHEN** one deal was won and one lost in the window
+- **THEN** the win rate tile reads "1 gewonnen, 1 verloren" under its figure
+- **AND** the won deal shows its amount in a green pill and the lost deal in a red one
+
+### Requirement: The sales overview draws cover, won against open and matching prospects
+
+The sales overview SHALL draw the pipeline cover as a multiple, won against open as two figures with the share, and
+the two best matching prospects with their fit and a link to the prospects page.
+
+#### Scenario: No pipeline target
+
+- **WHEN** no pipeline target is set
+- **THEN** the pipeline cover card reads "Stel een pijplijndoel in"
 
 ## Current Implementation Status
 
@@ -741,3 +733,14 @@ NOT implemented:
 - **Mostly implementable as-is** -- the remaining work is integrating existing components (ProspectWidget, ProductRevenue) into the dashboard layout.
 - **Gap**: The spec does not define the "Products" KPI card calculation -- should it count all products or only `status: active` products?
 - **Gap**: The Prospect Discovery widget spec says "collapsed by default" with expand/collapse behavior, but the exact placement and interaction with the grid layout system is not defined.
+
+### Requirement: A client can be found by name, email or phone outside the client list
+
+The system SHALL offer a find-client search outside the client list that matches a client on name, email address or phone number.
+
+#### Scenario: Finding a caller by phone number from the dashboard
+
+- GIVEN a client whose phone number is +31 6 12345678
+- WHEN a user types 0612345678 in the find client widget on the dashboard
+- THEN that client is listed
+- AND choosing it opens the client page

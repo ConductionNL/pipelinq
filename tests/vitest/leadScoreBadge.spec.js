@@ -63,6 +63,29 @@ describe('LeadScoreBadge', () => {
 		expect(button.attributes('aria-label')).toBe('Score 92, high')
 	})
 
+	it('keeps the visible "92 High" inside the accessible name (WCAG 2.5.3, #4427)', () => {
+		// axe's label-content-name-mismatch: lowercase, punctuation out,
+		// whitespace collapsed, then the visible text must be contained.
+		const curate = (text) =>
+			text
+				.toLowerCase()
+				.replace(/[^\p{L}\p{N}\s]/gu, '')
+				.replace(/\s+/g, ' ')
+				.trim()
+		const w = mount(LeadScoreBadge, {
+			props: { lead: { qualificationScore: 92 } },
+			global: globalMixin,
+		})
+		const button = w.find('button')
+		// The DOM text, not a trimmed join: the space must be in the markup.
+		expect(button.element.textContent.replace(/\s+/g, ' ').trim()).toBe(
+			'92 High',
+		)
+		expect(curate(button.attributes('aria-label'))).toContain(
+			curate(button.element.textContent),
+		)
+	})
+
 	it.each([
 		[85, 'High'],
 		[40, 'Medium'],
@@ -146,8 +169,10 @@ describe('callers', () => {
 	it('the Leads list has a sortable score column and a Call first toggle', () => {
 		const list = read('src/views/leads/LeadList.vue')
 		expect(list).toMatch(
-			/key: 'qualificationScore',[\s\S]{0,120}widget: 'lead-win-chance'/,
+			/key: 'qualificationScore',[\s\S]{0,120}widget: 'lead-score',[\s\S]{0,40}sortable: true/,
 		)
+		// The win chance is its own column, not the lead score.
+		expect(list).toMatch(/key: 'winProbability',[\s\S]{0,120}widget: 'progress'/)
 		expect(list).toMatch(/Call first/)
 		expect(list).toMatch(/CALL_FIRST_SORT/)
 		const manifest = JSON.parse(read('src/manifest.json'))
@@ -162,7 +187,9 @@ describe('callers', () => {
 			}),
 		)
 		for (const column of leads.config.columns) {
-			if (typeof column === 'object') {
+			// winProbability is a `materialise: false` calculation: it is
+			// computed on read, so OpenRegister has no stored value to sort on.
+			if (typeof column === 'object' && column.key !== 'winProbability') {
 				expect(column).toMatchObject({ sortable: true })
 			}
 		}
@@ -173,7 +200,7 @@ describe('callers', () => {
 			/<LeadScoreBadge/,
 		)
 		const board = read('src/views/pipeline/PipelineBoard.vue')
-		expect(board).toMatch(/toggleSort\('score'\)/)
+		expect(board).toMatch(/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/)
 		expect(board).toMatch(/compareCallFirst/)
 	})
 })

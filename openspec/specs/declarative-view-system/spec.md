@@ -1,8 +1,10 @@
 # declarative-view-system Specification
 
 ## Purpose
-TBD - created by archiving change pipelinq-views-to-declarative-r1. Update Purpose after archive.
+Pipelinq renders its list, detail and reporting pages from declarative manifest pages (`type:"index"`, `type:"detail"`, `type:"dashboard"`) instead of custom Vue views. A page that needs a primitive the manifest does not offer yet stays custom, with the reason recorded in the manifest.
+
 ## Requirements
+
 ### Requirement: Convertible list pages MUST render from a declarative type:index manifest page
 
 The system MUST render the PosTransactions, PosRefunds, Blasts, ZReports and
@@ -154,16 +156,16 @@ THE PAGE BODY via `bodyWidgets` (registered host components of `kind:"section"`)
 The page MUST NOT depend on a `ContactDetail.vue` host component or a `registry`
 `kind:page` entry.
 
-#### Scenario: Contact renders the relation-link and in-body sections
+#### Scenario: Contact renders its fields and its panels
 
 - GIVEN the user opens the Pipelinq app
 - WHEN they navigate to a contact detail route `/contacts/{id}`
-- THEN the page MUST render the contact's role / email / phone / client fields
-- AND a "Link to Organisation" relation-link action MUST open a search-and-link
-  modal that patches the contact's `client` foreign key
-- AND the BSN/BRP panel, Relationships and Communication History sub-features
-  MUST render as sections in the page body, each reading the current contact
-  object's context
+- THEN the page MUST render the contact's name / client / email / phone fields
+  in the contact details of the Overview tab, the client shown by its name
+- AND the BSN/BRP panel, Relationships, Channels and Messages MUST render as
+  tabs of the page's tab strip (board PqContactPerson), each reading the
+  current contact object's context; the board draws no separate
+  "Link to Organisation" action, the client is changed through Edit
 - AND no `ContactDetail.vue` host component MUST be required to render the page
 
 ### Requirement: Detail sub-features kept-with-reason MUST be recorded in the manifest
@@ -274,3 +276,42 @@ record a precise `_note` on the page definition naming the missing primitive.
   current-period token, a tab-container body primitive, or a client-side
   statistical widget source)
 
+### Requirement: Persisted overrides are only requested from an installed buildiq (REQ-DVS-OVERRIDE-PROBE)
+At boot pipelinq MUST ask buildiq for persisted manifest overrides only when
+buildiq (or its old app id openbuild) is enabled for the current user. Without
+it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
+
+#### Scenario: buildiq is not installed
+@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js with the library's real useAppStatus; checked live on :8099.
+- **GIVEN** an instance where buildiq and openbuild are not enabled
+- **WHEN** a user opens any pipelinq page
+- **THEN** no request MUST go to `/apps/buildiq/api/app-overrides/pipelinq`
+- **AND** the page MUST render from the bundled manifest
+
+#### Scenario: buildiq is installed
+@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js.
+- **GIVEN** an instance where buildiq is enabled and holds an override for pipelinq
+- **WHEN** a user opens any pipelinq page
+- **THEN** pipelinq MUST request `/apps/buildiq/api/app-overrides/pipelinq` once
+- **AND** MUST apply the returned delta over the bundled manifest
+
+### Requirement: A list shows its board's page size
+
+An index page whose board draws a page of rows SHALL set that page size with
+`pagination.limit`: 5 for Campaigns and Contacts, 8 for Bookings and Clients.
+The Templates list SHALL sort by name. Every cash shift row SHALL carry a row
+actions button whose View action opens the shift. The organisations list
+SHALL show the columns the dossiq organisations list shows: Name, KvK
+number, Legal form, Place, Open cases, Open tickets and Last contact.
+
+#### Scenario: Campaigns show five a page
+
+- **GIVEN** the Zuiddrecht set with six campaigns
+- **WHEN** a user opens Campaigns
+- **THEN** the table shows 5 rows and the pager offers a second page
+
+#### Scenario: A cash shift row has its actions button
+
+- **GIVEN** the cash drawer list
+- **WHEN** a user opens it
+- **THEN** every row ends with an actions button whose View opens the shift

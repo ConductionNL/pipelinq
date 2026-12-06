@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -146,6 +148,34 @@ class ShillinqInvoiceReaderTest extends TestCase {
 	}//end testTheQueryNamesShillinqsRegisterWithTheAccessFlagsOff()
 
 	/**
+	 * The caller-rights reader turns both access flags on and leaves the
+	 * system reader as it was.
+	 *
+	 * @return void
+	 */
+	public function testTheCallerRightsReaderReadsWithTheAccessFlagsOn(): void {
+		$reader = $this->build();
+
+		$reader->withCallerRights()->invoicesFor(customerRef: 'cust-1');
+		$reader->invoicesFor(customerRef: 'cust-1');
+
+		$this->assertCount(expectedCount: 2, haystack: $this->objectService->calls);
+		$this->assertTrue(condition: $this->objectService->calls[0]['_rbac']);
+		$this->assertTrue(condition: $this->objectService->calls[0]['_multitenancy']);
+		$this->assertFalse(condition: $this->objectService->calls[1]['_rbac']);
+		$this->assertFalse(condition: $this->objectService->calls[1]['_multitenancy']);
+	}//end testTheCallerRightsReaderReadsWithTheAccessFlagsOn()
+
+	/**
+	 * Without shillinq the caller may read nothing, and nothing is asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutShillinqTheCallerMayNotRead(): void {
+		$this->assertFalse(condition: $this->build(installed: false)->callerMayRead());
+	}//end testWithoutShillinqTheCallerMayNotRead()
+
+	/**
 	 * @return void
 	 */
 	public function testReadsOnlyPaidInvoicesInTheWindow(): void {
@@ -183,4 +213,112 @@ class ShillinqInvoiceReaderTest extends TestCase {
 
 		$this->assertSame([], $this->objectService->calls);
 	}//end testAnEmptyCustomerReferenceReadsNothing()
+	/**
+	 * OpenRegister main's handler takes one PermissionAsk: the read right is
+	 * asked in that shape, not with the named arguments that throw there and
+	 * read as "no" for everyone.
+	 *
+	 * @return void
+	 */
+	public function testTheReadRightIsAskedAsAPermissionAskWhenTheHandlerTakesOne(): void {
+		$handler = new class {
+
+			/**
+			 * The question last asked.
+			 *
+			 * @var PermissionAsk|null
+			 */
+			public ?PermissionAsk $asked = null;
+
+			/**
+			 * As OpenRegister main's PermissionHandler::hasPermission.
+			 *
+			 * @param PermissionAsk $ask   The question.
+			 * @param bool          $_rbac Whether RBAC applies.
+			 *
+			 * @return bool
+			 */
+			public function hasPermission(PermissionAsk $ask, bool $_rbac = true): bool {
+				$this->asked = $ask;
+				return true;
+			}//end hasPermission()
+		};
+		$objects = new class ($handler) {
+
+			/**
+			 * @param object $handler The permission handler.
+			 */
+			public function __construct(private object $handler) {
+			}//end __construct()
+
+			/**
+			 * @return object The permission handler.
+			 */
+			public function getPermissionHandler(): object {
+				return $this->handler;
+			}//end getPermissionHandler()
+		};
+		$schema = new Schema();
+		$registers = new class {
+
+			/**
+			 * @param int|string $id            The id or slug.
+			 * @param bool       $_rbac         Access flag.
+			 * @param bool       $_multitenancy Access flag.
+			 *
+			 * @return object The register.
+			 */
+			public function find(int|string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				return new class {
+
+					/**
+					 * @return array<int, int>
+					 */
+					public function getSchemas(): array {
+						return [41];
+					}//end getSchemas()
+				};
+			}//end find()
+		};
+		$schemas = new class ($schema) {
+
+			/**
+			 * @param object $schema The schema to answer with.
+			 */
+			public function __construct(private object $schema) {
+			}//end __construct()
+
+			/**
+			 * @param string          $slug      The slug.
+			 * @param array<int, int> $schemaIds The register's schemas.
+			 *
+			 * @return object|null
+			 */
+			public function findBySlugInIds(string $slug, array $schemaIds): ?object {
+				return $this->schema;
+			}//end findBySlugInIds()
+		};
+		$services = [
+			'OCA\\OpenRegister\\Service\\ObjectService' => $objects,
+			'OCA\\OpenRegister\\Db\\RegisterMapper'     => $registers,
+			'OCA\\OpenRegister\\Db\\SchemaMapper'       => $schemas,
+		];
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$reader = new class ($container, $this->createMock(originalClassName: LoggerInterface::class)) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertTrue(condition: $reader->callerMayRead());
+		$this->assertSame(expected: $schema, actual: $handler->asked->schema);
+		$this->assertSame(expected: 'read', actual: $handler->asked->action);
+		$this->assertNull(actual: $handler->asked->userId);
+		$this->assertNull(actual: $handler->asked->object);
+	}//end testTheReadRightIsAskedAsAPermissionAskWhenTheHandlerTakesOne()
 }//end class

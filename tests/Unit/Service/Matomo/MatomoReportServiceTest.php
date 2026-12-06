@@ -51,6 +51,7 @@ class MatomoReportServiceTest extends TestCase {
 	 * @param string $credentialStatus What the broker says about it.
 	 * @param array<int, array<string, mixed>> $campaigns Our own campaigns.
 	 * @param string $body What Matomo answers.
+	 * @param string $siteId The configured site id setting.
 	 *
 	 * @return MatomoReportService
 	 */
@@ -60,6 +61,7 @@ class MatomoReportServiceTest extends TestCase {
 		string $credentialStatus,
 		array $campaigns = [],
 		string $body = '[]',
+		string $siteId = '7',
 	): MatomoReportService {
 		$egress = $this->createMock(ConnectorEgress::class);
 		$egress->method('isConfigured')->willReturn($sourceConfigured);
@@ -79,13 +81,13 @@ class MatomoReportServiceTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = '') use ($credentialRef): string {
+			static function (string $app, string $key, string $default = '') use ($credentialRef, $siteId): string {
 				if ($key === MatomoReportService::CREDENTIAL_KEY) {
 					return $credentialRef;
 				}
 
 				if ($key === MatomoReportService::SITE_KEY) {
-					return '7';
+					return $siteId;
 				}
 
 				return $default;
@@ -194,6 +196,55 @@ class MatomoReportServiceTest extends TestCase {
 	}//end testRequestsCarryFormatJsonAndTheConfiguredSite()
 
 	/**
+	 * Without a configured site (or only whitespace) the first site, `1`, is read.
+	 *
+	 * @return void
+	 */
+	public function testRequestsDefaultToSiteOneWhenNoSiteIsConfigured(): void {
+		foreach (['', '   '] as $siteId) {
+			$this->requests = [];
+			$this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active', siteId: $siteId)
+				->report(from: '2026-08-01', to: '2026-08-31');
+
+			$this->assertCount(3, $this->requests);
+			foreach ($this->requests as $request) {
+				$this->assertSame('1', $request['config']['query']['idSite'], 'site setting ' . var_export($siteId, true));
+			}
+		}
+	}//end testRequestsDefaultToSiteOneWhenNoSiteIsConfigured()
+
+	/**
+	 * A body that is not a JSON array leaves every report empty rather than failing.
+	 *
+	 * @return void
+	 */
+	public function testANonJsonAnswerGivesEmptyReports(): void {
+		foreach (['not json', '"text"', ''] as $body) {
+			$report = $this->service(
+				sourceConfigured: true,
+				credentialRef: 'c-1',
+				credentialStatus: 'active',
+				campaigns: [['id' => 'camp-1', 'name' => 'Webinar', 'utmCampaign' => 'webinar-ai']],
+				body: $body
+			)->report(from: '2026-08-01', to: '2026-08-31');
+
+			$this->assertSame(
+				[
+					'connected' => true,
+					'reason' => '',
+					'from' => '2026-08-01',
+					'to' => '2026-08-31',
+					'campaigns' => [],
+					'referrerTypes' => [],
+					'goals' => [],
+				],
+				$report,
+				'body ' . var_export($body, true)
+			);
+		}
+	}//end testANonJsonAnswerGivesEmptyReports()
+
+	/**
 	 * A campaign row whose label equals one of our `utmCampaign` values is
 	 * matched onto that campaign.
 	 *
@@ -271,4 +322,334 @@ class MatomoReportServiceTest extends TestCase {
 			$this->assertStringNotContainsStringIgnoringCase('DataForSeo', $name);
 		}
 	}//end testNoGa4OrBingOrDataForSeoConnectorShips()
+	/**
+	 * Every refusal, exactly, and none for an active credential.
+	 *
+	 * @return void
+	 */
+	public function testEveryRefusal(): void {
+		$this->assertSame(
+			['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => 'No Matomo source is configured under ' . MatomoReportService::SOURCE_KEY . '.'],
+			$this->service(sourceConfigured: false, credentialRef: '', credentialStatus: '')->refusal()
+		);
+		$this->assertSame(
+			['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => 'No credential is referenced under ' . MatomoReportService::CREDENTIAL_KEY . '.'],
+			$this->service(sourceConfigured: true, credentialRef: '', credentialStatus: 'active')->refusal()
+		);
+		$this->assertSame(
+			['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => 'The referenced credential could not be read from the broker.'],
+			$this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: '')->refusal()
+		);
+		$this->assertSame(
+			['connected' => false, 'failure' => 'relink_needed', 'reason' => 'The Matomo credential is revoked. Reconnect it in the credential broker.'],
+			$this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'revoked')->refusal()
+		);
+		$this->assertNull($this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active')->refusal());
+	}//end testEveryRefusal()
+
+	/**
+	 * Every matching rule: labels and utm values are trimmed and compared
+	 * case-insensitively; a campaign without a utm value is never matched; a
+	 * later campaign on the same value wins; the id falls back to @self;
+	 * non-list rows are skipped; missing counts are zero.
+	 *
+	 * @return void
+	 */
+	public function testEveryMatchingRule(): void {
+		$report = $this->service(
+			sourceConfigured: true,
+			credentialRef: 'c-1',
+			credentialStatus: 'active',
+			campaigns: [
+				['id' => 'old', 'name' => 'Old', 'utmCampaign' => 'Zomer'],
+				['@self' => ['id' => 'new'], 'name' => 'Nieuw', 'utmCampaign' => ' zomer '],
+				['id' => 'blank', 'name' => 'Blank', 'utmCampaign' => ' '],
+			],
+			body: '[{"label":" ZOMER ","nb_visits":"5"}, 7, {"label":""}]'
+		)->report(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(
+			[
+				['campaign' => 'ZOMER', 'visits' => 5, 'actions' => 0, 'matched' => true, 'campaignId' => 'new', 'campaignName' => 'Nieuw'],
+				['campaign' => '', 'visits' => 0, 'actions' => 0, 'matched' => false, 'campaignId' => '', 'campaignName' => ''],
+			],
+			$report['campaigns']
+		);
+	}//end testEveryMatchingRule()
+	/**
+	 * A refused report carries the refusal, the window and three empty reports, in that order.
+	 *
+	 * @return void
+	 */
+	public function testARefusedReportHasTheFullShape(): void {
+		$report = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'revoked')
+			->report(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(
+			[
+				'connected' => false,
+				'failure' => 'relink_needed',
+				'reason' => 'The Matomo credential is revoked. Reconnect it in the credential broker.',
+				'from' => '2026-08-01',
+				'to' => '2026-08-31',
+				'campaigns' => [],
+				'referrerTypes' => [],
+				'goals' => [],
+			],
+			$report
+		);
+	}//end testARefusedReportHasTheFullShape()
+
+	/**
+	 * Each report holds the answer to its own method; referrer types and goals
+	 * pass through untouched, and every request reads a 100-row range.
+	 *
+	 * @return void
+	 */
+	public function testEachReportHoldsTheAnswerToItsOwnMethod(): void {
+		$bodies = [
+			'Referrers.getCampaigns' => '[{"label":"webinar-ai","nb_visits":3,"nb_actions":9}]',
+			'Referrers.getReferrerType' => '[{"label":"Search Engines","nb_visits":40}]',
+			'Goals.get' => '{"nb_conversions":4,"revenue":120.5}',
+		];
+		$queries = [];
+
+		$egress = $this->createMock(ConnectorEgress::class);
+		$egress->method('isConfigured')->willReturn(true);
+		$egress->method('read')->willReturnCallback(
+			static function (string $configKey, string $endpoint, array $config = []) use ($bodies, &$queries): EgressResult {
+				$queries[] = $config['query'];
+
+				return EgressResult::success(body: $bodies[$config['query']['method']]);
+			}
+		);
+
+		$credentials = $this->createMock(BrokerCredentialReader::class);
+		$credentials->expects($this->once())->method('status')->with('c-1')->willReturn('active');
+
+		$campaignService = $this->createMock(CampaignService::class);
+		$campaignService->method('all')->willReturn([['id' => 'camp-1', 'name' => 'Webinar', 'utmCampaign' => 'webinar-ai']]);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				MatomoReportService::CREDENTIAL_KEY => '  c-1  ',
+				MatomoReportService::SITE_KEY => ' 12 ',
+				default => $default,
+			}
+		);
+
+		$service = new MatomoReportService(
+			egress: $egress,
+			credentials: $credentials,
+			campaigns: $campaignService,
+			appConfig: $appConfig
+		);
+
+		$this->assertSame('c-1', $service->credentialRef());
+
+		$report = $service->report(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertTrue($report['connected']);
+		$this->assertSame(
+			[['campaign' => 'webinar-ai', 'visits' => 3, 'actions' => 9, 'matched' => true, 'campaignId' => 'camp-1', 'campaignName' => 'Webinar']],
+			$report['campaigns']
+		);
+		$this->assertSame([['label' => 'Search Engines', 'nb_visits' => 40]], $report['referrerTypes']);
+		$this->assertSame(['nb_conversions' => 4, 'revenue' => 120.5], $report['goals']);
+
+		$this->assertCount(3, $queries);
+		foreach ($queries as $query) {
+			$this->assertSame('range', $query['period']);
+			$this->assertSame('100', $query['filter_limit']);
+			$this->assertSame('12', $query['idSite']);
+		}
+	}//end testEachReportHoldsTheAnswerToItsOwnMethod()
+
+	/**
+	 * A failed call leaves its report empty instead of failing the whole read.
+	 *
+	 * @return void
+	 */
+	public function testAFailedCallGivesAnEmptyReport(): void {
+		$egress = $this->createMock(ConnectorEgress::class);
+		$egress->method('isConfigured')->willReturn(true);
+		$egress->method('read')->willReturn(EgressResult::failed(failure: EgressResult::NOT_CONFIGURED, reason: 'gone'));
+
+		$credentials = $this->createMock(BrokerCredentialReader::class);
+		$credentials->method('status')->willReturn('active');
+
+		$campaignService = $this->createMock(CampaignService::class);
+		$campaignService->method('all')->willReturn([]);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('c-1');
+
+		$read   = (new MatomoReportService(
+			egress: $egress,
+			credentials: $credentials,
+			campaigns: $campaignService,
+			appConfig: $appConfig
+		))->read(from: '2026-08-01', to: '2026-08-31');
+		$report = $read['report'];
+
+		$this->assertTrue($report['connected']);
+		$this->assertSame([], $report['campaigns']);
+		$this->assertSame([], $report['referrerTypes']);
+		$this->assertSame([], $report['goals']);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => 'gone'],
+			actual: $read['outcome'],
+			message: 'the outcome carries why the read failed'
+		);
+	}//end testAFailedCallGivesAnEmptyReport()
+
+	/**
+	 * A read Matomo answers has an outcome that says it works.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredReadHasAWorkingOutcome(): void {
+		$read = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active')
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(expected: ['connected' => true, 'failure' => '', 'reason' => ''], actual: $read['outcome']);
+	}//end testAnAnsweredReadHasAWorkingOutcome()
+
+	/**
+	 * Matomo refusing the token gives an outcome with Matomo's own words, and
+	 * leaves the page's answer as it was.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTokenGivesAnOutcomeWithMatomosReason(): void {
+		$body = '{"result":"error","message":"You can\'t access this resource as it requires view access for the website id = 7."}';
+		$read = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active', body: $body)
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(
+			expected: [
+				'connected' => false,
+				'failure' => EgressResult::REFUSED,
+				'reason' => "Matomo refused the read. You can't access this resource as it requires view access for the website id = 7.",
+			],
+			actual: $read['outcome']
+		);
+		$this->assertTrue(condition: $read['report']['connected']);
+		$this->assertCount(expectedCount: 3, haystack: $this->requests, message: 'every report is still asked');
+	}//end testARefusedTokenGivesAnOutcomeWithMatomosReason()
+
+	/**
+	 * A read that cannot start gives its refusal as the outcome, and makes no call.
+	 *
+	 * @return void
+	 */
+	public function testARefusalBeforeAnyCallIsTheOutcome(): void {
+		$read = $this->service(sourceConfigured: false, credentialRef: 'c-1', credentialStatus: 'active')
+			->read(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(expected: [], actual: $this->requests);
+		$this->assertFalse(condition: $read['outcome']['connected']);
+		$this->assertSame(expected: EgressResult::NOT_CONFIGURED, actual: $read['outcome']['failure']);
+		$this->assertSame(expected: $read['report']['reason'], actual: $read['outcome']['reason']);
+	}//end testARefusalBeforeAnyCallIsTheOutcome()
+
+	/**
+	 * Each way one call can go maps onto its failure, or none.
+	 *
+	 * @return void
+	 */
+	public function testEveryReadFailure(): void {
+		$this->assertNull(actual: MatomoReportService::readFailure(result: EgressResult::success(body: '[]')));
+		$this->assertNull(actual: MatomoReportService::readFailure(result: EgressResult::success(body: '{"result":"success"}')));
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::UNPARSABLE, 'reason' => 'Matomo answered with something that is not JSON.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::success(body: '<html>'))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => 'Matomo refused the read.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::success(body: '{"result":"error"}'))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::UNAVAILABLE, 'reason' => 'timed out'],
+			actual: MatomoReportService::readFailure(result: EgressResult::failed(failure: EgressResult::UNAVAILABLE, reason: ' timed out '))
+		);
+		$this->assertSame(
+			expected: ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => 'The Matomo source did not answer.'],
+			actual: MatomoReportService::readFailure(result: EgressResult::failed(failure: EgressResult::REFUSED, reason: ''))
+		);
+	}//end testEveryReadFailure()
+
+	/**
+	 * The site visits are one VisitsSummary.get read over the window as a range.
+	 *
+	 * @return void
+	 */
+	public function testVisitsAreOneVisitsSummaryReadOverTheRange(): void {
+		$report = $this->service(
+			sourceConfigured: true,
+			credentialRef: 'c-1',
+			credentialStatus: 'active',
+			body: '{"nb_uniq_visitors":980,"nb_visits":1284,"nb_actions":4100}'
+		)->visits(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(
+			expected: ['connected' => true, 'reason' => '', 'from' => '2026-08-01', 'to' => '2026-08-31', 'visits' => 1284],
+			actual: $report
+		);
+		$this->assertCount(expectedCount: 1, haystack: $this->requests);
+		$query = $this->requests[0]['config']['query'];
+		$this->assertSame(expected: MatomoReportService::VISITS_METHOD, actual: $query['method']);
+		$this->assertSame(expected: 'range', actual: $query['period']);
+		$this->assertSame(expected: '2026-08-01,2026-08-31', actual: $query['date']);
+		$this->assertSame(expected: '7', actual: $query['idSite']);
+		$this->assertSame(expected: 'GET', actual: $this->requests[0]['method']);
+	}//end testVisitsAreOneVisitsSummaryReadOverTheRange()
+
+	/**
+	 * A range without traffic comes back empty and counts as 0 visits.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyVisitsAnswerIsZeroVisits(): void {
+		$report = $this->service(sourceConfigured: true, credentialRef: 'c-1', credentialStatus: 'active', body: '[]')
+			->visits(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertTrue(condition: $report['connected']);
+		$this->assertSame(expected: 0, actual: $report['visits']);
+	}//end testAnEmptyVisitsAnswerIsZeroVisits()
+
+	/**
+	 * Without a source no call is made and the visits are null, with the reason.
+	 *
+	 * @return void
+	 */
+	public function testVisitsWithoutASourceAreNullAndNothingIsCalled(): void {
+		$read = $this->service(sourceConfigured: false, credentialRef: 'c-1', credentialStatus: 'active')
+			->readVisits(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertFalse(condition: $read['report']['connected']);
+		$this->assertNull(actual: $read['report']['visits']);
+		$this->assertSame(expected: EgressResult::NOT_CONFIGURED, actual: $read['outcome']['failure']);
+		$this->assertSame(expected: [], actual: $this->requests);
+	}//end testVisitsWithoutASourceAreNullAndNothingIsCalled()
+
+	/**
+	 * Matomo refusing the token gives null visits and Matomo's reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedVisitsReadKeepsMatomosReason(): void {
+		$read = $this->service(
+			sourceConfigured: true,
+			credentialRef: 'c-1',
+			credentialStatus: 'active',
+			body: '{"result":"error","message":"Token is invalid."}'
+		)->readVisits(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertNull(actual: $read['report']['visits']);
+		$this->assertFalse(condition: $read['report']['connected']);
+		$this->assertSame(expected: 'Matomo refused the read. Token is invalid.', actual: $read['report']['reason']);
+		$this->assertSame(expected: EgressResult::REFUSED, actual: $read['outcome']['failure']);
+	}//end testARefusedVisitsReadKeepsMatomosReason()
 }//end class

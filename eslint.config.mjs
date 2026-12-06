@@ -153,6 +153,26 @@ export default [
 	},
 
 	{
+		// Apps import Nextcloud components only from `@conduction/nextcloud-vue`;
+		// nc-vue is the one place that imports `@nextcloud/vue` (hydra ADR-131,
+		// Decision 2). A warning until the fleet is clean, then an error.
+		name: 'conduction/no-nextcloud-vue-in-apps',
+		files: ['src/**/*.js', 'src/**/*.mjs', 'src/**/*.ts', 'src/**/*.tsx', 'src/**/*.vue'],
+		rules: {
+			'no-restricted-imports': ['warn', {
+				paths: [{
+					name: '@nextcloud/vue',
+					message: 'Import from @conduction/nextcloud-vue instead; add the component there first if it is missing (ADR-131).',
+				}],
+				patterns: [{
+					group: ['@nextcloud/vue/*'],
+					message: 'Import from @conduction/nextcloud-vue instead; add the component there first if it is missing (ADR-131).',
+				}],
+			}],
+		},
+	},
+
+	{
 		// Node-side CLI checkers under tests/ legitimately use console and
 		// process.exit, and ship as plain JS with no shebang. A GLOB, not a file
 		// list: an explicit list silently stopped covering every new checker.

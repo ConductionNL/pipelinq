@@ -34,26 +34,28 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+ * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Matomo;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Campaign, referrer and goal reports out of Matomo.
  *
- * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+ * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
  */
-class MatomoReportService {
+class MatomoReportService implements MatomoReportServiceInterface {
 
 	/**
 	 * App-config key naming the OpenConnector source that reaches Matomo.
@@ -100,6 +102,13 @@ class MatomoReportService {
 	];
 
 	/**
+	 * The Matomo method that counts a window's site visits.
+	 *
+	 * @var string
+	 */
+	public const VISITS_METHOD = 'VisitsSummary.get';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConnectorEgress $egress The single outbound seam.
@@ -107,7 +116,7 @@ class MatomoReportService {
 	 * @param CampaignService $campaigns Our own campaigns, to match rows onto.
 	 * @param IAppConfig $appConfig Pipelinq app config.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
 	public function __construct(
 		private ConnectorEgress $egress,
@@ -125,56 +134,179 @@ class MatomoReportService {
 	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, campaigns[], referrerTypes[], goals}`.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
 	public function report(string $from, string $to): array {
+		return $this->read(from: $from, to: $to)['report'];
+	}//end report()
+
+	/**
+	 * The page's reports for a window, and how the read went.
+	 *
+	 * A failed call leaves its own report empty and the page's answer as it
+	 * was. The outcome says how the read went for the `matomo` connection row:
+	 * the refusal when the read could not start, the first failed or refused
+	 * call otherwise, or `connected` when Matomo answered every call.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	public function read(string $from, string $to): array {
 		$refusal = $this->refusal();
 		if ($refusal !== null) {
-			return ($refusal + ['from' => $from, 'to' => $to, 'campaigns' => [], 'referrerTypes' => [], 'goals' => []]);
+			$report = ($refusal + ['from' => $from, 'to' => $to, 'campaigns' => [], 'referrerTypes' => [], 'goals' => []]);
+			return ['report' => $report, 'outcome' => $refusal];
 		}
 
-		$out = ['connected' => true, 'reason' => '', 'from' => $from, 'to' => $to];
+		$out     = ['connected' => true, 'reason' => '', 'from' => $from, 'to' => $to];
+		$failure = null;
 		foreach (self::REPORTS as $name => $method) {
-			$out[$name] = $this->fetch(method: $method, from: $from, to: $to);
+			$result     = $this->fetch(method: $method, range: ($from . ',' . $to));
+			$failure    = ($failure ?? self::readFailure(result: $result));
+			$out[$name] = ($result->json() ?? []);
 		}
 
 		$out['campaigns'] = $this->matchCampaigns(rows: (array)$out['campaigns']);
 
-		return $out;
-	}//end report()
+		return ['report' => $out, 'outcome' => ($failure ?? ['connected' => true, 'failure' => '', 'reason' => ''])];
+	}//end read()
+
+	/**
+	 * The site visits Matomo counts for a window, or the reason there are none.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array<string, mixed> `{connected, reason, from, to, visits}`; `visits` is null when unread.
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	#[Override]
+	public function visits(string $from, string $to): array {
+		return $this->readVisits(from: $from, to: $to)['report'];
+	}//end visits()
+
+	/**
+	 * The site visits for a window, and how the read went.
+	 *
+	 * One `VisitsSummary.get` call over the window as a range. Matomo answers
+	 * a range without traffic with an empty body, which counts as 0 visits.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	public function readVisits(string $from, string $to): array {
+		$failure = $this->refusal();
+		$result  = null;
+		if ($failure === null) {
+			$result  = $this->fetch(method: self::VISITS_METHOD, range: ($from . ',' . $to));
+			$failure = self::readFailure(result: $result);
+		}
+
+		if ($failure !== null) {
+			return ['report' => ($failure + ['from' => $from, 'to' => $to, 'visits' => null]), 'outcome' => $failure];
+		}
+
+		$summary = ($result?->json() ?? []);
+		$report  = [
+			'connected' => true,
+			'reason' => '',
+			'from' => $from,
+			'to' => $to,
+			'visits' => (int)($summary['nb_visits'] ?? 0),
+		];
+
+		return ['report' => $report, 'outcome' => ['connected' => true, 'failure' => '', 'reason' => '']];
+	}//end readVisits()
+
+	/**
+	 * Why one call of a read failed, or null when Matomo answered it.
+	 *
+	 * A call can fail at the source (the egress result carries why), or
+	 * Matomo can answer it with its own error body, which is how it refuses a
+	 * token: `{"result": "error", "message": "..."}`. An answer that is not
+	 * JSON counts as failed too, because no report can be read from it.
+	 *
+	 * @param EgressResult $result The call's result.
+	 *
+	 * @return array{connected: false, failure: string, reason: string}|null
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 */
+	public static function readFailure(EgressResult $result): ?array {
+		if ($result->succeeded === false) {
+			$reason = trim($result->reason);
+			if ($reason === '') {
+				$reason = 'The Matomo source did not answer.';
+			}
+
+			return ['connected' => false, 'failure' => ($result->failure ?? EgressResult::UNAVAILABLE), 'reason' => $reason];
+		}
+
+		$decoded = $result->json();
+		if ($decoded === null) {
+			return ['connected' => false, 'failure' => EgressResult::UNPARSABLE, 'reason' => 'Matomo answered with something that is not JSON.'];
+		}
+
+		if (($decoded['result'] ?? null) === 'error') {
+			$message = trim((string)($decoded['message'] ?? ''));
+			return ['connected' => false, 'failure' => EgressResult::REFUSED, 'reason' => trim('Matomo refused the read. ' . $message)];
+		}
+
+		return null;
+	}//end readFailure()
 
 	/**
 	 * Why this read cannot happen, or null when it can.
 	 *
 	 * @return array{connected: bool, reason: string, failure: string}|null
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
 	public function refusal(): ?array {
 		if ($this->egress->isConfigured(configKey: self::SOURCE_KEY) === false) {
-			return [
-				'connected' => false,
-				'failure' => EgressResult::NOT_CONFIGURED,
-				'reason' => 'No Matomo source is configured under ' . self::SOURCE_KEY . '.',
-			];
+			return $this->notConfigured(reason: 'No Matomo source is configured under ' . self::SOURCE_KEY . '.');
 		}
 
 		$credentialRef = $this->credentialRef();
 		if ($credentialRef === '') {
-			return [
-				'connected' => false,
-				'failure' => EgressResult::NOT_CONFIGURED,
-				'reason' => 'No credential is referenced under ' . self::CREDENTIAL_KEY . '.',
-			];
+			return $this->notConfigured(reason: 'No credential is referenced under ' . self::CREDENTIAL_KEY . '.');
 		}
 
-		$status = $this->credentials->status(credentialRef: $credentialRef);
+		return $this->credentialRefusal(status: $this->credentials->status(credentialRef: $credentialRef));
+	}//end refusal()
+
+	/**
+	 * A not-configured refusal with its reason.
+	 *
+	 * @param string $reason Why.
+	 *
+	 * @return array{connected: false, failure: string, reason: string}
+	 */
+	private function notConfigured(string $reason): array {
+		return ['connected' => false, 'failure' => EgressResult::NOT_CONFIGURED, 'reason' => $reason];
+	}//end notConfigured()
+
+	/**
+	 * The refusal the broker's credential status calls for: not configured
+	 * when it could not be read, relink needed when it is not active, none
+	 * when it is.
+	 *
+	 * @param string $status The broker's status, '' when unreadable.
+	 *
+	 * @return array{connected: false, failure: string, reason: string}|null
+	 */
+	private function credentialRefusal(string $status): ?array {
 		if ($status === '') {
-			return [
-				'connected' => false,
-				'failure' => EgressResult::NOT_CONFIGURED,
-				'reason' => 'The referenced credential could not be read from the broker.',
-			];
+			return $this->notConfigured(reason: 'The referenced credential could not be read from the broker.');
 		}
 
 		if ($status !== 'active') {
@@ -186,17 +318,17 @@ class MatomoReportService {
 		}
 
 		return null;
-	}//end refusal()
+	}//end credentialRefusal()
 
 	/**
 	 * The configured credential reference.
 	 *
 	 * @return string The UUID, or an empty string.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
 	public function credentialRef(): string {
-		return trim($this->appConfig->getValueString(Application::APP_ID, self::CREDENTIAL_KEY, ''));
+		return trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::CREDENTIAL_KEY, ''));
 	}//end credentialRef()
 
 	/**
@@ -208,23 +340,22 @@ class MatomoReportService {
 	 *
 	 * @return bool True when it looks like a token rather than a reference.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
 	 */
 	public static function looksLikeAToken(string $value): bool {
 		return (preg_match('/^[0-9a-fA-F]{32}$/', trim($value)) === 1);
 	}//end looksLikeAToken()
 
 	/**
-	 * One report, as rows.
+	 * One report call.
 	 *
 	 * @param string $method The Matomo API method.
-	 * @param string $from Window start.
-	 * @param string $to Window end.
+	 * @param string $range  The window as `start,end`.
 	 *
-	 * @return array<int|string, mixed> The rows, or an empty list.
+	 * @return EgressResult The call's result.
 	 */
-	private function fetch(string $method, string $from, string $to): array {
-		$result = $this->egress->read(
+	private function fetch(string $method, string $range): EgressResult {
+		return $this->egress->read(
 			configKey: self::SOURCE_KEY,
 			endpoint: self::ENDPOINT,
 			config: [
@@ -233,19 +364,12 @@ class MatomoReportService {
 					'method' => $method,
 					'idSite' => $this->siteId(),
 					'period' => 'range',
-					'date' => ($from . ',' . $to),
+					'date' => $range,
 					'format' => 'JSON',
 					'filter_limit' => '100',
 				],
 			],
 		);
-
-		$decoded = $result->json();
-		if ($decoded === null) {
-			return [];
-		}
-
-		return $decoded;
 	}//end fetch()
 
 	/**
@@ -255,9 +379,27 @@ class MatomoReportService {
 	 *
 	 * @return array<int, array<string, mixed>> The rows, each marked matched or not.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-three-matomo-reports-matched-to-the-campaigns-we-already-mint
 	 */
 	private function matchCampaigns(array $rows): array {
+		$ours = $this->campaignsByUtm();
+		$out = [];
+		foreach ($rows as $row) {
+			if (is_array($row) === true) {
+				$out[] = $this->campaignRow(row: $row, ours: $ours);
+			}
+		}
+
+		return $out;
+	}//end matchCampaigns()
+
+	/**
+	 * Our campaigns keyed on their trimmed, lower-cased utm value; a later
+	 * campaign on the same value wins, one without a value is left out.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function campaignsByUtm(): array {
 		$ours = [];
 		foreach ($this->campaigns->all() as $campaign) {
 			$value = mb_strtolower(trim((string)($campaign['utmCampaign'] ?? '')), 'UTF-8');
@@ -266,27 +408,29 @@ class MatomoReportService {
 			}
 		}
 
-		$out = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
+		return $ours;
+	}//end campaignsByUtm()
 
-			$label = trim((string)($row['label'] ?? ''));
-			$key = mb_strtolower($label, 'UTF-8');
-			$match = ($ours[$key] ?? null);
-			$out[] = [
-				'campaign' => $label,
-				'visits' => (int)($row['nb_visits'] ?? 0),
-				'actions' => (int)($row['nb_actions'] ?? 0),
-				'matched' => ($match !== null),
-				'campaignId' => (string)($match['id'] ?? ($match['@self']['id'] ?? '')),
-				'campaignName' => (string)($match['name'] ?? ''),
-			];
-		}
-
-		return $out;
-	}//end matchCampaigns()
+	/**
+	 * One Matomo row with the campaign of ours it names, if any.
+	 *
+	 * @param array<string, mixed>                $row  The Matomo row.
+	 * @param array<string, array<string, mixed>> $ours Our campaigns by utm value.
+	 *
+	 * @return array{campaign: string, visits: int, actions: int, matched: bool, campaignId: string, campaignName: string}
+	 */
+	private function campaignRow(array $row, array $ours): array {
+		$label = trim((string)($row['label'] ?? ''));
+		$match = ($ours[mb_strtolower($label, 'UTF-8')] ?? null);
+		return [
+			'campaign' => $label,
+			'visits' => (int)($row['nb_visits'] ?? 0),
+			'actions' => (int)($row['nb_actions'] ?? 0),
+			'matched' => ($match !== null),
+			'campaignId' => (string)($match['id'] ?? ($match['@self']['id'] ?? '')),
+			'campaignName' => (string)($match['name'] ?? ''),
+		];
+	}//end campaignRow()
 
 	/**
 	 * The configured Matomo site id, defaulting to the first site.
@@ -294,7 +438,7 @@ class MatomoReportService {
 	 * @return string
 	 */
 	private function siteId(): string {
-		$value = trim($this->appConfig->getValueString(Application::APP_ID, self::SITE_KEY, ''));
+		$value = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::SITE_KEY, ''));
 		if ($value === '') {
 			return '1';
 		}

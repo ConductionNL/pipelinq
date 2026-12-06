@@ -1657,7 +1657,7 @@ Schema properties MUST use the `visible` flag to control which properties appear
 
 ### Requirement: Property Title Annotations for Display Labels
 
-Schema properties MAY include a `title` field that overrides the property key as the display label in the UI.
+Schema properties MAY include a `title` field. When a property has one, the UI SHALL show that title as the display label instead of the property key.
 
 **Feature tier**: MVP
 
@@ -2093,3 +2093,14 @@ repair base SHALL NOT be named in any repair block, and SHALL carry a
 - **vCard (RFC 6350):** Contact schema field conventions.
 - **OpenRegister API conventions:** REST patterns for CRUD, pagination (`_page`, `_limit`), search (`_search`), sorting (`_order`), filtering by property value, faceted search.
 - **OpenRegister importFromApp() contract:** `x-openregister` metadata, `components.registers`, `components.schemas`, version-based re-import, idempotent import.
+
+### Requirement: A script reads and writes the app's records through the API
+
+The system SHALL let a script authenticated as a Nextcloud user read, create and update the app's records over the REST API, with the rights of that user.
+
+#### Scenario: A script updates a client
+
+- GIVEN a script authenticated as a user who may edit clients
+- WHEN it lists clients and updates one client's phone number
+- THEN the list holds the clients that user may read
+- AND the new phone number shows on the client in the app

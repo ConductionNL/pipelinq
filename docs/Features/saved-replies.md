@@ -12,6 +12,7 @@ You type the same answer many times a day. Write it once as a saved reply and pi
    - `{{contact.name}}`: the contact person's name
    - `{{ticket.title}}`: the title of the ticket you answer
    - `{{agent.name}}`: your own name
+   - `{{agent.bookingLink}}`: your own booking link (Appointments, My booking link), so the client can pick a free moment in your calendar
 5. Choose the channels where the reply fits: SMS, WhatsApp, email or portal.
 6. Optional: set a language. Clients who asked to be written to in that language see this reply first.
 

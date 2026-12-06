@@ -1,0 +1,277 @@
+<?php
+
+/**
+ * Unit tests for PortalMessageController.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Controller;
+
+use OCA\Pipelinq\Controller\PortalMessageController;
+use OCA\Pipelinq\Controller\Support\PortalAssertionGate;
+use OCA\Pipelinq\Controller\Support\PortalUploads;
+use OCA\Pipelinq\Portal\PortalAssertionVerifier;
+use OCA\Pipelinq\Service\Portal\PortalException;
+use OCA\Pipelinq\Service\Portal\PortalMessageReply;
+use OCP\AppFramework\Http;
+use OCP\IRequest;
+use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Tests for PortalMessageController.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ */
+class PortalMessageControllerTest extends TestCase {
+
+	private const SECRET = 'pipelinq-message-test-secret-0123';
+
+	/** @var PortalMessageReply&MockObject */
+	private PortalMessageReply $replies;
+
+	/** @var IThrottler&MockObject */
+	private IThrottler $throttler;
+
+	/**
+	 * Builds the reply service and throttler doubles.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->replies   = $this->createMock(originalClassName: PortalMessageReply::class);
+		$this->throttler = $this->createMock(originalClassName: IThrottler::class);
+	}//end setUp()
+
+	/**
+	 * A controller for one request.
+	 *
+	 * @param string               $assertion The X-Portal-Subject header value.
+	 * @param array<string, mixed> $params    The forwarded body.
+	 * @param mixed                $files     What getUploadedFile('files') answers.
+	 *
+	 * @return PortalMessageController
+	 */
+	private function controller(string $assertion, array $params, mixed $files = null): PortalMessageController {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->willReturnCallback(static function (string $name) use ($assertion): string {
+			if ($name === 'X-Portal-Subject') {
+				return $assertion;
+			}
+
+			return '';
+		});
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
+		$request->method('getUploadedFile')->willReturnCallback(static function (string $key) use ($files): mixed {
+			if ($key === 'files') {
+				return $files;
+			}
+
+			return null;
+		});
+		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
+
+		return new PortalMessageController(
+			request: $request,
+			gate: new PortalAssertionGate(verifier: new PortalAssertionVerifier(secretOverride: self::SECRET), throttler: $this->throttler),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			replies: $this->replies
+		);
+	}//end controller()
+
+	/**
+	 * An assertion as portaliq mints it, with the client reference claim.
+	 *
+	 * @param string $audience The subject's audience.
+	 * @param string $secret   The signing secret.
+	 *
+	 * @return string
+	 */
+	private function assertion(string $audience = 'customer', string $secret = self::SECRET): string {
+		$iat = time();
+		$claims = [
+			'sub'          => 'subj-wilma',
+			'audience'     => $audience,
+			'clientRef'    => 'client-wilma',
+			'organisation' => '',
+			'trust'        => 'substantial',
+			'jti'          => 'jti-1',
+			'use'          => 'assertion',
+			'iat'          => $iat,
+			'exp'          => ($iat + 60),
+			'iss'          => 'portaliq',
+		];
+		$h = $this->b64(bytes: (string)json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
+		$c = $this->b64(bytes: (string)json_encode($claims));
+
+		return $h . '.' . $c . '.' . $this->b64(bytes: hash_hmac('sha256', $h . '.' . $c, $secret, true));
+	}//end assertion()
+
+	/**
+	 * Base64url without padding.
+	 *
+	 * @param string $bytes Raw bytes.
+	 *
+	 * @return string
+	 */
+	private function b64(string $bytes): string {
+		return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+	}//end b64()
+
+	/**
+	 * Scenario: Wilma replies to Kees with a photo. The client comes from the
+	 * assertion, the files from the multipart `files[]` field.
+	 *
+	 * @return void
+	 */
+	public function testTheReplyIsWrittenForTheClientInTheAssertion(): void {
+		$files = [
+			'name' => ['meterkast.jpg'],
+			'type' => ['image/jpeg'],
+			'tmp_name' => ['/tmp/php-upload-1'],
+			'error' => [0],
+			'size' => [2048],
+		];
+		$this->replies->expects($this->once())->method('reply')->with(
+			'client-wilma',
+			'msg-kees',
+			'De meterkast is vrij',
+			[['name' => 'meterkast.jpg', 'type' => 'image/jpeg', 'tmp_name' => '/tmp/php-upload-1', 'error' => 0, 'size' => 2048]]
+		)->willReturn(['status' => 'sent', 'id' => 'reply-1', 'attachmentCount' => 1]);
+
+		$response = $this->controller(
+			assertion: $this->assertion(),
+			params: ['message' => 'msg-kees', 'text' => ' De meterkast is vrij ', 'clientRef' => 'forged'],
+			files: $files
+		)->reply();
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: 'reply-1', actual: $response->getData()['id']);
+	}//end testTheReplyIsWrittenForTheClientInTheAssertion()
+
+	/**
+	 * Scenario: another client's message: 404 and a rejected attempt.
+	 *
+	 * @return void
+	 */
+	public function testAnotherClientsMessageIsNotFound(): void {
+		$this->replies->method('reply')->willReturn(['status' => 'not_found']);
+		$this->throttler->expects($this->once())->method('registerAttempt');
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['message' => 'msg-other', 'text' => 'Hallo'])->reply();
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+	}//end testAnotherClientsMessageIsNotFound()
+
+	/**
+	 * No text or too many files: 422; a refused file keeps its own status and code.
+	 *
+	 * @return void
+	 */
+	public function testRefusalsKeepTheirStatus(): void {
+		$outcomes = [
+			['status' => 'incomplete'],
+			['status' => 'too_many_files'],
+			new PortalException(
+				status: Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+				errorCode: 'fileTypeNotAllowed',
+				message: 'Dit soort bestand kan niet worden toegevoegd.'
+			),
+			new RuntimeException('store down'),
+		];
+		$this->replies->method('reply')->willReturnCallback(
+			static function () use (&$outcomes): array {
+				$outcome = array_shift($outcomes);
+				if ($outcome instanceof \Throwable) {
+					throw $outcome;
+				}
+
+				return $outcome;
+			}
+		);
+
+		$statuses = [];
+		for ($i = 0; $i < 4; $i++) {
+			$statuses[] = $this->controller(assertion: $this->assertion(), params: ['message' => 'msg-kees'])->reply()->getStatus();
+		}
+
+		$this->assertSame(
+			expected: [
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				Http::STATUS_UNPROCESSABLE_ENTITY,
+				Http::STATUS_UNSUPPORTED_MEDIA_TYPE,
+				Http::STATUS_SERVICE_UNAVAILABLE,
+			],
+			actual: $statuses
+		);
+	}//end testRefusalsKeepTheirStatus()
+
+	/**
+	 * A forged or missing assertion is 401; a citizen is 403; nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAVerifiedCustomerMayReply(): void {
+		$this->replies->expects($this->never())->method('reply');
+
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(assertion: '', params: [])->reply()->getStatus());
+		$this->assertSame(
+			expected: Http::STATUS_UNAUTHORIZED,
+			actual: $this->controller(assertion: $this->assertion(secret: 'another-secret-entirely-0123456789'), params: [])->reply()->getStatus()
+		);
+		$controller = $this->controller(assertion: $this->assertion(audience: 'citizen'), params: []);
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->reply()->getStatus());
+	}//end testOnlyAVerifiedCustomerMayReply()
+
+	/**
+	 * One upload, PHP's parallel arrays, empty entries and too many: the list the service gets.
+	 *
+	 * @return void
+	 */
+	public function testUploadsAreFlattenedIntoAList(): void {
+		$this->assertSame(expected: [], actual: PortalUploads::listOf(uploaded: null, keep: 6));
+		$this->assertSame(expected: [], actual: PortalUploads::listOf(uploaded: ['tmp_name' => '', 'error' => 4], keep: 6));
+
+		$one = ['name' => 'a.pdf', 'type' => 'application/pdf', 'tmp_name' => '/tmp/a', 'error' => 0, 'size' => 1];
+		$this->assertSame(expected: [$one], actual: PortalUploads::listOf(uploaded: $one, keep: 6));
+
+		$many = ['name' => [], 'type' => [], 'tmp_name' => [], 'error' => [], 'size' => []];
+		for ($i = 0; $i < 8; $i++) {
+			$many['name'][] = 'f' . $i . '.pdf';
+			$many['type'][] = 'application/pdf';
+			$many['tmp_name'][] = '/tmp/f' . $i;
+			if ($i === 0) {
+				$many['tmp_name'][$i] = '';
+			}
+			$many['error'][] = 0;
+			$many['size'][] = 1;
+		}
+
+		$list = PortalUploads::listOf(uploaded: $many, keep: 6);
+		// The empty entry is left out, and no more than `keep` are kept.
+		$this->assertCount(expectedCount: 6, haystack: $list);
+		$this->assertSame(expected: 'f1.pdf', actual: $list[0]['name']);
+		$this->assertSame(expected: '/tmp/f6', actual: $list[5]['tmp_name']);
+	}//end testUploadsAreFlattenedIntoAList()
+}//end class

@@ -29,20 +29,16 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\AppInfo\Application;
-use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\SemanticHandoffService;
-use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
-use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Request→Case and Contract→Invoice emit endpoints.
@@ -71,49 +67,26 @@ use Throwable;
  *  handoff service + the OR object surface.
  *
  * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
- * @spec openspec/changes/unify-ticket-supertype/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
+ * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
  */
 class SemanticHandoffController extends Controller {
 	/**
-	 * Canonical semantic kind URIs.
-	 */
-	private const KIND_CASE = 'https://openregister.app/ns#Case';
-	private const KIND_INVOICE = 'https://openregister.app/ns#Invoice';
-
-	/**
-	 * Declared x-openregister-handoff entry ids.
-	 */
-	private const HANDOFF_CONVERT_TO_CASE = 'convert-to-case';
-	private const HANDOFF_SEND_TO_INVOICING = 'send-to-invoicing';
-
-	/**
-	 * Built-in slug of the unified ticket schema (app-config overridable).
-	 */
-	private const TICKET_SCHEMA_SLUG = 'ticket';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request HTTP request.
-	 * @param SemanticHandoffService $handoffService Kind resolution + emit wrapper.
-	 * @param ContainerInterface $container DI container (OR ObjectService).
-	 * @param IAppConfig $appConfig App config (register/schema slugs).
-	 * @param TicketService $ticketService Unified ticket resolver.
-	 * @param IUserSession $userSession User session.
-	 * @param ObjectOwnerAccessPolicy $accessPolicy Per-object owner authorization.
-	 * @param LoggerInterface $logger Logger.
+	 * @param IRequest                        $request        HTTP request.
+	 * @param SemanticHandoffServiceInterface $handoffService Whether an implementer of a kind is installed.
+	 * @param SemanticHandover                $handover       Converts a request, sends a contract to invoicing.
+	 * @param IAppConfig                      $appConfig      App config (case type source, portal name).
+	 * @param CrmPrivilegeCheck               $privilege      The session user and the CRM privilege check.
 	 */
 	public function __construct(
 		IRequest $request,
-		private SemanticHandoffService $handoffService,
-		private ContainerInterface $container,
+		private SemanticHandoffServiceInterface $handoffService,
+		private SemanticHandover $handover,
 		private IAppConfig $appConfig,
-		private TicketService $ticketService,
-		private IUserSession $userSession,
-		private ObjectOwnerAccessPolicy $accessPolicy,
-		private LoggerInterface $logger,
+		private CrmPrivilegeCheck $privilege,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -127,25 +100,21 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function requestAvailability(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		// This controller already authorises per object further down via
 		// accessPolicy->mayAccess(); these two entry points reach the handoff
 		// surface before any object is resolved, so the privileged-group half
 		// of the same policy is the check available here.
-		if ($this->accessPolicy->isPrivileged(uid: $user->getUID()) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$request = $this->loadRequestTicket(id: $id);
+		$request = $this->handover->loadRequestTicket(id: $id);
 		if ($request === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$available = $this->handoffService->hasImplementer(kindUri: self::KIND_CASE);
+		$available = $this->handoffService->hasImplementer(kindUri: SemanticHandover::KIND_CASE);
 		$status = (string)($request['status'] ?? '');
 
 		return new JSONResponse(
@@ -154,6 +123,19 @@ class SemanticHandoffController extends Controller {
 				'status' => $status,
 				'canConvert' => ($available === true && $status === 'in_progress'),
 				'caseReference' => (string)($request['caseReference'] ?? ''),
+				'caseTypeSource' => [
+					'register' => $this->appConfig->getValueString(
+						app: AppIdentity::APP_ID,
+						key: 'handoff_case_type_register',
+						default: 'dossiq'
+					),
+					'schema' => $this->appConfig->getValueString(
+						app: AppIdentity::APP_ID,
+						key: 'handoff_case_type_schema',
+						default: 'caseType'
+					),
+				],
+				'portalName' => $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: 'portal_name', default: ''),
 			]
 		);
 	}//end requestAvailability()
@@ -161,79 +143,47 @@ class SemanticHandoffController extends Controller {
 	/**
 	 * Convert an in-progress request ticket into a case via OR's handoff engine.
 	 *
+	 * Body params: `caseType` (optional case-type UUID, carried to the case
+	 * through the handoff mapping), `keepOpen` (true keeps the request's
+	 * status; by default it becomes `converted`) and `informCustomer` (true
+	 * answers the customer on the portal with the case number and, once
+	 * known, who handles it).
+	 *
 	 * @param string $id Request-ticket UUID.
 	 *
 	 * @return JSONResponse The conversion outcome.
 	 *
 	 * @spec openspec/specs/request-management/spec.md#requirement-request-to-case-conversion-v1
-	 * @spec openspec/changes/unify-ticket-supertype/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
+	 * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
+	 * @spec openspec/specs/request-management/spec.md#requirement-converting-can-tell-the-customer-the-case-number
 	 */
 	#[NoAdminRequired]
 	public function convertRequestToCase(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
-		}
-
 		// This controller already authorises per object further down via
 		// accessPolicy->mayAccess(); these two entry points reach the handoff
 		// surface before any object is resolved, so the privileged-group half
 		// of the same policy is the check available here.
-		if ($this->accessPolicy->isPrivileged(uid: $user->getUID()) === false) {
-			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		$refusal = $this->privilege->refusalWith(['status' => 'unauthorized'], ['status' => 'forbidden']);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$request = $this->loadRequestTicket(id: $id);
+		$request = $this->handover->loadRequestTicket(id: $id);
 		if ($request === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ((string)($request['status'] ?? '') !== 'in_progress') {
-			return new JSONResponse(
-				['status' => 'invalid-status', 'message' => 'Conversion is only available from in_progress.'],
-				Http::STATUS_CONFLICT
-			);
-		}
-
-		if ($this->handoffService->hasImplementer(kindUri: self::KIND_CASE) === false) {
-			return new JSONResponse(['status' => 'not-available'], Http::STATUS_CONFLICT);
-		}
-
-		$result = $this->handoffService->handoff(
-			register: $this->registerSlug(),
-			schema: $this->ticketSchema(),
+		$result = $this->handover->convert(
 			id: $id,
-			handoffId: self::HANDOFF_CONVERT_TO_CASE
+			request: $request,
+			caseType: (string)$this->request->getParam('caseType', ''),
+			keepOpen: filter_var($this->request->getParam('keepOpen', false), FILTER_VALIDATE_BOOLEAN),
+			informCustomer: filter_var($this->request->getParam('informCustomer', false), FILTER_VALIDATE_BOOLEAN)
 		);
 
-		if ($result['ok'] !== true) {
-			return new JSONResponse(
-				['status' => 'handoff-failed', 'reason' => (string)$result['reason']],
-				Http::STATUS_BAD_GATEWAY
-			);
-		}
-
-		// Keep the discriminator pinned on the round-tripped payload so the
-		// write can never silently untype the ticket.
-		$request['ticketType'] = TicketService::TYPE_REQUEST;
-		$request['status'] = 'converted';
-		$request['caseReference'] = (string)$result['targetUuid'];
-		$saved = $this->saveObject(schema: $this->ticketSchema(), id: $id, payload: $request);
-		if ($saved === false) {
-			// The case was created + linked by the engine; only the local
-			// status write failed. Surface it honestly without a 5xx.
-			return new JSONResponse(
-				['status' => 'converted-unsynced', 'caseReference' => (string)$result['targetUuid']],
-				Http::STATUS_OK
-			);
-		}
-
-		return new JSONResponse(
-			[
-				'status' => 'converted',
-				'caseReference' => (string)$result['targetUuid'],
-				'correlationId' => (string)$result['correlationId'],
-			]
+		return $this->deprecated(
+			response: new JSONResponse($result['body'], $result['status']),
+			successor: 'ticket/' . rawurlencode($id) . '/actions/convert-to-case'
 		);
 	}//end convertRequestToCase()
 
@@ -248,28 +198,28 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function contractAvailability(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+		$uid = $this->privilege->actingUserId();
+		if ($uid === '') {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$contract = $this->loadObject(schema: $this->schemaSlug(key: 'contract_schema', default: 'salesContract'), id: $id);
+		$contract = $this->handover->loadContract(id: $id);
 		if ($contract === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->mayActOnContract(uid: $user->getUID(), contract: $contract) === false) {
+		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
 			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		$available = $this->handoffService->hasImplementer(kindUri: self::KIND_INVOICE);
+		$available = $this->handoffService->hasImplementer(kindUri: SemanticHandover::KIND_INVOICE);
 		$status = (string)($contract['status'] ?? '');
 
 		return new JSONResponse(
 			[
 				'available' => $available,
 				'status' => $status,
-				'canSend' => ($available === true && $status === 'active'),
+				'canSend' => ($available === true && in_array($status, SemanticHandover::INVOICEABLE_STATUSES, true) === true),
 			]
 		);
 	}//end contractAvailability()
@@ -285,272 +235,42 @@ class SemanticHandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function sendContractToInvoicing(string $id = ''): JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+		$uid = $this->privilege->actingUserId();
+		if ($uid === '') {
 			return new JSONResponse(['status' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$contract = $this->loadObject(schema: $this->schemaSlug(key: 'contract_schema', default: 'salesContract'), id: $id);
+		$contract = $this->handover->loadContract(id: $id);
 		if ($contract === null) {
 			return new JSONResponse(['status' => 'not-found'], Http::STATUS_NOT_FOUND);
 		}
 
 		// Authorize BEFORE the status gate: a stranger must not be able to
 		// distinguish "not yours" from "not active" on someone else's contract.
-		if ($this->mayActOnContract(uid: $user->getUID(), contract: $contract) === false) {
+		if ($this->handover->mayActOnContract(uid: $uid, contract: $contract) === false) {
 			return new JSONResponse(['status' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		if ((string)($contract['status'] ?? '') !== 'active') {
-			return new JSONResponse(
-				['status' => 'invalid-status', 'message' => 'Send to invoicing is only available on an active contract.'],
-				Http::STATUS_CONFLICT
-			);
-		}
+		$result = $this->handover->invoice(id: $id, uid: $uid, contract: $contract);
 
-		if ($this->handoffService->hasImplementer(kindUri: self::KIND_INVOICE) === false) {
-			return new JSONResponse(['status' => 'not-available'], Http::STATUS_CONFLICT);
-		}
-
-		$result = $this->handoffService->handoff(
-			register: $this->registerSlug(),
-			schema: $this->schemaSlug(key: 'contract_schema', default: 'salesContract'),
-			id: $id,
-			handoffId: self::HANDOFF_SEND_TO_INVOICING
-		);
-
-		if ($result['ok'] !== true) {
-			return new JSONResponse(
-				['status' => 'handoff-failed', 'reason' => (string)$result['reason']],
-				Http::STATUS_BAD_GATEWAY
-			);
-		}
-
-		$contract['invoiceReference'] = (string)$result['targetUuid'];
-		$this->saveObject(
-			schema: $this->schemaSlug(key: 'contract_schema', default: 'salesContract'),
-			id: $id,
-			payload: $contract
-		);
-
-		return new JSONResponse(
-			[
-				'status' => 'sent',
-				'invoiceReference' => (string)$result['targetUuid'],
-				'correlationId' => (string)$result['correlationId'],
-			]
+		return $this->deprecated(
+			response: new JSONResponse($result['body'], $result['status']),
+			successor: $this->handover->contractSchema() . '/' . rawurlencode($id) . '/actions/send-to-invoicing'
 		);
 	}//end sendContractToInvoicing()
 
 	/**
-	 * Load a request-type ticket by id (per-object guard + subtype guard).
+	 * Mark a hand-over route deprecated: the declared action runs the same hand-over.
 	 *
-	 * A ticket of another subtype (complaint / contactmoment) is reported as
-	 * absent so the request endpoints can never act on it.
+	 * @param JSONResponse $response  The route's answer.
+	 * @param string       $successor `<schema>/<id>/actions/<key>` under OpenRegister's pipelinq objects.
 	 *
-	 * @param string $id Ticket UUID.
-	 *
-	 * @return array<string, mixed>|null The request ticket, or null when absent.
+	 * @return JSONResponse
 	 */
-	private function loadRequestTicket(string $id): ?array {
-		$ticket = $this->loadObject(schema: $this->ticketSchema(), id: $id);
-		if ($ticket === null) {
-			return null;
-		}
+	private function deprecated(JSONResponse $response, string $successor): JSONResponse {
+		$response->addHeader('Deprecation', '@1796428800');
+		$response->addHeader('Link', '</index.php/apps/openregister/api/objects/pipelinq/' . $successor . '>; rel="successor-version"');
 
-		if ((string)($ticket['ticketType'] ?? '') !== TicketService::TYPE_REQUEST) {
-			return null;
-		}
-
-		return $ticket;
-	}//end loadRequestTicket()
-
-	/**
-	 * The unified ticket schema: the configured id, else the built-in slug.
-	 *
-	 * @return string Schema id or slug.
-	 */
-	private function ticketSchema(): string {
-		$schemaId = $this->ticketService->getSchemaId();
-		if ($schemaId !== '') {
-			return $schemaId;
-		}
-
-		return self::TICKET_SCHEMA_SLUG;
-	}//end ticketSchema()
-
-	/**
-	 * Per-object authorization for a contract: owner or privileged group.
-	 *
-	 * @param string $uid The caller user ID.
-	 * @param array<string,mixed> $contract The loaded contract.
-	 *
-	 * @return bool True when the caller may act on this contract.
-	 */
-	private function mayActOnContract(string $uid, array $contract): bool {
-		return $this->accessPolicy->mayAccess(uid: $uid, object: $contract, ownerField: 'ownerId');
-	}//end mayActOnContract()
-
-	/**
-	 * Load a pipelinq-register object by schema slug/id + id.
-	 *
-	 * ⚠️ This is a LOAD, not a guard. Its docblock used to say "per-object
-	 * guard" and the body has only ever been `find(id, register, schema)`;
-	 * callers must authorize the object themselves (#801).
-	 *
-	 * @param string $schema Schema id or slug.
-	 * @param string $id Object UUID.
-	 *
-	 * @return array<string, mixed>|null The object, or null when absent.
-	 */
-	private function loadObject(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return null;
-		}
-
-		try {
-			$entity = $objectService->find(
-				id: $id,
-				register: $this->registerSlug(),
-				schema: $schema,
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return $this->toArray(value: $entity);
-	}//end loadObject()
-
-	/**
-	 * Save an object payload back to the pipelinq register.
-	 *
-	 * @param string $schema Schema id or slug.
-	 * @param string $id Object UUID.
-	 * @param array<string, mixed> $payload Full object payload.
-	 *
-	 * @return bool True on success.
-	 *
-	 * @spec openspec/changes/unify-ticket-supertype/specs/unify-ticket-supertype/spec.md#requirement-create-surfaces-write-tickets
-	 */
-	private function saveObject(string $schema, string $id, array $payload): bool {
-		$objectService = $this->objectService();
-		if ($objectService === null) {
-			return false;
-		}
-
-		try {
-			$objectService->saveObject(
-				object: $payload,
-				register: $this->registerSlug(),
-				schema: $schema,
-				uuid: $id,
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'SemanticHandoffController.saveObject: save failed',
-				['id' => $id, 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-		return true;
-	}//end saveObject()
-
-	/**
-	 * Resolve the OpenRegister ObjectService loosely.
-	 *
-	 * @return object|null Service or null.
-	 */
-	private function objectService(): ?object {
-		try {
-			$service = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_object($service) === false || method_exists($service, 'find') === false) {
-			return null;
-		}
-
-		return $service;
-	}//end objectService()
-
-	/**
-	 * Normalise an OR entity to a plain array.
-	 *
-	 * @param mixed $value Entity or array.
-	 *
-	 * @return array<string, mixed> Plain payload.
-	 */
-	private function toArray(mixed $value): array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		if (is_object($value) === true && method_exists($value, 'jsonSerialize') === true) {
-			$serialised = $value->jsonSerialize();
-			if (is_array($serialised) === true) {
-				return $serialised;
-			}
-		}
-
-		if (is_object($value) === true && method_exists($value, 'getObject') === true) {
-			$payload = $value->getObject();
-			if (is_array($payload) === true) {
-				return $payload;
-			}
-		}
-
-		return [];
-	}//end toArray()
-
-	/**
-	 * The pipelinq register slug (app-config overridable).
-	 *
-	 * Fails closed on a blanked override. Passing the built-in slug as
-	 * getValueString()'s default only covers an ABSENT key: a key that is
-	 * present but set to an empty string returns '' verbatim, and none of the
-	 * callers here check for that. An empty register is not the same as "no
-	 * register" to OpenRegister — ObjectService skips setRegister() for an
-	 * empty value, so the query silently inherits whatever register context an
-	 * earlier call in the same request left on the shared service instance.
-	 * Normalising '' back to the built-in slug, exactly as the sibling
-	 * schemaSlug() already does, keeps every call scoped.
-	 *
-	 * @return string Slug; never empty.
-	 */
-	private function registerSlug(): string {
-		$slug = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return 'pipelinq';
-	}//end registerSlug()
-
-	/**
-	 * Resolve a schema slug app-config override.
-	 *
-	 * @param string $key App-config key.
-	 * @param string $default Built-in default.
-	 *
-	 * @return string Slug.
-	 */
-	private function schemaSlug(string $key, string $default): string {
-		$slug = $this->appConfig->getValueString(Application::APP_ID, $key, '');
-		if ($slug !== '') {
-			return $slug;
-		}
-
-		return $default;
-	}//end schemaSlug()
+		return $response;
+	}//end deprecated()
 }//end class

@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\Pipelinq\Service\Marketing\CampaignFormDestination;
+use OCA\Pipelinq\Service\Marketing\CampaignLandingForm;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\LandingPageProvisioningService;
@@ -125,7 +127,11 @@ class LandingPageProvisioningServiceTest extends TestCase {
 
 		$campaigns = new CampaignService($this->store, $appConfig, new CampaignLinkDecorator($appConfig));
 
-		return new class ($installed, $dispatcher, $campaigns, $appConfig, $l10n, $this->createMock(LoggerInterface::class)) extends LandingPageProvisioningService {
+		$forms = new CampaignLandingForm(l10n: $l10n, destinations: new CampaignFormDestination());
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
+		return new class ($installed, $dispatcher, $campaigns, $appConfig, $forms, $logger) extends LandingPageProvisioningService {
 
 			/**
 			 * @param bool $installed What the probe answers.
@@ -179,6 +185,24 @@ class LandingPageProvisioningServiceTest extends TestCase {
 		$this->assertSame('webinar-ai-voor-gemeenten', $event->getUtm()['campaign']);
 		$this->assertSame('pipelinq:campaign:camp-1', $event->getExternalReference());
 	}//end testTheRequestCarriesTheCampaignsArticleFormAndUtm()
+
+	/**
+	 * Decision 179: the request names the lead a submit of the form creates.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 */
+	public function testTheRequestNamesTheLeadASubmitCreates(): void {
+		$this->build()->createFor(campaignId: 'camp-1');
+
+		$destination = $this->dispatched[0]->getForm()['destination'];
+		$this->assertSame(['register' => 'pipelinq', 'schema' => 'lead'], ['register' => $destination['register'], 'schema' => $destination['schema']]);
+		$this->assertSame(['title' => 'Webinar AI voor gemeenten', 'source' => 'landing-page', 'campaignId' => 'camp-1'], $destination['fixed']);
+		foreach (array_column($this->dispatched[0]->getForm()['fields'], 'id') as $field) {
+			$this->assertArrayHasKey($field, $destination['fields'], 'The form field "' . $field . '" writes nowhere.');
+		}
+	}//end testTheRequestNamesTheLeadASubmitCreates()
 
 	/**
 	 * @return void

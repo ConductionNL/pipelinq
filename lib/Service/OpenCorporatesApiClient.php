@@ -23,12 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Client for the OpenCorporates API.
@@ -55,14 +53,14 @@ class OpenCorporatesApiClient {
 	 * @param IAppConfig $appConfig The app config.
 	 * @param LoggerInterface $logger The logger.
 	 * @param OpenCorporatesResultMapper $resultMapper The result mapper.
-	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR leaf endpoint).
+	 * @param CompanyRegistryLeaf $leaf OpenRegister's company leaves, called in process.
 	 */
 	public function __construct(
 		private IClientService $clientService,
 		private IAppConfig $appConfig,
 		private LoggerInterface $logger,
 		private OpenCorporatesResultMapper $resultMapper,
-		private IURLGenerator $urlGenerator,
+		private CompanyRegistryLeaf $leaf,
 	) {
 	}//end __construct()
 
@@ -76,7 +74,7 @@ class OpenCorporatesApiClient {
 	private function getApiBase(): string {
 		return rtrim(
 			$this->appConfig->getValueString(
-				Application::APP_ID,
+				AppIdentity::APP_ID,
 				'opencorporates.api_base_url',
 				self::DEFAULT_API_BASE
 			),
@@ -162,32 +160,16 @@ class OpenCorporatesApiClient {
 		];
 
 		$url = $this->getApiBase() . '/companies/search?' . http_build_query(data: $queryParams);
-
-		$client = $this->clientService->newClient();
-		$response = $client->get(
-			uri: $url,
-			options: [
-				'headers' => ['Accept' => 'application/json'],
-				'timeout' => 15,
-			]
-		);
-
-		$decoded = json_decode(json: $response->getBody(), associative: true);
-
-		if (is_array(value: $decoded) === true) {
-			return $decoded;
-		}
-
-		return [];
+		return $this->http()->getJson(url: $url);
 	}//end fetchCompanies()
 
 	/**
 	 * Fetch raw company rows via OpenRegister's OpenConnector-routed leaf (ADR-022).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/opencorporates/search`
-	 * server-side (internal, OCS-APIREQUEST, allow_local_address). On HTTP 200
-	 * returns the raw OpenCorporates company objects (the leaf unwraps
-	 * `results.companies[].company`), each re-wrapped as `['company' => $row]`
+	 * Calls OpenRegister's OpenCorporates leaf in process through
+	 * {@see CompanyRegistryLeaf} (a loopback HTTP call carried no session and was
+	 * answered 401). When the source answers it returns the raw OpenCorporates
+	 * company objects (the leaf unwraps `results.companies[].company`), each re-wrapped as `['company' => $row]`
 	 * so {@see searchByKeyword()} maps them through
 	 * {@see OpenCorporatesResultMapper} exactly as today. Returns null when the
 	 * OR `opencorporates` source is not usable yet — OR responds 503 with
@@ -202,50 +184,21 @@ class OpenCorporatesApiClient {
 	 * @spec openspec/changes/archive/2026-06-21-pipelinq-lookups-via-or-leaf/specs/company-lookup/spec.md
 	 */
 	private function fetchViaOpenRegister(string $keyword): ?array {
-		$params = http_build_query(
-			[
-				'q' => $keyword,
-				'jurisdiction' => 'nl',
-				'limit' => 30,
-				'page' => 1,
-			]
-		);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/opencorporates/search?' . $params);
-
-		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
-				$url,
-				[
-					'timeout' => 15,
-					'connect_timeout' => 3,
-					'headers' => ['OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
-					'nextcloud' => ['allow_local_address' => true],
-				]
-			);
-		} catch (Throwable $e) {
-			// 503 (source not usable) surfaces as a client exception here — fall
-			// back to the legacy path. Also covers connection refused / OR absent.
-			$this->logger->debug('OpenCorporates OR search unavailable, falling back to direct path', ['exception' => $e]);
+		// In process: a loopback HTTP call carries no session and OpenRegister answers it 401.
+		$rows = $this->leaf->openCorporatesSearch(query: $keyword, jurisdiction: 'nl', limit: 30, page: 1);
+		if ($rows === null) {
 			return null;
 		}
 
-		if ($response->getStatusCode() !== 200) {
-			return null;
-		}
-
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === false || isset($decoded['results']) === false || is_array($decoded['results']) === false) {
-			return null;
-		}
-
-		$rows = [];
-		foreach ($decoded['results'] as $row) {
-			if (is_array($row) === true) {
-				$rows[] = ['company' => $row];
-			}
-		}
-
-		return $rows;
+		return array_map(static fn (array $row): array => ['company' => $row], $rows);
 	}//end fetchViaOpenRegister()
+
+	/**
+	 * The shared registry HTTP plumbing on this client's HTTP client and logger.
+	 *
+	 * @return CompanyRegistryHttp The plumbing.
+	 */
+	private function http(): CompanyRegistryHttp {
+		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
+	}//end http()
 }//end class

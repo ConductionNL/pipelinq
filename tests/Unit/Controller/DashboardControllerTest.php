@@ -20,12 +20,17 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\DashboardController;
+use OCA\Pipelinq\Controller\PreferencesController;
+use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,6 +50,7 @@ class DashboardControllerTest extends TestCase {
 			$this->createMock(IAppConfig::class),
 			new MenuStructure(),
 			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
 		);
 
 		$response = $controller->page();
@@ -81,9 +87,202 @@ class DashboardControllerTest extends TestCase {
 			$this->createMock(IAppConfig::class),
 			new MenuStructure(),
 			$appManager,
+			$this->createMock(SemanticHandoffService::class),
 		);
 		$controller->page();
 
 		$this->assertSame('0.5.13-beta', ($provided['version'] ?? null));
 	}//end testPageProvidesTheInstalledVersion()
+
+	/**
+	 * What the page says about where cases live, for a given answer of the
+	 * installed case app.
+	 *
+	 * @param array{register: string, schema: string}|null $location The resolved location.
+	 *
+	 * @return mixed The `case_target` initial state.
+	 */
+	private function caseTargetFor(?array $location): mixed {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+		$handoff = $this->createMock(SemanticHandoffService::class);
+		$handoff->expects($this->once())
+			->method('implementerLocation')
+			->with('https://openregister.app/ns#Case')
+			->willReturn($location);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$handoff,
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('case_target', $provided);
+
+		return $provided['case_target'];
+	}//end caseTargetFor()
+
+	/**
+	 * The page names the register and schema of the installed case app, under
+	 * the keys the ticket page's `@config.caseRegister` and `@config.caseSchema`
+	 * read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
+	 */
+	public function testPageNamesWhereTheInstalledCaseAppKeepsItsCases(): void {
+		$this->assertSame(
+			['caseRegister' => 'cases', 'caseSchema' => 'case-file'],
+			$this->caseTargetFor(location: ['register' => 'cases', 'schema' => 'case-file'])
+		);
+	}//end testPageNamesWhereTheInstalledCaseAppKeepsItsCases()
+
+	/**
+	 * Without a case app the map is empty, so the tokens stay unresolved and
+	 * the ticket page mounts no list for a case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
+	 */
+	public function testPageNamesNoCaseTargetWithoutACaseApp(): void {
+		$this->assertSame([], $this->caseTargetFor(location: null));
+	}//end testPageNamesNoCaseTargetWithoutACaseApp()
+	/**
+	 * The page carries the two walkthrough preferences lazily, as the preferences endpoint answers them.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheWalkthroughPreferences(): void {
+		$lazy         = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['anna', 'pipelinq', 'pref_walkthroughseenversion', '', '1'],
+				['anna', 'pipelinq', 'pref_walkthroughseenversion-progress', '', ''],
+			]
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			new PreferencesController($this->createMock(IRequest::class), $config, $session),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
+		$this->assertSame(['seen' => '1', 'progress' => null], $lazy['walkthrough_preferences']());
+	}//end testPageCarriesTheWalkthroughPreferences()
+
+	/**
+	 * Signed out, the preferences endpoint refuses, so the page carries nothing and the shell asks as before.
+	 *
+	 * @return void
+	 */
+	public function testNoUserCarriesNoWalkthroughPreferences(): void {
+		$lazy         = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$this->createMock(IAppConfig::class),
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+			new PreferencesController($this->createMock(IRequest::class), $this->createMock(IConfig::class), $session),
+		);
+		$controller->page();
+
+		$this->assertNull($lazy['walkthrough_preferences']());
+	}//end testNoUserCarriesNoWalkthroughPreferences()
+
+	/**
+	 * The `manifest_delta` initial state for a stored app setting.
+	 *
+	 * @param string $stored The stored `manifest_delta` value.
+	 *
+	 * @return mixed The provided initial state.
+	 */
+	private function manifestDeltaFor(string $stored): mixed {
+		$provided = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === 'manifest_delta' ? $stored : $default)
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$appConfig,
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('manifest_delta', $provided);
+
+		return $provided['manifest_delta'];
+	}//end manifestDeltaFor()
+
+	/**
+	 * A stored delta travels with the page as a map.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheStoredManifestDelta(): void {
+		$this->assertSame(
+			['menu' => [['id' => 'Clients', 'label' => 'Personen']]],
+			$this->manifestDeltaFor(stored: '{"menu":[{"id":"Clients","label":"Personen"}]}')
+		);
+	}//end testPageCarriesTheStoredManifestDelta()
+
+	/**
+	 * No setting, broken JSON or a list all carry an empty map, so the bundle merges nothing.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesAnEmptyDeltaForNothingUsable(): void {
+		$this->assertSame([], $this->manifestDeltaFor(stored: ''));
+		$this->assertSame([], $this->manifestDeltaFor(stored: '{not json'));
+		$this->assertSame([], $this->manifestDeltaFor(stored: '[1,2]'));
+	}//end testPageCarriesAnEmptyDeltaForNothingUsable()
 }//end class

@@ -1,0 +1,208 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"description": "organisation-register-profile-adoption: the organisation page (boards kvk/PqOnderneming, the same file as kvk/DqOnderneming) as an instance of the library page cn:organisation-detail, over the client's registered-organisation profile. Pipelinq adds only its own cards: the contact moments, as a side card and a tab, and Log contact. The client page links here for an organisation."
+	},
+	"pageInstances": [
+		{
+			"templateRef": "cn:organisation-detail",
+			"register": "pipelinq",
+			"schema": "client",
+			"params": {
+				"id": "OrganisationDetail",
+				"route": "/organisations/:id",
+				"title": "Organisation",
+				"identifierField": "kvkNumber",
+				"identifierLabel": "KvK number",
+				"legalFormField": "legalForm",
+				"breadcrumb": {
+					"label": "Residents and businesses",
+					"route": "Clients"
+				},
+				"headerMeta": "{address}",
+				"casesList": {
+					"ruleAbove": true,
+					"endpointSource": {
+						"url": "/apps/pipelinq/api/clients/@objectId/cases",
+						"params": {
+							"status": "all",
+							"limit": 100
+						},
+						"responsePath": "results"
+					},
+					"limit": 3,
+					"presentation": "rows",
+					"title": "{title}",
+					"meta": {
+						"parts": [
+							"{identifier}",
+							"{caseTypeTitle}",
+							"handler {assigneeName}"
+						]
+					},
+					"pill": {
+						"field": "statusName",
+						"variant": "purple",
+						"colorField": "statusColour"
+					},
+					"trailing": [
+						"Done {endDate|date}",
+						"By {deadline|date}"
+					],
+					"rowHrefField": "url",
+					"emptyText": "No cases for this organisation"
+				},
+				"contactPersons": {
+					"id": "org-contact-persons",
+					"type": "record-list",
+					"title": "Contact persons",
+					"icon": "AccountMultipleOutline",
+					"content": {
+						"register": "pipelinq",
+						"schema": "contact",
+						"filter": {
+							"client": "@objectId"
+						},
+						"sort": {
+							"field": "name",
+							"dir": "asc"
+						},
+						"limit": 5,
+						"presentation": "rows",
+						"title": "{name}",
+						"meta": {
+							"parts": [
+								"{role}",
+								"{email}"
+							]
+						},
+						"rowRoute": "ContactDetail",
+						"emptyText": "No contact persons yet"
+					}
+				},
+				"keyFacts": [
+					{
+						"path": "address",
+						"label": "Address"
+					},
+					{
+						"path": "email",
+						"label": "E-mail"
+					}
+				],
+				"headerActions": [
+					{
+						"id": "log-contact",
+						"label": "Log contact",
+						"icon": "PhoneLogOutline",
+						"type": "open-form",
+						"register": "pipelinq",
+						"schema": "ticket",
+						"formTitle": "Log contact",
+						"includeFields": [
+							"title",
+							"channel",
+							"direction",
+							"description"
+						],
+						"props": {
+							"client": "@objectId",
+							"ticketType": "interaction"
+						},
+						"successMessage": "Contact moment logged."
+					},
+					{
+						"id": "open-client",
+						"type": "navigate",
+						"label": "Client record",
+						"icon": "AccountBoxOutline",
+						"target": "/clients/{objectId}"
+					}
+				],
+				"quickActions": [
+					"log-contact"
+				],
+				"widgets": [
+					{
+						"id": "org-contact-moments",
+						"type": "record-list",
+						"title": "Contact moments",
+						"icon": "PhoneLogOutline",
+						"content": {
+							"ruleAbove": true,
+							"register": "pipelinq",
+							"schema": "ticket",
+							"filter": {
+								"client": "@objectId",
+								"ticketType": "interaction"
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
+							"limit": 3,
+							"presentation": "feed",
+							"icon": {
+								"field": "channel",
+								"map": {
+									"phone": "PhoneInTalk",
+									"email": "EmailOutline",
+									"balie": "AccountOutline",
+									"brief": "EmailOpenOutline",
+									"chat": "MessageTextOutline",
+									"webformulier": "Earth",
+									"portal": "EmailOutline"
+								},
+								"default": "EmailOutline"
+							},
+							"meta": {
+								"parts": [
+									"{occurredAt|datetime}",
+									"{channel}",
+									"{direction}",
+									"ticket {reference}"
+								]
+							},
+							"valueLabels": {
+								"channel": {
+									"phone": "phone",
+									"email": "email",
+									"webformulier": "web form",
+									"chat": "chat",
+									"social_media": "social media",
+									"balie": "desk",
+									"portal": "portal"
+								},
+								"direction": {
+									"inbound": "inbound",
+									"outbound": "outbound"
+								}
+							},
+							"text": "{title}",
+							"headerNote": "{total} in total",
+							"emptyText": "No contact moments yet"
+						}
+					}
+				],
+				"sideCards": [
+					"org-contact-moments"
+				],
+				"tabs": [
+					{
+						"widgetId": "org-contact-moments",
+						"label": "Contact moments",
+						"countFrom": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"filter": {
+								"client": "@objectId",
+								"ticketType": "interaction"
+							}
+						}
+					}
+				]
+			}
+		}
+	]
+}

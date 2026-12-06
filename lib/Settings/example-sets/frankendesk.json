@@ -1,0 +1,257 @@
+{
+	"set": "frankendesk",
+	"$comment": "pipelinq's part of the La Frankendesk example set: Stadt Freiburg as a client in onboarding, owned by Inês Carvalho, with its four contact persons (Mathilde Lefèvre is the main contact) and the four contact moments of the last week, as board PqOrganisation draws them. Everything comes from OpenRegister's cast; days are offsets. appConfig marks the setup wizard answered and keeps the getting-started tour from covering the page, as in the kvk and Zuiddrecht sets. manifest_delta gives the bureau's Pipelinq the navigation board frankendesk/Sidebar (app pipelinq) draws: primary Nieuw contactmoment; Dashboard, Mijn opvolging, Opvolging team; Relaties with Organisaties, Personen, Contactmomenten; Trajecten with Onboardings (organisations that are customers) and Verlengingen (contracts in their renewal window, status expiring); no Vragen en meldingen, Afspraken or Gemeenten. The same delta gives the organisation page the parts board PqOrganisation draws that Pipelinq already has: breadcrumb Organisaties, the pills Gemeente and In onboarding, the organisation id, no KPI tiles, the tabs Overzicht, Contactpersonen, Zaken, Contactmomenten and Documenten, the cards Kerngegevens, Contactpersonen, Zaken, Contactmomenten and Notities, and no KvK, open case, open ticket, history or knowledge side cards. The organisation's six contact moments of the last week carry the channels the record-list feed maps (chat, email, video, phone) and their contact person; the feed on the overview shows the newest four with the channel as a pill (Chat, E-mail, Gesprek, Telefoon) and an Alles link to the tab. The two notes on the client (Inês yesterday 16:40, Sofia Oliveira on day -5) are OpenRegister object notes, which the Notities card reads. Stadt Freiburg carries the masterEntityRef 6b766b00-0000-4000-8002-000000000087 that Dossiq's frankendesk set gives the same organisation (an organisation without a registry entry, it has no KVK number), so the organisation page's Zaken card lists its cases 2026-0412, 2026-0401 and 2026-0420 from Dossiq (GET /api/clients/{id}/cases reads them by master entity).",
+	"appConfig": [
+		{
+			"key": "walkthrough_autostart",
+			"value": "false"
+		},
+		{
+			"key": "currency",
+			"value": "EUR"
+		},
+		{
+			"key": "setup_dismissed_version",
+			"value": "1"
+		},
+		{
+			"key": "manifest_delta",
+			"value": "{\"nav\":{\"primaryAction\":{\"label\":\"Nieuw contactmoment\",\"action\":{\"label\":\"Nieuw contactmoment\"}}},\"menu\":[{\"id\":\"MyWork\",\"label\":\"Mijn opvolging\"},{\"id\":\"Queue\",\"label\":\"Opvolging team\"},{\"id\":\"ContactCaption\",\"$op\":\"remove\"},{\"id\":\"Tickets\",\"$op\":\"remove\"},{\"id\":\"AppointmentsMenu\",\"$op\":\"remove\"},{\"id\":\"Municipalities\",\"$op\":\"remove\"},{\"id\":\"RelationsCaption\",\"label\":\"Relaties\"},{\"id\":\"OrganisationsMenu\",\"label\":\"Organisaties\",\"order\":41},{\"id\":\"Clients\",\"label\":\"Personen\",\"icon\":\"Account\",\"query\":{\"type\":\"person\"},\"order\":43},{\"id\":\"ContactMomentsMenu\",\"label\":\"Contactmomenten\",\"order\":45},{\"id\":\"TrajectsCaption\",\"type\":\"caption\",\"label\":\"Trajecten\",\"order\":50},{\"id\":\"OnboardingsMenu\",\"label\":\"Onboardings\",\"icon\":\"ViewColumnOutline\",\"route\":\"Clients\",\"query\":{\"type\":\"organization\",\"lifecycleStage\":\"customer\"},\"order\":51},{\"id\":\"RenewalsMenu\",\"label\":\"Verlengingen\",\"icon\":\"CheckboxMarkedOutline\",\"route\":\"Contracts\",\"query\":{\"status\":\"expiring\"},\"order\":52}],\"pages\":[{\"id\":\"Clients\",\"title\":\"Relaties\"},{\"id\":\"ClientDetail\",\"config\":{\"breadcrumb\":{\"label\":\"Organisaties\",\"route\":\"Clients\",\"query\":{\"type\":\"organization\"}},\"typePill\":{\"field\":\"legalForm\",\"labels\":{\"overheid\":\"Gemeente\"},\"colorMap\":null,\"variant\":\"default\"},\"statusPill\":{\"countFrom\":null,\"countLabel\":null,\"field\":\"lifecycleStage\",\"labels\":{\"customer\":\"In onboarding\"},\"variant\":\"warning\"},\"headerFields\":[{\"key\":\"customerNumber\",\"format\":\"mono\"}],\"band\":[{\"widgetId\":\"client-merged-away\",\"span\":12,\"chrome\":\"bare\"},{\"widgetId\":\"client-locked\",\"span\":12,\"chrome\":\"bare\"}],\"widgets\":[{\"id\":\"client-panels\",\"content\":{\"tabs\":[{\"label\":\"Overzicht\",\"widgetIds\":[\"client-person-card\",\"client-organisation-card\",\"client-quick-contacts\",\"client-cases\",\"client-latest-moments\"]},{\"id\":\"client-contact-persons\",\"widgetId\":\"client-quick-contacts\",\"label\":\"Contactpersonen\",\"countFrom\":\"widget\",\"visibleWhen\":{\"field\":\"type\",\"op\":\"eq\",\"value\":\"organization\"}},{\"id\":\"client-cases-tab\",\"widgetId\":\"client-cases-all\",\"label\":\"Zaken\",\"countFrom\":\"widget\"},{\"id\":\"client-contact-moments-tab\",\"widgetIds\":[\"client-contactmoment-quick-log\",\"client-contactmoments\"],\"label\":\"Contactmomenten\",\"countFrom\":\"widget\"},{\"widgetId\":\"client-files\",\"label\":\"Documenten\"}]}},{\"id\":\"client-organisation-card\",\"title\":\"Kerngegevens\",\"content\":{\"fields\":[{\"path\":\"statutoryName\",\"label\":\"Officiële naam\"},{\"path\":\"legalForm\",\"label\":\"Soort\",\"map\":{\"overheid\":\"Gemeente\"}},{\"path\":\"country\",\"label\":\"Land\",\"map\":{\"DE\":\"Duitsland\",\"NL\":\"Nederland\"}},{\"path\":\"address\",\"label\":\"Adres\"},{\"path\":\"website\",\"label\":\"Website\"},{\"path\":\"language\",\"label\":\"Taal\",\"map\":{\"de\":\"Duits\",\"nl\":\"Nederlands\",\"en\":\"Engels\"}}]}},{\"id\":\"client-quick-contacts\",\"title\":\"Contactpersonen\",\"content\":{\"columns\":[{\"key\":\"name\",\"label\":\"Naam\"},{\"key\":\"role\",\"label\":\"Functie\"},{\"key\":\"email\",\"label\":\"E-mail\"}],\"addLabel\":\"Contactpersoon toevoegen\"}},{\"id\":\"client-cases\",\"title\":\"Zaken\",\"content\":{\"headerLink\":{\"label\":\"Alle zaken van deze organisatie\",\"href\":\"#client-cases-tab\"}}},{\"id\":\"client-latest-moments\",\"title\":\"Contactmomenten\",\"content\":{\"limit\":4,\"headerLink\":{\"label\":\"Alles\",\"href\":\"#client-contact-moments-tab\"},\"headerNote\":\"\",\"icon\":{\"field\":\"channel\",\"map\":{\"chat\":\"MessageTextOutline\",\"email\":\"EmailOutline\",\"video\":\"AccountMultipleOutline\",\"phone\":\"PhoneInTalk\"},\"default\":\"EmailOutline\"},\"pill\":{\"field\":\"channel\",\"labels\":{\"chat\":\"Chat\",\"email\":\"E-mail\",\"video\":\"Gesprek\",\"phone\":\"Telefoon\"},\"variant\":\"default\"},\"meta\":{\"parts\":[\"{occurredAt|datetime}\"]}}},{\"id\":\"client-notes\",\"title\":\"Notities\"}],\"sideColumn\":[{\"id\":\"side-kvk\",\"$op\":\"remove\"},{\"id\":\"side-open-case\",\"$op\":\"remove\"},{\"id\":\"side-open-ticket\",\"$op\":\"remove\"},{\"id\":\"side-business-organisation\",\"$op\":\"remove\"},{\"id\":\"side-history\",\"$op\":\"remove\"},{\"id\":\"side-knowledge\",\"$op\":\"remove\"}]}}]}"
+		}
+	],
+	"objects": [
+		{
+			"key": "fd-client-freiburg",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "{{cast:stadtfreiburg.name}}",
+				"statutoryName": "{{cast:stadtfreiburg.officialName}}",
+				"type": "organization",
+				"legalForm": "overheid",
+				"customerNumber": "{{cast:stadtfreiburg.identifier}}",
+				"masterEntityRef": "6b766b00-0000-4000-8002-000000000087",
+				"email": "{{cast:stadtfreiburg.email}}",
+				"website": "https://freiburg.example",
+				"address": "Rathausplatz 2, 79098 Freiburg",
+				"place": "Freiburg",
+				"country": "DE",
+				"contactsUid": "{{cast:stadtfreiburg.contactsUid}}",
+				"accountOwner": "{{cast:ines.uid}}",
+				"lifecycleStage": "customer",
+				"accountStatus": "active",
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de",
+				"timezone": "Europe/Berlin",
+				"description": "Gemeente in Duitsland, 320 werkplekken waarvan 40 met Euro-Office. Identiteit via Keycloak, koppeling met de eigen Active Directory. Facturatie via het Landesamt, inkoopnummer volgt.",
+				"notes": "Freiburg koppelt liever aan de eigen Active Directory. Beslissing in de intake; Jonas heeft de runbook klaar."
+			}
+		},
+		{
+			"key": "fd-contact-mathilde",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:mathilde.displayName}}",
+				"email": "{{cast:mathilde.email}}",
+				"role": "{{cast:mathilde.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"mainContact": true,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-klaus",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:klaus.displayName}}",
+				"email": "{{cast:klaus.email}}",
+				"role": "{{cast:klaus.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:klaus.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-anja",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:anja.displayName}}",
+				"email": "{{cast:anja.email}}",
+				"role": "{{cast:anja.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:anja.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-contact-rolf",
+			"register": "pipelinq",
+			"schema": "contact",
+			"data": {
+				"name": "{{cast:rolf.displayName}}",
+				"email": "{{cast:rolf.email}}",
+				"role": "{{cast:rolf.function}}",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:rolf.contactsUid}}",
+				"mainContact": false,
+				"preferredChannel": "email",
+				"language": "de",
+				"correspondenceLanguage": "de"
+			}
+		},
+		{
+			"key": "fd-moment-intake",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Intake bevestigd voor 11:00",
+				"description": "Mathilde bevestigt de intake van vandaag om 11:00 in Element.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "chat",
+				"occurredAt": "{{datetime:0 08:50}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-mathilde.id}}"
+			}
+		},
+		{
+			"key": "fd-moment-ad",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Vragen over de AD-koppeling",
+				"description": "Klaus vraagt hoe de Keycloak-realm aan hun Active Directory koppelt.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:klaus.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-1 15:10}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-klaus.id}}"
+			}
+		},
+		{
+			"key": "fd-moment-avg",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Verwerkersovereenkomst doorgenomen",
+				"description": "Videogesprek van 40 minuten met Anja over de verwerkersovereenkomst.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:anja.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "video",
+				"occurredAt": "{{datetime:-4 10:20}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-anja.id}}",
+				"duration": "PT40M"
+			}
+		},
+		{
+			"key": "fd-moment-inkoop",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Inkoopnummer en facturatie",
+				"description": "Rolf belt over het inkoopnummer; facturatie loopt via het Landesamt.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:rolf.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-5 14:00}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-rolf.id}}"
+			}
+		},
+		{
+			"key": "fd-moment-aanvraag",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Aanvraag gedeelde werkplekken ontvangen",
+				"description": "Mathilde stuurt het aanvraagformulier voor 320 gedeelde werkplekken, waarvan 40 met Euro-Office.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "email",
+				"occurredAt": "{{datetime:-6 09:40}}",
+				"direction": "inbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-mathilde.id}}"
+			}
+		},
+		{
+			"key": "fd-moment-kennismaking",
+			"register": "pipelinq",
+			"schema": "ticket",
+			"data": {
+				"ticketType": "interaction",
+				"title": "Kennismaking en planning intake",
+				"description": "Inês belt Mathilde om de aanvraag door te nemen en de intake te plannen.",
+				"client": "{{object:fd-client-freiburg.id}}",
+				"contactsUid": "{{cast:mathilde.contactsUid}}",
+				"assignee": "{{cast:ines.uid}}",
+				"status": "completed",
+				"priority": "normal",
+				"channel": "phone",
+				"occurredAt": "{{datetime:-6 14:15}}",
+				"direction": "outbound",
+				"outcome": "handled",
+				"contact": "{{object:fd-contact-mathilde.id}}"
+			}
+		}
+	],
+	"notes": [
+		{
+			"key": "fd-note-ines-ad",
+			"data": {
+				"user": "{{cast:ines.uid}}",
+				"objectUuid": "{{object:fd-client-freiburg.id}}",
+				"message": "Freiburg koppelt liever aan de eigen Active Directory. Beslissing in de intake; Jonas heeft de runbook klaar.",
+				"createdAt": "{{datetime:-1 16:40}}"
+			}
+		},
+		{
+			"key": "fd-note-sofia-facturatie",
+			"data": {
+				"user": "{{cast:sofia.uid}}",
+				"objectUuid": "{{object:fd-client-freiburg.id}}",
+				"message": "Facturatie via het Landesamt; inkoopnummer volgt na de intake.",
+				"createdAt": "{{datetime:-5 11:20}}"
+			}
+		}
+	]
+}
