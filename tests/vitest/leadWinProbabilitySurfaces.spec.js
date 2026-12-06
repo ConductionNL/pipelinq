@@ -80,7 +80,7 @@ describe('the Leads list', () => {
 
 	it('does not call the lead score win chance', () => {
 		const columns = leadList.data.call({}).columns
-		expect(columns.find((column) => column.key === 'qualificationScore').label).toBe('Lead score')
+		expect(columns.find((column) => column.key === 'qualificationScore').label).toBe('Score')
 		for (const column of page('Leads').config.columns) {
 			if (typeof column === 'object' && column.label === 'Win chance') {
 				expect(column).toMatchObject({ key: 'winProbability', widget: 'lead-probability' })
