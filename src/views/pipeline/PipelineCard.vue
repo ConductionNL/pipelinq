@@ -766,8 +766,12 @@ export default {
 	background: var(--color-background-hover);
 }
 
+/* A late card (overdue, or on the board look also stale) is outlined in a
+   tint of the error colour all round. No one-side accent stripe: a stripe on
+   a rounded card curls round the corner (fleet rule, 5 Dec 2026). The ring is
+   an inset shadow, so it adds no width and moves nothing. */
 .pipeline-card--overdue {
-	border-inline-start: 3px solid var(--color-error);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-element-error, var(--color-error)) 30%, var(--color-main-background));
 }
 
 /* Board look (PqPipeline): a white card on the grey column, the title
@@ -788,13 +792,12 @@ export default {
 	border-color: var(--color-border-maxcontrast);
 }
 
-.pipeline-card--board.pipeline-card--overdue {
-	border-inline-start-width: 1px;
-}
-
+/* Board look (PqPipeline): a late card, overdue or stale alike, keeps its
+   1px border and takes the error tint the board draws (#ebb3b0 on white). */
+.pipeline-card--board.pipeline-card--overdue,
 .pipeline-card--board.pipeline-card--stale {
-	border-color: var(--color-error);
-	border-inline-start-width: 3px;
+	border-color: color-mix(in srgb, var(--color-element-error, var(--color-error)) 30%, var(--color-main-background));
+	box-shadow: none;
 }
 
 .pipeline-card--board .pipeline-card__header {
