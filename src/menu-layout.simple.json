@@ -3768,7 +3768,7 @@
 		},
 		{
 			"id": "Tickets",
-			"_note": "The tickets list in the simple structure (openspec/changes/archive/2026-11-25-simple-contact-dashboard). No view is dropped: the four the page had keep their filter and gain a count, three join them, five show and the rest sit behind the overflow chip. `Waiting for me`, `New` and `Waiting for customer` use the same filters as the dashboard stats that link here. THE AVATAR IS THE HANDLER'S: `assignee` holds a Nextcloud user id. The design draws the customer's initials, and a ticket holds its client as a reference without a name. THE COLOUR IS ON THE DEADLINE: late or due today is red (`lte 0`), due within two days is amber. How long a ticket has waited cannot be coloured, a date rule counts days until a date and a wait lies in the past. BOARD PqTickets: no menu per row (a row opens the ticket, where Edit and the rest live; copy and delete stay on the selection), and the footer says how the list is sorted.",
+			"_note": "The tickets list in the simple structure (openspec/changes/archive/2026-11-25-simple-contact-dashboard). No view is dropped: the four the page had keep their filter and gain a count, three join them, five show and the rest sit behind the overflow chip. `Waiting for me`, `New` and `Waiting for customer` use the same filters as the dashboard stats that link here. THE AVATAR IS THE HANDLER'S: `assignee` holds a Nextcloud user id. The design draws the customer's initials, and a ticket holds its client as a reference without a name. THE COLOUR IS ON THE DEADLINE: late or due today is red (`lte 0`), due within two days is amber. How long a ticket has waited cannot be coloured, a date rule counts days until a date and a wait lies in the past. BOARD PqTickets: no menu per row (a row opens the ticket, where Edit and the rest live; copy and delete stay on the selection), and the footer says how the list is sorted. Board PqContactMoments draws each column at its own width, the table wider than its card and scrolling sideways (1305px). Without the widths the fitted board table split 1102px evenly and cut the status pill ('In behandeling'), the channel and the time, and broke 'Terugbelverzoek' mid-word (live-pipelinq-2, 6 Dec 2026).",
 			"config": {
 				"createModal": "RequestCreateDialog",
 				"quickFilterMaxVisible": 6,
@@ -3971,7 +3971,6 @@
 								"label": "Log contact"
 							}
 						],
-						"_columnWidthsNote": "Board PqContactMoments draws each column at its own width, the table wider than its card and scrolling sideways (1305px). Without the widths the fitted board table split 1102px evenly and cut the status pill ('In behandeling'), the channel and the time, and broke 'Terugbelverzoek' mid-word (live-pipelinq-2, 6 Dec 2026).",
 						"columns": [
 							{
 								"key": "title",
@@ -4888,7 +4887,7 @@
 		},
 		{
 			"id": "Clients",
-			"_note": "The Organisations entry opens this list with ?type=organization; the preset gives that view the columns, lenses and copy of board PqOrganisations. Open cases counts the client's requests that became a case (status converted); open tickets counts its requests and complaints that are new, in progress or waiting on the customer; last contact is its newest contact moment. The board's With open case chip is not drawn: a lens filters clients by their own fields and cannot ask about their tickets.",
+			"_note": "The Organisations entry opens this list with ?type=organization; the preset gives that view the columns, lenses and copy of board PqOrganisations. Open cases counts the client's requests that became a case (status converted); open tickets counts its requests and complaints that are new, in progress or waiting on the customer; last contact is its newest contact moment. The board's With open case chip is not drawn: a lens filters clients by their own fields and cannot ask about their tickets. Each column carries the width its values need (board PqOrganisations: 217/130/152/116/114/120/143); the fitted board table otherwise gave every column 122px and cut the legal form ('Besloten vennootschap') and the last contact (live-pipelinq-2, 6 Dec 2026).",
 			"config": {
 				"queryPresets": [
 					{
@@ -4944,7 +4943,6 @@
 								"showCount": true
 							}
 						],
-						"_columnWidthsNote": "Each column carries the width its values need (board PqOrganisations: 217/130/152/116/114/120/143); the fitted board table otherwise gave every column 122px and cut the legal form ('Besloten vennootschap') and the last contact (live-pipelinq-2, 6 Dec 2026).",
 						"columns": [
 							{
 								"key": "name",
