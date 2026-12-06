@@ -18,7 +18,8 @@
 							"y": 40
 						},
 						"config": {
-							"cron": "0 7 * * *"
+							"cron": "0 7 * * *",
+							"runAs": "{{cast:marleen.uid}}"
 						}
 					},
 					{
@@ -32,16 +33,12 @@
 						"config": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": "slaDeadline == tomorrow and status != 'resolved'"
-						}
-					},
-					{
-						"id": "elk",
-						"type": "openregister.iterate",
-						"name": "Voor elk ticket",
-						"position": {
-							"x": 40,
-							"y": 280
+							"filters": {
+								"status": {
+									"ne": "resolved"
+								}
+							},
+							"fanOut": true
 						}
 					},
 					{
@@ -53,7 +50,11 @@
 							"y": 400
 						},
 						"config": {
-							"to": "assignee"
+							"recipients": [
+								"{{ assignee }}"
+							],
+							"title": "Termijn verloopt morgen",
+							"message": "De termijn van dit ticket verloopt morgen."
 						}
 					},
 					{
@@ -72,16 +73,12 @@
 						"to": "zoeken"
 					},
 					{
-						"from": "zoeken",
-						"to": "elk"
-					},
-					{
-						"from": "elk",
-						"to": "herinneren"
-					},
-					{
 						"from": "herinneren",
 						"to": "end"
+					},
+					{
+						"from": "zoeken",
+						"to": "herinneren"
 					}
 				]
 			}
@@ -117,9 +114,6 @@
 							"x": 40,
 							"y": 160
 						},
-						"config": {
-							"field": "soort"
-						},
 						"exits": [
 							{
 								"id": "woo",
@@ -132,24 +126,13 @@
 					},
 					{
 						"id": "zaak",
-						"type": "openregister.object-write",
+						"type": "pipelinq.convert-to-woo-request",
 						"name": "Woo-verzoek aanmaken in dossiq",
 						"position": {
 							"x": 40,
 							"y": 280
 						},
-						"config": {
-							"target": "dossiq"
-						}
-					},
-					{
-						"id": "koppelen",
-						"type": "openregister.link-object",
-						"name": "Zaak aan het ticket koppelen",
-						"position": {
-							"x": 40,
-							"y": 400
-						}
+						"config": {}
 					},
 					{
 						"id": "end",
@@ -178,10 +161,6 @@
 					},
 					{
 						"from": "zaak",
-						"to": "koppelen"
-					},
-					{
-						"from": "koppelen",
 						"to": "end"
 					}
 				]
@@ -218,9 +197,6 @@
 							"x": 40,
 							"y": 160
 						},
-						"config": {
-							"field": "soort"
-						},
 						"exits": [
 							{
 								"id": "melding",
@@ -240,7 +216,19 @@
 							"y": 280
 						},
 						"config": {
-							"field": "category"
+							"rules": [
+								{
+									"output": "categorie",
+									"condition": {
+										"!!": [
+											{
+												"var": "category"
+											}
+										]
+									}
+								}
+							],
+							"default": "zonder-categorie"
 						}
 					},
 					{
@@ -252,8 +240,8 @@
 							"y": 400
 						},
 						"config": {
-							"fields": {
-								"queue": "team"
+							"set": {
+								"queue_name": "{{ category }}"
 							}
 						}
 					},
@@ -284,11 +272,17 @@
 					},
 					{
 						"from": "route",
-						"to": "toewijzen"
+						"to": "toewijzen",
+						"fromExit": "categorie"
 					},
 					{
 						"from": "toewijzen",
 						"to": "end"
+					},
+					{
+						"from": "route",
+						"to": "end",
+						"fromExit": "zonder-categorie"
 					}
 				]
 			}
@@ -326,16 +320,32 @@
 						},
 						"config": {
 							"register": "pipelinq",
-							"schema": "client"
+							"schema": "client",
+							"filters": {
+								"phone": "{{ from_number }}"
+							},
+							"limit": 1,
+							"output": "inwoner"
 						}
 					},
 					{
 						"id": "koppelen",
-						"type": "openregister.link-object",
+						"type": "openregister.object-write",
 						"name": "Contactmoment aan de klant koppelen",
 						"position": {
 							"x": 40,
 							"y": 280
+						},
+						"config": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"operation": "update",
+							"match": {
+								"uuid": "{{ id }}"
+							},
+							"fields": {
+								"client": "{{ inwoner.0.id }}"
+							}
 						}
 					},
 					{
@@ -381,7 +391,8 @@
 							"y": 40
 						},
 						"config": {
-							"cron": "0 8 * * 1-5"
+							"cron": "0 8 * * 1-5",
+							"runAs": "{{cast:marleen.uid}}"
 						}
 					},
 					{
@@ -395,16 +406,13 @@
 						"config": {
 							"register": "pipelinq",
 							"schema": "ticket",
-							"filter": "ticketType == 'complaint' and status != 'resolved'"
-						}
-					},
-					{
-						"id": "elk",
-						"type": "openregister.iterate",
-						"name": "Voor elke klacht",
-						"position": {
-							"x": 40,
-							"y": 280
+							"filters": {
+								"ticketType": "complaint",
+								"status": {
+									"ne": "resolved"
+								}
+							},
+							"fanOut": true
 						}
 					},
 					{
@@ -416,7 +424,11 @@
 							"y": 400
 						},
 						"config": {
-							"to": "zuiddrecht-teamleiders"
+							"recipients": [
+								"zuiddrecht-teamleiders"
+							],
+							"title": "Klacht ouder dan vijf werkdagen",
+							"message": "Deze klacht staat al vijf werkdagen open zonder oplossing."
 						}
 					},
 					{
@@ -435,16 +447,12 @@
 						"to": "zoeken"
 					},
 					{
-						"from": "zoeken",
-						"to": "elk"
-					},
-					{
-						"from": "elk",
-						"to": "teamleider"
-					},
-					{
 						"from": "teamleider",
 						"to": "end"
+					},
+					{
+						"from": "zoeken",
+						"to": "teamleider"
 					}
 				],
 				"runs": [
@@ -491,9 +499,6 @@
 							"x": 40,
 							"y": 160
 						},
-						"config": {
-							"field": "status"
-						},
 						"exits": [
 							{
 								"id": "ja",
@@ -513,7 +518,7 @@
 							"y": 280
 						},
 						"config": {
-							"for": "P2D"
+							"for": "2 days"
 						}
 					},
 					{
@@ -525,7 +530,12 @@
 							"y": 400
 						},
 						"config": {
-							"template": "Hoe hebben we u geholpen?"
+							"recipients": [
+								"{{ reporterEmail }}"
+							],
+							"externalRecipients": "object",
+							"subject": "Hoe hebben we je geholpen?",
+							"body": "Je vraag aan de gemeente Zuiddrecht is afgehandeld. Wil je ons laten weten hoe je geholpen bent? Antwoord op deze e-mail."
 						}
 					},
 					{
@@ -581,7 +591,8 @@
 							"y": 40
 						},
 						"config": {
-							"cron": "30 7 * * 1"
+							"cron": "30 7 * * 1",
+							"runAs": "{{cast:marleen.uid}}"
 						}
 					},
 					{
@@ -606,8 +617,11 @@
 							"y": 280
 						},
 						"config": {
-							"template": "Weekoverzicht",
-							"to": "zuiddrecht-teamleiders"
+							"recipients": [
+								"zuiddrecht-teamleiders"
+							],
+							"subject": "Weekoverzicht",
+							"body": "Het overzicht van de tickets van vorige week staat klaar in Pipelinq."
 						}
 					},
 					{
@@ -653,7 +667,8 @@
 							"y": 40
 						},
 						"config": {
-							"cron": "0 9 * * *"
+							"cron": "0 9 * * *",
+							"runAs": "{{cast:marleen.uid}}"
 						}
 					},
 					{
@@ -666,16 +681,8 @@
 						},
 						"config": {
 							"register": "pipelinq",
-							"schema": "appointmentBooking"
-						}
-					},
-					{
-						"id": "elk",
-						"type": "openregister.iterate",
-						"name": "Voor elke afspraak",
-						"position": {
-							"x": 40,
-							"y": 280
+							"schema": "appointmentBooking",
+							"fanOut": true
 						}
 					},
 					{
@@ -687,7 +694,11 @@
 							"y": 400
 						},
 						"config": {
-							"template": "Afspraakherinnering"
+							"recipients": [
+								"{{ assignee }}"
+							],
+							"subject": "Afspraakherinnering",
+							"body": "Je hebt morgen een afspraak. Je vindt hem in Pipelinq onder Afspraken."
 						}
 					},
 					{
@@ -706,16 +717,12 @@
 						"to": "zoeken"
 					},
 					{
-						"from": "zoeken",
-						"to": "elk"
-					},
-					{
-						"from": "elk",
-						"to": "mail"
-					},
-					{
 						"from": "mail",
 						"to": "end"
+					},
+					{
+						"from": "zoeken",
+						"to": "mail"
 					}
 				],
 				"publish": false

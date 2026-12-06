@@ -32,9 +32,6 @@
 							"x": 196,
 							"y": 260
 						},
-						"config": {
-							"field": "soort"
-						},
 						"exits": [
 							{
 								"id": "verzoek",
@@ -55,7 +52,12 @@
 							"y": 40
 						},
 						"config": {
-							"template": "Ontvangstbevestiging"
+							"recipients": [
+								"{{ reporterEmail }}"
+							],
+							"externalRecipients": "object",
+							"subject": "Ontvangstbevestiging",
+							"body": "We hebben je melding ontvangen. Je vindt hem ook op Mijn Zuiddrecht. We laten je weten wanneer we hem hebben opgepakt."
 						}
 					},
 					{
@@ -67,7 +69,16 @@
 							"y": 40
 						},
 						"config": {
-							"target": "berichtenbox"
+							"register": "pipelinq",
+							"schema": "ticket",
+							"operation": "update",
+							"match": {
+								"uuid": "{{ id }}"
+							},
+							"fields": {
+								"portalSender": "Gemeente Zuiddrecht",
+								"portalTab": "Meldingen"
+							}
 						}
 					},
 					{
@@ -79,8 +90,7 @@
 							"y": 480
 						},
 						"config": {
-							"for": "P2D",
-							"businessDays": true
+							"for": "2 weekdays"
 						}
 					},
 					{
@@ -110,7 +120,11 @@
 							"y": 700
 						},
 						"config": {
-							"to": "assignee"
+							"recipients": [
+								"{{ assignee }}"
+							],
+							"title": "Verzoek nog niet beantwoord",
+							"message": "Dit verzoek staat al twee werkdagen open. Beantwoord het of geef het door."
 						}
 					},
 					{
