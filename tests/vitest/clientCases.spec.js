@@ -39,7 +39,8 @@ describe('ClientDetail cases', () => {
 		expect(content.meta.parts.map((part) => nl[part] || part)).toEqual(['{identifier}', '{caseTypeTitle}', 'behandelaar {assigneeName}'])
 		expect(content.pill).toEqual({ field: 'statusName', variant: 'purple', colorField: 'statusColour' })
 		expect(content.trailing.map((part) => nl[part])).toEqual(['Klaar {endDate|date}', 'Uiterlijk {deadline|date}'])
-		expect(nl[content.headerLink.label]).toBe('Alle {total} zaken bekijken')
+		// The link says one zaak in the singular and leaves out 'Alle' for it (#4689).
+		expect(nl[content.headerLink.label]).toBe('{total||Alle }{total} {total|zaak|zaken} bekijken')
 	})
 
 	it('opens the Cases tab from the overview card, the tab after Overview', () => {
