@@ -10988,6 +10988,7 @@
         "{count} recipient": "{count} recipient",
         "{count} recipients": "{count} recipients",
         "{when}, {count} card updated": "{when}, {count} card updated",
-        "{when}, {count} cards updated": "{when}, {count} cards updated"
+        "{when}, {count} cards updated": "{when}, {count} cards updated",
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
     }
 }

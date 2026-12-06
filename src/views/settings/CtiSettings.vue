@@ -170,6 +170,11 @@ export default {
 				this.config = { ...this.config, ...saved }
 				showSuccess(t('pipelinq', 'CTI configuration saved.'))
 			} catch (e) {
+				// 422: the server stored nothing (schema check or missing register).
+				if (e?.response?.status === 422) {
+					showError(t('pipelinq', 'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.'))
+					return
+				}
 				showError(
 					t('pipelinq', 'Failed to save CTI config: {error}', {
 						error: e.message || 'network error',

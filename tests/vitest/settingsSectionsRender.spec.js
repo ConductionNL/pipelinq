@@ -132,6 +132,19 @@ describe('CtiSettings', () => {
 		expect(toasts.showSuccess).toHaveBeenCalledWith('CTI configuration saved.')
 	})
 
+	it('says the configuration was not saved when the server stored nothing (422)', async () => {
+		cti.getConfig.mockResolvedValueOnce(null)
+		cti.updateConfig.mockRejectedValueOnce(Object.assign(new Error('Request failed with status code 422'), { response: { status: 422 } }))
+		const wrapper = mount(CtiSettings, mountOptions)
+		await flushPromises()
+		toasts.showSuccess.mockClear()
+		await wrapper.findAll('button').find((b) => b.text() === 'Save').trigger('click')
+		await flushPromises()
+		expect(toasts.showSuccess).not.toHaveBeenCalled()
+		expect(toasts.showError).toHaveBeenCalledWith('The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.')
+		expect(wrapper.vm.saving).toBe(false)
+	})
+
 	it('shows the result of a connection test under the form', async () => {
 		cti.getConfig.mockResolvedValueOnce({})
 		cti.testConnection.mockResolvedValueOnce({ ok: false, message: 'timeout' })

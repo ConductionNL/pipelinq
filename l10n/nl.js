@@ -10842,7 +10842,8 @@ OC.L10N.register(
         "{count} recipient": "{count} ontvanger",
         "{count} recipients": "{count} ontvangers",
         "{when}, {count} card updated": "{when}, {count} kaart bijgewerkt",
-        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt"
+        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt",
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
     },
     "nplurals=2; plural=(n != 1);"
 )
