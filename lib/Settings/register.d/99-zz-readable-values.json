@@ -143,6 +143,31 @@
             }
           }
         }
+      },
+      "ticket": {
+        "slug": "ticket",
+        "properties": {
+          "channel": {
+            "x-enum-labels": {
+              "phone": "Phone",
+              "telefoon": "Phone",
+              "email": "Email",
+              "web": "Web form",
+              "web-form": "Web form",
+              "website": "Web form",
+              "portal": "Online",
+              "balie": "Counter",
+              "counter": "Counter",
+              "chat": "Chat",
+              "brief": "Letter",
+              "letter": "Letter",
+              "post": "Post",
+              "sms": "SMS",
+              "whatsapp": "WhatsApp",
+              "social": "Social media"
+            }
+          }
+        }
       }
     }
   }
