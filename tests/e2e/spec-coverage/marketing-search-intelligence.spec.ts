@@ -214,11 +214,17 @@ test.describe('Search intelligence pages', () => {
 
 		// The page is the board index over the stored socialConnection rows
 		// (board PqConnectionCheck, board-look spec): one read of that
-		// collection, never a network call per client.
+		// collection, never a network call per client. The object store reads
+		// a collection's facets apart from its rows, as a one-row `_facets`
+		// read beside the row read (nextcloud-vue useObjectStore); that read
+		// counts no clients and is left out of the count.
 		const requests: string[] = []
 		page.on('request', (request) => {
 			const url = request.url()
-			if (url.includes('/objects/pipelinq/socialConnection') || url.includes('/api/marketing/connection-audit')) {
+			const isAudit =
+				url.includes('/objects/pipelinq/socialConnection') ||
+				url.includes('/api/marketing/connection-audit')
+			if (isAudit && !new URL(url).searchParams.has('_facets')) {
 				requests.push(url)
 			}
 		})
