@@ -92,9 +92,14 @@ test.describe('My work: Upcoming meetings', () => {
 	test.setTimeout(120_000)
 
 	test.beforeAll(async () => {
+		// Without its own empty storage state the context inherits the suite's
+		// signed-in session, and Nextcloud answers by that session before the
+		// credentials: mid-suite that session can be stale, and the colleague
+		// create was refused 403 (it passed when run alone). Same as team-scope.
 		api = await request.newContext({
 			baseURL: resolveBaseUrl(),
-			httpCredentials: ADMIN,
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { ...ADMIN, send: 'always' },
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 		})
 		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization', contactsUid: `e2e-meetings-${RUN}` } })
