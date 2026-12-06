@@ -62,7 +62,7 @@
 				<dt>{{ t('pipelinq', 'Last time') }}</dt>
 				<dd>{{ lastRunText }}</dd>
 				<dt>{{ t('pipelinq', 'Linked') }}</dt>
-				<dd>{{ t('pipelinq', '{linked} of {scanned} mails in the last run', { linked: status.linked, scanned: status.scanned }) }}</dd>
+				<dd>{{ n('pipelinq', '{linked} of {scanned} mail in the last run', '{linked} of {scanned} mails in the last run', status.scanned, { linked: status.linked, scanned: status.scanned }) }}</dd>
 				<dt>{{ t('pipelinq', 'Last error') }}</dt>
 				<dd>{{ status.error || t('pipelinq', 'none') }}</dd>
 			</dl>
@@ -249,7 +249,7 @@ export default {
 				const response = await axios.post(generateUrl(`${BASE}/trigger`))
 				const linked = Number(response.data?.linked) || 0
 				const scanned = Number(response.data?.scanned) || 0
-				showSuccess(this.t('pipelinq', '{linked} of {scanned} mails linked.', { linked, scanned }))
+				showSuccess(this.n('pipelinq', '{linked} of {scanned} mail linked.', '{linked} of {scanned} mails linked.', scanned, { linked, scanned }))
 				const status = await axios.get(generateUrl(`${BASE}/status`))
 				this.applyStatus(status.data)
 			} catch {

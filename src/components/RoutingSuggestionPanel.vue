@@ -214,9 +214,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-6
 		 */
 		workloadTitle(suggestion) {
-			return this.t('pipelinq', '{n} of {max} items', {
+			const max = suggestion.maxConcurrent || 10
+			return this.n('pipelinq', '{n} of {max} item', '{n} of {max} items', max, {
 				n: suggestion.workload || 0,
-				max: suggestion.maxConcurrent || 10,
+				max,
 			})
 		},
 	},

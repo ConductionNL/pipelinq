@@ -83,7 +83,7 @@ function partialDetail(job) {
 	const files = Number(job.lastRunFiles) || 0
 	const expected = Number(job.lastRunFilesExpected) || 0
 	return expected > 0
-		? t('pipelinq', '{files} of {expected} files', { files, expected })
+		? n('pipelinq', '{files} of {expected} file', '{files} of {expected} files', expected, { files, expected })
 		: n('pipelinq', '{count} file', '{count} files', files, { count: files })
 }
 

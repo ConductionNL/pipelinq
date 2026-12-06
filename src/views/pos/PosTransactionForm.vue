@@ -146,7 +146,7 @@
 				<CnDetailCard
 					v-if="selectedCustomer"
 					:title="t('pipelinq', 'Purchase history')"
-					:subtitle="t('pipelinq', '{name}, latest {count} transactions', { name: selectedCustomer.name, count: recentHistory.length })">
+					:subtitle="n('pipelinq', '{name}, latest {count} transaction', '{name}, latest {count} transactions', recentHistory.length, { name: selectedCustomer.name, count: recentHistory.length })">
 					<CnDataTable
 						v-if="recentHistory.length"
 						framed

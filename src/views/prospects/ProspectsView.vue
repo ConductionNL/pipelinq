@@ -300,10 +300,11 @@ export default {
 		 * @spec openspec/specs/prospect-discovery/spec.md
 		 */
 		headerLine() {
+			const total = (this.prospectStore.prospects || []).length
 			const parts = [
-				t('pipelinq', '{shown} of {total} companies from the KVK register that fit your profile', {
+				n('pipelinq', '{shown} of {total} company from the KVK register that fits your profile', '{shown} of {total} companies from the KVK register that fit your profile', total, {
 					shown: this.sortedProspects.length,
-					total: (this.prospectStore.prospects || []).length,
+					total,
 				}),
 				t('pipelinq', 'best first'),
 			]
