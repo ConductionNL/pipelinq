@@ -153,9 +153,10 @@ class DashboardWidgetLoadTest extends TestCase {
 	}//end queuedScripts()
 
 	/**
-	 * load() queues only the widget's own entry, with the app's translations,
-	 * after core, plus the widget stylesheet: no shared chunk and no
-	 * nextcloud-vue stylesheet on a Dashboard that may not show the widget.
+	 * load() queues only the widget's own registrar, after core, plus the widget
+	 * stylesheet: no shared chunk, no nextcloud-vue stylesheet and no pipelinq
+	 * translation catalogue on a Dashboard that may not show the widget. The
+	 * registrar loads the catalogue itself when the widget is drawn.
 	 *
 	 * @param string $class The widget class.
 	 * @param string $entry The widget's script entry.
@@ -169,12 +170,12 @@ class DashboardWidgetLoadTest extends TestCase {
 		$widget->load();
 
 		$this->assertSame(
-			['pipelinq/js/pipelinq-' . $entry],
+			['pipelinq/js/pipelinq-' . $entry . AbstractPipelinqWidget::SCRIPT_SUFFIX],
 			$this->queuedScripts()
 		);
 
 		$scripts = (new ReflectionProperty(Util::class, 'scripts'))->getValue();
-		$this->assertCount(expectedCount: 1, haystack: array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
+		$this->assertCount(expectedCount: 0, haystack: array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
 
 		$deps = (new ReflectionProperty(Util::class, 'scriptDeps'))->getValue();
 		$this->assertArrayHasKey('pipelinq', $deps);
@@ -194,8 +195,8 @@ class DashboardWidgetLoadTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'pipelinq/js/pipelinq-myLeadsWidget',
-				'pipelinq/js/pipelinq-dealsOverviewWidget',
+				'pipelinq/js/pipelinq-myLeadsWidget' . AbstractPipelinqWidget::SCRIPT_SUFFIX,
+				'pipelinq/js/pipelinq-dealsOverviewWidget' . AbstractPipelinqWidget::SCRIPT_SUFFIX,
 			],
 			$this->queuedScripts()
 		);

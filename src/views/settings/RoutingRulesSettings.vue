@@ -10,7 +10,7 @@
   - on, and every save updates and publishes it. OpenRegister refuses a table
   - it cannot run and the refusal is shown as it comes.
   -
-  - @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+  - @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
   -->
 <template>
 	<NcSettingsSection
@@ -188,7 +188,7 @@ export default {
 		 *
 		 * @return {Array<{row: number, problem: string}>} The problems.
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		problems() {
 			return rowProblems(this.rows)
@@ -199,7 +199,7 @@ export default {
 		 *
 		 * @return {Array<string>} One sentence per problem.
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		problemTexts() {
 			return this.problems.map(({ row, problem }) => (problem === 'no-condition'
@@ -221,7 +221,7 @@ export default {
 		 * @param {string} path The path under /api/flows.
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		flowUrl(path = '') {
 			return generateUrl('/apps/openregister/api/flows' + path)
@@ -232,7 +232,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		async load() {
 			this.loading = true
@@ -256,7 +256,7 @@ export default {
 		 * @param {string} value The new value.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		update(index, key, value) {
 			this.saved = false
@@ -268,7 +268,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		add() {
 			this.saved = false
@@ -282,7 +282,7 @@ export default {
 		 * @param {number} step -1 for up, 1 for down.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		move(index, step) {
 			this.saved = false
@@ -295,7 +295,7 @@ export default {
 		 * @param {number} index The rule.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		remove(index) {
 			this.saved = false
@@ -309,7 +309,7 @@ export default {
 		 * @param {string} id The flow's encoded uuid.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		async makeEditable(id) {
 			let lifecycle = this.flow.lifecycleStatus ?? null
@@ -330,7 +330,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
 		 */
 		async save() {
 			if (this.problems.length > 0) {

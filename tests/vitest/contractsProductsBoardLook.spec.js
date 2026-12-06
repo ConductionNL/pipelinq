@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The contract and product pages as the PqContracten, PqContract,
- * PqProducten and PqProduct boards draw them.
+ * The contract and product pages as the PqContracts, PqContract,
+ * PqProducts and PqProduct boards draw them.
  *
  * @spec openspec/specs/product-catalog/spec.md
  */

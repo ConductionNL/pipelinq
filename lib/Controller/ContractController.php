@@ -4,13 +4,15 @@
  * Pipelinq ContractController.
  *
  * Exposes ONLY the app-logic operations that plain OpenRegister CRUD cannot do
- * (ADR-022): guarded lifecycle transitions, contract numbering, successor
- * drafting, and recurring-revenue metrics. Plain contract reads/writes go
+ * (ADR-022): contract numbering, a contract's figures and recurring-revenue
+ * metrics. Lifecycle moves (activate, renew, cancel, ...) run through
+ * OpenRegister's object actions on the salesContract lifecycle; renewing
+ * drafts the successor through RenewedContractSuccessorAction. Plain contract reads/writes go
  * through OpenRegister directly via the frontend `useObjectStore`.
  *
  * Every mutating endpoint loads the target contract, verifies the caller is the
  * owner or an admin/sales-group member (per-object authorization — no IDOR,
- * ADR-005 Rule 3), then applies the guarded transition.
+ * ADR-005 Rule 3).
  *
  * @category Controller
  * @package  OCA\Pipelinq\Controller
@@ -31,7 +33,6 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ContractFiguresServiceInterface;
@@ -145,7 +146,7 @@ class ContractController extends Controller {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
 	private function withContractDefaults(array $body, string $uid): array {
 		if (trim((string)($body['ownerId'] ?? '')) === '') {
@@ -167,7 +168,7 @@ class ContractController extends Controller {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
 	private function withTermDefaults(array $body): array {
 		if (trim((string)($body['startDate'] ?? '')) === '') {
@@ -180,88 +181,6 @@ class ContractController extends Controller {
 
 		return $body;
 	}//end withTermDefaults()
-
-	/**
-	 * Apply a guarded lifecycle transition to a contract.
-	 *
-	 * Loads the contract by id, authorizes the caller (owner or privileged
-	 * group — no IDOR), validates the transition through ContractService, and
-	 * persists it. A won renewal (`renewed`) drafts a successor contract.
-	 *
-	 * @param string $id The contract UUID.
-	 *
-	 * @return JSONResponse The updated contract or an error.
-	 *
-	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-lifecycle-management
-	 */
-	#[NoAdminRequired]
-	public function transition(string $id): JSONResponse {
-		$uid = $this->privilege->actingUserId();
-		if ($uid === '') {
-			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		$contract = $this->loadContract(id: $id);
-		if ($contract === null) {
-			return new JSONResponse(['message' => 'Contract not found'], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($this->isAuthorized(uid: $uid, contract: $contract) === false) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $this->applyTransition(id: $id, contract: $contract);
-	}//end transition()
-
-	/**
-	 * Validate and persist the requested transition on an authorised contract.
-	 *
-	 * @param string              $id       The contract UUID.
-	 * @param array<string,mixed> $contract The contract.
-	 *
-	 * @return JSONResponse The updated contract or an error.
-	 */
-	private function applyTransition(string $id, array $contract): JSONResponse {
-		$newStatus = (string)$this->request->getParam('status', '');
-		$reason = (string)$this->request->getParam('cancellationReason', '');
-
-		if ($reason !== '') {
-			$contract['cancellationReason'] = $reason;
-		}
-
-		try {
-			$this->contractService->assertTransitionAllowed($contract, $newStatus, false);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_UNPROCESSABLE_ENTITY);
-		}
-
-		return $this->saveTransition(id: $id, contract: $contract, newStatus: $newStatus);
-	}//end applyTransition()
-
-	/**
-	 * Save the new status; a won renewal also drafts the successor.
-	 *
-	 * @param string              $id        The contract UUID.
-	 * @param array<string,mixed> $contract  The contract.
-	 * @param string              $newStatus The allowed new status.
-	 *
-	 * @return JSONResponse The updated contract or an error.
-	 */
-	private function saveTransition(string $id, array $contract, string $newStatus): JSONResponse {
-		$contract['status'] = $newStatus;
-		$saved = $this->contractService->save($contract, $id);
-		if ($saved === null) {
-			return new JSONResponse(['message' => 'Failed to save contract'], Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		// A manually-applied `renewed` transition also drafts the successor.
-		if ($newStatus === 'renewed') {
-			$successor = $this->contractService->buildSuccessorDraft($saved);
-			$this->contractService->save($successor, null);
-		}
-
-		return new JSONResponse($saved);
-	}//end saveTransition()
 
 	/**
 	 * The figures a contract's page shows: monthly and annual value, the

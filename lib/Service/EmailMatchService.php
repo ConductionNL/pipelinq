@@ -253,7 +253,7 @@ class EmailMatchService implements EmailMatchServiceInterface {
 	 *
 	 * @return int 1 when the leaf held no link for the message on that object before, else 0.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 	 */
 	public function linkMessageTo(MailMessageKey $message, string $uid, string $objectId, string $schemaKey): int {
 		$leaf = $this->emailLeaf();

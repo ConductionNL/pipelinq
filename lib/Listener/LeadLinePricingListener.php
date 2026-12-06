@@ -51,7 +51,7 @@ class LeadLinePricingListener implements IEventListener {
 	 * @param LeadLineVariantCheck $variants  Refuses a variant code the product lacks.
 	 *
 	 * @spec openspec/changes/products-price-lists/tasks.md#task-1.4
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	public function __construct(
 		private readonly LeadLinePricer $pricer,
@@ -90,7 +90,7 @@ class LeadLinePricingListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/products-price-lists/specs/product-price-lists/spec.md#requirement-a-quote-line-is-priced-from-the-matching-list-req-ppl-002
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	private function priceLine(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $entity, ?array $old): void {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'leadProduct_schema', '');

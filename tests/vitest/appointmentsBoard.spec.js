@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The appointments list and page as the PqAfspraken and PqAfspraak boards
+ * The appointments list and page as the PqAppointments and PqAppointment boards
  * draw them (openspec/changes/screens-appointments-board).
  */
 
@@ -30,7 +30,7 @@ describe('the appointments list', () => {
 	})
 })
 
-describe('the appointments list (pl2 PqAfspraken)', () => {
+describe('the appointments list (pl2 PqAppointments)', () => {
 	const config = page('Bookings').config
 
 	it('draws the board\'s page head: the title without an icon and Download with its icon', () => {

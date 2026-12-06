@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketContactLoggen: the contact log is its own dialog: the ticket
+ * Board PqTicketLogContact: the contact log is its own dialog: the ticket
  * it belongs to, the channel, inbound or outbound, the date and time filled
  * with now, the duration, the subject, the notes and the customer. It saves a
  * contact moment under the ticket, for the ticket's customer.
@@ -90,7 +90,7 @@ describe('ContactLogDialog', () => {
 		expect(w.emitted('close')).toHaveLength(1)
 	})
 
-	it('runs the duration as a clock and saves the time it shows (PqTicketContactLoggen)', async () => {
+	it('runs the duration as a clock and saves the time it shows (PqTicketLogContact)', async () => {
 		store.saveObject.mockClear()
 		const w = await open()
 		const clock = w.findComponent({ name: 'CnDurationField' })

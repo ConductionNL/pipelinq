@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The event's history as board PqEvenement words it: no reads, "Plaatsen
+ * The event's history as board PqEvent words it: no reads, "Plaatsen
  * verhoogd van 60 naar 80", "Joke van Dam staat op de wachtlijst", the side
  * card the newest four.
  *
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const read = (path) => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
 const page = read('src/manifest.d/78-campaign-events.json').pages.find((p) => p.id === 'CampaignEventDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('event history in words', () => {
 	for (const id of ['event-history', 'event-side-history']) {

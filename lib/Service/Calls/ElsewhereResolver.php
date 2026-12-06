@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -38,13 +38,18 @@ use Throwable;
  * `x-openregister-identifier` and answers only where the row lives and its
  * name. Without that seam (an older OpenRegister) there are no matches.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class ElsewhereResolver {
 	/**
 	 * OpenRegister's identifier match contract, looked up at run time.
 	 */
 	private const SEAM = 'OCA\\OpenRegister\\Contract\\IdentifierMatchInterface';
+
+	/**
+	 * The longest page url kept, the mirroredCall schema's bound.
+	 */
+	private const MAX_URL = 512;
 
 	/**
 	 * The semantic kinds a caller's row elsewhere implements.
@@ -74,7 +79,7 @@ class ElsewhereResolver {
 	 *
 	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function elsewhere(string $e164, array $identifiers): array {
 		$asked = $identifiers;
@@ -107,7 +112,8 @@ class ElsewhereResolver {
 	 */
 	private function match(object $seam, array $identifier): array {
 		try {
-			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS);
+			// The app id lets OpenRegister log a match on a reveal-only identifier (a BSN) against pipelinq.
+			$rows = $seam->findByIdentifier($identifier['kind'], $identifier['value'], self::KINDS, Application::APP_ID);
 		} catch (Throwable $e) {
 			$this->logger->warning('ElsewhereResolver: the identifier match failed', ['kind' => $identifier['kind'], 'exception' => $e->getMessage()]);
 			return [];
@@ -129,7 +135,7 @@ class ElsewhereResolver {
 	 *
 	 * @param mixed $row One answer of the identifier match.
 	 *
-	 * @return array{app: string, register: string, schema: string, id: string, name: string}|null
+	 * @return array{app: string, register: string, schema: string, id: string, name: string, url?: string}|null
 	 */
 	private static function matchOf(mixed $row): ?array {
 		if (is_array($row) === false) {
@@ -147,8 +153,31 @@ class ElsewhereResolver {
 			return null;
 		}
 
+		$url = self::pageOf(value: ($row['url'] ?? ''));
+		if ($url !== '') {
+			$match['url'] = $url;
+		}
+
 		return $match;
 	}//end matchOf()
+
+	/**
+	 * The owning app's page as OpenRegister answered it: a path on this
+	 * instance, '' for anything else (another host, a scheme, control characters).
+	 *
+	 * @param mixed $value The answered url.
+	 *
+	 * @return string
+	 */
+	private static function pageOf(mixed $value): string {
+		if (is_string($value) === false || mb_strlen($value) > self::MAX_URL
+			|| preg_match('#^/[^/\\\\]#', $value) !== 1 || preg_match('/[\x00-\x20\x7F]/', $value) !== 0
+		) {
+			return '';
+		}
+
+		return $value;
+	}//end pageOf()
 
 	/**
 	 * One line of text, without control characters, cut to the schema's bound.
@@ -177,10 +206,12 @@ class ElsewhereResolver {
 	 * @return object|null
 	 */
 	private function seam(): ?object {
-		if (interface_exists(self::SEAM) === false || $this->container->has(self::SEAM) === false) {
+		if (interface_exists(self::SEAM) === false) {
 			return null;
 		}
 
+		// Pipelinq's own container answers has() false for another app's
+		// service, while get() resolves it through the server container.
 		try {
 			$seam = $this->container->get(self::SEAM);
 		} catch (Throwable $e) {

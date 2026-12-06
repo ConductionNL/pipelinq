@@ -2,7 +2,7 @@
 
 ## Why
 
-The customer portal serves several portals from one install: each tenant has its own domain, colour and tabs (`portalTenantConfig`, one record per `tenantId`). The admin tab shows one tenant at a time behind a typed tenant id and a Load button, so an administrator cannot see which portals exist, which are live, or what residents did across them. The board PqBeheerPortaal draws the tab as an overview: a list of portals, the selected portal's form, the service account, and the latest portal actions with a link to the full audit log.
+The customer portal serves several portals from one install: each tenant has its own domain, colour and tabs (`portalTenantConfig`, one record per `tenantId`). The admin tab shows one tenant at a time behind a typed tenant id and a Load button, so an administrator cannot see which portals exist, which are live, or what residents did across them. The board PqAdminPortal draws the tab as an overview: a list of portals, the selected portal's form, the service account, and the latest portal actions with a link to the full audit log.
 
 ## What changes
 

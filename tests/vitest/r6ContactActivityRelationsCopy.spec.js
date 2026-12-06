@@ -97,8 +97,8 @@ const { default: MessagingConversationSection } =
 const ROOT = path.resolve(__dirname, '../..')
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8')
 const readJson = (...parts) => JSON.parse(read(...parts))
-const EN = readJson('l10n', 'en.json').translations
-const NL = readJson('l10n', 'nl.json').translations
+const EN = readJson('l10n', 'source', 'en.json').translations
+const NL = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * Deep-merge like ConfigFileLoaderService::deepMergeConfig: objects merge

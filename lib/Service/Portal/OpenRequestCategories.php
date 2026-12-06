@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\AppFramework\Http;
 /**
  * Reads the open categories from the ticket category vocabulary.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 final class OpenRequestCategories {
 	/**
@@ -55,7 +55,7 @@ final class OpenRequestCategories {
 	 *
 	 * @return array<int, array{key: string, name: string, description: string}> The categories.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function all(): array {
 		if ($this->reader->hasSchema(schemaKey: self::SCHEMA) === false) {
@@ -94,7 +94,7 @@ final class OpenRequestCategories {
 	 *
 	 * @throws PortalException 422 categoryNotAvailable for any other category.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function assertOpen(string $categoryId): void {
 		$open = array_column($this->all(), 'key');

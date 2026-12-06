@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use ReflectionMethod;
 /**
  * The recipient's page behind a booking link: the week, the form, the confirmation.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkPageController::class)]
 #[CoversClass(BookingLinkText::class)]
@@ -180,7 +180,7 @@ class BookingLinkPageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheWeekSaysAnEarlierAppointmentWasCancelled(): void {
 		$controller = $this->controller();

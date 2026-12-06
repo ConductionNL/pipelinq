@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
  */
 
 declare(strict_types=1);
@@ -213,4 +213,48 @@ class MirroredCallReaderTest extends TestCase {
 		$this->assertNull($this->reader()->openCallFor(agentId: 'noor', now: self::NOW));
 		$this->assertNull($this->world->actingUid());
 	}//end testARefusedReadGivesNoCall()
+	/**
+	 * The panel gets every open call of the agent, newest first, with the source's name, the case
+	 * references and the elsewhere matches, and never what the mirror resolved in pipelinq.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	public function testThePanelGetsTheAgentsOpenCallsNewestFirstWithoutWhatPipelinqResolved(): void {
+		$this->event(id: 'r1', callId: '41', kind: 'ringing', agentId: 'noor', ago: 60);
+		$this->event(id: 'r2', callId: '42', kind: 'ringing', agentId: 'noor', ago: 9, number: '+31301234567');
+		$this->event(id: 'r3', callId: '43', kind: 'ringing', agentId: 'henk', ago: 5);
+		$this->event(id: 'r4', callId: '40', kind: 'ringing', agentId: 'noor', ago: 30);
+		$this->event(id: 'e4', callId: '40', kind: 'ended', agentId: 'noor', ago: 20);
+		$this->store->rows['r1']['elsewhere'] = [
+			['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries',
+				'url' => '/apps/dossiq/contacts/req-1'],
+			['app' => '', 'id' => 'no-app'],
+			['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-2', 'name' => 'J. Bakker',
+				'url' => '//evil.example/x'],
+		];
+
+		$calls = $this->reader()->openCallsFor(agentId: 'noor', now: self::NOW);
+
+		$this->assertSame(['42', '41'], array_column($calls, 'callId'), 'Newest first; a colleague\'s and an ended call are left out.');
+		$this->assertSame('+31301234567', $calls[0]['fromNumber']);
+		$this->assertSame('Sanne de Vries', $calls[1]['callerName']);
+		$this->assertSame([['reference' => 'ZAAK-2026-0001', 'source' => 'dossiq']], $calls[1]['openCases']);
+		$this->assertSame(
+			[
+				['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-1', 'name' => 'S. de Vries',
+					'url' => '/apps/dossiq/contacts/req-1'],
+				['app' => 'dossiq', 'register' => 'zaken', 'schema' => 'requester', 'id' => 'req-2', 'name' => 'J. Bakker'],
+			],
+			$calls[1]['elsewhere'],
+			'A match without an app is dropped; the owning app\'s page is kept only as a path on this instance.'
+		);
+		foreach ($calls as $call) {
+			$this->assertArrayNotHasKey('inPipelinq', $call, 'What the mirror read without access checks is never handed on.');
+		}
+
+		$this->assertSame([], $this->reader()->openCallsFor(agentId: 'piet', now: self::NOW));
+		$this->assertSame('r2', $this->reader()->openCallFor(agentId: 'noor', now: self::NOW)['id'], 'The card still gets the newest.');
+	}//end testThePanelGetsTheAgentsOpenCallsNewestFirstWithoutWhatPipelinqResolved()
 }//end class

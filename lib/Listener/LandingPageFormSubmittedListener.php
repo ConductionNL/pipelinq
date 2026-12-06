@@ -44,7 +44,7 @@ use OCA\Pipelinq\Event\LandingPageFormSubmittedEvent;
 use OCA\Pipelinq\Kernel\Contracts\CampaignServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EventEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EventRegistrationServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Service\Marketing\EventRegistrationOutcome;
 use OCA\Pipelinq\Service\Marketing\SubmitterParties;
@@ -93,7 +93,7 @@ class LandingPageFormSubmittedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListObjectStoreInterface $store Register-scoped object access.
+	 * @param SystemObjectStoreInterface $store Register-scoped object access as the system account, access checks on.
 	 * @param CampaignServiceInterface $campaigns Resolves the campaign the form belongs to.
 	 * @param TouchpointServiceInterface $touchpoints The touchpoint log and its nonce guard.
 	 * @param LoggerInterface $logger Logger.
@@ -103,7 +103,7 @@ class LandingPageFormSubmittedListener implements IEventListener {
 	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
 	 */
 	public function __construct(
-		private ListObjectStoreInterface $store,
+		private SystemObjectStoreInterface $store,
 		private CampaignServiceInterface $campaigns,
 		private TouchpointServiceInterface $touchpoints,
 		private LoggerInterface $logger,

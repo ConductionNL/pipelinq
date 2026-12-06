@@ -258,7 +258,7 @@ describe('LetterFromTemplateModal', () => {
 	})
 })
 
-describe('LetterFromTemplateModal as board PqBriefOpstellen draws it', () => {
+describe('LetterFromTemplateModal as board PqComposeLetter draws it', () => {
 	it('names the client over the title and offers the client\'s tickets the letter is about', async () => {
 		api.fetchLetterTemplates.mockResolvedValue({ available: true, templates: [{ id: 'tpl-1', name: 'Uitnodiging gesprek vergunning' }] })
 		api.makeLetter.mockResolvedValue({ content: 'JVBERg==', filename: 'x.pdf', warnings: [], contactMomentId: 'cm-1' })

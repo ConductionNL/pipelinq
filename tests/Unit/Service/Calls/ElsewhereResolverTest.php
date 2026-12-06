@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../../Stubs/Contract/IdentifierMatchInterface.php';
  *
  * @covers \OCA\Pipelinq\Service\Calls\ElsewhereResolver
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class ElsewhereResolverTest extends TestCase {
 
@@ -43,9 +43,13 @@ class ElsewhereResolverTest extends TestCase {
 	 * @return ElsewhereResolver
 	 */
 	private function resolver(?IdentifierMatchInterface $seam): ElsewhereResolver {
+		// Like pipelinq's real app container: has() is false for another app's
+		// service, get() resolves it (measured live, NC 34 with OpenRegister).
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('has')->willReturn($seam !== null);
-		$container->method('get')->willReturn($seam);
+		$container->method('has')->willReturn(false);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($seam ?? throw new \RuntimeException('No service ' . $id))
+		);
 		return new ElsewhereResolver(container: $container, logger: new NullLogger());
 	}//end resolver()
 
@@ -71,17 +75,18 @@ class ElsewhereResolverTest extends TestCase {
 		$asked = [];
 		$seam  = $this->createMock(originalClassName: IdentifierMatchInterface::class);
 		$seam->method('findByIdentifier')->willReturnCallback(
-			function (string $kind, string $value, array $kinds) use (&$asked): array {
-				$asked[] = [$kind, $value, $kinds];
+			function (string $kind, string $value, array $kinds, string $callingApp='') use (&$asked): array {
+				$asked[] = [$kind, $value, $kinds, $callingApp];
 				return [];
 			}
 		);
 
 		$this->resolver(seam: $seam)->elsewhere(e164: self::PHONE, identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
 
+		// pipelinq names itself, so OpenRegister logs a BSN match against it.
 		$expected = [
-			['bsn', self::BSN, ElsewhereResolver::KINDS],
-			['phone', self::PHONE, ElsewhereResolver::KINDS],
+			['bsn', self::BSN, ElsewhereResolver::KINDS, 'pipelinq'],
+			['phone', self::PHONE, ElsewhereResolver::KINDS, 'pipelinq'],
 		];
 		$this->assertSame(expected: $expected, actual: $asked);
 	}//end testThePhoneAndEveryIdentifierAreAskedForAcrossRequesterAndCustomer()
@@ -108,6 +113,54 @@ class ElsewhereResolverTest extends TestCase {
 		$this->assertSame(expected: $expected, actual: $matches);
 		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode($matches));
 	}//end testAMatchKeepsWhereItLivesAndItsNameOnly()
+
+	/**
+	 * The owning app's page OpenRegister answered is kept, so the panel opens that app's own page.
+	 *
+	 * @return void
+	 */
+	public function testTheOwningAppsPageIsKept(): void {
+		$answer = self::answerWith(url: '/apps/dossiq/contacts/' . self::UUID);
+
+		$matches = $this->resolver(seam: $this->seamAnswering(rows: [$answer]))
+			->elsewhere(e164: '', identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
+
+		$this->assertSame(expected: '/apps/dossiq/contacts/' . self::UUID, actual: $matches[0]['url']);
+	}//end testTheOwningAppsPageIsKept()
+
+	/**
+	 * A page on another host, with a scheme or with control characters is not kept; the match stays.
+	 *
+	 * @return void
+	 */
+	public function testAPageOffThisInstanceIsDropped(): void {
+		$urls = ['https://evil.example/x', '//evil.example/x', '/apps/x' . "\n" . 'y', 'javascript:alert(1)', str_repeat('/a', 300)];
+		foreach ($urls as $url) {
+			$matches = $this->resolver(seam: $this->seamAnswering(rows: [self::answerWith(url: $url)]))
+				->elsewhere(e164: '', identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
+
+			$this->assertCount(expectedCount: 1, haystack: $matches);
+			$this->assertArrayNotHasKey(key: 'url', array: $matches[0], message: $url);
+		}
+	}//end testAPageOffThisInstanceIsDropped()
+
+	/**
+	 * An identifier match answer for dossiq's requester row with this page.
+	 *
+	 * @param string $url The answered page.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function answerWith(string $url): array {
+		return [
+			'app' => 'dossiq',
+			'register' => 'dossiq',
+			'schema' => 'brpPerson',
+			'id' => self::UUID,
+			'displayName' => 'Anna de Vries',
+			'url' => $url,
+		];
+	}//end answerWith()
 
 	/**
 	 * The same row found twice is one match; pipelinq's own rows and rows without an app or id are left out.

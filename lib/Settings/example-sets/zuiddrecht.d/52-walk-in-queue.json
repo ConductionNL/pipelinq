@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's walk-in queue in the Zuiddrecht set, as PqInloop draws it. It follows 41-appointments.json because each visitor names a service and a resource from there; the four visitors that were in the main file moved here for that reason. Joke Smit's parking permit, and 'Verhuizing doorgeven' and 'Afvalpas', are not services in the set, so those visitors keep Locatiebezoek or carry no serviceId.",
+	"$comment": "pipelinq's walk-in queue in the Zuiddrecht set, as PqWalkIn draws it. It follows 41-appointments.json because each visitor names a service and a resource from there; the four visitors that were in the main file moved here for that reason. Joke Smit's parking permit, and 'Verhuizing doorgeven' and 'Afvalpas', are not services in the set, so those visitors keep Locatiebezoek or carry no serviceId.",
 	"objects": [
 		{
 			"key": "walkin-anna",

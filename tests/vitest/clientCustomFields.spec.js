@@ -6,7 +6,7 @@
  * the client form and the client page without a release of pipelinq: every
  * runtime schema property pipelinq does not ship is offered as an added field.
  *
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -51,7 +51,7 @@ describe('customClientFields', () => {
 			name: { type: 'string', title: 'Name' },
 			email: { type: 'string' },
 			contractNumber: { type: 'string', title: 'Contract number', description: 'The framework contract.' },
-			employees: { type: 'integer', title: 'Employees' },
+			seats: { type: 'integer', title: 'Seats' },
 			vip: { type: 'boolean' },
 			tier: { type: 'string', title: 'Tier', enum: ['gold', 'silver'] },
 			reviewOn: { type: 'string', format: 'date', title: 'Review on' },
@@ -66,7 +66,7 @@ describe('customClientFields', () => {
 	it('offers every added single-value property in schema order, typed, and nothing pipelinq ships', () => {
 		expect(customClientFields(schema)).toEqual([
 			{ key: 'contractNumber', label: 'Contract number', kind: 'text', options: [], description: 'The framework contract.' },
-			{ key: 'employees', label: 'Employees', kind: 'number', options: [], description: '' },
+			{ key: 'seats', label: 'Seats', kind: 'number', options: [], description: '' },
 			{ key: 'vip', label: 'vip', kind: 'boolean', options: [], description: '' },
 			{ key: 'tier', label: 'Tier', kind: 'choice', options: ['gold', 'silver'], description: '' },
 			{ key: 'reviewOn', label: 'Review on', kind: 'date', options: [], description: '' },
@@ -82,23 +82,23 @@ describe('customClientFields', () => {
 describe('saving and showing the added fields', () => {
 	const fields = [
 		{ key: 'contractNumber', label: 'Contract number', kind: 'text' },
-		{ key: 'employees', label: 'Employees', kind: 'number' },
+		{ key: 'seats', label: 'Seats', kind: 'number' },
 		{ key: 'vip', label: 'VIP', kind: 'boolean' },
 	]
 
 	it('sends what was filled in, numbers as numbers, and leaves the rest out on a new client', () => {
-		expect(customFieldValuesToSave(fields, { contractNumber: 'RC-1', employees: '12', vip: false }, false))
-			.toEqual({ contractNumber: 'RC-1', employees: 12, vip: false })
-		expect(customFieldValuesToSave(fields, { contractNumber: ' ', employees: 'many' }, false)).toEqual({})
+		expect(customFieldValuesToSave(fields, { contractNumber: 'RC-1', seats: '12', vip: false }, false))
+			.toEqual({ contractNumber: 'RC-1', seats: 12, vip: false })
+		expect(customFieldValuesToSave(fields, { contractNumber: ' ', seats: 'many' }, false)).toEqual({})
 	})
 
 	it('clears an emptied field on an existing client', () => {
-		expect(customFieldValuesToSave(fields, { contractNumber: '' }, true)).toEqual({ contractNumber: null, employees: null, vip: null })
+		expect(customFieldValuesToSave(fields, { contractNumber: '' }, true)).toEqual({ contractNumber: null, seats: null, vip: null })
 	})
 
 	it('starts the form from the stored values', () => {
-		expect(customFieldValuesOf(fields, { contractNumber: 'RC-1', employees: 12 })).toEqual({ contractNumber: 'RC-1', employees: '12', vip: false })
-		expect(customFieldValuesOf(fields, null)).toEqual({ contractNumber: '', employees: '', vip: false })
+		expect(customFieldValuesOf(fields, { contractNumber: 'RC-1', seats: 12 })).toEqual({ contractNumber: 'RC-1', seats: '12', vip: false })
+		expect(customFieldValuesOf(fields, null)).toEqual({ contractNumber: '', seats: '', vip: false })
 	})
 
 	it('shows the fields that hold a value, a yes/no in words', () => {
@@ -107,8 +107,8 @@ describe('saving and showing the added fields', () => {
 			{ key: 'contractNumber', label: 'Contract number', value: 'RC-1' },
 			{ key: 'vip', label: 'VIP', value: 'Ja' },
 		])
-		expect(customFieldRows(fields, { employees: 0, vip: false }, t)).toEqual([
-			{ key: 'employees', label: 'Employees', value: '0' },
+		expect(customFieldRows(fields, { seats: 0, vip: false }, t)).toEqual([
+			{ key: 'seats', label: 'Seats', value: '0' },
 			{ key: 'vip', label: 'VIP', value: 'Nee' },
 		])
 		expect(customFieldRows(fields, {}, t)).toEqual([])

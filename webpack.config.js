@@ -60,29 +60,31 @@ webpackConfig.entry = {
 		import: path.join(__dirname, 'src', 'settings.js'),
 		filename: appId + '-settings.js',
 	},
+	// The six widget registrars: "l10n" in the file name makes Nextcloud add no
+	// catalogue with them (src/mountDashboardWidget.js loads it when a widget is drawn).
 	dealsOverviewWidget: {
 		import: path.join(__dirname, 'src', 'dealsOverviewWidget.js'),
-		filename: appId + '-dealsOverviewWidget.js',
+		filename: appId + '-dealsOverviewWidget-l10nOnDemand.js',
 	},
 	myLeadsWidget: {
 		import: path.join(__dirname, 'src', 'myLeadsWidget.js'),
-		filename: appId + '-myLeadsWidget.js',
+		filename: appId + '-myLeadsWidget-l10nOnDemand.js',
 	},
 	recentActivitiesWidget: {
 		import: path.join(__dirname, 'src', 'recentActivitiesWidget.js'),
-		filename: appId + '-recentActivitiesWidget.js',
+		filename: appId + '-recentActivitiesWidget-l10nOnDemand.js',
 	},
 	findClientWidget: {
 		import: path.join(__dirname, 'src', 'findClientWidget.js'),
-		filename: appId + '-findClientWidget.js',
+		filename: appId + '-findClientWidget-l10nOnDemand.js',
 	},
 	startRequestWidget: {
 		import: path.join(__dirname, 'src', 'startRequestWidget.js'),
-		filename: appId + '-startRequestWidget.js',
+		filename: appId + '-startRequestWidget-l10nOnDemand.js',
 	},
 	createLeadWidget: {
 		import: path.join(__dirname, 'src', 'createLeadWidget.js'),
-		filename: appId + '-createLeadWidget.js',
+		filename: appId + '-createLeadWidget-l10nOnDemand.js',
 	},
 	portal: {
 		import: path.join(__dirname, 'src', 'portal.js'),
@@ -104,6 +106,15 @@ webpackConfig.entry = {
 	mailAddIn: {
 		import: path.join(__dirname, 'src', 'mailAddIn.js'),
 		filename: appId + '-mailAddIn.js',
+	},
+	// On Mail's page: offers pipelinq's New ticket / New lead dialogs to
+	// OpenRegister's Mail panel (mail-new-ticket-or-lead). Tiny on purpose;
+	// the dialog itself is an on-demand chunk.
+	mailCreateDialog: {
+		import: path.join(__dirname, 'src', 'mail-create-dialog.js'),
+		// "l10n" in the name: Nextcloud adds no pipelinq catalogue to Mail's page
+		// with it; a dialog loads it when it opens.
+		filename: appId + '-mail-create-dialog-l10nOnDemand.js',
 	},
 }
 
@@ -249,8 +260,10 @@ webpackConfig.resolve.fallback = {
 // across every widget/page in the app.
 // Entries whose pages load no shared chunk: the web chat embed runs on somebody
 // else's page and its window in a frame of it; the Outlook add-in's task pane
-// (templates/mail-add-in.php) loads its own bundle only.
-const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn']
+// (templates/mail-add-in.php) loads its own bundle only; on Nextcloud Mail's
+// page only the mailCreateDialog entry is loaded (its @nextcloud/l10n import
+// resolves to nextcloud-vue's lean module, which -shared-nc-vue would take).
+const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn', 'mailCreateDialog']
 
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),

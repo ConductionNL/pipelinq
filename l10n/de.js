@@ -2169,7 +2169,6 @@ OC.L10N.register(
         "xWiki settings saved.": "xWiki-Einstellungen gespeichert.",
         "{count} hour(s)": "{count} Stunde(n)",
         "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} Artikel verwenden derzeit \"{name}\". Sie behalten ihren Wert, er wird jedoch für neue Artikel nicht mehr verfügbar sein.",
-        "{count} leads": "{count} Leads",
         "{count} leads imported. {skipped} rows skipped.": "{count} Leads importiert. {skipped} Zeilen übersprungen.",
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} Leads/Anfragen befinden sich in dieser Pipeline. Sie werden aus der Pipeline entfernt, aber nicht gelöscht.",
         "{count} matching agent(s) at capacity": "{count} passende(r) Agent(en) ausgelastet",
@@ -2421,7 +2420,12 @@ OC.L10N.register(
         "The ticket's title.": "Der Titel des Tickets.",
         "The ticket's status when the call arrived.": "Der Status des Tickets, als der Anruf einging.",
         "Last contact": "Letzter Kontakt",
-        "No contact yet": "Noch kein Kontakt"
+        "No contact yet": "Noch kein Kontakt",
+        "New ticket from this mail": "Neues Ticket aus dieser E-Mail",
+        "New lead from this mail": "Neuer Lead aus dieser E-Mail",
+        "Ticket created from the mail.": "Ticket aus der E-Mail erstellt.",
+        "Lead created from the mail.": "Lead aus der E-Mail erstellt.",
+        "_{count} lead_::_{count} leads_": ["{count} Lead","{count} Leads"]
     },
     "nplurals=2; plural=(n != 1);"
 )

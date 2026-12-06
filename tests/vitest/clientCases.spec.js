@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqKlant / PqOrganisatie Zaken: the client's cases from dossiq, read by the
+ * PqCustomer / PqOrganisation Zaken: the client's cases from dossiq, read by the
  * client's master entity, in the overview, in their own tab and (on an
  * organisation) as Open zaken in the side column.
  */
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)

@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\CallerObjectReader;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
+use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -64,6 +65,13 @@ class QuoteControllerTest extends TestCase {
 	private FilinqLetterAdapter $letters;
 
 	/**
+	 * The signing requester.
+	 *
+	 * @var QuoteSigningRequester&MockObject
+	 */
+	private QuoteSigningRequester $signing;
+
+	/**
 	 * The leads the store holds, by id.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -86,6 +94,7 @@ class QuoteControllerTest extends TestCase {
 		parent::setUp();
 		$this->sender  = $this->createMock(originalClassName: QuoteSender::class);
 		$this->letters = $this->createMock(originalClassName: FilinqLetterAdapter::class);
+		$this->signing = $this->createMock(originalClassName: QuoteSigningRequester::class);
 		$this->leads   = [self::LEAD => ['title' => 'Nieuw kantoor', 'assignee' => 'sanne', 'client' => 'c-1']];
 	}//end setUp()
 
@@ -117,6 +126,7 @@ class QuoteControllerTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => '7',
 				'lead_schema' => '17',
+				'salesQuote_schema' => '21',
 				default => $default,
 			}
 		);
@@ -147,7 +157,8 @@ class QuoteControllerTest extends TestCase {
 			letters: $this->letters,
 			userSession: $session,
 			reader: new CallerObjectReader(container: $container, appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			accessPolicy: new ObjectOwnerAccessPolicy(groupManager: $groups, appConfig: $config)
+			accessPolicy: new ObjectOwnerAccessPolicy(groupManager: $groups, appConfig: $config),
+			signing: $this->signing
 		);
 	}//end controller()
 
@@ -325,6 +336,51 @@ class QuoteControllerTest extends TestCase {
 	}//end testTheRecipientPreview()
 
 	/**
+	 * The reminder: 400 without a quote, 404 for another lead's quote, 409 for one that no longer waits, else the sender's answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testTheReminderRefusesWhatDoesNotWait(): void {
+		$this->leads['q-other']    = ['number' => 'OFF-2026-0001', 'lead' => 'another-lead', 'status' => 'sent'];
+		$this->leads['q-accepted'] = ['number' => 'OFF-2026-0002', 'lead' => self::LEAD, 'status' => 'accepted', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->leads['q-signed']   = ['number' => 'OFF-2026-0003', 'lead' => self::LEAD, 'status' => 'sent', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->sender->expects($this->never())->method('remind');
+
+		$this->assertSame(expected: 401, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: null)->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 400, actual: $this->controller()->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: 'joost')->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-missing'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-accepted'])->remind(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-signed'])->remind(id: self::LEAD)->getStatus());
+	}//end testTheReminderRefusesWhatDoesNotWait()
+
+	/**
+	 * A quote of this lead that is sent and not accepted is handed to the sender.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testTheReminderGoesOut(): void {
+		$this->leads['q-1'] = ['number' => 'OFF-2026-0141', 'lead' => self::LEAD, 'status' => 'sent', 'sentAt' => '2026-11-28'];
+		$this->sender->expects($this->once())->method('remind')
+			->with(
+				self::LEAD,
+				['title' => 'Nieuw kantoor', 'assignee' => 'sanne', 'client' => 'c-1', 'id' => self::LEAD],
+				$this->callback(static fn (array $quote): bool => ($quote['number'] ?? '') === 'OFF-2026-0141')
+			)
+			->willReturn(['number' => 'OFF-2026-0141', 'recipient' => ['email' => 'ahmed@example.nl'], 'contactMomentId' => 'cm-2']);
+
+		$response = $this->controller(params: ['quoteId' => 'q-1'])->remind(id: self::LEAD);
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'cm-2', actual: $response->getData()['contactMomentId']);
+	}//end testTheReminderGoesOut()
+
+	/**
 	 * The validity date: thirty days without one, the date asked for, never the past.
 	 *
 	 * @return void
@@ -337,4 +393,55 @@ class QuoteControllerTest extends TestCase {
 		$this->assertNull(actual: QuoteController::validUntil(value: '2026-11-16', today: $today));
 		$this->assertNull(actual: QuoteController::validUntil(value: '2026-02-30', today: $today));
 	}//end testTheValidityDate()
+	/**
+	 * Sending for signing refuses what the reminder refuses, in the same order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function testSigningRefusesWhatDoesNotWait(): void {
+		$this->leads['q-other']    = ['number' => 'OFF-2026-0001', 'lead' => 'another-lead', 'status' => 'sent'];
+		$this->leads['q-accepted'] = ['number' => 'OFF-2026-0002', 'lead' => self::LEAD, 'status' => 'accepted', 'acceptedAt' => '2026-12-05T08:00:00+00:00'];
+		$this->leads['q-signed']   = ['number' => 'OFF-2026-0003', 'lead' => self::LEAD, 'status' => 'sent', 'signingStatus' => 'signed'];
+		$this->signing->expects($this->never())->method('request');
+
+		$this->assertSame(expected: 401, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: null)->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 400, actual: $this->controller()->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'], uid: 'joost')->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-other'])->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-missing'])->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-accepted'])->requestSignature(id: self::LEAD)->getStatus());
+		$this->assertSame(expected: 409, actual: $this->controller(params: ['quoteId' => 'q-signed'])->requestSignature(id: self::LEAD)->getStatus());
+	}//end testSigningRefusesWhatDoesNotWait()
+
+	/**
+	 * A waiting quote goes to the requester with its id; a refusal keeps its status and message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function testSigningGoesToTheRequester(): void {
+		$this->leads['q-1'] = ['number' => 'OFF-2026-0141', 'lead' => self::LEAD, 'status' => 'sent'];
+		$this->signing->expects($this->exactly(2))->method('request')
+			->with(
+				self::LEAD,
+				$this->anything(),
+				$this->callback(static fn (array $quote): bool => ($quote['id'] ?? '') === 'q-1' && ($quote['number'] ?? '') === 'OFF-2026-0141'),
+				'sanne'
+			)
+			->willReturnOnConsecutiveCalls(
+				['number' => 'OFF-2026-0141', 'signingRequestId' => 'sr-1', 'signer' => ['name' => 'Ahmed', 'email' => 'ahmed@example.nl'], 'level' => 'SES'],
+				$this->throwException(new QuoteRefusedException(message: 'No PDF', status: 422))
+			);
+
+		$response = $this->controller(params: ['quoteId' => 'q-1'])->requestSignature(id: self::LEAD);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: 'sr-1', actual: $response->getData()['signingRequestId']);
+
+		$refused = $this->controller(params: ['quoteId' => 'q-1'])->requestSignature(id: self::LEAD);
+		$this->assertSame(expected: 422, actual: $refused->getStatus());
+		$this->assertSame(expected: 'No PDF', actual: $refused->getData()['message']);
+	}//end testSigningGoesToTheRequester()
 }//end class

@@ -1043,6 +1043,102 @@
             {
                 "@self": {
                     "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "bezwaar",
+                    "id": "28ad130c-bc01-5186-bbe9-91c97b9375c0"
+                },
+                "key": "bezwaar",
+                "name": "Bezwaar",
+                "description": "Bezwaarschriften tegen een besluit.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "burgerzaken",
+                    "id": "508fae3e-20f2-5d05-b059-8e4744f0528f"
+                },
+                "key": "burgerzaken",
+                "name": "Burgerzaken",
+                "description": "Paspoort, rijbewijs, verhuizen en andere zaken aan de balie.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "facturatie",
+                    "id": "7b7f0fc8-2a24-5aad-90ae-e66a4d1f2689"
+                },
+                "key": "facturatie",
+                "name": "Facturatie",
+                "description": "Facturen, betalingen en creditnota's.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "klachten",
+                    "id": "d6fc0c0c-5664-5b98-972f-d380dd401e9e"
+                },
+                "key": "klachten",
+                "name": "Klachten",
+                "description": "Een klacht over de dienstverlening.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "openbare-ruimte",
+                    "id": "155e617a-4f18-5f77-a407-55d829f4eaff"
+                },
+                "key": "openbare-ruimte",
+                "name": "Openbare ruimte",
+                "description": "Straten, verlichting, groen en meldingen in de buitenruimte.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "sales",
+                    "id": "90e50c97-63b1-55f6-a071-a41b3331c823"
+                },
+                "key": "sales",
+                "name": "Verkoop",
+                "description": "Offertes, contracten en andere verkoopvragen.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "subsidies",
+                    "id": "9ca7b203-d82c-5fdd-9f34-aff2e75a2924"
+                },
+                "key": "subsidies",
+                "name": "Subsidies",
+                "description": "Aanvragen en vragen over subsidies.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "vergunningen",
+                    "id": "26d99cca-f8fb-5ac1-bab1-5a0036e76d7e"
+                },
+                "key": "vergunningen",
+                "name": "Vergunningen",
+                "description": "Vergunningen aanvragen en wijzigen.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
                     "schema": "ticket",
                     "slug": "contactmoment-rapportage-seed-1"
                 },
@@ -1178,7 +1274,8 @@
                         "name": "Verloren",
                         "order": 6,
                         "probability": 0,
-                        "isClosed": true
+                        "isClosed": true,
+                        "offPath": true
                     }
                 ]
             },

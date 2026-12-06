@@ -15,6 +15,10 @@
 			"type": "index",
 			"title": "Contracts",
 			"config": {
+				"_paginationNote": "PqContracts draws eight contracts a page (\"8 van 23 contracten\") with the pager under them.",
+				"pagination": {
+					"limit": 8
+				},
 				"register": "pipelinq",
 				"schema": "salesContract",
 				"columns": [
@@ -80,7 +84,7 @@
 					}
 				],
 				"filterLabels": { "ownerId": { "label": "Owner" } },
-				"_note": "Board look (PqContracten, round 12): the count line, three KPI tiles above the list, quick filters by status, the status as a coloured pill and the client by name. Ending soonest first.",
+				"_note": "Board look (PqContracts, round 12): the count line, three KPI tiles above the list, quick filters by status, the status as a coloured pill and the client by name. Ending soonest first.",
 				"showTitle": true,
 				"showTitleIcon": false,
 				"countText": "{shown} of {total} contracts · amounts excl. VAT · ending soonest first",

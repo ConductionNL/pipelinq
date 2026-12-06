@@ -356,7 +356,10 @@ OC.L10N.register(
         "_%n must be answered today_::_%n must be answered today_": ["%n must be answered today","%n must be answered today"],
         "_%n ticket_::_%n tickets_": ["%n ticket","%n tickets"],
         "_%n lead_::_%n leads_": ["%n lead","%n leads"],
-        "_%n follow-up_::_%n follow-ups_": ["%n follow-up","%n follow-ups"]
+        "_%n follow-up_::_%n follow-ups_": ["%n follow-up","%n follow-ups"],
+        "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
+        "_{count} recipient_::_{count} recipients_": ["{count} recipient","{count} recipients"],
+        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} card updated","{when}, {count} cards updated"]
     },
     "nplurals=2; plural=(n != 1);"
 )

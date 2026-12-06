@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\Calendar\IManager;
 /**
  * Busy times of, and bookings into, a user's own calendars.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class OwnCalendar {
 
@@ -74,7 +74,7 @@ class OwnCalendar {
 	 *
 	 * @return array<int, array{0: int, 1: int}> Per busy event: start and end as Unix timestamps.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function busy(string $userId, DateTimeImmutable $from, DateTimeImmutable $until): array {
 		$principal = 'principals/users/' . $userId;
@@ -124,7 +124,7 @@ class OwnCalendar {
 	 *
 	 * @return bool False when the user has no calendar a booking can be written to.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function book(string $userId, DateTimeImmutable $start, DateTimeImmutable $end, array $text): bool {
 		foreach ($this->ownCalendars(principal: 'principals/users/' . $userId) as $calendar) {
@@ -160,7 +160,7 @@ class OwnCalendar {
 	 *
 	 * @return string The UID.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public static function uidOf(string $ics): string {
 		// Unfold continuation lines (RFC 5545 3.1) before reading the property.
@@ -280,7 +280,7 @@ class OwnCalendar {
 	 *
 	 * @return mixed The value, or null when the event has none.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+	 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
 	 */
 	private static function first(array $event, string $name): mixed {
 		$property = ($event[$name] ?? null);

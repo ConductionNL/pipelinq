@@ -110,6 +110,15 @@ describe('RoutingSuggestionPanel states', () => {
 		expect(wrapper.find('.routing-panel__list').exists()).toBe(false)
 	})
 
+	it('stays quiet when the colleague may not read the team workload', async () => {
+		axiosGet.mockRejectedValue(Object.assign(new Error('Forbidden'), { response: { status: 403 } }))
+		const wrapper = open()
+		await flushPromises()
+
+		expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+		expect(wrapper.find('.routing-panel__empty').exists()).toBe(true)
+	})
+
 	it('marks workload at 80% and 50% of capacity, defaulting capacity to 10', async () => {
 		answer([
 			{ userId: 'a', displayName: 'Anna', workload: 8, maxConcurrent: 10 },

@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-local-surface-retirement/spec.md
+ * @spec openspec/specs/avg-local-surface-retirement/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unregister the retired AVG/DSAR background jobs from oc_jobs.
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-local-surface-retirement/spec.md
+ * @spec openspec/specs/avg-local-surface-retirement/spec.md
  */
 class RemoveRetiredAvgJobs implements IRepairStep {
 	/**
@@ -71,7 +71,7 @@ class RemoveRetiredAvgJobs implements IRepairStep {
 	 *
 	 * @return string The repair step name.
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-local-surface-retirement/spec.md
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md
 	 */
 	public function getName(): string {
 		return 'Unregister retired AVG/DSAR background jobs from oc_jobs (ADR-047 Phase-3)';
@@ -84,7 +84,7 @@ class RemoveRetiredAvgJobs implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-local-surface-retirement/spec.md
+	 * @spec openspec/specs/avg-local-surface-retirement/spec.md
 	 */
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED_JOBS as $jobClass) {

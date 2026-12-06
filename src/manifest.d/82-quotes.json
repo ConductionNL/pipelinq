@@ -6,7 +6,7 @@
 			"type": "index",
 			"title": "Quotes",
 			"config": {
-				"_note": "PqOfferte (round 12): the quotes made from leads. A quote is made on its lead; this list finds them again.",
+				"_note": "PqQuote (round 12): the quotes made from leads. A quote is made on its lead; this list finds them again.",
 				"register": "pipelinq",
 				"schema": "salesQuote",
 				"showTitle": true,
@@ -104,7 +104,7 @@
 			"type": "detail",
 			"title": "Quote",
 			"config": {
-				"_note": "PqOfferte (round 12): the quote as one page. The quote's facts are edited in place, the lines are a list of their own with add and edit, the totals and the internal notes follow. Beside it the status, the client and the history. Send to client runs the lifecycle's send transition.",
+				"_note": "PqQuote (round 12): the quote as one page. The quote's facts are edited in place, the lines are a list of their own with add and edit, the totals and the internal notes follow. Beside it the status, the client and the history. Send to client runs the lifecycle's send transition.",
 				"register": "pipelinq",
 				"schema": "salesQuote",
 				"breadcrumb": {
@@ -139,10 +139,24 @@
 				"headerMetaWhen": [
 					{
 						"when": {
+							"field": "acceptedAt",
+							"op": "notEmpty"
+						},
+						"text": "accepted {acceptedAt|date} by {acceptedName} · prices excl. VAT"
+					},
+					{
+						"when": {
 							"field": "status",
 							"value": "draft"
 						},
 						"text": "not sent yet · prices excl. VAT"
+					},
+					{
+						"when": {
+							"field": "openedAt",
+							"op": "notEmpty"
+						},
+						"text": "sent {sentAt|date} · opened by the client {openedAt|date} · prices excl. VAT"
 					},
 					{
 						"when": {

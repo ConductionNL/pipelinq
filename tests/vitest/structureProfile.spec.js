@@ -64,8 +64,8 @@ const fullFile = readJson('src', 'menu-layout.json')
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const iconsSource = read('src', 'icons.js')
 const mainSource = read('src', 'main.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const MODULE_KEYS = Object.keys(simpleFile.modules)
 
 /** A fresh manifest each time: buildManifest merges into what it is given. */
@@ -155,7 +155,7 @@ describe('the full profile', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
-		// Website submissions sits in the settings, as PqAanvraagOmzetten draws it,
+		// Website submissions sits in the settings, as PqConvertRequest draws it,
 		// and so does Retention review (platform-client-retention).
 		// The sixth settings entry is the Integrations caption above Connections
 		// and BI export, which settingsSection moves there. nextcloud-vue before
@@ -168,8 +168,8 @@ describe('the full profile', () => {
 		// (products-price-lists) sits next to Products. My booking link
 		// (specify-capability-rows 34.1) sits under Appointments. Intake forms
 		// (website-forms-submit-into-tickets 3.5) sits in the settings next to
-		// Website submissions, as PqIntakeFormulier draws it. The mobile timer
-		// (time-entry-mobile-offline 2.1, board PqMobiel) is a main entry of its own.
+		// Website submissions, as PqIntakeForm draws it. The mobile timer
+		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
 		expect(flat(menu)).toHaveLength(58)
 		expect(count('main')).toBe(45)
 		expect(count('footer')).toBe(3)
@@ -496,11 +496,11 @@ describe('the simple profile', () => {
 		expect(routes).toHaveLength(fullReports.config.cards.length + 1)
 	})
 
-	it('builds the same 114 pages as the full profile, so every route stays', () => {
+	it('builds the same 116 pages as the full profile, so every route stays', () => {
 		const ids = (source) => source.pages.map((page) => page.id)
 		const full = build(fullFile)
 		expect(ids(built)).toEqual(ids(full))
-		expect(built.pages).toHaveLength(114)
+		expect(built.pages).toHaveLength(116)
 		expect(built.pages.map((page) => page.route)).toEqual(
 			full.pages.map((page) => page.route),
 		)

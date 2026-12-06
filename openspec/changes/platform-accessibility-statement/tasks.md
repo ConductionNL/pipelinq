@@ -19,16 +19,18 @@
 
 - [ ] 2.1 Run a WCAG-EM audit of the sample with NVDA and Orca and record it in `docs/compliance/wcag-audit-<date>.md`: per criterion, result, method, page and finding
   - Verify: the record covers all 50 WCAG 2.1 AA criteria, each with a result or "not evaluated"
-- [ ] 2.2 Open one issue per failing criterion that no open change covers, and name it in the audit record
+  - Recorded (30 Nov 2026, sandbox Nextcloud 34.0.6 on MariaDB, OpenRegister main bf7f5b90, pipelinq development fdb0bf5, demo seed): `docs/compliance/wcag-audit-2026-11-30.md`, all 50 criteria: 22 pass, 5 fail, 7 not applicable, 16 not evaluated, decided by an axe-core 4.14.1 sweep, a keyboard-only walk (822 focus stops, all visibly marked, no trap), viewport checks (320 px reflow, 200%, text spacing) and inspection, on the fourteen pages and four dialogs of D2. Left: the NVDA and Orca screen reader pass, which needs a desktop session the cloud sandbox does not have; its rows say "not evaluated". Tick this task when that pass is added to the record.
+- [x] 2.2 Open one issue per failing criterion that no open change covers, and name it in the audit record
   - Verify: every failing row in the record carries an issue or change name
+  - Done: #4425 (1.4.3), #4426 (1.4.10), #4427 (2.5.3), #4428 (4.1.2), #4429 (2.4.2); no open change covered any of them. Each failing row of the record names its issue.
 
 ## 3. Report and draft statement
 
-- [ ] 3.1 Write `docs/compliance/accessibility-conformance-report.md`: pipelinq version, date, sample, and one row per WCAG 2.1 AA criterion with its conformance level and the method that decided it
+- [x] 3.1 Write `docs/compliance/accessibility-conformance-report.md`: pipelinq version, date, sample, and one row per WCAG 2.1 AA criterion with its conformance level and the method that decided it
   - Verify: docs build exit 0; the report and the audit record agree row by row
-- [ ] 3.2 Write `docs/compliance/toegankelijkheidsverklaring-concept.md` in Dutch: what pipelinq can state, the known issues, and the fields the municipality fills in
+- [x] 3.2 Write `docs/compliance/toegankelijkheidsverklaring-concept.md` in Dutch: what pipelinq can state, the known issues, and the fields the municipality fills in
   - Verify: docs build exit 0; the writing skill's checks pass (no em-dashes, sentence case)
-- [ ] 3.3 Point rows A-01 to A-04 in `docs/Features/government-compliance.md` at the report, and replace the bare claim at `README.md:242` with a link to it
+- [x] 3.3 Point rows A-01 to A-04 in `docs/Features/government-compliance.md` at the report, and replace the bare claim at `README.md:242` with a link to it
   - Verify: docs build exit 0
 
 ## 4. Admin page

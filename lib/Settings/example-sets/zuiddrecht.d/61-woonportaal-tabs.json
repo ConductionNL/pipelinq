@@ -253,9 +253,6 @@
 							"x": 40,
 							"y": 160
 						},
-						"config": {
-							"field": "stage"
-						},
 						"exits": [
 							{
 								"id": "ja",
@@ -275,7 +272,11 @@
 							"y": 280
 						},
 						"config": {
-							"to": "assignee"
+							"recipients": [
+								"{{runtime:assignee}}"
+							],
+							"title": "Lead gekwalificeerd",
+							"message": "Een lead van jou staat nu op Gekwalificeerd. Plan de volgende stap."
 						}
 					},
 					{
@@ -337,7 +338,8 @@
 							"y": 40
 						},
 						"config": {
-							"cron": "0 8 * * *"
+							"cron": "0 8 * * *",
+							"runAs": "{{cast:marleen.uid}}"
 						}
 					},
 					{
@@ -367,7 +369,11 @@
 							"y": 280
 						},
 						"config": {
-							"to": "assignee"
+							"recipients": [
+								"{{runtime:assignee}}"
+							],
+							"title": "Lead zonder activiteit",
+							"message": "Op deze lead is al 14 dagen niets gebeurd. Neem contact op of sluit hem af."
 						}
 					},
 					{

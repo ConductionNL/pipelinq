@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqNieuwsbrieven: under each newsletter the line names its audience,
+ * Board PqNewsletters: under each newsletter the line names its audience,
  * "Segment: verenigingen in Zuiddrecht · 412 contacten" or "Mailinglijst:
  * Afvalnieuws · 2.180 abonnees", read through nc-vue's `secondaryRefs`.
  *
@@ -14,7 +14,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.d/75-marketing-blasts.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 const page = manifest.pages.find((p) => p.id === 'Blasts')
 const name = page.config.columns.find((c) => c.key === 'name')
 

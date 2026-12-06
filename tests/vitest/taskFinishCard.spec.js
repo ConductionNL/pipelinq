@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTaak: "Deze taak afronden" between the task and its documents, a
+ * Board PqTask: "Deze taak afronden" between the task and its documents, a
  * Resultaat text area with Poging vastleggen and Afronden, both through the
  * callback endpoints, which check the user may change the task.
  *
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo', 'routes.php'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const config = manifest.pages.find((p) => p.id === 'TaskDetail').config
 
 describe('the task finish card', () => {

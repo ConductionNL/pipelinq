@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkPageController.
  *
  * The page a recipient opens from a user's personal booking link (board
- * PqBoekingslink, right half): a working week with only the free slots in
+ * PqBookingLink, right half): a working week with only the free slots in
  * that user's calendar, the chosen slot with name, email, subject and how to
  * meet, and the confirmation. It is a plain server-rendered guest page: every
  * step is a link or a form post, so it works without JavaScript. The token in
@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IURLGenerator;
 /**
  * Show the free slots behind a booking link, and book one.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkPageController extends Controller {
 
@@ -64,7 +64,7 @@ class BookingLinkPageController extends Controller {
 	 * @param BookingLinkText    $text     Days, times and notices in the visitor's language.
 	 * @param IURLGenerator      $urls     Builds the page's own links.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function __construct(
 		IRequest $request,
@@ -85,7 +85,7 @@ class BookingLinkPageController extends Controller {
 	 *
 	 * @return TemplateResponse The page.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -127,7 +127,7 @@ class BookingLinkPageController extends Controller {
 	 *
 	 * @return TemplateResponse The page.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

@@ -295,3 +295,16 @@ The system MUST provide a Grafana dashboard JSON template that can be imported t
 
 ## Specificity Assessment
 Highly specific -- metric names, types, labels, and endpoint contracts are fully defined. Implementation is partially complete with MetricsController, MetricsRepository, MetricsFormatter, and HealthController already in place. Remaining work focuses on conversion rate calculation, request/error counters, OpenRegister dependency health, authentication options, and dashboard integration.
+
+### Requirement: One check reports the state of every configured connection
+
+The system SHALL offer one health check that lists each configured connection, says whether it answers, and gives the reason when it does not.
+
+#### Scenario: One connection refuses its token
+
+- GIVEN OpenRegister, mail and a Matomo source are configured
+- AND the Matomo source refuses its token
+- WHEN an administrator runs the connection health check
+- THEN every configured connection is listed
+- AND Matomo is marked failing with the refusal as its reason
+- AND the other connections are marked working

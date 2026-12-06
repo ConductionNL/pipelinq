@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The ticket list's "New request" opens the new request dialog that board
- * PqNieuwVerzoek draws (RequestCreateDialog), as the navigation's
+ * PqNewRequest draws (RequestCreateDialog), as the navigation's
  * New request does, in both menu profiles. Editing a ticket keeps the form
  * dialog.
  *

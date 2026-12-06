@@ -29,7 +29,7 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: older tests are summarised
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNieuwsbriefABTest covers the drawn tab.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn tab.
 
 - GIVEN two A/B tests
 - WHEN the user opens the A/B testing tab
@@ -38,7 +38,7 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: each variant shows the subject it was sent with
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNieuwsbriefABTest covers the drawn subject lines.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn subject lines.
 
 - GIVEN an A/B test whose variant B sent a different template than variant A
 - WHEN the user opens the A/B testing tab
@@ -51,7 +51,7 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: open search insight
 
-@e2e exclude Asserted in tests/vitest/searchInsightHub.spec.js; the pixel check against board PqZoekinzicht covers the drawn page, and the heading Search queries stays covered by marketing-campaign-attribution.spec.ts.
+@e2e exclude Asserted in tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn page, and the heading Search queries stays covered by marketing-campaign-attribution.spec.ts.
 
 - GIVEN imported search queries, keyword proposals, two competitor watches and a stored connection audit
 - WHEN the user opens Search insight under Marketing
@@ -60,7 +60,7 @@ The search insight page MUST show, in this order, the search queries, the keywor
 
 #### Scenario: the competitor watches as one table
 
-@e2e exclude Asserted in tests/vitest/competitorWatchesDutch.spec.js and tests/vitest/searchInsightHub.spec.js; the pixel check against board PqZoekinzicht covers the drawn section.
+@e2e exclude Asserted in tests/vitest/competitorWatchesDutch.spec.js and tests/vitest/searchInsightHub.spec.js; the pixel check against board PqSearchInsights covers the drawn section.
 
 - GIVEN two competitor watches, one read and one that could not be reached, and one seen item
 - WHEN the user opens Search insight
@@ -74,7 +74,7 @@ In the board look the open tab's panel on the newsletter results page MUST be a 
 
 #### Scenario: the Overview tab
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against board PqNieuwsbriefPrestaties covers the drawn tab.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against board PqNewsletterPerformance covers the drawn tab.
 
 - GIVEN the board look
 - WHEN the user opens the newsletter results page
@@ -100,7 +100,7 @@ On the A/B testing tab each variant card MUST show the subject of the template i
 
 #### Scenario: a decided A/B test
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against boards PqNieuwsbriefABTest and PqNieuwsbriefToeschrijving covers the drawn cards.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoardLook.spec.js; the pixel check against boards PqNewsletterABTest and PqNewsletterAttribution covers the drawn cards.
 
 - GIVEN an A/B pair with 500 or more delivered per variant, sent more than a day ago
 - WHEN the user opens the A/B testing tab
@@ -114,7 +114,7 @@ The newsletter list MUST show, under each newsletter's name, the segment it goes
 
 #### Scenario: a segment and a list
 
-@e2e exclude Asserted in tests/vitest/newsletterListAudienceLine.spec.js (the config) and nc-vue's CnDataTableSecondaryRefs.spec.js (the rendering); the pixel check against board PqNieuwsbrieven covers the drawn line.
+@e2e exclude Asserted in tests/vitest/newsletterListAudienceLine.spec.js (the config) and nc-vue's CnDataTableSecondaryRefs.spec.js (the rendering); the pixel check against board PqNewsletters covers the drawn line.
 
 - GIVEN "Straatfeestseizoen: wat regel je" sent to segment "Verenigingen in Zuiddrecht" (estimated 412)
 - AND "Afvalkalender 2027" sent to mailing list "Afvalnieuws"
@@ -128,7 +128,7 @@ The search queries, keyword, competitor watch and connection audit tables on the
 their card, draw the head on the board head ground, and carry a sort and a filter button in every data column head that
 sorts and filters the rows the table holds.
 
-#### Scenario: Board PqZoekinzicht
+#### Scenario: Board PqSearchInsights
 
 - **WHEN** a marketer opens Search insight
 - **THEN** each of the four tables is framed with 18px outer insets and a 42px head row on the board head ground

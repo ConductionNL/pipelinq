@@ -60,7 +60,7 @@ describe('the ticket page declares a Decisions tab', () => {
 			'Website chat',
 			'History',
 		])
-		expect(panels.content.tabs[0].widgetId).toBe('ticket-data')
+		expect(panels.content.tabs[0].widgetIds[0]).toBe('ticket-data')
 	})
 
 	it("stacks the head, the ticket's decisions and the case's decisions in that tab", () => {
@@ -85,7 +85,7 @@ describe('the ticket page declares a Decisions tab', () => {
 		expect(leaf.props).toEqual({ collapsible: false })
 	})
 
-	it("gives the leaf the ticket's words for its empty state (board PqTicketBesluitvorming)", () => {
+	it("gives the leaf the ticket's words for its empty state (board PqTicketDecisions)", () => {
 		// nextcloud-vue translates `labels` in pipelinq's language and hands
 		// them to the leaf (leaf-labels-in-the-host-language); decidiq draws
 		// them (decisions-leaf-speaks-the-hosts-words).
@@ -95,7 +95,7 @@ describe('the ticket page declares a Decisions tab', () => {
 			emptyText: 'A decision can be prepared straight from this ticket as a proposal in decidiq, or the request becomes a case in dossiq first. Either way the decision shows here.',
 			createLabel: 'Create a proposal for this ticket',
 		})
-		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['No decision linked']).toBe('Geen besluit gekoppeld')
 		expect(nl['Create a proposal for this ticket']).toBe('Voorstel maken voor dit ticket')
 		expect(nl[leaf.labels.emptyText]).toBeTruthy()

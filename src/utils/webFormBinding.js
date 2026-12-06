@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
-// The binding of a Nextcloud Forms form (board PqIntakeFormulier, "Koppeling:
+// The binding of a Nextcloud Forms form (board PqIntakeForm, "Koppeling:
 // per vraag het veld van het verzoek"): one row per question of the form as
 // Forms holds it now, with the destination field it fills, and a row for each
 // linked question that is no longer on the form. Saving writes the form's

@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqVerkoopoverzicht (15 strict failures). The KPI tiles show a number with nothing under it, where the
+pl4 on board PqSalesOverview (15 strict failures). The KPI tiles show a number with nothing under it, where the
 board says what each is made of ("1 gewonnen, 1 verloren", "van € 509.928 open, geen lead heeft een score"). Recent
 gewonnen / verloren prints the amount as plain text where the board draws a green or red pill. A deal closing soon
 loses its whole meta line when it has no owner. "Gewonnen tegenover open" is drawn as a single count with a trend,

@@ -7,7 +7,7 @@
  * manifest in filename order by the library's buildManifest.
  *
  * Covers:
- *  - every fragment carries only pages, menu and annotation keys, and every
+ *  - every fragment carries only pages, pageInstances, menu and annotation keys, and every
  *    page has an id, a route, a type, a title and a config.
  *  - no page id or route is claimed twice across the manifest and fragments.
  *  - the merged manifest holds every fragment page, merges fragment menu
@@ -24,7 +24,7 @@ const names = Object.keys(modules).sort()
 const fragments = names.map((name) => modules[name])
 const short = (name) => name.split('/').pop()
 
-const ALLOWED_KEYS = ['pages', 'menu', '_meta', '_comment', '_note']
+const ALLOWED_KEYS = ['pages', 'pageInstances', 'menu', '_meta', '_comment', '_note']
 const PAGE_TYPES = ['index', 'detail', 'dashboard', 'custom', 'links', 'reports', 'store', 'flow']
 
 /**
@@ -43,7 +43,7 @@ describe('manifest fragments', () => {
 		expect(names.map(short)).toContain('_placeholder.json')
 	})
 
-	it('gives each fragment only pages, menu and annotation keys', () => {
+	it('gives each fragment only pages, page instances, menu and annotation keys', () => {
 		const bad = []
 		names.forEach((name, i) => {
 			for (const key of Object.keys(fragments[i])) {
@@ -81,7 +81,11 @@ describe('manifest fragments', () => {
 
 	it('merges every fragment page into the manifest, after the bundled pages', () => {
 		const merged = buildManifest(bundledManifest, fragments)
-		const fragmentIds = fragments.flatMap((fragment) => (fragment.pages || []).map((page) => page.id))
+		// Page instances expand after every plain page.
+		const fragmentIds = [
+			...fragments.flatMap((fragment) => (fragment.pages || []).map((page) => page.id)),
+			...fragments.flatMap((fragment) => (fragment.pageInstances || []).map((instance) => instance.params.id)),
+		]
 		const mergedIds = merged.pages.map((page) => page.id)
 
 		expect(fragmentIds.length).toBeGreaterThan(40)

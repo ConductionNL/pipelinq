@@ -1,6 +1,6 @@
 # Screens
 
-- pipelinq/PqSegmentBouwer segment samenstellen https://identity.conduction.nl/screens/board?id=pipelinq/PqSegmentBouwer
+- pipelinq/PqSegmentBuilder segment samenstellen https://identity.conduction.nl/screens/board?id=pipelinq/PqSegmentBuilder
 - pipelinq/PqJourneys journeys https://identity.conduction.nl/screens/board?id=pipelinq/PqJourneys
 - pipelinq/PqJourney journey https://identity.conduction.nl/screens/board?id=pipelinq/PqJourney
 

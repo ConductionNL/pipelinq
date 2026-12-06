@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - The head of the Decisions tab on the ticket page (ticket-decisions-tab,
-  - board PqTicketBesluitvorming): what the tab holds and the existing
+  - board PqTicketDecisions): what the tab holds and the existing
   - Convert to case action (unless the page
   - already offers it: `hideConvert`). The lists themselves
   - are decidiq's `decidesk-decisions` leaf, mounted by the manifest for the

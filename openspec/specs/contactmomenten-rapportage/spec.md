@@ -458,51 +458,6 @@ stub.
 - THEN the system MUST respond `400 Bad Request`
 - AND MUST NOT attempt to generate a CSV
 
-## Appendix
-
-### Current Implementation Status
-
-**NOT implemented.** No contactmomenten schema, KPI dashboard, reporting, or SLA monitoring exists in the codebase.
-
-- No `contactmoment` schema in `lib/Settings/pipelinq_register.json`. The register defines: client, contact, lead, request, pipeline, product, productCategory, leadProduct -- but no contactmoment entity.
-- No reporting controllers, services, or dashboard components for contact moment analytics.
-- No SLA configuration storage or monitoring.
-- No agent performance tracking.
-- No channel analytics or wait time monitoring.
-- No CSV/PDF export for reports.
-- No scheduled report delivery mechanism.
-- The existing `src/views/Dashboard.vue` shows CRM KPIs (open leads, open requests, pipeline value, overdue items) via `CnStatsBlock` widgets but no contactmoment-based metrics.
-- The existing `request` entity has a `channel` property which could map to contactmoment channels, but the request entity is not the same as a contactmoment.
-- `MetricsRepository` and `MetricsFormatter` services exist for basic CRM metrics but do not cover contactmoment analytics.
-- `SystemTagService` and `SystemTagCrudService` exist for tag-based categorization and could be reused for subject categories.
-
-### Competitor Comparison
-
-- **EspoCRM**: Paid Advanced Pack ($395/year) offers a flexible report builder with any-entity reports, grid reports, CSV/Excel export, and email-scheduled delivery. Free tier has basic pipeline charts only.
-- **Twenty**: Dashboard with 6 widget types (bar, pie, line, aggregate, iframe, rich text) but still in beta with no table widgets or export. No KCC-specific reporting.
-- **Krayin**: Basic dashboard analytics for leads/activities but no dedicated contact moment reporting or SLA monitoring.
-- **Pipelinq advantage**: OpenRegister's faceted aggregation provides real-time data without a separate analytics engine. Nextcloud's background job system (`IJob`) enables scheduled report generation natively.
-
-### Standards & References
-- VNG Klantinteracties API -- defines `Contactmoment` entity with properties: kanaal, tekst, onderwerpLinks, initiatiefnemer, registratiedatum, medewerker, klant
-- Common Ground -- API-based data extraction for reporting
-- KCS (Knowledge-Centered Service) -- methodology for first-call resolution tracking
-- ISO 18295 -- Customer contact centres, requirements for service provision
-- WCAG AA -- for dashboard accessibility
-- WOO (Wet open overheid) -- public transparency requirements for government service levels
-- Dutch government SLA standards for KCC operations (typically 80% calls answered within 30 seconds)
-- VNG benchmark rapportage -- standard KCC reporting template for municipalities
-
-### Specificity Assessment
-- The spec is well-structured with clear KPI definitions and calculation formulas.
-- **Implementable as-is** for the dashboard and basic KPIs, but depends on the contactmoment entity being implemented first (see kcc-werkplek spec).
-- **Missing**: No specification of the contactmoment schema (this is defined in the kcc-werkplek spec, creating a dependency).
-- **Missing**: No specification of how "real-time" data is delivered (polling at 30-60 second intervals via OpenRegister API is the assumed approach).
-- **Missing**: No specification of data retention -- how long should contactmoment data be kept for trend analysis? Recommendation: configurable, default 2 years.
-- **Resolved**: "Average handling time" uses auto-timer for phone/balie and manual entry for email/chat (see Duration Tracking requirement).
-- **Open question**: Should reporting use OpenRegister's aggregation API or a dedicated analytics service? Recommendation: OpenRegister faceted queries for real-time, cached snapshots for historical trends.
-- **Open question**: How does the "queue length" KPI work? Pipelinq does not manage telephony queues. Recommendation: integrate via OpenConnector source to external PBX (Asterisk, 3CX, etc.).
-
 ### Requirement: The report lists the top 10 subjects
 `GET /api/rapportage/top-subjects` SHALL return at most ten subjects of a period, most contact moments first, each with its count. It SHALL apply the team, channel and employee filters together.
 
@@ -559,3 +514,48 @@ stub.
 - GIVEN `format=doc`
 - WHEN the export is requested
 - THEN the answer is a 400 and nothing is generated
+
+## Appendix
+
+### Current Implementation Status
+
+**NOT implemented.** No contactmomenten schema, KPI dashboard, reporting, or SLA monitoring exists in the codebase.
+
+- No `contactmoment` schema in `lib/Settings/pipelinq_register.json`. The register defines: client, contact, lead, request, pipeline, product, productCategory, leadProduct -- but no contactmoment entity.
+- No reporting controllers, services, or dashboard components for contact moment analytics.
+- No SLA configuration storage or monitoring.
+- No agent performance tracking.
+- No channel analytics or wait time monitoring.
+- No CSV/PDF export for reports.
+- No scheduled report delivery mechanism.
+- The existing `src/views/Dashboard.vue` shows CRM KPIs (open leads, open requests, pipeline value, overdue items) via `CnStatsBlock` widgets but no contactmoment-based metrics.
+- The existing `request` entity has a `channel` property which could map to contactmoment channels, but the request entity is not the same as a contactmoment.
+- `MetricsRepository` and `MetricsFormatter` services exist for basic CRM metrics but do not cover contactmoment analytics.
+- `SystemTagService` and `SystemTagCrudService` exist for tag-based categorization and could be reused for subject categories.
+
+### Competitor Comparison
+
+- **EspoCRM**: Paid Advanced Pack ($395/year) offers a flexible report builder with any-entity reports, grid reports, CSV/Excel export, and email-scheduled delivery. Free tier has basic pipeline charts only.
+- **Twenty**: Dashboard with 6 widget types (bar, pie, line, aggregate, iframe, rich text) but still in beta with no table widgets or export. No KCC-specific reporting.
+- **Krayin**: Basic dashboard analytics for leads/activities but no dedicated contact moment reporting or SLA monitoring.
+- **Pipelinq advantage**: OpenRegister's faceted aggregation provides real-time data without a separate analytics engine. Nextcloud's background job system (`IJob`) enables scheduled report generation natively.
+
+### Standards & References
+- VNG Klantinteracties API -- defines `Contactmoment` entity with properties: kanaal, tekst, onderwerpLinks, initiatiefnemer, registratiedatum, medewerker, klant
+- Common Ground -- API-based data extraction for reporting
+- KCS (Knowledge-Centered Service) -- methodology for first-call resolution tracking
+- ISO 18295 -- Customer contact centres, requirements for service provision
+- WCAG AA -- for dashboard accessibility
+- WOO (Wet open overheid) -- public transparency requirements for government service levels
+- Dutch government SLA standards for KCC operations (typically 80% calls answered within 30 seconds)
+- VNG benchmark rapportage -- standard KCC reporting template for municipalities
+
+### Specificity Assessment
+- The spec is well-structured with clear KPI definitions and calculation formulas.
+- **Implementable as-is** for the dashboard and basic KPIs, but depends on the contactmoment entity being implemented first (see kcc-werkplek spec).
+- **Missing**: No specification of the contactmoment schema (this is defined in the kcc-werkplek spec, creating a dependency).
+- **Missing**: No specification of how "real-time" data is delivered (polling at 30-60 second intervals via OpenRegister API is the assumed approach).
+- **Missing**: No specification of data retention -- how long should contactmoment data be kept for trend analysis? Recommendation: configurable, default 2 years.
+- **Resolved**: "Average handling time" uses auto-timer for phone/balie and manual entry for email/chat (see Duration Tracking requirement).
+- **Open question**: Should reporting use OpenRegister's aggregation API or a dedicated analytics service? Recommendation: OpenRegister faceted queries for real-time, cached snapshots for historical trends.
+- **Open question**: How does the "queue length" KPI work? Pipelinq does not manage telephony queues. Recommendation: integrate via OpenConnector source to external PBX (Asterisk, 3CX, etc.).

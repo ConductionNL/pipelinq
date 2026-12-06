@@ -257,7 +257,7 @@ class KvkApiClient implements KvkApiClientInterface {
 	 *
 	 * @return array<int,array<string,mixed>>|null The rows, or null when the source is not usable.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	private function getViaLeaf(string $path, array $query): ?array {
 		if ($path === 'company') {
@@ -274,6 +274,13 @@ class KvkApiClient implements KvkApiClientInterface {
 		);
 	}//end getViaLeaf()
 
+	/**
+	 * The HTTP client the lookups share.
+	 *
+	 * @return CompanyRegistryHttp The client.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
+	 */
 	private function http(): CompanyRegistryHttp {
 		return new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger);
 	}//end http()

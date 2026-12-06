@@ -1,0 +1,157 @@
+<?php
+
+/**
+ * The client's messages in the customer portal.
+ *
+ * @category Portal
+ * @package  OCA\Pipelinq\Portal
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Portal;
+
+/**
+ * Board zuidwaard/PtMessages: the messages staff wrote to a client in the
+ * customer portal, and the client's own, read in the portal's inbox. A
+ * message is a portal interaction (`ticketType` interaction, `channel`
+ * portal) on the client's record; the portal reads only those, scoped by the
+ * client the portal account names (`clientRef`). Who wrote it, what it is
+ * about (with a link to that page) and the filter chip it falls under come
+ * from the interaction's own portal fields; `portalReadAt` marks it read, so
+ * an empty one counts as new in the portal's badge.
+ *
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+ */
+final class PortalMessages {
+
+	/**
+	 * The collection id.
+	 *
+	 * @var string
+	 */
+	public const COLLECTION = 'myMessages';
+
+	/**
+	 * The interaction fields the client reads. Assignee, notes, call internals
+	 * and every other internal field stay out.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FIELDS = [
+		'title',
+		'description',
+		'occurredAt',
+		'direction',
+		'portalSender',
+		'portalAbout',
+		'portalAboutLink',
+		'portalTab',
+		'portalReadAt',
+		'parentTicket',
+	];
+
+	/**
+	 * The client's messages, as a portal inbox collection.
+	 *
+	 * @return array<string, mixed> The collection declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-reads-their-messages-in-the-customer-portal-req-cmp-001
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-conversation-reads-as-one-thread-in-the-customer-portal-req-cmp-004
+	 */
+	public static function collection(): array {
+		return [
+			'id'               => self::COLLECTION,
+			'kind'             => 'inbox',
+			'register'         => 'pipelinq',
+			'schema'           => 'ticket',
+			'scopeField'       => 'client',
+			'scopeClaim'       => 'clientRef',
+			// Only the portal's own messages: never a phone call, a visit or an
+			// e-mail note, which are internal contact moments.
+			'filter'           => ['ticketType' => 'interaction', 'channel' => 'portal'],
+			'label'            => 'Berichten',
+			'fields'           => self::FIELDS,
+			'messageFields'    => [
+				'subject'    => 'title',
+				'body'       => 'description',
+				'receivedAt' => 'occurredAt',
+				'readAt'     => 'portalReadAt',
+			],
+			'senderRoleField'  => 'portalSender',
+			'aboutField'       => 'portalAbout',
+			'aboutLinkField'   => 'portalAboutLink',
+			'tabField'         => 'portalTab',
+			// A reply names the message that opened its conversation, so
+			// the portal lists the conversation once and shows its earlier
+			// messages under the opened one.
+			'threadField'      => 'parentTicket',
+			'defaultSort'      => ['field' => 'occurredAt', 'direction' => 'desc'],
+		];
+	}//end collection()
+
+	/**
+	 * The reply action id.
+	 *
+	 * @var string
+	 */
+	public const REPLY_ACTION = 'replyToMessage';
+
+	/**
+	 * The most files one reply carries.
+	 *
+	 * @var int
+	 */
+	public const REPLY_MAX_FILES = 5;
+
+	/**
+	 * The client's reply to one of their messages, with files: an endpoint
+	 * row action on the inbox. Portaliq proves the message is the client's
+	 * through this collection's scope, stamps its id into `message` and
+	 * forwards the files multipart under `files`; the receiver checks the
+	 * client again.
+	 *
+	 * @return array<string, mixed> The action declaration.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public static function replyAction(): array {
+		return [
+			'id'             => self::REPLY_ACTION,
+			'label'          => 'Reageren',
+			'endpoint'       => '/index.php/apps/pipelinq/api/portal/messages/reply',
+			'method'         => 'POST',
+			'attachTo'       => ['app' => 'pipelinq', 'schema' => 'ticket', 'collection' => self::COLLECTION],
+			'rowField'       => 'message',
+			'scopeClaim'     => 'clientRef',
+			'fields'         => ['message', 'text'],
+			'requiredFields' => ['text'],
+			'fieldConfigs'   => [
+				'message' => ['visible' => false, 'required' => true],
+				'text'    => ['label' => 'Je reactie', 'required' => true, 'size' => 'full'],
+			],
+			'files'          => [
+				'field' => 'files',
+				'max'   => self::REPLY_MAX_FILES,
+				'label' => 'Foto of bestand toevoegen',
+			],
+			'submitLabel'    => 'Reactie versturen',
+			'successMessage' => 'Je reactie is verstuurd.',
+		];
+	}//end replyAction()
+}//end class

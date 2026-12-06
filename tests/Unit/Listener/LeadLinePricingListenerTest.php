@@ -80,7 +80,7 @@ class LeadLinePricingListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	public function testAnUnknownVariantCodeIsRefusedBeforePricing(): void {
 		$event = new ObjectCreatingEvent(PosSaleStore::makeEntity(object: ['lead' => 'l-1', 'product' => 'p-1', 'variantSku' => 'WS-L'], schema: 'lp'));
@@ -97,7 +97,7 @@ class LeadLinePricingListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	public function testAKnownVariantCodeIsPriced(): void {
 		$event = new ObjectCreatingEvent(PosSaleStore::makeEntity(object: ['lead' => 'l-1', 'product' => 'p-1', 'variantSku' => 'WS-M'], schema: 'lp'));

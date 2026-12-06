@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The "Email and calendar" section of the user settings dialog (board
- * PqSynchronisatie), mounted with axios and the Nextcloud components
+ * PqSynchronisation), mounted with axios and the Nextcloud components
  * replaced: it lists the user's own Mail accounts, saves a choice through
  * the settings endpoint, and App.vue places it in the dialog.
  *

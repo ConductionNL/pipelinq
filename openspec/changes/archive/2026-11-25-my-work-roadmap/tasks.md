@@ -6,11 +6,11 @@ Each block is one requirement and can ship on its own. Every block ends with a V
 
 - [x] 1.1 `lib/Service/WorklistService.php`: `getWeekStats(string $userId, string $scope = 'mine'): array` with answered (week and today), within-deadline percentage (user and team), average answer time, converted to a case.
 - [x] 1.2 Route `GET /api/my-work/week-stats` on a `MyWorkController` with `#[NoAdminRequired]`, scoped to the signed-in user; unit test in `tests/Unit/Service/WorklistServiceTest.php`.
-- [x] 1.3 `src/components/myWork/MyWeekTiles.vue`, four tiles with notes, placed as on `PqMijnWerk`; a dash, not 0, for an average with no data. Built as manifest configuration: the `my-week` stats-block reads the endpoint, no hand-built component.
+- [x] 1.3 `src/components/myWork/MyWeekTiles.vue`, four tiles with notes, placed as on `PqMyWork`; a dash, not 0, for an average with no data. Built as manifest configuration: the `my-week` stats-block reads the endpoint, no hand-built component.
 
 ## 2. Quick actions (REQ-MW-100)
 
-- [x] 2.1 Header buttons "New ticket" and "New contact" (no "New lead", as on `PqMijnWerk`) in `src/views/MyWork.vue`, each opening the entity's existing create modal from `src/modals/` with the assignee preset.
+- [x] 2.1 Header buttons "New ticket" and "New contact" (no "New lead", as on `PqMyWork`) in `src/views/MyWork.vue`, each opening the entity's existing create modal from `src/modals/` with the assignee preset.
   - Built as manifest config: My work is a dashboard page, so the buttons are its `headerActions` (`my-work-new-ticket`, `my-work-new-contact`), `open-modal` on the registered `RequestCreateDialog` (whose board layout presets the agent as handler) and `ContactCreateDialog` (a contact has no assignee). Vitest `tests/vitest/myWorkQuickActions.spec.js`
 - [x] 2.2 Refresh the list after a ticket is saved.
   - `RequestCreateDialog` takes `stayAfterCreate` (My work sets it, so Open after creating starts unticked) and emits `cn:page:refresh` after a create that stays, which the record lists read again on. Vitest `tests/vitest/myWorkQuickActions.spec.js`; Playwright `tests/e2e/spec-coverage/my-work-quick-actions.spec.ts` is written, not yet run (needs a seeded instance)
@@ -44,18 +44,18 @@ Each block is one requirement and can ship on its own. Every block ends with a V
 
 ## 7. Saved views (REQ-MW-150)
 
-- [x] 7.1 `CnSavedViewsControl` from nextcloud-vue on My work, storing type, Show completed, priority, pipeline and scope; the "Saved views" panel with counts as on `PqMijnWerk`.
+- [x] 7.1 `CnSavedViewsControl` from nextcloud-vue on My work, storing type, Show completed, priority, pipeline and scope; the "Saved views" panel with counts as on `PqMyWork`.
   - Moved (25 Nov 2026) unbuilt to `openspec/changes/my-work-saved-views-and-phone`, so the built rest could be archived (task 13.2).
 
 ## 8. Layout (REQ-MW-160)
 
 - [x] 8.1 `src/components/myWork/LayoutPanel.vue`: hide and reorder sections, stored in `/api/settings/user` under `myWorkLayout`; "Terug naar de standaardindeling"; the work list cannot be hidden.
-  - Progress (25 Nov 2026): My work turns on the library's layout panel (`config.layoutPanel: true`, Arrange page, board PqMijnWerkIndelen) with `config.layoutPanelLocked` naming the work list (the three ticket lists, My leads, My follow-ups and the phone list), so those sections can be moved but not hidden; Back to default returns to the manifest layout. Vitest `tests/vitest/myWorkLayoutPanel.spec.js`. The lock is built in nextcloud-vue (ConductionNL/nextcloud-vue#2342, schema 2.201.0, waiting for its merge and release); until that release the installed library ignores `layoutPanelLocked`. Done (25 Nov 2026): #2342 is merged and released in nextcloud-vue 2.221.0, which pipelinq now depends on. The live check (hide Recent activity, reload, it stays hidden; the work list cannot be switched off) runs in the nightly.
+  - Progress (25 Nov 2026): My work turns on the library's layout panel (`config.layoutPanel: true`, Arrange page, board PqArrangeMyWork) with `config.layoutPanelLocked` naming the work list (the three ticket lists, My leads, My follow-ups and the phone list), so those sections can be moved but not hidden; Back to default returns to the manifest layout. Vitest `tests/vitest/myWorkLayoutPanel.spec.js`. The lock is built in nextcloud-vue (ConductionNL/nextcloud-vue#2342, schema 2.201.0, waiting for its merge and release); until that release the installed library ignores `layoutPanelLocked`. Done (25 Nov 2026): #2342 is merged and released in nextcloud-vue 2.221.0, which pipelinq now depends on. The live check (hide Recent activity, reload, it stays hidden; the work list cannot be switched off) runs in the nightly.
   - Decision (delegated, 25 Nov 2026): the arrangement is stored by the library's per-user layout store (the user's Nextcloud preferences under `pipelinq`), not under `myWorkLayout` in `/api/settings/user`. It is per user, survives a reload and needs no pipelinq code, which is what the requirement asks for; a second store would split one user's layout over two places.
 
 ## 9. Phone (REQ-MW-170)
 
-- [x] 9.1 Below 768 px: filter chips with counts as on `PqMobiel`, sticky group headers with counts, 44 px targets kept; quick actions folded into one "Actions" button in the header, as on `PqMobiel`, once block 2 is built.
+- [x] 9.1 Below 768 px: filter chips with counts as on `PqMobile`, sticky group headers with counts, 44 px targets kept; quick actions folded into one "Actions" button in the header, as on `PqMobile`, once block 2 is built.
   - Moved (25 Nov 2026) unbuilt to `openspec/changes/my-work-saved-views-and-phone`.
 
 ## 10. Scope (REQ-MW-180)

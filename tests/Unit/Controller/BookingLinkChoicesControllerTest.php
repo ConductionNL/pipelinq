@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -34,9 +34,9 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * The signed-in user reads and saves what the other person can choose (board PqBoekingslink).
+ * The signed-in user reads and saves what the other person can choose (board PqBookingLink).
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkChoicesController::class)]
 #[CoversClass(BookingLinkChoices::class)]
@@ -88,7 +88,7 @@ class BookingLinkChoicesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheUserReadsTheDefaults(): void {
 		$this->assertSame(
@@ -108,7 +108,7 @@ class BookingLinkChoicesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheUserSavesTheirChoices(): void {
 		$first = $this->controller(uid: 'daan', body: ['duration' => '60', 'how' => 'desk'])->update();
@@ -126,7 +126,7 @@ class BookingLinkChoicesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testAChoiceThatIsNoOptionIsRefused(): void {
 		$bodies = [['duration' => '45'], ['duration' => '15', 'how' => 'pigeon'], ['duration' => '15', 'window' => ['a']], []];
@@ -143,7 +143,7 @@ class BookingLinkChoicesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testNoSessionIsUnauthorized(): void {
 		$controller = $this->controller(uid: null, body: ['duration' => '15']);

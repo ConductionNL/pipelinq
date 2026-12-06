@@ -2,11 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqBeheer: a tag being renamed or added ends in two 26px round pills,
+ * Board PqAdmin: a tag being renamed or added ends in two 26px round pills,
  * Save in the success tint with a check, Cancel in grey with a cross (pl3
- * PqBeheer 20/41: live drew a bare ✓ and ✕ in text). Read as text.
+ * PqAdmin 20/41: live drew a bare ✓ and ✕ in text). Read as text.
  *
- * @spec exclude board measure (pl3 PqBeheer 20/41), presentation only
+ * @spec exclude board measure (pl3 PqAdmin 20/41), presentation only
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The campaigns list draws the page head board PqCampagnes draws: the title
+ * The campaigns list draws the page head board PqCampaigns draws: the title
  * without an icon, Download, Campaign report and the primary New campaign
  * with its plus. Without showTitle the head was not drawn at all.
  *
@@ -15,9 +15,9 @@ import { describe, expect, it } from 'vitest'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
 
 const config = campaigns.pages.find((p) => p.id === 'Campaigns').config
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
-describe('the campaigns list head (board PqCampagnes)', () => {
+describe('the campaigns list head (board PqCampaigns)', () => {
 	it('shows the title without an icon', () => {
 		expect(config.showTitle).toBe(true)
 		expect(config.showTitleIcon).toBe(false)

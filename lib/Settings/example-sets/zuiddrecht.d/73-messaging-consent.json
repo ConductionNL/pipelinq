@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's messaging consent for Anna de Vries in the Zuiddrecht set: WhatsApp opted in, SMS unknown, recorded on her contact (70-anna-devries-contact.json), because the composer's preflight reads consent per contact, so PqBerichtSturen can send her a WhatsApp message. The two records moved here from 68-contacts.json, where they named her client.",
+	"$comment": "pipelinq's messaging consent for Anna de Vries in the Zuiddrecht set: WhatsApp opted in, SMS unknown, recorded on her contact (70-anna-devries-contact.json), because the composer's preflight reads consent per contact, so PqSendMessage can send her a WhatsApp message. The two records moved here from 68-contacts.json, where they named her client.",
 	"objects": [
 		{
 			"key": "toestemming-anna-whatsapp",

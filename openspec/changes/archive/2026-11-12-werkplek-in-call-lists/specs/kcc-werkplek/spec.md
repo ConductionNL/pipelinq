@@ -10,7 +10,7 @@ SHALL read "Klaar", an open one with an SLA deadline "Uiterlijk {date}". The ear
 client's contact moments. While a call is on the header SHALL NOT offer "Contact vastleggen", since the page carries
 its own contact form.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client with an open request due 11 October
 - **THEN** "Openstaande zaken" shows the request as a row with "Uiterlijk 11 okt"

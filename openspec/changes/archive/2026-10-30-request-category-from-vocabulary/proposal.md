@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board PqNieuwVerzoek draws Categorie as a select ("Vergunningen" with a chevron). Live drew a free-text field, so two handlers file the same question under "vergunning", "Vergunningen" and "permits", and the "Requests by category" chart splits one subject over three bars.
+Board PqNewRequest draws Categorie as a select ("Vergunningen" with a chevron). Live drew a free-text field, so two handlers file the same question under "vergunning", "Vergunningen" and "permits", and the "Requests by category" chart splits one subject over three bars.
 
 The list already exists as configuration: `ticketCategory` objects (register.d/99-zz-ticket-category-vocabulary.json) name each code a ticket stores, and the Zuiddrecht example set seeds seventeen of them (example-sets/zuiddrecht.d/76-ticket-categories.json). The dashboard chart already reads names from it. Only the create and edit form ignored it.
 

@@ -80,6 +80,63 @@ class QuoteMailer {
 	}//end send()
 
 	/**
+	 * Mail a reminder about a sent quote that waits for the client (board
+	 * zuidwaard/PqLead, "Herinnering sturen"). No attachment: the client has
+	 * the quote already.
+	 *
+	 * @param array{email: string, name: string} $recipient  Who the quote went to.
+	 * @param string                             $number     The quote number.
+	 * @param string                             $sentAt     The day it was sent (Y-m-d), or ''.
+	 * @param string                             $validUntil The last day it holds (Y-m-d), or ''.
+	 *
+	 * @return bool True when the mailer accepted the message for every recipient.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function sendReminder(array $recipient, string $number, string $sentAt, string $validUntil): bool {
+		try {
+			$message = $this->mailer->createMessage();
+			$message->setTo(self::address(recipient: $recipient));
+			$message->setSubject($this->l10n->t('Reminder: quote %s', [$number]));
+			$message->setPlainBody($this->reminderBody(number: $number, sentAt: $sentAt, validUntil: $validUntil));
+
+			return $this->mailer->send($message) === [];
+		} catch (Throwable $e) {
+			$this->logger->error(
+				'Pipelinq: a quote reminder did not go out',
+				['app' => AppIdentity::APP_ID, 'quote' => $number, 'exception' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end sendReminder()
+
+	/**
+	 * The reminder's plain-text body: which quote, when it was sent, until when it holds.
+	 *
+	 * @param string $number     The quote number.
+	 * @param string $sentAt     The day it was sent (Y-m-d), or ''.
+	 * @param string $validUntil The last day it holds (Y-m-d), or ''.
+	 *
+	 * @return string The body.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function reminderBody(string $number, string $sentAt, string $validUntil): string {
+		$lines = [$this->l10n->t('We sent you quote %s.', [$number])];
+		if ($sentAt !== '') {
+			$lines = [$this->l10n->t('On %1$s we sent you quote %2$s.', [$sentAt, $number])];
+		}
+
+		if ($validUntil !== '') {
+			$lines[] = $this->l10n->t('It is valid until %s.', [$validUntil]);
+		}
+
+		$lines[] = $this->l10n->t('Have you had a chance to look at it? Reply to this mail if you have any questions.');
+
+		return implode(' ', $lines);
+	}//end reminderBody()
+
+	/**
 	 * The plain-text body: the number, the total and how long the quote holds.
 	 *
 	 * @param SentQuote $quote The quote.

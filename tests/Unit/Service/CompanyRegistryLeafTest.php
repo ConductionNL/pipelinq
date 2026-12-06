@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use RuntimeException;
  * Found live: the KvK and OpenCorporates lookups reached OpenRegister's leaves
  * over a loopback HTTP call without a session (401) and always came back empty.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 class CompanyRegistryLeafTest extends TestCase {
 	/**
@@ -102,7 +102,7 @@ class CompanyRegistryLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testAKvkSearchReturnsTheLeafsRows(): void {
 		$rows = $this->leaf(kvk: ['results' => [['kvkNummer' => '69599084', 'naam' => 'Conduction B.V.'], 'not a row']])
@@ -120,7 +120,7 @@ class CompanyRegistryLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testAnUnusableSourceIsNull(): void {
 		$this->assertNull(actual: $this->leaf(kvk: ['unavailable' => true, 'cause' => 'down'])->kvkCompany(kvkNumber: '69599084'));
@@ -134,7 +134,7 @@ class CompanyRegistryLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testTheKvkClientAsksTheLeafInProcess(): void {
 		$clients = $this->createMock(originalClassName: IClientService::class);
@@ -159,7 +159,7 @@ class CompanyRegistryLeafTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function testTheOpenCorporatesClientAsksTheLeafInProcess(): void {
 		$clients = $this->createMock(originalClassName: IClientService::class);

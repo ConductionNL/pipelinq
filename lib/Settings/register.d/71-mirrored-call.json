@@ -12,7 +12,7 @@
                 "slug": "mirroredCall",
                 "title": "Mirrored call",
                 "icon": "PhoneLog",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "summary": "A call event from a telephony source, kept 30 days",
                 "description": "One row per call event that reached pipelinq: ringing, answered, ended or transferred. The row names who the caller is in pipelinq and what is open for them, resolved once when the event arrived. Rows are removed 30 days after they were written. Only the Pipelinq background service account writes, reads and removes rows. No other user reads this schema: a row holds a phone number.",
                 "type": "object",
@@ -226,6 +226,13 @@
                                     "description": "The row's display name.",
                                     "type": "string",
                                     "maxLength": 255
+                                },
+                                "url": {
+                                  "title": "Page",
+                                  "description": "The owning app's own page for the row, as OpenRegister's identifier match answers it from the app's deep link. Absent when the app claimed none; the panel then opens OpenRegister's object page.",
+                                  "type": "string",
+                                  "pattern": "^/[^/]",
+                                  "maxLength": 512
                                 }
                             }
                         }

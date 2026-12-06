@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqCampagne cards as the board draws them (pl6): the details card writes
+ * PqCampaign cards as the board draws them (pl6): the details card writes
  * the status as a pill, the dates long and the budget in whole euros; the
  * landing page is a titled card in every state; the report's five tiles sit
  * in one row, its period reads in short dates, the attribution model is
@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/78-marketing-campaigns.json'
 import { CELL_FORMATTERS } from '../../src/services/cellFormatters.js'
 
@@ -66,7 +66,7 @@ async function mountEmbedded() {
 	return wrapper
 }
 
-describe('PqCampagne details card', () => {
+describe('PqCampaign details card', () => {
 	it('writes the status as a pill in the campaigns list tones', () => {
 		expect(data.content.overrides.status.pill.variantMap).toEqual({
 			running: 'success',
@@ -88,13 +88,13 @@ describe('PqCampagne details card', () => {
 	})
 })
 
-describe('PqCampagne landing page card', () => {
+describe('PqCampaign landing page card', () => {
 	it('is a titled card, also while the campaign has no landing page', () => {
 		expect(read('src', 'registry.js')).toMatch(/sectionWidget\('CampaignLandingPageWidget', CampaignLandingPageSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/)
 	})
 })
 
-describe('PqCampagne report card', () => {
+describe('PqCampaign report card', () => {
 	it('names the period in short dates, the year once', async () => {
 		const wrapper = await mountEmbedded()
 		expect(wrapper.find('.campaign-report__window').text()).toBe('28 sep tot 7 okt 2026')

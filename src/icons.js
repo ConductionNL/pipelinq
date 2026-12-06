@@ -34,6 +34,7 @@ import AccountSearch from 'vue-material-design-icons/AccountSearch.vue'
 import AccountSearchOutline from 'vue-material-design-icons/AccountSearchOutline.vue'
 import AccountStarOutline from 'vue-material-design-icons/AccountStarOutline.vue'
 import AccountTie from 'vue-material-design-icons/AccountTie.vue'
+import AccountTieOutline from 'vue-material-design-icons/AccountTieOutline.vue'
 import AccountVoice from 'vue-material-design-icons/AccountVoice.vue'
 import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import AlertOctagon from 'vue-material-design-icons/AlertOctagon.vue'
@@ -156,6 +157,7 @@ import LockOpenVariantOutline from 'vue-material-design-icons/LockOpenVariantOut
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MapMarkerCheck from 'vue-material-design-icons/MapMarkerCheck.vue'
+import MapMarkerCheckOutline from 'vue-material-design-icons/MapMarkerCheckOutline.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import MessageOutline from 'vue-material-design-icons/MessageOutline.vue'
 import MessageReplyTextOutline from 'vue-material-design-icons/MessageReplyTextOutline.vue'
@@ -259,6 +261,7 @@ export default {
 	AccountSearchOutline,
 	AccountStarOutline,
 	AccountTie,
+	AccountTieOutline,
 	AccountVoice,
 	AlertCircleOutline,
 	AlertOctagon,
@@ -394,6 +397,7 @@ export default {
 	LockOutline,
 	Magnify,
 	MapMarkerCheck,
+	MapMarkerCheckOutline,
 	MapMarkerPath,
 	MessageOutline,
 	MessageReplyTextOutline,

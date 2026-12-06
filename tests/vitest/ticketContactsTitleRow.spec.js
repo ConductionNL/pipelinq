@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTicketContactmomenten: the Contact moments tab draws a title row,
+ * Board PqTicketContactMoments: the Contact moments tab draws a title row,
  * "Contactmomenten" with "2 bij dit ticket, nieuwste eerst" under it and the
  * outlined "Contact vastleggen" beside it.
  *
@@ -14,7 +14,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const layout = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 /**
  * Every object in the layout, depth first.

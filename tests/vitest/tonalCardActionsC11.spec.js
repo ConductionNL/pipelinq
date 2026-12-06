@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The light-blue card pills boards PqKassadienst and PqLead draw: the cash
+ * The light-blue card pills boards PqTillShift and PqLead draw: the cash
  * difference's Approve and Reject, the drops card's Add drop, and the lead's
  * Add product. The facts actions take `variant: "tonal"` (nc-vue >= 2.160.0),
  * the object list `addVariant: "tonal"` (nc-vue feat/board-tonal-card-actions),

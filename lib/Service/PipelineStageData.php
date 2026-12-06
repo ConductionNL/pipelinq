@@ -32,7 +32,7 @@ class PipelineStageData {
 	/**
 	 * The default sales pipeline stages, in order.
 	 *
-	 * @var array<int, array{name: string, order: int, probability: int, color: string, isClosed: bool, isWon: bool}>
+	 * @var array<int, array{name: string, order: int, probability: int, color: string, isClosed: bool, isWon: bool, offPath?: bool}>
 	 */
 	private const SALES_STAGES = [
 		[
@@ -90,6 +90,8 @@ class PipelineStageData {
 			'color' => '#6b7280',
 			'isClosed' => true,
 			'isWon' => false,
+			// A side exit: off the lead page's stage strip unless the lead is in it.
+			'offPath' => true,
 		],
 	];
 

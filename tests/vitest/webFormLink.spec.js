@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Link a form from Nextcloud Forms, board PqIntakeFormulier button
+ * Link a form from Nextcloud Forms, board PqIntakeForm button
  * "Formulier uit Nextcloud Forms koppelen": the reader's Forms forms are
  * offered, picking one names the website form and its key, and Link saves a
  * draft bound to it (into a ticket of the chosen type, channel website) and
@@ -178,7 +178,7 @@ describe('the list and the registry', () => {
 	})
 
 	it('has its strings in Dutch', () => {
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		for (const text of ['Link a form from Nextcloud Forms', 'Link', 'Form in Nextcloud Forms', 'A submit becomes', 'Name in pipelinq', 'Form {id}',
 			'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.',
 			'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.']) {

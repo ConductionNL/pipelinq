@@ -2,7 +2,7 @@
 
 ## Why
 
-Board PqKassabon's receipt card shows when and where the receipt was printed, whether it was mailed, and the layout (a
+Board PqReceipt's receipt card shows when and where the receipt was printed, whether it was mailed, and the layout (a
 receipt, an invoice from a threshold). The page could read only one print-log record and no mail or layout.
 
 ## What changes

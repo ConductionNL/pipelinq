@@ -25,7 +25,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Stores a portal client's file on their own request.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
@@ -139,7 +139,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @throws PortalException When the request is not visible or the file is refused.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	#[Override]
 	public function attach(array $account, string $requestId, array $upload): array {
@@ -153,9 +153,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 			);
 		}
 
-		$content = $this->content(upload: $upload);
-		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
-		$this->assertAllowed(name: $name, content: $content);
+		[$name, $content] = $this->checkedFile(upload: $upload);
 
 		$register        = (string)($ticket['@self']['register'] ?? '');
 		[$fileId, $name] = $this->store(target: [$requestId, $register], name: $name, content: $content);
@@ -168,13 +166,52 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	}//end attach()
 
 	/**
+	 * An uploaded file that may be stored: its safe name and its content.
+	 * The same checks as a file on a request: it arrived whole, it is not
+	 * empty or too large, and it is a document, image or plain text.
+	 *
+	 * @param array<string, mixed> $upload PHP's upload descriptor `{name, tmp_name, error, size}`.
+	 *
+	 * @return array{0: string, 1: string} The safe name and the content.
+	 *
+	 * @throws PortalException When no file arrived or it is refused.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function checkedFile(array $upload): array {
+		$content = $this->content(upload: $upload);
+		$name    = self::safeName(name: (string)($upload['name'] ?? ''));
+		$this->assertAllowed(name: $name, content: $content);
+
+		return [$name, $content];
+	}//end checkedFile()
+
+	/**
+	 * Store a checked file on a ticket, under a name no file on it has yet.
+	 *
+	 * @param string $ticketId The ticket id.
+	 * @param string $register The register the ticket lives in.
+	 * @param string $name     The safe file name.
+	 * @param string $content  The content.
+	 *
+	 * @return array{0: string, 1: string} The stored file's id and name.
+	 *
+	 * @throws PortalException When it could not be stored.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function storeOn(string $ticketId, string $register, string $name, string $content): array {
+		return $this->store(target: [$ticketId, $register], name: $name, content: $content);
+	}//end storeOn()
+
+	/**
 	 * A file name that is safe to store: no path, no control characters, not too long.
 	 *
 	 * @param string $name The name the browser sent.
 	 *
 	 * @return string The name to store, `bijlage` when nothing is left.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public static function safeName(string $name): string {
 		$name = str_replace('\\', '/', $name);
@@ -205,7 +242,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @return string A name no file on the request has.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public static function freeName(string $name, array $taken): string {
 		$taken = array_map('mb_strtolower', $taken);
@@ -410,7 +447,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	private static function tooLarge(int $bytes): PortalException {
 		$message = 'Bestand mag maximaal 25 MB zijn.';
 		if ($bytes > self::MAX_BYTES) {
-			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil($bytes / 1024 / 1024));
+			$message .= sprintf(' Dit bestand is %d MB.', (int)ceil((float)$bytes / 1048576.0));
 		}
 
 		return new PortalException(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, 'fileTooLarge', $message);

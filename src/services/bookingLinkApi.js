@@ -3,7 +3,7 @@
 //
 // The signed-in user's personal booking link (lib/Controller/BookingLinkController.php).
 //
-// @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+// @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -13,7 +13,7 @@ const url = () => generateUrl('/apps/pipelinq/api/booking-link')
 /**
  * The signed-in user's link, made on first read.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @return {Promise<{token: string, pageUrl: string, slotsUrl: string}>} The link.
  */
 export async function fetchBookingLink() {
@@ -24,7 +24,7 @@ export async function fetchBookingLink() {
 /**
  * Switch the signed-in user's link off; the old link stops working.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @return {Promise<void>} Resolves once it is off.
  */
 export async function revokeBookingLink() {
@@ -34,7 +34,7 @@ export async function revokeBookingLink() {
 /**
  * What the other person can choose behind the signed-in user's link.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @return {Promise<{duration: number, window: string, how: string}>} The choices.
  */
 export async function fetchBookingLinkChoices() {
@@ -45,7 +45,7 @@ export async function fetchBookingLinkChoices() {
 /**
  * Save what the other person can choose: `duration` (15, 30 or 60), `window` and/or `how`.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @param {{duration?: number, window?: string, how?: string}} choices The choices to change.
  * @return {Promise<{duration: number, window: string, how: string}>} All choices after saving.
  */
@@ -57,7 +57,7 @@ export async function saveBookingLinkChoices(choices) {
 /**
  * The appointments booked through the signed-in user's link, the latest first.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @return {Promise<Array<{start: string, end: string, name: string, channel: string, subject: string}>>} The bookings.
  */
 export async function fetchBookedThroughLink() {
@@ -68,7 +68,7 @@ export async function fetchBookedThroughLink() {
 /**
  * A mailto: address that sends the link, ready for the user's mail program.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  * @param {string} pageUrl The link.
  * @param {string} subject The mail's subject.
  * @param {string} body The mail's text before the link.

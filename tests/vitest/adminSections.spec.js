@@ -12,8 +12,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import en from '../../l10n/en.json'
-import nl from '../../l10n/nl.json'
+import en from '../../l10n/source/en.json'
+import nl from '../../l10n/source/nl.json'
 import sections from '../../src/views/settings/adminSections.json'
 import { adminPageSource } from './support/adminPageSource.js'
 
@@ -116,7 +116,7 @@ describe('the admin surfaces that were in-app routes', () => {
 	})
 })
 
-describe('the PqBeheer labels as the board draws them', () => {
+describe('the PqAdmin labels as the board draws them', () => {
 	it('saves the lead management section with "Lead-instellingen opslaan"', () => {
 		expect(sections.leadManagement.saveLabel).toBe('Save lead settings')
 		expect(nl.translations['Save lead settings']).toBe('Lead-instellingen opslaan')

@@ -4,7 +4,7 @@
  * Pipelinq BookingLinkAppointmentPageController.
  *
  * The page the booker of an appointment made through a booking link opens
- * from the address in their confirmation mail (board PqBoekingslink look):
+ * from the address in their confirmation mail (board PqBookingLink look):
  * the appointment with Pick another moment and Cancel appointment. Cancel
  * cancels it; Pick another moment cancels it and sends the booker to the week
  * of the same link to book a new moment. Both are a form post, so a mail
@@ -23,7 +23,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IURLGenerator;
 /**
  * Show, cancel or move an appointment booked through a booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 class BookingLinkAppointmentPageController extends Controller {
 
@@ -80,7 +80,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	 * @param BookingLinkAppointments $appointments The appointments booked through the link.
 	 * @param BookingLinkText         $text         Days and times in the visitor's language.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function __construct(
 		IRequest $request,
@@ -99,7 +99,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @return TemplateResponse The page.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[BruteForceProtection(action: self::THROTTLE)]
 	#[AnonRateLimit(limit: 60, period: 60)]
@@ -124,7 +124,7 @@ class BookingLinkAppointmentPageController extends Controller {
 	 *
 	 * @return TemplateResponse|RedirectResponse The page, or the week of the link after a move.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[BruteForceProtection(action: self::THROTTLE)]
 	#[AnonRateLimit(limit: 10, period: 300)]

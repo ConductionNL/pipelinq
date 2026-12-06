@@ -736,7 +736,7 @@ While a call is on, the contact centre page SHALL draw who is it in the left col
 requests in the middle column, and the knowledge base, the client's tasks and callback requests and the earlier contact
 in the right column. Without a call the page SHALL keep its own layout.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client
 - **THEN** "Wie is het" heads the left column, the contact form heads the middle column and the knowledge base heads the
@@ -748,7 +748,7 @@ While a call is on, the contact centre page SHALL draw a row of six tiles above 
 back, book an appointment, to the back office, register a complaint and another channel. Each tile SHALL open its form
 or dialog with the client on the line filled in.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client and clicks "Terugbellen"
 - **THEN** the callback form opens with the client filled in
@@ -759,7 +759,7 @@ While a call is on, the header SHALL show "In gesprek" as a menu that sets the a
 time as a separate chip, and the pills "Telefoon, inkomend" and "Geïdentificeerd" at the start of the line under the
 title. Ending the call SHALL remove the menu state, the chip and the pills.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client
 - **THEN** the header reads "In gesprek" with a timer chip beside it
@@ -770,14 +770,14 @@ title. Ending the call SHALL remove the menu state, the chip and the pills.
 While a call is on, the contact form SHALL be titled "Dit contactmoment", the client's requests "Openstaande zaken" and
 the earlier contact moments "Eerder contact". Without a call the cards SHALL keep their dashboard titles.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call
 - **THEN** the middle column opens with "Dit contactmoment" above "Openstaande zaken"
 
 ### Requirement: The in-call columns are drawn at the board's widths
 
-In a call the contact centre page SHALL draw its three columns as board PqWerkplekKlant does: 332px, 415px and 332px wide on the 1120px content width. Outside a call the page SHALL keep its twelve equal shares.
+In a call the contact centre page SHALL draw its three columns as board PqWorkspaceCustomer does: 332px, 415px and 332px wide on the 1120px content width. Outside a call the page SHALL keep its twelve equal shares.
 
 #### Scenario: A call is on
 - **GIVEN** the simple profile's contact centre page while `callActive` holds
@@ -795,7 +795,7 @@ SHALL read "Klaar", an open one with an SLA deadline "Uiterlijk {date}". The ear
 client's contact moments. While a call is on the header SHALL NOT offer "Contact vastleggen", since the page carries
 its own contact form.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client with an open request due 11 October
 - **THEN** "Openstaande zaken" shows the request as a row with "Uiterlijk 11 okt"

@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-29.1
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Pipelinq\Service\Product;
  * same combination; a value is compared without the case and the spaces
  * around it. A variant that names no values is no combination.
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 final class VariantCombinations {
 
@@ -44,7 +44,7 @@ final class VariantCombinations {
 	 *
 	 * @return string|null The combination, as the first of the two variants names it.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function duplicateCombination(array $variants): ?string {
 		$seen = [];
@@ -72,7 +72,7 @@ final class VariantCombinations {
 	 *
 	 * @return string|null The code.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function duplicateSku(array $variants): ?string {
 		$seen = [];
@@ -110,7 +110,7 @@ final class VariantCombinations {
 	 *
 	 * @return array{0: string, 1: array<int, string>}|null The kind and its words.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function attributeMismatch(mixed $declared, array $variants): ?array {
 		$allowed = $this->allowed(declared: $declared);

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * In a call the client's open matters, tasks and earlier contact are rows, as
- * board PqWerkplekKlant draws them: a title, a meta line and a pill, no table
+ * board PqWorkspaceCustomer draws them: a title, a meta line and a pill, no table
  * head. The header drops "Log contact" while the call is on, and the BRP
  * lookup carries its icon.
  *
@@ -22,7 +22,7 @@ const inCall = page.config.layoutWhen[0].layout
 const inCallWidget = (title) => widget(inCall.find((item) => item.title === title).widgetId)
 const callOnly = { workspace: 'callActive', op: 'eq', value: true }
 
-describe('werkplek in-call lists (PqWerkplekKlant)', () => {
+describe('werkplek in-call lists (PqWorkspaceCustomer)', () => {
 	it('draws the open matters as rows with a deadline or done pill', () => {
 		const matters = inCallWidget('Open matters')
 		expect(matters.type).toBe('record-list')

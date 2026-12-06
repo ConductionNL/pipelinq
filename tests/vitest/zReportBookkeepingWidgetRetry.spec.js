@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqZRapport's Boekhouding card: passing the day on to shillinq again —
+ * Board PqZReport's Boekhouding card: passing the day on to shillinq again —
  * the confirm step, the record the endpoint returns, a refusal, and the card
  * going back to the page's record when the page re-reads it.
  *

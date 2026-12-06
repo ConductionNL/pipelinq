@@ -55,7 +55,7 @@ describe('the simple ticket list', () => {
 
 	it('says so in Dutch in its count line', () => {
 		expect(config.countText).toContain('newest first')
-		expect(read('l10n/nl.json').translations[config.countText]).toContain(
+		expect(read('l10n/source/nl.json').translations[config.countText]).toContain(
 			'nieuwste eerst',
 		)
 	})

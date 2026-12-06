@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.5.55-unstable.20261129073600",
+        "version": "0.5.69-unstable.20261205161721",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -216,6 +216,10 @@
             "description": "Controller for the POS Kassakoppeling audit log endpoints."
         },
         {
+            "name": "kcc-agent-panel",
+            "description": "The contact-centre agent panel: the signed-in agent's open calls and who is on the line."
+        },
+        {
             "name": "kcc-werkplek",
             "description": "REST controller for the KCC Werkplek workspace state."
         },
@@ -316,8 +320,20 @@
             "description": "Routes for the party panel, the blocking question and the tree."
         },
         {
+            "name": "party-relationship",
+            "description": "Reads a party's relationships from that party's side."
+        },
+        {
+            "name": "portal-message",
+            "description": "Receives portaliq's forwarded reply to a client's portal message."
+        },
+        {
             "name": "portal-question",
             "description": "Receives portaliq's forwarded question actions."
+        },
+        {
+            "name": "portal-quote",
+            "description": "The client accepts their own quote in the customer portal."
         },
         {
             "name": "pos-bookkeeping",
@@ -4250,76 +4266,6 @@
                 }
             }
         },
-        "/contracts/{id}/transition": {
-            "post": {
-                "operationId": "contract-transition",
-                "summary": "Apply a guarded lifecycle transition to a contract",
-                "description": "Apply a guarded lifecycle transition to a contract. Loads the contract by id, authorizes the caller (owner or privileged group — no IDOR), validates the transition through ContractService, and persists it. A won renewal (`renewed`) drafts a successor contract. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "contract"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "The contract UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "status": {
-                                        "description": "The status."
-                                    },
-                                    "cancellationReason": {
-                                        "description": "The cancellation reason."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Problem422"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
         "/correspondence-languages": {
             "get": {
                 "operationId": "correspondence-language-available",
@@ -4807,6 +4753,45 @@
                 "description": "The open inbound call on the signed-in agent's own line. The uid comes from the session, never from the request, so an agent can only ever ask about their own line. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "incoming-call"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/kcc/agent-panel": {
+            "get": {
+                "operationId": "kcc-agent-panel-show",
+                "summary": "The signed-in agent's open calls for the agent panel",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "kcc-agent-panel"
+                ],
+                "parameters": [
+                    {
+                        "name": "callId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The call to focus; without it, or when it names none of the agent's open calls, the newest is focused.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -8954,6 +8939,51 @@
                 }
             }
         },
+        "/marketing/matomo/visits": {
+            "get": {
+                "operationId": "marketing-connector-site-visits",
+                "summary": "The site visits for one period of the sales overview, and for the period before",
+                "description": "The site visits Matomo counts for the last 7, 30, 90 or 365 days ending today, and for the same span before it. `visits` is null with a `reason` when Matomo is not connected or refuses the read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "marketing-connector"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "`week`, `month` (default), `quarter` or `year`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "week",
+                                "month",
+                                "quarter",
+                                "year"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/marketing/search-queries": {
             "get": {
                 "operationId": "search-console-index",
@@ -10222,6 +10252,45 @@
                 }
             }
         },
+        "/parties/{partyId}/relationships": {
+            "get": {
+                "operationId": "party-relationship-index",
+                "summary": "A party's relationships, read from its own side",
+                "description": "A party's relationships, each labelled for the direction it is read from: the row's type when it starts at the party, its inverse type when it only ends there. A row and its mirror are listed once; a relationship whose end date has passed is under history. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "party-relationship"
+                ],
+                "parameters": [
+                    {
+                        "name": "partyId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contact or client uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/party-indicator-values/{valueId}/acknowledge": {
             "post": {
                 "operationId": "party-leaf-acknowledge",
@@ -10623,6 +10692,41 @@
                 }
             }
         },
+        "/portal/messages/reply": {
+            "post": {
+                "operationId": "portal-message-reply",
+                "summary": "`replyToMessage`: the client replies to their own portal message, with files",
+                "description": "`replyToMessage`: the client replies to their own portal message, with up to five files sent multipart under `files`. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The reply was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/questions": {
             "post": {
                 "operationId": "portal-question-ask",
@@ -10689,6 +10793,44 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/accept": {
+            "post": {
+                "operationId": "portal-quote-accept",
+                "summary": "`acceptQuote`: the client accepts their own sent quote",
+                "description": "`acceptQuote`: the client accepts their own sent quote, with the three statements ticked and their name as a signature. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
                     }
                 }
             }
@@ -13477,6 +13619,64 @@
                 }
             }
         },
+        "/prospects/abroad": {
+            "get": {
+                "operationId": "prospect-abroad-search",
+                "summary": "Look up a company abroad",
+                "description": "The companies in one country's company register whose name matches, through OpenCorporates: name, registration number, place, address, country and whether the register calls it active. The countries are the EU, the EEA, Switzerland and the United Kingdom. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "required": true,
+                        "description": "The company name.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": true,
+                        "description": "The ISO 3166-1 alpha-2 country code.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No name, or a country the search does not cover.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/rapportage/agents": {
             "get": {
                 "operationId": "reporting-get-agents",
@@ -14626,7 +14826,7 @@
             "post": {
                 "operationId": "segment-preview",
                 "summary": "POST /api/segments/preview — validate + estimate an unsaved rule tree",
-                "description": "POST /api/segments/preview — validate + estimate an unsaved rule tree. Backs the SegmentBuilder live-validation and debounced size-estimate calls (marketing-ui) before a Segment has been persisted — there is no `:id` yet for `refreshSize()` to recompute against. Delegates to `SegmentService.previewRulePayload()`, which runs the same `validateRules()` path `create()` uses and only counts matches when the tree is valid. Needs a signed-in Nextcloud user.",
+                "description": "POST /api/segments/preview — validate + estimate an unsaved rule tree. Backs the segment form's live-validation and debounced size-estimate calls (marketing-ui) before a Segment has been persisted — there is no `:id` yet for `refreshSize()` to recompute against. Delegates to `SegmentService.previewRulePayload()`, which runs the same `validateRules()` path `create()` uses and only counts matches when the tree is valid. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "segment"
                 ],
@@ -19289,6 +19489,157 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/leads/{id}/quotes/reminder": {
+            "post": {
+                "operationId": "quote-remind",
+                "summary": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them",
+                "description": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them. Body: `quoteId`, a quote of this lead that is sent and not accepted. Mails the lead's contact (else the client) a reminder with the quote number, the day it was sent and until when it holds, and logs an outbound contact moment on the email channel; filinq is not needed. Refuses, in this order: no user (401), no quote id (400), a lead the caller may not read (404), a quote that is not this lead's or cannot be read (404), a quote that no longer waits (409), no recipient (422), a mail that failed (502). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lead id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "quoteId"
+                                ],
+                                "properties": {
+                                    "quoteId": {
+                                        "type": "string",
+                                        "description": "The quote, sent and not accepted."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/leads/{id}/quotes/signing": {
+            "post": {
+                "operationId": "quote-request-signature",
+                "summary": "POST /api/leads/{id}/quotes/signing: send a quote to the client to sign",
+                "description": "POST /api/leads/{id}/quotes/signing: send a quote to the client to sign. Body: `quoteId`, a quote of this lead that is sent and not accepted. Asks filinq to have the quote's PDF (the PDF on the quote, else the lead's PDF named after the quote number, copied into the caller's Files under Pipelinq/Ondertekening) signed by the lead's contact (else the client); filinq mails the signing link and the client signs in the portal. The quote records signingRequestId, signingRequestedAt, signingSigner and signingStatus `requested`; when filinq reports back it records the outcome, and on a signature signedAt, signedBy and the signed copy. Refuses, in this order: no user (401), no quote id (400), a lead the caller may not read (404), a quote that is not this lead's or cannot be read (404), a quote that no longer waits (409), no filinq (503), no recipient or no PDF (422), filinq did not take the request (502). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lead id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "quoteId"
+                                ],
+                                "properties": {
+                                    "quoteId": {
+                                        "type": "string",
+                                        "description": "The quote, sent and not accepted."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
                     }
                 }
             }

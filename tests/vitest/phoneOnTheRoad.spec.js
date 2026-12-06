@@ -24,6 +24,9 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => storeMock,
 }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
+vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(async () => ({ data: { client: 'client-9' } })) } }))
+vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
+vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
@@ -182,7 +185,7 @@ describe('callers', () => {
 
 	it('client, contact and lead pages declare them', () => {
 		const pages = JSON.parse(read('src/manifest.json')).pages
-		// The client page draws them in its contact strip (PqKlant), in the band.
+		// The client page draws them in its contact strip (PqCustomer), in the band.
 		const client = pages.find((p) => p.id === 'ClientDetail').config
 		const stripId = client.widgets.find((w) => w.type === 'PartyContactStripWidget').id
 		expect(client.band.map((entry) => entry.widgetId)).toContain(stripId)
@@ -190,16 +193,19 @@ describe('callers', () => {
 		expect(strip).toContain('<ContactLinks')
 		expect(strip).toContain('<LogVisitAction')
 		// The contact person page calls and mails from its header instead
-		// (PqContactpersoon on the shared relation frame): tel: and mailto:
+		// (PqContactPerson on the shared relation frame): tel: and mailto:
 		// links, quick actions, so a phone still reaches them in one tap.
 		const contact = pages.find((p) => p.id === 'ContactDetail').config
 		const targets = contact.headerActions
 			.filter((a) => contact.quickActions.includes(a.id))
 			.map((a) => a.target)
 		expect(targets).toEqual(['tel:@object.phone', 'mailto:@object.email'])
-		expect(pages.find((p) => p.id === 'LeadDetail').actionsComponent).toBe(
-			'LogVisitAction',
-		)
+		// The lead page logs a visit from its More menu (board PqLead keeps three buttons).
+		const lead = pages.find((p) => p.id === 'LeadDetail')
+		expect(lead.actionsComponent).toBeUndefined()
+		const visit = lead.config.headerActions.find((a) => a.id === 'log-visit')
+		expect(visit).toMatchObject({ type: 'open-modal', target: 'LogVisitModal', icon: 'MapMarkerCheckOutline' })
+		expect(lead.config.quickActions).not.toContain('log-visit')
 	})
 
 	it('the lead header binds the visit to the lead and its client', async () => {
@@ -217,6 +223,19 @@ describe('callers', () => {
 			lead: 'lead-1',
 			client: 'client-1',
 		})
+	})
+
+	it('the lead page\'s More menu logs the visit on the lead and the client it reads', async () => {
+		storeMock.saveObject.mockReset()
+		storeMock.saveObject.mockResolvedValue({ id: 'saved' })
+		const LogVisitModal = (await import('../../src/modals/LogVisitModal.vue')).default
+		const w = mount(LogVisitModal, { props: { leadId: 'lead-2' }, global })
+		await w.find('#log-visit-note').setValue('roof measured')
+		await w.find('form').trigger('submit')
+		await flushPromises()
+		expect(storeMock.saveObject.mock.calls[0][0]).toBe('ticket')
+		expect(storeMock.saveObject.mock.calls[0][1]).toMatchObject({ lead: 'lead-2', client: 'client-9', channel: 'visit' })
+		expect(w.emitted('close')).toBeTruthy()
 	})
 
 	it('a body section keeps its body spacing', () => {

@@ -3,12 +3,12 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * My booking link as board PqBoekingslink draws it: the user's own link with
+ * My booking link as board PqBookingLink draws it: the user's own link with
  * Copy and Send by email, switching it off for a new one, and the note that
  * the calendar itself stays private, and the appointments booked through
  * the link. The page sits under Appointments.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

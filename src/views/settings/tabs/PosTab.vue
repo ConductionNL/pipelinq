@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqBeheerKassa. -->
+	<!-- Board PqAdminPointOfSale. -->
 	<!-- Point of Sale configuration. `PaymentSettingsForm` (PSP providers —
 	     who processes the money) and `PosTenderTypeList` (tender types — how
 	     the customer pays at the register) read as duplicates but are two
@@ -13,7 +13,7 @@
 	<VatRatesSettings v-if="isAdmin" :config="config" />
 	<PosRoleManager v-if="isAdmin && isConfigured" />
 	<PosStaffManager v-if="isAdmin && isConfigured" />
-	<!-- Board PqBeheerKassa: the refund limit below which a till user
+	<!-- Board PqAdminPointOfSale: the refund limit below which a till user
 	     completes a refund without a manager (pos-refund-limit). -->
 	<CnSettingsFieldsSection
 		v-if="isAdmin"
@@ -50,7 +50,7 @@ import adminSections from '../adminSections.json'
 import adminTab from './adminTab.js'
 
 /**
- * The Kassa tab of the admin page (board PqBeheerKassa): payment providers,
+ * The Kassa tab of the admin page (board PqAdminPointOfSale): payment providers,
  * tender types, VAT rates, till roles and staff, the refund limit and the
  * link to the till's customer lookup.
  *

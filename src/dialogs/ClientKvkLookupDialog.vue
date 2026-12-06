@@ -3,7 +3,7 @@ SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
 Look a company up in the Handelsregister from the new request dialog (board
-PqNieuwVerzoek, "Opzoeken in de KVK"). The handler types a name or an 8-digit
+PqNewRequest, "Opzoeken in de KVK"). The handler types a name or an 8-digit
 KVK number; GET /api/kvk/search answers the matching companies, and the one
 picked is handed to the form, which selects the client with that KVK number or
 creates an organisation client from it.

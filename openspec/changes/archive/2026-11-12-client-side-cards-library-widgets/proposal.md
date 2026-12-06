@@ -1,6 +1,6 @@
 ## Why
 
-PqKlant and PqOrganisatie draw "Contactkanalen" and "Relaties" as side cards with "Toevoegen" in the title row. pq-b5o placed them with two app cards (`ContactChannelsCard`, `ContactRelationshipsCard`), which raised gate 52's custom widget count from 52 to 54. The person and organisation pages are shared with dossiq and shillinq, and pages are manifest config over library widgets, so the cards now come from nextcloud-vue.
+PqCustomer and PqOrganisation draw "Contactkanalen" and "Relaties" as side cards with "Toevoegen" in the title row. pq-b5o placed them with two app cards (`ContactChannelsCard`, `ContactRelationshipsCard`), which raised gate 52's custom widget count from 52 to 54. The person and organisation pages are shared with dossiq and shillinq, and pages are manifest config over library widgets, so the cards now come from nextcloud-vue.
 
 ## What changes
 

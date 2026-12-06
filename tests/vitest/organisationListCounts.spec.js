@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqOrganisaties: an organisation's open tickets are its requests and
+ * Board PqOrganisations: an organisation's open tickets are its requests and
  * complaints that still need work, and its last contact is its newest
  * contact moment.
  *
@@ -31,9 +31,9 @@ describe('the organisations list', () => {
 		expect(preset.columns.map((c) => c.key).at(-1)).toBe('lastContact')
 	})
 
-	it('names its add button for an organisation, as PqOrganisaties draws it', () => {
+	it('names its add button for an organisation, as PqOrganisations draws it', () => {
 		expect(preset.addLabel).toBe('Add organisation')
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[preset.addLabel]).toBe('Organisatie toevoegen')
 	})
 })

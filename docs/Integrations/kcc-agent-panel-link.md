@@ -49,5 +49,5 @@ call back.
 
 ## Spec
 
-- OpenSpec change: `openspec/changes/kcc-agent-panel/`, requirement
+- OpenSpec change: `openspec/changes/archive/2026-12-04-kcc-agent-panel/`, requirement
   "Another app links in with a plain URL".

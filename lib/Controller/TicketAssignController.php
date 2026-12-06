@@ -99,9 +99,17 @@ class TicketAssignController extends Controller {
 	 * answers 403. Nothing here widens what a user may do; it only spares
 	 * them typing their own user id.
 	 *
+	 * Deprecated: the ticket schema declares `assign-to-me` as an object
+	 * action, which OpenRegister runs at
+	 * /api/objects/{register}/{schema}/{id}/actions/assign-to-me. This route
+	 * stays one release for callers that still post here, and says so in a
+	 * Deprecation header with the successor in Link.
+	 *
 	 * @param string $id The ticket id.
 	 *
 	 * @return JSONResponse The ticket's id and new assignee, or an error.
+	 *
+	 * @deprecated Use OpenRegister's declared `assign-to-me` action on the ticket schema.
 	 *
 	 * @spec openspec/specs/my-work/spec.md
 	 */
@@ -112,7 +120,19 @@ class TicketAssignController extends Controller {
 			return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->reassign(id: $id, changes: ['assignee' => $user->getUID()]);
+		$response = $this->reassign(id: $id, changes: ['assignee' => $user->getUID()]);
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader(
+			'Link',
+			sprintf(
+				'</apps/openregister/api/objects/%s/%s/%s/actions/assign-to-me>; rel="successor-version"',
+				rawurlencode($this->tickets->getRegisterId()),
+				rawurlencode($this->tickets->getSchemaId()),
+				rawurlencode($id)
+			)
+		);
+
+		return $response;
 	}//end assignToMe()
 
 	/**

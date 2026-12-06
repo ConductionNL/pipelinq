@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqWachtrij: the queue is worked from the top, so its toolbar has no
+ * Board PqQueue: the queue is worked from the top, so its toolbar has no
  * Filter button and the card ends in its note, without "9 van 9" and
  * "1 Volgende" while the queue fits on one page. `pagerOnOnePage` needs
  * nc-vue feat/bpq3-index-footer-note-on-one-page; before it the key is
@@ -25,7 +25,7 @@ const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(readJson('src', 'menu-layout.simple.json'), []))
 const simple = built.pages.find((page) => page.id === 'Queue').config
 
-describe('the queue toolbar and footer (PqWachtrij)', () => {
+describe('the queue toolbar and footer (PqQueue)', () => {
 	it('has no filter sidebar, so the toolbar draws no Filter button', () => {
 		expect(simple.sidebar).toEqual({ enabled: false })
 	})

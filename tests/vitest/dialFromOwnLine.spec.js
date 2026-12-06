@@ -9,7 +9,7 @@
  * `/api/cti/dial-line` says the agent's line is on. The tests read the manifest
  * the pages render, and the route the actions call.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
 const routes = readFileSync(resolve(root, 'appinfo/routes.php'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 const DIAL_URL = '/apps/pipelinq/api/cti/dial-line/calls'
 const LINE_ON = { endpoint: '/apps/pipelinq/api/cti/dial-line', field: 'enabled', op: 'eq', value: true }

@@ -18,7 +18,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 
 declare(strict_types=1);

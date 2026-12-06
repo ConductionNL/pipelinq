@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - My booking link (board PqBoekingslink, left half): the signed-in user's
+  - My booking link (board PqBookingLink, left half): the signed-in user's
   - personal booking link with copy and send by email, the note that the
   - calendar itself stays private, switching the link off, and what the
   - other person can choose (duration, window, how), and the appointments
@@ -10,7 +10,7 @@
   - the link sees only the free slots in the user's calendar (the public page
   - /book/{token}, BookingLinkPageController).
   -
-  - @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+  - @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
   -->
 <template>
 	<div class="my-booking-link">
@@ -140,9 +140,9 @@ export default {
 
 	computed: {
 		/**
-		 * The three choices as board PqBoekingslink draws them.
+		 * The three choices as board PqBookingLink draws them.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {Array<{choice: string, label: string, options: Array<{value: string|number, label: string}>}>} The groups.
 		 */
 		choiceGroups() {
@@ -173,9 +173,9 @@ export default {
 		},
 
 		/**
-		 * How the link goes into a ticket reply (board PqBoekingslink "In een ticketantwoord zetten").
+		 * How the link goes into a ticket reply (board PqBookingLink "In een ticketantwoord zetten").
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {string} The hint, naming the saved reply placeholder.
 		 */
 		inReplyHint() {
@@ -183,7 +183,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {string} A mailto: address that sends the link.
 		 */
 		mailto() {
@@ -205,7 +205,7 @@ export default {
 		/**
 		 * Read the user's link.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {Promise<void>} Resolves when the link is shown.
 		 */
 		async load() {
@@ -230,7 +230,7 @@ export default {
 		/**
 		 * A booking's moment as the board writes it: weekday, day, month and time.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @param {string} start ISO-8601.
 		 * @return {string} The moment, or the start as given when it is no date.
 		 */
@@ -245,7 +245,7 @@ export default {
 		/**
 		 * How the appointment takes place and what it is about, as one line.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @param {{channel: string, subject: string}} booking The booking.
 		 * @return {string} The line, empty when neither is known.
 		 */
@@ -261,7 +261,7 @@ export default {
 		/**
 		 * Copy the link to the clipboard.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {Promise<void>} Resolves once copied.
 		 */
 		async copy() {
@@ -276,7 +276,7 @@ export default {
 		/**
 		 * Save one choice; on failure the previous choice stays shown.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @param {string} choice `duration`, `window` or `how`.
 		 * @param {string|number} value The option chosen.
 		 * @return {Promise<void>} Resolves once saved.
@@ -299,7 +299,7 @@ export default {
 		/**
 		 * Switch the current link off and show the new one.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 * @return {Promise<void>} Resolves when the new link is shown.
 		 */
 		async renew() {

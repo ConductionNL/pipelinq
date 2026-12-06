@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Boards PqLoyaliteit ("Verdeling over niveaus"), PqOperationeel
- * ("Klantoverzicht"), PqOfferte ("Regels") and PqKassa ("Aankoopgeschiedenis",
+ * Boards PqLoyalty ("Verdeling over niveaus"), PqOperations
+ * ("Klantoverzicht"), PqQuote ("Regels") and PqPointOfSale ("Aankoopgeschiedenis",
  * the payments table) draw a sort and a filter button in every head cell of
  * their card tables, which makes the head row 42.5px instead of 37.5px.
  *

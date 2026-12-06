@@ -2,7 +2,7 @@
 
 ## Why
 
-pl6 on board PqWachtrij (30 Oct): live still draws a Filter button beside the kind lenses and ends the list card in
+pl6 on board PqQueue (30 Oct): live still draws a Filter button beside the kind lenses and ends the list card in
 "9 van 9 · Oudste eerst. ..." with "1 Volgende". The board, and the page's own note, have neither: a queue is worked
 from the top, and it ends in the note alone.
 

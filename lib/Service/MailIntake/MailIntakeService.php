@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IAppConfig;
 /**
  * Takes the new mail of every ticket mailbox into the Queue.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
  */
 class MailIntakeService {
 
@@ -79,7 +79,7 @@ class MailIntakeService {
 	 *
 	 * @return array{mailboxes: int, scanned: int, tickets: int, skipped: int} What the pass did.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 	 */
 	public function run(): array {
 		$mailboxes = $this->accounts->mailboxes();
@@ -104,7 +104,7 @@ class MailIntakeService {
 	 *
 	 * @return array{scanned: int, tickets: int, skipped: int} What the pass did for this mailbox.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-names-the-ticket-mailboxes-req-itq-003
 	 */
 	public function runMailbox(array $mailbox, array $ownAddresses): array {
 		$accountId = (int) $mailbox['id'];

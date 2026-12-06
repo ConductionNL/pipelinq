@@ -131,3 +131,13 @@ medewerker, geautomatiseerdeActor and organisatorischeEenheid, so that VNG
 - Realises the VNG-mapping claims of `omnichannel-registratie` and `contactmomenten`, and consumes the 11-proef + `bsnHash` flow of `brp-lookup`; those specs carry an OpenSpec-changes note pointing here.
 - **Slug corrections (as-built wins):** this leaf's original design assumed collapsed Endpoint slugs `vng-klantcontacten` and `vng-partijen` and a single AVG BSN Rule. The adapter's real packaged config splits Endpoints one-per-HTTP-method (`endpoint.method` is single-valued on that schema) and ships a second AVG Rule for the outbound guard (`rule.timing` is single-valued). The `vngKlantinteractieBinding` schema/seed in `82-vng-klantinteracties.json` were built against the real, as-built slugs; also added `betrokkenenListEndpoint`/`-CreateEndpoint`, `digitaleadressenListEndpoint`/`-CreateEndpoint`, `maakKlantcontactCompositeRule`, and `selfUrlHalRule`, which the adapter packages but this leaf's original design table did not name.
 - Standards: VNG Klantinteracties (OpenKlant 2.x, OAS v0.8.0), Schema.org (`CommunicateAction`, `Person`/`Organization`), AVG (doelbinding, geheimhouding, no raw BSN), pipelinq ADR-001 (international-first, Dutch mapping layer).
+
+### Requirement: Stored contact moments can be read in the VNG Klantinteracties format
+
+The system SHALL serve stored contact moments through the VNG Klantinteracties klantcontacten endpoint, mapped from the contact moment fields.
+
+#### Scenario: Reading a logged contact moment as a klantcontact
+
+- GIVEN a contact moment logged in pipelinq with a subject, channel and time
+- WHEN it is requested through the klantcontacten endpoint
+- THEN it is returned as a klantcontact with onderwerp, kanaal and plaatsgevondenOp filled from the contact moment

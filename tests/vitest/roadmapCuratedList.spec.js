@@ -11,8 +11,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import en from '../../l10n/en.json'
-import nl from '../../l10n/nl.json'
+import en from '../../l10n/source/en.json'
+import nl from '../../l10n/source/nl.json'
 import roadmap from '../../lib/Settings/roadmap.json'
 
 const view = readFileSync(resolve(__dirname, '../../src/views/FeaturesRoadmapView.vue'), 'utf8')

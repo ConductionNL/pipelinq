@@ -268,7 +268,7 @@ Full documentation is available at **[pipelinq.app](https://pipelinq.app)**
 
 - **Data standard:** Schema.org + vCard (RFC 6350)
 - **Dutch interoperability:** VNG Klantinteracties, VNG Verzoeken API
-- **Accessibility:** WCAG AA (Dutch government requirement)
+- **Accessibility:** WCAG 2.1 AA is the target; what the back office meets today, criterion by criterion, is in the [accessibility conformance report](docs/compliance/accessibility-conformance-report.md), with a [draft toegankelijkheidsverklaring](docs/compliance/toegankelijkheidsverklaring-concept.md)
 - **Authorization:** RBAC via OpenRegister
 - **Audit trail:** Full change history on all objects
 - **Localization:** English and Dutch

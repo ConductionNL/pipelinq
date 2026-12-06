@@ -28,7 +28,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use InvalidArgumentException;
 /**
  * Refuse, read and save one record for an MCP update tool.
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
  */
 class McpRecordUpdate {
 
@@ -62,7 +62,7 @@ class McpRecordUpdate {
 	 *
 	 * @return array<string, string|int|float>
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	public function filled(array $fields): array {
 		return array_filter($fields, static fn (mixed $value): bool => $value !== null && $value !== '');
@@ -82,7 +82,7 @@ class McpRecordUpdate {
 	 *
 	 * @return array<string, mixed>|null The envelope, or null.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function refusal(string $id, array $changes, ?string $status, string $statusRefusal): ?array {
 		if ($id === '') {
@@ -108,7 +108,7 @@ class McpRecordUpdate {
 	 *
 	 * @return array<string, mixed> The record, or an MCP error envelope under `error`.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	public function stored(callable $find, string $subject): array {
 		try {
@@ -136,7 +136,7 @@ class McpRecordUpdate {
 	 *
 	 * @return array<string, mixed> The saved record, or an MCP error envelope under `error`.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	public function saved(callable $save, string $operation): array {
 		try {

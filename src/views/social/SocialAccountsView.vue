@@ -178,7 +178,7 @@ export default {
 		 *
 		 * @param {object} account The account.
 		 * @return {{state: string, reason: string}|null} The line, or null for a network without messages.
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 		 */
 		messages(account) {
 			return messagingLine(account)
@@ -189,7 +189,7 @@ export default {
 		 *
 		 * @param {object} account The account.
 		 * @return {string} The translated line, or an empty string.
-		 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
+		 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-facebook-and-instagram-messages-reach-the-queue-req-itq-004
 		 */
 		messagesLabel(account) {
 			const labels = {

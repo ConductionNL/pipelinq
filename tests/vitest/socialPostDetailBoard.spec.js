@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqSocialBericht as configuration: the meta line names the networks
+ * Board PqSocialPost as configuration: the meta line names the networks
  * and the campaign, the approvals stand in a side card, and the texts card
  * leaves them out.
  *
@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '78-social-publishing.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const registry = fs.readFileSync(path.join(ROOT, 'src', 'registry.js'), 'utf8')
 
 /**

@@ -58,7 +58,7 @@ test('Returns: the create entry point is reachable from the Actions menu', async
 	// The label is asserted as it RENDERS, not as the manifest spells it.
 	// @conduction/nextcloud-vue 2.12 (#734) routes manifest-authored page
 	// chrome through the host translate function, so a headerActions label is
-	// now a translation key rather than literal output. This app's l10n/en.json
+	// now a translation key rather than literal output. This app's l10n/source/en.json
 	// maps "Nieuwe retour" -> "New refund", and the e2e suite runs in English,
 	// so the rendered label is the English one. Asserting the Dutch source here
 	// would pass only while the string was NOT being translated.

@@ -14,7 +14,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/specify-capability-rows/specs/klachtenregistratie/spec.md#requirement-a-complaint-is-held-to-the-legal-answer-term-by-default
+ * @spec openspec/specs/klachtenregistratie/spec.md#requirement-a-complaint-is-held-to-the-legal-answer-term-by-default
  */
 
 declare(strict_types=1);

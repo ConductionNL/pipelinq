@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The client page's Activity card as PqKlant and PqOrganisatie draw it: the
+ * The client page's Activity card as PqCustomer and PqOrganisation draw it: the
  * last card of the overview, with Link email and Compose in Mail in its
  * header, a chip per kind, the internal-note box and the feed rows. The
  * library's timeline widget draws it from /api/timeline; pipelinq's own
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
 

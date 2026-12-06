@@ -17,8 +17,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'en.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'en.json'), 'utf8')).translations
 const page = simple.pages.find((p) => p.id === 'TicketDetail')
 const card = (id) => page.config.sideColumn.find((w) => typeof w === 'object' && w.id === id)
 

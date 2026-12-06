@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The binding of a Nextcloud Forms form, board PqIntakeFormulier "Koppeling:
+ * The binding of a Nextcloud Forms form, board PqIntakeForm "Koppeling:
  * Melding openbare ruimte (Nextcloud Forms), per vraag het veld van het
  * verzoek": one row per question as Forms holds it now with the field it
  * fills, an unknown question that can be removed, and Save binding writing
@@ -214,7 +214,7 @@ describe('the page and the registry', () => {
 	})
 
 	it('has its strings in Dutch', () => {
-		const nl = read('l10n', 'nl.json').translations
+		const nl = read('l10n', 'source', 'nl.json').translations
 		for (const text of ['Link questions', 'Save binding', 'Binding: {form} (Nextcloud Forms)', 'Question in the form', 'Field of the destination',
 			'Unknown question: no longer on the form', 'Remove this line', 'Not linked', '{type}, required', 'long text', 'The binding is saved.']) {
 			expect(nl[text], text).toBeTruthy()

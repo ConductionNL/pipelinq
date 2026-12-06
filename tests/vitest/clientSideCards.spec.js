@@ -4,7 +4,7 @@
  *
  * The client page's side cards Afspraken, Projecten en facturering (a
  * resident), Verkoop, contracten en facturering (an organisation) and
- * Kennisbank, as PqKlant and PqOrganisatie draw them.
+ * Kennisbank, as PqCustomer and PqOrganisation draw them.
  *
  * @spec openspec/specs/client-detail/spec.md#requirement-the-client-page-shows-appointments-business-and-the-knowledge-base-beside-it
  */
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 const config = manifest.pages.find((p) => p.id === 'ClientDetail').config
 const ids = config.sideColumn.map((card) => (typeof card === 'string' ? card : card.id))
 const card = (id) => config.sideColumn.find((entry) => typeof entry === 'object' && entry.id === id)

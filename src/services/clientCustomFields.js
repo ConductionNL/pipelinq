@@ -8,7 +8,7 @@
  * runtime is the organisation's own and is offered under "Other details".
  *
  * @module services/clientCustomFields
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 
 /**
@@ -20,21 +20,28 @@
 export const SHIPPED_CLIENT_PROPERTIES = [
 	'accountOwner',
 	'accountStatus',
+	'activityCodes',
 	'address',
+	'beneficialOwners',
 	'churnRisk',
 	'contactsUid',
 	'correspondenceLanguage',
 	'country',
 	'customerNumber',
+	'deregisteredOn',
 	'description',
 	'email',
 	'emails',
+	'employees',
+	'establishments',
 	'fieldValues',
+	'financialYearEnd',
 	'firstTouch',
 	'identifiers',
 	'identityCheck',
 	'identityVerifiedAt',
 	'identityVerifiedVia',
+	'incorporatedOn',
 	'industry',
 	'isMasterRecord',
 	'kvkNumber',
@@ -42,6 +49,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'language',
 	'lastTouch',
 	'legalForm',
+	'legalStatus',
 	'lifecycleStage',
 	'masterEntityRef',
 	'mergeMovedRows',
@@ -51,6 +59,7 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'municipality',
 	'name',
 	'notes',
+	'officers',
 	'organisationPath',
 	'parentOrganisation',
 	'partyKind',
@@ -61,12 +70,16 @@ export const SHIPPED_CLIENT_PROPERTIES = [
 	'preferredContactTime',
 	'preferredName',
 	'priceList',
+	'registeredOn',
+	'relatedOrganisations',
 	'relationshipEndedAt',
 	'salutation',
 	'segment',
 	'shillinqOrganisationRef',
 	'socialProfiles',
 	'source',
+	'statutoryName',
+	'statutorySeat',
 	'timezone',
 	'type',
 	'website',
@@ -141,7 +154,7 @@ function isOffered(key, property) {
  *
  * @param {object|null} schema The client schema as OpenRegister serves it.
  * @return {Array<{key: string, label: string, kind: string, options: string[], description: string}>} The fields.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export function customClientFields(schema) {
 	const properties = (schema && typeof schema.properties === 'object' && schema.properties !== null) ? schema.properties : {}
@@ -171,7 +184,7 @@ export function customClientFields(schema) {
  * @param {object} values The values typed into the form, by key.
  * @param {boolean} existing Whether the client already exists.
  * @return {object} The values to send, by key.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export function customFieldValuesToSave(fields, values, existing) {
 	const out = {}
@@ -191,7 +204,7 @@ export function customFieldValuesToSave(fields, values, existing) {
  * @param {Array<{key: string, kind: string}>} fields The added fields.
  * @param {object|null} client The stored client.
  * @return {object} The values, by key (false for an unset yes/no, '' otherwise).
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export function customFieldValuesOf(fields, client) {
 	const values = {}
@@ -213,7 +226,7 @@ export function customFieldValuesOf(fields, client) {
  * @param {object|null} client The stored client.
  * @param {(text: string) => string} translateFn Translates Yes and No.
  * @return {Array<{key: string, label: string, value: string}>} The rows to show.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export function customFieldRows(fields, client, translateFn) {
 	const rows = []

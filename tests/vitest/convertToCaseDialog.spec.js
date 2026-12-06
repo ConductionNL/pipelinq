@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * "Convert to case" asks first, in a dialog (board PqTicketOmzetten): the
+ * "Convert to case" asks first, in a dialog (board PqConvertTicket): the
  * section's button opens the dialog and posts nothing; the dialog names the
  * ticket and what goes with the case, and only its confirm button converts.
  *
@@ -96,7 +96,7 @@ describe('ConvertToCaseDialog', () => {
 		expect(w.emitted('confirm')[0][0]).toEqual({ caseType: 'b6c1f5a2-0d3e-4a7b-9c8d-2e1f0a9b8c7d', keepOpen: false, informCustomer: true })
 	})
 
-	// Board PqTicketOmzetten: "Klant informeren in Mijn Zuiddrecht / Sanne ziet het
+	// Board PqConvertTicket: "Klant informeren in Mijn Zuiddrecht / Sanne ziet het
 	// zaaknummer en wie de zaak behandelt."
 	it('offers to inform the customer in the named portal', async () => {
 		const w = mount(Dialog, { props: { ticket, requester: 'Sanne de Vries', portalName: 'Mijn Zuiddrecht' }, global })
@@ -107,7 +107,7 @@ describe('ConvertToCaseDialog', () => {
 		expect(w.emitted('confirm')[0][0].informCustomer).toBe(false)
 	})
 
-	// Board PqTicketOmzetten (Ruben, 28 Oct): both options start ticked; the
+	// Board PqConvertTicket (Ruben, 28 Oct): both options start ticked; the
 	// handler unticks what does not apply.
 	it('ticks keeping the ticket open and informing the customer by default', async () => {
 		const w = mount(Dialog, { props: { ticket }, global })
@@ -115,7 +115,7 @@ describe('ConvertToCaseDialog', () => {
 		expect(w.emitted('confirm')[0][0]).toMatchObject({ keepOpen: true, informCustomer: true })
 	})
 
-	// Board PqTicketOmzetten: a green strip with a check outline and the
+	// Board PqConvertTicket: a green strip with a check outline and the
 	// sentence in bold green ink, no note card with its side bar.
 	it('says dossiq is available in the board\'s green strip', () => {
 		const w = mount(Dialog, { props: { ticket }, global })

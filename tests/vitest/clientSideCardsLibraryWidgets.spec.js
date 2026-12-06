@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqKlant / PqOrganisatie "Contactkanalen" and "Relaties" are library widgets
+ * PqCustomer / PqOrganisation "Contactkanalen" and "Relaties" are library widgets
  * placed by the manifest: `field-groups` (e-mail, phone and social lists as
  * label and value pairs, one Add menu in the title row) and `object-links`
  * (the relationship objects from this client, the inverse kept in step). The
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
 const registrySource = readFileSync(resolve(__dirname, '../../src/registry.js'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 const page = manifest.pages.find((p) => p.id === 'ClientDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)

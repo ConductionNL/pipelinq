@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * A section widget's card carries the line beside its title from
- * `content.subtitle` (PqAfspraak "Wie en wat is geboekt, uit het tabblad
+ * `content.subtitle` (PqAppointment "Wie en wat is geboekt, uit het tabblad
  * Resources"), through the page's translate.
  *
  * @spec openspec/specs/appointment-booking/spec.md

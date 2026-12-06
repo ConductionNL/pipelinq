@@ -32,6 +32,7 @@ use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 
 /**
  * The Listener component's own registration: which listener handles which
@@ -75,6 +76,7 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: LandingPageFormSubmittedEvent::class, listener: LandingPageFormSubmittedListener::class);
 		$this->registerMergeListeners(context: $context);
 		$this->registerArticleUsageListener(context: $context);
+		$this->registerQuoteSigningListener(context: $context);
 		$context->registerEventListener(event: SchemaUpdatedEvent::class, listener: SchemaChangeListener::class);
 	}//end register()
 
@@ -212,6 +214,11 @@ class ListenerRegistrar {
 		// Integriq serves the VNG klantcontacten read and asks pipelinq for its
 		// contact moments (specify-capability-rows 15.1); by name, so pipelinq boots without integriq.
 		$context->registerEventListener(event: CustomerContactsQueryListener::EVENT, listener: CustomerContactsQueryListener::class);
+
+		// On Mail's page: offer pipelinq's New ticket / New lead dialogs to OpenRegister's Mail panel (mail-new-ticket-or-lead).
+		$context->registerEventListener(event: BeforeTemplateRenderedEvent::class, listener: MailCreateDialogListener::class);
+		// A mail connected to a ticket or lead from that panel is filed on it, the .eml and its attachments.
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: MailConnectedListener::class);
 	}//end registerIntegrationListeners()
 
 	/**
@@ -257,6 +264,9 @@ class ListenerRegistrar {
 		// A client's identifiers keep their schemes' formats on every write (clients-registry-numbers-and-enrichment D2).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ClientIdentifierFormatGuard::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ClientIdentifierFormatGuard::class);
+		// A relationship points at another party, of the kinds its type accepts (relations-that-travel-and-what-they-expose 2.3).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: RelationshipEndsGuard::class);
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: RelationshipEndsGuard::class);
 		// The Fill in from KvK bulk action (clients-registry-numbers-and-enrichment D4); by name, so pipelinq boots without OpenRegister.
 		$context->registerEventListener(event: 'OCA\\OpenRegister\\Event\\BulkActionRegistrationEvent', listener: FillFromKvkRegistrationListener::class);
 		// A quote's totals and a lead's value follow their lines (line-totals-roll-up).
@@ -303,4 +313,19 @@ class ListenerRegistrar {
 	private function registerArticleUsageListener(IRegistrationContext $context): void {
 		$context->registerEventListener(event: ArticleUsageListener::EVENT, listener: ArticleUsageListener::class);
 	}//end registerArticleUsageListener()
+
+	/**
+	 * Filinq reports how a quote's signing ended; pipelinq writes it on the
+	 * quote (capability row portal-sign). Registered by name: without filinq
+	 * the event is never dispatched.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	private function registerQuoteSigningListener(IRegistrationContext $context): void {
+		$context->registerEventListener(event: QuoteSigningConcludedListener::EVENT, listener: QuoteSigningConcludedListener::class);
+	}//end registerQuoteSigningListener()
 }//end class

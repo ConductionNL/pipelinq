@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The "Contacts" section of the user settings dialog (board PqPersoonlijk),
+ * The "Contacts" section of the user settings dialog (board PqPersonal),
  * mounted with axios and the Nextcloud components replaced: it shows the
  * sync status, saves the write-back switch, runs a full sync and names the
  * records that failed, and App.vue places it before "Email and calendar".
@@ -66,7 +66,8 @@ beforeEach(() => {
 	})
 })
 
-const global = { mixins: [{ methods: { t: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text) } }] }
+const tr = (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
+const global = { mixins: [{ methods: { t: tr, n: (app, one, other, count, vars) => tr(app, count === 1 ? one : other, vars) } }] }
 
 describe('ContactsSyncSettingsSection', () => {
 	it('shows how many records are linked and where new cards go', async () => {

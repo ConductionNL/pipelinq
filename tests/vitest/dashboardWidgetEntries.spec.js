@@ -90,6 +90,84 @@ describe('registerDashboardWidget', () => {
 	})
 })
 
+describe('registerDashboardWidget: the catalogue', () => {
+	let register
+	let mod
+
+	beforeEach(async () => {
+		vi.resetModules()
+		register = vi.fn()
+		globalThis.OCA = { Dashboard: { register } }
+		delete window._oc_l10n_registry_translations
+		document.head.innerHTML = ''
+		document.documentElement.setAttribute('lang', 'nl')
+		const own = document.createElement('script')
+		own.src = 'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123'
+		own.nonce = 'n0nce'
+		Object.defineProperty(document, 'currentScript', { value: own, configurable: true })
+		mod = await import('../../src/mountDashboardWidget.js')
+		Object.defineProperty(document, 'currentScript', { value: null, configurable: true })
+	})
+
+	afterEach(() => {
+		delete globalThis.OCA
+		delete window._oc_l10n_registry_translations
+		document.documentElement.removeAttribute('lang')
+		document.head.innerHTML = ''
+		document.body.innerHTML = ''
+	})
+
+	const catalogueTags = () => [...document.head.querySelectorAll('script')].filter((tag) => tag.src.includes('/l10n/'))
+	const Component = { render: () => h('p', { class: 'mounted' }) }
+
+	it('reads the catalogue next to the entry, in the page language, with its cache key', () => {
+		const own = { src: 'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123' }
+		expect(mod.catalogueUrl(own, 'nl')).toBe('http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123')
+		expect(mod.catalogueUrl(own, 'de-DE')).toBe('http://localhost/custom_apps/pipelinq/l10n/de_DE.js?v=abc123')
+		expect(mod.catalogueUrl(own, '')).toBeNull()
+		expect(mod.catalogueUrl(null, 'nl')).toBeNull()
+	})
+
+	it('asks no catalogue until a widget is drawn, then once, before it mounts', async () => {
+		mod.registerDashboardWidget('pipelinq_a_widget', Component)
+		mod.registerDashboardWidget('pipelinq_b_widget', Component)
+		expect(catalogueTags()).toHaveLength(0)
+		const els = [document.createElement('div'), document.createElement('div')]
+		els.forEach((el) => document.body.appendChild(el))
+		const drawn = register.mock.calls.map(([, callback], i) => callback(els[i], { widget: { title: 'x' } }))
+		await vi.waitFor(() => expect(catalogueTags()).toHaveLength(1))
+		const tag = catalogueTags()[0]
+		expect(tag.src).toBe('http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123')
+		expect(tag.nonce).toBe('n0nce')
+		await new Promise((resolve) => setTimeout(resolve, 20))
+		expect(document.querySelectorAll('.mounted')).toHaveLength(0)
+		tag.onload()
+		await Promise.all(drawn)
+		expect(document.querySelectorAll('.mounted')).toHaveLength(2)
+	})
+
+	it('mounts in English when the catalogue does not load', async () => {
+		mod.registerDashboardWidget('pipelinq_a_widget', Component)
+		const el = document.createElement('div')
+		document.body.appendChild(el)
+		const drawn = register.mock.calls[0][1](el, { widget: { title: 'x' } })
+		await vi.waitFor(() => expect(catalogueTags()).toHaveLength(1))
+		catalogueTags()[0].onerror()
+		await drawn
+		expect(el.querySelector('.mounted')).not.toBeNull()
+	})
+
+	it('asks no catalogue the page already holds', async () => {
+		window._oc_l10n_registry_translations = { pipelinq: { Leads: 'Leads' } }
+		mod.registerDashboardWidget('pipelinq_a_widget', Component)
+		const el = document.createElement('div')
+		document.body.appendChild(el)
+		await register.mock.calls[0][1](el, { widget: { title: 'x' } })
+		expect(el.querySelector('.mounted')).not.toBeNull()
+		expect(catalogueTags()).toHaveLength(0)
+	})
+})
+
 const ENTRIES = [
 	['createLeadWidget', 'CreateLeadWidget'],
 	['dealsOverviewWidget', 'DealsOverviewWidget'],

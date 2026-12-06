@@ -470,7 +470,7 @@ The quote detail page MUST show all eight fields of the Offerte card without a "
 
 #### Scenario: a draft quote
 
-@e2e exclude Asserted in tests/vitest/quotesBoardLook.spec.js; the pixel check against board PqOfferte covers the drawn cards.
+@e2e exclude Asserted in tests/vitest/quotesBoardLook.spec.js; the pixel check against board PqQuote covers the drawn cards.
 
 - GIVEN a draft quote made from a lead
 - WHEN the user opens the quote
@@ -567,6 +567,22 @@ Editing a line after sending MUST NOT alter the stored PDF, and sending again MU
 - **GIVEN** Sanne sent OFF-2026-0042 and then changed a quantity
 - **WHEN** she sends the quote again
 - **THEN** a new PDF is created as OFF-2026-0043 and OFF-2026-0042 is unchanged
+
+### Requirement: A reminder about a sent quote is mailed and logged (REQ-QSLICE-005)
+
+"Send reminder" on a lead (board zuidwaard/PqLead, "Herinnering sturen") MUST mail the lead's contact or, without a contact email, the client, a reminder naming the lead's newest quote that is sent and not accepted, when it was sent and until when it holds, and log an outbound contact moment "Reminder for quote {number}" on the lead on the email channel. It MUST NOT change the quote or use up a quote number. A quote that is not this lead's, not sent, or already accepted MUST be refused.
+
+#### Scenario: Remind the client
+
+- **GIVEN** Ahmed's lead has quote OFF-2026-0141, sent and not accepted, and Ahmed has an email address
+- **WHEN** Joost chooses "Send reminder" and confirms
+- **THEN** Ahmed receives a mail "Reminder: quote OFF-2026-0141" and the lead's contact moments show an outbound "Reminder for quote OFF-2026-0141"
+
+#### Scenario: Nothing waits
+
+- **GIVEN** the lead's only quote is accepted
+- **WHEN** Joost chooses "Send reminder"
+- **THEN** the dialog says no sent quote waits for the client and nothing is sent or logged
 
 ## Dependencies
 - Product catalog spec (Product and ProductCategory entities)

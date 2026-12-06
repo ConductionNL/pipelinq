@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The operational dashboard's own cards as the PqOperationeel board draws
+ * The operational dashboard's own cards as the PqOperations board draws
  * them. The dashboard card body is flush, so each pipelinq widget carries the
  * card's 22px side inset; fields are 40px; the knowledge base card has its
  * title; the export card is a line and a CSV and PDF button; the comparison

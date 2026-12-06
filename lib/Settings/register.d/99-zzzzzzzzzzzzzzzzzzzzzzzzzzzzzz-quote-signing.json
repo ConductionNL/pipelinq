@@ -1,0 +1,70 @@
+{
+  "_note": "Capability row portal-sign (specify-capability-rows 27.1): a client signs a quote from a link. Pipelinq asks filinq to have the quote's PDF signed by the lead's recipient; filinq mails the link and the client signs in the portal. The signing fields are written when the request is taken (signingRequestId, signingRequestedAt, signingSigner) and when filinq reports back (signingStatus, signedAt, signedBy, signedDocument). Named to merge after every earlier salesQuote fragment so its version wins: salesQuote 1.5.0 -> 1.6.0.",
+  "components": {
+    "schemas": {
+      "salesQuote": {
+        "slug": "salesQuote",
+        "version": "1.6.0",
+        "properties": {
+          "signingRequestId": {
+            "type": "string",
+            "title": "Signing request",
+            "description": "The id of filinq's signing request for this quote. Empty while nobody was asked to sign.",
+            "maxLength": 255
+          },
+          "signingRequestedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent for signing at",
+            "description": "When the quote was sent to the client to sign."
+          },
+          "signingSigner": {
+            "type": "object",
+            "title": "Asked to sign",
+            "description": "Who was asked to sign the quote: the name and email address the signing link went to.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 255
+              }
+            }
+          },
+          "signingStatus": {
+            "type": "string",
+            "title": "Signing",
+            "description": "Where the signing stands: requested, then signed, declined, expired or cancelled as filinq reports it.",
+            "enum": [
+              "requested",
+              "signed",
+              "declined",
+              "expired",
+              "cancelled"
+            ]
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed at",
+            "description": "When the client signed the quote."
+          },
+          "signedBy": {
+            "type": "string",
+            "title": "Signed by",
+            "description": "The client who signed the quote.",
+            "maxLength": 255
+          },
+          "signedDocument": {
+            "type": "string",
+            "title": "Signed copy",
+            "description": "The file name of the signed copy, stored with the quote.",
+            "maxLength": 255
+          }
+        }
+      }
+    }
+  }
+}

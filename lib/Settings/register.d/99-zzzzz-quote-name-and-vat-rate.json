@@ -1,5 +1,5 @@
 {
-    "$comment": "PqOfferte: a quote line has a name of its own (a catalogue product's name, or your own for a line of your own: \"Koppeling met het kassasysteem\"), and a quote keeps the VAT rate its VAT is worked out at (\"Btw 21%\"). Optional and additive; salesQuote and salesQuoteLine move to 1.1.0 and the register needs a fresh import before the fields are kept.",
+    "$comment": "PqQuote: a quote line has a name of its own (a catalogue product's name, or your own for a line of your own: \"Koppeling met het kassasysteem\"), and a quote keeps the VAT rate its VAT is worked out at (\"Btw 21%\"). Optional and additive; salesQuote and salesQuoteLine move to 1.1.0 and the register needs a fresh import before the fields are kept.",
     "components": {
         "schemas": {
             "salesQuote": {

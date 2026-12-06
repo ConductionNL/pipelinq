@@ -878,7 +878,7 @@ When a request is converted with `informCustomer`, the request MUST get an answe
 
 ### Requirement: The conversion options start ticked
 
-The convert-to-case dialog MUST open with "Keep this ticket open until the case is made" and "Inform the customer" both ticked, as board PqTicketOmzetten draws them. The handler MAY untick either before confirming.
+The convert-to-case dialog MUST open with "Keep this ticket open until the case is made" and "Inform the customer" both ticked, as board PqConvertTicket draws them. The handler MAY untick either before confirming.
 
 #### Scenario: The handler converts without changing anything
 - GIVEN the convert-to-case dialog is open on Sanne's request
@@ -938,7 +938,7 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a tenant with categories
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNieuwVerzoek covers the drawn select.
+@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNewRequest covers the drawn select.
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
 - WHEN the handler opens "Nieuw verzoek" and picks "Vergunningen" under Categorie

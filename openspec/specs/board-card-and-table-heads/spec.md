@@ -11,17 +11,17 @@ A card title the app draws itself SHALL be 17px at 700 on the font's normal line
 itself inside a card SHALL be 14px at 600 in the muted text colour on the board's table head ground, with no rule under
 the head. A dashboard row list that the board draws with a rule above its first row SHALL set `ruleAbove`.
 
-#### Scenario: PqZoekinzicht card titles
+#### Scenario: PqSearchInsights card titles
 
 - **GIVEN** the search insight page in the board look
 - **THEN** "Zoekopdrachten", "Trefwoorden", "Concurrenten" and "Verbindingscontrole" are 17px/700 on a 20.4px line
 
-#### Scenario: PqZRapport bookkeeping table head
+#### Scenario: PqZReport bookkeeping table head
 
 - **GIVEN** a Z-report in the board look
 - **THEN** the Boekhouding table heads are 14px/600, muted, on the board's head ground, with no rule under them
 
-#### Scenario: PqVerkoopoverzicht "Sluit binnenkort"
+#### Scenario: PqSalesOverview "Sluit binnenkort"
 
 - **GIVEN** the sales dashboard
 - **THEN** the list draws a rule above its first row

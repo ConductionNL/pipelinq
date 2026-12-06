@@ -163,7 +163,7 @@ The page MUST NOT depend on a `ContactDetail.vue` host component or a `registry`
 - THEN the page MUST render the contact's name / client / email / phone fields
   in the contact details of the Overview tab, the client shown by its name
 - AND the BSN/BRP panel, Relationships, Channels and Messages MUST render as
-  tabs of the page's tab strip (board PqContactpersoon), each reading the
+  tabs of the page's tab strip (board PqContactPerson), each reading the
   current contact object's context; the board draws no separate
   "Link to Organisation" action, the client is changed through Edit
 - AND no `ContactDetail.vue` host component MUST be required to render the page

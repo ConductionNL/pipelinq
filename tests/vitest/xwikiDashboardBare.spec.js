@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The knowledge base card on the operational dashboard as the PqOperationeel
+ * The knowledge base card on the operational dashboard as the PqOperations
  * board draws it: one heading (the dashboard card's), and a full-width search
  * field with a search icon. The widget drew its own card and a second h3
  * inside the dashboard's. Read as text.

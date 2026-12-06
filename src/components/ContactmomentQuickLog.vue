@@ -321,7 +321,7 @@ export default {
 		 * The open requests of the chosen client.
 		 *
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-contacts-ui/tasks.md#task-25
-		 * @spec openspec/changes/specify-capability-rows/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
+		 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
 		 */
 		requestSelectOptions() {
 			return openRequestOptions(this.requests, this.form.client, this.form.parentTicket)
@@ -491,7 +491,7 @@ export default {
 	font-size: 13px;
 }
 
-/* Board look (PqKlant, PqOrganisatie "Contactmoment registreren"): the
+/* Board look (PqCustomer, PqOrganisation "Contactmoment registreren"): the
    inline form's own labels are 14/600 in the main ink, 6px above their
    field, the fields 14px apart and the buttons 10px apart; nc-vue's
    `cn-board-form` raises the text fields' labels the same way. */

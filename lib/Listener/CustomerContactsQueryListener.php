@@ -34,7 +34,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
+ * @spec openspec/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
+ * @spec openspec/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
  */
 class CustomerContactsQueryListener implements IEventListener {
 	use SerialisedCast;
@@ -107,7 +107,7 @@ class CustomerContactsQueryListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
+	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -140,7 +140,7 @@ class CustomerContactsQueryListener implements IEventListener {
 	 *
 	 * @return array<string, mixed> The klantcontact, without its self url.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
+	 * @spec openspec/specs/vng-klantinteracties-leaf/spec.md#requirement-stored-contact-moments-can-be-read-in-the-vng-klantinteracties-format
 	 */
 	public static function toCustomerContact(array $moment): array {
 		$contact = ['uuid' => (string)($moment['id'] ?? $moment['uuid'] ?? '')];

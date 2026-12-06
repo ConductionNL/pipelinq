@@ -29,12 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Support;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 
 /**
  * A ListObjectStore backed by arrays.
  */
-class InMemoryListObjectStore extends ListObjectStore {
+class InMemoryListObjectStore extends ListObjectStore implements SystemObjectStoreInterface {
 
 	/**
 	 * Schema slug to id to row.
@@ -49,6 +50,13 @@ class InMemoryListObjectStore extends ListObjectStore {
 	 * @var array<string, int>
 	 */
 	public array $writes = [];
+
+	/**
+	 * How many times findAll() was called, per schema.
+	 *
+	 * @var array<string, int>
+	 */
+	public array $reads = [];
 
 	/**
 	 * Next generated id.
@@ -105,6 +113,7 @@ class InMemoryListObjectStore extends ListObjectStore {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	public function findAll(string $schemaSlug, array $filters = []): array {
+		$this->reads[$schemaSlug] = (($this->reads[$schemaSlug] ?? 0) + 1);
 		$out = [];
 		foreach (($this->rows[$schemaSlug] ?? []) as $row) {
 			$matches = true;

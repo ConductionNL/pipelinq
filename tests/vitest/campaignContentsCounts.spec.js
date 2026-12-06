@@ -2,13 +2,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqCampagne's "In deze campagne": newsletters, social posts and leads are
+ * PqCampaign's "In deze campagne": newsletters, social posts and leads are
  * counted per campaign and named in the line ("2 nieuwsbrieven").
  *
  * @spec openspec/changes/campaign-contents-counts/specs/marketing-campaigns/spec.md#requirement-a-campaign-names-how-much-it-holds
  */
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/78-marketing-campaigns.json'
 
 const widget = fragment.pages.find((page) => page.id === 'CampaignDetail').config.widgets.find((w) => w.id === 'campaign-contents')

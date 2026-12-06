@@ -453,7 +453,7 @@ class Notifier implements INotifier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
 	 */
 	private function applyWatchSubject(INotification $notification, array $context): void {
 		$l = $context['l'];

@@ -2,7 +2,7 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
-  - Confirms "Convert to case" on a request ticket (board PqTicketOmzetten):
+  - Confirms "Convert to case" on a request ticket (board PqConvertTicket):
   - what goes with the case, and the app that takes it over. Emits `confirm`
   - when the agent creates the case and `close` otherwise; the caller posts
   - the conversion.
@@ -162,7 +162,7 @@ export default {
 	data() {
 		return {
 			caseType: '',
-			// Both options start ticked, as board PqTicketOmzetten draws them.
+			// Both options start ticked, as board PqConvertTicket draws them.
 			keepOpen: true,
 			informCustomer: true,
 		}
@@ -242,7 +242,7 @@ export default {
 	gap: 16px;
 }
 
-/* Board PqTicketOmzetten: the target app's availability as a green strip,
+/* Board PqConvertTicket: the target app's availability as a green strip,
    the sentence in bold success ink beside a check outline. */
 .convert-to-case__available {
 	display: flex;

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAfspraak as pl2 measured it: the type pill names the booked service
+ * PqAppointment as pl2 measured it: the type pill names the booked service
  * ("Locatiebezoek"), and Afspraakgegevens reads as two columns, row by row,
  * the notes across both.
  *

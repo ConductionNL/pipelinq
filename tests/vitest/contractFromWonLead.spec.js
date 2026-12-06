@@ -7,7 +7,7 @@
  * value to the contract endpoint (which numbers it), and the contract names
  * the lead it was made from.
  *
- * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+ * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
  */
 
 import { readFileSync } from 'node:fs'
@@ -20,8 +20,8 @@ function read(file) {
 
 const manifest = read('src/manifest.json')
 const fragment = read('lib/Settings/register.d/99-zz-sales-contract-source-lead.json')
-const en = read('l10n/en.json').translations
-const nl = read('l10n/nl.json').translations
+const en = read('l10n/source/en.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 const leadDetail = manifest.pages.find((p) => p.id === 'LeadDetail')
 const action = leadDetail.config.headerActions.find((a) => a.id === 'create-contract')

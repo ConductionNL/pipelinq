@@ -3,7 +3,7 @@
 <!-- @spec openspec/changes/archive/2026-06-14-kcc-werkplek/tasks.md#task-3.1 -->
 <template>
 	<div class="werkplek-agent-status">
-		<!-- In a call the control reads "In gesprek" and opens a menu that still sets the availability (PqWerkplekKlant). -->
+		<!-- In a call the control reads "In gesprek" and opens a menu that still sets the availability (PqWorkspaceCustomer). -->
 		<NcActions
 			v-if="inCall"
 			class="werkplek-agent-status__call"

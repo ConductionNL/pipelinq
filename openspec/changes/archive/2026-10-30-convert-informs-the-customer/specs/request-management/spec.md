@@ -10,7 +10,7 @@ When a request is converted with `informCustomer`, the request MUST get an answe
 
 ### Requirement: The conversion options start ticked
 
-The convert-to-case dialog MUST open with "Keep this ticket open until the case is made" and "Inform the customer" both ticked, as board PqTicketOmzetten draws them. The handler MAY untick either before confirming.
+The convert-to-case dialog MUST open with "Keep this ticket open until the case is made" and "Inform the customer" both ticked, as board PqConvertTicket draws them. The handler MAY untick either before confirming.
 
 #### Scenario: The handler converts without changing anything
 - GIVEN the convert-to-case dialog is open on Sanne's request

@@ -94,7 +94,9 @@ Work is specified before it is built, with [OpenSpec](openspec/config.yaml):
 - **Data lives in OpenRegister.** The register and its schemas ship as JSON in
   `lib/Settings/pipelinq_register.json`.
 - **Every user-visible string is translated** with `t('pipelinq', ...)` and checked by
-  `npm run test:l10n`.
+  `npm run test:l10n`. Edit the catalogues in `l10n/source/<lang>.json` only, then run
+  `npm run l10n:build`: it generates `l10n/<lang>.js` (browser) and `l10n/<lang>.json`
+  (only the strings PHP translates; Nextcloud decodes that file whole per request).
 
 ## Commits
 

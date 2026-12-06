@@ -337,5 +337,5 @@ pipelinq SHALL NOT monitor the BRP connection. Availability, response time, erro
 - GIVEN an administrator in pipelinq
 - WHEN they look for the BRP monitor
 - THEN pipelinq SHALL offer no monitor page
-- AND the BRP section on board `PqBeheerKoppelingen` SHALL say that lookups go through integriq and that the connection and its certificate are managed there
+- AND the BRP section on board `PqAdminConnections` SHALL say that lookups go through integriq and that the connection and its certificate are managed there
 

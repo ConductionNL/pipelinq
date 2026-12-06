@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-29.1
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Listener\ProductVariantGuard
  * @uses   \OCA\Pipelinq\Service\Product\VariantCombinations
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 class ProductVariantGuardTest extends TestCase {
 	/**

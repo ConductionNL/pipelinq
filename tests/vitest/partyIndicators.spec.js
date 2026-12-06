@@ -63,7 +63,7 @@ describe('party warnings are mounted', () => {
 			)
 			expect(widget, `${pageId} mounts PartyIndicatorPanel`).toBeTruthy()
 			expect(widget.placement).toBe('before-body')
-			// Board PqContactpersoon: one framed line with the shield, "No
+			// Board PqContactPerson: one framed line with the shield, "No
 			// warnings on this contact person." and the Add a warning link.
 			expect(widget.props).toEqual({ partyId: '@objectId', compact: true, framed: true, partyKind: 'contact' })
 		},
@@ -73,7 +73,7 @@ describe('party warnings are mounted', () => {
 		const panel = readFileSync(resolve(root, 'src/components/PartyIndicatorPanel.vue'), 'utf8')
 		expect(panel).toContain("t('pipelinq', 'No warnings on this contact person.')")
 		expect(panel).toMatch(/'party-indicators--framed': compact && framed/)
-		const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 		expect(nl['No warnings on this contact person.']).toBe('Geen waarschuwingen bij deze contactpersoon.')
 		expect(nl.Call).toBe('Bellen')
 	})

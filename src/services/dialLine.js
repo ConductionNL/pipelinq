@@ -20,7 +20,7 @@ const OFF = Object.freeze({ enabled: false, extension: '', busy: false })
  * a refusal or an unexpected answer is a line that is off.
  *
  * @return {Promise<{enabled: boolean, extension: string, busy: boolean}>}
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
  */
 export function loadDialLine() {
 	if (pending === null) {
@@ -40,7 +40,7 @@ export function loadDialLine() {
 /**
  * Forget the read line, so the next ask reads it again.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
  */
 export function forgetDialLine() {
 	pending = null

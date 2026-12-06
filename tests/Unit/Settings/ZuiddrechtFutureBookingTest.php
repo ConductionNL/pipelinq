@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqAfspraakVerplaatsen: Sanne de Vries has a confirmed site
+ * Example data for PqRescheduleAppointment: Sanne de Vries has a confirmed site
  * visit on the Parkstraat the day after the install, so the booking page offers
  * Verzetten (a confirmed booking that starts more than an hour from now).
  *

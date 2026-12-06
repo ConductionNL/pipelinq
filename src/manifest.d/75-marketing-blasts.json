@@ -39,16 +39,81 @@
 	"pages": [
 		{
 			"id": "Segments",
-			"_note": "Segment list as a declarative type:index page (marketing-segments-ui-repair, pipelinq#773). Add and the row Edit action open SegmentFormDialog in the form-dialog slot, which mounts SegmentBuilder, a recursive rule-tree editor rather than a declarative form. Rows have no detail page, so selection is off and a row click does nothing.",
+			"_note": "Segment list as a declarative type:index page (marketing-segments-ui-repair, pipelinq#773). Add and the row Edit action open the built-in form, declared here (segment-form-dialog-as-manifest-config): the rules are nc-vue's conditionGroup field over the registered segmentConditionFields / segmentConditionOperators, with SegmentEstimate under it as the debounced preview; the audience is set on create only and a new audience empties the rules; saveEndpoint saves through POST/PATCH /api/segments, the only path that validates the rules and checks the privilege. Rows have no detail page, so a row click does nothing.",
 			"route": "/segments",
 			"type": "index",
 			"title": "Segments",
-			"slots": {
-				"form-dialog": "SegmentFormDialog"
-			},
 			"config": {
 				"register": "pipelinq",
 				"schema": "segment",
+				"includeFields": [
+					"name",
+					"entityType",
+					"description",
+					"rules"
+				],
+				"fieldOverrides": {
+					"name": {
+						"order": 1,
+						"label": "Segment name"
+					},
+					"entityType": {
+						"order": 2,
+						"label": "Audience",
+						"default": "contact",
+						"enumLabels": {
+							"contact": "Contacts",
+							"customer": "Customers"
+						},
+						"readOnlyOnEdit": true,
+						"clearsOnChange": [
+							"rules"
+						],
+						"description": "Changing the audience clears the rules."
+					},
+					"description": {
+						"order": 3,
+						"label": "Description",
+						"widget": "textarea"
+					},
+					"rules": {
+						"order": 4,
+						"label": "Rules",
+						"widget": "conditionGroup",
+						"required": true,
+						"conditionGroup": {
+							"fields": "segmentConditionFields",
+							"operators": "segmentConditionOperators",
+							"maxDepth": 1
+						},
+						"hintWidget": "SegmentEstimate",
+						"description": "",
+						"descriptionLong": ""
+					}
+				},
+				"saveEndpoint": {
+					"create": "/apps/pipelinq/api/segments",
+					"update": "/apps/pipelinq/api/segments/{id}",
+					"fields": [
+						"name",
+						"description",
+						"entityType",
+						"rules"
+					],
+					"errorField": "rules"
+				},
+				"formEyebrow": "Marketing · segments",
+				"formSubtitle": "Who belongs to it follows from the rules, every time the segment is used",
+				"formTitle": {
+					"create": "New segment",
+					"edit": "Edit segment"
+				},
+				"formConfirmLabel": {
+					"create": "Create segment",
+					"edit": "Save changes"
+				},
+				"formColumns": 2,
+				"createSuccessMessage": "Segment created.",
 				"columnOverrides": {
 					"createdBy": {
 						"formatter": "userDisplayName"
@@ -257,7 +322,7 @@
 		},
 		{
 			"id": "Blasts",
-			"_note": "Marketing blast list as a declarative type:index page (pipelinq-declarative-pages-round1). A row click and the built-in View open the live monitor (BlastMonitor, via rowRoute); Add opens BlastWizardDialog in the form-dialog slot: a multi-step wizard with a compliance gate (conditional advancing, an optional A/B split, template validation and a consent preflight that holds the create back pending the marketer's decision), which no declarative form expresses. Rows can be selected, as board PqNieuwsbrieven draws, and a selection downloaded.",
+			"_note": "Marketing blast list as a declarative type:index page (pipelinq-declarative-pages-round1). A row click and the built-in View open the live monitor (BlastMonitor, via rowRoute); Add opens BlastWizardDialog in the form-dialog slot: a multi-step wizard with a compliance gate (conditional advancing, an optional A/B split, template validation and a consent preflight that holds the create back pending the marketer's decision), which no declarative form expresses. Rows can be selected, as board PqNewsletters draws, and a selection downloaded.",
 			"route": "/blasts",
 			"type": "index",
 			"title": "Newsletters",
@@ -265,7 +330,7 @@
 				"form-dialog": "BlastWizardDialog"
 			},
 			"config": {
-				"_headNote": "Board PqNieuwsbrieven draws the page head: the title 'Nieuwsbrieven' (Newsletters) shown, without an icon, beside Downloaden and Nieuwe nieuwsbrief.",
+				"_headNote": "Board PqNewsletters draws the page head: the title 'Nieuwsbrieven' (Newsletters) shown, without an icon, beside Downloaden and Nieuwe nieuwsbrief.",
 				"showTitle": true,
 				"showTitleIcon": false,
 				"register": "pipelinq",

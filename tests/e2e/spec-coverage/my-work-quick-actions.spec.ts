@@ -13,7 +13,11 @@
  * My work and the lists read again, so the ticket shows without a reload.
  * New contact opens the contact dialog, which opens the new contact.
  *
- * Written from the change's scenarios; not yet run (it needs a seeded instance).
+ * pipelinq draws the board look, where a header action without
+ * `variant: "primary"` sits in the secondary row
+ * (`cn-dashboard-page-header-actions-secondary`); the buttons are read from
+ * either row. A contact belongs to a client (ContactForm's Save stays off
+ * until one is picked), so the run seeds one client and picks it.
  *
  * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-quick-actions-on-my-work-req-mw-100
  */
@@ -31,6 +35,7 @@ const ADMIN = {
 }
 
 let api: APIRequestContext
+let clientName = ''
 const made: Array<{ schema: string; id: string }> = []
 
 /**
@@ -41,7 +46,8 @@ const made: Array<{ schema: string; id: string }> = []
  */
 function headerButton(page: Page, label: string) {
 	return page
-		.getByTestId('cn-dashboard-page-header-actions')
+		.locator('#content-vue')
+		.getByTestId(/^cn-dashboard-page-header-actions(-secondary)?$/)
 		.getByRole('button', { name: label })
 }
 
@@ -75,6 +81,17 @@ test.describe('My work quick actions', () => {
 				Accept: 'application/json',
 			},
 		})
+		clientName = `E2E-MW-${RUN} client`
+		const client = await api.post(`${OBJECTS}/client`, {
+			data: {
+				name: clientName,
+				type: 'organization',
+				contactsUid: `e2e-mw-${RUN}`,
+			},
+		})
+		expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
+		const body = await client.json()
+		made.push({ schema: 'client', id: String(body.id ?? body['@self']?.id) })
 	})
 
 	test.afterAll(async () => {
@@ -105,8 +122,9 @@ test.describe('My work quick actions', () => {
 		await headerButton(page, 'New ticket').click()
 		const dialog = page.getByTestId('request-create-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		// @nextcloud/vue puts the switch's test id on its <input>, so read it by role.
 		await expect(
-			dialog.getByTestId('request-create-open-after').locator('input'),
+			dialog.getByRole('checkbox', { name: 'Open after creating' }),
 		).not.toBeChecked()
 
 		await dialog.getByLabel('Subject').fill(subject)
@@ -141,7 +159,22 @@ test.describe('My work quick actions', () => {
 		await headerButton(page, 'New contact').click()
 		const dialog = page.getByTestId('contact-create-dialog')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
-		await dialog.getByLabel('Name', { exact: true }).fill(name)
+		await dialog
+			.getByRole('textbox', { name: /^Name( \*)?$/ })
+			.first()
+			.fill(name)
+		await dialog
+			.getByTestId('contact-form-client')
+			.getByRole('combobox')
+			.first()
+			.click()
+		await page.keyboard.type(clientName)
+		// Exact: while the search has not answered, the picker's only option is
+		// the one that creates a new client with the typed name.
+		await page
+			.getByRole('option', { name: clientName, exact: true })
+			.first()
+			.click({ timeout: 30_000 })
 		await dialog
 			.getByRole('button', { name: /^(Save|Create)/ })
 			.first()

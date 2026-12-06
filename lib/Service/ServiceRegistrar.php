@@ -107,7 +107,7 @@ class ServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	private function registerGdprSeamProviders(IRegistrationContext $context): void {
 		$context->registerService(
@@ -158,7 +158,7 @@ class ServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	private function wireGdprSeamProviders(ContainerInterface $container): void {
 		$identityClass = 'OCA\\OpenRegister\\Service\\Gdpr\\Identity\\IdentityVerifyRegistry';

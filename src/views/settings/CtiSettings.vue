@@ -207,7 +207,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board PqBeheerKoppelingen: three fields per row, the two switches side
+/* Board PqAdminConnections: three fields per row, the two switches side
    by side, the buttons left under a rule. */
 .cti-settings {
 	display: grid;

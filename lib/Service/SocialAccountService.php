@@ -642,7 +642,7 @@ class SocialAccountService implements SocialAccountServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#scenario-a-page-without-messaging-permission-says-so
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#scenario-a-page-without-messaging-permission-says-so
 	 */
 	public function recordMessagingStatus(string $accountId, string $status, string $reason): void {
 		$account = $this->getAccount(accountId: $accountId);

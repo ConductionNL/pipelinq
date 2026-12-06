@@ -55,8 +55,15 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** The directories whose files the server reads. */
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
-/** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+/**
+ * The file types in those directories whose strings PHP can translate. JSON
+ * (schemas, seeds) counts only for a file a declared site names under `json`:
+ * PHP translates none of it otherwise, since every t()/n() with a non-literal
+ * argument is a declared site, and all of them take PHP literals (audited
+ * 4 Dec 2026). scripts/build-l10n-js.js writes l10n/<lang>.json from these
+ * keys only.
+ */
+const SERVER_EXTENSIONS = ['.php', '.xml']
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -401,7 +408,7 @@ function missingKeyProblems(calls, catalogues) {
 			const id = `${lang}\u0000${key}`
 			if (!(key in translations) && !seen.has(id)) {
 				seen.add(id)
-				problems.push(`l10n/${lang}.json has no key the server translates (${rel}): ${JSON.stringify(key)}`)
+				problems.push(`l10n/source/${lang}.json has no key the server translates (${rel}): ${JSON.stringify(key)}`)
 			}
 		}
 	}
@@ -478,6 +485,10 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
+			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+		) {
+			problems.push(`site names a json file that does not exist: ${site}`)
+		} else if (
 			entry.source === 'external'
 			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
 		) {
@@ -495,7 +506,7 @@ function siteProblems(found, declared) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
 			.translations || {}
 	const literals = new Set()
 	const sites = []
@@ -510,12 +521,18 @@ function scan(root = REPO_ROOT) {
 	}
 	const catalogues = {}
 	for (const lang of CHECKED_LANGUAGES) {
-		const file = path.join(root, 'l10n', `${lang}.json`)
+		const file = path.join(root, 'l10n', 'source', `${lang}.json`)
 		if (fs.existsSync(file)) {
 			catalogues[lang] = JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
 		}
 	}
 	const declared = declaredSites(root)
+	for (const rel of [...new Set(Object.values(declared).flatMap((entry) => entry.json || []))]) {
+		const file = path.join(root, rel)
+		if (fs.existsSync(file)) {
+			literalsIn(fs.readFileSync(file, 'utf8'), '.json').forEach((l) => literals.add(l))
+		}
+	}
 	const external = Object.values(declared)
 		.filter((entry) => entry.source === 'external')
 		.flatMap((entry) => entry.keys || [])
@@ -541,7 +558,7 @@ if (require.main === module) {
 	result.problems.forEach((p) => process.stdout.write(`  ${p}\n`))
 	if (process.argv.includes('--check') && result.problems.length > 0) {
 		process.stdout.write(
-			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys), and add every key the server translates to l10n/en.json and l10n/nl.json.\n`,
+			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys), and add every key the server translates to l10n/source/en.json and l10n/source/nl.json.\n`,
 		)
 		process.exit(1)
 	}

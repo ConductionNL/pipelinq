@@ -85,6 +85,7 @@ interface WorklistServiceInterface {
 	 * `organisation`, REQ-MW-180), `member` (one member of the team),
 	 * `priority` (comma-separated priorities to keep) and `pipeline` (keep
 	 * only the leads of this pipeline; tickets and follow-ups stay, REQ-MW-200).
+	 * `clientNames` false leaves out each item's `clientName` (one read less).
 	 *
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).

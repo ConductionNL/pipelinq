@@ -6,7 +6,7 @@
  * #fff4de amber, #fcedec red). Nextcloud's --color-success-hover,
  * --color-warning-hover and --color-error-hover are the hover shades of the
  * solid status buttons: on the instance the green one is 189,235,192
- * (PqBeheerPortaal "Live") and the red one so dark that the forecast's
+ * (PqAdminPortal "Live") and the red one so dark that the forecast's
  * "Moved out of commit" pill could not be read (PqForecast).
  */
 import { readFileSync } from 'node:fs'

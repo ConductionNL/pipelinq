@@ -7,7 +7,7 @@
  * variant attribute with the values it allows, beside the variant list
  * (specify-capability-rows task 29.1).
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 import { fillTemplate } from '@conduction/nextcloud-vue/dist/esm/utils/fillTemplate.js'
 import { readFileSync } from 'node:fs'
@@ -48,7 +48,7 @@ describe('Product page: variant attributes', () => {
 	})
 
 	it('has its empty text in Dutch', () => {
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(nl[card.content.emptyText]).toBe('Geen variantkenmerken vastgelegd. Een variant mag elk kenmerk noemen.')
 		expect(nl[card.title]).toBe('Variantkenmerken')
 	})

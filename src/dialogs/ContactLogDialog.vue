@@ -2,7 +2,7 @@
 SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
-Log a contact moment on a ticket (board PqTicketContactLoggen): the ticket it
+Log a contact moment on a ticket (board PqTicketLogContact): the ticket it
 belongs to, the channel, the direction as two choices, when (a date and a
 time, filled with now), the duration, the subject, the notes and the
 customer, a picker that starts on the ticket's customer. Saves a ticket of

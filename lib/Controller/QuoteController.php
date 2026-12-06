@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
+use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,6 +47,8 @@ use RuntimeException;
  * Quotes sent from a lead.
  *
  * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The quote surfaces of a lead (send, reminder, signing) share its access checks.
  */
 class QuoteController extends Controller {
 
@@ -65,6 +68,7 @@ class QuoteController extends Controller {
 	 * @param IUserSession                 $userSession  The acting user.
 	 * @param CallerObjectReaderInterface  $reader       Reads the lead as the caller.
 	 * @param ObjectOwnerAccessPolicy      $accessPolicy Who may act on a lead.
+	 * @param QuoteSigningRequester        $signing      Sends a quote to the client to sign through filinq.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -73,6 +77,7 @@ class QuoteController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectOwnerAccessPolicy $accessPolicy,
+		private readonly QuoteSigningRequester $signing,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -159,6 +164,135 @@ class QuoteController extends Controller {
 
 		return new JSONResponse(['recipient' => $this->sender->recipientFor(lead: $lead)]);
 	}//end recipient()
+
+	/**
+	 * POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them.
+	 *
+	 * Body: `quoteId`, a quote of this lead that is sent and not accepted.
+	 * Mails the lead's recipient and logs the outbound contact moment; filinq
+	 * is not needed. Refuses, in this order: no user (401), no quote id (400),
+	 * a lead the caller may not read (404), a quote that is not this lead's or
+	 * cannot be read (404), a quote that no longer waits (409), no recipient
+	 * (422), a mail that failed (502).
+	 *
+	 * @param string $id The lead id.
+	 *
+	 * @return JSONResponse `{number, recipient, contactMomentId}`, or the refusal.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	#[NoAdminRequired]
+	public function remind(string $id): JSONResponse {
+		$uid = $this->userId();
+		if ($uid === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
+		if ($quoteId === '') {
+			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$lead = $this->readLead(id: $id, uid: $uid);
+		if ($lead === null) {
+			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
+		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
+			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if (self::waitsForClient(quote: $quote) === false) {
+			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
+		}
+
+		try {
+			return new JSONResponse($this->sender->remind(leadId: $id, lead: $lead, quote: $quote));
+		} catch (QuoteRefusedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()] + $e->getDetails(), $e->getStatus());
+		}
+	}//end remind()
+
+	/**
+	 * Send a quote of this lead to the client to sign (capability row portal-sign).
+	 *
+	 * Body: `quoteId`, a quote of this lead that is sent and not accepted.
+	 * Filinq mails the lead's recipient a signing link for the quote's PDF;
+	 * the quote records the request, and later the signature.
+	 *
+	 * @param string $id The lead.
+	 *
+	 * @return JSONResponse The quote number, the signing request id, the signer and the level.
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	#[NoAdminRequired]
+	public function requestSignature(string $id): JSONResponse {
+		$uid = $this->userId();
+		if ($uid === null) {
+			return new JSONResponse(['message' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$quoteId = trim((string) $this->request->getParam('quoteId', ''));
+		if ($quoteId === '') {
+			return new JSONResponse(['message' => 'Missing required parameter: quoteId'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$lead = $this->readLead(id: $id, uid: $uid);
+		if ($lead === null) {
+			return new JSONResponse(['message' => 'Lead not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$quote = $this->reader->read(id: $quoteId, schemaKey: 'salesQuote_schema');
+		if ($quote === null || self::leadOf(quote: $quote) !== $id) {
+			return new JSONResponse(['message' => 'Quote not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		if (self::waitsForClient(quote: $quote) === false || ($quote['signingStatus'] ?? '') === 'signed') {
+			return new JSONResponse(['message' => 'This quote no longer waits for the client'], Http::STATUS_CONFLICT);
+		}
+
+		$quote['id'] = $quoteId;
+		try {
+			return new JSONResponse($this->signing->request(leadId: $id, lead: $lead, quote: $quote, uid: $uid));
+		} catch (QuoteRefusedException $e) {
+			return new JSONResponse(['message' => $e->getMessage()] + $e->getDetails(), $e->getStatus());
+		}
+	}//end requestSignature()
+
+	/**
+	 * Whether a quote still waits for the client: sent, and not accepted.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return bool True when a reminder makes sense.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public static function waitsForClient(array $quote): bool {
+		return ($quote['status'] ?? '') === 'sent' && trim((string) ($quote['acceptedAt'] ?? '')) === '';
+	}//end waitsForClient()
+
+	/**
+	 * The id of the quote's lead, whether stored as a uuid string or an object with an id.
+	 *
+	 * @param array<string, mixed> $quote The quote.
+	 *
+	 * @return string The lead id, or '' when there is none.
+	 */
+	private static function leadOf(array $quote): string {
+		$lead = ($quote['lead'] ?? '');
+		if (is_array($lead) === true) {
+			$lead = ($lead['id'] ?? ($lead['uuid'] ?? ''));
+		}
+
+		if (is_string($lead) === false) {
+			return '';
+		}
+
+		return trim($lead);
+	}//end leadOf()
 
 	/**
 	 * The last day a quote holds: the date asked for, or thirty days from today.

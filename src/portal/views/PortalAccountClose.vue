@@ -39,7 +39,7 @@ import { clearToken, portalApi } from '../portalApi.js'
  * nothing: a mail scanner that follows links must not close an account, so
  * the client confirms with the button, which sends the link's token.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-closes-their-own-portal-account
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-closes-their-own-portal-account
  */
 export default {
 	name: 'PortalAccountClose',
@@ -58,7 +58,7 @@ export default {
 		 * Confirm the closing with the link's token; on success forget the local session.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-closes-their-own-portal-account
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-closes-their-own-portal-account
 		 */
 		async confirm() {
 			this.error = ''

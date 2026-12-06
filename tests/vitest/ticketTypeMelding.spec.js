@@ -56,8 +56,8 @@ function mergedRegister() {
 	return register
 }
 
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const ticket = mergedRegister().components.schemas.ticket
 const manifest = readJson('src', 'manifest.json')
 const simple = readJson('src', 'menu-layout.simple.json')

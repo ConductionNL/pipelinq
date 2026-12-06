@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Conduction B.V.
 //
-// Link a form from Nextcloud Forms (board PqIntakeFormulier, "Formulier uit
+// Link a form from Nextcloud Forms (board PqIntakeForm, "Formulier uit
 // Nextcloud Forms koppelen"): pick one of the reader's Forms forms and what a
 // submit becomes, and pipelinq saves a draft website form bound to it. The
 // questions are linked and the form is published on its own page afterwards

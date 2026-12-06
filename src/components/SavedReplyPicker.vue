@@ -9,7 +9,7 @@
   - records for the host's channel, the party's language first. Picking one
   - emits the text with its placeholders filled; the host puts it in its
   - composer. Picking never sends anything. `{{agent.bookingLink}}` is the
-  - agent's own booking link (board PqBoekingslink), read only when a picked
+  - agent's own booking link (board PqBookingLink), read only when a picked
   - reply names it.
   -->
 <template>
@@ -155,7 +155,7 @@ export default {
 		 * @param {string} body The reply text.
 		 * @param {object} values The other placeholder values.
 		 * @return {Promise<void>} Resolves once handed over.
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 */
 		async pickWithBookingLink(body, values) {
 			let bookingLink

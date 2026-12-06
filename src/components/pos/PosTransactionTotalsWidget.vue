@@ -8,7 +8,7 @@
   - It holds what the old Tax breakdown card, the totals panel and the Total /
   - VAT tiles showed.
   -
-  - With `content.layout: "summary"` (board PqKassabon, the side column) it
+  - With `content.layout: "summary"` (board PqReceipt, the side column) it
   - is a short list instead: the number of lines, the amount without VAT,
   - the VAT per rate and the total, with the tax return and the invoice
   - split folded away under it.

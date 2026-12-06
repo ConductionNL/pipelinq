@@ -949,7 +949,7 @@ class SegmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function testBareLeafRulesReadAsOneAndGroup(): void {
 		$leaf = ['field' => 'industry', 'operator' => 'equals', 'value' => 'horeca'];
@@ -968,7 +968,7 @@ class SegmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function testLeafListRulesReadAsOneAndGroup(): void {
 		$list = [
@@ -989,7 +989,7 @@ class SegmentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/segment-groups-its-rules/design.md
+	 * @spec openspec/changes/archive/2026-12-03-segment-groups-its-rules/design.md
 	 */
 	public function testTreeDeeperThanFiveGroupsIsRefused(): void {
 		$tree = ['field' => 'industry', 'operator' => 'equals', 'value' => 'horeca'];

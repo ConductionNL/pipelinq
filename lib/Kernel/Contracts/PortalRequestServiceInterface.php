@@ -138,7 +138,7 @@ interface PortalRequestServiceInterface {
 	 *
 	 * @return array<int, array{key: string, name: string, description: string}> The categories.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function openCategories(): array;
 }//end interface

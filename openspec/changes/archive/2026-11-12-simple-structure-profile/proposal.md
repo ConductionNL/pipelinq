@@ -4,7 +4,7 @@
 
 Pipelinq serves a contact centre and a sales team from one app. Today the menu
 shows both at once: 47 entries, of which a municipal contact centre uses nine.
-The Zuiddrecht design (`Vereenvoudiging.dc.html`, `AppZijbalk.dc.html`) puts
+The Zuiddrecht design (`Vereenvoudiging.dc.html`, `AppSidebar.dc.html`) puts
 daily work in the menu and everything else one step further.
 
 Ruben's decisions (5 October 2026):

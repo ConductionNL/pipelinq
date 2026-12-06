@@ -23,7 +23,7 @@
 					<span aria-hidden="true">/</span>
 					<span>{{ t('pipelinq', 'Live sending') }}</span>
 					<span v-if="audienceTotal" class="blast-monitor__meta-line">
-						· {{ t('pipelinq', '{count} recipients', { count: audienceTotal.toLocaleString() }) }}
+						· {{ n('pipelinq', '{count} recipient', '{count} recipients', audienceTotal, { count: audienceTotal.toLocaleString() }) }}
 					</span>
 				</div>
 			</div>

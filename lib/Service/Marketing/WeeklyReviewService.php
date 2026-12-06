@@ -114,6 +114,8 @@ class WeeklyReviewService implements WeeklyReviewServiceInterface {
 		$monday = $this->mondayOf(day: $weekStarting);
 		$sunday = date('Y-m-d', (strtotime($monday) + (6 * 86400)));
 
+		// One read per collection serves both weeks and the empty-source probe.
+		$this->numbers->reset();
 		$mail = $this->numbers->mail(from: $monday, to: $sunday);
 		$social = $this->numbers->social(from: $monday, to: $sunday);
 		$search = $this->numbers->search(from: $monday, to: $sunday);

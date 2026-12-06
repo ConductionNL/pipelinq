@@ -577,6 +577,10 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The customer manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalQuotes and PortalMessages are
+	 *  stateless declaration builders over constants; there is nothing to inject.
 	 */
 	private function customerContribution(): array {
 		// NOTE: the citizen "My privacy requests" collection + "Submit a privacy
@@ -587,10 +591,14 @@ class PortalContributionProvider {
 		// pointed at OR's register is a portal follow-up, not part of this change.
 		return [
 			'label' => self::GROUP_CUSTOMER,
-			'pages' => $this->customerPages(),
-			'collections' => $this->customerCollections(),
-			'actions' => [],
-			'notifications' => [],
+			'pages' => [...$this->customerPages(), PortalQuotes::page(), PortalQuotes::recordPage()],
+			// The client's portal messages land in the portal's own inbox (board zuidwaard/PtMessages).
+			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalQuotes::linesCollection(), PortalMessages::collection()],
+			// The client replies to a message, with files (REQ-CMP-003).
+			'actions' => [PortalQuotes::acceptAction(), PortalMessages::replyAction()],
+			// News from the organisation (PortalNewsNotice): a portaliq news
+			// rule, so the inbox settings offer the opt-in (REQ-CMP-005).
+			'notifications' => [PortalContributionInterface::RULE_NEWS],
 		];
 	}//end customerContribution()
 

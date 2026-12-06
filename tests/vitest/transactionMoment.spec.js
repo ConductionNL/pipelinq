@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassabonnen: a transaction's moment is when it was confirmed, else
+ * Board PqReceipts: a transaction's moment is when it was confirmed, else
  * when it was parked, else when it was made. The "Aangemaakt" column shows it
  * and the "Vandaag" lens filters on it, so a seeded or imported sale reads its
  * own time, not the install time.

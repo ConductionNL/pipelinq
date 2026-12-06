@@ -303,7 +303,8 @@
 							type="button"
 							class="column-value column-value--clickable"
 							:aria-label="
-								t('pipelinq', 'Show product breakdown for {stage}', {
+								t('pipelinq', '{total}, show product breakdown for {stage}', {
+									total: stageTotalText(stage.name),
 									stage: stage.name,
 								})
 							"
@@ -311,8 +312,7 @@
 								String(expandedBreakdownStage === stage.name)
 							"
 							@click.stop="toggleStageBreakdown(stage.name)">
-							{{ selectedPipeline.totalsLabel || '' }}
-							{{ getStageTotalValue(stage.name).toLocaleString() }}
+							{{ stageTotalText(stage.name) }}
 						</button>
 						<span
 							v-if="isBoard && stage.probability !== undefined && stage.probability !== null"
@@ -1349,6 +1349,22 @@ export default {
 		},
 
 		/**
+		 * The stage total as the column header shows it, "EUR 350" or "350"
+		 * without a totals label. The total button's accessible name starts
+		 * with this same text, so a speech-input user can say what they see
+		 * (WCAG 2.5.3 Label in name, issue #4427).
+		 *
+		 * @param {string} stageName The stage (column) name
+		 * @return {string}
+		 * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+		 */
+		stageTotalText(stageName) {
+			const amount = this.getStageTotalValue(stageName).toLocaleString()
+			const label = this.selectedPipeline?.totalsLabel || ''
+			return label ? `${label} ${amount}` : amount
+		},
+
+		/**
 		 * @param {string} stageName The stage (column) name
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-13
 		 */
@@ -2059,6 +2075,26 @@ export default {
 
 .cn-look-board.pipeline-board > .cn-page-header > .button-vue--primary {
 	padding: 0 16px !important;
+}
+
+/* On a phone the header wraps: the title takes its own row, the buttons the
+   rows under it and the count line the row after them. In the grid the three
+   buttons left the title 0px of a 320px header, so "Pipeline" read "P"
+   (WCAG 1.4.10 Reflow, #4426). */
+@media (max-width: 512px) {
+	.cn-look-board.pipeline-board > .cn-page-header {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__title) {
+		flex: 1 1 100%;
+	}
+
+	.cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__description) {
+		flex: 1 1 100%;
+		order: 1;
+	}
 }
 
 /* The chips stand on the page, without the quick filter bar's band. */

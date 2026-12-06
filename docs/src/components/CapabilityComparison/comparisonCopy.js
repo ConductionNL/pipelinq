@@ -15,7 +15,7 @@
  *
  * The English strings are the keys, the Nextcloud convention the app used.
  * The Dutch strings are the reviewed translations the app shipped in
- * `l10n/nl.json`, moved here when the section left the app. The sentence
+ * `l10n/source/nl.json`, moved here when the section left the app. The sentence
  * builders are the section's computed properties, ported one to one.
  *
  * Pure functions, no React: tests/vitest/capabilityComparisonCopy.spec.js

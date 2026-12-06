@@ -59,11 +59,15 @@
 		},
 		{
 			"id": "ConnectionAudit",
-			"_note": "The follow audit (marketing-search-intelligence), board PqVerbindingscontrole: per client and network, whether we follow them and whether they follow us, and WHY an answer is unknown. A board-look index over the stored socialConnection rows: the reason is its own column, so the third answer (the network will not say) is never shown as a no. The verdict columns go through the `auditVerdict` formatter, which prints an empty or unknown verdict as Cannot be checked. Check again re-runs the audit through GET /api/marketing/connection-audit?refresh=true (`rerunConnectionAudit`); the rows it writes reach the page through the collection's live update.",
+			"_note": "The follow audit (marketing-search-intelligence), board PqConnectionCheck: per client and network, whether we follow them and whether they follow us, and WHY an answer is unknown. A board-look index over the stored socialConnection rows: the reason is its own column, so the third answer (the network will not say) is never shown as a no. The verdict columns go through the `auditVerdict` formatter, which prints an empty or unknown verdict as Cannot be checked. Check again re-runs the audit through GET /api/marketing/connection-audit?refresh=true (`rerunConnectionAudit`); the rows it writes reach the page through the collection's live update.",
 			"route": "/marketing/connection-audit",
 			"type": "index",
 			"title": "Connection audit",
 			"config": {
+				"_paginationNote": "PqConnectionCheck draws five accounts a page (\"5 van 42\") with the pager under them.",
+				"pagination": {
+					"limit": 5
+				},
 				"register": "pipelinq",
 				"schema": "socialConnection",
 				"documentationUrl": "https://pipelinq.conduction.nl",

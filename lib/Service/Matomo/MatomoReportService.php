@@ -48,6 +48,7 @@ use OCA\Pipelinq\Service\Egress\ConnectorEgress;
 use OCA\Pipelinq\Service\Egress\EgressResult;
 use OCA\Pipelinq\Service\Social\BrokerCredentialReader;
 use OCP\IAppConfig;
+use Override;
 
 /**
  * Campaign, referrer and goal reports out of Matomo.
@@ -101,6 +102,13 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	];
 
 	/**
+	 * The Matomo method that counts a window's site visits.
+	 *
+	 * @var string
+	 */
+	public const VISITS_METHOD = 'VisitsSummary.get';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConnectorEgress $egress The single outbound seam.
@@ -145,7 +153,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function read(string $from, string $to): array {
 		$refusal = $this->refusal();
@@ -168,6 +176,58 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	}//end read()
 
 	/**
+	 * The site visits Matomo counts for a window, or the reason there are none.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array<string, mixed> `{connected, reason, from, to, visits}`; `visits` is null when unread.
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	#[Override]
+	public function visits(string $from, string $to): array {
+		return $this->readVisits(from: $from, to: $to)['report'];
+	}//end visits()
+
+	/**
+	 * The site visits for a window, and how the read went.
+	 *
+	 * One `VisitsSummary.get` call over the window as a range. Matomo answers
+	 * a range without traffic with an empty body, which counts as 0 visits.
+	 *
+	 * @param string $from Window start `YYYY-MM-DD`.
+	 * @param string $to Window end `YYYY-MM-DD`, inclusive.
+	 *
+	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	public function readVisits(string $from, string $to): array {
+		$failure = $this->refusal();
+		$result  = null;
+		if ($failure === null) {
+			$result  = $this->fetch(method: self::VISITS_METHOD, range: ($from . ',' . $to));
+			$failure = self::readFailure(result: $result);
+		}
+
+		if ($failure !== null) {
+			return ['report' => ($failure + ['from' => $from, 'to' => $to, 'visits' => null]), 'outcome' => $failure];
+		}
+
+		$summary = ($result?->json() ?? []);
+		$report  = [
+			'connected' => true,
+			'reason' => '',
+			'from' => $from,
+			'to' => $to,
+			'visits' => (int)($summary['nb_visits'] ?? 0),
+		];
+
+		return ['report' => $report, 'outcome' => ['connected' => true, 'failure' => '', 'reason' => '']];
+	}//end readVisits()
+
+	/**
 	 * Why one call of a read failed, or null when Matomo answered it.
 	 *
 	 * A call can fail at the source (the egress result carries why), or
@@ -179,7 +239,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array{connected: false, failure: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public static function readFailure(EgressResult $result): ?array {
 		if ($result->succeeded === false) {

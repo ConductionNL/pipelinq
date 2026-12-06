@@ -120,7 +120,7 @@ class PortalExportService implements PortalExportServiceInterface {
 	 * @param string $tenantId The tenant id.
 	 *
 	 * @return array{downloadUrl: string, expiresAt: int} The download descriptor.
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-downloads-everything-the-portal-holds-about-them
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-downloads-everything-the-portal-holds-about-them
 	 */
 	public function requestExport(array $account, string $tenantId): array {
 		$accountId = (string)($account['@self']['id'] ?? $account['id'] ?? $account['uuid'] ?? '');

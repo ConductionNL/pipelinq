@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!-- @spec openspec/specs/mobile-experience/spec.md#requirement-numbers-addresses-and-mail-are-links-req-mob-001 -->
-<!-- @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1 -->
+<!-- @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1 -->
 <template>
 	<ul v-if="links.length"
 		class="contact-links"
@@ -73,7 +73,7 @@ export default {
 		/**
 		 * `buttons` draws each link as an outlined button with a verb (Call
 		 * them, Email them, Directions) and the value as its tooltip, as the
-		 * client page's contact strip draws them (PqKlant).
+		 * client page's contact strip draws them (PqCustomer).
 		 */
 		variant: {
 			type: String,

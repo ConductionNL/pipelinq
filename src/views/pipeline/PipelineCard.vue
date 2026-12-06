@@ -9,12 +9,16 @@
 			'pipeline-card--board': boardLook,
 			'pipeline-card--stale': boardLook && isStaleItem,
 		}"
-		role="button"
-		tabindex="0"
+		role="group"
+		tabindex="-1"
 		@click="$emit('open', item, $event)"
 		@auxclick="$emit('open', item, $event)"
-		@keydown.enter="$emit('open', item, $event)"
+		@keydown.enter="openOnEnter"
 		@keydown.space="openOnSpace">
+		<!-- The card is a group, not a button: it holds the menu and the score
+		     badge, and a button may not hold other controls (WCAG 4.1.2,
+		     #4428). Its title is the one Tab stop that opens it; a click
+		     anywhere else on the card still opens it for the mouse. -->
 		<!-- Header: what it is and what it is called, with its menu in the row
 		     so nothing can slide underneath it. -->
 		<div class="pipeline-card__header">
@@ -28,9 +32,9 @@
 				role="img"
 				:aria-label="getPriorityLabel(item.priority)"
 				:title="getPriorityLabel(item.priority)" />
-			<span class="pipeline-card__title">
+			<button type="button" class="pipeline-card__title">
 				{{ item.title }}
-			</span>
+			</button>
 			<div
 				class="pipeline-card__menu"
 				@click.stop
@@ -547,6 +551,20 @@ export default {
 		getStatusLabel,
 
 		/**
+		 * Enter on the title opens the card with the keydown itself, so a
+		 * modified Enter still reaches openRowTarget. The title button's own
+		 * click is prevented, or the card would open twice.
+		 *
+		 * @param {KeyboardEvent} event The keydown.
+		 * @spec openspec/specs/pipeline/spec.md#requirement-kanban-board-view-mvp
+		 * @spec openspec/changes/platform-accessibility-statement/specs/accessibility-conformance/spec.md#requirement-the-back-office-is-checked-for-wcag-21-aa-on-every-nightly-run-req-pas-001
+		 */
+		openOnEnter(event) {
+			this.$emit('open', this.item, event)
+			event.preventDefault()
+		},
+
+		/**
 		 * Space opens the card like Enter. Its scroll is prevented only after
 		 * the open, so a modified Space still reaches openRowTarget unhandled.
 		 *
@@ -916,6 +934,30 @@ export default {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	min-width: 0;
+}
+
+/* The title is the card's button (#4428); it keeps the look of the text it
+   replaced, not Nextcloud's button look. */
+.pipeline-card .pipeline-card__title,
+.pipeline-card .pipeline-card__title:hover,
+.pipeline-card .pipeline-card__title:active {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	min-height: 0;
+	height: auto;
+	border: none;
+	border-radius: var(--border-radius-small);
+	background: none;
+	color: inherit;
+	font-family: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.pipeline-card .pipeline-card__title:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
 }
 
 .priority-indicator {

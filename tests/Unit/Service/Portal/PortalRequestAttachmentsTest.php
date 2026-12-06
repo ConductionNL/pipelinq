@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
  * A client's file lands on their own request, and only a document, image or
  * plain text within the limits does.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 class PortalRequestAttachmentsTest extends TestCase {
 
@@ -93,7 +93,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAPdfIsStoredOnTheOwnRequestAndNamedOnTheTicket(): void {
 		$pdf    = $this->upload(name: 'meterstand.pdf', content: self::PDF);
@@ -117,7 +117,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAnotherClientsRequestIsNotFoundAndNothingIsStored(): void {
 		$this->assertRefused(
@@ -134,7 +134,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAFileThatIsNotADocumentImageOrTextIsRefused(): void {
 		$cases = [
@@ -157,7 +157,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAFileTooLargeMissingOrEmptyIsRefused(): void {
 		$big = $this->upload(name: 'groot.pdf', content: self::PDF . str_repeat('0', PortalRequestAttachments::MAX_BYTES));
@@ -178,7 +178,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testTheEleventhFileIsRefused(): void {
 		$ticket = ['attachmentIds' => array_map('strval', range(1, PortalRequestAttachments::MAX_FILES))];
@@ -192,7 +192,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testAStoreFailureLeavesTheTicketAsItWas(): void {
 		$this->assertRefused(
@@ -208,7 +208,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testANameAlreadyOnTheRequestGetsANumber(): void {
 		$pdf    = $this->upload(name: 'besluit.pdf', content: self::PDF);
@@ -226,7 +226,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function testTheStoredNameIsSafe(): void {
 		$this->assertSame(expected: 'passwd.txt', actual: PortalRequestAttachments::safeName(name: '../../etc/passwd.txt'));
@@ -237,6 +237,48 @@ class PortalRequestAttachmentsTest extends TestCase {
 		$this->assertSame(expected: 200, actual: mb_strlen($long));
 		$this->assertStringEndsWith(suffix: '.pdf', string: $long);
 	}//end testTheStoredNameIsSafe()
+
+	/**
+	 * A reply's file is checked as a request's file is: the safe name and the
+	 * content of a PDF, a refusal for anything else; nothing stored or saved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function testAFileIsCheckedWithoutStoringIt(): void {
+		$service = $this->build(ticket: []);
+
+		$this->assertSame(
+			expected: ['brief.pdf', self::PDF],
+			actual: $service->checkedFile(upload: $this->upload(name: '../../brief.pdf', content: self::PDF))
+		);
+		$this->assertSame(expected: [], actual: $this->stored);
+
+		$this->assertRefused(
+			code: 'fileTypeNotAllowed',
+			status: 415,
+			call: fn () => $service->checkedFile(upload: $this->upload(name: 'setup.exe', content: self::PDF))
+		);
+	}//end testAFileIsCheckedWithoutStoringIt()
+
+	/**
+	 * A checked file is stored on the ticket named, unshared, under a free name;
+	 * the ticket itself is not saved here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 */
+	public function testACheckedFileIsStoredOnTheNamedTicket(): void {
+		$result = $this->build(ticket: [], onTicket: ['foto.jpg'])->storeOn(ticketId: 'reply-1', register: '28', name: 'foto.jpg', content: 'bytes');
+
+		$this->assertSame(expected: ['501', 'foto (2).jpg'], actual: $result);
+		$this->assertSame(expected: 'reply-1', actual: $this->stored[0]['objectEntity']);
+		$this->assertSame(expected: '28', actual: $this->stored[0]['registerId']);
+		$this->assertFalse(condition: $this->stored[0]['share']);
+		$this->assertSame(expected: [], actual: $this->saved);
+	}//end testACheckedFileIsStoredOnTheNamedTicket()
 
 	/**
 	 * Build the service over a ticket.

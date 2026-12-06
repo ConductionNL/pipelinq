@@ -30,7 +30,7 @@ import { customClientFields, customFieldRows } from '../services/clientCustomFie
  * the client page: label above value, as the Resident and Organisation cards
  * draw theirs. Nothing is drawn while no added field holds a value.
  *
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 export default {
 	name: 'ClientOtherDetails',
@@ -51,7 +51,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{key: string, label: string, value: string}>} The rows to show.
-		 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+		 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 		 */
 		rows() {
 			return customFieldRows(this.fields, this.client, (text) => translate('pipelinq', text))
@@ -61,7 +61,7 @@ export default {
 	/**
 	 * Read the added fields once the card is on the page.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+	 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 	 */
 	mounted() {
 		this.loadFields()
@@ -72,7 +72,7 @@ export default {
 		 * Read the client schema as OpenRegister serves it now.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+		 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 		 */
 		async loadFields() {
 			try {

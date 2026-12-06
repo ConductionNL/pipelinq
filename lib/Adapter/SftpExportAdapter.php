@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Adapter;
 
+use Override;
+
 /**
  * SFTP export sink adapter.
  *
@@ -66,8 +68,9 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
+	#[Override]
 	protected function probe(array $credentials, array $destination): bool {
 		return $this->delivery()->reachable(destination: $destination);
 	}//end probe()
@@ -84,8 +87,9 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
+	#[Override]
 	protected function transfer(array $credentials, array $destination, string $remotePath, string $contents): array {
 		return $this->delivery()->deliver(destination: $destination, remotePath: $remotePath, contents: $contents);
 	}//end transfer()

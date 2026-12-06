@@ -41,7 +41,7 @@ describe('product cards', () => {
 
 	it('labels the product type', () => {
 		const fragment = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/register.d/99-zz-product-type-labels.json'), 'utf8'))
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 		expect(fragment.components.schemas.product.properties.type['x-enum-labels']).toEqual({ product: 'Product', service: 'Service' })
 		expect(nl.Service).toBe('Dienst')
 	})

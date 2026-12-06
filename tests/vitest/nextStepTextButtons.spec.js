@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The next step's button is text only, as the PqTicket and PqTaak boards
- * (and the DqZaak boards for Next step) draw it. The page draws the stage
+ * The next step's button is text only, as the PqTicket and PqTask boards
+ * (and the DqCase boards for Next step) draw it. The page draws the stage
  * action's own icon, so the action declares none.
  *
  * @spec openspec/specs/declarative-view-system/spec.md

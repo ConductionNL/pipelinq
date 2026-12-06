@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\Contracts\ConnectionAuditServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\MatomoReportServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -55,6 +56,19 @@ class MarketingConnectorController extends Controller {
 	 * @var int
 	 */
 	public const DEFAULT_WINDOW_DAYS = 28;
+
+	/**
+	 * Days per period of the sales overview's period control, as the
+	 * commercial figures count them.
+	 *
+	 * @var array<string, int>
+	 */
+	public const PERIOD_DAYS = [
+		'week' => 7,
+		'month' => 30,
+		'quarter' => 90,
+		'year' => 365,
+	];
 
 	/**
 	 * Constructor.
@@ -100,6 +114,45 @@ class MarketingConnectorController extends Controller {
 
 		return new JSONResponse($this->matomo->report(from: $start, to: $end));
 	}//end matomo()
+
+	/**
+	 * The site visits for one period of the sales overview, and for the period before.
+	 *
+	 * The window ends today and spans the period's days, so the visits stand
+	 * beside the pipeline figures the same page counts for that period.
+	 *
+	 * @param string $period `week`, `month`, `quarter` or `year`.
+	 *
+	 * @return JSONResponse `{connected, reason, from, to, visits, period, previousPeriod: {from, to, visits}}`, or 400.
+	 *
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 */
+	#[NoAdminRequired]
+	public function siteVisits(string $period = 'month'): JSONResponse {
+		$refusal = $this->privilege->refusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$days = (self::PERIOD_DAYS[$period] ?? null);
+		if ($days === null) {
+			return new JSONResponse(['message' => 'Invalid period'], Http::STATUS_BAD_REQUEST);
+		}
+
+		$today         = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		$start         = $today->modify('-' . ($days - 1) . ' days');
+		$previousEnd   = $start->modify('-1 day');
+		$previousStart = $previousEnd->modify('-' . ($days - 1) . ' days');
+
+		$current  = $this->matomo->visits(from: $start->format('Y-m-d'), to: $today->format('Y-m-d'));
+		$previous = ['visits' => null, 'from' => $previousStart->format('Y-m-d'), 'to' => $previousEnd->format('Y-m-d')];
+		if (($current['connected'] ?? false) === true) {
+			$read     = $this->matomo->visits(from: $previous['from'], to: $previous['to']);
+			$previous = ['visits' => ($read['visits'] ?? null), 'from' => $previous['from'], 'to' => $previous['to']];
+		}
+
+		return new JSONResponse($current + ['period' => $period, 'previousPeriod' => $previous]);
+	}//end siteVisits()
 
 	/**
 	 * The stored connection audit, and optionally a fresh run of it.

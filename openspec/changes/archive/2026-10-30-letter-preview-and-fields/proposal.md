@@ -2,7 +2,7 @@
 
 ## Why
 
-PqBriefOpstellen draws the letter dialog with a preview of the letter beside "Voor je ingevuld": each merge field with its value and where it came from, a line that says whether anything is missing, "Versturen als", and "Pdf downloaden" beside the make button. The dialog had only the choices and the make button, so a user made a letter without seeing it.
+PqComposeLetter draws the letter dialog with a preview of the letter beside "Voor je ingevuld": each merge field with its value and where it came from, a line that says whether anything is missing, "Versturen als", and "Pdf downloaden" beside the make button. The dialog had only the choices and the make button, so a user made a letter without seeing it.
 
 ## What changes
 

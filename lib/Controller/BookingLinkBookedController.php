@@ -5,7 +5,7 @@
  *
  * The appointments booked through the signed-in user's own booking link, as
  * My booking link lists them under "Booked through the link" (board
- * PqBoekingslink). The uid comes from the session, so a user only reads
+ * PqBookingLink). The uid comes from the session, so a user only reads
  * their own list.
  *
  * @category Controller
@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Read the bookings made through the signed-in user's booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkBookedController extends Controller {
 
@@ -65,7 +65,7 @@ class BookingLinkBookedController extends Controller {
 	 * @return JSONResponse `results`: per booking `start`, `end`, `name`, `channel` (`phone`, `video`,
 	 *                      `desk` or empty) and `subject`.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

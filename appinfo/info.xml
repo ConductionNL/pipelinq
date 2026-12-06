@@ -52,7 +52,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.55-unstable.20261129073600</version>
+    <version>0.5.69-unstable.20261205161721</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001, #REQ-PLAT-002 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -380,6 +380,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Pipelinq\Command\ConsentMigrateCommand</command>
         <command>OCA\Pipelinq\Command\RemoveMockPipelinesCommand</command>
         <command>OCA\Pipelinq\Command\ContactsSyncCommand</command>
+        <command>OCA\Pipelinq\Command\PortalNewsCommand</command>
     </commands>
 
     <settings>

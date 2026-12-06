@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
  */
 
 declare(strict_types=1);
@@ -73,4 +73,27 @@ class ReportingMatomoReaderTest extends TestCase {
 
 		$this->assertSame(expected: $report, actual: $answer);
 	}//end testThePageAnswerStandsWhenTheRowReportIsNotSent()
+
+	/**
+	 * The visits go to the page, and how their read went goes to the row.
+	 *
+	 * @return void
+	 */
+	public function testTheVisitsReadIsReportedToTheRowToo(): void {
+		$report  = ['connected' => true, 'reason' => '', 'from' => '2026-08-01', 'to' => '2026-08-31', 'visits' => 12];
+		$outcome = ['connected' => true, 'failure' => '', 'reason' => ''];
+
+		$reader = $this->createMock(originalClassName: MatomoReportService::class);
+		$reader->expects($this->once())->method('readVisits')
+			->with('2026-08-01', '2026-08-31')
+			->willReturn(['report' => $report, 'outcome' => $outcome]);
+
+		$connections = $this->createMock(originalClassName: ConnectionReportServiceInterface::class);
+		$connections->expects($this->once())->method('reportMatomoRead')->with($outcome)->willReturn(true);
+
+		$answer = (new ReportingMatomoReader(reader: $reader, connections: $connections))
+			->visits(from: '2026-08-01', to: '2026-08-31');
+
+		$this->assertSame(expected: $report, actual: $answer);
+	}//end testTheVisitsReadIsReportedToTheRowToo()
 }//end class

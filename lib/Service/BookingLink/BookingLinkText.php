@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IL10N;
 /**
  * Days and times on the booking link page.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkText {
 
@@ -71,7 +71,7 @@ class BookingLinkText {
 	 *
 	 * @param IL10N $l10n The visitor's translations.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -85,7 +85,7 @@ class BookingLinkText {
 	 *
 	 * @return string The notice.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function notice(string $key): string {
 		return match ($key) {
@@ -104,7 +104,7 @@ class BookingLinkText {
 	 *
 	 * @return array{start: string, label: string} The slot's start and its line, e.g. "Tuesday 17 November 2026, 10:30 to 11:00".
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function slot(array $slot, string $zone): array {
 		$label = $this->l10n->t(
@@ -127,7 +127,7 @@ class BookingLinkText {
 	 *
 	 * @return string The heading, e.g. "Tue 17".
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function dayLabel(string $date, string $zone): string {
 		$day = new DateTimeImmutable($date, new DateTimeZone($zone));
@@ -151,7 +151,7 @@ class BookingLinkText {
 	 *
 	 * @return string The date.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function dateLabel(string $date, string $zone, string $width): string {
 		$day = new DateTime($date . ' 12:00', new DateTimeZone($zone));
@@ -165,7 +165,7 @@ class BookingLinkText {
 	 *
 	 * @return string The line, e.g. "How: phone call", or '' when it is not said.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function how(string $channel): string {
 		return match ($channel) {
@@ -184,7 +184,7 @@ class BookingLinkText {
 	 *
 	 * @return string The time.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function localTime(string $moment, string $zone): string {
 		return (new DateTimeImmutable($moment))->setTimezone(new DateTimeZone($zone))->format('H:i');

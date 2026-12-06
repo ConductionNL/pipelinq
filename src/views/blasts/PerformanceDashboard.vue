@@ -1411,8 +1411,8 @@ export default {
 	margin-top: 6px;
 }
 
-/* Board look (PqNieuwsbriefPrestaties, PqNieuwsbriefABTest,
-   PqNieuwsbriefToeschrijving): the header is padded 4px 0 8px and the page's
+/* Board look (PqNewsletterPerformance, PqNewsletterABTest,
+   PqNewsletterAttribution): the header is padded 4px 0 8px and the page's
    20px gap follows, its buttons are 40px, the open tab's panel is a white
    card, and tables and cards stand on that card's ground with their text on a
    1.2 line. */

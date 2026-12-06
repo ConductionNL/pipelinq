@@ -77,7 +77,7 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	 * @return array{enabled: bool, delayMs: int, call: array<string, string>|null}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-incoming-call-card-also-shows-a-mirrored-call
 	 */
 	public function forAgent(string $userId, ?int $now = null): array {
 		$config = $this->ctiService->loadConfig();

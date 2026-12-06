@@ -35,64 +35,6 @@
             }
         ]
     },
-    "transition no session": {
-        "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 401,
-        "data": {
-            "message": "Authentication required"
-        },
-        "trace": []
-    },
-    "transition unprivileged": {
-        "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 404,
-        "data": {
-            "message": "Contract not found"
-        },
-        "trace": [
-            {
-                "ContractServiceInterface::getRegisterAndSchema": []
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
-                ]
-            },
-            {
-                "LoggerInterface::warning": [
-                    "ContractController: loadContract failed",
-                    {
-                        "error": "Call to a member function find() on null"
-                    }
-                ]
-            }
-        ]
-    },
-    "transition privileged": {
-        "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 404,
-        "data": {
-            "message": "Contract not found"
-        },
-        "trace": [
-            {
-                "ContractServiceInterface::getRegisterAndSchema": []
-            },
-            {
-                "ContainerInterface::get": [
-                    "OCA\\OpenRegister\\Service\\ObjectService"
-                ]
-            },
-            {
-                "LoggerInterface::warning": [
-                    "ContractController: loadContract failed",
-                    {
-                        "error": "Call to a member function find() on null"
-                    }
-                ]
-            }
-        ]
-    },
     "figures no session": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
         "status": 401,

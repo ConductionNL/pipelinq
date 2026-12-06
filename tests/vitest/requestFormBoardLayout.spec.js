@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The new-request form as board PqNieuwVerzoek draws it (`boardLayout`): the
+ * The new-request form as board PqNewRequest draws it (`boardLayout`): the
  * kind of ticket first, the subject and the question, priority and handler,
  * and the fields the board leaves out one click away under More details.
  * The edit form (no `boardLayout`) is unchanged.

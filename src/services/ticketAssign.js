@@ -7,21 +7,30 @@
  * The Queue is every open ticket nobody has picked up. Taking one sets its
  * assignee to you, which moves it off the Queue and onto your My Work, and
  * then opens it, because the next thing you do with a ticket you picked up
- * is work on it. TicketDetail offers the same action as a header action.
+ * is work on it. It runs the ticket schema's declared `assign-to-me` action,
+ * which TicketDetail offers in its header through `actionsFrom`.
  *
  * @spec openspec/specs/my-work/spec.md
  */
 
 /**
- * The endpoint that assigns a ticket to the signed-in user.
+ * The OpenRegister route that runs the ticket schema's declared
+ * `assign-to-me` action (object-actions-declared-and-run). OpenRegister takes
+ * the uid from the session and only writes while the ticket has no assignee.
  *
- * @param {string} id The ticket id.
- * @return {string} The app-relative path.
+ * @param {object} item The ticket row, with its `@self` register and schema.
+ * @return {string|null} The app-relative path, or null without an id, register or schema.
  *
  * @spec openspec/specs/my-work/spec.md
  */
-export function assignToMePath(id) {
-	return `/apps/pipelinq/api/tickets/${encodeURIComponent(id)}/assign-to-me`
+export function assignToMePath(item) {
+	const id = item?.id || item?.['@self']?.id
+	const register = item?.['@self']?.register
+	const schema = item?.['@self']?.schema
+	if (!id || !register || !schema) {
+		return null
+	}
+	return `/apps/openregister/api/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}/actions/assign-to-me`
 }
 
 /**
@@ -49,14 +58,16 @@ export function createTicketHandlers({
 	return {
 		assignTicketToMe: async (scope = {}) => {
 			const id = scope?.item?.id || scope?.item?.['@self']?.id
-			if (!id) {
+			const path = assignToMePath(scope?.item)
+			if (!id || !path) {
 				return false
 			}
 			try {
-				await http.post(generateUrl(assignToMePath(id)))
+				await http.post(generateUrl(path), { inputs: {} })
 			} catch (error) {
 				showError(
 					error?.response?.data?.error
+						|| error?.response?.data?.message
 						|| translate(
 							'pipelinq',
 							'Could not assign this ticket to you.',

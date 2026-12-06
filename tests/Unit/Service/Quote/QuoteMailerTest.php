@@ -164,4 +164,51 @@ class QuoteMailerTest extends TestCase {
 
 		$this->assertFalse(condition: $this->quoteMailer()->send(recipient: ['email' => 'kees@degraaf.example', 'name' => 'Kees'], quote: self::quote()));
 	}//end testAThrowingMailerIsLoggedAndAFailure()
+
+	/**
+	 * The reminder names the quote, when it was sent and until when it holds, without an attachment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testMailsAReminder(): void {
+		$this->mailer->expects($this->never())->method('createAttachment');
+		$this->message->expects($this->once())->method('setTo')->with(['ahmed@example.nl' => 'Ahmed Benali']);
+		$this->message->expects($this->once())->method('setSubject')->with('Reminder: quote OFF-2026-0141');
+		$this->message->expects($this->once())->method('setPlainBody')->with(
+			'On 2026-11-28 we sent you quote OFF-2026-0141. It is valid until 2026-12-28. Have you had a chance to look at it? Reply to this mail if you have any questions.'
+		);
+		$this->mailer->method('send')->willReturn([]);
+
+		$this->assertTrue(
+			$this->quoteMailer()->sendReminder(
+				recipient: ['email' => 'ahmed@example.nl', 'name' => 'Ahmed Benali'],
+				number: 'OFF-2026-0141',
+				sentAt: '2026-11-28',
+				validUntil: '2026-12-28'
+			)
+		);
+	}//end testMailsAReminder()
+
+	/**
+	 * Without dates the reminder still reads, and a failing mailer answers false.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testAReminderWithoutDatesAndAFailingMailer(): void {
+		$this->assertSame(
+			expected: 'We sent you quote OFF-2026-0141. Have you had a chance to look at it? Reply to this mail if you have any questions.',
+			actual: $this->quoteMailer()->reminderBody(number: 'OFF-2026-0141', sentAt: '', validUntil: '')
+		);
+
+		$this->mailer->method('send')->willThrowException(new RuntimeException('smtp down'));
+		$this->logger->expects($this->once())->method('error');
+
+		$this->assertFalse(
+			$this->quoteMailer()->sendReminder(recipient: ['email' => 'ahmed@example.nl', 'name' => ''], number: 'OFF-2026-0141', sentAt: '', validUntil: '')
+		);
+	}//end testAReminderWithoutDatesAndAFailingMailer()
 }//end class

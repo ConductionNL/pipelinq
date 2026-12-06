@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin add buttons carry the plus as an icon, not a typed "+", as the
- * board draws them ("Bron toevoegen" with the plus glyph; pl2 PqBeheer
+ * board draws them ("Bron toevoegen" with the plus glyph; pl2 PqAdmin
  * 'icon true>false'). Read as text.
  */
 import { readFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { adminPageSource } from './support/adminPageSource.js'
 
 const read = (p) => readFileSync(resolve(__dirname, '../..', p), 'utf8')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('admin add buttons', () => {
 	it.each([

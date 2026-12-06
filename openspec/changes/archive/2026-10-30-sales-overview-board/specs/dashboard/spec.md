@@ -8,7 +8,7 @@ Every KPI tile of the sales overview SHALL carry a caption from the commercial o
 lists SHALL keep their meta line when a part is empty, and a closed deal SHALL show its amount as a pill toned won or
 lost.
 
-#### Scenario: Board PqVerkoopoverzicht
+#### Scenario: Board PqSalesOverview
 
 - **WHEN** one deal was won and one lost in the window
 - **THEN** the win rate tile reads "1 gewonnen, 1 verloren" under its figure

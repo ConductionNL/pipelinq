@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * Board PqTicketBewerken closes the ticket edit form on a note: the status is
+ * Board PqEditTicket closes the ticket edit form on a note: the status is
  * not edited there, it moves through the ticket's steps. The simple profile's
  * ticket page gives its edit form that note (nextcloud-vue `editFootnote`).
  *
@@ -24,14 +24,14 @@ const build = (layout) => buildProfiledManifest(buildManifest, readJson('src', '
 const ticketConfig = (layout) => build(layout).pages.find((page) => page.id === 'TicketDetail').config
 const NOTE = 'You do not change the status here: it moves through the ticket\'s steps, Answer the customer, Complete or Reject, so every change is checked.'
 
-describe('the ticket edit form note (PqTicketBewerken)', () => {
+describe('the ticket edit form note (PqEditTicket)', () => {
 	it('closes the simple ticket edit form on the status note', () => {
 		expect(ticketConfig('menu-layout.simple.json').editFootnote).toBe(NOTE)
 	})
 
 	it('has the note in Dutch and English', () => {
-		expect(readJson('l10n', 'nl.json').translations[NOTE]).toBe('De status wijzig je hier niet: die verandert via de stappen van het ticket, De klant beantwoorden, Afronden of Afwijzen, zodat elke wijziging wordt gecontroleerd.')
-		expect(readJson('l10n', 'en.json').translations[NOTE]).toBe(NOTE)
+		expect(readJson('l10n', 'source', 'nl.json').translations[NOTE]).toBe('De status wijzig je hier niet: die verandert via de stappen van het ticket, De klant beantwoorden, Afronden of Afwijzen, zodat elke wijziging wordt gecontroleerd.')
+		expect(readJson('l10n', 'source', 'en.json').translations[NOTE]).toBe(NOTE)
 	})
 
 	it('names only steps the simple ticket page has', () => {

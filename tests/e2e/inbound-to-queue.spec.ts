@@ -9,8 +9,8 @@
  * Queue with channel whatsapp and nobody assigned. A STOP message on another
  * number opens no ticket.
  *
- * @e2e requests-inbound-to-queue/inbound-ticket-intake::a-whatsapp-question-lands-in-the-queue
- * @e2e requests-inbound-to-queue/inbound-ticket-intake::a-stop-message-opens-no-ticket
+ * @e2e inbound-ticket-intake::a-whatsapp-question-lands-in-the-queue
+ * @e2e inbound-ticket-intake::a-stop-message-opens-no-ticket
  */
 import type { Page } from '@playwright/test'
 

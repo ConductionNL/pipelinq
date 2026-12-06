@@ -183,7 +183,7 @@ export const portalApi = {
 	 * @param {string} id The request id.
 	 * @param {File} file The file the client picked.
 	 * @return {Promise<object>} `{id, name, size, attachmentCount}`.
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	attachToRequest: (id, file) => {
 		const form = new FormData()

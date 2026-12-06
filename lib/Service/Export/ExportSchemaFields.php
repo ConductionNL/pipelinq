@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * The columns of an extract that are no longer fields of its schema.
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 class ExportSchemaFields {
 
@@ -72,7 +72,7 @@ class ExportSchemaFields {
 	 *
 	 * @return array<int, string>|null The names.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function fieldsOf(string $schemaId): ?array {
 		try {
@@ -104,7 +104,7 @@ class ExportSchemaFields {
 	 *
 	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The rows and the columns.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function emptyFieldsThatLeft(array $rows, string $schemaId): array {
 		$fields = $this->fieldsOf(schemaId: $schemaId);
@@ -124,7 +124,7 @@ class ExportSchemaFields {
 	 *
 	 * @return array<int, string> The columns, in the order they first appear.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function leftSchema(array $rows, array $fields): array {
 		$keep = array_flip(array_merge($fields, self::META_COLUMNS));
@@ -151,7 +151,7 @@ class ExportSchemaFields {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function emptied(array $rows, array $left): array {
 		foreach ($rows as $index => $row) {

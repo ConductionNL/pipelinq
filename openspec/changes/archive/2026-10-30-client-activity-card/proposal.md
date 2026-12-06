@@ -1,6 +1,6 @@
 ## Why
 
-Boards PqKlant and PqOrganisatie end the client overview with an "Activiteit" card:
+Boards PqCustomer and PqOrganisation end the client overview with an "Activiteit" card:
 - "E-mail koppelen" and "Opstellen in Mail" in its header;
 - a chip per kind: Alle, Contactmomenten, Notities, Taken, E-mail, Agenda, Berichten;
 - a box for an internal note;

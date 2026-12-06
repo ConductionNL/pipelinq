@@ -631,7 +631,7 @@ describe('a previewed call (callPreview in the address)', () => {
 		expect(intake.findComponent(NewContactIntakeModal).exists()).toBe(true)
 	})
 
-	// Board PqGesprekAfronden: "Escalatiewachtrij (optioneel)" lists the queues.
+	// Board PqCallOutcome: "Escalatiewachtrij (optioneel)" lists the queues.
 	// @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-agent-chooses-the-escalation-queue-at-wrap-up
 	it('hands the wrap-up the escalation queues to choose from', async () => {
 		window.history.replaceState({}, '', '/?callPreview=0786123341&callPreviewOpen=disposition')
@@ -669,7 +669,7 @@ describe('the app shell', () => {
 	})
 })
 
-describe('the wrap-up after the call (board PqGesprekAfronden)', () => {
+describe('the wrap-up after the call (board PqCallOutcome)', () => {
 	afterEach(() => {
 		window.history.replaceState({}, '', '/')
 	})

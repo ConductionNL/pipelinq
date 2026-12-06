@@ -9,7 +9,7 @@
  * quote's own. The fragments are merged the way ConfigFileLoaderService
  * merges them: maps recursively, lists replaced.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
  */
 
 import { patchFromAnswer, resolveBody, shouldResolveAgain } from '@conduction/nextcloud-vue/src/utils/childRecordResolve.js'

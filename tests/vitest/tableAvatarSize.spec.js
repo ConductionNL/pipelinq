@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The user chips in pipelinq's tables draw at 28px, as the Dq tables
- * (DqTaken, DqFilter*) do: the Tickets handler and the programmes owner.
+ * (DqTasks, DqFilter*) do: the Tickets handler and the programmes owner.
  *
  * @spec exclude board measure (pl3 PqTickets avatars 28 vs 32), configuration only
  */

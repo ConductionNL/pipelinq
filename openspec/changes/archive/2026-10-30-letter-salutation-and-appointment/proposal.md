@@ -7,7 +7,7 @@ depends_on: [letter-preview-and-fields]
 
 ## Why
 
-PqBriefOpstellen draws a letter that opens with "Geachte mevrouw De Vries" and lists four filled fields: Aanhef, Adres, Kenmerk and Afspraak ("14 oktober, 10:30, uit Afspraken"). pipelinq can fill neither of the two outer ones today:
+PqComposeLetter draws a letter that opens with "Geachte mevrouw De Vries" and lists four filled fields: Aanhef, Adres, Kenmerk and Afspraak ("14 oktober, 10:30, uit Afspraken"). pipelinq can fill neither of the two outer ones today:
 
 - The client has no salutation. Its only name is the full name, so a template can print "Geachte Sanne de Vries" at best. Deriving "mevrouw De Vries" from a full name guesses a gender and a surname, and both guesses go wrong for real people.
 - The letter reads the client, the contact and the ticket. The appointment is not passed to filinq, so a template cannot print it.

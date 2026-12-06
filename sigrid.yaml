@@ -57,7 +57,7 @@ languages:
 
 # Only generated files and developer tooling are excluded.
 exclude:
-  # Translation catalogues. l10n/<locale>.js is generated from l10n/<locale>.json
+  # Translation catalogues. l10n/<locale>.js is generated from l10n/source/<locale>.json
   # (an OC.L10N.register() call around the same key/value pairs); no logic.
   - ".*/l10n/[^/]*[.]js"
   # Developer tooling: translation, quality, release and test-runner scripts.

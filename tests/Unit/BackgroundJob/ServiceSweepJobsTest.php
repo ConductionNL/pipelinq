@@ -233,7 +233,7 @@ class ServiceSweepJobsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	public function testScheduledTasksAlsoBringRepeatingTasksBack(): void {
 		$recurrence = $this->createMock(originalClassName: TaskRecurrenceInterface::class);

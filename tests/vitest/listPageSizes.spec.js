@@ -2,10 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The list boards' page sizes and row shape: PqCampagnes and PqContacten
- * show 5 rows a page, PqAfspraken and PqOrganisaties 8, PqSjablonen lists
- * its templates by name, PqKassadiensten draws a row actions button on
- * every shift, and PqOrganisaties fits its table in the card.
+ * The list boards' page sizes and row shape: PqCampaigns and PqContacts
+ * show 5 rows a page, PqAppointments, PqOrganisations, PqTickets and
+ * PqContactMoments 8, PqTemplates lists
+ * its templates by name, PqTillShifts draws a row actions button on
+ * every shift, and PqOrganisations fits its table in the card.
  *
  * @spec openspec/specs/declarative-view-system/spec.md
  */
@@ -13,7 +14,10 @@
 import { describe, expect, it } from 'vitest'
 import blasts from '../../src/manifest.d/75-marketing-blasts.json'
 import campaigns from '../../src/manifest.d/78-marketing-campaigns.json'
+import social from '../../src/manifest.d/78-social-publishing.json'
+import searchIntelligence from '../../src/manifest.d/79-marketing-search-intelligence.json'
 import bookings from '../../src/manifest.d/80-appointment-booking-admin.json'
+import contracts from '../../src/manifest.d/96-contracts.json'
 import manifest from '../../src/manifest.json'
 import simple from '../../src/menu-layout.simple.json'
 
@@ -26,6 +30,10 @@ describe('list page sizes', () => {
 		['Contacts', manifest, 5],
 		['Bookings', bookings, 8],
 		['Clients', manifest, 8],
+		['Contracts', contracts, 8],
+		['ConnectionAudit', searchIntelligence, 5],
+		['SocialPosts', social, 4],
+		['Tickets', manifest, 8],
 	])('%s shows the board page size', (id, source, limit) => {
 		expect(page(source, id).config.pagination).toEqual({ limit })
 		expect(simpleConfig(id).pagination).toBeUndefined()
@@ -42,7 +50,7 @@ describe('list page sizes', () => {
 		expect(simpleConfig('CashShifts').actions).toBeUndefined()
 	})
 
-	it('draws the organisations with the columns DqOrganisaties draws, so the table fits its card', () => {
+	it('draws the organisations with the columns DqOrganisations draws, so the table fits its card', () => {
 		const preset = simpleConfig('Clients').queryPresets.find((p) => p.id === 'organisations')
 		expect(preset.columns.map((c) => c.key)).toEqual(['name', 'kvkNumber', 'legalForm', 'place', 'openCases', 'openTickets', 'lastContact'])
 	})

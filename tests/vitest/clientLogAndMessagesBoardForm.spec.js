@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqKlant / PqOrganisatie "Berichten" and "Contactmoment registreren" in the
+ * PqCustomer / PqOrganisation "Berichten" and "Contactmoment registreren" in the
  * board look: labels 14/600 above 40px fields, 40px buttons (nc-vue
  * `cn-board-form`), the Berichten title a 17/700 card title. pl6 drew the
  * labels inside 34px fields and the Berichten title 24/600.
