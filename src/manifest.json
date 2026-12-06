@@ -4235,7 +4235,22 @@
 										}
 									],
 									"subtitle": [
-										"legalForm",
+										{
+											"path": "legalForm",
+											"map": {
+												"eenmanszaak": "Sole proprietorship",
+												"vof": "General partnership",
+												"maatschap": "Professional partnership",
+												"cv": "Limited partnership",
+												"bv": "Private limited company",
+												"nv": "Public limited company",
+												"cooperatie": "Cooperative",
+												"vereniging": "Association",
+												"stichting": "Foundation",
+												"overheid": "Public body",
+												"overig": "Other legal form"
+											}
+										},
 										{
 											"text": "Trade register"
 										}
