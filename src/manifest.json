@@ -6563,7 +6563,8 @@
 								},
 								"expectedCloseDate": {
 									"order": 3,
-									"label": "Expected closing"
+									"label": "Expected closing",
+									"formatter": "longDate"
 								},
 								"priority": {
 									"order": 4
@@ -6637,7 +6638,11 @@
 								},
 								{
 									"key": "discount",
-									"label": "Discount"
+									"label": "Discount",
+									"format": {
+										"style": "number",
+										"suffix": "%"
+									}
 								},
 								{
 									"key": "total",
