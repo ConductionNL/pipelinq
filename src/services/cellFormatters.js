@@ -396,6 +396,35 @@ export function shortDateTime(value, _row, _property, options) {
 }
 
 /**
+ * A moment with the month written out, the year and the time
+ * ("4 oktober 2026, 10:24"), as board PqTicket writes when a ticket came in.
+ *
+ * @param {unknown} value The moment, ISO.
+ * @param {object} [_row] The record (unused).
+ * @param {object} [_property] The schema property (unused).
+ * @param {{locale?: string}} [options] The locale (tests).
+ * @return {string} The moment, '' when empty, or the value as stored when it is not a date.
+ * @spec openspec/specs/request-management/spec.md
+ */
+export function longDateTime(value, _row, _property, options) {
+	if (value === null || value === undefined || value === '') {
+		return ''
+	}
+	const date = new Date(String(value))
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	const locale =
+		options?.locale
+		|| (typeof OC !== 'undefined' && OC.getLocale
+			? OC.getLocale().replace('_', '-')
+			: undefined)
+	const dayText = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+	const timeText = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(date)
+	return dayText + ', ' + timeText
+}
+
+/**
  * The hour and minute of a moment ("12:10"), for a list of events within
  * one day.
  *
@@ -439,6 +468,7 @@ export const CELL_FORMATTERS = {
 	labelList,
 	longDate,
 	shortDateTime,
+	longDateTime,
 	timeOfDay,
 	exportMoment: (value) => exportMoment(value),
 	exportSchedule: (value) => exportSchedule(value),

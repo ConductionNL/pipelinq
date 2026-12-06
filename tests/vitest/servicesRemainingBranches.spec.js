@@ -77,12 +77,19 @@ describe('cell formatters', () => {
 		expect(formatters.shortDateTime(value)).toBe('')
 		expect(formatters.timeOfDay(value)).toBe('')
 		expect(formatters.longDate(value)).toBe('')
+		expect(formatters.longDateTime(value)).toBe('')
 	})
 
 	it('show a value that is not a date as stored', () => {
 		expect(formatters.shortDateTime('soon', {}, {}, { locale: 'nl-NL' })).toBe('soon')
 		expect(formatters.timeOfDay('later', {}, {}, { locale: 'nl-NL' })).toBe('later')
 		expect(formatters.longDate('someday')).toBe('someday')
+		expect(formatters.longDateTime('soon', {}, {}, { locale: 'nl-NL' })).toBe('soon')
+	})
+
+	it('write a moment with the month in full, the year and the time', () => {
+		const moment = new Date(2026, 9, 4, 10, 24).toISOString()
+		expect(formatters.longDateTime(moment, {}, {}, { locale: 'nl-NL' })).toBe('4 oktober 2026, 10:24')
 	})
 
 	it('label an enum value from either key, and show an unlabelled one as stored', () => {
