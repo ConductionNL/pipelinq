@@ -188,6 +188,8 @@ class ProductServicePublicReadTest extends TestCase {
 		foreach ($conditional as $rule) {
 			$this->assertSame(expected: 'public', actual: $rule['group']);
 			$this->assertSame(expected: ['type', 'status', 'publishFrom', 'publishUntil'], actual: array_keys($rule['match']));
+			// A published service is world-readable, so it reads across organisations (openregister rbac-cross-organisation-is-explicit).
+			$this->assertTrue(condition: $rule['crossOrganisation'] ?? false);
 		}
 
 		$this->assertSame(expected: ['sales', 'user:pipelinq-system', 'authenticated'], actual: array_values(array_filter($auth['read'], 'is_string')));
