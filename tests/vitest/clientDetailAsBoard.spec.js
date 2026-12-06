@@ -66,7 +66,8 @@ describe('ClientDetail overview as the boards draw it', () => {
 		const content = widget('client-tickets').content
 		expect(content.presentation).toBe('rows')
 		expect(content.trailing).toEqual(['Done {resolvedAt|date}', 'By {slaDeadline|date}'])
-		expect(nl[content.headerLink.label]).toBe('Alle {total} tickets bekijken')
+		// The link says one ticket in the singular and leaves out 'Alle' for it (#4689).
+		expect(nl[content.headerLink.label]).toBe('{total||Alle }{total} {total|ticket|tickets} bekijken')
 	})
 
 	it('draws the latest contact moments as a feed', () => {
