@@ -32,13 +32,13 @@ use PHPUnit\Framework\TestCase;
 class DemoSeedValuesTest extends TestCase {
 
 	/**
-	 * `@week:D` is a date in the current ISO week, `@week:DTHH:MM` that day
-	 * at that time, also inside nested lists.
+	 * `@week:D` is a date in the seeded week, `@week:DTHH:MM` that day at
+	 * that time, also inside nested lists.
 	 *
 	 * @return void
 	 */
-	public function testWeekPlaceholdersLandInTheCurrentWeek(): void {
-		$monday = (new DateTimeImmutable('monday this week'))->setTime(0, 0);
+	public function testWeekPlaceholdersLandInTheSeededWeek(): void {
+		$monday = (new DemoSeedValues())->weekMonday(today: new DateTimeImmutable());
 
 		$data = (new DemoSeedValues())->resolvePlaceholders(
 			data: [
@@ -55,7 +55,33 @@ class DemoSeedValuesTest extends TestCase {
 			expected: $monday->modify('+4 days')->setTime(16, 5)->format(DateTimeInterface::ATOM),
 			actual: $data['resourceAssignments'][0]['startAt']
 		);
-	}//end testWeekPlaceholdersLandInTheCurrentWeek()
+	}//end testWeekPlaceholdersLandInTheSeededWeek()
+
+	/**
+	 * On a weekday the seeded week is the current ISO week; on a Saturday or
+	 * Sunday it is the coming one, so the Bookings page's 'This week' (the
+	 * coming seven days) holds the seeded bookings whatever day the seed ran.
+	 *
+	 * @return void
+	 */
+	public function testTheSeededWeekIsTheComingWeekOnAWeekend(): void {
+		$values = new DemoSeedValues();
+
+		$cases = [
+			'2026-11-30 08:00' => '2026-11-30',
+			'2026-12-02 15:00' => '2026-11-30',
+			'2026-12-04 23:59' => '2026-11-30',
+			'2026-12-05 10:00' => '2026-12-07',
+			'2026-12-06 20:00' => '2026-12-07',
+		];
+		foreach ($cases as $today => $monday) {
+			self::assertSame(
+				expected: $monday.'T00:00:00',
+				actual: $values->weekMonday(today: new DateTimeImmutable($today))->format('Y-m-d\TH:i:s'),
+				message: $today
+			);
+		}
+	}//end testTheSeededWeekIsTheComingWeekOnAWeekend()
 
 	/**
 	 * The day-offset placeholders keep their meaning; anything that is not

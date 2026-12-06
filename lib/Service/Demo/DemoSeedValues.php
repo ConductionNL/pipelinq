@@ -50,10 +50,10 @@ class DemoSeedValues {
 	 * concrete dates, in nested lists and objects too.
 	 *
 	 * `@days:N` and `@datetime:N` are N days from now, as a date and as a
-	 * moment. `@week:D` is day D (0 is Monday, 6 is Sunday) of the current
-	 * ISO week as a date, `@week:DTHH:MM` that day at that time: a booking
-	 * seeded with it always lands in the week the seed runs, whatever day
-	 * that is.
+	 * moment. `@week:D` is day D (0 is Monday, 6 is Sunday) of the seeded
+	 * week as a date, `@week:DTHH:MM` that day at that time (see
+	 * weekMonday()): a booking seeded with it always lands in the Bookings
+	 * page's 'This week', whatever day the seed runs.
 	 *
 	 * @param array<string, mixed> $data Raw definition data.
 	 *
@@ -90,7 +90,7 @@ class DemoSeedValues {
 	 */
 	private function resolveOne(string $value): string {
 		if (preg_match('/^@week:([0-6])(?:T([01]\d|2[0-3]):([0-5]\d))?$/', $value, $week) === 1) {
-			$day = (new DateTimeImmutable('monday this week'))->modify(sprintf('+%d days', (int)$week[1]));
+			$day = $this->weekMonday(today: new DateTimeImmutable())->modify(sprintf('+%d days', (int)$week[1]));
 			if (isset($week[2]) === false) {
 				return $day->format('Y-m-d');
 			}
@@ -109,6 +109,30 @@ class DemoSeedValues {
 
 		return $moment->format(DateTimeInterface::ATOM);
 	}//end resolveOne()
+
+	/**
+	 * The Monday of the week `@week:` placeholders land in.
+	 *
+	 * The Bookings page's 'This week' is the coming seven days (board
+	 * PqAppointments). On a weekday that holds the rest of the current ISO
+	 * week; on a Saturday or Sunday the current week's working days are
+	 * already behind it, so the seed fills the coming week instead and the
+	 * page never opens empty on a weekend.
+	 *
+	 * @param DateTimeImmutable $today The day the seed runs.
+	 *
+	 * @return DateTimeImmutable Midnight of that Monday.
+	 *
+	 * @spec openspec/changes/archive/2026-11-16-services-and-resources-at-a-glance/tasks.md#4-example-data
+	 */
+	public function weekMonday(DateTimeImmutable $today): DateTimeImmutable {
+		$weekend = ((int)$today->format('N') >= 6);
+		if ($weekend === true) {
+			return $today->modify('monday next week')->setTime(0, 0);
+		}
+
+		return $today->modify('monday this week')->setTime(0, 0);
+	}//end weekMonday()
 
 	/**
 	 * Set one relation field from the seeded uuid map, when the definition
