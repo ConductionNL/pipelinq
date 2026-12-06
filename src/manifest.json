@@ -3026,7 +3026,7 @@
 							],
 							"rowHrefField": "url",
 							"headerLink": {
-								"label": "View all {total} cases",
+								"label": "View {total||all }{total} {total|case|cases}",
 								"href": "#client-cases-tab"
 							},
 							"emptyText": "No cases for this client"
@@ -3132,7 +3132,7 @@
 							},
 							"rowRoute": "TicketDetail",
 							"headerLink": {
-								"label": "View all {total} tickets",
+								"label": "View {total||all }{total} {total|ticket|tickets}",
 								"route": "Tickets",
 								"query": {
 									"client": "@objectId"
