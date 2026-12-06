@@ -163,10 +163,11 @@ webpackConfig.resolve = {
 		// `main` and NO `module` — they are reachable only through their exports
 		// map — so a directory alias for those resolves to NOTHING and produces one
 		// `Can't resolve '<pkg>'` error per importing module (234 on petstore).
-		// Point singleton aliases at a concrete entry FILE. (`vue` and `pinia`
-		// still declare `main`, so a directory alias resolves for them.)
+		// Point singleton aliases at a concrete entry FILE. (`vue` still
+		// declares `main`, so a directory alias resolves for it; pinia 4 ships
+		// only an exports map, so it gets its entry file.)
 		vue$: path.resolve(__dirname, 'node_modules/vue'),
-		pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+		pinia$: path.resolve(__dirname, 'node_modules/pinia/dist/pinia.js'),
 		'@nextcloud/vue$': path.resolve(
 			__dirname,
 			'node_modules/@nextcloud/vue/dist/index.mjs',

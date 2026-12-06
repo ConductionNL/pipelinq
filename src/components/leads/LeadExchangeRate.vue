@@ -43,7 +43,7 @@
 					class="lead-exchange-rate__stale"
 					data-testid="lead-exchange-rate-stale">
 					{{
-						t('pipelinq', 'Older than {days} days', {
+						n('pipelinq', 'Older than {days} day', 'Older than {days} days', conversion.maxRateAgeDays, {
 							days: conversion.maxRateAgeDays,
 						})
 					}}

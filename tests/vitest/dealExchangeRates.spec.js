@@ -48,7 +48,9 @@ vi.mock('@nextcloud/vue', () => ({
 globalThis.t = (app, text, vars = {}) =>
 	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const mountOptions = { global: { mocks: { t: globalThis.t } } }
+globalThis.n = (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+
+const mountOptions = { global: { mocks: { t: globalThis.t, n: globalThis.n } } }
 
 const {
 	overridesFromRows,

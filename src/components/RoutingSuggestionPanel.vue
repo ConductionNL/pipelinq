@@ -62,8 +62,7 @@
 			</div>
 
 			<div v-if="atCapacityCount > 0" class="routing-panel__note">
-				{{ atCapacityCount }}
-				{{ t('pipelinq', 'matching agent(s) at capacity') }}
+				{{ n('pipelinq', '%n matching agent at capacity', '%n matching agents at capacity', atCapacityCount) }}
 			</div>
 		</div>
 		<NcButton
