@@ -67,7 +67,7 @@ interface ConnectionReportServiceInterface {
 	 *
 	 * @return bool True when the report was dispatched.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function reportMatomoRead(array $outcome): bool;
 }//end interface

@@ -233,7 +233,7 @@ class SeedPartyKinds implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+	 * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
 	 */
 	private function seedClientAcceptance(string $register, IOutput $output): void {
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyKindAcceptance_schema', '');

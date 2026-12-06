@@ -225,7 +225,7 @@ class QuoteController extends Controller {
 	 *
 	 * @return JSONResponse The quote number, the signing request id, the signer and the level.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	#[NoAdminRequired]
 	public function requestSignature(string $id): JSONResponse {

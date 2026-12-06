@@ -25,7 +25,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Read and cancel an appointment booked through a booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 class BookingLinkAppointments {
 
@@ -110,7 +110,7 @@ class BookingLinkAppointments {
 	 *                              appointment also `owner` (display name), `zone` and `appointment`
 	 *                              (`start`, `end`, `name`, `channel`, `subject`).
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function find(string $token, string $ref): array {
 		$owner = $this->bookings->owner(token: $token);
@@ -145,7 +145,7 @@ class BookingLinkAppointments {
 	 *
 	 * @return string `cancelled-now`, or the state that kept it from being cancelled.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function cancel(string $token, string $ref): string {
 		$owner = $this->bookings->owner(token: $token)['uid'] ?? null;

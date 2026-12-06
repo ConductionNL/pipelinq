@@ -25,7 +25,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Stores a portal client's file on their own request.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
  */
 class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 
@@ -139,7 +139,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @throws PortalException When the request is not visible or the file is refused.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	#[Override]
 	public function attach(array $account, string $requestId, array $upload): array {
@@ -211,7 +211,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @return string The name to store, `bijlage` when nothing is left.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public static function safeName(string $name): string {
 		$name = str_replace('\\', '/', $name);
@@ -242,7 +242,7 @@ class PortalRequestAttachments implements PortalRequestAttachmentsInterface {
 	 *
 	 * @return string A name no file on the request has.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public static function freeName(string $name, array $taken): string {
 		$taken = array_map('mb_strtolower', $taken);

@@ -625,7 +625,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *
 	 * @return array<int, array{key: string, name: string, description: string}> The categories.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	#[Override]
 	public function openCategories(): array {
@@ -730,7 +730,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	private function handlerNotes(array $request): array {
 		$kept = [];

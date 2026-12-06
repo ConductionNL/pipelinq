@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 class QuoteSigningConcludedListener implements IEventListener {
 
@@ -87,7 +87,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	#[Override]
 	public function handle(Event $event): void {
@@ -153,7 +153,7 @@ class QuoteSigningConcludedListener implements IEventListener {
 	 *
 	 * @return bool Whether a quote took the outcome.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function record(string $quoteId, string $requestId, string $status, ?string $signedAt, ?string $signedDocumentRef): bool {
 		if ($quoteId === '' || $requestId === '' || in_array($status, self::OUTCOMES, true) === false) {

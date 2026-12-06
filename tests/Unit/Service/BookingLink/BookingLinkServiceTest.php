@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ interface BookableTestCalendar extends ICreateFromString, ICalendarIsShared, ICa
 /**
  * The free slots behind a booking link, and a booking landing in the owner's calendar.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkService::class)]
 #[CoversClass(OwnCalendar::class)]
@@ -352,7 +352,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+	 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
 	 */
 	public function testAnEventInNextcloudsSearchShapeBlocksItsHour(): void {
 		$zone = new DateTimeZone(self::ZONE);
@@ -518,7 +518,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testAWeekListsTheFreeSlotsOfEachWorkingDay(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-25 09:00'), 'DTEND' => self::at(local: '2026-11-25 17:00')]];
@@ -541,7 +541,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testAWeekStaysWithinWhatCanBeBooked(): void {
 		$service = $this->service();
@@ -561,7 +561,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testOfferedNamesOnlyAFreeSlot(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
@@ -581,7 +581,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheSubjectAndHowLandInTheDescription(): void {
 		$service = $this->service();
@@ -608,7 +608,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheOwnersDurationAndWindowShapeTheSlots(): void {
 		$this->choices = ['booking_link_duration' => '60', 'booking_link_window' => 'mornings-to-four-no-friday'];
@@ -633,7 +633,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testQuarterHourSlotsFillTheDay(): void {
 		$this->choices = ['booking_link_duration' => '15'];
@@ -650,7 +650,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheOwnersWayOfMeetingIsWritten(): void {
 		$jan = ['name' => 'Jan', 'email' => 'jan@example.org', 'channel' => 'video'];
@@ -678,7 +678,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testABookingIsListedAsBookedThroughTheLink(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
@@ -722,7 +722,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testABookingThatLandsIsConfirmedToBothSides(): void {
 		$this->events['personal'] = [['DTSTART' => self::at(local: '2026-11-24 11:00'), 'DTEND' => self::at(local: '2026-11-24 12:00')]];
@@ -754,7 +754,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testALinkNamesItsOwner(): void {
 		$service = $this->service();
@@ -768,7 +768,7 @@ class BookingLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheEventsUidIsReadFromItsIcs(): void {
 		$this->assertSame(expected: 'abc-123', actual: OwnCalendar::uidOf(ics: "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:abc-123\r\nEND:VEVENT\r\n"));

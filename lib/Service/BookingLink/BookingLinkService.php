@@ -29,7 +29,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IL10N;
 /**
  * The free slots behind a booking link, and booking one.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkService {
 
@@ -137,7 +137,7 @@ class BookingLinkService {
 	 *
 	 * @return array<int, array{start: string, end: string}>|null The slots, earliest first, as ISO-8601 with the user's offset.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function slots(string $token, string $date): ?array {
 		$owner = $this->tokens->ownerOf(token: $token);
@@ -159,7 +159,7 @@ class BookingLinkService {
 	 *
 	 * @return string One of the outcome constants of this class.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function book(string $token, string $start, array $booker): string {
 		$owner = $this->tokens->ownerOf(token: $token);
@@ -210,7 +210,7 @@ class BookingLinkService {
 	 *
 	 * @return array{uid: string, name: string, zone: string}|null The owner's uid, display name and time zone.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function owner(string $token): ?array {
 		$owner = $this->tokens->ownerOf(token: $token);
@@ -241,7 +241,7 @@ class BookingLinkService {
 	 *                                   `previous` and `next` (their Mondays, null past the edges) and `days`
 	 *                                   (`date` and `slots` per working day).
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function week(string $token, string $date): ?array {
 		$owner = $this->tokens->ownerOf(token: $token);
@@ -297,7 +297,7 @@ class BookingLinkService {
 	 *
 	 * @return array{start: string, end: string}|null The slot.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function offered(string $token, string $start): ?array {
 		$owner = $this->tokens->ownerOf(token: $token);
@@ -328,7 +328,7 @@ class BookingLinkService {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private static function description(IL10N $l10n, array $booker): string {
 		$lines = [$l10n->t('Booked through your booking link by %1$s (%2$s).', [$booker['name'], $booker['email']])];
@@ -364,7 +364,7 @@ class BookingLinkService {
 	 *
 	 * @return array<int, array{start: string, end: string}> The slots.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function freeSlots(string $owner, string $date): array {
 		$midnight = $this->bookableDay(owner: $owner, date: $date);
@@ -400,7 +400,7 @@ class BookingLinkService {
 	 *
 	 * @return DateTimeImmutable|null Midnight, or null for a day that cannot be booked.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function bookableDay(string $owner, string $date): ?DateTimeImmutable {
 		$zone = $this->owners->zone(owner: $owner);

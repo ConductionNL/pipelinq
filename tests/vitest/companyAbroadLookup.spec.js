@@ -8,7 +8,7 @@
  * organisation makes the company an organisation with its name, address,
  * registration number and country.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

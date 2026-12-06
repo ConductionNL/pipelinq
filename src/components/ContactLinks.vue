@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!-- @spec openspec/specs/mobile-experience/spec.md#requirement-numbers-addresses-and-mail-are-links-req-mob-001 -->
-<!-- @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1 -->
+<!-- @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1 -->
 <template>
 	<ul v-if="links.length"
 		class="contact-links"

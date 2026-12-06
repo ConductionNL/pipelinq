@@ -68,7 +68,7 @@ class PortalContractService extends AbstractPortalReadFacade implements PortalCo
 	 *
 	 * @return array{0: string|null, 1: string|null} The [contactId, clientId].
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function ownerIds(array $object): array {
 		return [

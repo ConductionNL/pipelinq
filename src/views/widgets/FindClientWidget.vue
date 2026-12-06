@@ -423,7 +423,7 @@ export default {
 		 *
 		 * @param {string} query The phone number as typed.
 		 * @return {Promise<Array<object>>} The matching clients, at most RESULT_LIMIT.
-		 * @spec openspec/changes/specify-capability-rows/specs/dashboard/spec.md#requirement-a-client-can-be-found-by-name-email-or-phone-outside-the-client-list
+		 * @spec openspec/specs/dashboard/spec.md#requirement-a-client-can-be-found-by-name-email-or-phone-outside-the-client-list
 		 */
 		async clientsByPhone(query) {
 			const response = await fetch(generateUrl('/apps/pipelinq/api/cti/screen-pop'), {

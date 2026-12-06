@@ -8,7 +8,7 @@
  * disabled during a call, and mounted beside the phone numbers of the client
  * contact strip and the Channels tab of a client or contact.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

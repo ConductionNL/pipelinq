@@ -7,7 +7,7 @@
   Create organisation makes the company an organisation in Relations with its
   name, address, registration number and country.
 
-  @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+  @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 -->
 <template>
 	<section class="company-abroad" :aria-labelledby="headingId" data-testid="company-abroad">
@@ -117,7 +117,7 @@ export default {
 		 * Search the chosen country's register for the typed name.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 		 */
 		async search() {
 			if (this.name.trim() === '' || !this.country) {
@@ -141,7 +141,7 @@ export default {
 		 *
 		 * @param {object} company The company to create.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 		 */
 		async create(company) {
 			this.creating = company.registrationNumber

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Finds a quote's PDF for signing and files the signed copy with the quote.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 class QuoteSigningDocument {
 
@@ -83,7 +83,7 @@ class QuoteSigningDocument {
 	 *
 	 * @return File|null The copy in the user's Files, or null when the quote has no PDF.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function copyForSigning(string $quoteId, string $leadId, string $number, string $uid): ?File {
 		$pdf = $this->findPdf(objectId: $quoteId, number: $number, anyPdf: true);
@@ -110,7 +110,7 @@ class QuoteSigningDocument {
 	 *
 	 * @return string The stored file's name, or '' when the signed copy could not be read or stored.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PortalRequestAttachments::freeName is a pure stateless helper.
 	 */
@@ -233,7 +233,7 @@ class QuoteSigningDocument {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function originalName(string $name): string {
 		return (string) preg_replace('/ \(\d+\)(\.[^.]+)$/', '$1', $name);
@@ -246,7 +246,7 @@ class QuoteSigningDocument {
 	 *
 	 * @return integer|null The file id, or null when the reference holds none.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function fileIdOf(string $fileRef): ?int {
 		if (preg_match('/^(\d+)(?::signed:[0-9a-f]+)?$/', trim($fileRef), $match) !== 1) {

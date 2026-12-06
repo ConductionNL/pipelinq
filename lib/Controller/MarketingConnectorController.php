@@ -125,7 +125,7 @@ class MarketingConnectorController extends Controller {
 	 *
 	 * @return JSONResponse `{connected, reason, from, to, visits, period, previousPeriod: {from, to, visits}}`, or 400.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	#[NoAdminRequired]
 	public function siteVisits(string $period = 'month'): JSONResponse {

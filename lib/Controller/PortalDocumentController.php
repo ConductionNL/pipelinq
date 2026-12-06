@@ -257,7 +257,7 @@ class PortalDocumentController extends PortalApiController {
 	 *
 	 * @return DataDownloadResponse The download.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	private function documentResponse(array $account, array $link): DataDownloadResponse {
 		$objectType = (string)($link['objectType'] ?? '');

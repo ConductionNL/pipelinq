@@ -72,7 +72,7 @@ class OwnLineDialController extends Controller {
 	 * @return JSONResponse The originate outcome, or the refusal.
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 	 */
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 30, period: 60)]

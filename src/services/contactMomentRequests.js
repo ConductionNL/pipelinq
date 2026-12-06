@@ -6,7 +6,7 @@
  * chosen client. A closed request takes no new contact moments, and another
  * client's request is not this conversation's.
  *
- * @spec openspec/changes/specify-capability-rows/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
+ * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
  */
 
 import { isTerminalStatus } from './requestStatus.js'
@@ -35,7 +35,7 @@ function idOf(reference) {
  * @param {string|object|null} client The chosen client.
  * @param {string|null} picked The request already picked.
  * @return {Array<{value: string, label: string}>} The options.
- * @spec openspec/changes/specify-capability-rows/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
+ * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
  */
 export function openRequestOptions(requests, client = null, picked = null) {
 	const clientId = idOf(client)

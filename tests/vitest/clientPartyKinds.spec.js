@@ -6,7 +6,7 @@
  * administrator keeps: the client form offers the kinds the acceptance
  * `pipelinq:client:kind` names, those that fit the client's type.
  *
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+ * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

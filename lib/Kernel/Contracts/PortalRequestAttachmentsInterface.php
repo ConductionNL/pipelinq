@@ -47,7 +47,7 @@ interface PortalRequestAttachmentsInterface {
 	 *
 	 * @throws PortalException When the request is not visible or the file is refused.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	public function attach(array $account, string $requestId, array $upload): array;
 }//end interface

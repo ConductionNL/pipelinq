@@ -151,7 +151,7 @@ export default {
 	/**
 	 * Load the client's requests and the categories they may file under.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	mounted() {
 		this.load()
@@ -163,7 +163,7 @@ export default {
 		 * Read the categories a desk opened to clients; none when that fails.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 		 */
 		async loadCategories() {
 			try {
@@ -210,7 +210,7 @@ export default {
 		 *
 		 * @param {Event} event The file input's change event.
 		 * @return {void}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 		 */
 		pickFiles(event) {
 			this.files = Array.from(event?.target?.files ?? [])
@@ -221,7 +221,7 @@ export default {
 		 *
 		 * @param {string} requestId The filed request.
 		 * @return {Promise<Array<string>>} The names of the files that could not be added, each with why.
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 		 */
 		async uploadFiles(requestId) {
 			const failed = []
@@ -239,7 +239,7 @@ export default {
 		 * File the request with the chosen category, add the picked files to it, then read the list again.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 		 */
 		async submit() {
 			this.error = ''

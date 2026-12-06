@@ -25,7 +25,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * The PDF of one bookkeeping invoice, made by the bookkeeping app.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 class PortalLedgerInvoicePdf {
 	use PayloadToArray;
@@ -69,7 +69,7 @@ class PortalLedgerInvoicePdf {
 	 * @param LoggerInterface    $logger    Logger.
 	 * @param IAppManager        $apps      Whether OpenRegister is installed.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -87,7 +87,7 @@ class PortalLedgerInvoicePdf {
 	 *
 	 * @return array{filename: string, pdf: string}|null The file name and the PDF bytes, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function pdfFor(string $invoiceId): ?array {
 		if ($invoiceId === '' || $this->bookkeepingInstalled() === false || $this->apps->isInstalled('openregister') === false) {
@@ -131,7 +131,7 @@ class PortalLedgerInvoicePdf {
 	 *
 	 * @return bool True when shillinq is present.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function bookkeepingInstalled(): bool {
 		return class_exists(ShillinqInvoiceReader::SHILLINQ_PROBE_CLASS);

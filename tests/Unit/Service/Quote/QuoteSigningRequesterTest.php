@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 
 declare(strict_types=1);
@@ -153,7 +153,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testTheQuoteGoesToTheRecipientToSign(): void {
 		$this->sender->method('recipientFor')->willReturn(['email' => 'ahmed@example.nl', 'name' => 'Ahmed Yilmaz', 'source' => 'client']);
@@ -192,7 +192,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testNoRecipientOrNoPdfIsRefused(): void {
 		$this->sender->method('recipientFor')->willReturnOnConsecutiveCalls(null, ['email' => 'ahmed@example.nl', 'name' => '', 'source' => 'client']);
@@ -217,7 +217,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testANotTakenRequestIsRefused(): void {
 		$this->takes = false;
@@ -250,7 +250,7 @@ class QuoteSigningRequesterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testTheConfiguredPortalPageGoesWithTheSigner(): void {
 		$this->sender->method('recipientFor')->willReturn(['email' => 'ahmed@example.nl', 'name' => 'Ahmed Yilmaz', 'source' => 'client']);

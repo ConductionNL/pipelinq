@@ -26,7 +26,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * One export file onto the server of an Integriq SFTP or FTPS source.
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
  */
 class RemoteFileDelivery {
 
@@ -89,7 +89,7 @@ class RemoteFileDelivery {
 	 *
 	 * @throws RuntimeException When the source, Integriq or the server refuses.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function deliver(array $destination, string $remotePath, string $contents): array {
 		$source = $this->source(destination: $destination);
@@ -120,7 +120,7 @@ class RemoteFileDelivery {
 	 *
 	 * @return bool True when the folder could be listed.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function reachable(array $destination): bool {
 		try {

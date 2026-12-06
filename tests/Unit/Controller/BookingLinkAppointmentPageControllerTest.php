@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use ReflectionMethod;
 /**
  * The booker's own appointment page: show, cancel and move.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 #[CoversClass(BookingLinkAppointmentPageController::class)]
 class BookingLinkAppointmentPageControllerTest extends TestCase {
@@ -126,7 +126,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheAppointmentOpensWithMoveAndCancel(): void {
 		$controller = $this->controller();
@@ -157,7 +157,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testCancelAndMove(): void {
 		$controller = $this->controller();
@@ -181,7 +181,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testARefusedChangeSaysWhy(): void {
 		$controller = $this->controller();
@@ -223,7 +223,7 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheRoutesArePublicAndLimited(): void {
 		foreach (['show', 'change'] as $method) {

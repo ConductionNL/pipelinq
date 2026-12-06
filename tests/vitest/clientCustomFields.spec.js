@@ -6,7 +6,7 @@
  * the client form and the client page without a release of pipelinq: every
  * runtime schema property pipelinq does not ship is offered as an added field.
  *
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+ * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

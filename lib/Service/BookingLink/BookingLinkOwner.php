@@ -17,7 +17,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * The owner's time zone, language and booking link choices.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkOwner {
 
@@ -62,7 +62,7 @@ class BookingLinkOwner {
 	 *
 	 * @return DateTimeZone The zone.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function zone(string $owner): DateTimeZone {
 		$name = (string)$this->config->getUserValue($owner, 'core', 'timezone', '');
@@ -84,7 +84,7 @@ class BookingLinkOwner {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function displayName(string $owner): string {
 		$name = trim((string)$this->users->getDisplayName($owner));
@@ -102,7 +102,7 @@ class BookingLinkOwner {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function email(string $owner): string {
 		return trim((string)$this->users->get($owner)?->getEMailAddress());
@@ -115,7 +115,7 @@ class BookingLinkOwner {
 	 *
 	 * @return IL10N The translations.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function translations(string $owner): IL10N {
 		return $this->l10n->get(AppIdentity::APP_ID, $this->l10n->getUserLanguage($this->users->get($owner)));
@@ -128,7 +128,7 @@ class BookingLinkOwner {
 	 *
 	 * @return array{duration: int, window: string, how: string, dayStart: int, dayEnd: int, lastWeekday: int} The choices.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function choices(string $owner): array {
 		return $this->choices->for(userId: $owner);

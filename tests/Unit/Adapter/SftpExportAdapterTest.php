@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
  * An export file goes onto the server of the destination's source, through
  * Integriq's remote-file client, with the source read whole.
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
  */
 class SftpExportAdapterTest extends TestCase {
 
@@ -77,7 +77,7 @@ class SftpExportAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function testTheFileIsDeliveredOntoTheSourcesServer(): void {
 		$ack = $this->adapter()->upload([], ['connectorSourceId' => 'src-1'], 'pipelinq/ticket/2026-11-29.csv', "id,title\n1,Lekkage\n");
@@ -98,7 +98,7 @@ class SftpExportAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function testAnUploadThatCannotHappenFails(): void {
 		$cases = [
@@ -122,7 +122,7 @@ class SftpExportAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	public function testTheConnectionTestListsTheRootFolder(): void {
 		$this->assertTrue(condition: $this->adapter()->testConnection([], ['connectorSourceId' => 'src-1']));

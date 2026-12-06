@@ -153,7 +153,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function read(string $from, string $to): array {
 		$refusal = $this->refusal();
@@ -183,7 +183,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, visits}`; `visits` is null when unread.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	#[Override]
 	public function visits(string $from, string $to): array {
@@ -201,7 +201,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array{report: array<string, mixed>, outcome: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	public function readVisits(string $from, string $to): array {
 		$failure = $this->refusal();
@@ -239,7 +239,7 @@ class MatomoReportService implements MatomoReportServiceInterface {
 	 *
 	 * @return array{connected: false, failure: string, reason: string}|null
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public static function readFailure(EgressResult $result): ?array {
 		if ($result->succeeded === false) {

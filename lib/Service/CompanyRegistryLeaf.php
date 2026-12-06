@@ -23,7 +23,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Company register lookups through OpenRegister's leaves, in process.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 class CompanyRegistryLeaf {
 	/**
@@ -50,7 +50,7 @@ class CompanyRegistryLeaf {
 	 * @param CompanySearchFactoryInterface $searches       Builds the leaves' search value.
 	 * @param LoggerInterface               $logger         Logger.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function __construct(
 		private KvkLookupInterface $kvk,
@@ -70,7 +70,7 @@ class CompanyRegistryLeaf {
 	 *
 	 * @return array<int,array<string,mixed>>|null The result rows, or null when the source is not usable.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function kvkSearch(string $query, int $limit, int $page, array $criteria = []): ?array {
 		return $this->rows(
@@ -88,7 +88,7 @@ class CompanyRegistryLeaf {
 	 *
 	 * @return array<int,array<string,mixed>>|null The result rows, or null when the source is not usable.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function kvkCompany(string $kvkNumber): ?array {
 		return $this->rows(label: 'KVK', lookup: fn (): array => $this->kvk->lookupByKvkNumber($kvkNumber));
@@ -104,7 +104,7 @@ class CompanyRegistryLeaf {
 	 *
 	 * @return array<int,array<string,mixed>>|null The raw company rows, or null when the source is not usable.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function openCorporatesSearch(string $query, ?string $jurisdiction, int $limit, int $page): ?array {
 		return $this->rows(

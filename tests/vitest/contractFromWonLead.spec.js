@@ -7,7 +7,7 @@
  * value to the contract endpoint (which numbers it), and the contract names
  * the lead it was made from.
  *
- * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+ * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
  */
 
 import { readFileSync } from 'node:fs'

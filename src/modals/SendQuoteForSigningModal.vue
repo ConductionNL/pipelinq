@@ -8,7 +8,7 @@
   - route. Shows which quote and who signs, then filinq mails the signing
   - link and the client signs in the portal.
   -
-  - @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+  - @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
   -->
 <template>
 	<CnDialog

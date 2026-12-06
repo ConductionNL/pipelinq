@@ -570,7 +570,7 @@ export default {
 		 * kinds a natural person can be, an organisation the others.
 		 *
 		 * @return {Array<{id: string, label: string}>} The options.
-		 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+		 * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
 		 */
 		partyKindChoices() {
 			return partyKindsForType(this.partyKindOptions, this.form.type, this.partyKind)
@@ -662,7 +662,7 @@ export default {
 	/**
 	 * Load the languages and the fields an administrator added to the client schema.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+	 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 	 */
 	mounted() {
 		this.loadLanguages()
@@ -706,7 +706,7 @@ export default {
 		 * Read the party kinds a client is offered.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+		 * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
 		 */
 		async loadPartyKinds() {
 			this.partyKindOptions = await clientPartyKinds()
@@ -721,7 +721,7 @@ export default {
 		 * Without the schema the form keeps its own fields only.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
+		 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 		 */
 		async loadCustomFields() {
 			try {

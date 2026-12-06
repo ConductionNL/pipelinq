@@ -29,7 +29,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Mails the confirmation of a link booking to the booker and to the owner.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkConfirmation {
 
@@ -101,7 +101,7 @@ class BookingLinkConfirmation {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function confirm(string $owner, array $booking, string $ics): void {
 		$l10n = $this->owners->translations(owner: $owner);
@@ -171,7 +171,7 @@ class BookingLinkConfirmation {
 	 *
 	 * @return bool True when the mail went out.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function cancelled(string $owner, array $booking, DateTimeImmutable $stamp): bool {
 		$ownerEmail = $this->owners->email(owner: $owner);
@@ -223,7 +223,7 @@ class BookingLinkConfirmation {
 	 *
 	 * @return string The iCalendar text, CRLF line ends.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public static function cancellationIcs(array $event, DateTimeImmutable $stamp): string {
 		$utc = new DateTimeZone('UTC');
@@ -287,7 +287,7 @@ class BookingLinkConfirmation {
 	 *
 	 * @return array<int, string> The lines.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	private function details(string $owner, IL10N $l10n, array $booking): array {
 		$zone = $this->owners->zone(owner: $owner)->getName();

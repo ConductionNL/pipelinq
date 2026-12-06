@@ -42,7 +42,7 @@ interface TaskRecurrenceInterface {
 	 *
 	 * @return int How many occurrences were made.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	public function run(?DateTimeImmutable $now=null): int;
 }//end interface
