@@ -29,12 +29,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Support;
 
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 
 /**
  * A ListObjectStore backed by arrays.
  */
-class InMemoryListObjectStore extends ListObjectStore {
+class InMemoryListObjectStore extends ListObjectStore implements SystemObjectStoreInterface {
 
 	/**
 	 * Schema slug to id to row.

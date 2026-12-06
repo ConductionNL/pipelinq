@@ -135,11 +135,13 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 */
 	private function findEntity(array $context, string $id) {
 		try {
-			return $context['service']->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $context['register'], schema: $context['schema']),
-				_rbac: false,
-				_multitenancy: false
+			return $this->guarded(
+				call: fn () => $context['service']->find(
+					id: $id,
+					options: new ObjectFindOptions(register: $context['register'], schema: $context['schema']),
+					_rbac: $this->rbac(),
+					_multitenancy: false
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->info('ListObjectStore.find: not found', ['schema' => $context['schema'], 'id' => $id, 'exception' => $e->getMessage()]);
@@ -185,10 +187,12 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 */
 	private function queryRows(array $context, array $filters) {
 		try {
-			return $context['service']->findAll(
-				config: ['filters' => array_merge($filters, ['register' => $context['register'], 'schema' => $context['schema']])],
-				_rbac: false,
-				_multitenancy: false,
+			return $this->guarded(
+				call: fn () => $context['service']->findAll(
+					config: ['filters' => array_merge($filters, ['register' => $context['register'], 'schema' => $context['schema']])],
+					_rbac: $this->rbac(),
+					_multitenancy: false,
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -260,14 +264,16 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 */
 	private function writeEntity(array $target, array $payload): array {
 		try {
-			return [$target['service']->saveObject(
-				object: $payload,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
-					uuid: $this->uuidOrNull(id: $target['id'])
-				),
-				_rbac: false,
-				_multitenancy: false
+			return [$this->guarded(
+				call: fn () => $target['service']->saveObject(
+					object: $payload,
+					options: new ObjectSaveOptions(
+						target: new ObjectFindTarget(register: $target['register'], schema: $target['schema']),
+						uuid: $this->uuidOrNull(id: $target['id'])
+					),
+					_rbac: $this->rbac(),
+					_multitenancy: false
+				)
 			)];
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -313,13 +319,15 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 		}
 
 		try {
-			return (bool)$context['service']->deleteObject(
-				new ObjectDeletion(
-					uuid: $id,
-					target: new ObjectFindTarget(register: $context['register'], schema: $context['schema'])
-				),
-				_rbac: false,
-				_multitenancy: false
+			return (bool)$this->guarded(
+				call: fn () => $context['service']->deleteObject(
+					new ObjectDeletion(
+						uuid: $id,
+						target: new ObjectFindTarget(register: $context['register'], schema: $context['schema'])
+					),
+					_rbac: $this->rbac(),
+					_multitenancy: false
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -346,6 +354,34 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 
 		return $this->extractId(payload: $payload);
 	}//end idOf()
+
+	/**
+	 * Whether OpenRegister checks access on this store's calls.
+	 *
+	 * Off here: the session-free mailing-list endpoints have no user to check.
+	 * A store that runs as an account overrides it.
+	 *
+	 * @return bool The `_rbac` flag every call passes.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 */
+	protected function rbac(): bool {
+		return false;
+	}//end rbac()
+
+	/**
+	 * Run one OpenRegister call. Here as is; a store that runs as an account
+	 * overrides it to switch the active user around the call.
+	 *
+	 * @param callable $call The OpenRegister call.
+	 *
+	 * @return mixed What the call returns.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 */
+	protected function guarded(callable $call): mixed {
+		return $call();
+	}//end guarded()
 
 	/**
 	 * Resolve the register, the schema and the ObjectService for one call.

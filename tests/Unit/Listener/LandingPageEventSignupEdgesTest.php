@@ -25,7 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\Pipelinq\Event\LandingPageFormSubmittedEvent;
 use OCA\Pipelinq\Kernel\Contracts\CampaignServiceInterface;
-use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\TouchpointServiceInterface;
 use OCA\Pipelinq\Listener\LandingPageFormSubmittedListener;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
@@ -150,7 +150,7 @@ class LandingPageEventSignupEdgesTest extends TestCase {
 			['form' => 'form-1', 'reason' => 'index down']
 		);
 		$listener = new LandingPageFormSubmittedListener(
-			$this->createMock(ListObjectStoreInterface::class),
+			$this->createMock(SystemObjectStoreInterface::class),
 			$this->createMock(CampaignServiceInterface::class),
 			$touchpoints,
 			$logger
