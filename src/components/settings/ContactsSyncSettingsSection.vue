@@ -129,7 +129,8 @@ export default {
 			const shown = Number.isNaN(when.getTime())
 				? run.at
 				: when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-			return this.t('pipelinq', '{when}, {count} cards updated', { when: shown, count: Number(run.updated) || 0 })
+			const updated = Number(run.updated) || 0
+			return this.n('pipelinq', '{when}, {count} card updated', '{when}, {count} cards updated', updated, { when: shown, count: updated })
 		},
 
 		/**

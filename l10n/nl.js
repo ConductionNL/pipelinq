@@ -4927,7 +4927,6 @@ OC.L10N.register(
         "{amount} (pending)": "{amount} (in behandeling)",
         "{count} hour(s)": "{count} uur",
         "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items gebruiken momenteel \"{name}\". Ze behouden hun waarde, maar deze is niet meer beschikbaar voor nieuwe items.",
-        "{count} leads": "{count} leads",
         "{count} leads imported. {skipped} rows skipped.": "{count} leads geimporteerd. {skipped} rijen overgeslagen.",
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/verzoeken staan op deze pipeline. Ze worden van de pipeline verwijderd maar niet gewist.",
         "{count} matching agent(s) at capacity": "{count} passende agent(en) op capaciteit",
@@ -8174,7 +8173,6 @@ OC.L10N.register(
         "created on {@self.created|date}": "aangemaakt op {@self.created|date}",
         "About {seconds} s to go": "Nog ongeveer {seconds} s",
         "Live sending": "Live verzending",
-        "{count} recipients": "{count} ontvangers",
         "{done} of {total} handed to the provider": "{done} van {total} overgedragen aan de provider",
         "waiting on the rate limit": "wacht op de snelheidslimiet",
         "handed to the provider": "overgedragen aan de provider",
@@ -8679,7 +8677,6 @@ OC.L10N.register(
         "Write changes back to Nextcloud Contacts": "Wijzigingen terugschrijven naar Nextcloud Contacten",
         "When you save a resident, business or contact, the card gets the change too.": "Sla je een inwoner, bedrijf of contact op, dan krijgt de kaart de wijziging ook.",
         "Could not be written: {names}": "Kon niet worden geschreven: {names}",
-        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt",
         "Could not load the contacts settings.": "De instellingen voor contacten konden niet worden geladen.",
         "Could not save the contacts settings.": "De instellingen voor contacten konden niet worden opgeslagen.",
         "Could not sync your contacts.": "Je contacten konden niet worden gesynchroniseerd.",
@@ -10837,7 +10834,15 @@ OC.L10N.register(
         "Keep the request open": "Het verzoek open laten",
         "Tell the customer the case number": "Het zaaknummer aan de klant laten weten",
         "Turn a question into a Woo request": "Een vraag omzetten naar een Woo-verzoek",
-        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet."
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet.",
+        "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
+        "_{count} recipient_::_{count} recipients_": ["{count} ontvanger","{count} ontvangers"],
+        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} kaart bijgewerkt","{when}, {count} kaarten bijgewerkt"],
+        "{count} leads": "{count} leads",
+        "{count} recipient": "{count} ontvanger",
+        "{count} recipients": "{count} ontvangers",
+        "{when}, {count} card updated": "{when}, {count} kaart bijgewerkt",
+        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt"
     },
     "nplurals=2; plural=(n != 1);"
 )
