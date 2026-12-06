@@ -5,6 +5,7 @@ import {
 	buildManifest,
 	buildManifestRoutes,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
@@ -346,7 +347,8 @@ function routerBase() {
 function mountApp(manifest) {
 	const router = createRouter({
 		// vue-router 4 replaces `mode: 'hash'` + `base` with a history object.
-		history: createWebHistory(routerBase()),
+		// The lean history saves the scroll position without a forced layout when the page is left.
+		history: createLeanWebHistory(createWebHistory, routerBase()),
 		routes: routesFromManifest(manifest),
 	})
 	// A new deal line item refreshes the page, so the Line items count follows
