@@ -221,6 +221,7 @@ OC.L10N.register(
         "Select BTW class": "Select VAT class",
         "Selecteer de periode en het exportformaat voor de Belastingdienst kassakoppeling controlepakket. Alle audit-entries binnen het bereik worden geëxporteerd; de hash-keten integriteit wordt automatisch in de export-metadata opgenomen.": "Select the period and export format for the Belastingdienst kassakoppeling audit pack. All audit entries in the range are exported; the hash-chain integrity is included automatically in the export metadata.",
         "Selecteer ten minste één artikel om terug te geven": "Select at least one item to refund",
+        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": ["Sent to billing — draft invoice {number} created ({count} entry).","Sent to billing — draft invoice {number} created ({count} entries)."],
         "Shift afsluiten en tellen": "Close and count shift",
         "Shift geopend.": "Shift opened.",
         "Shift openen": "Open shift",
@@ -237,6 +238,7 @@ OC.L10N.register(
         "Terug naar audit log": "Back to audit log",
         "Terug naar lijst": "Back to list",
         "Tevredenheidsscores": "Satisfaction scores",
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": ["This pipeline has {count} stage. All stage configuration will be lost.","This pipeline has {count} stages. All stage configuration will be lost."],
         "Tijd: %s": "Time: %s",
         "Tijdstip": "Timestamp",
         "Toon adres onder verantwoording": "Reveal address under responsibility",
@@ -285,6 +287,7 @@ OC.L10N.register(
         "Wilt u uw afspraak verplaatsen of annuleren?": "Would you like to reschedule or cancel your appointment?",
         "Wissen": "Clear",
         "XML (kanoniek Belastingdienst formaat)": "XML (canonical Belastingdienst format)",
+        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": ["Your session expires in {seconds} second.","Your session expires in {seconds} seconds."],
         "Z-report niet gevonden.": "Z-report not found.",
         "Z-report niet kunnen laden.": "Could not load Z-report.",
         "app-availability.action": "Install OpenRegister",
@@ -304,6 +307,8 @@ OC.L10N.register(
         "mTLS Certificaat": "mTLS Certificate",
         "sleutel op de server": "secret key on the server",
         "van cache": "from cache",
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": ["{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.","{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items."],
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": ["{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.","{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."],
         "{label} gekopieerd.": "{label} copied.",
         "%n lead is on no board, because its pipeline or stage no longer exists.": ["%n lead is on no board, because its pipeline or stage no longer exists.","%n leads are on no board, because their pipeline or stage no longer exists."],
         "%n card in your Nextcloud address books matches \"{query}\"": ["%n card in your Nextcloud address books matches \"{query}\"","%n cards in your Nextcloud address books match \"{query}\""],
@@ -321,6 +326,9 @@ OC.L10N.register(
         "Open (lead status)": "Open",
         "{names} and %n other": ["{names} and %n other","{names} and %n others"],
         "%n contact in this segment has no consent for {channel}. Choose how to continue.": ["%n contact in this segment has no consent for {channel}. Choose how to continue.","%n contacts in this segment have no consent for {channel}. Choose how to continue."],
+        "_after this sale {points} point left_::_after this sale {points} points left_": ["after this sale {points} point left","after this sale {points} points left"],
+        "_{name} has {points} point_::_{name} has {points} points_": ["{name} has {points} point","{name} has {points} points"],
+        "_{points} point is {amount}_::_{points} points is {amount}_": ["{points} point is {amount}","{points} points is {amount}"],
         "%n line": ["%n line","%n lines"],
         "_%n open lead: %s, %s_::_%n open leads, the largest: %s, %s_": ["%n open lead: %s, %s","%n open leads, the largest: %s, %s"],
         "_%n project: %s, %s._::_%n projects, the first: %s, %s._": ["%n project: %s, %s.","%n projects, the first: %s, %s."],
@@ -359,7 +367,8 @@ OC.L10N.register(
         "_%n follow-up_::_%n follow-ups_": ["%n follow-up","%n follow-ups"],
         "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
         "_{count} recipient_::_{count} recipients_": ["{count} recipient","{count} recipients"],
-        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} card updated","{when}, {count} cards updated"]
+        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} card updated","{when}, {count} cards updated"],
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."]
     },
     "nplurals=2; plural=(n != 1);"
 )

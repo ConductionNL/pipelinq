@@ -280,9 +280,9 @@ export default {
 		pointsMeta() {
 			const perEuro = this.pointValue > 0 ? Math.round(1 / this.pointValue) : 0
 			return [
-				t('pipelinq', '{name} has {points} points', { name: this.customerName || t('pipelinq', 'The customer'), points: this.loyalty.balance }),
-				t('pipelinq', '{points} points is {amount}', { points: perEuro, amount: formatEur(1) }),
-				t('pipelinq', 'after this sale {points} points left', { points: Math.max(0, this.loyalty.balance - this.points) }),
+				n('pipelinq', '{name} has {points} point', '{name} has {points} points', this.loyalty.balance, { name: this.customerName || t('pipelinq', 'The customer'), points: this.loyalty.balance }),
+				n('pipelinq', '{points} point is {amount}', '{points} points is {amount}', perEuro, { points: perEuro, amount: formatEur(1) }),
+				n('pipelinq', 'after this sale {points} point left', 'after this sale {points} points left', Math.max(0, this.loyalty.balance - this.points), { points: Math.max(0, this.loyalty.balance - this.points) }),
 			].join(' · ')
 		},
 

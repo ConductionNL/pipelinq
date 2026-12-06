@@ -324,9 +324,11 @@ export default {
 				try {
 					const count = await this.usageCheck(tag.name)
 					if (count > 0) {
-						message = t(
+						message = n(
 							'pipelinq',
+							'{count} item currently uses "{name}". It will retain its value, but it will no longer be available for new items.',
 							'{count} items currently use "{name}". They will retain their value, but it will no longer be available for new items.',
+							count,
 							{ count, name: this.labelOf(tag) },
 						)
 					}

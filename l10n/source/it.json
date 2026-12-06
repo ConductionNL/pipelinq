@@ -1858,7 +1858,10 @@
         "This is attempt {count}/3. Would you like to close this task?": "Questo è il tentativo {count}/3. Desidera chiudere questa attività?",
         "This month": "Questo mese",
         "This pipeline has no stages. Click edit to add stages.": "Questa pipeline non ha fasi. Faccia clic su modifica per aggiungere fasi.",
-        "This pipeline has {count} stages. All stage configuration will be lost.": "Questa pipeline ha {count} fasi. Tutta la configurazione delle fasi andrà persa.",
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": [
+            "Questa pipeline ha {count} fase. Tutta la configurazione delle fasi andrà persa.",
+            "Questa pipeline ha {count} fasi. Tutta la configurazione delle fasi andrà persa."
+        ],
         "This quarter": "Questo trimestre",
         "This queue is empty.": "Questa coda è vuota.",
         "This relationship already exists": "Questa relazione esiste già",
@@ -2167,9 +2170,15 @@
         "xWiki reachable at {url}": "xWiki raggiungibile su {url}",
         "xWiki settings saved.": "Impostazioni xWiki salvate.",
         "{count} hour(s)": "{count} ora/e",
-        "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} elementi usano attualmente \"{name}\". Manterranno il loro valore, ma non sarà più disponibile per i nuovi elementi.",
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": [
+            "{count} elemento usa attualmente \"{name}\". Manterrà il suo valore, ma non sarà più disponibile per i nuovi elementi.",
+            "{count} elementi usano attualmente \"{name}\". Manterranno il loro valore, ma non sarà più disponibile per i nuovi elementi."
+        ],
         "{count} leads imported. {skipped} rows skipped.": "{count} lead importati. {skipped} righe saltate.",
-        "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} lead/richieste sono in questa pipeline. Verranno rimossi dalla pipeline ma non eliminati.",
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": [
+            "{count} lead o richiesta è in questa pipeline. Verrà rimosso dalla pipeline ma non eliminato.",
+            "{count} lead/richieste sono in questa pipeline. Verranno rimossi dalla pipeline ma non eliminati."
+        ],
         "{count} matching agent(s) at capacity": "{count} agente/i corrispondente/i al limite di capacità",
         "{count} minute(s)": "{count} minuto/i",
         "{days}d ago": "{days}g fa",
