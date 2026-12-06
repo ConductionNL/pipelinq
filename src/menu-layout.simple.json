@@ -1950,7 +1950,12 @@
 							],
 							"overrides": {
 								"assignee": {
-									"formatter": "userDisplayName"
+									"formatter": "userDisplayName",
+									"label": "Handler"
+								},
+								"occurredAt": {
+									"formatter": "longDateTime",
+									"label": "Received"
 								},
 								"description": {
 									"gridColumn": 2
@@ -1965,7 +1970,7 @@
 									"formatter": "enumText"
 								}
 							},
-							"_overridesNote": "Category, channel and priority are stored as codes (phone, vergunningen, normal); enumText prints them as translated words, as board PqTicket draws them."
+							"_overridesNote": "Category, channel and priority are stored as codes (phone, vergunningen, normal); enumText prints them as translated words, as board PqTicket draws them. The board names the assignee Behandelaar (Handler) and writes when the ticket came in as Ontvangen 4 oktober 2026, 10:24 (Received, longDateTime)."
 						},
 						"_note": "Board PqTicket: the overview card names the ticket in two columns, the description across both. What the type does not use stays hidden (hideEmpty).",
 						"icon": "",
