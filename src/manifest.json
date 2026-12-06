@@ -8089,6 +8089,7 @@
 					}
 				],
 				"_searchNote": "The dedicated 'Barcode lookup' page is gone (nav-ia-cleanup): this index's search already matches on barcode, so scanning into the search box resolves the product here — one surface instead of two for the same question. Verified live: searching '8714100838623' returns exactly the matching product. `barcode` is a column so the value is visible on the row you land on, not just the key you searched by.",
+				"_columnWidthsNote": "Barcode and price carry the widths their values need; the fitted board table otherwise gave every column 111px and cut the barcode (a number read with an ellipsis) (live-pipelinq-2, 6 Dec 2026).",
 				"columns": [
 					{
 						"key": "name",
@@ -8097,6 +8098,7 @@
 					},
 					{
 						"key": "barcode",
+						"width": "140px",
 						"label": "Barcode"
 					},
 					{
@@ -8130,6 +8132,7 @@
 					},
 					{
 						"key": "unitPrice",
+						"width": "115px",
 						"label": "Price",
 						"formatter": "objectCurrency",
 						"formatterOptions": {
