@@ -2951,7 +2951,21 @@
 								},
 								{
 									"path": "legalForm",
-									"label": "Legal form"
+									"label": "Legal form",
+									"_mapNote": "The legal form is stored as a code (vereniging, bv); the map gives the words of the schema's x-enum-labels, translated, as board PqOrganisation writes 'Vereniging'.",
+									"map": {
+										"eenmanszaak": "Sole proprietorship",
+										"vof": "General partnership",
+										"maatschap": "Professional partnership",
+										"cv": "Limited partnership",
+										"bv": "Private limited company",
+										"nv": "Public limited company",
+										"cooperatie": "Cooperative",
+										"vereniging": "Association",
+										"stichting": "Foundation",
+										"overheid": "Public body",
+										"overig": "Other legal form"
+									}
 								},
 								{
 									"path": "address",
