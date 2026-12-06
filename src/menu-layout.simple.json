@@ -3762,7 +3762,11 @@
 							}
 						}
 					},
-					"channel",
+					{
+						"key": "channel",
+						"label": "Channel",
+						"formatter": "enumLabel"
+					},
 					{
 						"key": "occurredAt",
 						"label": "Waiting",
@@ -3953,6 +3957,8 @@
 										"chat": "Chat",
 										"brief": "Letter",
 										"letter": "Letter",
+										"post": "Letter",
+										"visit": "Visit",
 										"sms": "SMS",
 										"whatsapp": "WhatsApp",
 										"social": "Social media"
@@ -4614,6 +4620,27 @@
 						"cellClass": "cn-cell--wrap",
 						"label": "Title",
 						"secondary": "{client.name} · {channel}",
+						"secondaryLabels": {
+							"channel": {
+								"telefoon": "Phone",
+								"phone": "Phone",
+								"balie": "Counter",
+								"counter": "Counter",
+								"email": "Email",
+								"portal": "Online",
+								"web": "Web form",
+								"website": "Web form",
+								"web-form": "Web form",
+								"chat": "Chat",
+								"brief": "Letter",
+								"letter": "Letter",
+								"post": "Letter",
+								"visit": "Visit",
+								"sms": "SMS",
+								"whatsapp": "WhatsApp",
+								"social": "Social media"
+							}
+						},
 						"sortable": true
 					},
 					{
