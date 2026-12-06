@@ -93,11 +93,12 @@ class QuoteSigningRequesterTest extends TestCase {
 	/**
 	 * The requester under test, with a dispatcher that plays filinq.
 	 *
-	 * @param string $level The configured signature level.
+	 * @param string $level  The configured signature level.
+	 * @param string $portal The configured portal page.
 	 *
 	 * @return QuoteSigningRequester
 	 */
-	private function requester(string $level = ''): QuoteSigningRequester {
+	private function requester(string $level = '', string $portal = ''): QuoteSigningRequester {
 		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
@@ -114,6 +115,7 @@ class QuoteSigningRequesterTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'pipelinq',
 				'signing.level' => $level,
+				'signing.portalUrl' => $portal,
 				default => $default,
 			}
 		);
@@ -242,4 +244,37 @@ class QuoteSigningRequesterTest extends TestCase {
 		$this->assertSame(expected: 'QES', actual: $this->requester(level: 'QES')->level());
 		$this->assertSame(expected: 'SES', actual: $this->requester(level: 'AdES')->level());
 	}//end testTheLevel()
+
+	/**
+	 * A configured portal page goes with the client to filinq, so their turn mail names it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 */
+	public function testTheConfiguredPortalPageGoesWithTheSigner(): void {
+		$this->sender->method('recipientFor')->willReturn(['email' => 'ahmed@example.nl', 'name' => 'Ahmed Yilmaz', 'source' => 'client']);
+		$this->document->method('copyForSigning')->willReturn($this->pdf(id: 42));
+		$this->quotes->method('save')->willReturn([]);
+
+		$requester = $this->requester(portal: ' https://portaal.example.nl/klant/ondertekenen ');
+		$requester->request(leadId: 'lead-1', lead: [], quote: ['id' => 'q-1', 'number' => 'OFF-2026-0141'], uid: 'joost');
+
+		$this->assertSame(
+			expected: [['displayName' => 'Ahmed Yilmaz', 'email' => 'ahmed@example.nl', 'portalUrl' => 'https://portaal.example.nl/klant/ondertekenen']],
+			actual: $this->raised[0]->signers
+		);
+	}//end testTheConfiguredPortalPageGoesWithTheSigner()
+
+	/**
+	 * Only an absolute http(s) portal page is used.
+	 *
+	 * @return void
+	 */
+	public function testThePortalUrl(): void {
+		$this->assertSame(expected: '', actual: $this->requester()->portalUrl());
+		$this->assertSame(expected: 'http://localhost:8080/portal', actual: $this->requester(portal: 'http://localhost:8080/portal')->portalUrl());
+		$this->assertSame(expected: '', actual: $this->requester(portal: '/portal/sign')->portalUrl());
+		$this->assertSame(expected: '', actual: $this->requester(portal: 'javascript:alert(1)')->portalUrl());
+	}//end testThePortalUrl()
 }//end class
