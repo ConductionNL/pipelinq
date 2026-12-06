@@ -4563,9 +4563,11 @@
 						}
 					]
 				},
+				"_columnWidthsNote": "Board PqQueue draws the waiting time, the type pill and the priority narrow and gives the title the room, wrapping onto a second line. The fitted board table otherwise split the list evenly (156px each) and cut the title and the Take it on button (live-pipelinq-2, 6 Dec 2026).",
 				"columns": [
 					{
 						"key": "occurredAt",
+						"width": "110px",
 						"label": "Waiting",
 						"widget": "age",
 						"widgetProps": {
@@ -4581,12 +4583,14 @@
 					},
 					{
 						"key": "title",
+						"cellClass": "cn-cell--wrap",
 						"label": "Title",
 						"secondary": "{client.name} · {channel}",
 						"sortable": true
 					},
 					{
 						"key": "ticketType",
+						"width": "120px",
 						"label": "Type",
 						"widget": "badge",
 						"widgetProps": {
@@ -4599,6 +4603,7 @@
 					},
 					{
 						"key": "priority",
+						"width": "95px",
 						"label": "Priority"
 					}
 				],
