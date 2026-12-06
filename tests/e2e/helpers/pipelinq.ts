@@ -507,6 +507,15 @@ export async function clickHeaderAction(
 		.locator('#content-vue [data-testid^="cn-index-header-button-"]')
 		.filter({ hasText: label })
 		.first()
+	// The check below does not wait, so let the page head render first: right
+	// after a navigation the head buttons are not there yet and the action was
+	// looked for in the overflow menu instead (Services "New service", a
+	// primary head button since nextcloud-vue 2.312.0-dev.37).
+	await page
+		.locator('#content-vue [data-testid="cn-page-header"], #content-vue [data-testid="cn-detail-page-actions"]')
+		.first()
+		.waitFor({ state: 'visible', timeout: 10000 })
+		.catch(() => {})
 	if (await headButton.isVisible().catch(() => false)) {
 		await headButton.click()
 		return
