@@ -293,6 +293,7 @@
             "authenticated",
             {
               "group": "public",
+              "crossOrganisation": true,
               "match": {
                 "type": "service",
                 "status": "active",
@@ -306,6 +307,7 @@
             },
             {
               "group": "public",
+              "crossOrganisation": true,
               "match": {
                 "type": "service",
                 "status": "active",

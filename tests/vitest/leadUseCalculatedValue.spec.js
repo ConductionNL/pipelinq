@@ -22,7 +22,7 @@ describe('the lead schema', () => {
 		expect(lead.properties.calculatedValue.readOnly).toBe(true)
 		expect(lead.configuration['x-openregister-calculations'].valueOverridden.materialise).toBe(true)
 		expect(lead.version).toBe('1.7.0')
-		expect(register.info.version).toBe('1.15.0')
+		expect(register.info['x-changelog']).toContain('1.15.0: lead gains calculatedValue')
 	})
 })
 
