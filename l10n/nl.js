@@ -10856,7 +10856,8 @@ OC.L10N.register(
         "{points} point": "{points} punt",
         "{points} points": "{points} punten",
         "%n matching agent at capacity": "%n passende agent op volledige capaciteit",
-        "%n matching agents at capacity": "%n passende agenten op volledige capaciteit"
+        "%n matching agents at capacity": "%n passende agenten op volledige capaciteit",
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
     },
     "nplurals=2; plural=(n != 1);"
 )

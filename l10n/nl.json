@@ -623,6 +623,7 @@
         "Send a contract to invoicing": "Een contract naar facturatie sturen",
         "Hand a running contract over to the invoicing app, and note the invoice on the contract.": "Draag een lopend contract over aan de facturatieapp, en noteer de factuur op het contract.",
         "Turn a question into a Woo request": "Een vraag omzetten naar een Woo-verzoek",
-        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet."
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start een Woo-verzoek in de zaakapp voor een vraag over een dossier, en markeer de vraag als omgezet.",
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
     }
 }

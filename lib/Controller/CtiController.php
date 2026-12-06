@@ -438,10 +438,15 @@ class CtiController extends Controller {
 	 *       credentials reference; the body additionally enforces it with an
 	 *       isAdmin() check.
 	 *
-	 * @return JSONResponse The saved configuration.
+	 * A save that stored nothing (the record failed the schema, or the CTI
+	 * register is not set up) answers 422 with the reason, so the form shows
+	 * an error instead of a success toast.
+	 *
+	 * @return JSONResponse The saved configuration, or 422 when nothing was stored.
 	 *
 	 * @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-4.1
 	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
 	 */
 	public function updateConfig(): JSONResponse {
 		$uid = $this->privilege->actingUserId();
@@ -456,9 +461,14 @@ class CtiController extends Controller {
 			['user' => $uid, 'fields' => array_keys($payload)]
 		);
 
-		if ($saved !== []) {
-			$this->connectionReports->reportCtiCheck(outcome: $this->ctiService->testConnection());
+		if ($saved === []) {
+			return new JSONResponse(
+				['error' => 'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.'],
+				Http::STATUS_UNPROCESSABLE_ENTITY
+			);
 		}
+
+		$this->connectionReports->reportCtiCheck(outcome: $this->ctiService->testConnection());
 
 		unset($saved['webhook_secret']);
 		return new JSONResponse($saved);

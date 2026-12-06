@@ -11023,6 +11023,7 @@
         "{points} point": "{points} point",
         "{points} points": "{points} points",
         "%n matching agent at capacity": "%n matching agent at capacity",
-        "%n matching agents at capacity": "%n matching agents at capacity"
+        "%n matching agents at capacity": "%n matching agents at capacity",
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
     }
 }
