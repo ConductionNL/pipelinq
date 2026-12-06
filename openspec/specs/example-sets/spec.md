@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change example-set-flows-pass-the-publish-gate. Update Purpose after archive.
+What pipelinq ships in the shared example sets (Zuiddrecht and others) and what OpenRegister must accept from it on install.
 
 ## Requirements
 
