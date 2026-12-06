@@ -192,7 +192,10 @@ class CtiClickToDialGoldenTest extends TestCase {
 
 		$calls = [];
 		$empty = $this->controllerFor([], $context)->updateConfig();
-		$this->assertSame([200, []], [$empty->getStatus(), $empty->getData()]);
+		$this->assertSame(
+			[422, ['error' => 'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.']],
+			[$empty->getStatus(), $empty->getData()]
+		);
 		$this->assertSame([['save', []], ['info', 'CTI config updated', ['user' => 'admin', 'fields' => []]]], $calls);
 	}//end testUpdateConfigIsExact()
 
