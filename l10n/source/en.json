@@ -5011,7 +5011,6 @@
         "{clicks} clicks, {impressions} impressions": "{clicks} clicks, {impressions} impressions",
         "{count} hour(s)": "{count} hour(s)",
         "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.",
-        "{count} leads": "{count} leads",
         "{count} leads imported. {skipped} rows skipped.": "{count} leads imported. {skipped} rows skipped.",
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "{count} matching agent(s) at capacity": "{count} matching agent(s) at capacity",
@@ -8270,7 +8269,6 @@
         "created on {@self.created|date}": "created on {@self.created|date}",
         "About {seconds} s to go": "About {seconds} s to go",
         "Live sending": "Live sending",
-        "{count} recipients": "{count} recipients",
         "{done} of {total} handed to the provider": "{done} of {total} handed to the provider",
         "waiting on the rate limit": "waiting on the rate limit",
         "handed to the provider": "handed to the provider",
@@ -8754,7 +8752,6 @@
         "Write changes back to Nextcloud Contacts": "Write changes back to Nextcloud Contacts",
         "When you save a resident, business or contact, the card gets the change too.": "When you save a resident, business or contact, the card gets the change too.",
         "Could not be written: {names}": "Could not be written: {names}",
-        "{when}, {count} cards updated": "{when}, {count} cards updated",
         "Could not load the contacts settings.": "Could not load the contacts settings.",
         "Could not save the contacts settings.": "Could not save the contacts settings.",
         "Could not sync your contacts.": "Could not sync your contacts.",
@@ -10974,6 +10971,23 @@
         "Keep the request open": "Keep the request open",
         "Tell the customer the case number": "Tell the customer the case number",
         "Turn a question into a Woo request": "Turn a question into a Woo request",
-        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start a Woo request in the case app for a question about a dossier, and mark the question converted."
+        "Start a Woo request in the case app for a question about a dossier, and mark the question converted.": "Start a Woo request in the case app for a question about a dossier, and mark the question converted.",
+        "_{count} lead_::_{count} leads_": [
+            "{count} lead",
+            "{count} leads"
+        ],
+        "_{count} recipient_::_{count} recipients_": [
+            "{count} recipient",
+            "{count} recipients"
+        ],
+        "_{when}, {count} card updated_::_{when}, {count} cards updated_": [
+            "{when}, {count} card updated",
+            "{when}, {count} cards updated"
+        ],
+        "{count} leads": "{count} leads",
+        "{count} recipient": "{count} recipient",
+        "{count} recipients": "{count} recipients",
+        "{when}, {count} card updated": "{when}, {count} card updated",
+        "{when}, {count} cards updated": "{when}, {count} cards updated"
     }
 }

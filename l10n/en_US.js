@@ -474,7 +474,6 @@ OC.L10N.register(
         "Won": "Won",
         "Yes": "Yes",
         "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.",
-        "{count} leads": "{count} leads",
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "{days}d ago": "{days}d ago",
         "{hours}h ago": "{hours}h ago",
@@ -571,7 +570,8 @@ OC.L10N.register(
         "New ticket from this mail": "New ticket from this mail",
         "New lead from this mail": "New lead from this mail",
         "Ticket created from the mail.": "Ticket created from the mail.",
-        "Lead created from the mail.": "Lead created from the mail."
+        "Lead created from the mail.": "Lead created from the mail.",
+        "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"]
     },
     "nplurals=2; plural=(n != 1);"
 )
