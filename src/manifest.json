@@ -8573,10 +8573,10 @@
 					{
 						"id": "product-supply",
 						"type": "ProductSupplyWidget",
-						"title": "Delivery",
+						"title": "Supply",
 						"icon": "TruckOutline",
 						"content": {
-							"title": "Delivery"
+							"title": "Supply"
 						}
 					},
 					{
