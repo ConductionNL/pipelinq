@@ -2555,7 +2555,10 @@
         "No actions configured.": "Geen acties geconfigureerd.",
         "No active billing categories found": "Geen actieve factuurcategorieën gevonden",
         "No activities yet": "Nog geen activiteiten",
-        "No activity for over {days} days": "Geen activiteit voor meer dan {days} dagen",
+        "_No activity for over {days} day_::_No activity for over {days} days_": [
+            "Geen activiteit voor meer dan {days} dag",
+            "Geen activiteit voor meer dan {days} dagen"
+        ],
         "No agent data available": "Geen agentgegevens beschikbaar",
         "No agents with matching skills": "Geen agenten met passende vaardigheden",
         "No aging data": "Geen verouderingsgegevens",
@@ -4873,7 +4876,10 @@
         "logged": "gelogd",
         "mTLS Certificaat": "mTLS Certificaat",
         "mTLS Certificate": "mTLS Certificaat",
-        "matching agent(s) at capacity": "passende agent(en) op volledige capaciteit",
+        "_%n matching agent at capacity_::_%n matching agents at capacity_": [
+            "%n passende agent op volledige capaciteit",
+            "%n passende agenten op volledige capaciteit"
+        ],
         "max {n}": "max {n}",
         "max {n} items": "max {n} items",
         "Max. employees": "Max. medewerkers",
@@ -4963,7 +4969,10 @@
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/verzoeken staan op deze pipeline. Ze worden van de pipeline verwijderd maar niet gewist.",
         "{count} matching agent(s) at capacity": "{count} passende agent(en) op capaciteit",
         "{count} minute(s)": "{count} minuten",
-        "{count} queries between {from} and {to}": "{count} zoekopdrachten tussen {from} en {to}",
+        "_{count} query between {from} and {to}_::_{count} queries between {from} and {to}_": [
+            "{count} zoekopdracht tussen {from} en {to}",
+            "{count} zoekopdrachten tussen {from} en {to}"
+        ],
         "{count} subscription(s) closed. The withdrawal is recorded.": "{count} inschrijving(en) beëindigd. De afmelding is geregistreerd.",
         "{days}d ago": "{days}d geleden",
         "{durationMinutes} minutes": "{durationMinutes} minuten",
@@ -9142,7 +9151,10 @@
         "Text message": "Sms",
         "The contact moment is not saved. Try again.": "Het contactmoment is niet opgeslagen. Probeer het opnieuw.",
         "Results of your sends": "Prestaties van verzendingen",
-        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} ontvangers",
+        "_Variant A {a}%, variant B {b}% · {count} recipient_::_Variant A {a}%, variant B {b}% · {count} recipients_": [
+            "Variant A {a}%, variant B {b}% · {count} ontvanger",
+            "Variant A {a}%, variant B {b}% · {count} ontvangers"
+        ],
         "Higher click rate": "Hogere klikratio",
         "Subject: {subject}": "Onderwerp: {subject}",
         "Variant A {a} click rate, variant B {b} click rate": "Variant A {a} klikratio, variant B {b} klikratio",
@@ -9265,11 +9277,17 @@
         "VAT {rate}% (base {base})": "Btw {rate}% (grondslag {base})",
         "after this sale {points} points left": "na deze verkoop {points} punten over",
         "balance after this sale {amount}": "saldo na deze verkoop {amount}",
-        "loyalty {points} points": "loyaliteit {points} punten",
+        "_loyalty {points} point_::_loyalty {points} points_": [
+            "loyaliteit {points} punt",
+            "loyaliteit {points} punten"
+        ],
         "valid until {date}": "geldig tot {date}",
         "{name} has {points} points": "{name} heeft {points} punten",
         "{name}, latest {count} transactions": "{name}, laatste {count} transacties",
-        "{points} points": "{points} punten",
+        "_{points} point_::_{points} points_": [
+            "{points} punt",
+            "{points} punten"
+        ],
         "{points} points is {amount}": "{points} punten is {amount}",
         "Preview of the receipt": "Voorbeeld van de bon",
         "Receipt notes": "Notities",
@@ -9729,7 +9747,10 @@
         "Give a reason for every fixed rate.": "Geef bij elke vaste koers een reden.",
         "Mark a rate as out of date after (days)": "Koers als verouderd markeren na (dagen)",
         "No rate, counted at face value": "Geen koers, telt tegen de nominale waarde",
-        "Older than {days} days": "Ouder dan {days} dagen",
+        "_Older than {days} day_::_Older than {days} days_": [
+            "Ouder dan {days} dag",
+            "Ouder dan {days} dagen"
+        ],
         "out of date": "verouderd",
         "Rate is out of date": "Koers is verouderd",
         "Refresh rate": "Koers vernieuwen",
@@ -10994,6 +11015,20 @@
         "{count} recipient": "{count} ontvanger",
         "{count} recipients": "{count} ontvangers",
         "{when}, {count} card updated": "{when}, {count} kaart bijgewerkt",
-        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt"
+        "{when}, {count} cards updated": "{when}, {count} kaarten bijgewerkt",
+        "Older than {days} day": "Ouder dan {days} dag",
+        "Older than {days} days": "Ouder dan {days} dagen",
+        "No activity for over {days} day": "Geen activiteit voor meer dan {days} dag",
+        "No activity for over {days} days": "Geen activiteit voor meer dan {days} dagen",
+        "{count} query between {from} and {to}": "{count} zoekopdracht tussen {from} en {to}",
+        "{count} queries between {from} and {to}": "{count} zoekopdrachten tussen {from} en {to}",
+        "Variant A {a}%, variant B {b}% · {count} recipient": "Variant A {a}%, variant B {b}% · {count} ontvanger",
+        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} ontvangers",
+        "loyalty {points} point": "loyaliteit {points} punt",
+        "loyalty {points} points": "loyaliteit {points} punten",
+        "{points} point": "{points} punt",
+        "{points} points": "{points} punten",
+        "%n matching agent at capacity": "%n passende agent op volledige capaciteit",
+        "%n matching agents at capacity": "%n passende agenten op volledige capaciteit"
     }
 }

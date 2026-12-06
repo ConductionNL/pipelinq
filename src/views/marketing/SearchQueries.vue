@@ -67,7 +67,7 @@
 
 			<template v-else>
 				<p class="search-queries__meta">
-					{{ t('pipelinq', '{count} queries between {from} and {to}', { count: totalQueries, from, to }) }}
+					{{ n('pipelinq', '{count} query between {from} and {to}', '{count} queries between {from} and {to}', totalQueries, { count: totalQueries, from, to }) }}
 					<span v-if="lastImportAt">
 						· {{ t('pipelinq', 'Last import: {when}', { when: lastImportAt }) }}
 					</span>

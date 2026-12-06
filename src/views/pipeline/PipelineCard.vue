@@ -107,7 +107,7 @@
 				v-if="isStaleItem"
 				class="stale-badge"
 				:title="
-					t('pipelinq', 'No activity for over {days} days', {
+					n('pipelinq', 'No activity for over {days} day', 'No activity for over {days} days', staleThreshold, {
 						days: staleThreshold,
 					})
 				">

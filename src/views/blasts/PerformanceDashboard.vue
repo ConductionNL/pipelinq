@@ -133,7 +133,7 @@
 									{{ pair.parentName }}
 								</h2>
 								<span class="performance-dashboard__muted">
-									{{ t('pipelinq', 'Variant A {a}%, variant B {b}% · {count} recipients', { a: pair.split.a, b: pair.split.b, count: pair.recipients }) }}
+									{{ n('pipelinq', 'Variant A {a}%, variant B {b}% · {count} recipient', 'Variant A {a}%, variant B {b}% · {count} recipients', pair.recipients, { a: pair.split.a, b: pair.split.b, count: pair.recipients }) }}
 								</span>
 							</div>
 							<div class="performance-dashboard__ab-grid">
