@@ -21,7 +21,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { assertNoHardError, openApp, trackPipelinqErrors } from './helpers/pipelinq.ts'
+import { assertNoHardError, openApp, openDetailTab, trackPipelinqErrors } from './helpers/pipelinq.ts'
 
 /**
  * Call OpenRegister's object API from inside the page, so the request carries
@@ -110,9 +110,8 @@ async function seed(page: Page): Promise<{ clientId: string; leadId: string }> {
  * @param label The tab label.
  */
 async function expectLeafTab(page: Page, label: string): Promise<void> {
-	const tab = page.getByRole('tab', { name: label }).first()
-	await expect(tab, `the "${label}" tab is missing`).toBeVisible({ timeout: 30000 })
-	await tab.click()
+	// The tab may sit in the strip or be folded under its "More" menu.
+	await openDetailTab(page.locator('#content-vue'), new RegExp(`^${label}\\b`))
 
 	const panel = page.getByRole('tabpanel').filter({ hasText: /./ }).first()
 	await expect(panel, `the "${label}" tab shows nothing`).toBeVisible({ timeout: 30000 })
@@ -141,11 +140,9 @@ test.describe('collaboration leaves on the deal and client pages', () => {
 		const { clientId } = await seed(page)
 
 		await page.goto(`/apps/pipelinq/clients/${clientId}`)
-		await expect(
-			page.getByText('Client room', { exact: true }).first(),
-			'the client page does not show the Client room',
-		).toBeVisible({ timeout: 30000 })
-		await assertNoHardError(page)
+		// The Client room is a tab of the client page; it may be folded under
+		// the strip's "More" menu, so it is opened rather than looked for.
+		await expectLeafTab(page, 'Client room')
 
 		expect(errors(), 'the client page logged pipelinq errors').toEqual([])
 	})

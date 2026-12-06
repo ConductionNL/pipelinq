@@ -43,6 +43,7 @@ import {
 	gotoAppRoute,
 	navClick,
 	openApp,
+	openDetailTab,
 } from '../helpers/pipelinq.ts'
 
 /** One JSON call issued from inside the logged-in page. */
@@ -686,8 +687,11 @@ test.describe('Subscriptions on a contact', () => {
 
 		await gotoHash(page, `/contacts/${contactId}`)
 
+		// Subscriptions is a tab of the contact page; it may be folded under the
+		// strip's "More" menu, so it is opened rather than looked for.
+		await openDetailTab(page.locator('#content-vue'), /^Subscriptions\b/)
 		await expect(
-			page.getByText('Subscriptions', { exact: false }).first(),
+			page.locator('#content-vue').getByRole('tabpanel').filter({ hasText: /./ }).first(),
 		).toBeVisible({ timeout: 15000 })
 		await assertNoHardError(page)
 	})

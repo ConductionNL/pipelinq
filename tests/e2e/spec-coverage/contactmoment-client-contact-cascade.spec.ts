@@ -17,7 +17,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { dismissSupportDialog, dismissWalkthrough } from '../helpers/pipelinq.ts'
+import { dismissSupportDialog, dismissWalkthrough, openDetailTab } from '../helpers/pipelinq.ts'
 
 // The Client detail page loads a header, several object lists, a bookings
 // timeline and this form before the pickers are usable. Reaching it and then
@@ -51,10 +51,7 @@ async function openQuickLog(page: Page) {
 	await page.goto(`/apps/pipelinq/clients/${id}`)
 
 	// The quick log is a card on top of the Contact moments tab.
-	await page
-		.locator('#content-vue')
-		.getByRole('tab', { name: /^Contact moments/ })
-		.click({ timeout: 30000 })
+	await openDetailTab(page.locator('#content-vue'), /^Contact moments/)
 
 	const client = page.locator('[data-testid="contactmoment-form-client"]')
 	await expect(

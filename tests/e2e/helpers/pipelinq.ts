@@ -654,3 +654,73 @@ export async function openReportCard(page: Page, title: string | RegExp): Promis
 	await expect(card).toBeVisible({ timeout: 15000 })
 	await card.getByTestId('cn-report-open').click()
 }
+
+/**
+ * The "More" control of a detail page's tab strip. CnTabs folds the tabs that
+ * do not fit the strip's width into a menu behind it (`cn-tabs-fit-more`);
+ * tabs declared `overflow` sit behind an NcActions "More" beside the strip
+ * (`cn-tabs-more`). Which tabs fold depends on the viewport and the counts, so
+ * a spec never assumes a tab is in the strip itself.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ */
+function tabStripMore(scope: Page | Locator): Locator {
+	return scope
+		.getByTestId('cn-tabs-fit-more')
+		.or(scope.getByTestId('cn-tabs-more').getByRole('button'))
+		.first()
+}
+
+/**
+ * Open one tab of a detail page by its label, from the strip or, when it does
+ * not fit, from the strip's "More" menu. Picking it from the menu carries it
+ * into the strip and selects it, so its panel mounts either way. A tab with a
+ * count carries it in its name ("Contact moments 2"), so pass a pattern
+ * anchored at the start.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ * @param name The tab label.
+ * @param timeout How long to wait for the strip to render.
+ */
+export async function openDetailTab(
+	scope: Page | Locator,
+	name: RegExp,
+	timeout = 30_000,
+): Promise<void> {
+	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+	const tab = scope.getByRole('tab', { name }).first()
+	const more = tabStripMore(scope)
+	await expect(tab.or(more).first(), `neither a "${name}" tab nor the tab strip's More`).toBeVisible({
+		timeout,
+	})
+	if (await tab.isVisible()) {
+		await tab.click()
+	} else {
+		await more.click()
+		await page.getByRole('menuitem', { name }).first().click()
+	}
+	await expect(scope.getByRole('tab', { name, selected: true }).first()).toBeVisible({ timeout })
+}
+
+/**
+ * Every tab a detail page's strip offers, the ones folded under "More"
+ * included, by their visible label (counts stripped). Opens the More menu to
+ * read it and closes it again.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ */
+export async function detailTabLabels(scope: Page | Locator): Promise<string[]> {
+	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+	const clean = (text: string): string => text.replace(/\s+\d+\s*$/, '').replace(/\s+/g, ' ').trim()
+	await expect(scope.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
+	const labels = (await scope.getByRole('tab').allInnerTexts()).map(clean)
+	const more = tabStripMore(scope)
+	if (await more.isVisible()) {
+		await more.click()
+		const items = page.getByRole('menuitem')
+		await expect(items.first()).toBeVisible({ timeout: 10_000 })
+		labels.push(...(await items.allInnerTexts()).map(clean))
+		await page.keyboard.press('Escape')
+	}
+	return labels.filter((label) => label !== '' && label !== 'More' && label !== 'Meer')
+}

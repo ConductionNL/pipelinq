@@ -47,9 +47,11 @@ import * as path from 'path'
 import {
 	assertNoHardError,
 	clickHeaderAction,
+	detailTabLabels,
 	dismissSupportDialog,
 	dismissWalkthrough,
 	openApp,
+	openDetailTab,
 } from '../helpers/pipelinq.ts'
 import { FixtureSession } from '../workflows/helpers/fixtures.ts'
 
@@ -661,8 +663,10 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		// The related lists (FK `client`) sit behind the tab strip PqOrganisation
 		// draws, one panel at a time. A tab with a count carries it in its name
 		// ("Tickets 1"), so the name is matched from its start. Sales (leads,
-		// contracts, projects) is a resident-only tab and is absent here.
-		const tabs = content.getByRole('tab')
+		// contracts, projects) is a resident-only tab and is absent here. Tabs
+		// that do not fit the strip fold under its "More" menu, so the labels
+		// are read from the strip and that menu together.
+		const offered = await detailTabLabels(content)
 		for (const label of [
 			'Overview',
 			'Cases',
@@ -673,12 +677,11 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 			'Client room',
 			'History',
 		]) {
-			await expect(
-				tabs.filter({ hasText: new RegExp(`^\\s*${renderedLabel(label, lang)}\\b`) }),
-				`the tab strip must offer a "${label}" tab`,
-			).toHaveCount(1, { timeout: 15000 })
+			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(
+				renderedLabel(label, lang),
+			)
 		}
-		await expect(tabs.filter({ hasText: /^\s*Sales\b/ })).toHaveCount(0)
+		expect(offered).not.toContain('Sales')
 
 		// The sub-features that stay IN THE PAGE BODY as `bodyWidgets`.
 		// CnBodySections stamps each with its manifest id. (Relationships and
@@ -720,12 +723,9 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		const personId = String(person.id || person['@self']?.id)
 
 		await gotoPage(page, `/clients/${clientId}`)
-		// Contact persons is a tab of the strip; its panel mounts when opened.
-		await page
-			.locator('#content-vue')
-			.getByRole('tab')
-			.filter({ hasText: /^\s*Contact persons\b/ })
-			.click()
+		// Contact persons is a tab of the strip (or of its "More" menu); its
+		// panel mounts when opened.
+		await openDetailTab(page.locator('#content-vue'), /^\s*Contact persons\b/)
 		const row = page
 			.locator('#content-vue')
 			.getByRole('tabpanel')
@@ -774,12 +774,9 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		// BSN/BRP, Relationships, Channels and Messages are tabs of the strip,
 		// each reading the current contact; Relationships and Channels are also
 		// headed sections of the Overview card.
-		const tabs = content.getByRole('tab')
+		const offered = await detailTabLabels(content)
 		for (const label of ['Overview', 'Relationships', 'BSN and BRP', 'Channels', 'Messages', 'History']) {
-			await expect(
-				tabs.filter({ hasText: new RegExp(`^\\s*${label}\\b`) }),
-				`the tab strip must offer a "${label}" tab`,
-			).toHaveCount(1, { timeout: 15000 })
+			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(label)
 		}
 		await expect(
 			page.locator('[data-testid^="cn-body-section-error-"]'),

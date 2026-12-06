@@ -22,7 +22,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoAppRoute, openApp } from './helpers/pipelinq.ts'
+import { gotoAppRoute, openApp, openDetailTab } from './helpers/pipelinq.ts'
 
 const STAMP = Date.now()
 const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
@@ -102,9 +102,7 @@ async function contactMomentsFor(
  * @param page The page on a client.
  */
 async function openContactMomentsTab(page: Page): Promise<void> {
-	await page
-		.getByRole('tab', { name: /^(Contact moments|Contactmomenten)/ })
-		.click({ timeout: 30000 })
+	await openDetailTab(page.locator('#content-vue'), /^(Contact moments|Contactmomenten)/)
 }
 
 /** The client this test seeded, removed again with its contact moments. */
