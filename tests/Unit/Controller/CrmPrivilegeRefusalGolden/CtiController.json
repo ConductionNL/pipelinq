@@ -263,8 +263,10 @@
     },
     "updateConfig unprivileged": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 200,
-        "data": [],
+        "status": 422,
+        "data": {
+            "error": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
+        },
         "trace": [
             {
                 "IGroupManager::isAdmin": [
@@ -289,8 +291,10 @@
     },
     "updateConfig privileged": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 200,
-        "data": [],
+        "status": 422,
+        "data": {
+            "error": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
+        },
         "trace": [
             {
                 "IGroupManager::isAdmin": [

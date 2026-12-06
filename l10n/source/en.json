@@ -11068,6 +11068,7 @@
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": [
             "{count} subscription closed. The withdrawal is recorded.",
             "{count} subscriptions closed. The withdrawal is recorded."
-        ]
+        ],
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
     }
 }

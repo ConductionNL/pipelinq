@@ -10874,7 +10874,8 @@ OC.L10N.register(
         "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.": "{count} item gebruikt momenteel \"{name}\". Het behoudt zijn waarde, maar deze is niet meer beschikbaar voor nieuwe items.",
         "Your session expires in {seconds} second.": "Uw sessie verloopt over {seconds} seconde.",
         "{count} subscriptions closed. The withdrawal is recorded.": "{count} inschrijvingen beëindigd. De afmelding is geregistreerd.",
-        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} inschrijving beëindigd. De afmelding is geregistreerd.","{count} inschrijvingen beëindigd. De afmelding is geregistreerd."]
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} inschrijving beëindigd. De afmelding is geregistreerd.","{count} inschrijvingen beëindigd. De afmelding is geregistreerd."],
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
     },
     "nplurals=2; plural=(n != 1);"
 )

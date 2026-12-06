@@ -226,9 +226,11 @@ class CtiControllerTest extends TestCase {
 	}//end testASavedConfigReportsTheCheck()
 
 	/**
-	 * A save that stored nothing reports nothing: there is no new platform to check.
+	 * A save that stored nothing reports nothing (there is no new platform to
+	 * check) and answers 422, so the form does not claim it was saved.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
 	 *
 	 * @return void
 	 */
@@ -240,7 +242,10 @@ class CtiControllerTest extends TestCase {
 		$reports = $this->createMock(originalClassName: ConnectionReportService::class);
 		$reports->expects($this->never())->method('reportCtiCheck');
 
-		$this->controller(service: $service, uid: 'admin', reports: $reports, groupManager: $this->adminGroupManager())->updateConfig();
+		$response = $this->controller(service: $service, uid: 'admin', reports: $reports, groupManager: $this->adminGroupManager())->updateConfig();
+
+		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $response->getStatus());
+		$this->assertArrayHasKey(key: 'error', array: $response->getData());
 	}//end testAFailedSaveReportsNothing()
 
 	// ------------------------------------------------------------------
@@ -552,7 +557,7 @@ class CtiControllerTest extends TestCase {
 		$response = $this->controller($service, null)->webhook('nope');
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
-		$this->assertArrayHasKey('error', $response->getData());
+		$this->assertArrayHasKey(key: 'error', array: $response->getData());
 	}//end testWebhookReturns404ForAnUnknownPlatform()
 
 	/**
@@ -571,7 +576,7 @@ class CtiControllerTest extends TestCase {
 
 		$response = $this->controller($service, null)->webhook('callvoip');
 
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $response->getStatus());
 		$this->assertSame(
 			['error' => 'Invalid webhook signature', 'logged' => true],
 			$response->getData()
@@ -650,7 +655,7 @@ class CtiControllerTest extends TestCase {
 		$response = $this->controller($service, null)->webhook('callvoip');
 
 		$this->assertSame(0, $writes, 'a wrongly-signed delivery wrote a ticket');
-		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $response->getStatus());
 		$this->assertSame(
 			['error' => 'Invalid webhook signature', 'logged' => true],
 			$response->getData()
