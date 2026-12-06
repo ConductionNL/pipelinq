@@ -181,17 +181,20 @@ describe('the header, as DqCase draws it', () => {
 })
 
 describe('the status actions', () => {
-	// Status changes only: Assign to me is an api-call too, but it sets the
-	// assignee through pipelinq's own endpoint and leaves the status alone.
+	// Status changes only: Assign to me runs the ticket schema's declared
+	// assign-to-me through OpenRegister and leaves the status alone.
 	const transitions = simple.headerActions.filter(
 		(action) => action.type === 'api-call' && action.url.endsWith('/transition'),
 	)
 
-	it('include Assign to me, which changes no status', () => {
+	it('include Assign to me, OpenRegister\'s declared action, which changes no status', () => {
 		expect(actionsById['assign-to-me']).toMatchObject({
-			type: 'api-call',
-			url: '/apps/pipelinq/api/tickets/@objectId/assign-to-me',
+			type: 'object-action',
+			action: 'assign-to-me',
 		})
+		// No errorMessage: a refusal shows OpenRegister's reason.
+		expect(actionsById['assign-to-me'].url).toBeUndefined()
+		expect(actionsById['assign-to-me'].errorMessage).toBeUndefined()
 	})
 
 	it('are transitions of the ticket lifecycle, posted to the transition endpoint', () => {

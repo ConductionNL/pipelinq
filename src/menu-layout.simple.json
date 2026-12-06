@@ -565,14 +565,12 @@
 				"headerActions": [
 					{
 						"id": "assign-to-me",
-						"type": "api-call",
+						"type": "object-action",
+						"action": "assign-to-me",
 						"group": "Status",
 						"label": "Assign to me",
 						"icon": "AccountArrowLeftOutline",
-						"url": "/apps/pipelinq/api/tickets/@objectId/assign-to-me",
-						"method": "POST",
-						"successMessage": "Assigned to you. It is on your My Work now.",
-						"errorMessage": "Could not assign this ticket to you."
+						"successMessage": "Assigned to you. It is on your My Work now."
 					},
 					{
 						"id": "web-chat-take",
