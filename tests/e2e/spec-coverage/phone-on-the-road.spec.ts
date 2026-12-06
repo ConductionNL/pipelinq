@@ -10,7 +10,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { gotoAppRoute } from '../helpers/pipelinq.ts'
+import { gotoAppRoute, openActionsOverflow } from '../helpers/pipelinq.ts'
 
 test.use({ viewport: { width: 390, height: 844 } })
 
@@ -200,9 +200,13 @@ test('lead detail and the board do not scroll sideways at phone width', async ({
 	)
 	if (lead) {
 		await gotoAppRoute(page, `/leads/${lead}`)
-		await expect(page.locator('[data-testid="log-visit-button"]')).toBeVisible({
+		// Board PqLead keeps Log contact moment, Send reminder and Record
+		// acceptance on the header and puts Log a visit under its More menu.
+		await openActionsOverflow(page)
+		await expect(page.getByRole('menuitem', { name: 'Log a visit' })).toBeVisible({
 			timeout: 20000,
 		})
+		await page.keyboard.press('Escape')
 		await expectNoHorizontalScroll(page)
 	}
 	await gotoAppRoute(page, '/pipeline')
