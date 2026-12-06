@@ -150,7 +150,7 @@ class LandingPageEventSignupEdgesTest extends TestCase {
 			['form' => 'form-1', 'reason' => 'index down']
 		);
 		$listener = new LandingPageFormSubmittedListener(
-			$this->createMock(SystemObjectStoreInterface::class),
+			$this->createMock(originalClassName: SystemObjectStoreInterface::class),
 			$this->createMock(CampaignServiceInterface::class),
 			$touchpoints,
 			$logger
