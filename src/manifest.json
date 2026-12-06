@@ -1792,6 +1792,7 @@
 								{
 									"key": "status",
 									"label": "Status",
+									"formatter": "enumLabel",
 									"widget": "badge",
 									"widgetProps": {
 										"colorMap": {
@@ -1806,6 +1807,7 @@
 								{
 									"key": "priority",
 									"label": "Priority",
+									"formatter": "enumLabel",
 									"widget": "badge",
 									"widgetProps": {
 										"colorMap": {
@@ -3289,7 +3291,19 @@
 									"chat": "chat",
 									"social_media": "social media",
 									"balie": "desk",
-									"portal": "Mijn Zuiddrecht"
+									"portal": "Mijn Zuiddrecht",
+									"telefoon": "Phone",
+									"counter": "Counter",
+									"web": "Web form",
+									"website": "Web form",
+									"web-form": "Web form",
+									"brief": "Letter",
+									"letter": "Letter",
+									"post": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp",
+									"social": "Social media"
 								},
 								"direction": {
 									"inbound": "inbound",
@@ -11887,7 +11901,14 @@
 									"chat": "Chat",
 									"post": "Letter",
 									"brief": "Letter",
-									"social": "Social media"
+									"social": "Social media",
+									"counter": "Counter",
+									"website": "Web form",
+									"web-form": "Web form",
+									"letter": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp"
 								}
 							},
 							"emptyText": "Nothing of yours is due today"
@@ -11975,7 +11996,14 @@
 									"chat": "Chat",
 									"post": "Letter",
 									"brief": "Letter",
-									"social": "Social media"
+									"social": "Social media",
+									"counter": "Counter",
+									"website": "Web form",
+									"web-form": "Web form",
+									"letter": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp"
 								}
 							},
 							"emptyText": "Nothing waits on you"
@@ -12063,7 +12091,14 @@
 									"chat": "Chat",
 									"post": "Letter",
 									"brief": "Letter",
-									"social": "Social media"
+									"social": "Social media",
+									"counter": "Counter",
+									"website": "Web form",
+									"web-form": "Web form",
+									"letter": "Letter",
+									"visit": "Visit",
+									"sms": "SMS",
+									"whatsapp": "WhatsApp"
 								}
 							},
 							"emptyText": "Nothing waits on a customer"
