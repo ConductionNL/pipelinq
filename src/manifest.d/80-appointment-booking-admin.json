@@ -306,6 +306,7 @@
 				"showTitleIcon": false,
 				"headerButtons": [ { "action": "export", "label": "Download", "icon": "Download" } ],
 				"rowTitle": "plain",
+				"_columnWidthsNote": "The status, location and handler columns carry the widths their content needs (board PqAppointments: 179, 162, 149); the fitted board table otherwise split the card evenly and cut the status pill ('Wacht op aanbetaling', live-pipelinq-2, 6 Dec 2026). The other columns share what is left.",
 				"footerNote": "Customers book appointments in the portal. Open one to reschedule or cancel it.",
 				"quickFilters": [
 					{ "label": "Today", "activeLabel": "Period: today", "filter": { "startAt[gte]": "@today", "startAt[lt]": "@today+1d" }, "showCount": true },
@@ -317,9 +318,9 @@
 					{ "key": "startAt", "label": "When", "formatter": "bookingWhen", "secondary": "{startAt|weekday:today}", "cellClass": "cn-cell--strong" },
 					{ "key": "customerId", "label": "With whom", "formatter": "bookingCustomerName" },
 					{ "key": "subject", "label": "About", "secondary": "{source}", "cellClass": "cn-cell--strong" },
-					{ "key": "location", "label": "Location or desk" },
-					{ "key": "assignee", "label": "Handler", "formatter": "userDisplayName", "widget": "avatar", "widgetProps": { "user": true, "size": 28, "tone": "neutral" } },
-					{ "key": "status", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "confirmed": "success", "completed": "primary", "no-show": "error", "pending-deposit": "warning", "cancelled-by-customer": "default", "cancelled-by-business": "default", "rescheduled": "default" } } }
+					{ "key": "location", "width": "163px", "label": "Location or desk" },
+					{ "key": "assignee", "width": "155px", "label": "Handler", "formatter": "userDisplayName", "widget": "avatar", "widgetProps": { "user": true, "size": 28, "tone": "neutral" } },
+					{ "key": "status", "width": "181px", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "confirmed": "success", "completed": "primary", "no-show": "error", "pending-deposit": "warning", "cancelled-by-customer": "default", "cancelled-by-business": "default", "rescheduled": "default" } } }
 				],
 				"actions": [
 					{ "id": "view", "label": "Open", "icon": "Eye", "handler": "navigate", "route": "BookingDetail" }

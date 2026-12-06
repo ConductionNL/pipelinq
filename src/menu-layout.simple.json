@@ -4347,6 +4347,7 @@
 				"footerNote": "A shift is closed with a blind count. The difference is checked against the margin.",
 				"sortKey": "floatAt",
 				"sortOrder": "desc",
+				"_columnWidthsNote": "The cashier, status, opening float and difference columns carry the widths their content needs; the fitted board table otherwise gave every column 111px and cut the status pills ('Buiten de marge', 'Goedgekeurd'), a negative difference and the cashier's name (live-pipelinq-2, 6 Dec 2026). The other columns share what is left.",
 				"columns": [
 					{
 						"key": "reference",
@@ -4356,11 +4357,13 @@
 					{
 						"key": "operator",
 						"label": "Cashier",
+						"width": "150px",
 						"formatter": "userDisplayName"
 					},
 					{
 						"key": "status",
 						"label": "Status",
+						"width": "158px",
 						"formatter": "enumText",
 						"widget": "badge",
 						"widgetProps": {
@@ -4391,6 +4394,7 @@
 					{
 						"key": "floatAmount",
 						"label": "Opening float",
+						"width": "100px",
 						"formatter": "objectCurrency",
 						"formatterOptions": {
 							"decimals": 2
@@ -4408,6 +4412,7 @@
 					{
 						"key": "difference",
 						"label": "Difference",
+						"width": "100px",
 						"align": "right",
 						"formatter": "objectCurrency",
 						"formatterOptions": {
