@@ -33,6 +33,7 @@ let form
 
 beforeAll(async () => {
 	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+	globalThis.n = (app, one, other, count, vars = {}) => (count === 1 ? one : other).replace('%n', String(count)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 	form = (await import('../../src/views/pos/PosTransactionForm.vue')).default
 }, 60000)
 
