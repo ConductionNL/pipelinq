@@ -187,9 +187,11 @@ export default {
 					'crm-request',
 				)
 				this.messageType = 'success'
-				this.message = this.t(
+				this.message = this.n(
 					'pipelinq',
-					'{count} subscription(s) closed. The withdrawal is recorded.',
+					'{count} subscription closed. The withdrawal is recorded.',
+					'{count} subscriptions closed. The withdrawal is recorded.',
+					result.count || 0,
 					{ count: result.count || 0 },
 				)
 				this.$emit('changed')

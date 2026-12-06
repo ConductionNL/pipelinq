@@ -96,9 +96,11 @@ function syncedMessage(result) {
 				'Already sent — Shillinq returned the existing draft invoice {number}.',
 				{ number: result.invoiceNumber },
 			)
-		: t(
+		: n(
 				'pipelinq',
+				'Sent to billing — draft invoice {number} created ({count} entry).',
 				'Sent to billing — draft invoice {number} created ({count} entries).',
+				result.entryCount,
 				{
 					number: result.invoiceNumber,
 					count: result.entryCount,

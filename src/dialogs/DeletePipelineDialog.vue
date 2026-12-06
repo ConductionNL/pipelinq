@@ -9,9 +9,11 @@
 		</p>
 		<p v-if="affectedCount > 0" class="delete-warning">
 			{{
-				t(
+				n(
 					'pipelinq',
+					'{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.',
 					'{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.',
+					affectedCount,
 					{ count: affectedCount },
 				)
 			}}
@@ -20,9 +22,11 @@
 			v-if="pipeline.stages && pipeline.stages.length > 0"
 			class="delete-warning">
 			{{
-				t(
+				n(
 					'pipelinq',
+					'This pipeline has {count} stage. All stage configuration will be lost.',
 					'This pipeline has {count} stages. All stage configuration will be lost.',
+					pipeline.stages.length,
 					{ count: pipeline.stages.length },
 				)
 			}}

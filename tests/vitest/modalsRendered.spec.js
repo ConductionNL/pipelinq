@@ -282,14 +282,14 @@ describe('SubscriptionManageModal', () => {
 		await wrapper.findAll('.subscription-manage__row')[0].find('button').trigger('click')
 		await flushPromises()
 		expect(mailing.unsubscribeContact).toHaveBeenCalledWith('c-1', 'newsletter', 'crm-request')
-		expect(wrapper.find('.note--success').text()).toBe('1 subscription(s) closed. The withdrawal is recorded.')
+		expect(wrapper.find('.note--success').text()).toBe('1 subscription closed. The withdrawal is recorded.')
 		expect(wrapper.emitted('changed')).toHaveLength(1)
 
 		mailing.unsubscribeContact.mockResolvedValueOnce({})
 		await button(wrapper, 'Remove from every list').trigger('click')
 		await flushPromises()
 		expect(mailing.unsubscribeContact).toHaveBeenLastCalledWith('c-1', '', 'crm-request')
-		expect(wrapper.find('.note--success').text()).toBe('0 subscription(s) closed. The withdrawal is recorded.')
+		expect(wrapper.find('.note--success').text()).toBe('0 subscriptions closed. The withdrawal is recorded.')
 
 		mailing.unsubscribeContact.mockRejectedValueOnce(new Error('500'))
 		await button(wrapper, 'Remove from every list').trigger('click')

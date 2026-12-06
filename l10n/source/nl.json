@@ -4973,7 +4973,6 @@
             "{count} zoekopdracht tussen {from} en {to}",
             "{count} zoekopdrachten tussen {from} en {to}"
         ],
-        "{count} subscription(s) closed. The withdrawal is recorded.": "{count} inschrijving(en) beëindigd. De afmelding is geregistreerd.",
         "{days}d ago": "{days}d geleden",
         "{durationMinutes} minutes": "{durationMinutes} minuten",
         "{durationMinutes} minutes · {price|currency}": "{durationMinutes} minuten · {price|currency}",
@@ -11030,6 +11029,52 @@
         "{points} points": "{points} punten",
         "%n matching agent at capacity": "%n passende agent op volledige capaciteit",
         "%n matching agents at capacity": "%n passende agenten op volledige capaciteit",
+        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": [
+            "Verzonden naar facturering — conceptfactuur {number} aangemaakt ({count} regel).",
+            "Verzonden naar facturering — conceptfactuur {number} aangemaakt ({count} regels)."
+        ],
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": [
+            "Deze pipeline heeft {count} fase. Alle faseconfiguratie gaat verloren.",
+            "Deze pipeline heeft {count} fasen. Alle faseconfiguratie gaat verloren."
+        ],
+        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": [
+            "Uw sessie verloopt over {seconds} seconde.",
+            "Uw sessie verloopt over {seconds} seconden."
+        ],
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": [
+            "{count} item gebruikt momenteel \"{name}\". Het behoudt zijn waarde, maar deze is niet meer beschikbaar voor nieuwe items.",
+            "{count} items gebruiken momenteel \"{name}\". Ze behouden hun waarde, maar deze is niet meer beschikbaar voor nieuwe items."
+        ],
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": [
+            "{count} lead of verzoek staat op deze pipeline. Het wordt van de pipeline verwijderd maar niet gewist.",
+            "{count} leads/verzoeken staan op deze pipeline. Ze worden van de pipeline verwijderd maar niet gewist."
+        ],
+        "_after this sale {points} point left_::_after this sale {points} points left_": [
+            "na deze verkoop {points} punt over",
+            "na deze verkoop {points} punten over"
+        ],
+        "_{name} has {points} point_::_{name} has {points} points_": [
+            "{name} heeft {points} punt",
+            "{name} heeft {points} punten"
+        ],
+        "_{points} point is {amount}_::_{points} points is {amount}_": [
+            "{points} punt is {amount}",
+            "{points} punten is {amount}"
+        ],
+        "{name} has {points} point": "{name} heeft {points} punt",
+        "{points} point is {amount}": "{points} punt is {amount}",
+        "after this sale {points} point left": "na deze verkoop {points} punt over",
+        "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.": "{count} lead of verzoek staat op deze pipeline. Het wordt van de pipeline verwijderd maar niet gewist.",
+        "This pipeline has {count} stage. All stage configuration will be lost.": "Deze pipeline heeft {count} fase. Alle faseconfiguratie gaat verloren.",
+        "{count} subscription closed. The withdrawal is recorded.": "{count} inschrijving beëindigd. De afmelding is geregistreerd.",
+        "Sent to billing — draft invoice {number} created ({count} entry).": "Verzonden naar facturering — conceptfactuur {number} aangemaakt ({count} regel).",
+        "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.": "{count} item gebruikt momenteel \"{name}\". Het behoudt zijn waarde, maar deze is niet meer beschikbaar voor nieuwe items.",
+        "Your session expires in {seconds} second.": "Uw sessie verloopt over {seconds} seconde.",
+        "{count} subscriptions closed. The withdrawal is recorded.": "{count} inschrijvingen beëindigd. De afmelding is geregistreerd.",
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": [
+            "{count} inschrijving beëindigd. De afmelding is geregistreerd.",
+            "{count} inschrijvingen beëindigd. De afmelding is geregistreerd."
+        ],
         "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
     }
 }

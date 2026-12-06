@@ -366,7 +366,16 @@ OC.L10N.register(
         "_%n follow-up_::_%n follow-ups_": ["%n follow-up","%n follow-ups"],
         "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
         "_{count} recipient_::_{count} recipients_": ["{count} recipient","{count} recipients"],
-        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} card updated","{when}, {count} cards updated"]
+        "_{when}, {count} card updated_::_{when}, {count} cards updated_": ["{when}, {count} card updated","{when}, {count} cards updated"],
+        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": ["Sent to billing — draft invoice {number} created ({count} entry).","Sent to billing — draft invoice {number} created ({count} entries)."],
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": ["This pipeline has {count} stage. All stage configuration will be lost.","This pipeline has {count} stages. All stage configuration will be lost."],
+        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": ["Your session expires in {seconds} second.","Your session expires in {seconds} seconds."],
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": ["{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.","{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items."],
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": ["{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.","{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."],
+        "_after this sale {points} point left_::_after this sale {points} points left_": ["after this sale {points} point left","after this sale {points} points left"],
+        "_{name} has {points} point_::_{name} has {points} points_": ["{name} has {points} point","{name} has {points} points"],
+        "_{points} point is {amount}_::_{points} points is {amount}_": ["{points} point is {amount}","{points} points is {amount}"],
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."]
     },
     "nplurals=2; plural=(n != 1);"
 )

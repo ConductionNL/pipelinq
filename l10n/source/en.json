@@ -5025,7 +5025,6 @@
             "{count} query between {from} and {to}",
             "{count} queries between {from} and {to}"
         ],
-        "{count} subscription(s) closed. The withdrawal is recorded.": "{count} subscription(s) closed. The withdrawal is recorded.",
         "{days}d ago": "{days}d ago",
         "{durationMinutes} minutes": "{durationMinutes} minutes",
         "{durationMinutes} minutes · {price|currency}": "{durationMinutes} minutes · {price|currency}",
@@ -11024,6 +11023,52 @@
         "{points} points": "{points} points",
         "%n matching agent at capacity": "%n matching agent at capacity",
         "%n matching agents at capacity": "%n matching agents at capacity",
+        "_Sent to billing — draft invoice {number} created ({count} entry)._::_Sent to billing — draft invoice {number} created ({count} entries)._": [
+            "Sent to billing — draft invoice {number} created ({count} entry).",
+            "Sent to billing — draft invoice {number} created ({count} entries)."
+        ],
+        "_This pipeline has {count} stage. All stage configuration will be lost._::_This pipeline has {count} stages. All stage configuration will be lost._": [
+            "This pipeline has {count} stage. All stage configuration will be lost.",
+            "This pipeline has {count} stages. All stage configuration will be lost."
+        ],
+        "_Your session expires in {seconds} second._::_Your session expires in {seconds} seconds._": [
+            "Your session expires in {seconds} second.",
+            "Your session expires in {seconds} seconds."
+        ],
+        "_{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items._::_{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items._": [
+            "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.",
+            "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items."
+        ],
+        "_{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted._::_{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted._": [
+            "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.",
+            "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted."
+        ],
+        "_after this sale {points} point left_::_after this sale {points} points left_": [
+            "after this sale {points} point left",
+            "after this sale {points} points left"
+        ],
+        "_{name} has {points} point_::_{name} has {points} points_": [
+            "{name} has {points} point",
+            "{name} has {points} points"
+        ],
+        "_{points} point is {amount}_::_{points} points is {amount}_": [
+            "{points} point is {amount}",
+            "{points} points is {amount}"
+        ],
+        "{name} has {points} point": "{name} has {points} point",
+        "{points} point is {amount}": "{points} point is {amount}",
+        "after this sale {points} point left": "after this sale {points} point left",
+        "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.": "{count} lead or request is on this pipeline. It will be removed from the pipeline but not deleted.",
+        "This pipeline has {count} stage. All stage configuration will be lost.": "This pipeline has {count} stage. All stage configuration will be lost.",
+        "{count} subscription closed. The withdrawal is recorded.": "{count} subscription closed. The withdrawal is recorded.",
+        "Sent to billing — draft invoice {number} created ({count} entry).": "Sent to billing — draft invoice {number} created ({count} entry).",
+        "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.": "{count} item currently uses \"{name}\". It will retain its value, but it will no longer be available for new items.",
+        "Your session expires in {seconds} second.": "Your session expires in {seconds} second.",
+        "{count} subscriptions closed. The withdrawal is recorded.": "{count} subscriptions closed. The withdrawal is recorded.",
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": [
+            "{count} subscription closed. The withdrawal is recorded.",
+            "{count} subscriptions closed. The withdrawal is recorded."
+        ],
         "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
     }
 }
