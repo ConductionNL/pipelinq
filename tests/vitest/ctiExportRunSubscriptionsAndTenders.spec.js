@@ -59,7 +59,7 @@ const { default: AddTenderDialog } = await import('../../src/modals/AddTenderDia
  * @return {object} The context.
  */
 function context(comp, props = {}, extra = {}) {
-	const ctx = { $emit: vi.fn(), $router: { push: vi.fn() }, t: globalThis.t, ...props, ...extra }
+	const ctx = { $emit: vi.fn(), $router: { push: vi.fn() }, t: globalThis.t, n: globalThis.n, ...props, ...extra }
 	for (const [name, fn] of Object.entries(comp.methods || {})) {
 		ctx[name] = fn.bind(ctx)
 	}
@@ -175,9 +175,9 @@ describe('SubscriptionManageModal', () => {
 		const m = modal()
 		mailing.unsubscribeContact.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({})
 		await m.removeOne({ listId: 'news' })
-		expect([mailing.unsubscribeContact.mock.calls[0], m.message, m.messageType]).toEqual([['c1', 'news', 'crm-request'], '1 subscription(s) closed. The withdrawal is recorded.', 'success'])
+		expect([mailing.unsubscribeContact.mock.calls[0], m.message, m.messageType]).toEqual([['c1', 'news', 'crm-request'], '1 subscription closed. The withdrawal is recorded.', 'success'])
 		await m.removeAll()
-		expect([mailing.unsubscribeContact.mock.calls[1], m.message, m.$emit.mock.calls.length]).toEqual([['c1', '', 'crm-request'], '0 subscription(s) closed. The withdrawal is recorded.', 2])
+		expect([mailing.unsubscribeContact.mock.calls[1], m.message, m.$emit.mock.calls.length]).toEqual([['c1', '', 'crm-request'], '0 subscriptions closed. The withdrawal is recorded.', 2])
 		mailing.unsubscribeContact.mockRejectedValueOnce(new Error('x'))
 		await m.removeAll()
 		expect([m.message, m.messageType, m.busy, m.$emit.mock.calls.length]).toEqual(['That did not work. Nothing was changed.', 'error', false, 2])
