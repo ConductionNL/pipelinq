@@ -545,9 +545,32 @@
 		},
 		{
 			"id": "ClientDetail",
-			"_note": "Boards PqCustomer and PqOrganisation draw no follow row under the header, as DqContact and DqOrganisation (openspec/changes/client-contact-follow-row-off). The full profile keeps it.",
+			"_note": "Boards PqCustomer and PqOrganisation draw no follow row under the header, as DqContact and DqOrganisation (openspec/changes/client-contact-follow-row-off). The full profile keeps it. The breadcrumb leads back to the list the record belongs to: board PqOrganisation draws 'Organisaties / Buurtvereniging Oost', PqCustomer 'Inwoners en bedrijven / Sanne de Vries' (live-pipelinq-2, 6 Dec 2026: an organisation led back to Inwoners en bedrijven).",
 			"config": {
-				"follow": false
+				"follow": false,
+				"breadcrumb": [
+					{
+						"label": "Organisations",
+						"route": "Clients",
+						"query": {
+							"type": "organization"
+						},
+						"visibleWhen": {
+							"field": "type",
+							"op": "eq",
+							"value": "organization"
+						}
+					},
+					{
+						"label": "Residents and businesses",
+						"route": "Clients",
+						"visibleWhen": {
+							"field": "type",
+							"op": "neq",
+							"value": "organization"
+						}
+					}
+				]
 			}
 		},
 		{
