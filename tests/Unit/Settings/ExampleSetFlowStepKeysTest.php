@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-set-flows-pass-the-publish-gate/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md#requirement-example-set-flows-publish-on-install
  */
 
 declare(strict_types=1);
