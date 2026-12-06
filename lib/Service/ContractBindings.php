@@ -247,6 +247,7 @@ use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyInvitationSenderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
@@ -319,6 +320,7 @@ use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\PreferenceCentreService;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore;
 use OCA\Pipelinq\Service\Marketing\WeeklyReviewService;
 use OCA\Pipelinq\Service\Matomo\ReportingMatomoReader;
 use OCA\Pipelinq\Service\Mdm\MdmObjectRepository;
@@ -432,6 +434,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(CashShiftServiceInterface::class, CashShiftService::class);
 		$context->registerServiceAlias(CashShiftSummaryServiceInterface::class, CashShiftSummaryService::class);
 		$context->registerServiceAlias(ChannelProviderRepositoryInterface::class, ChannelProviderRepository::class);
+		$this->registerObjectStoreContracts(context: $context);
 		$this->registerClientContracts(context: $context);
 		$this->registerMyWorkContracts(context: $context);
 		$this->registerTelephonyContracts(context: $context);
@@ -445,7 +448,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(ConsentMigrationServiceInterface::class, ConsentMigrationService::class);
 		$context->registerServiceAlias(ConsentServiceInterface::class, ConsentService::class);
 		$context->registerServiceAlias(ContactCaptureServiceInterface::class, ContactCaptureService::class);
-		$context->registerServiceAlias(ConfiguredListObjectStoreInterface::class, ListObjectStore::class);
 		$context->registerServiceAlias(ContactPhotoReaderInterface::class, ContactPhotoReader::class);
 		$context->registerServiceAlias(ContactMomentFilingServiceInterface::class, ContactMomentFilingService::class);
 		$context->registerServiceAlias(ContactSyncServiceInterface::class, ContactSyncService::class);
@@ -506,7 +508,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(LeadRotationServiceInterface::class, LeadRotationService::class);
 		$context->registerServiceAlias(LetterLogInterface::class, LetterLog::class);
 		$context->registerServiceAlias(LineRollUpInterface::class, LineRollUp::class);
-		$context->registerServiceAlias(ListObjectStoreInterface::class, ListObjectStore::class);
 		$context->registerServiceAlias(LogiusConnectorInterface::class, LogiusConnector::class);
 		$context->registerServiceAlias(LoyaltyAccountServiceInterface::class, LoyaltyAccountService::class);
 		$context->registerServiceAlias(LoyaltyEngineServiceInterface::class, LoyaltyEngineService::class);
@@ -635,6 +636,22 @@ final class ContractBindings {
 		$context->registerServiceAlias(ZrcClientInterface::class, ZrcClient::class);
 		$context->registerServiceAlias(ZtcClientInterface::class, ZtcClient::class);
 	}//end register()
+
+	/**
+	 * Alias the register-scoped object store contracts: the session-free store,
+	 * and the store that runs as the system account with access checks on.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerObjectStoreContracts(IRegistrationContext $context): void {
+		$context->registerServiceAlias(ConfiguredListObjectStoreInterface::class, ListObjectStore::class);
+		$context->registerServiceAlias(ListObjectStoreInterface::class, ListObjectStore::class);
+		$context->registerServiceAlias(SystemObjectStoreInterface::class, SystemAccountObjectStore::class);
+	}//end registerObjectStoreContracts()
 
 	/**
 	 * Alias the client contracts to their implementations.
