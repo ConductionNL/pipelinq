@@ -2589,7 +2589,10 @@
         "No actions configured.": "No actions configured.",
         "No active billing categories found": "No active billing categories found",
         "No activities yet": "No activities yet",
-        "No activity for over {days} days": "No activity for over {days} days",
+        "_No activity for over {days} day_::_No activity for over {days} days_": [
+            "No activity for over {days} day",
+            "No activity for over {days} days"
+        ],
         "No agent data available": "No agent data available",
         "No agents with matching skills": "No agents with matching skills",
         "No aging data": "No aging data",
@@ -4955,7 +4958,10 @@
         "logged": "logged",
         "mTLS Certificaat": "mTLS Certificate",
         "mTLS Certificate": "mTLS Certificate",
-        "matching agent(s) at capacity": "matching agent(s) at capacity",
+        "_%n matching agent at capacity_::_%n matching agents at capacity_": [
+            "%n matching agent at capacity",
+            "%n matching agents at capacity"
+        ],
         "max {n}": "max {n}",
         "max {n} items": "max {n} items",
         "Max. employees": "Max. employees",
@@ -5015,7 +5021,10 @@
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "{count} matching agent(s) at capacity": "{count} matching agent(s) at capacity",
         "{count} minute(s)": "{count} minute(s)",
-        "{count} queries between {from} and {to}": "{count} queries between {from} and {to}",
+        "_{count} query between {from} and {to}_::_{count} queries between {from} and {to}_": [
+            "{count} query between {from} and {to}",
+            "{count} queries between {from} and {to}"
+        ],
         "{count} subscription(s) closed. The withdrawal is recorded.": "{count} subscription(s) closed. The withdrawal is recorded.",
         "{days}d ago": "{days}d ago",
         "{durationMinutes} minutes": "{durationMinutes} minutes",
@@ -9101,7 +9110,10 @@
         "Customer page": "Customer page",
         "No customer in this call yet.": "No customer in this call yet.",
         "Results of your sends": "Results of your sends",
-        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} recipients",
+        "_Variant A {a}%, variant B {b}% · {count} recipient_::_Variant A {a}%, variant B {b}% · {count} recipients_": [
+            "Variant A {a}%, variant B {b}% · {count} recipient",
+            "Variant A {a}%, variant B {b}% · {count} recipients"
+        ],
         "Higher click rate": "Higher click rate",
         "Subject: {subject}": "Subject: {subject}",
         "Variant A {a} click rate, variant B {b} click rate": "Variant A {a} click rate, variant B {b} click rate",
@@ -9236,11 +9248,17 @@
         "VAT {rate}% (base {base})": "VAT {rate}% (base {base})",
         "after this sale {points} points left": "after this sale {points} points left",
         "balance after this sale {amount}": "balance after this sale {amount}",
-        "loyalty {points} points": "loyalty {points} points",
+        "_loyalty {points} point_::_loyalty {points} points_": [
+            "loyalty {points} point",
+            "loyalty {points} points"
+        ],
         "valid until {date}": "valid until {date}",
         "{name} has {points} points": "{name} has {points} points",
         "{name}, latest {count} transactions": "{name}, latest {count} transactions",
-        "{points} points": "{points} points",
+        "_{points} point_::_{points} points_": [
+            "{points} point",
+            "{points} points"
+        ],
         "{points} points is {amount}": "{points} points is {amount}",
         "Preview of the receipt": "Preview of the receipt",
         "Receipt notes": "Receipt notes",
@@ -9691,7 +9709,10 @@
         "Give a reason for every fixed rate.": "Give a reason for every fixed rate.",
         "Mark a rate as out of date after (days)": "Mark a rate as out of date after (days)",
         "No rate, counted at face value": "No rate, counted at face value",
-        "Older than {days} days": "Older than {days} days",
+        "_Older than {days} day_::_Older than {days} days_": [
+            "Older than {days} day",
+            "Older than {days} days"
+        ],
         "out of date": "out of date",
         "Rate is out of date": "Rate is out of date",
         "Refresh rate": "Refresh rate",
@@ -10988,6 +11009,20 @@
         "{count} recipient": "{count} recipient",
         "{count} recipients": "{count} recipients",
         "{when}, {count} card updated": "{when}, {count} card updated",
-        "{when}, {count} cards updated": "{when}, {count} cards updated"
+        "{when}, {count} cards updated": "{when}, {count} cards updated",
+        "Older than {days} day": "Older than {days} day",
+        "Older than {days} days": "Older than {days} days",
+        "No activity for over {days} day": "No activity for over {days} day",
+        "No activity for over {days} days": "No activity for over {days} days",
+        "{count} query between {from} and {to}": "{count} query between {from} and {to}",
+        "{count} queries between {from} and {to}": "{count} queries between {from} and {to}",
+        "Variant A {a}%, variant B {b}% · {count} recipient": "Variant A {a}%, variant B {b}% · {count} recipient",
+        "Variant A {a}%, variant B {b}% · {count} recipients": "Variant A {a}%, variant B {b}% · {count} recipients",
+        "loyalty {points} point": "loyalty {points} point",
+        "loyalty {points} points": "loyalty {points} points",
+        "{points} point": "{points} point",
+        "{points} points": "{points} points",
+        "%n matching agent at capacity": "%n matching agent at capacity",
+        "%n matching agents at capacity": "%n matching agents at capacity"
     }
 }

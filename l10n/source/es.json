@@ -1146,7 +1146,10 @@
         "No SLA": "Sin ANS",
         "No actions configured.": "No hay acciones configuradas.",
         "No active billing categories found": "No se han encontrado categorías de facturación activas",
-        "No activity for over {days} days": "Sin actividad durante más de {days} días",
+        "_No activity for over {days} day_::_No activity for over {days} days_": [
+            "Sin actividad durante más de {days} día",
+            "Sin actividad durante más de {days} días"
+        ],
         "No agent data available": "No hay datos de agentes disponibles",
         "No agents with matching skills": "No hay agentes con competencias coincidentes",
         "No aging data": "No hay datos de antigüedad",

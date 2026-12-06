@@ -604,7 +604,7 @@ export default {
 				parts.push(this.selectedCustomer.email)
 			}
 			if (this.loyalty) {
-				parts.push(t('pipelinq', 'loyalty {points} points', { points: this.loyalty.balance }))
+				parts.push(this.n('pipelinq', 'loyalty {points} point', 'loyalty {points} points', this.loyalty.balance, { points: this.loyalty.balance }))
 			}
 			return parts.join(' · ')
 		},
@@ -1074,7 +1074,7 @@ export default {
 			if (split.points > 0 && this.loyalty) {
 				try {
 					await axios.post(generateUrl(`/apps/pipelinq/api/loyalty/accounts/${encodeURIComponent(this.loyalty.accountId)}/pay`), { points: split.points, posTransactionId: txId })
-					parts.push({ kind: 'points', amount: split.pointsValue, reference: t('pipelinq', '{points} points', { points: split.points }) })
+					parts.push({ kind: 'points', amount: split.pointsValue, reference: this.n('pipelinq', '{points} point', '{points} points', split.points, { points: split.points }) })
 				} catch {
 					showError(t('pipelinq', 'The loyalty points could not be spent.'))
 				}
