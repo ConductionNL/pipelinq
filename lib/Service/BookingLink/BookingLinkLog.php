@@ -25,7 +25,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IConfig;
 /**
  * Records and lists the bookings made through a user's booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkLog {
 
@@ -103,7 +103,7 @@ class BookingLinkLog {
 	 *
 	 * @return string The booking's reference: 32 random hexadecimal characters.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function record(string $owner, array $booking): string {
 		$channel = (string)($booking['channel'] ?? '');
@@ -136,7 +136,7 @@ class BookingLinkLog {
 	 *
 	 * @return array<string, string>|null The booking: start, end, name, channel, subject, status, ref and uid.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function find(string $owner, string $ref): ?array {
 		if (self::wellFormedRef(ref: $ref) === false) {
@@ -160,7 +160,7 @@ class BookingLinkLog {
 	 *
 	 * @return bool False when the list holds no such booking, or it was cancelled already.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function markCancelled(string $owner, string $ref): bool {
 		if (self::wellFormedRef(ref: $ref) === false) {
@@ -188,7 +188,7 @@ class BookingLinkLog {
 	 *
 	 * @return array<int, array{start: string, end: string, name: string, channel: string, subject: string, status: string}> The bookings.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function recent(string $owner): array {
 		$entries = array_map(

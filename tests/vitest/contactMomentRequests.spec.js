@@ -3,7 +3,7 @@
 
 /**
  * A contact moment is filed on an open request
- * (openspec/changes/specify-capability-rows/specs/contactmomenten/spec.md).
+ * (openspec/specs/contactmomenten/spec.md).
  */
 
 import { describe, expect, it } from 'vitest'

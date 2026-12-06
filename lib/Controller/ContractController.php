@@ -146,7 +146,7 @@ class ContractController extends Controller {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
 	private function withContractDefaults(array $body, string $uid): array {
 		if (trim((string)($body['ownerId'] ?? '')) === '') {
@@ -168,7 +168,7 @@ class ContractController extends Controller {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
 	private function withTermDefaults(array $body): array {
 		if (trim((string)($body['startDate'] ?? '')) === '') {

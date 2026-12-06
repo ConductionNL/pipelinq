@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+ * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Makes the next occurrence of a repeating task when it comes due.
  *
- * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+ * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
  */
 class TaskRecurrence implements TaskRecurrenceInterface {
 	use ResultToArray;
@@ -87,7 +87,7 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 *
 	 * @return int How many occurrences were made.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	#[Override]
 	public function run(?DateTimeImmutable $now=null): int {
@@ -153,7 +153,7 @@ class TaskRecurrence implements TaskRecurrenceInterface {
 	 *
 	 * @return DateTimeImmutable|null The next due date.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 */
 	public function nextDeadline(array $task, DateTimeImmutable $now): ?DateTimeImmutable {
 		$step = self::INTERVALS[(string) ($task['repeat'] ?? '')] ?? null;

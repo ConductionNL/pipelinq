@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ class QuoteSigningDocumentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testTheFileIdInFilinqsReference(): void {
 		$this->assertSame(expected: 301, actual: QuoteSigningDocument::fileIdOf(fileRef: '301:signed:0127b411ddf105b1'));

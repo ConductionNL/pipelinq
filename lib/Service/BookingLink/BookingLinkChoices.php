@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IConfig;
 /**
  * Reads and saves the owner's booking link choices.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkChoices {
 
@@ -92,7 +92,7 @@ class BookingLinkChoices {
 	 * @return array{duration: int, window: string, how: string, dayStart: int, dayEnd: int, lastWeekday: int}
 	 *         The choices, with the window spelled out in minutes after midnight and its last weekday.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function for(string $userId): array {
 		$stored = [];
@@ -112,7 +112,7 @@ class BookingLinkChoices {
 	 * @return array<string, mixed>|null The owner's choices after saving, or null when a value is not one of the options
 	 *                                   (nothing is saved then).
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function save(string $userId, array $choices): ?array {
 		$valid = [];

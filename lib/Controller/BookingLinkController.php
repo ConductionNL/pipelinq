@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Read or withdraw the signed-in user's booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkController extends Controller {
 
@@ -64,7 +64,7 @@ class BookingLinkController extends Controller {
 	 *
 	 * @return JSONResponse `token`, `pageUrl` (the page the recipient opens) and `slotsUrl` (the JSON list of free slots).
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[NoAdminRequired]
 	public function show(): JSONResponse {
@@ -88,7 +88,7 @@ class BookingLinkController extends Controller {
 	 *
 	 * @return JSONResponse `revoked: true`.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[NoAdminRequired]
 	public function revoke(): JSONResponse {

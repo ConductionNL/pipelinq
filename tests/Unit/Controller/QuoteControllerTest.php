@@ -398,7 +398,7 @@ class QuoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testSigningRefusesWhatDoesNotWait(): void {
 		$this->leads['q-other']    = ['number' => 'OFF-2026-0001', 'lead' => 'another-lead', 'status' => 'sent'];
@@ -420,7 +420,7 @@ class QuoteControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function testSigningGoesToTheRequester(): void {
 		$this->leads['q-1'] = ['number' => 'OFF-2026-0141', 'lead' => self::LEAD, 'status' => 'sent'];

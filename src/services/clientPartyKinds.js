@@ -8,7 +8,7 @@
  * vocabulary and to that acceptance; no release of pipelinq is needed.
  *
  * @module services/clientPartyKinds
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+ * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 
 import axios from '@nextcloud/axios'
@@ -24,7 +24,7 @@ const SHAPE_OF_TYPE = { person: 'naturalPerson', organization: 'organization' }
  *
  * @param {Array<object>} kinds The kinds the registry answered.
  * @return {Array<{id: string, label: string, shapes: string[]}>} The options.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+ * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 export function kindOptions(kinds) {
 	const options = []
@@ -46,7 +46,7 @@ export function kindOptions(kinds) {
  * Read the kinds a client is offered; none when the registry cannot be read.
  *
  * @return {Promise<Array<{id: string, label: string, shapes: string[]}>>} The options.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+ * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 export async function clientPartyKinds() {
 	try {
@@ -68,7 +68,7 @@ export async function clientPartyKinds() {
  * @param {string|null} type The client's type: person or organization.
  * @param {string|null} chosen The id of the kind already chosen.
  * @return {Array<{id: string, label: string, shapes: string[]}>} The kinds to offer.
- * @spec openspec/changes/specify-capability-rows/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
+ * @spec openspec/specs/client-management/spec.md#requirement-a-client-records-what-kind-of-party-it-is
  */
 export function partyKindsForType(options, type, chosen) {
 	const shape = SHAPE_OF_TYPE[type] ?? null

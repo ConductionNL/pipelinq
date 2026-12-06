@@ -7,7 +7,7 @@
  * the code is stored, the name is shown, and a choice asks the price again.
  * The fragments are merged the way ConfigFileLoaderService merges them.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
  */
 
 import { describe, expect, it } from 'vitest'

@@ -3,7 +3,7 @@
 
 /**
  * Saved replies in the party's language come first
- * (openspec/changes/specify-capability-rows/specs/messaging-saved-replies/spec.md).
+ * (openspec/specs/messaging-saved-replies/spec.md).
  */
 
 import { describe, expect, it } from 'vitest'

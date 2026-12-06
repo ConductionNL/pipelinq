@@ -403,7 +403,7 @@ class ProductCatalogControllerTest extends TestCase {
 	 * resolver, and a code the product does not carry answers 404, so the
 	 * line form keeps the price it had.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 *
 	 * @return void
 	 */

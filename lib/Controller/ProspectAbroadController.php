@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IRequest;
 /**
  * `GET /api/prospects/abroad`: the Prospects page's "Look up a company abroad".
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  */
 class ProspectAbroadController extends Controller {
 	/**
@@ -70,7 +70,7 @@ class ProspectAbroadController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [...]}`, or 400 with `message` for a missing name or a country it does not cover.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	#[NoAdminRequired]
 	public function search(string $name = '', string $country = ''): JSONResponse {

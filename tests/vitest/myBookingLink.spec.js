@@ -8,7 +8,7 @@
  * the calendar itself stays private, and the appointments booked through
  * the link. The page sits under Appointments.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

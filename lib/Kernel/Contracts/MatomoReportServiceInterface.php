@@ -55,7 +55,7 @@ interface MatomoReportServiceInterface {
 	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, visits}`; `visits` is null when unread.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	public function visits(string $from, string $to): array;
 }//end interface

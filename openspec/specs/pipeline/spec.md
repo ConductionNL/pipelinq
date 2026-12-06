@@ -1508,3 +1508,14 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
   - Should the pipeline selector show entity type labels? (Spec says yes in Scenario 59, implementation does not currently.)
   - How should the "propertyMappings" approach (current implementation) relate to the "entityTypes" array (spec)? The implementation has evolved beyond the spec.
   - What happens when a lead is dragged to a closed stage (Won/Lost)? REQ-PIPE-027 now specifies win/loss tracking with reason prompts.
+
+### Requirement: A lead dragged to another stage column moves to that stage
+
+The pipeline board SHALL let a user drag a lead card from one stage column to another and SHALL save the new stage on the lead.
+
+#### Scenario: Moving a lead from Contacted to Qualified
+
+- GIVEN a lead in the Contacted stage on the pipeline board
+- WHEN a user drags its card to the Qualified column
+- THEN the lead's stage is saved as Qualified
+- AND the card is still in the Qualified column after a reload

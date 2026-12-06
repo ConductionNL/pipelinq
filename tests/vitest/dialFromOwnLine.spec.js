@@ -9,7 +9,7 @@
  * `/api/cti/dial-line` says the agent's line is on. The tests read the manifest
  * the pages render, and the route the actions call.
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

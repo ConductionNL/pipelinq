@@ -54,7 +54,7 @@ export default {
 		 * treats it as signed in, so the timer must not sign the client out.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-logs-in-to-the-portal-with-an-account-of-their-own
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-logs-in-to-the-portal-with-an-account-of-their-own
 		 */
 		tick() {
 			if (!getToken() || getExpiry() === 0) {

@@ -351,7 +351,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 *
 	 * @throws PortalException When the code does not match the pending secret.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-19.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-19.1
 	 */
 	private function enrolDuringLogin(PortalLoginRun $run, ?string $totpCode): array {
 		$pending = (string)($run->account['mfaPendingSecret'] ?? '');
@@ -408,7 +408,7 @@ class PortalAuthService implements PortalAuthServiceInterface {
 	 *
 	 * @return array{status: string, mfaRequired: bool, accountId: string, token: string, sessionId: string, expiresAt: string|null}
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-logs-in-to-the-portal-with-an-account-of-their-own
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-logs-in-to-the-portal-with-an-account-of-their-own
 	 */
 	private function startSession(PortalLoginRun $run): array {
 		$created = $this->sessions->createSession(

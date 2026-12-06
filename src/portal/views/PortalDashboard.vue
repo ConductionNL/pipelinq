@@ -119,7 +119,7 @@ export default {
 		 * The record-type tabs to offer: the given `features`, else the tenant's switched-on ones.
 		 *
 		 * @return {Array<{key: string, label: string}>}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 		 */
 		availableTabs() {
 			const all = [
@@ -145,7 +145,7 @@ export default {
 	 * Learn the tenant's switched-on record types when none are given, then open the first tab.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	async mounted() {
 		if (this.features === null) {
@@ -163,7 +163,7 @@ export default {
 		 * the three types are offered and the server answers for each.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+		 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 		 */
 		async loadTenantFeatures() {
 			try {

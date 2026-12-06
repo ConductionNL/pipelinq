@@ -25,7 +25,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
 /**
  * Raises filinq's signing request for a quote and records it on the quote.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The request touches filinq, the files, the quote store and the recipient lookup by design.
  */
@@ -129,7 +129,7 @@ class QuoteSigningRequester {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function filinqAvailable(): bool {
 		return class_exists(self::REQUESTED_EVENT) === true && class_exists(self::PROVENANCE) === true;
@@ -147,7 +147,7 @@ class QuoteSigningRequester {
 	 *
 	 * @throws QuoteRefusedException When there is nobody to sign, no PDF, no filinq, or filinq did not take it.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function request(string $leadId, array $lead, array $quote, string $uid): array {
 		if (self::filinqAvailable() === false) {
@@ -204,7 +204,7 @@ class QuoteSigningRequester {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function level(): string {
 		$level = strtoupper(trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::LEVEL_KEY, 'SES')));
@@ -220,7 +220,7 @@ class QuoteSigningRequester {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public function portalUrl(): string {
 		$url    = trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::PORTAL_URL_KEY, ''));
@@ -331,7 +331,7 @@ class QuoteSigningRequester {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
 	 */
 	public static function numberOf(array $quote): string {
 		$number = trim((string) ($quote['number'] ?? ''));

@@ -35,7 +35,7 @@ use Override;
 /**
  * Per-customer invoice read facade.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 class PortalInvoiceService extends AbstractPosTransactionFacade implements PortalInvoiceServiceInterface {
 	/**
@@ -60,7 +60,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 * @param PortalLedgerInvoices|null $ledger The bookkeeping invoices, or null for POS invoices only.
 	 * @param PortalLedgerInvoicePdf|null $ledgerPdf The PDF of a bookkeeping invoice, or null for none.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function __construct(
 		MainRegisterReader $reader,
@@ -81,7 +81,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array<string, mixed>|null The invoice, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function getOneForAccount(array $account, string $id): ?array {
 		$invoice = parent::getOneForAccount(account: $account, id: $id);
@@ -103,7 +103,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array{filename: string, pdf: string}|null The PDF, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	#[Override]
 	public function pdfForAccount(array $account, string $id): ?array {
@@ -128,7 +128,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array<int, array{sort: string, present: array<string, mixed>}> The visible rows.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function visibleRows(array $resolved): array {
 		$rows = parent::visibleRows(resolved: $resolved);
@@ -148,7 +148,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return bool False for a cart.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function isListed(array $object): bool {
 		return in_array(strtolower(trim((string)($object['status'] ?? ''))), self::CART_STATES, true) === false;
@@ -162,7 +162,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array<string, mixed> The invoice row.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function present(array $object, ?string $delegatedFrom): array {
 		return [

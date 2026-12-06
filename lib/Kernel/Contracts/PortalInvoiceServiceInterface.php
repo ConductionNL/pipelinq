@@ -48,7 +48,7 @@ interface PortalInvoiceServiceInterface extends PortalReadFacadeInterface {
 	 *
 	 * @return array{filename: string, pdf: string}|null The file name and the PDF bytes, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function pdfForAccount(array $account, string $id): ?array;
 }//end interface

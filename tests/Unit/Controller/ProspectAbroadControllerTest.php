@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Pipelinq\Controller\ProspectAbroadController
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
  * @uses \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  * @uses   \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths

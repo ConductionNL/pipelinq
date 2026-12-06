@@ -43,7 +43,7 @@ interface CompanyAbroadSearchInterface {
 	 *
 	 * @return array<int, array{name: string, registrationNumber: string, place: string, address: string, country: string, active: bool}>
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-7.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 	 */
 	public function search(string $name, string $country): array;
 }//end interface

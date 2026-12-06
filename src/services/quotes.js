@@ -95,7 +95,7 @@ export async function sendQuoteReminder(leadId, quoteId) {
  * @param {string} leadId The lead.
  * @param {string} quoteId The quote, sent and not accepted.
  * @return {Promise<{number: string, signingRequestId: string, signer: {name: string, email: string}, level: string}>}
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-signs-a-document-from-a-link
  */
 export async function sendQuoteForSigning(leadId, quoteId) {
 	const { data } = await axios.post(

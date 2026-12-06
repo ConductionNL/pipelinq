@@ -109,7 +109,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 * @param int $perPage The page size.
 	 *
 	 * @return array{total: int, page: int, perPage: int, items: array<int, array<string, mixed>>}
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function getForAccount(array $account, int $page = 1, int $perPage = 10): array {
 		$page = max(1, $page);
@@ -142,7 +142,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 * @param string $id The object id.
 	 *
 	 * @return array<string, mixed>|null The row, or null.
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function getOneForAccount(array $account, string $id): ?array {
 		$object = $this->reader->find($this->schemaKey(), $id);
@@ -173,7 +173,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 *
 	 * @return array<int, array{sort: string, present: array<string, mixed>}> The visible rows, unsorted.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function visibleRows(array $resolved): array {
 		$rows = [];
@@ -207,7 +207,7 @@ abstract class AbstractPortalReadFacade implements PortalReadFacadeInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) the default lists every row; subclasses read the object.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function isListed(array $object): bool {
 		return true;

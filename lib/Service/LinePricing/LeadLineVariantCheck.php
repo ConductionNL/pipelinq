@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IL10N;
  * would silently price the product itself, so such a line is refused. A line
  * without a code and a line whose product the caller cannot read pass.
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 class LeadLineVariantCheck {
 	/**
@@ -45,7 +45,7 @@ class LeadLineVariantCheck {
 	 * @param CallerObjectReaderInterface $reader Reads the product with the caller's rights.
 	 * @param IL10N                       $l10n   Words the refusal in the user's language.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	public function __construct(
 		private readonly CallerObjectReaderInterface $reader,
@@ -60,7 +60,7 @@ class LeadLineVariantCheck {
 	 *
 	 * @return string|null The refusal, naming the code.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function refusal(array $line): ?string {
 		$code    = self::text(value: $line['variantSku'] ?? null);
@@ -85,7 +85,7 @@ class LeadLineVariantCheck {
 	 *
 	 * @return bool True when one of its variants has the code.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	private static function hasVariant(array $product, string $code): bool {
 		$variants = $product['variants'] ?? [];
@@ -109,7 +109,7 @@ class LeadLineVariantCheck {
 	 *
 	 * @return string The text.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#29.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	private static function text(mixed $value): string {
 		if (is_scalar($value) === false) {

@@ -74,7 +74,7 @@ class ScheduledTaskJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-05-11-task-background-jobs/tasks.md#task-4
-	 * @spec openspec/changes/specify-capability-rows/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
+	 * @spec openspec/specs/task-background-jobs/spec.md#requirement-a-task-with-a-repeat-schedule-comes-back-on-that-schedule
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */

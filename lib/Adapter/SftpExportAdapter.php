@@ -68,7 +68,7 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	#[Override]
 	protected function probe(array $credentials, array $destination): bool {
@@ -87,7 +87,7 @@ class SftpExportAdapter extends AbstractOpenConnectorSink {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The sink contract passes the credentials; the broker holds them here.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-every-service-conversation-can-be-copied-to-an-outside-archive
 	 */
 	#[Override]
 	protected function transfer(array $credentials, array $destination, string $remotePath, string $contents): array {

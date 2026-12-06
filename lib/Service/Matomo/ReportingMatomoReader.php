@@ -21,7 +21,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Override;
 /**
  * The Matomo reader the controllers get: the reports, plus the row's report.
  *
- * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
  */
 class ReportingMatomoReader implements MatomoReportServiceInterface {
 
@@ -45,7 +45,7 @@ class ReportingMatomoReader implements MatomoReportServiceInterface {
 	 * @param MatomoReportService $reader Reads the reports out of Matomo.
 	 * @param ConnectionReportServiceInterface $connections Tells integriq's `matomo` row how a read went.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	public function __construct(
 		private readonly MatomoReportService $reader,
@@ -61,7 +61,7 @@ class ReportingMatomoReader implements MatomoReportServiceInterface {
 	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, campaigns[], referrerTypes[], goals}`.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-one-check-reports-the-state-of-every-configured-connection
 	 */
 	#[Override]
 	public function report(string $from, string $to): array {
@@ -79,7 +79,7 @@ class ReportingMatomoReader implements MatomoReportServiceInterface {
 	 *
 	 * @return array<string, mixed> `{connected, reason, from, to, visits}`.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
 	 */
 	#[Override]
 	public function visits(string $from, string $to): array {

@@ -7,7 +7,7 @@
  * variant attribute with the values it allows, beside the variant list
  * (specify-capability-rows task 29.1).
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 import { fillTemplate } from '@conduction/nextcloud-vue/dist/esm/utils/fillTemplate.js'
 import { readFileSync } from 'node:fs'

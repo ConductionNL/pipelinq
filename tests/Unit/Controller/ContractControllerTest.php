@@ -450,7 +450,7 @@ class ContractControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
+	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-a-won-lead-can-be-turned-into-a-numbered-contract
 	 */
 	public function testCreateFromAWonLeadFillsTheTermAndNamesTheLead(): void {
 		$this->signIn();

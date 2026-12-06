@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use RuntimeException;
 /**
  * The confirmation mails to the booker and the owner of a booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkConfirmation::class)]
 #[CoversClass(BookingLinkText::class)]
@@ -198,7 +198,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testBothSidesGetTheirConfirmation(): void {
 		$this->confirmation()->confirm(owner: 'pieter', booking: self::sanne(), ics: 'BEGIN:VCALENDAR');
@@ -231,7 +231,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testAnOwnerWithoutAnAddressGetsNoMail(): void {
 		$this->ownerEmail = '';
@@ -250,7 +250,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testAFailingMailIsLoggedAndNeverThrows(): void {
 		$this->failing = true;
@@ -268,7 +268,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheBookerGetsTheAddressToMoveOrCancel(): void {
 		$ref = str_repeat('ab', 16);
@@ -286,7 +286,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheOwnerIsToldOfACancellationWithTheEventToRemove(): void {
 		$booking = [
@@ -327,7 +327,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testACancellationWithoutUidOrAddress(): void {
 		$booking = [
@@ -354,7 +354,7 @@ class BookingLinkConfirmationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function testTheCancellationEscapesItsText(): void {
 		$moment = new DateTimeImmutable('2026-11-17T10:30:00+01:00');

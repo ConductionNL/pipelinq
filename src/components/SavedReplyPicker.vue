@@ -155,7 +155,7 @@ export default {
 		 * @param {string} body The reply text.
 		 * @param {object} values The other placeholder values.
 		 * @return {Promise<void>} Resolves once handed over.
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 		 */
 		async pickWithBookingLink(body, values) {
 			let bookingLink

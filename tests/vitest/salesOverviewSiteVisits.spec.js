@@ -5,7 +5,7 @@
  * The site-visits tile of the sales overview: Matomo's visits for the page's
  * own period, beside the pipeline figures, compared with the period before.
  *
- * @spec openspec/changes/specify-capability-rows/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
+ * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-website-traffic-shows-next-to-the-pipeline-for-the-same-period
  */
 
 import { readFileSync } from 'node:fs'

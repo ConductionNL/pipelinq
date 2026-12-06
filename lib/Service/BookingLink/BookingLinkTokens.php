@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Security\ISecureRandom;
 /**
  * Hands out, finds and withdraws the token of a personal booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class BookingLinkTokens {
 
@@ -73,7 +73,7 @@ class BookingLinkTokens {
 	 *
 	 * @return string The token.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function tokenFor(string $userId): string {
 		$token = (string)$this->config->getUserValue($userId, AppIdentity::APP_ID, self::KEY, '');
@@ -93,7 +93,7 @@ class BookingLinkTokens {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function revoke(string $userId): void {
 		$this->config->deleteUserValue($userId, AppIdentity::APP_ID, self::KEY);
@@ -109,7 +109,7 @@ class BookingLinkTokens {
 	 *
 	 * @return string|null The owner's uid.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	public function ownerOf(string $token): ?string {
 		if (self::wellFormed(token: $token) === false) {

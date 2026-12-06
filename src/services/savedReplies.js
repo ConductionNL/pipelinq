@@ -73,7 +73,7 @@ export function fillPlaceholders(body, values = {}) {
  *
  * @param {string} body The reply text.
  * @return {boolean} True when the text names the booking link.
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
  */
 export function needsBookingLink(body) {
 	return /\{\{\s*agent\.bookingLink\s*\}\}/.test(String(body || ''))

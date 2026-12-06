@@ -97,7 +97,7 @@ class PortalMailService {
 	 *
 	 * @return bool True when the message was accepted for delivery.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-downloads-everything-the-portal-holds-about-them
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-downloads-everything-the-portal-holds-about-them
 	 */
 	public function sendDownloadLink(string $recipient, string $subject, string $intro, string $token): bool {
 		$url = $this->urlGenerator->linkToRouteAbsolute(

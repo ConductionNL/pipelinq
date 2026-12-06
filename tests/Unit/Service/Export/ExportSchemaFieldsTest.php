@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
  * A field that left its schema is exported empty and reported as removed;
  * a field the schema has keeps its value.
  *
- * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+ * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
  */
 class ExportSchemaFieldsTest extends TestCase {
 
@@ -57,7 +57,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testTheColumnsThatLeftTheSchemaAreFound(): void {
 		$this->assertSame(expected: ['legacy_field'], actual: $this->fields(properties: null)->leftSchema(rows: self::ROWS, fields: ['name', 'email']));
@@ -69,7 +69,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testALeftColumnIsEmptiedNotDropped(): void {
 		$rows = $this->fields(properties: null)->emptied(rows: self::ROWS, left: ['legacy_field']);
@@ -86,7 +86,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testTheFieldsAreReadFromTheSchema(): void {
 		$this->assertSame(expected: ['name', 'email'], actual: $this->fields(properties: ['name' => [], 'email' => []])->fieldsOf(schemaId: '166'));
@@ -102,7 +102,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testAnExtractEmptiesAndReportsARemovedFieldAndReportsAnAddedOne(): void {
 		$rows = [
@@ -129,7 +129,7 @@ class ExportSchemaFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
+	 * @spec openspec/specs/bi-export-and-data-warehouse-sink/spec.md#requirement-an-export-keeps-working-when-a-field-is-added-or-removed
 	 */
 	public function testAnUnreadableSchemaLeavesTheExtractAsItWas(): void {
 		$file = $this->service(rows: [['id' => '1', 'legacy_field' => 'oud']], properties: null)
