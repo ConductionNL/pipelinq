@@ -17,7 +17,7 @@
 					<span class="product-revenue__name">{{ item.name }}</span>
 					<span class="product-revenue__count">
 						{{
-							t('pipelinq', '{count} leads', { count: item.leadCount })
+							n('pipelinq', '{count} lead', '{count} leads', item.leadCount, { count: item.leadCount })
 						}}
 					</span>
 				</div>
