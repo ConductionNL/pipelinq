@@ -1,13 +1,13 @@
 ---
 kind: code
-screens: [PqCampagne]
+screens: [PqCampaign]
 ---
 
 # Proposal: campaign-page-board-cards
 
 ## Summary
 
-COMPDIFF pl6 PqCampagne. The details card wrote the status as plain text, the dates as "21-10-2026" and the budget as
+COMPDIFF pl6 PqCampaign. The details card wrote the status as plain text, the dates as "21-10-2026" and the budget as
 "2.500"; the board writes a green "Bezig" pill, "28 sep 2026" and "€ 2.500". Without a landing page the landing block
 stood bare on the page ground with no title; the board draws it as the "Landingspagina" card. The report card wrapped
 its Kosten tile to a second row, put "Toeschrijvingsmodel" above its picker, wrote the period as "2026-10-21 tot

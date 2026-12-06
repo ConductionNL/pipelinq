@@ -85,7 +85,7 @@ Work is specified before it is built, with [OpenSpec](openspec/config.yaml):
 
 - **Code is generic and named by what it does.** Proposals in this repo build
   features as generic code (for example `ReportMailDelivery`, usable by any export
-  job, in `openspec/changes/reports-compare-periods-and-scheduled-delivery/proposal.md`).
+  job, in `openspec/changes/archive/2026-11-26-reports-compare-periods-and-scheduled-delivery/proposal.md`).
   `.procedure-code-baseline.json` pins the count of procedure-named files; a growing
   count fails the quality gate, so put procedure specifics in configuration.
 - **Pages are manifest config.** The app shell renders from `src/manifest.json`. New
@@ -94,7 +94,9 @@ Work is specified before it is built, with [OpenSpec](openspec/config.yaml):
 - **Data lives in OpenRegister.** The register and its schemas ship as JSON in
   `lib/Settings/pipelinq_register.json`.
 - **Every user-visible string is translated** with `t('pipelinq', ...)` and checked by
-  `npm run test:l10n`.
+  `npm run test:l10n`. Edit the catalogues in `l10n/source/<lang>.json` only, then run
+  `npm run l10n:build`: it generates `l10n/<lang>.js` (browser) and `l10n/<lang>.json`
+  (only the strings PHP translates; Nextcloud decodes that file whole per request).
 
 ## Commits
 

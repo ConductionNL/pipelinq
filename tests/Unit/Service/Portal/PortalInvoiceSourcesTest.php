@@ -15,7 +15,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Portal;
 use OCA\Pipelinq\Service\Portal\PortalAuditService;
 use OCA\Pipelinq\Service\Portal\PortalDelegationService;
 use OCA\Pipelinq\Service\Portal\PortalInvoiceService;
+use OCA\Pipelinq\Service\Portal\PortalLedgerInvoicePdf;
 use OCA\Pipelinq\Service\Portal\PortalLedgerInvoices;
 use OCA\Pipelinq\Service\Portal\PortalScopeResolver;
 use OCA\Pipelinq\Tests\Unit\Service\Marketing\FakeShillinqInvoiceReader;
@@ -58,6 +59,13 @@ class PortalInvoiceSourcesTest extends TestCase {
 	private FakeShillinqInvoiceReader $ledger;
 
 	/**
+	 * The scope resolver the facade reads.
+	 *
+	 * @var PortalScopeResolver
+	 */
+	private PortalScopeResolver $scope;
+
+	/**
 	 * The facade under test.
 	 *
 	 * @var PortalInvoiceService
@@ -83,9 +91,10 @@ class PortalInvoiceSourcesTest extends TestCase {
 		$audit = $this->createMock(originalClassName: PortalAuditService::class);
 
 		$delegations = new PortalDelegationService(repository: $this->portalRepo, audit: $audit, time: $time);
+		$this->scope = new PortalScopeResolver(repository: $this->portalRepo, delegations: $delegations);
 		$this->service = new PortalInvoiceService(
 			reader: $this->reader,
-			scope: new PortalScopeResolver(repository: $this->portalRepo, delegations: $delegations),
+			scope: $this->scope,
 			ledger: new PortalLedgerInvoices(reader: $this->reader, ledger: $this->ledger)
 		);
 
@@ -230,4 +239,72 @@ class PortalInvoiceSourcesTest extends TestCase {
 
 		self::assertSame(expected: ['pos-1'], actual: array_column($this->service->getForAccount(account: $account)['items'], 'id'));
 	}//end testWithoutBookkeepingOnlyPosInvoicesAreListed()
+
+	/**
+	 * The facade with a bookkeeping PDF maker.
+	 *
+	 * @param PortalLedgerInvoicePdf $ledgerPdf The PDF maker.
+	 *
+	 * @return PortalInvoiceService The facade.
+	 */
+	private function serviceWithPdf(PortalLedgerInvoicePdf $ledgerPdf): PortalInvoiceService {
+		return new PortalInvoiceService(
+			reader: $this->reader,
+			scope: $this->scope,
+			ledger: new PortalLedgerInvoices(reader: $this->reader, ledger: $this->ledger),
+			ledgerPdf: $ledgerPdf
+		);
+	}//end serviceWithPdf()
+
+	/**
+	 * A bookkeeping invoice of the client has the PDF the bookkeeping app makes.
+	 *
+	 * @return void
+	 */
+	public function testABookkeepingInvoiceOfTheClientHasItsPdf(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedOrganisationId' => 'org-a']);
+		$this->ledger->invoices = ['cust-a' => [self::ledgerInvoice(id: 'ar-1', date: '2026-05-01', state: 'sent')]];
+		$ledgerPdf = $this->createMock(originalClassName: PortalLedgerInvoicePdf::class);
+		$ledgerPdf->expects($this->once())->method('pdfFor')->with('ar-1')
+			->willReturn(['filename' => 'invoice-F-ar-1.pdf', 'pdf' => '%PDF-1.7']);
+
+		self::assertSame(
+			expected: ['filename' => 'invoice-F-ar-1.pdf', 'pdf' => '%PDF-1.7'],
+			actual: $this->serviceWithPdf(ledgerPdf: $ledgerPdf)->pdfForAccount(account: $account, id: 'ar-1')
+		);
+	}//end testABookkeepingInvoiceOfTheClientHasItsPdf()
+
+	/**
+	 * A POS invoice and another customer's bookkeeping invoice have no PDF,
+	 * and no PDF is made for them.
+	 *
+	 * @return void
+	 */
+	public function testOnlyABookkeepingInvoiceInScopeHasAPdf(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedOrganisationId' => 'org-a']);
+		$this->reader->seed(
+			'posTransaction',
+			'pos-1',
+			['client' => 'org-a', 'status' => 'confirmed', 'total' => 3, 'confirmedAt' => '2026-05-02T09:00:00Z']
+		);
+		$this->ledger->invoices = ['cust-x' => [self::ledgerInvoice(id: 'ar-x', date: '2026-05-01', state: 'sent')]];
+		$ledgerPdf = $this->createMock(originalClassName: PortalLedgerInvoicePdf::class);
+		$ledgerPdf->expects($this->never())->method('pdfFor');
+		$service = $this->serviceWithPdf(ledgerPdf: $ledgerPdf);
+
+		self::assertNull(actual: $service->pdfForAccount(account: $account, id: 'pos-1'));
+		self::assertNull(actual: $service->pdfForAccount(account: $account, id: 'ar-x'));
+	}//end testOnlyABookkeepingInvoiceInScopeHasAPdf()
+
+	/**
+	 * Without a PDF maker no invoice has a PDF.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAPdfMakerNoInvoiceHasAPdf(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedOrganisationId' => 'org-a']);
+		$this->ledger->invoices = ['cust-a' => [self::ledgerInvoice(id: 'ar-1', date: '2026-05-01', state: 'sent')]];
+
+		self::assertNull(actual: $this->service->pdfForAccount(account: $account, id: 'ar-1'));
+	}//end testWithoutAPdfMakerNoInvoiceHasAPdf()
 }//end class

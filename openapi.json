@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Pipelinq",
-        "version": "0.5.39-unstable.20261124175940",
+        "version": "0.5.69-unstable.20261205161721",
         "description": "The JSON API of Pipelinq, the customer relations app for Nextcloud: contacts and organisations, contact moments, tickets and callbacks, campaigns and mailings, the point of sale, loyalty, social publishing and the settings behind them. The records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Pipelinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -204,12 +204,20 @@
             "description": "The open inbound call on the signed-in agent's own line."
         },
         {
+            "name": "own-line-dial",
+            "description": "Click-to-dial from the signed-in agent's own line."
+        },
+        {
             "name": "journey",
             "description": "JourneyController: journeys, their compilation and their run log."
         },
         {
             "name": "kassakoppeling-audit",
             "description": "Controller for the POS Kassakoppeling audit log endpoints."
+        },
+        {
+            "name": "kcc-agent-panel",
+            "description": "The contact-centre agent panel: the signed-in agent's open calls and who is on the line."
         },
         {
             "name": "kcc-werkplek",
@@ -312,8 +320,20 @@
             "description": "Routes for the party panel, the blocking question and the tree."
         },
         {
+            "name": "party-relationship",
+            "description": "Reads a party's relationships from that party's side."
+        },
+        {
+            "name": "portal-message",
+            "description": "Receives portaliq's forwarded reply to a client's portal message."
+        },
+        {
             "name": "portal-question",
             "description": "Receives portaliq's forwarded question actions."
+        },
+        {
+            "name": "portal-quote",
+            "description": "The client accepts their own quote in the customer portal."
         },
         {
             "name": "pos-bookkeeping",
@@ -530,6 +550,10 @@
         {
             "name": "booking-link",
             "description": "A user's personal booking link and the free slots behind it."
+        },
+        {
+            "name": "web-chat",
+            "description": "The website chat: the visitor's start, send and poll, and the colleague's routes on its ticket."
         }
     ],
     "paths": {
@@ -4242,76 +4266,6 @@
                 }
             }
         },
-        "/contracts/{id}/transition": {
-            "post": {
-                "operationId": "contract-transition",
-                "summary": "Apply a guarded lifecycle transition to a contract",
-                "description": "Apply a guarded lifecycle transition to a contract. Loads the contract by id, authorizes the caller (owner or privileged group — no IDOR), validates the transition through ContractService, and persists it. A won renewal (`renewed`) drafts a successor contract. Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "contract"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "The contract UUID.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "status": {
-                                        "description": "The status."
-                                    },
-                                    "cancellationReason": {
-                                        "description": "The cancellation reason."
-                                    }
-                                },
-                                "additionalProperties": false
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/Problem422"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
-                    }
-                }
-            }
-        },
         "/correspondence-languages": {
             "get": {
                 "operationId": "correspondence-language-available",
@@ -4745,6 +4699,53 @@
                 }
             }
         },
+        "/cti/dial-line/calls": {
+            "post": {
+                "operationId": "own-line-dial-call",
+                "summary": "Dial a number from the signed-in agent's own line",
+                "description": "Places an outbound call to targetNumber from the signed-in agent's own extension; the extension is read from the agent's line, never from the request. 409 when the agent has no line (no-dial-line) or the line is on a call (line-busy), 400 for an undialable number, 502 when the platform refuses. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "own-line-dial"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "targetNumber"
+                                ],
+                                "properties": {
+                                    "targetNumber": {
+                                        "type": "string",
+                                        "description": "The number to dial."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/cti/incoming-call": {
             "get": {
                 "operationId": "incoming-call-show",
@@ -4752,6 +4753,45 @@
                 "description": "The open inbound call on the signed-in agent's own line. The uid comes from the session, never from the request, so an agent can only ever ask about their own line. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "incoming-call"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/kcc/agent-panel": {
+            "get": {
+                "operationId": "kcc-agent-panel-show",
+                "summary": "The signed-in agent's open calls for the agent panel",
+                "description": "The calls that rang for the signed-in agent and have not ended, newest first, from the call mirror, and the focused call in full: the caller's number, the name and case references the telephony source carried, the caller's records in other apps (where each lives and its display name), and the caller's clients, contacts and open tickets in pipelinq looked up as the agent. The uid comes from the session, never from the request. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "kcc-agent-panel"
+                ],
+                "parameters": [
+                    {
+                        "name": "callId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The call to focus; without it, or when it names none of the agent's open calls, the newest is focused.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -8899,6 +8939,51 @@
                 }
             }
         },
+        "/marketing/matomo/visits": {
+            "get": {
+                "operationId": "marketing-connector-site-visits",
+                "summary": "The site visits for one period of the sales overview, and for the period before",
+                "description": "The site visits Matomo counts for the last 7, 30, 90 or 365 days ending today, and for the same span before it. `visits` is null with a `reason` when Matomo is not connected or refuses the read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "marketing-connector"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "required": false,
+                        "description": "`week`, `month` (default), `quarter` or `year`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "week",
+                                "month",
+                                "quarter",
+                                "year"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/marketing/search-queries": {
             "get": {
                 "operationId": "search-console-index",
@@ -10167,6 +10252,45 @@
                 }
             }
         },
+        "/parties/{partyId}/relationships": {
+            "get": {
+                "operationId": "party-relationship-index",
+                "summary": "A party's relationships, read from its own side",
+                "description": "A party's relationships, each labelled for the direction it is read from: the row's type when it starts at the party, its inverse type when it only ends there. A row and its mirror are listed once; a relationship whose end date has passed is under history. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "party-relationship"
+                ],
+                "parameters": [
+                    {
+                        "name": "partyId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contact or client uuid.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/party-indicator-values/{valueId}/acknowledge": {
             "post": {
                 "operationId": "party-leaf-acknowledge",
@@ -10568,6 +10692,41 @@
                 }
             }
         },
+        "/portal/messages/reply": {
+            "post": {
+                "operationId": "portal-message-reply",
+                "summary": "`replyToMessage`: the client replies to their own portal message, with files",
+                "description": "`replyToMessage`: the client replies to their own portal message, with up to five files sent multipart under `files`. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-message"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The reply was written.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/portal/questions": {
             "post": {
                 "operationId": "portal-question-ask",
@@ -10634,6 +10793,44 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/portal/quotes/accept": {
+            "post": {
+                "operationId": "portal-quote-accept",
+                "summary": "`acceptQuote`: the client accepts their own sent quote",
+                "description": "`acceptQuote`: the client accepts their own sent quote, with the three statements ticked and their name as a signature. Public: it needs no login; the subject and the client come from the portal assertion.",
+                "tags": [
+                    "portal-quote"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
                     }
                 }
             }
@@ -12958,7 +13155,7 @@
             "post": {
                 "operationId": "product-catalog-resolve-price",
                 "summary": "Resolve the server-authoritative effective unit price for a product",
-                "description": "Resolve the server-authoritative effective unit price for a product. Accepts a product object payload plus quantity and optional variantSku, and returns the resolved unitPrice, source, tax rate and BTW class. The client-supplied price is ignored; the figure is derived from the product's own tiers / variant overrides and BTW class. Needs a signed-in Nextcloud user.",
+                "description": "Resolve the server-authoritative effective unit price for a product. A POS operator may send the product object itself; any other signed-in user names the product by id (productId, or the id of the product object), and the product is read with the caller's own rights and the stored product is priced, so anyone who may read the product may resolve its price. Returns the resolved unitPrice, source, tax rate and BTW class; the client-supplied price is ignored. With a clientId the client's price lists go first. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "product-catalog"
                 ],
@@ -12969,6 +13166,10 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "productId": {
+                                        "type": "string",
+                                        "description": "The product's id. Required for a caller who is not a POS operator."
+                                    },
                                     "product": {
                                         "description": "The product."
                                     },
@@ -12977,6 +13178,14 @@
                                     },
                                     "variantSku": {
                                         "description": "The variant sku."
+                                    },
+                                    "clientId": {
+                                        "type": "string",
+                                        "description": "The client the line is for; its price lists go first."
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "description": "The quote's currency; EUR when empty."
                                     }
                                 },
                                 "additionalProperties": false
@@ -13006,6 +13215,9 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -13403,6 +13615,64 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/prospects/abroad": {
+            "get": {
+                "operationId": "prospect-abroad-search",
+                "summary": "Look up a company abroad",
+                "description": "The companies in one country's company register whose name matches, through OpenCorporates: name, registration number, place, address, country and whether the register calls it active. The countries are the EU, the EEA, Switzerland and the United Kingdom. Needs a signed-in Nextcloud user with CRM rights.",
+                "tags": [
+                    "prospect"
+                ],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "query",
+                        "required": true,
+                        "description": "The company name.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "country",
+                        "in": "query",
+                        "required": true,
+                        "description": "The ISO 3166-1 alpha-2 country code.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{2}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "No name, or a country the search does not cover.",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }
@@ -14556,7 +14826,7 @@
             "post": {
                 "operationId": "segment-preview",
                 "summary": "POST /api/segments/preview — validate + estimate an unsaved rule tree",
-                "description": "POST /api/segments/preview — validate + estimate an unsaved rule tree. Backs the SegmentBuilder live-validation and debounced size-estimate calls (marketing-ui) before a Segment has been persisted — there is no `:id` yet for `refreshSize()` to recompute against. Delegates to `SegmentService.previewRulePayload()`, which runs the same `validateRules()` path `create()` uses and only counts matches when the tree is valid. Needs a signed-in Nextcloud user.",
+                "description": "POST /api/segments/preview — validate + estimate an unsaved rule tree. Backs the segment form's live-validation and debounced size-estimate calls (marketing-ui) before a Segment has been persisted — there is no `:id` yet for `refreshSize()` to recompute against. Delegates to `SegmentService.previewRulePayload()`, which runs the same `validateRules()` path `create()` uses and only counts matches when the tree is valid. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "segment"
                 ],
@@ -17694,6 +17964,82 @@
                 }
             }
         },
+        "/tickets/{id}/pass-on": {
+            "post": {
+                "operationId": "ticket-assign-pass-on",
+                "summary": "Pass a ticket to a colleague with a note",
+                "description": "Pass a ticket to a colleague, with a note for them. The new assignee and the note are written in one save, so the ticket's audit trail records them in the same entry and its History tab shows the note under the handover. An empty note clears the previous one. Read and written under the user's own OpenRegister RBAC: a ticket they may not read answers 404, one they may not change answers 403. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "ticket-assign"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ticket id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "assignee"
+                                ],
+                                "properties": {
+                                    "assignee": {
+                                        "type": "string",
+                                        "maxLength": 64,
+                                        "description": "The colleague's user id."
+                                    },
+                                    "handoverNote": {
+                                        "type": "string",
+                                        "maxLength": 1000,
+                                        "description": "What the colleague should know; may be empty."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/tickets/{id}/resident-view": {
             "get": {
                 "operationId": "resident-view-show",
@@ -17984,6 +18330,179 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/web-forms/check": {
+            "post": {
+                "operationId": "web-form-check",
+                "summary": "Check a website form as publishing would, without saving it",
+                "description": "Answers the findings the form sent in `form` would get when it is published: a destination that is missing or unknown, a required field no question fills, a key another published form uses, a question that is not on the bound Nextcloud Forms form. Nothing is stored. A form with its `id` is checked as that stored form. `publishable` is true when there are no findings. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "form"
+                                ],
+                                "properties": {
+                                    "form": {
+                                        "type": "object",
+                                        "description": "The webForm body, as it would be saved."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/web-forms/overview": {
+            "get": {
+                "operationId": "web-form-overview",
+                "summary": "Each published website form's submits this month and whether it needs a check",
+                "description": "For the Intake forms list: per published form, keyed by its id, `submissionsThisMonth` (submits stored this calendar month), `needsCheck` (true when publishing the form now would be refused, or the check cannot run) and those `findings`. Drafts and unpublished forms are not listed. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "forms": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "submissionsThisMonth": {
+                                                        "type": "integer"
+                                                    },
+                                                    "needsCheck": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "findings": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/web-forms/binding-options": {
+            "get": {
+                "operationId": "web-form-binding-options",
+                "summary": "The questions of a Nextcloud Forms form and the fields of a destination, for the binding screen",
+                "description": "`questions`: the questions of Nextcloud Forms form `formsFormId` as Forms holds them now (`id`, `text`, `type`, `required`), empty without Nextcloud Forms. `properties`: the fields of destination `schema` a submit may set (`name`, `title`, `required`), required first; null for a destination that does not exist. Admins, and users delegated pipelinq's admin settings.",
+                "tags": [
+                    "web-form"
+                ],
+                "parameters": [
+                    {
+                        "name": "formsFormId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The Nextcloud Forms form id.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "query",
+                        "required": false,
+                        "description": "The destination schema slug, for example ticket.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "formsAvailable": {
+                                            "type": "boolean"
+                                        },
+                                        "questions": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "properties": {
+                                            "type": "array",
+                                            "nullable": true,
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }
@@ -18974,6 +19493,157 @@
                 }
             }
         },
+        "/leads/{id}/quotes/reminder": {
+            "post": {
+                "operationId": "quote-remind",
+                "summary": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them",
+                "description": "POST /api/leads/{id}/quotes/reminder: remind the client of a quote that waits for them. Body: `quoteId`, a quote of this lead that is sent and not accepted. Mails the lead's contact (else the client) a reminder with the quote number, the day it was sent and until when it holds, and logs an outbound contact moment on the email channel; filinq is not needed. Refuses, in this order: no user (401), no quote id (400), a lead the caller may not read (404), a quote that is not this lead's or cannot be read (404), a quote that no longer waits (409), no recipient (422), a mail that failed (502). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lead id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "quoteId"
+                                ],
+                                "properties": {
+                                    "quoteId": {
+                                        "type": "string",
+                                        "description": "The quote, sent and not accepted."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/leads/{id}/quotes/signing": {
+            "post": {
+                "operationId": "quote-request-signature",
+                "summary": "POST /api/leads/{id}/quotes/signing: send a quote to the client to sign",
+                "description": "POST /api/leads/{id}/quotes/signing: send a quote to the client to sign. Body: `quoteId`, a quote of this lead that is sent and not accepted. Asks filinq to have the quote's PDF (the PDF on the quote, else the lead's PDF named after the quote number, copied into the caller's Files under Pipelinq/Ondertekening) signed by the lead's contact (else the client); filinq mails the signing link and the client signs in the portal. The quote records signingRequestId, signingRequestedAt, signingSigner and signingStatus `requested`; when filinq reports back it records the outcome, and on a signature signedAt, signedBy and the signed copy. Refuses, in this order: no user (401), no quote id (400), a lead the caller may not read (404), a quote that is not this lead's or cannot be read (404), a quote that no longer waits (409), no filinq (503), no recipient or no PDF (422), filinq did not take the request (502). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lead id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "quoteId"
+                                ],
+                                "properties": {
+                                    "quoteId": {
+                                        "type": "string",
+                                        "description": "The quote, sent and not accepted."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/booking-link": {
             "get": {
                 "operationId": "booking-link-show",
@@ -19005,6 +19675,126 @@
                 "operationId": "booking-link-revoke",
                 "summary": "Switch the signed-in user's booking link off",
                 "description": "Forgets the token, so the old link stops working; the next read makes a new link. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/booking-link/choices": {
+            "get": {
+                "operationId": "booking-link-show-choices",
+                "summary": "What the other person can choose behind the signed-in user's booking link",
+                "description": "`duration` (15, 30 or 60 minutes), `window` (`working-hours`: Monday to Friday 9:00 to 17:00; `mornings-to-four-no-friday`: Monday to Thursday 9:00 to 16:00) and `how` (`phone-or-video`: the booker chooses; `phone`; `desk`). Defaults: 30, `working-hours`, `phone-or-video`. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "booking-link-update-choices",
+                "summary": "Save what the other person can choose behind the signed-in user's booking link",
+                "description": "Saves `duration` (15, 30 or 60), `window` (`working-hours` or `mornings-to-four-no-friday`) and/or `how` (`phone-or-video`, `phone` or `desk`); a choice left out is kept. The free slots and the recipient's page follow them at once. A value that is not one of the options answers 400 and saves nothing. Answers the choices after saving. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "booking-link"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "duration": {
+                                        "type": "integer",
+                                        "enum": [
+                                            15,
+                                            30,
+                                            60
+                                        ]
+                                    },
+                                    "window": {
+                                        "type": "string",
+                                        "enum": [
+                                            "working-hours",
+                                            "mornings-to-four-no-friday"
+                                        ]
+                                    },
+                                    "how": {
+                                        "type": "string",
+                                        "enum": [
+                                            "phone-or-video",
+                                            "phone",
+                                            "desk"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    }
+                }
+            }
+        },
+        "/booking-link/bookings": {
+            "get": {
+                "operationId": "booking-link-list-bookings",
+                "summary": "The appointments booked through the signed-in user's booking link",
+                "description": "The most recent appointments booked through the signed-in user's own booking link, the latest first: `results`, per booking `start` and `end` (ISO-8601), `name` (who booked), `channel` (`phone`, `video`, `desk` or empty) and `subject`. The booker's email address is not listed. Switching the link off keeps the list. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "booking-link"
                 ],
@@ -19154,6 +19944,305 @@
                     },
                     "503": {
                         "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/web-chat/{channelToken}/start": {
+            "post": {
+                "operationId": "web-chat-start",
+                "summary": "POST /api/web-chat/{channelToken}/start: start a website chat",
+                "description": "POST /api/web-chat/{channelToken}/start: start a website chat on an active channel. Answers the conversation id and the visitor's chat secret; only a hash of the secret is stored. Public: it needs no login.",
+                "tags": [
+                    "web-chat"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "channelToken",
+                        "in": "path",
+                        "required": true,
+                        "description": "The web chat channel's token, from the embed line.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/{channelToken}/send": {
+            "post": {
+                "operationId": "web-chat-send",
+                "summary": "POST /api/web-chat/{channelToken}/send: a visitor's message, a request for a person, or an address",
+                "description": "POST /api/web-chat/{channelToken}/send: a visitor's message, a request for a person, or an email address to be answered at. The body carries the conversation and its secret. Public: it needs no login.",
+                "tags": [
+                    "web-chat"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "channelToken",
+                        "in": "path",
+                        "required": true,
+                        "description": "The web chat channel's token, from the embed line.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/{channelToken}/poll": {
+            "post": {
+                "operationId": "web-chat-poll",
+                "summary": "POST /api/web-chat/{channelToken}/poll: the messages after a time and where the chat stands",
+                "description": "POST /api/web-chat/{channelToken}/poll: the messages after a time and where the chat stands. The body carries the conversation and its secret. Public: it needs no login.",
+                "tags": [
+                    "web-chat"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "channelToken",
+                        "in": "path",
+                        "required": true,
+                        "description": "The web chat channel's token, from the embed line.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/conversations/{id}": {
+            "get": {
+                "operationId": "web-chat-show",
+                "summary": "GET /api/web-chat/conversations/{id}: a website chat on its ticket",
+                "description": "GET /api/web-chat/conversations/{id}: the transcript and state of a website chat. Needs a colleague who may read the chat.",
+                "tags": [
+                    "web-chat"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The chat's conversation id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/conversations/{id}/take": {
+            "post": {
+                "operationId": "web-chat-take",
+                "summary": "POST /api/web-chat/conversations/{id}/take: take this chat",
+                "description": "POST /api/web-chat/conversations/{id}/take: assign the chat and its ticket to the current user, which takes the ticket out of the Queue. Needs a colleague who may read the chat.",
+                "tags": [
+                    "web-chat"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The chat's conversation id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/conversations/{id}/reply": {
+            "post": {
+                "operationId": "web-chat-reply",
+                "summary": "POST /api/web-chat/conversations/{id}/reply: answer the visitor",
+                "description": "POST /api/web-chat/conversations/{id}/reply: an answer the visitor sees in their window. Needs a colleague who may read the chat.",
+                "tags": [
+                    "web-chat"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The chat's conversation id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/web-chat/conversations/{id}/end": {
+            "post": {
+                "operationId": "web-chat-end",
+                "summary": "POST /api/web-chat/conversations/{id}/end: end the chat",
+                "description": "POST /api/web-chat/conversations/{id}/end: end the chat; the ticket stays as it is. Needs a colleague who may read the chat.",
+                "tags": [
+                    "web-chat"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The chat's conversation id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * Z report statuses read as words (boards PqZRapporten, PqZRapport).
+ * Z report statuses read as words (boards PqZReports, PqZReport).
  *
  * The Z report list draws its status through the `enumLabel` formatter,
  * which reads the property's `x-enum-labels` in the MERGED register and
@@ -56,8 +56,8 @@ function mergedRegister() {
 	return register
 }
 
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 const report = mergedRegister().components.schemas.posZReport
 
 describe('posZReport status', () => {

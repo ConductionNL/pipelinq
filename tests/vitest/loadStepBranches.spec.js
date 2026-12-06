@@ -176,10 +176,10 @@ describe('BillingCategoryWidget', () => {
 		}
 	}
 
-	it('loads the time entries when the type is registered', async () => {
+	it('loads the billing lines when the type is registered', async () => {
 		const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ id: 1 }] }) }))
 		vi.stubGlobal('fetch', fetchMock)
-		const c = ctx({ timeEntry: { register: 'r', schema: 's' } })
+		const c = ctx({ billingTimeEntry: { register: 'r', schema: 's' } })
 		const pending = billing.methods.load.call(c)
 		expect(c.loading).toBe(true)
 		await pending
@@ -198,16 +198,17 @@ describe('BillingCategoryWidget', () => {
 		vi.unstubAllGlobals()
 	})
 
-	it('skips an unregistered type and logs a failure', async () => {
-		const fetchMock = vi.fn()
+	it('reads the billing lines by slug when the registry names none, never a stale timeEntry, and logs a failure', async () => {
+		const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ results: [{ id: 3 }] }) }))
 		vi.stubGlobal('fetch', fetchMock)
-		const c = ctx({})
+		const c = ctx({ timeEntry: { register: 'humaniq', schema: 'timeEntry' } })
 		await billing.methods.load.call(c)
-		expect(fetchMock).not.toHaveBeenCalled()
-		expect(c.timeEntries).toEqual(['old'])
+		expect(fetchMock).toHaveBeenCalledTimes(1)
+		expect(fetchMock.mock.calls[0][0]).toBe('/apps/openregister/api/objects/pipelinq/billingTimeEntry?_limit=500')
+		expect(c.timeEntries).toEqual([{ id: 3 }])
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 		const failure = new Error('down')
-		const failing = ctx({ timeEntry: { register: 'r', schema: 's' } })
+		const failing = ctx({ billingTimeEntry: { register: 'r', schema: 's' } })
 		fetchMock.mockRejectedValue(failure)
 		await billing.methods.load.call(failing)
 		expect(error).toHaveBeenCalledWith('BillingCategoryWidget load error:', failure)

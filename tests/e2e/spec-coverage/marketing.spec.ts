@@ -164,6 +164,11 @@ function expectGenericError(message: unknown): void {
  * BlastPerformance) and reachable from the Marketing nav group.
  * ══════════════════════════════════════════════════════════════════════════ */
 test.describe('Blast performance dashboard', () => {
+	// The A/B tab draws only the newest pair in full (p-value included) and the
+	// others as one summary line. The two A/B tests each mint a pair; run side
+	// by side, the pending pair (2 h ago) is newer than the significant one
+	// (30 h ago) and the p-value test finds its pair as a summary line.
+	test.describe.configure({ mode: 'serial' })
 	// @e2e openspec/specs/marketing-analytics/spec.md#overview-lists-blasts-with-rates
 	test('the Overview tab lists blasts with delivery rates in sortable columns', async ({
 		page,
@@ -645,15 +650,17 @@ test.describe('Blasts ledger and wizard', () => {
 		await navClick(page, 'Blasts', /\/blasts/)
 
 		const content = page.locator('#content-vue')
+		// The page head reads "Newsletters", as board PqNewsletters draws it.
 		await expect(
-			content.getByRole('heading', { name: 'Blasts' }).first(),
+			content.getByRole('heading', { name: 'Newsletters' }).first(),
 		).toBeVisible({ timeout: 20000 })
-		// Both halves of the seeded pair are rendered, and both are `sent`.
+		// Both halves of the seeded pair are rendered, and both are `sent`. Each
+		// row names its blast twice (link and summary line), so the link counts.
 		await expect(
-			content.getByText('Q4 Gemeente Outreach - Variant A'),
+			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant A' }).first(),
 		).toBeVisible({ timeout: 20000 })
 		await expect(
-			content.getByText('Q4 Gemeente Outreach - Variant B'),
+			content.getByRole('link', { name: 'Q4 Gemeente Outreach - Variant B' }).first(),
 		).toBeVisible()
 
 		await assertNoHardError(page)
@@ -665,8 +672,11 @@ test.describe('Blasts ledger and wizard', () => {
 	}) => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
+		// The page head shows its title and, beside it, Download and the
+		// primary New newsletter, as board PqNewsletters draws them.
 		await page
-			.locator('#content-vue [data-testid="cn-cta-primary"]')
+			.locator('#content-vue')
+			.getByRole('button', { name: 'New newsletter' })
 			.first()
 			.click()
 
@@ -716,9 +726,10 @@ test.describe('Blasts ledger and wizard', () => {
 /* ══════════════════════════════════════════════════════════════════════════
  * Segments and Templates — marketing-segments-ui-repair (pipelinq#773).
  *
- * `SegmentFormDialog.vue` hosts the rule-tree editor (`SegmentBuilder.vue`
- * over nc-vue's `CnConditionGroupEditor`) as a modal in the Segments index page's form-dialog
- * slot, opened by the page's Add button and its row Edit action.
+ * The Segments index page's built-in form, declared in the manifest
+ * (segment-form-dialog-as-manifest-config): the rules are nc-vue's
+ * conditionGroup field over `CnConditionGroupEditor`, with `SegmentEstimate`
+ * under it, opened by the page's Add button and its row Edit action.
  * ══════════════════════════════════════════════════════════════════════════ */
 test.describe('Segments', () => {
 	// @e2e openspec/specs/marketing-ui/spec.md#visual-rule-tree-with-live-validation
@@ -743,7 +754,7 @@ test.describe('Segments', () => {
 
 		await dialog.getByLabel('Segment name').fill('E2E gate-19 segment')
 
-		const builder = dialog.locator('.segment-builder')
+		const builder = dialog.locator('.cn-form-dialog__condition-group-wrapper')
 		await expect(builder).toBeVisible({ timeout: 20000 })
 		const saveButton = dialog.getByRole('button', { name: 'Create segment' })
 
@@ -754,7 +765,7 @@ test.describe('Segments', () => {
 		// the footer says why, with no error on the row.
 		await builder.getByRole('button', { name: 'Add condition' }).click()
 		await expect(dialog).toContainText(
-			'Complete or remove the unfinished conditions.',
+			'Complete every condition, or remove it.',
 		)
 		await expect(builder.locator('.cn-condition-row__error')).toHaveCount(0)
 		await expect(saveButton).toBeDisabled()
@@ -771,7 +782,7 @@ test.describe('Segments', () => {
 		// A boolean field defaults to Yes, so the condition is complete. The
 		// debounced preview (400ms) validates it, Save enables, and the estimate
 		// renders as "Estimated members: N".
-		await expect(builder.locator('.segment-builder__estimate')).toContainText(
+		await expect(dialog.locator('.segment-estimate__note')).toContainText(
 			'Estimated members:',
 			{ timeout: 10000 },
 		)
@@ -780,10 +791,10 @@ test.describe('Segments', () => {
 		await assertNoHardError(page)
 	})
 
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#build-a-group
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#mix-and-and-or
-	// @e2e openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
-	test('the Segment builder groups its rules as PqSegmentBouwer draws them', async ({
+	// @e2e openspec/specs/marketing-ui/spec.md#build-a-group
+	// @e2e openspec/specs/marketing-ui/spec.md#mix-and-and-or
+	// @e2e openspec/specs/marketing-ui/spec.md#remove-a-condition-or-a-group
+	test('the Segment builder groups its rules as PqSegmentBuilder draws them', async ({
 		page,
 	}) => {
 		await openApp(page)
@@ -795,7 +806,7 @@ test.describe('Segments', () => {
 
 		const dialog = page.getByRole('dialog', { name: 'New segment' })
 		await expect(dialog).toBeVisible({ timeout: 20000 })
-		const builder = dialog.locator('.segment-builder')
+		const builder = dialog.locator('.cn-form-dialog__condition-group-wrapper')
 		await expect(builder).toBeVisible({ timeout: 20000 })
 
 		await builder.getByRole('button', { name: 'Add condition' }).click()
@@ -809,7 +820,7 @@ test.describe('Segments', () => {
 		await expect(inner.getByText('How the conditions combine')).toBeVisible()
 		await expect(inner.getByRole('button', { name: 'Remove group' })).toBeVisible()
 		await expect(inner.getByRole('button', { name: 'Add group' })).toHaveCount(0)
-		await expect(builder.locator('.segment-builder__estimate')).toContainText(
+		await expect(dialog.locator('.segment-estimate__note')).toContainText(
 			'Complete every condition to see the estimate.',
 		)
 
@@ -885,9 +896,12 @@ test.describe('Segments', () => {
 		const dialog = page.getByRole('dialog', { name: 'New template' })
 		await expect(dialog).toBeVisible({ timeout: 20000 })
 
-		// Channel defaults to email, so the fields this scenario needs are
-		// already present.
+		// Channel defaults to email. The message opens in "Build from blocks";
+		// the HTML body this scenario writes is behind "Write HTML".
 		await dialog.getByLabel('Template name').fill('E2E gate-19 field error')
+		await dialog.getByRole('button', { name: 'Write HTML' }).click()
+		// Leaving the blocks asks first: the blocks are not kept.
+		await dialog.getByRole('button', { name: 'Switch to HTML' }).click()
 		await dialog.getByLabel('HTML body').fill('<p>Geen afmeldlink hier.</p>')
 
 		await dialog.getByRole('button', { name: 'Create template' }).click()
@@ -944,15 +958,24 @@ test.describe('Marketing API contract', () => {
 			)
 		}
 
-		// And a status nothing is in returns an empty page rather than everything —
-		// the assertion that makes the filter meaningful.
-		const none = await api(
+		// And a rarer status narrows the list rather than returning everything:
+		// the assertion that makes the filter meaningful. It is not asserted
+		// empty: on a shared instance a real send that could not be delivered
+		// (no mail server) is a failed blast, and that is valid data.
+		const failed = await api(
 			page,
 			'GET',
 			`${APP}/api/blasts?status=failed&page=1&limit=20`,
 		)
-		expect(none.status, none.text).toBe(200)
-		expect(none.json.data.length).toBe(0)
+		expect(failed.status, failed.text).toBe(200)
+		for (const b of failed.json.data) {
+			expect(b.status, `blast ${b.name} leaked past the status filter`).toBe(
+				'failed',
+			)
+		}
+		expect(failed.json.pagination.total).toBeLessThan(
+			all.json.pagination.total,
+		)
 
 		// The seeded deliveries carry the realistic mixed event sequence.
 		const first = sent.json.data[0]

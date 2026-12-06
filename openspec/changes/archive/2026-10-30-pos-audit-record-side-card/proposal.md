@@ -2,7 +2,7 @@
 
 ## Why
 
-pl5 on board PqKassaAudit: the board draws an opened audit entry as a 360px card beside the list. The page declared no
+pl5 on board PqPointOfSaleAudit: the board draws an opened audit entry as a 360px card beside the list. The page declared no
 pane width, so the pane took the default 42%, and the record's three sections kept fixed grid rows (2 and 6 rows), so
 in a narrow pane the verification text was cut off and the summary left a blank band under it.
 

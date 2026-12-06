@@ -166,7 +166,7 @@ test.describe('the Outlook add-in', () => {
 		expect(user.status(), 'the colleague account').toBe(200)
 
 		const client = await admin.post(`${OBJECTS}/client`, {
-			data: { name: ORGANISATION, type: 'organization', email: `info@${DOMAIN}` },
+			data: { name: ORGANISATION, type: 'organization', contactsUid: `e2e-addin-${STAMP}`, email: `info@${DOMAIN}` },
 		})
 		expect(client.ok(), 'the seeded organisation').toBeTruthy()
 		const body = await client.json()
@@ -250,7 +250,10 @@ test.describe('the Outlook add-in', () => {
 		await page.locator('button[type="submit"], input[type="submit"]').first().click()
 		await page.waitForURL('**/apps/**', { timeout: 30_000 })
 		await gotoAppRoute(page, `/contacts/${contactId}`)
-		await expect(page.getByText(SUBJECT).first()).toBeVisible({ timeout: 30_000 })
+		// Once background jobs run, Nextcloud's notification menu also holds
+		// "New ticket: <subject>", hidden until the bell is opened; the logged
+		// mail is the visible match.
+		await expect(page.getByText(SUBJECT).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
 		await colleague.close()
 	})
 

@@ -55,7 +55,7 @@ const path = require('path')
 
 const REPO_ROOT = path.resolve(__dirname, '..')
 const SCHEMA_DIR = path.join(REPO_ROOT, 'lib', 'Settings')
-const CATALOGUE = path.join(REPO_ROOT, 'l10n', 'en.json')
+const CATALOGUE = path.join(REPO_ROOT, 'l10n', 'source', 'en.json')
 const BASELINE = path.join(REPO_ROOT, 'l10n', '.schema-l10n-baseline.json')
 
 /**
@@ -180,7 +180,7 @@ function main() {
 		console.error('in English inside an otherwise translated form.')
 		console.error('')
 		console.error(
-			'Add them to l10n/en.json (identity) and l10n/nl.json (translated), then',
+			'Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then',
 		)
 		console.error('run `npm run l10n:build`. See what is uncovered with:')
 		console.error('  node scripts/check-schema-l10n.js --list')

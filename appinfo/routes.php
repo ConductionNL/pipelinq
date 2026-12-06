@@ -96,6 +96,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         // Prospect discovery
         ['name' => 'prospect#index', 'url' => '/api/prospects', 'verb' => 'GET'],
+        // Look up a company abroad, board PqProspects (specify-capability-rows 7.1).
+        ['name' => 'prospectAbroad#search', 'url' => '/api/prospects/abroad', 'verb' => 'GET'],
 
         // Prospect settings (admin only; camelCase slug matches ProspectSettingsController class name)
         ['name' => 'prospectSettings#index', 'url' => '/api/prospect-settings', 'verb' => 'GET'],
@@ -126,8 +128,27 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Personal booking link (specify-capability-rows task 34.1): the signed-in user's own link, and its public side.
         ['name' => 'bookingLink#show', 'url' => '/api/booking-link', 'verb' => 'GET'],
         ['name' => 'bookingLink#revoke', 'url' => '/api/booking-link', 'verb' => 'DELETE'],
+        ['name' => 'bookingLinkBooked#index', 'url' => '/api/booking-link/bookings', 'verb' => 'GET'],
+        ['name' => 'bookingLinkChoices#show', 'url' => '/api/booking-link/choices', 'verb' => 'GET'],
+        ['name' => 'bookingLinkChoices#update', 'url' => '/api/booking-link/choices', 'verb' => 'PUT'],
         ['name' => 'publicBookingLink#slots', 'url' => '/api/booking-links/{token}/slots', 'verb' => 'GET'],
         ['name' => 'publicBookingLink#book', 'url' => '/api/booking-links/{token}/bookings', 'verb' => 'POST'],
+        // The page the recipient of a booking link opens (board PqBookingLink): the week of free slots, the form, the confirmation.
+        ['name' => 'bookingLinkPage#show', 'url' => '/book/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
+        ['name' => 'bookingLinkPage#book', 'url' => '/book/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{1,64}']],
+        // The booker's own appointment, from the address in the confirmation: cancel it, or cancel and pick a new moment.
+        [
+            'name' => 'bookingLinkAppointmentPage#show',
+            'url' => '/book/{token}/appointment/{ref}',
+            'verb' => 'GET',
+            'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
+        ],
+        [
+            'name' => 'bookingLinkAppointmentPage#change',
+            'url' => '/book/{token}/appointment/{ref}',
+            'verb' => 'POST',
+            'requirements' => ['token' => '[A-Za-z0-9]{1,64}', 'ref' => '[a-f0-9]{32}'],
+        ],
         ['name' => 'myWorkActivity#index', 'url' => '/api/my-work/recent-activity', 'verb' => 'GET'],
         ['name' => 'firstTicket#show', 'url' => '/api/worklist/first', 'verb' => 'GET'],
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
@@ -150,7 +171,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Customer 360 consolidated summary (klantbeeld-360-activation) — cross-ticketType/status
         // aggregation the declarative layer can't express; per-object read guard on the client in the body.
         ['name' => 'customer360#summary', 'url' => '/api/customer-360/summary', 'verb' => 'GET'],
-        // The client's cases from dossiq's case leaf, by the client's master entity (PqKlant / PqOrganisatie Zaken).
+        // The client's cases from dossiq's case leaf, by the client's master entity
+        // (PqCustomer / PqOrganisation Zaken).
         ['name' => 'clientCase#index', 'url' => '/api/clients/{id}/cases', 'verb' => 'GET'],
         ['name' => 'clientBusiness#index', 'url' => '/api/clients/{id}/business', 'verb' => 'GET'],
         // Check one of a client's official numbers against its register (clients-registry-numbers-and-enrichment REQ-CRN-002).
@@ -172,6 +194,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Send a quote from a lead's lines (filinq renders, pipelinq mails and logs).
         ['name' => 'quote#send', 'url' => '/api/leads/{id}/quotes', 'verb' => 'POST'],
         ['name' => 'quote#recipient', 'url' => '/api/leads/{id}/quotes/recipient', 'verb' => 'GET'],
+        ['name' => 'quote#remind', 'url' => '/api/leads/{id}/quotes/reminder', 'verb' => 'POST'],
+        ['name' => 'quote#requestSignature', 'url' => '/api/leads/{id}/quotes/signing', 'verb' => 'POST'],
         // Surveys migrated to the OpenRegister forms leaf (NC Forms app) —
         // see openspec/changes/migrate-forms-to-forms-leaf.
 
@@ -209,6 +233,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'partyKind#link',    'url' => '/api/party-links',                  'verb' => 'POST'],
         ['name' => 'partyKind#import',  'url' => '/api/party-links/import',           'verb' => 'POST'],
         ['name' => 'partyKind#endLink', 'url' => '/api/party-links/{linkId}',         'verb' => 'DELETE'],
+        ['name' => 'partyRelationship#index', 'url' => '/api/parties/{partyId}/relationships', 'verb' => 'GET'],
 
         // The language a party asked to be written in, and the published
         // resolver a consuming app calls instead of reading the property
@@ -239,8 +264,11 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'cti#webhook',          'url' => '/api/cti/webhook/{platform}',         'verb' => 'POST'],
         ['name' => 'cti#screenPop',        'url' => '/api/cti/screen-pop',                 'verb' => 'POST'],
         ['name' => 'incomingCall#show',    'url' => '/api/cti/incoming-call',              'verb' => 'GET'],
+        // The contact-centre agent panel's data (kcc-agent-panel task 2).
+        ['name' => 'kccAgentPanel#show',   'url' => '/api/kcc/agent-panel',                'verb' => 'GET'],
         ['name' => 'cti#clickToDial',      'url' => '/api/cti/click-to-dial',              'verb' => 'POST'],
         ['name' => 'incomingCall#dialLine', 'url' => '/api/cti/dial-line',                  'verb' => 'GET'],
+        ['name' => 'ownLineDial#call',      'url' => '/api/cti/dial-line/calls',            'verb' => 'POST'],
         ['name' => 'cti#disposition',      'url' => '/api/cti/contactmoment/{id}/disposition', 'verb' => 'POST'],
         ['name' => 'ctiEscalationQueue#index', 'url' => '/api/cti/escalation-queues',      'verb' => 'GET'],
         ['name' => 'cti#attachRecording',  'url' => '/api/cti/contactmoment/{id}/recording',   'verb' => 'POST'],
@@ -269,6 +297,45 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // form maps reach the object. See WebFormIntakeService's class docblock.
         ['name' => 'webForm#submitBySource', 'url' => '/api/enquiry', 'verb' => 'POST'],
         ['name' => 'webForm#submit', 'url' => '/api/web-forms/{key}/submit', 'verb' => 'POST', 'requirements' => ['key' => '[a-z0-9][a-z0-9-]{0,99}']],
+        // The admin screen checks a form as publishing would, without saving it (board PqIntakeForm, task 3.5).
+        ['name' => 'webFormCheck#check', 'url' => '/api/web-forms/check', 'verb' => 'POST'],
+        // The Intake forms list: per published form, its submits this month and whether it needs a check.
+        ['name' => 'webFormCheck#overview', 'url' => '/api/web-forms/overview', 'verb' => 'GET'],
+        // The binding screen: a Forms form's questions and the destination's properties.
+        ['name' => 'webFormCheck#bindingOptions', 'url' => '/api/web-forms/binding-options', 'verb' => 'GET'],
+
+        // Website chat (requests-web-chat-and-bot). The window and its three routes
+        // are public: a visitor has no account and no cookie, and proves a chat by
+        // the secret in the body. The window may only be framed by the channel's
+        // own websites. The colleague's routes check per chat that they may read it.
+        [
+            'name' => 'webChatWindow#show',
+            'url' => '/chat/{channelToken}',
+            'verb' => 'GET',
+            'requirements' => ['channelToken' => '[A-Za-z0-9]{16,64}'],
+        ],
+        [
+            'name' => 'webChat#start',
+            'url' => '/api/web-chat/{channelToken}/start',
+            'verb' => 'POST',
+            'requirements' => ['channelToken' => '[A-Za-z0-9]{16,64}'],
+        ],
+        [
+            'name' => 'webChat#send',
+            'url' => '/api/web-chat/{channelToken}/send',
+            'verb' => 'POST',
+            'requirements' => ['channelToken' => '[A-Za-z0-9]{16,64}'],
+        ],
+        [
+            'name' => 'webChat#poll',
+            'url' => '/api/web-chat/{channelToken}/poll',
+            'verb' => 'POST',
+            'requirements' => ['channelToken' => '[A-Za-z0-9]{16,64}'],
+        ],
+        ['name' => 'webChatAgent#show', 'url' => '/api/web-chat/conversations/{id}', 'verb' => 'GET'],
+        ['name' => 'webChatAgent#take', 'url' => '/api/web-chat/conversations/{id}/take', 'verb' => 'POST'],
+        ['name' => 'webChatAgent#reply', 'url' => '/api/web-chat/conversations/{id}/reply', 'verb' => 'POST'],
+        ['name' => 'webChatAgent#end', 'url' => '/api/web-chat/conversations/{id}/end', 'verb' => 'POST'],
 
         // Schedules API — pending MUST appear before {id} so the slug does not catch "pending".
         ['name' => 'schedules#index',   'url' => '/api/schedules',         'verb' => 'GET'],
@@ -449,10 +516,12 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalDocument#download', 'url' => '/portal/api/documents/{token}/download',  'verb' => 'GET'],
 
         // Requests. Static create/list before {id} detail/reply.
+        ['name' => 'portalRequest#categories', 'url' => '/portal/api/request-categories', 'verb' => 'GET'],
         ['name' => 'portalRequest#index',  'url' => '/portal/api/requests',           'verb' => 'GET'],
         ['name' => 'portalRequest#create', 'url' => '/portal/api/requests',           'verb' => 'POST'],
         ['name' => 'portalRequest#show',   'url' => '/portal/api/requests/{id}',       'verb' => 'GET'],
         ['name' => 'portalRequest#reply',  'url' => '/portal/api/requests/{id}/reply', 'verb' => 'POST'],
+        ['name' => 'portalRequestAttachment#attach', 'url' => '/portal/api/requests/{id}/attachments', 'verb' => 'POST'],
 
         // Invoices / contracts / orders. Static list before {id} detail.
         ['name' => 'portalData#invoices',  'url' => '/portal/api/invoices',       'verb' => 'GET'],
@@ -659,6 +728,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // conversion of a question into a dossiq Woo request.
         ['name' => 'portalQuestion#ask',              'url' => '/api/portal/questions',                     'verb' => 'POST'],
         ['name' => 'portalQuestion#reply',            'url' => '/api/portal/questions/reply',               'verb' => 'POST'],
+        ['name' => 'portalQuote#accept',              'url' => '/api/portal/quotes/accept',                 'verb' => 'POST'],
+        ['name' => 'portalMessage#reply',             'url' => '/api/portal/messages/reply',                'verb' => 'POST'],
         ['name' => 'ticketWooRequest#availability',   'url' => '/api/tickets/{id}/woo-request/availability', 'verb' => 'GET'],
         ['name' => 'ticketWooRequest#convert',        'url' => '/api/tickets/{id}/woo-request',              'verb' => 'POST'],
         // "Assign to me" on TicketDetail and the Queue (detail-pages-read-at-a-glance).
@@ -666,6 +737,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'ticketPhone#byPhone',             'url' => '/api/tickets/by-phone',                     'verb' => 'GET'],
         ['name' => 'ticketAssign#assignOldest',       'url' => '/api/tickets/assign-oldest',                 'verb' => 'POST'],
         ['name' => 'ticketAssign#assignToMe',         'url' => '/api/tickets/{id}/assign-to-me',             'verb' => 'POST'],
+        ['name' => 'ticketAssign#passOn',             'url' => '/api/tickets/{id}/pass-on',                  'verb' => 'POST'],
         // What the resident reads of a ticket, for the preview on TicketDetail (portal-resident-view-preview).
         ['name' => 'residentView#show',               'url' => '/api/tickets/{id}/resident-view',            'verb' => 'GET'],
 
@@ -768,6 +840,7 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'keywordIntelligence#targets',   'url' => '/api/marketing/keyword-targets',   'verb' => 'GET'],
         ['name' => 'keywordIntelligence#confirm',   'url' => '/api/marketing/keyword-targets',   'verb' => 'POST'],
         ['name' => 'marketingConnector#matomo',          'url' => '/api/marketing/matomo/report',    'verb' => 'GET'],
+        ['name' => 'marketingConnector#siteVisits',      'url' => '/api/marketing/matomo/visits',    'verb' => 'GET'],
         ['name' => 'marketingConnector#connectionAudit', 'url' => '/api/marketing/connection-audit', 'verb' => 'GET'],
         ['name' => 'competitorWatch#index', 'url' => '/api/marketing/watch-events', 'verb' => 'GET'],
         ['name' => 'competitorWatch#run',   'url' => '/api/marketing/competitor-watches/{id}/run', 'verb' => 'POST'],
@@ -860,7 +933,6 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // (numbering, guarded transitions, recurring-revenue metrics). Plain CRUD
         // reads go through OpenRegister directly via useObjectStore (ADR-022).
         ['name' => 'contract#create',         'url' => '/api/contracts', 'verb' => 'POST'],
-        ['name' => 'contract#transition',     'url' => '/api/contracts/{id}/transition', 'verb' => 'POST'],
         ['name' => 'contract#figures',        'url' => '/api/contracts/{id}/figures', 'verb' => 'GET'],
         ['name' => 'contract#summary',        'url' => '/api/contracts/metrics/summary', 'verb' => 'GET'],
         ['name' => 'contract#renewalMetrics', 'url' => '/api/contracts/metrics/renewal', 'verb' => 'GET'],

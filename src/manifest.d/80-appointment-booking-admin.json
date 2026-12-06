@@ -29,6 +29,12 @@
 					"label": "Walk-in queue",
 					"icon": "AccountClockOutline",
 					"route": "WalkInQueue"
+				},
+				{
+					"id": "MyBookingLink",
+					"label": "My booking link",
+					"icon": "LinkVariant",
+					"route": "MyBookingLink"
 				}
 			]
 		}
@@ -128,11 +134,7 @@
 						"id": "create",
 						"label": "New service",
 						"icon": "Plus",
-						"handler": "navigate",
-						"route": "ServiceDetail",
-						"params": {
-							"id": "new"
-						}
+						"href": "/apps/pipelinq/services/new"
 					}
 				],
 				"actions": [
@@ -282,7 +284,7 @@
 				"schema": "appointmentBooking",
 				"pagination": { "limit": 8 },
 				"documentationUrl": "https://pipelinq.conduction.nl",
-				"_boardNote": "PqAfspraken: the count line, the period chips with their counts, a selectable table that reads when, with whom, about what, where and with which handler, and a footer that says how appointments come in. The chips read the booking's own fields: the period from startAt, Mine from the handler (assignee), Unconfirmed from the awaiting-deposit status. 'This week' is the coming seven days, the window the filter tokens can name.",
+				"_boardNote": "PqAppointments: the count line, the period chips with their counts, a selectable table that reads when, with whom, about what, where and with which handler, and a footer that says how appointments come in. The chips read the booking's own fields: the period from startAt, Mine from the handler (assignee), Unconfirmed from the awaiting-deposit status. 'This week' is the coming seven days, the window the filter tokens can name.",
 				"showAdd": false,
 				"showFormDialog": false,
 				"showViewAction": false,
@@ -299,7 +301,10 @@
 				"sortOrder": "asc",
 				"countText": "{shown} of {total} appointments · sorted by time",
 				"searchPlaceholder": "Filter by customer or service",
-				"headerButtons": [ { "action": "export", "label": "Download" } ],
+				"_headNote": "Board PqAppointments draws the page head: the title 'Afspraken' without an icon and Downloaden with its icon beside it (live-pipelinq-2, 29 Nov 2026: the head was missing because showTitle was not set).",
+				"showTitle": true,
+				"showTitleIcon": false,
+				"headerButtons": [ { "action": "export", "label": "Download", "icon": "Download" } ],
 				"rowTitle": "plain",
 				"footerNote": "Customers book appointments in the portal. Open one to reschedule or cancel it.",
 				"quickFilters": [
@@ -333,7 +338,7 @@
 				"schema": "appointmentBooking",
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"excludeFields": ["resourceAssignments", "statusHistory"],
-				"_note": "Appointment page on the shared relation frame, as the PqAfspraak board draws it: the pills (Appointment and the status), the breadcrumb back to Appointments, the meta line with how it was booked, and the admin actions as a row of buttons under the title (BookingHeaderActions; the PqAfspraakVerplaatsen dialogs open from Reschedule and Cancel). One tab strip fills the body: Overview stacks the appointment data, the recent changes and the assigned resources; then Resources, Notes, Documents, Related and History. The customer and the when-and-where card are the side column. The deposit is a field of the data card, where the board shows it, instead of a stat card of its own.",
+				"_note": "Appointment page on the shared relation frame, as the PqAppointment board draws it: the pills (Appointment and the status), the breadcrumb back to Appointments, the meta line with how it was booked, and the admin actions as a row of buttons under the title (BookingHeaderActions; the PqRescheduleAppointment dialogs open from Reschedule and Cancel). One tab strip fills the body: Overview stacks the appointment data, the recent changes and the assigned resources; then Resources, Notes, Documents, Related and History. The customer and the when-and-where card are the side column. The deposit is a field of the data card, where the board shows it, instead of a stat card of its own.",
 				"titleField": "subject",
 				"follow": false,
 				"breadcrumb": { "label": "Appointments", "route": "Bookings" },
@@ -379,7 +384,7 @@
 						"type": "record-list",
 						"title": "Linked request",
 						"icon": "LinkVariant",
-						"_note": "PqAfspraak's Gekoppeld verzoek: the ticket the booking names in `ticket`, read by its id (`_ids`), opening its own page. A booking without one says so.",
+						"_note": "PqAppointment's Gekoppeld verzoek: the ticket the booking names in `ticket`, read by its id (`_ids`), opening its own page. A booking without one says so.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "ticket",
@@ -400,6 +405,15 @@
 					]
 				}
 			}
+		},
+		{
+			"id": "MyBookingLink",
+			"route": "/booking-link",
+			"type": "custom",
+			"title": "My booking link",
+			"component": "MyBookingLinkView",
+			"config": {},
+			"_note": "Board PqBookingLink, left half: the signed-in user's personal booking link (GET/DELETE /api/booking-link) with copy, send by email and switch off. The recipient's page is the public /book/{token} (BookingLinkPageController). Custom because copying a link to the clipboard and a mailto are no declarative primitive."
 		}
 	]
 }

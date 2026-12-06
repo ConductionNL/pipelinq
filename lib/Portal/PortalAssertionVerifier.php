@@ -50,7 +50,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ use Psr\Log\LoggerInterface;
  * to the caller (debug log only). A receiving controller derives ALL subject
  * scope from the returned claims — never from request parameters.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 
@@ -133,7 +133,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 * @param LoggerInterface|null $logger         Optional logger — rejection reasons at debug level only.
 	 * @param IAppConfig|null      $appConfig      Reads portaliq's sensitive signing secret (decrypted).
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function __construct(
 		private readonly ?string $secretOverride=null,
@@ -164,7 +164,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @return array<string, mixed>|null The verified claims, or null.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function verify(string $jwt): ?array {
 		$secret = $this->secret();
@@ -332,7 +332,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-portal-assertion-is-verified-with-portaliqs-dedicated-secret-only-req-pvs-001
 	 */
 	private function secret(): ?string {
@@ -357,7 +357,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @return string The secret, or '' when IAppConfig is unavailable or the key is unset.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	private function portaliqSecret(): string {
 		if ($this->appConfig === null) {

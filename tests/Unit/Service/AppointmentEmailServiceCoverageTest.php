@@ -504,7 +504,7 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 		$this->mailer->method('send')->willReturn([]);
 
 		self::assertTrue($this->service($container)->sendReminder('b-1'));
-		self::assertStringEndsWith("Meld u af: https://integriq.example/u/1\n", $this->messages[0]->plain);
+		self::assertStringEndsWith(suffix: "Unsubscribe: https://integriq.example/u/1\n", string: $this->messages[0]->plain);
 		self::assertSame([$this->decision['unsubscribe']], $helper->calls);
 	}//end testUnsubscribeLinkIsAppendedAndHeadersApplied()
 

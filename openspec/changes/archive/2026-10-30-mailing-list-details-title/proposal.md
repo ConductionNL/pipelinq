@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on board PqMailinglijst (5): the Overview tab heads the list details with the title "Lijstgegevens". The tab holds
+pl4 on board PqMailingList (5): the Overview tab heads the list details with the title "Lijstgegevens". The tab holds
 one widget, and nc-vue's tab panel drew a single widget's title only when the widget has a description, so live
 dropped it.
 

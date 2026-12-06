@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Kernel\Contracts;
 
 use OCA\Pipelinq\Service\HaalCentraalException;
+use SensitiveParameter;
 
 /**
  * Contract of HaalCentraalClient.
@@ -67,12 +68,12 @@ interface HaalCentraalClientInterface {
 	 *
 	 * @spec openspec/specs/brp-lookup/spec.md
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003-01
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
 	 */
 	public function lookupPersoon(
-		#[\SensitiveParameter]
+		#[SensitiveParameter]
 		string $bsn,
 		?string $requestIdContext = null,
 	): ?array;

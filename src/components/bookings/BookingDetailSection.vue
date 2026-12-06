@@ -352,7 +352,7 @@ export default {
 
 		/**
 		 * What the customer is, as the side card names it: a resident or an
-		 * organisation (PqAfspraak "Inwoner").
+		 * organisation (PqAppointment "Inwoner").
 		 *
 		 * @return {string} The label.
 		 * @spec openspec/specs/appointment-booking/spec.md

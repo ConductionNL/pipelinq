@@ -32,6 +32,8 @@ use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCA\Pipelinq\Service\WebForm\WebFormIntakeService;
 use OCA\Pipelinq\Service\WebForm\WebFormSubmitException;
 use OCA\Pipelinq\Service\WebForm\SubmissionTouchRecorder;
+use OCA\Pipelinq\Service\WebForm\SubmitFollowUps;
+use OCA\Pipelinq\Service\WebForm\WebFormSubmissionCount;
 use OCA\Pipelinq\Service\CampaignLinkDecorator;
 use OCA\Pipelinq\Service\CampaignService;
 use OCA\Pipelinq\Service\TouchpointService;
@@ -86,6 +88,13 @@ class WebFormIntakeServiceTest extends TestCase {
 	private IUser $systemUser;
 
 	/**
+	 * The session's active user, as the fake session sees it.
+	 *
+	 * @var IUser|null
+	 */
+	private ?IUser $activeUser = null;
+
+	/**
 	 * The seed forms that ship, plus a lead form, as stored rows.
 	 *
 	 * @return array<int, array<string, mixed>> The forms.
@@ -133,10 +142,15 @@ class WebFormIntakeServiceTest extends TestCase {
 	 *
 	 * @param \Throwable|null               $throw   What the submit throws, when set.
 	 * @param SubmissionTouchRecorder|null $touches Records the submit's campaign touch, when set.
+	 * @param WebFormSubmissionCount|null  $counts  Counts the form's submits, when set.
 	 *
 	 * @return WebFormIntakeService The service.
 	 */
-	private function service(?\Throwable $throw = null, ?SubmissionTouchRecorder $touches = null): WebFormIntakeService {
+	private function service(
+		?\Throwable $throw = null,
+		?SubmissionTouchRecorder $touches = null,
+		?WebFormSubmissionCount $counts = null
+	): WebFormIntakeService {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ['register' => '20', 'webForm_schema' => self::FORM_SCHEMA][$key] ?? $default
@@ -152,14 +166,21 @@ class WebFormIntakeServiceTest extends TestCase {
 		$this->systemUser = $this->createMock(IUser::class);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($this->systemUser);
-		$account = new SystemServiceAccount($users, $this->createMock(IUserSession::class), $this->createMock(ISecureRandom::class));
+		$this->activeUser = null;
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->activeUser);
+		$session->method('setVolatileActiveUser')->willReturnCallback(function (?IUser $user): void {
+			$this->activeUser = $user;
+		});
+		$this->submitter->activeUser = fn (): ?IUser => $this->activeUser;
+		$account = new SystemServiceAccount(userManager: $users, userSession: $session, random: $this->createMock(originalClassName: ISecureRandom::class));
 
 		return new WebFormIntakeService(
 			new WebFormFinder($config, $this->contractOver($this->store)),
 			$container,
 			$account,
 			$this->createMock(LoggerInterface::class),
-			$touches
+			new SubmitFollowUps(logger: $this->createMock(originalClassName: LoggerInterface::class), touches: $touches, counts: $counts)
 		);
 	}//end service()
 
@@ -184,6 +205,10 @@ class WebFormIntakeServiceTest extends TestCase {
 		$this->assertSame('jane@example.com', $call['payload']['contactEmail']);
 		$this->assertSame('pipelinq-web-form:form-0', $call['scope']);
 		$this->assertTrue($call['subject'] === $this->systemUser, 'The submit is written as pipelinq\'s system account');
+		// OpenRegister asks its create permission of the session user: the anonymous visitor's
+		// submit runs with the system account active, and nobody is left signed in afterwards.
+		$this->assertTrue(condition: $call['activeUser'] === $this->systemUser, message: 'The submit runs with the system account active');
+		$this->assertNull(actual: $this->activeUser);
 	}//end testSupportFormCreatesATicket()
 
 	/**
@@ -519,4 +544,43 @@ class WebFormIntakeServiceTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end recorderOver()
+
+	/**
+	 * A stored submit is counted once for its form; a refused one is not counted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAStoredSubmitIsCountedForItsForm(): void {
+		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts->expects($this->once())->method('record')->with('form-0');
+		$this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+
+		$refused = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$refused->expects($this->never())->method('record');
+		try {
+			$this->service(throw: new RuntimeException('down'), counts: $refused)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+			$this->fail(message: 'An outage must refuse the submit');
+		} catch (WebFormSubmitException $e) {
+			$this->assertSame(expected: 503, actual: $e->getStatus());
+		}
+	}//end testAStoredSubmitIsCountedForItsForm()
+
+	/**
+	 * A count that fails never refuses a submit that is already stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAFailingCountKeepsTheSubmit(): void {
+		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts->method('record')->willThrowException(new RuntimeException('config table locked'));
+
+		$answer = $this->service(counts: $counts)->submitByKey(key: 'website-support', payload: ['message' => 'Hi']);
+
+		$this->assertSame(expected: 'TICKET-1', actual: $answer['reference']);
+		$this->assertCount(expectedCount: 1, haystack: $this->submitter->calls);
+	}//end testAFailingCountKeepsTheSubmit()
 }//end class

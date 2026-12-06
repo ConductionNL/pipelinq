@@ -812,7 +812,7 @@
 			"specs": [
 				"marketing-blast",
 				"marketing-blast-delivery",
-				"marketing-block-editor",
+				"mail-block-editor",
 				"marketing-compliance",
 				"marketing-email-tracking",
 				"marketing-integrated-campaigns",
@@ -869,7 +869,8 @@
 				"marketing-integrated-campaigns",
 				"my-work",
 				"my-work-roadmap",
-				"notify-the-followers-of-tickets-and-leads",
+				"my-work-saved-views-and-phone",
+				"notifications-activity",
 				"project-portfolio",
 				"task-background-jobs",
 				"work-letter-from-filinq-template"
@@ -958,7 +959,7 @@
 			"area": "automation",
 			"overlay": null,
 			"specs": [
-				"adopt-connection-registry",
+				"admin-settings",
 				"crm-mcp-tool-surface",
 				"dashboard",
 				"marketing-api",
@@ -1058,9 +1059,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqKlantNieuw",
-					"LijstKaarten"
+					"PqCustomer",
+					"PqNewCustomer",
+					"ListCards"
 				]
 			}
 		},
@@ -1098,8 +1099,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOrganisatie",
-					"PqOrganisaties"
+					"PqOrganisation",
+					"PqOrganisations"
 				]
 			}
 		},
@@ -1134,9 +1135,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOrganisatie",
-					"PqContacten",
-					"PqContactpersoon"
+					"PqOrganisation",
+					"PqContacts",
+					"PqContactPerson"
 				]
 			}
 		},
@@ -1165,10 +1166,10 @@
 					"openspec/specs/customer-360 :: Notes and Internal Communication"
 				],
 				"change": [
-					"openspec/changes/leaf-integration-broadening",
+					"openspec/changes/archive/2026-11-29-leaf-integration-broadening",
 					"openspec/changes/client-page-as-the-relation-boards",
-					"openspec/changes/ticket-leaf-closed-reference-assignee",
-					"openspec/changes/tickets-list-by-party"
+					"openspec/changes/archive/2026-11-26-ticket-leaf-closed-reference-assignee",
+					"openspec/changes/archive/2026-11-25-tickets-list-by-party"
 				]
 			},
 			"evidence": {
@@ -1181,8 +1182,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1216,7 +1217,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlantNieuw"
+				"board": "PqNewCustomer"
 			}
 		},
 		{
@@ -1328,10 +1329,10 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqContacten",
-					"PqContactenImporteren",
-					"PqContactpersoon"
+					"PqCustomer",
+					"PqContacts",
+					"PqImportContacts",
+					"PqContactPerson"
 				]
 			}
 		},
@@ -1366,7 +1367,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactenImporteren"
+				"board": "PqImportContacts"
 			}
 		},
 		{
@@ -1406,7 +1407,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContactenImporteren"
+					"PqImportContacts"
 				]
 			}
 		},
@@ -1441,7 +1442,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContacten"
+					"PqContacts"
 				]
 			}
 		},
@@ -1479,8 +1480,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1517,8 +1518,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"LijstKaarten",
-					"PqKlant"
+					"ListCards",
+					"PqCustomer"
 				]
 			}
 		},
@@ -1554,7 +1555,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqOrganisatie"
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1569,12 +1570,12 @@
 			"odoo-crm": "yes",
 			"kiss": "no",
 			"provider": "external",
-			"providerHow": "the register is OpenCorporates; pipelinq calls it at lib/Service/OpenCorporatesApiClient.php:96",
+			"providerHow": "the register is OpenCorporates; pipelinq searches it by name and country at lib/Service/CompanyAbroadSearch.php:91 (Prospects page, Look up a company abroad)",
 			"feature": "prospect-discovery",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Service/OpenCorporatesApiClient.php:96",
+				"evidence": "lib/Service/CompanyAbroadSearch.php:91",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/prospect-discovery",
 				"requirement": "openspec/changes/specify-capability-rows/specs/client-management :: An organisation abroad can be looked up in an international company register"
@@ -1590,7 +1591,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqOrganisatiesVerrijken"
+					"PqEnrichOrganisations"
 				]
 			}
 		},
@@ -1625,7 +1626,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -1688,7 +1689,7 @@
 				"reachedOn": "Clients -> New client -> Account owner; client detail page",
 				"readOn": "2026-10-07",
 				"requirement": "openspec/specs/unify-client-contact :: REQ-PUCC-008 — Every client SHALL name the colleague who owns it",
-				"change": "openspec/changes/filter-menu-owner-and-street"
+				"change": "openspec/changes/archive/2026-11-25-filter-menu-owner-and-street"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/records/how-to-set-a-record-owner \"Assign records to HubSpot users, using the [Object] owner property for contacts, leads, companies, deals, tickets, and custom object records.\" All products and plans.",
@@ -1700,9 +1701,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqKlantNieuw"
+					"PqCustomer",
+					"PqOrganisation",
+					"PqNewCustomer"
 				]
 			}
 		},
@@ -1740,8 +1741,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1776,8 +1777,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantNieuw",
-					"PqKlant"
+					"PqNewCustomer",
+					"PqCustomer"
 				]
 			}
 		},
@@ -1958,8 +1959,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -1998,7 +1999,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqLead",
-					"PqBeheer"
+					"PqAdmin"
 				]
 			}
 		},
@@ -2075,7 +2076,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2111,7 +2112,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2218,7 +2219,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -2328,7 +2329,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqVerkoopoverzicht"
+				"board": "PqSalesOverview"
 			}
 		},
 		{
@@ -2368,7 +2369,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProspects",
-					"PqBeheerMarketing"
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -2438,7 +2439,7 @@
 			},
 			"screen": {
 				"board": null,
-				"reason": "no screen: a Nextcloud notification; which notifications reach you is chosen on PqPersoonlijk (row work-notification-choice)"
+				"reason": "no screen: a Nextcloud notification; which notifications reach you is chosen on PqPersonal (row work-notification-choice)"
 			}
 		},
 		{
@@ -2478,7 +2479,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqLead",
-					"PqVerkoopoverzicht"
+					"PqSalesOverview"
 				]
 			}
 		},
@@ -2664,8 +2665,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqWerkplekKlant"
+					"PqTicketLogContact",
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -2703,8 +2704,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -2742,7 +2743,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContactmomenten",
+					"PqContactMoments",
 					"PqReports"
 				]
 			}
@@ -2768,8 +2769,7 @@
 				"spec": "openspec/specs/cti-screenpop-adapter",
 				"requirement": "openspec/specs/cti-screenpop-adapter :: Inbound Screen-Pop on Call Answer (REQ-CTI-001)",
 				"change": [
-					"openspec/changes/kcc-agent-panel",
-					"openspec/changes/screen-pop-incoming-call"
+					"openspec/changes/archive/2026-12-04-kcc-agent-panel"
 				]
 			},
 			"evidence": {
@@ -2782,8 +2782,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqInkomendGesprek",
-					"PqGesprekNieuwContact"
+					"PqIncomingCall",
+					"PqCallNewContact"
 				]
 			}
 		},
@@ -2818,7 +2818,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -2852,7 +2852,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -2888,7 +2888,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqGesprekAfronden"
+				"board": "PqCallOutcome"
 			}
 		},
 		{
@@ -2925,9 +2925,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqSynchronisatie"
+					"PqCustomer",
+					"PqOrganisation",
+					"PqSynchronisation"
 				]
 			}
 		},
@@ -2961,7 +2961,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -2998,7 +2998,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBerichtSturen"
+				"board": "PqSendMessage"
 			}
 		},
 		{
@@ -3031,7 +3031,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBerichtSturen"
+				"board": "PqSendMessage"
 			}
 		},
 		{
@@ -3066,8 +3066,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBerichtSturen",
-					"PqContactmomenten"
+					"PqSendMessage",
+					"PqContactMoments"
 				]
 			}
 		},
@@ -3105,8 +3105,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqTicketContactmomenten"
+					"PqTicketLogContact",
+					"PqTicketContactMoments"
 				]
 			}
 		},
@@ -3175,7 +3175,7 @@
 			"note": "Own rating yes to no (corrections round 8, 2026-09-28): the survey, its invitation job and its answer page are built, but nothing sends a survey after a contact, pipelinq#2072. built.state stays built because the code shipped with openspec/changes/customer-satisfaction-closed-loop and the missing piece is one listener. Corrections round 9 (2026-09-28): own rating no next to built.state built is left on purpose. The gap rule (own rating no while built.state is not building, specified or decided-no) re-picks this row in the next pass, which decides the missing listener; no change carries it yet.",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqGesprekAfronden"
+				"board": "PqCallOutcome"
 			}
 		},
 		{
@@ -3212,7 +3212,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -3253,7 +3253,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
+					"PqNewRequest",
 					"PqTickets"
 				]
 			}
@@ -3294,8 +3294,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqAanvragen",
-					"PqAanvraagOmzetten"
+					"PqRequests",
+					"PqConvertRequest"
 				]
 			}
 		},
@@ -3330,9 +3330,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketOmzetten",
-					"PqTicketGerelateerd",
-					"PqTicketMeer"
+					"PqConvertTicket",
+					"PqTicketRelated",
+					"PqTicketMore"
 				]
 			}
 		},
@@ -3358,11 +3358,11 @@
 				"spec": "openspec/specs/ticket-decisions",
 				"requirement": "openspec/specs/ticket-decisions :: The ticket page has a Decisions tab (REQ-TDT-001)"
 			},
-			"note": "Decision 99 (8 Oct): board PqTicketBesluitvorming draws it and no row had it. decidiq owns the decisions, the leaf and the create-proposal action (decidiq openspec/specs/decidesk-contract-decision-hub REQ-DCDH-001, REQ-DCDH-008), all built; nothing new in decidiq. pipelinq places it as a tab and adds the linked case's decisions.",
+			"note": "Decision 99 (8 Oct): board PqTicketDecisions draws it and no row had it. decidiq owns the decisions, the leaf and the create-proposal action (decidiq openspec/specs/decidesk-contract-decision-hub REQ-DCDH-001, REQ-DCDH-008), all built; nothing new in decidiq. pipelinq places it as a tab and adds the linked case's decisions.",
 			"source": "spec-round-2026-10-08",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketBesluitvorming"
+				"board": "PqTicketDecisions"
 			}
 		},
 		{
@@ -3541,7 +3541,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqTicket",
-					"PqWachtrij"
+					"PqQueue"
 				]
 			}
 		},
@@ -3577,8 +3577,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
-					"PqTicketBewerken"
+					"PqNewRequest",
+					"PqEditTicket"
 				]
 			}
 		},
@@ -3616,9 +3616,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTaken",
-					"PqWerkplekKlant",
-					"PqTaak"
+					"PqTasks",
+					"PqWorkspaceCustomer",
+					"PqTask"
 				]
 			}
 		},
@@ -3657,7 +3657,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInloop"
+				"board": "PqWalkIn"
 			}
 		},
 		{
@@ -3691,7 +3691,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqWerkplekKlant"
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -3761,7 +3761,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -3798,7 +3798,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -3835,8 +3835,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTaken",
-					"PqTaak"
+					"PqTasks",
+					"PqTask"
 				]
 			}
 		},
@@ -3870,7 +3870,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -3904,7 +3904,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -3937,7 +3937,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTaken"
+				"board": "PqTasks"
 			}
 		},
 		{
@@ -4074,7 +4074,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqPersoonlijk"
+				"board": "PqPersonal"
 			}
 		},
 		{
@@ -4169,7 +4169,7 @@
 				"owner": "ConductionNL/shillinq",
 				"spec": "openspec/specs/time-approval-workflow",
 				"requirement": "openspec/specs/time-approval-workflow :: Approved time entries are emitted to shillinq's time-intake",
-				"change": "openspec/changes/the-billing-time-entry-is-a-satellite"
+				"change": "openspec/changes/archive/2026-11-28-the-billing-time-entry-is-a-satellite"
 			},
 			"evidence": {
 				"hubspot-crm": "Only through a third party app: https://ecosystem.hubspot.com/marketplace/listing/hubclock-by-thread-integrations-552213 StopWatch \"Automatically Calculated Billings Based on Tracked Time\" (Unlimited plan) and PSOhub \"Import your automated timesheets and expense reports directly into invoices\" (https://www.psohub.com/en/hubspot-time-tracking). No native time to invoice flow in the knowledge base. Note: Was no; marketplace apps provide it.",
@@ -4214,7 +4214,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWeekoverzicht"
+				"board": "PqWeekOverview"
 			}
 		},
 		{
@@ -4264,7 +4264,7 @@
 			],
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBriefOpstellen"
+				"board": "PqComposeLetter"
 			}
 		},
 		{
@@ -4282,17 +4282,17 @@
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "CnIndexPage keeps filters, search and sort in the route query so a filtered list can be shared as a link; its saved-views control (nextcloud-vue 2.57.1 src/components/CnIndexPage/CnIndexPage.vue:112-117 CnSavedViewsControl) is opt-in via allowSavedViews, default false (:1720-1722), and no page in src/manifest.json or src/manifest.d sets it (grep at development cfe0a0a51). src/services/viewService.js reads OpenRegister views only to pick a pipeline's source in PipelineFormDialog",
-				"owner": "ConductionNL/nextcloud-vue",
-				"reachedOn": "any index page (shareable URL only); save-view control reached on nothing",
-				"readOn": "2026-09-28",
-				"change": "nextcloud-vue/saved-views-shared-by-role",
+				"state": "built",
+				"evidence": "src/manifest.json Tickets config.allowSavedViews and config.savedViewShare (save a filtered tickets list as an OpenRegister saved view and share the open one from the toolbar, board PqTicketsSelection; tests/vitest/ticketsShareSavedView.spec.js) and MyWork widget my-saved-views of type saved-views (the bar's filters saved as views of My work with their item counts, REQ-MW-150; tests/vitest/myWorkPage.spec.js); both render nextcloud-vue's CnSavedViewsControl over OpenRegister saved views, pipelinq keeps no store of its own",
+				"owner": "ConductionNL/pipelinq",
+				"reachedOn": "Tickets (save and share from the toolbar) and My work (Saved views panel)",
+				"readOn": "2026-11-28",
+				"spec": "openspec/specs/my-work",
 				"requirement": [
+					"openspec/specs/my-work :: Saved views on My work (REQ-MW-150)",
 					"nextcloud-vue:openspec/changes/saved-views-shared-by-role/specs/saved-views-ui :: Share a view with a group",
 					"nextcloud-vue:openspec/changes/saved-views-shared-by-role/specs/saved-views-ui :: Shared views listed beside own views"
-				],
-				"plan": "openspec/changes/my-work-roadmap"
+				]
 			},
 			"note": "lead: the shared saved-views control is one manifest flag away (allowSavedViews) on Clients, Tickets, Leads and Tasks. Re-read 2026-09-28 (OpenSpec pass, wave-5 correction round 6): rating partial holds at nextcloud-vue 2.57.1; evidence refreshed from 2.56.0. Specified in ConductionNL/nextcloud-vue openspec/changes/saved-views-shared-by-role (nextcloud-vue lane, OpenSpec pass 2026-09-27).",
 			"evidence": {
@@ -4309,7 +4309,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketsSelectie"
+				"board": "PqTicketsSelection"
 			}
 		},
 		{
@@ -4364,10 +4364,10 @@
 				"owner": "ConductionNL/openregister",
 				"reachedOn": "TicketDetail, LeadDetail sidebar Tasks tab",
 				"readOn": "2026-10-07",
-				"change": "notify-the-followers-of-tickets-and-leads",
+				"change": "openspec/changes/archive/2026-11-24-notify-the-followers-of-tickets-and-leads",
 				"requirement": [
-					"openspec/changes/notify-the-followers-of-tickets-and-leads/specs/notifications-activity :: A user adds a colleague to a ticket or lead as a follower (REQ-NFTL-004)",
-					"openspec/changes/notify-the-followers-of-tickets-and-leads/specs/notifications-activity :: A colleague added to a ticket or lead can work on it (REQ-NFTL-005)"
+					"openspec/specs/notifications-activity :: A user adds a colleague to a ticket or lead as a follower (REQ-NFTL-004)",
+					"openspec/specs/notifications-activity :: A colleague added to a ticket or lead can work on it (REQ-NFTL-005)"
 				]
 			},
 			"evidence": {
@@ -4421,28 +4421,30 @@
 			"id": "work-time-on-phone",
 			"area": "work",
 			"name": "Write down your hours on your phone, also without a connection",
-			"pipelinq": "no",
+			"pipelinq": "yes",
 			"hubspot-crm": "unknown",
 			"pipedrive": "unknown",
 			"espocrm": "unknown",
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in openspec/specs/time-entry-mobile (status not-implemented); hour capture is the time-tracker leaf",
+			"providerHow": "read in src/views/timer/MobileTimer.vue and src/manifest.d/87-mobile-timer.json; capture is the time-tracker leaf (OpenRegister POST .../time-tracker/time)",
 			"feature": "time-entry-core",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "openspec/specs/time-entry-mobile carries status not-implemented; no PWA shell or offline buffer in src/",
+				"state": "built",
+				"evidence": "MobileTimer page (/timer, src/views/timer/MobileTimer.vue) mounts nextcloud-vue CnTimeCapture through useOfflineQueue(pipelinq-time); img/manifest.webmanifest starts on it; tests/e2e/mobile-timer.spec.ts 2/2 live (375 px, offline capture flushed once, one time entry on the leaf)",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/time-entry-mobile",
-				"change": "openspec/changes/time-entry-mobile-offline",
-				"requirement": "openspec/specs/time-entry-mobile :: REQ-002 — PWA shell and offline buffering are the only mobile-specific code"
+				"change": "openspec/changes/archive/2026-11-30-time-entry-mobile-offline",
+				"requirement": "openspec/specs/time-entry-mobile :: REQ-002 — PWA shell and offline buffering are the only mobile-specific code",
+				"reachedOn": "Timer main entry (full profile), Modules card (simple profile)",
+				"readOn": "2026-11-30"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -4456,20 +4458,20 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
 				"evidence": "lib/Service/Worklist/WeekStats.php (GET /api/my-work/week-stats), the my-week stats-block on the MyWork page in src/manifest.json",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: KPI summary tiles on My work (REQ-MW-090)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: KPI summary tiles on My work (REQ-MW-090)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -4483,22 +4485,22 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
 				"evidence": "src/manifest.json MyWork headerActions my-work-new-ticket and my-work-new-contact",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Quick actions on My work (REQ-MW-100)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: Quick actions on My work (REQ-MW-100)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"PqMijnWerkIndelen",
-					"PqMijnWerk"
+					"PqArrangeMyWork",
+					"PqMyWork"
 				]
 			}
 		},
@@ -4513,7 +4515,7 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
@@ -4521,15 +4523,15 @@
 				"evidence": "lib/Service/MyWork/MyWorkCalendarService.php (GET /api/my-work/meetings), the my-meetings record list on the MyWork page",
 				"owner": "ConductionNL/pipelinq",
 				"change": [
-					"my-work-roadmap",
-					"openspec/changes/calendar-deepening"
+					"openspec/changes/archive/2026-11-25-my-work-roadmap",
+					"openspec/changes/archive/2026-11-25-calendar-deepening"
 				],
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Upcoming meetings from the calendar (REQ-MW-130)"
+				"requirement": "openspec/specs/my-work :: Upcoming meetings from the calendar (REQ-MW-130)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4543,20 +4545,20 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "src/views/MyWork.vue has a fixed layout; REQ-MW-160",
+				"state": "built",
+				"evidence": "src/manifest.json MyWork config.layoutPanel + layoutPanelLocked (nextcloud-vue layout panel, stored per user), my-activity collapsible (nextcloud-vue#2362)",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Customisable layout (REQ-MW-160)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: Customisable layout (REQ-MW-160)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4570,20 +4572,20 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
 				"evidence": "lib/Service/Worklist/WorkScope.php, lib/Controller/MyWorkTeamController.php (GET /api/my-work/team), the my-scope and my-team widgets on the MyWork page",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Role-based content (REQ-MW-180)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: Role-based content (REQ-MW-180)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMijnWerk"
+				"board": "PqMyWork"
 			}
 		},
 		{
@@ -4597,20 +4599,20 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "src/views/MyWork.vue fetches once on load and has no refresh button; REQ-MW-190",
+				"state": "built",
+				"evidence": "src/manifest.json MyWork config.autoRefresh (nextcloud-vue#2364: every 5 minutes in place, header refresh button, outdated-data warning with Retry)",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Auto-refresh and a refresh button (REQ-MW-190)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: Auto-refresh and a refresh button (REQ-MW-190)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqMijnWerkIndelen"
+				"board": "PqArrangeMyWork"
 			}
 		},
 		{
@@ -4624,22 +4626,22 @@
 			"odoo-crm": "unknown",
 			"kiss": "unknown",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/MyWork.vue and openspec/changes/my-work-roadmap",
+			"providerHow": "read in src/views/MyWork.vue and openspec/changes/archive/2026-11-25-my-work-roadmap",
 			"feature": "my-work",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "src/views/MyWork.vue filters by type only; REQ-MW-200",
+				"state": "built",
+				"evidence": "lib/Service/Worklist/WorkFilters.php (GET /api/worklist/items ?priority= ?pipeline=), the MyWork bar's Priority (multiple) and Pipeline controls with Filters (N) and Clear filters",
 				"owner": "ConductionNL/pipelinq",
-				"change": "my-work-roadmap",
-				"requirement": "openspec/changes/my-work-roadmap/specs/my-work :: Priority and pipeline filters (REQ-MW-200)"
+				"change": "openspec/changes/archive/2026-11-25-my-work-roadmap",
+				"requirement": "openspec/specs/my-work :: Priority and pipeline filters (REQ-MW-200)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "design-system",
 				"board": [
-					"PqMijnWerkIndelen",
-					"PqMijnWerk"
+					"PqArrangeMyWork",
+					"PqMyWork"
 				]
 			}
 		},
@@ -4711,9 +4713,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqNieuwsbrieven",
-					"PqVerzendmonitor"
+					"PqNewsletterWizard",
+					"PqNewsletters",
+					"PqDeliveryMonitor"
 				]
 			}
 		},
@@ -4741,8 +4743,8 @@
 					"openspec/specs/marketing-segmentation :: Segments Are Live, Not Frozen Lists"
 				],
 				"change": [
-					"openspec/changes/segment-groups-its-rules",
-					"openspec/changes/segment-last-contact-signal"
+					"openspec/changes/archive/2026-12-03-segment-groups-its-rules",
+					"openspec/changes/archive/2026-11-25-segment-last-contact-signal"
 				]
 			},
 			"evidence": {
@@ -4754,7 +4756,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqSegmentBouwer"
+				"board": "PqSegmentBuilder"
 			}
 		},
 		{
@@ -4776,10 +4778,10 @@
 				"evidence": "lib/Service/TemplateRenderer.php",
 				"owner": "ConductionNL/pipelinq",
 				"change": [
-					"openspec/changes/marketing-mail-templates",
+					"openspec/changes/archive/2026-11-26-marketing-mail-templates",
 					"openspec/changes/marketing-articles-move-to-portaliq"
 				],
-				"requirement": "openspec/changes/marketing-mail-templates/specs/marketing-mail-templates :: A template holds a reusable mail (REQ-MMT-001)"
+				"requirement": "openspec/specs/marketing-mail-templates :: A template holds a reusable mail (REQ-MMT-001)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/marketing-email/save-marketing-emails-as-templates \"If you want to use the layout of a regular marketing email ... multiple times, you can save it as a template\". Marketing Hub Professional, Enterprise; sales email templates are on all plans.",
@@ -4791,8 +4793,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqSjablonen"
+					"PqNewsletterWizard",
+					"PqTemplates"
 				]
 			}
 		},
@@ -4830,8 +4832,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefWizard",
-					"PqNieuwsbriefPrestaties"
+					"PqNewsletterWizard",
+					"PqNewsletterPerformance"
 				]
 			}
 		},
@@ -4870,7 +4872,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefPrestaties"
+				"board": "PqNewsletterPerformance"
 			}
 		},
 		{
@@ -4906,7 +4908,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMailinglijst"
+				"board": "PqMailingList"
 			}
 		},
 		{
@@ -4939,7 +4941,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMailinglijst"
+				"board": "PqMailingList"
 			}
 		},
 		{
@@ -4962,7 +4964,7 @@
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/marketing-compliance",
 				"requirement": "openspec/specs/marketing-compliance :: Blast Cannot Send Without Lawful Basis",
-				"change": "openspec/changes/opt-out-before-send"
+				"change": "openspec/changes/archive/2026-11-28-opt-out-before-send"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/marketing-email/email-error-when-sending-to-contact \"The system will only block emails from sending if ... it would be illegal to send an email to that particular contact\", including \"there isn't GDPR-compliant legal basis for sending to them\" and per subscription type opt outs. All products and plans; SMS and WhatsApp consent are checked per channel too. Note: Was partial; the block per subscription type and legal basis is documented.",
@@ -4973,7 +4975,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5009,7 +5011,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5079,8 +5081,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqCampagne",
-					"PqCampagnes"
+					"PqCampaign",
+					"PqCampaigns"
 				]
 			}
 		},
@@ -5118,8 +5120,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefPrestaties",
-					"PqCampagne"
+					"PqNewsletterPerformance",
+					"PqCampaign"
 				]
 			}
 		},
@@ -5158,7 +5160,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqSocial",
-					"PqSocialBericht"
+					"PqSocialPost"
 				]
 			}
 		},
@@ -5192,7 +5194,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerMarketing"
+				"board": "PqAdminMarketing"
 			}
 		},
 		{
@@ -5229,8 +5231,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerMarketing",
-					"PqZoekinzicht"
+					"PqAdminMarketing",
+					"PqSearchInsights"
 				]
 			}
 		},
@@ -5269,7 +5271,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqZoekinzicht"
+				"board": "PqSearchInsights"
 			}
 		},
 		{
@@ -5306,8 +5308,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqMailinglijst",
-					"PqBeheerMarketing"
+					"PqMailingList",
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -5353,31 +5355,31 @@
 			],
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqEvenement"
+				"board": "PqEvent"
 			}
 		},
 		{
 			"id": "mkt-block-editor",
 			"area": "marketing",
 			"name": "Design a mailing by dragging blocks instead of writing HTML",
-			"pipelinq": "no",
+			"pipelinq": "yes",
 			"hubspot-crm": "yes",
 			"pipedrive": "partial",
 			"espocrm": "no",
 			"odoo-crm": "yes",
 			"kiss": "no",
 			"provider": "pipelinq",
-			"providerHow": "read in src/views/templates/TemplateForm.vue:93-140",
+			"providerHow": "read in src/components/templates/MailBlockEditor.vue and src/dialogs/TemplateFormDialog.vue",
 			"feature": "marketing-lists-and-mailings",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "src/views/templates/TemplateForm.vue:100 \"<textarea id=\\\"template-form-body-html\\\"\": a mailing template is written as HTML in a textarea; articles can be dropped in as an {{articles}} block (lib/Service/ArticleService.php), but there is no drag and drop block designer",
+				"state": "built",
+				"evidence": "src/components/templates/MailBlockEditor.vue, mounted in src/dialogs/TemplateFormDialog.vue:201; lib/Service/Marketing/MailBlockRenderer.php renders the blocks to mail-safe HTML on save and on POST /api/templates/render",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "nothing",
-				"readOn": "2026-09-26",
-				"change": "marketing-block-editor",
-				"requirement": "openspec/changes/marketing-block-editor/specs/mail-block-editor :: A marketer builds an email template from blocks (REQ-MBE-001)"
+				"reachedOn": "TemplateFormDialog (Marketing, Templates, New template)",
+				"readOn": "2026-11-24",
+				"spec": "openspec/specs/mail-block-editor",
+				"requirement": "openspec/specs/mail-block-editor :: A marketer builds an email template from blocks (REQ-MBE-001)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/marketing-email/create-and-send-marketing-emails \"In the marketing email editor ... you can edit its content, appearance, and module locations\" from templates, without HTML. All products and plans.",
@@ -5391,7 +5393,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/marketing-block-editor (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwsbriefWizard"
+				"board": "PqNewsletterWizard"
 			}
 		},
 		{
@@ -5432,7 +5434,7 @@
 			"originUrl": "https://www.pipedrive.com/en/product-updates",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -5523,10 +5525,10 @@
 				"readOn": "2026-09-27",
 				"change": [
 					"2026-06-14-customer-portal",
-					"openspec/changes/a-contact-question-is-required-and-dated",
-					"openspec/changes/a-resident-asks-a-question-without-a-dossier",
-					"openspec/changes/question-text-is-required-on-the-portal",
-					"openspec/changes/questions-about-a-citizen-dossier"
+					"openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated",
+					"openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier",
+					"openspec/changes/archive/2026-11-28-question-text-is-required-on-the-portal",
+					"openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier"
 				],
 				"requirement": "openspec/changes/specify-capability-rows/specs/customer-portal :: A client files a request in the portal and follows it"
 			},
@@ -5574,7 +5576,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketAntwoord"
+				"board": "PqTicketReply"
 			}
 		},
 		{
@@ -5621,12 +5623,12 @@
 			"odoo-crm": "yes",
 			"kiss": "no",
 			"provider": "pipelinq",
-			"providerHow": "read in lib/Service/Portal/DocumentSigningService.php:88",
+			"providerHow": "read in lib/Service/Quote/QuoteSigningRequester.php",
 			"feature": "customer-portal",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "Not built: DocumentSigningService only signs short-lived download URLs with an HMAC; there is no way for a client to sign a document (decision 389). Was: lib/Service/Portal/DocumentSigningService.php:88",
+				"state": "building",
+				"evidence": "lib/Service/Quote/QuoteSigningRequester.php and lib/Listener/QuoteSigningConcludedListener.php: the adviser sends a quote for signing, filinq mails the link and the client signs in the portal; the signer, the time and the signed copy land on the quote. Was: DocumentSigningService only signed download URLs (decision 389).",
 				"owner": "ConductionNL/pipelinq",
 				"change": "2026-06-14-customer-portal",
 				"requirement": "openspec/changes/specify-capability-rows/specs/customer-portal :: A client signs a document from a link",
@@ -5800,10 +5802,10 @@
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "Administration settings, Pipelinq, Customer portal (tenant field)",
 				"readOn": "2026-09-27",
-				"change": "portal-tenants-on-one-admin-tab",
+				"change": "2026-11-29-portal-tenants-on-one-admin-tab",
 				"requirement": [
-					"openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: The admin tab lists every portal tenant",
-					"openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: A request reaches the portal tenant of its host"
+					"openspec/specs/customer-portal :: The admin tab lists every portal tenant",
+					"openspec/specs/customer-portal :: A request reaches the portal tenant of its host"
 				]
 			},
 			"evidence": {
@@ -5815,7 +5817,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBeheerPortaal"
+				"board": "PqAdminPortal"
 			}
 		},
 		{
@@ -5984,7 +5986,7 @@
 				"evidence": "lib/Service/Portal/PortalAuditService.php",
 				"owner": "ConductionNL/pipelinq",
 				"change": "2026-06-14-customer-portal",
-				"requirement": "openspec/changes/portal-tenants-on-one-admin-tab/specs/customer-portal :: The admin tab shows the latest portal actions across portals"
+				"requirement": "openspec/specs/customer-portal :: The admin tab shows the latest portal actions across portals"
 			},
 			"evidence": {
 				"hubspot-crm": "not checked: no article describes a log of portal user actions; https://knowledge.hubspot.com/account-management/view-and-export-account-activity-history covers actions of HubSpot users, not portal members, and https://knowledge.hubspot.com/inbox/set-up-a-support-portal names no activity log (read 2026-09-26). Note: Was partial with an Enterprise audit trail source that covers internal users only.",
@@ -5995,7 +5997,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqBeheerPortaal"
+				"board": "PqAdminPortal"
 			}
 		},
 		{
@@ -6032,7 +6034,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqProducten",
+					"PqProducts",
 					"PqProduct"
 				]
 			}
@@ -6136,7 +6138,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqBeheerKassa"
+					"PqAdminPointOfSale"
 				]
 			}
 		},
@@ -6151,17 +6153,17 @@
 			"odoo-crm": "yes",
 			"kiss": "no",
 			"provider": "pipelinq",
-			"providerHow": "openspec/specs/product-catalog-quoting describes it; lib/Controller holds no quote controller, so only the pricing half is built",
+			"providerHow": "openspec/specs/product-catalog-quoting REQ-QSLICE-001 to 004: a quote from the lead's lines, sent as a PDF and logged",
 			"feature": "product-catalog-quoting",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "openspec/specs/product-catalog-quoting, with no matching controller in lib/Controller",
+				"state": "built",
+				"evidence": "lib/Controller/QuoteController.php (POST /api/leads/{id}/quotes), lib/Service/QuoteService.php (totals per VAT rate, numbering), lib/Service/Quote/QuoteSender.php (PDF through filinq, mail, contact moment), src/modals/SendQuoteModal.vue (Send quote on the lead); lead lines priced through resolve-price with lead.lines.addFrom.resolve (#4123)",
 				"owner": "ConductionNL/pipelinq",
-				"change": "products-quote-from-lead",
+				"change": "openspec/changes/archive/2026-11-25-products-quote-from-lead",
 				"requirement": [
-					"openspec/changes/products-quote-from-lead/specs/product-catalog-quoting :: A line is filled from the catalogue (REQ-QSLICE-001)",
-					"openspec/changes/products-quote-from-lead/specs/product-catalog-quoting :: A quote is sent as a PDF and logged (REQ-QSLICE-002)"
+					"openspec/specs/product-catalog-quoting :: A line is filled from the catalogue (REQ-QSLICE-001)",
+					"openspec/specs/product-catalog-quoting :: A quote is sent as a PDF and logged (REQ-QSLICE-002)"
 				]
 			},
 			"note": "The prices and the tiers are built. Producing a quote document from them is specified and not built. Corrections round 9 (2026-09-28): built.state specified to none, because no change carries the quote document. The archived openspec/changes/archive/2026-03-21-product-catalog-quoting left only the main spec openspec/specs/product-catalog-quoting, which says quote generation and PDF export are not implemented (spec.md:9); the open change products-price-lists prices quote lines and does not produce or send a quote; open change beta-surface-alignment (proposal.md:54-60) records that no PDF or template step exists for the quote-as-contract record. No gap-decisions entry names the row.",
@@ -6175,7 +6177,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqOfferte",
+					"PqQuote",
 					"PqLead"
 				]
 			}
@@ -6236,7 +6238,7 @@
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/contract-renewal-tracking",
 				"requirement": "openspec/changes/specify-capability-rows/specs/contract-renewal-tracking :: A won lead can be turned into a numbered contract",
-				"change": "openspec/changes/contract-contact-ref"
+				"change": "openspec/changes/archive/2026-11-25-contract-contact-ref"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/contracts/set-up-contracts \"Contracts are created when a quote is accepted\", inheriting line items and terms, or created directly (beta); each contract is its own record with a Record ID, linked to the deal (https://knowledge.hubspot.com/contracts/understand-contracts-in-hubspot). Revenue Hub. Note: Was partial for the hub; the contract is its own record.",
@@ -6317,7 +6319,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqContracten",
+					"PqContracts",
 					"PqContract"
 				]
 			}
@@ -6352,7 +6354,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContracten"
+				"board": "PqContracts"
 			}
 		},
 		{
@@ -6415,7 +6417,7 @@
 					"openspec/specs/contract-renewal-tracking :: MRR KPI Card",
 					"openspec/specs/contract-renewal-tracking :: Renewals Due Widget"
 				],
-				"change": "openspec/changes/recurring-revenue-runrate-widget"
+				"change": "openspec/changes/archive/2026-11-28-recurring-revenue-runrate-widget"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/contracts/understand-contracts-in-hubspot the contract shows \"total contract value (TCV), annual contract value, monthly recurring revenue (MRR), and annual recurring revenue (ARR)\" (Revenue Hub); https://knowledge.hubspot.com/reports/track-recurring-revenue-with-revenue-analytics reports renewals, upgrades and churn (Sales or Service Hub Enterprise). Note: Was partial.",
@@ -6426,7 +6428,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContracten"
+				"board": "PqContracts"
 			}
 		},
 		{
@@ -6496,7 +6498,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassa"
+				"board": "PqPointOfSale"
 			}
 		},
 		{
@@ -6532,7 +6534,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassa"
+				"board": "PqPointOfSale"
 			}
 		},
 		{
@@ -6567,7 +6569,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqKassa"
+					"PqPointOfSale"
 				]
 			}
 		},
@@ -6602,8 +6604,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerKassa",
-					"PqKassa"
+					"PqAdminPointOfSale",
+					"PqPointOfSale"
 				]
 			}
 		},
@@ -6641,8 +6643,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassabon",
-					"PqKassabonnen"
+					"PqReceipt",
+					"PqReceipts"
 				]
 			}
 		},
@@ -6676,7 +6678,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassabon"
+				"board": "PqReceipt"
 			}
 		},
 		{
@@ -6713,9 +6715,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassaRetour",
-					"PqKassabon",
-					"PqKassabonnen"
+					"PqPointOfSaleReturn",
+					"PqReceipt",
+					"PqReceipts"
 				]
 			}
 		},
@@ -6750,8 +6752,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheerKassa",
-					"PqKassaRetour"
+					"PqAdminPointOfSale",
+					"PqPointOfSaleReturn"
 				]
 			}
 		},
@@ -6786,8 +6788,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassadienst",
-					"PqKassadiensten"
+					"PqTillShift",
+					"PqTillShifts"
 				]
 			}
 		},
@@ -6821,7 +6823,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassadienst"
+				"board": "PqTillShift"
 			}
 		},
 		{
@@ -6858,8 +6860,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqZRapport",
-					"PqZRapporten"
+					"PqZReport",
+					"PqZReports"
 				]
 			}
 		},
@@ -6893,7 +6895,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqZRapporten"
+				"board": "PqZReports"
 			}
 		},
 		{
@@ -6926,7 +6928,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKassaAudit"
+				"board": "PqPointOfSaleAudit"
 			}
 		},
 		{
@@ -6960,8 +6962,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKassa",
-					"PqKassaKlantzoeken"
+					"PqPointOfSale",
+					"PqPointOfSaleCustomerSearch"
 				]
 			}
 		},
@@ -6995,7 +6997,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqLoyaliteit"
+				"board": "PqLoyalty"
 			}
 		},
 		{
@@ -7028,7 +7030,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqKassaAfrekenen"
+				"board": "PqPointOfSaleCheckout"
 			}
 		},
 		{
@@ -7061,7 +7063,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqLoyaliteit"
+				"board": "PqLoyalty"
 			}
 		},
 		{
@@ -7094,7 +7096,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqKassaAfrekenen"
+				"board": "PqPointOfSaleCheckout"
 			}
 		},
 		{
@@ -7130,7 +7132,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqVerkoopoverzicht"
+				"board": "PqSalesOverview"
 			}
 		},
 		{
@@ -7166,7 +7168,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqReports",
-					"PqOperationeel"
+					"PqOperations"
 				]
 			}
 		},
@@ -7188,8 +7190,8 @@
 				"state": "built",
 				"evidence": "lib/Service/AnalyticsService.php:465",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/reports-compare-periods-and-scheduled-delivery",
-				"requirement": "openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery :: A report KPI shows the previous period beside the current one (REQ-RPD-001)"
+				"change": "openspec/changes/archive/2026-11-26-reports-compare-periods-and-scheduled-delivery",
+				"requirement": "openspec/specs/report-periods-and-delivery :: A report KPI shows the previous period beside the current one (REQ-RPD-001)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/reports/compare-date-ranges-in-the-custom-report-builder \"use the Date part and Compare by filters to compare multiple time range types side-by-side. For example, you can compare this year to last year\". Marketing, Sales, Service or Data Hub Professional, Enterprise.",
@@ -7201,8 +7203,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
-					"PqOperationeel"
+					"PqSalesOverview",
+					"PqOperations"
 				]
 			}
 		},
@@ -7257,8 +7259,8 @@
 				"state": "specified",
 				"evidence": "lib/BackgroundJob/ExportSchedulerJob.php runs due export jobs, but ExportDestinationService::TYPES has only warehouse and file-store destinations (s3, azure_data_lake, gcs, bigquery, snowflake, sftp, postgres); no mail delivery, so nothing lands in an inbox (re-measured 2026-10-30)",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/reports-compare-periods-and-scheduled-delivery",
-				"requirement": "openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery :: A scheduled report can be delivered by mail (REQ-RPD-002)"
+				"change": "openspec/changes/archive/2026-11-26-reports-compare-periods-and-scheduled-delivery",
+				"requirement": "openspec/specs/report-periods-and-delivery :: A scheduled report can be delivered by mail (REQ-RPD-002)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/dashboard/email-or-export-reports-and-dashboards \"You can also schedule recurring report emails on a daily, weekly, or monthly basis\", sent by email, Slack or Google Chat. All products and plans.",
@@ -7438,7 +7440,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqVerkoopoverzicht",
+					"PqSalesOverview",
 					"PqForecast"
 				]
 			}
@@ -7474,8 +7476,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwsbriefPrestaties",
-					"PqBeheerMarketing"
+					"PqNewsletterPerformance",
+					"PqAdminMarketing"
 				]
 			}
 		},
@@ -7641,10 +7643,10 @@
 				"state": "built",
 				"evidence": "lib/Service/ConnectionReportService.php",
 				"owner": "ConductionNL/integriq",
-				"change": "adopt-connection-registry",
+				"spec": "openspec/specs/admin-settings",
 				"requirement": [
-					"openspec/changes/adopt-connection-registry/specs/admin-settings :: REQ-AS-131: An admin reads pipelinq's connections on an Integrations page over integriq's registry",
-					"openspec/changes/adopt-connection-registry/specs/admin-settings :: REQ-AS-130: Pipelinq declares its outside connections in one static file"
+					"openspec/specs/admin-settings :: REQ-AS-131: An admin reads pipelinq's connections on an Integrations page over integriq's registry",
+					"openspec/specs/admin-settings :: REQ-AS-130: Pipelinq declares its outside connections in one static file"
 				]
 			},
 			"evidence": {
@@ -7689,7 +7691,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -7715,7 +7717,7 @@
 					"openspec/specs/crm-mcp-tool-surface :: CRM CRUD tools are declared on the schema, not hand-coded",
 					"openspec/specs/crm-mcp-tool-surface :: MCP provider exposes RBAC-guarded CRM write tools"
 				],
-				"change": "openspec/changes/mcp-full-action-coverage"
+				"change": "openspec/changes/archive/2026-12-04-mcp-full-action-coverage"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/integrations/set-up-and-use-the-hubspot-connector-for-claude the connector can \"Create and update HubSpot CRM records ... Log activities\"; \"During approval, Super Admins select which data permissions the connector can access and who in the account can install it\", and \"Users can access only the data allowed by their existing HubSpot permissions\". All products and plans. Note: Was partial; admin-scoped permissions for an AI assistant are documented.",
@@ -7761,7 +7763,7 @@
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqDashboard",
-					"PqOperationeel"
+					"PqOperations"
 				]
 			}
 		},
@@ -7898,7 +7900,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWerkplekKlant"
+				"board": "PqWorkspaceCustomer"
 			}
 		},
 		{
@@ -7922,7 +7924,7 @@
 				"readOn": "2026-09-26",
 				"spec": "openspec/specs/first-time-setup",
 				"requirement": "openspec/specs/first-time-setup :: REQ-SETUP-PIP-008 — Optional Demo-Data Seed",
-				"change": "openspec/changes/example-set-zuiddrecht"
+				"change": "openspec/changes/archive/2026-11-26-example-set-zuiddrecht"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/import-and-export/sample-import-files offers \"Contacts sample spreadsheet: XLSX or CSV\" and other sample files to import; a new account holds one sample contact (Maria Johnson, per https://community.hubspot.com/t5/APIs-Integrations/Best-way-to-populate-test-account-with-sample-data-for/m-p/536437/highlight/true). No one-click example data set. Note: Was unknown.",
@@ -7934,8 +7936,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBeheer",
-					"PqInstellen"
+					"PqAdmin",
+					"PqSetup"
 				]
 			}
 		},
@@ -7970,7 +7972,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInstellen"
+				"board": "PqSetup"
 			}
 		},
 		{
@@ -7997,7 +7999,7 @@
 					"openspec/specs/brp-lookup :: The lookup reads the person it asked for",
 					"openspec/specs/brp-lookup :: BRP person lookup is OR-first with a behaviour-preserving legacy fallback and an identical Wet-BRP audit trail"
 				],
-				"change": "openspec/changes/brp-monitor-moves-to-integriq"
+				"change": "openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq"
 			},
 			"note": "The 2026-03 KISS research lists this as a pipelinq gap. It has since been built.",
 			"evidence": {
@@ -8010,8 +8012,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqNieuwVerzoek",
-					"PqWerkplekKlant"
+					"PqNewRequest",
+					"PqWorkspaceCustomer"
 				]
 			}
 		},
@@ -8045,7 +8047,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -8181,7 +8183,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqNieuwVerzoek"
+				"board": "PqNewRequest"
 			}
 		},
 		{
@@ -8215,7 +8217,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketOmzetten"
+				"board": "PqConvertTicket"
 			}
 		},
 		{
@@ -8315,7 +8317,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -8406,8 +8408,12 @@
 				"state": "built",
 				"evidence": "lib/Service/Gdpr/PipelinqBsnIdentityVerifyProvider.php:125",
 				"owner": "ConductionNL/pipelinq",
-				"change": "avg-consume-or-workflow",
-				"requirement": "openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings :: pipelinq registers a BSN/BRP identity-verify provider into OR's registry"
+				"change": [
+					"openspec/changes/archive/2026-12-04-avg-consume-or-workflow"
+				],
+				"requirement": "openspec/specs/avg-or-seam-bindings :: pipelinq registers a BSN/BRP identity-verify provider into OR's registry",
+				"spec": "openspec/specs/avg-or-seam-bindings",
+				"readOn": "2026-12-04"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/privacy-and-consent/manage-data-privacy-requests the request page sends a \"verification email sent to users\" and can use reCAPTCHA; that proves control of the mailbox, not identity (no DigiD or document check). All products and plans. Note: Was no; email verification exists.",
@@ -8418,7 +8424,7 @@
 			},
 			"screen": {
 				"board": null,
-				"reason": "no screen in pipelinq: OpenRegister owns the AVG surface; pipelinq deep-links to it"
+				"reason": "no screen in pipelinq: OpenRegister owns the AVG surface (/apps/openregister/avg, reached from its own menu)"
 			}
 		},
 		{
@@ -8456,7 +8462,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -8477,8 +8483,8 @@
 				"state": "built",
 				"evidence": "appinfo/info.xml",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: The app runs on the customer's own Nextcloud (REQ-PLAT-001)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: The app runs on the customer's own Nextcloud (REQ-PLAT-001)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://legal.hubspot.com/terms-of-service defines the \"Subscription Service\" as \"web-based applications ... developed, operated, and maintained by us, accessible via http://hubspot.com\"; https://legal.hubspot.com/security points to \"HubSpot Cloud Infrastructure hosted on AWS\". No self-hosted edition.",
@@ -8510,8 +8516,8 @@
 				"state": "built",
 				"evidence": "LICENSE",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: The source code is open under the EUPL-1.2 (REQ-PLAT-002)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: The source code is open under the EUPL-1.2 (REQ-PLAT-002)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://legal.hubspot.com/terms-of-service 2.9: \"You will not (i) directly or indirectly reverse engineer, decompile, disassemble or otherwise attempt to uncover or discover the source code\" of the service.",
@@ -8543,8 +8549,8 @@
 				"state": "built",
 				"evidence": "appinfo/info.xml declares no licensing tier",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: Users are not counted or licensed per seat (REQ-PLAT-003)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: Users are not counted or licensed per seat (REQ-PLAT-003)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://www.hubspot.com/pricing/sales Starter \"Starts at $7/mo/seat\", Professional \"$90/mo/seat\", Enterprise \"$150/mo/seat\"; \"View-only Seats are available at no additional cost\"; the free CRM covers \"up to 2 users\". Read-only colleagues are free, working colleagues are not. Note: Evidence refreshed: the free tier is now two users, not unlimited.",
@@ -8576,8 +8582,8 @@
 				"state": "built",
 				"evidence": "lib/AppInfo/Application.php",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: The app lives in the Nextcloud workspace (REQ-PLAT-004)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: The app lives in the Nextcloud workspace (REQ-PLAT-004)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/connected-email/use-contact-profiles-with-the-hubspot-sales-office-365-add-in \"Access your CRM contact information directly from your Outlook inbox ... log sales activities ... create tasks and associate companies, deals, and tickets\"; Teams integration at https://knowledge.hubspot.com/integrations/connect-hubspot-and-microsoft-teams. All products and plans. Add-ins bring HubSpot into Microsoft 365 or Gmail; the CRM itself stays a separate web app. Note: Was no; the Outlook add-in and Teams app put the CRM beside mail and calendar.",
@@ -8609,8 +8615,8 @@
 				"state": "built",
 				"evidence": "appinfo/routes.php",
 				"owner": "ConductionNL/pipelinq",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: Login is the Nextcloud login (REQ-PLAT-005)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: Login is the Nextcloud login (REQ-PLAT-005)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/account-security/set-up-single-sign-on-sso single sign-on over SAML for users of the account. Marketing, Sales, Service or Data Hub Professional, Enterprise; Google and Microsoft login on every plan.",
@@ -8758,7 +8764,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqVerbindingscontrole"
+				"board": "PqConnectionCheck"
 			},
 			"note": "Renamed 8 Oct: the old name \"Keep a log of every call you made to an outside register\" did not match its evidence, which is the social follower audit of marketing-search-intelligence. The name now says what the code does; area moved to marketing, the id is kept for stable links. The competitor cells were rated against the old name (a log of outgoing register calls) and are reset to unknown. That other capability is real: KISS logs every outgoing register call (Kiss.Bff/Intern/Verwerking/VerwerkingMiddleware.cs:25). pipelinq covers its BRP half in gov-bsn-audit (lib/Service/BsnAuditService.php:104); KvK and other outside calls are not logged, and no row tracks that."
 		},
@@ -8806,12 +8812,12 @@
 			"odoo-crm": "partial",
 			"kiss": "no",
 			"provider": "pipelinq",
-			"providerHow": "read in lib/Controller/HealthController.php and lib/Command/ConnectionAuditCommand.php",
+			"providerHow": "each connection pipelinq declares in lib/Settings/connections.json is listed with its state and reason on integriq's Integrations page; lib/Service/ConnectionReportService.php reports how each read went (Matomo, CTI, the social networks)",
 			"feature": "integrations-and-ai-assistant",
 			"featureConfidence": "high",
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/HealthController.php",
+				"evidence": "lib/Service/ConnectionReportService.php:306",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/prometheus-metrics",
 				"requirement": "openspec/changes/specify-capability-rows/specs/prometheus-metrics :: One check reports the state of every configured connection"
@@ -8892,7 +8898,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqBeheerKoppelingen"
+				"board": "PqAdminConnections"
 			}
 		},
 		{
@@ -8914,8 +8920,8 @@
 				"evidence": "css/dashboardWidgets.css",
 				"owner": "ConductionNL/pipelinq",
 				"readOn": "2026-09-26",
-				"change": "openspec/changes/platform-properties",
-				"requirement": "openspec/changes/platform-properties/specs/platform-properties :: The look comes from the theme, not the code (REQ-PLAT-006)"
+				"spec": "openspec/specs/platform-properties",
+				"requirement": "openspec/specs/platform-properties :: The look comes from the theme, not the code (REQ-PLAT-006)"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/branding/edit-your-logo-favicon-and-brand-colors brand kits (logo, favicon, colors, theme, fonts) are \"applied across HubSpot-hosted content and supported tools, such as the content editor, scheduling pages, quotes, and conversation channels\". All products and plans. Outward content only; the app interface keeps HubSpot's look.",
@@ -8950,7 +8956,7 @@
 				"readOn": "2026-09-26",
 				"spec": "openspec/specs/register-i18n",
 				"requirement": "openspec/specs/register-i18n :: App UI MUST provide complete Dutch and English translations per ADR-005",
-				"change": "openspec/changes/i18n-key-hygiene-dutch-literals"
+				"change": "openspec/changes/archive/2026-11-25-i18n-key-hygiene-dutch-literals"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/help-and-resources/hubspot-language-offerings lists Nederlands (Dutch) among \"languages ... available in the HubSpot interface\", noting some features may lag. All products and plans.",
@@ -9001,7 +9007,7 @@
 			},
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -9019,14 +9025,14 @@
 			"feature": "omnichannel-registratie",
 			"featureConfidence": "medium",
 			"built": {
-				"state": "specified",
-				"evidence": "no live chat found anywhere in lib/ or src/",
+				"state": "built",
+				"evidence": "lib/Controller/WebChatController.php (start, send, poll; public, rate limited) and WebChatWindowController.php (the framed window), lib/Service/WebChat/*, the embed script src/webChat/; the ticket shows the chat in the conversation widget (src/manifest.json ticket-web-chat) with Take this chat and End chat (#3943)",
 				"owner": "ConductionNL/pipelinq",
-				"change": "requests-web-chat-and-bot",
+				"change": "openspec/changes/archive/2026-11-25-requests-web-chat-and-bot",
 				"requirement": [
-					"openspec/changes/requests-web-chat-and-bot/specs/web-chat-and-handover :: An administrator puts a chat on the website (REQ-WCH-001)",
-					"openspec/changes/requests-web-chat-and-bot/specs/web-chat-and-handover :: A visitor chats without an account (REQ-WCH-002)",
-					"openspec/changes/requests-web-chat-and-bot/specs/web-chat-and-handover :: The chat goes to a colleague through the Queue (REQ-WCH-004)"
+					"openspec/specs/web-chat-and-handover :: An administrator puts a chat on the website (REQ-WCH-001)",
+					"openspec/specs/web-chat-and-handover :: A visitor chats without an account (REQ-WCH-002)",
+					"openspec/specs/web-chat-and-handover :: The chat goes to a colleague through the Queue (REQ-WCH-004)"
 				]
 			},
 			"note": "HubSpot's free tier includes live chat and a chatbot. This is a real gap, not a rating we missed. Specified 2026-09-28 in openspec/changes/requests-web-chat-and-bot (OpenSpec pass).",
@@ -9190,7 +9196,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantenSelectie"
+					"PqCustomersSelection"
 				]
 			}
 		},
@@ -9244,7 +9250,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -9283,8 +9289,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqKlantNieuw"
+					"PqCustomer",
+					"PqNewCustomer"
 				]
 			}
 		},
@@ -9323,7 +9329,7 @@
 			"originUrl": "https://docs.espocrm.com/extensions/intelligence/",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -9361,7 +9367,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-contact-capture (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlantNieuw"
+				"board": "PqNewCustomer"
 			}
 		},
 		{
@@ -9402,7 +9408,7 @@
 			"originUrl": "https://www.odoo.com/odoo-20-release-notes",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqOrganisatie"
+				"board": "PqOrganisation"
 			}
 		},
 		{
@@ -9441,8 +9447,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie"
+					"PqCustomer",
+					"PqOrganisation"
 				]
 			}
 		},
@@ -9520,7 +9526,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlantenSelectie"
+					"PqCustomersSelection"
 				]
 			}
 		},
@@ -9559,7 +9565,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-contact-capture (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqMobiel"
+				"board": "PqMobile"
 			}
 		},
 		{
@@ -9600,7 +9606,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/clients-registry-numbers-and-enrichment (OpenSpec pass).",
 			"screen": {
 				"canvas": "design-system",
-				"board": "PqOrganisatiesVerrijken"
+				"board": "PqEnrichOrganisations"
 			}
 		},
 		{
@@ -9631,9 +9637,9 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
-					"PqOrganisatie",
-					"PqContactpersoon",
+					"PqCustomer",
+					"PqOrganisation",
+					"PqContactPerson",
 					"PqLead"
 				]
 			}
@@ -9659,7 +9665,7 @@
 				"spec": "openspec/specs/product-stock",
 				"requirement": "openspec/specs/product-stock :: The product page shows the available stock (REQ-PST-001)",
 				"readOn": "2026-10-30",
-				"change": "openspec/changes/pos-stock-moved-event"
+				"change": "openspec/changes/archive/2026-11-28-pos-stock-moved-event"
 			},
 			"evidence": {
 				"hubspot-crm": "not checked: searched the knowledge base URL list for inventory and stock and found no article; https://knowledge.hubspot.com/properties/hubspots-default-product-properties shows no quantity on hand (read 2026-09-26). Note: Was no without a source.",
@@ -9759,7 +9765,7 @@
 			"id": "prod-service-catalogue",
 			"area": "products",
 			"name": "Publish the services you offer, with their fees, in a catalogue residents can read",
-			"pipelinq": "no",
+			"pipelinq": "yes",
 			"hubspot-crm": "unknown",
 			"pipedrive": "unknown",
 			"espocrm": "unknown",
@@ -9770,19 +9776,19 @@
 			"feature": "product-service-catalog",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "the product schema has no SDG audience, UPL reference, tariff table (leges) or publication date (grep of lib/Settings for sdg, upl, leges, publication); openspec/specs/product-service-catalog says done but the fields are not there",
+				"state": "built",
+				"evidence": "lib/Settings/register.d/95-product-service-catalogue.json (catalogue fields on product), the two public read rules on product in lib/Settings/register.d/99-zzz-register-access.json, the product-catalogue card in src/manifest.json; checked live 28 Nov 2026 (published current service 200 anonymously, concept, scheduled, ended and goods 404)",
 				"owner": "ConductionNL/pipelinq",
 				"spec": "openspec/specs/product-service-catalog",
-				"change": "openspec/changes/product-service-catalogue-public",
-				"requirement": "openspec/changes/product-service-catalogue-public/specs/product-service-catalog :: A service is a product with catalogue fields, published through OpenRegister (REQ-PSC-001)"
+				"change": "openspec/changes/archive/2026-11-28-product-service-catalogue-public",
+				"requirement": "openspec/specs/product-service-catalog :: A service is a product with catalogue fields, published through OpenRegister (REQ-PSC-001)"
 			},
 			"source": "spec-round-2026-10-07",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
 					"PqProduct",
-					"PqProducten"
+					"PqProducts"
 				]
 			}
 		},
@@ -9899,16 +9905,19 @@
 			"feature": "email-calendar-sync",
 			"featureConfidence": "medium",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Service/EmailMatchService.php:278 \"matchAndLinkMessage\" links a user's Mail message to the matching client or contact by address or domain; lib/Service/RoutingService.php:92 suggests agents for an existing ticket by skill. Nothing reads a shared mailbox, turns mail into a ticket or routes it to a team by admin-managed rules",
+				"state": "built",
+				"evidence": "lib/Service/MailIntake/MailIntakeService.php:84 \"run\" reads every ticket mailbox an administrator named (MailIntakeAdminController, TicketMailboxSettings.vue) into the Queue, one ticket per thread via InboundTicketService.php:125 \"receive\"; the flow \"Route incoming tickets\" (lib/Settings/register.d/99-inbound-ticket-intake.json) sets category and priority from an admin-edited rule table on channel, sender address, sender domain, mailbox and client (RoutingRulesSettings.vue)",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "nothing",
-				"readOn": "2026-09-26",
-				"change": "requests-inbound-to-queue",
+				"reachedOn": "Settings > Ticket mailboxes and Routing rules; the Queue page (category facet)",
+				"readOn": "2026-12-04",
+				"change": [
+					"openspec/changes/archive/2026-12-04-requests-inbound-to-queue"
+				],
 				"requirement": [
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An administrator names the ticket mailboxes (REQ-ITQ-003)",
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An administrator routes new tickets by rules (REQ-ITQ-005)"
-				]
+					"openspec/specs/inbound-ticket-intake :: An administrator names the ticket mailboxes (REQ-ITQ-003)",
+					"openspec/specs/inbound-ticket-intake :: An administrator routes new tickets by rules (REQ-ITQ-005)"
+				],
+				"spec": "openspec/specs/inbound-ticket-intake"
 			},
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/help-desk/route-tickets-in-help-desk \"set up automatic routing rules so that tickets are automatically routed to specific users and teams\" including \"tickets created manually or via email\", and \"Set up automatic ticket assignment for team email channels\"; skill-based routing too. Service Hub Professional, Enterprise; inbox routing rules on all plans with a paid seat (https://knowledge.hubspot.com/inbox/set-your-conversations-routing-rules).",
@@ -9923,10 +9932,10 @@
 				"intelligence-db requirements#174066 (Kadaster CRM, 2025-07-19: routering op basis van regels zoals e-mailadres, domein of afzendergroep, beheerd door geautoriseerde gebruikers, gelogd)",
 				"intelligence-db requirements#210381 (Gemeente Amsterdam omnichannel, 2022-03-21: inkomende e-mails intelligent doorzetten naar de juiste behandelaarsgroep)"
 			],
-			"note": "Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass).",
+			"note": "Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Built and archived 2026-12-04 (openspec/changes/archive/2026-12-04-requests-inbound-to-queue): ticket mailboxes and admin-managed routing rules; own rating left for the next corrections pass.",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWachtrij"
+				"board": "PqQueue"
 			}
 		},
 		{
@@ -9949,8 +9958,8 @@
 				"owner": "ConductionNL/openregister",
 				"reachedOn": "TicketDetail sidebar, History / Audit trail tab",
 				"readOn": "2026-09-26",
-				"change": "openspec/changes/ticket-handover-history",
-				"requirement": "openspec/changes/ticket-handover-history/specs/ticket-handover-history :: The ticket page has a History tab in words (REQ-THH-001)"
+				"change": "openspec/changes/archive/2026-11-25-ticket-handover-history",
+				"requirement": "openspec/specs/ticket-handover-history :: The ticket page has a History tab in words (REQ-THH-001)"
 			},
 			"note": "no list of 'requests I passed on'; you open each ticket to see its history",
 			"evidence": {
@@ -10034,7 +10043,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/contact-moments-phone-lookup (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInkomendGesprek"
+				"board": "PqIncomingCall"
 			}
 		},
 		{
@@ -10201,8 +10210,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketAntwoord",
-					"PqBerichtSturen"
+					"PqTicketReply",
+					"PqSendMessage"
 				]
 			}
 		},
@@ -10222,7 +10231,7 @@
 			"featureConfidence": "medium",
 			"built": {
 				"state": "built",
-				"evidence": "an export job picks any source schemas (lib/Settings/register.d/40-bi-export.json:135 \"sourceSchemas\", so ticket and channelMessage) and ships them on a schedule (lib/BackgroundJob/ExportSchedulerJob.php) to S3, SFTP, GCS, Azure Data Lake, BigQuery, Snowflake or Postgres (lib/Adapter/*ExportAdapter.php via lib/Adapter/ExportSinkRegistry.php)",
+				"evidence": "lib/Adapter/RemoteFileDelivery.php: an export job picks any source schemas (lib/Settings/register.d/40-bi-export.json:135 \"sourceSchemas\", so ticket and channelMessage) and ships them on a schedule (lib/BackgroundJob/ExportSchedulerJob.php). SFTP writes through Integriq's remote-file client (lib/Adapter/SftpExportAdapter.php); the S3, GCS, Azure Data Lake, BigQuery, Snowflake and Postgres sinks (lib/Adapter/*ExportAdapter.php) still ask Integriq's CallService for an upload it does not offer",
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "ExportJobs, ExportJobNew, ExportDestinations, ExportRuns",
 				"readOn": "2026-09-26",
@@ -10351,18 +10360,21 @@
 			"feature": "omnichannel-registratie",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "lib/Service/WhatsAppAdapter.php:602 \"handleInboundWebhook\" stores inbound WhatsApp in channelConversation, shown on contact and client detail by src/views/messaging/MessagingConversationSection.vue (src/manifest.json:2137); a ticket's channel can be set to 'social' by hand (lib/Settings/register.d/99-unify-ticket-supertype.json:235). No inbound reader for Facebook, Instagram, X or LinkedIn messages: lib/Service/Social/ only publishes posts. Corrections round 8 (2026-09-28), pipelinq#2073: the text of an inbound WhatsApp never shows on the contact, because the Messages section fetches the unregistered type 'message' (src/views/messaging/MessagingConversationSection.vue:409, error swallowed at :418-419); only the conversation, with its last inbound time, is listed (:435), at 9a5e95c.",
+				"state": "built",
+				"evidence": "lib/Service/InboundTicketService.php:125 \"receive\" puts inbound WhatsApp, SMS, ticket-mailbox mail and Facebook/Instagram messages in the Queue as request tickets; lib/Service/Social/SocialInboxService.php:89 \"run\" reads each connected Page and Instagram account's conversations through the meta-graph broker (openregister#11453)",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "ClientDetail and ContactDetail (Messages section); nothing puts social messages in the Queue page",
-				"readOn": "2026-09-26",
-				"change": "requests-inbound-to-queue",
+				"reachedOn": "the Queue page; Social accounts page Messages line",
+				"readOn": "2026-12-04",
+				"change": [
+					"openspec/changes/archive/2026-12-04-requests-inbound-to-queue"
+				],
 				"requirement": [
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: An agent answers a social media message from its ticket (REQ-ITQ-006)",
-					"openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake :: Facebook and Instagram messages reach the Queue (REQ-ITQ-004)"
-				]
+					"openspec/specs/inbound-ticket-intake :: An agent answers a social media message from its ticket (REQ-ITQ-006)",
+					"openspec/specs/inbound-ticket-intake :: Facebook and Instagram messages reach the Queue (REQ-ITQ-004)"
+				],
+				"spec": "openspec/specs/inbound-ticket-intake"
 			},
-			"note": "WhatsApp arrives but lands per contact, not in the shared queue next to mail and phone; social network direct messages are not ingested at all. Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Corrections round 8 (2026-09-28): the inbound WhatsApp text is not shown on the contact, pipelinq#2073; rating kept at partial because inbound WhatsApp is still received and stored (lib/Service/WhatsAppAdapter.php:602) and its conversation shows on the contact. The display fix is task 1.1 of openspec/changes/messaging-saved-replies-and-resend.",
+			"note": "WhatsApp arrives but lands per contact, not in the shared queue next to mail and phone; social network direct messages are not ingested at all. Specified 2026-09-28 in openspec/changes/requests-inbound-to-queue (OpenSpec pass). Corrections round 8 (2026-09-28): the inbound WhatsApp text is not shown on the contact, pipelinq#2073; rating kept at partial because inbound WhatsApp is still received and stored (lib/Service/WhatsAppAdapter.php:602) and its conversation shows on the contact. The display fix is task 1.1 of openspec/changes/messaging-saved-replies-and-resend. Built and archived 2026-12-04 (openspec/changes/archive/2026-12-04-requests-inbound-to-queue). Facebook and Instagram messages arrive only once Meta grants pages_messaging and instagram_manage_messages (App Review not submitted on 2026-12-04); until then the Social accounts page says \"Messages: waiting on Meta\". Own rating stays partial for that reason.",
 			"evidence": {
 				"hubspot-crm": "https://knowledge.hubspot.com/chatflows/create-a-facebook-messenger-chatflow \"When you connect your Facebook Messenger account to help desk or the conversations inbox\" messages land in the same inbox as email and chat; WhatsApp connects the same way (https://knowledge.hubspot.com/help-desk/connect-a-whatsapp-channel-to-help-desk listed in the knowledge base). All products and plans for Messenger.",
 				"pipedrive": "https://support.pipedrive.com/en/article/whatsapp-send-and-manage-messages WhatsApp conversations linked to deals and contacts are handled in Pipedrive (Growth and up, beta); Facebook, Instagram or other social messaging in the same queue is not described, and the Channels API for messaging apps was deprecated from 1 February 2026 (https://developers.pipedrive.com/changelog).",
@@ -10385,7 +10397,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqWachtrij"
+				"board": "PqQueue"
 			}
 		},
 		{
@@ -10403,15 +10415,15 @@
 			"feature": "omnichannel-registratie",
 			"featureConfidence": "medium",
 			"built": {
-				"state": "specified",
-				"evidence": "no chatbot in lib/ or src/portal/; lib/Service/NaviService.php is an analytics assistant for colleagues (\"Conversational analytics orchestrator\"), not a client-facing bot with handover",
+				"state": "built",
+				"evidence": "lib/Service/WebChat/ChatAssistant.php asks hermiq's public chat entry point first, WebChatAssistantTurn stores its answer with sources and hands over after two unsourced answers (#3943); every chat goes to a person while hermiq is absent",
 				"owner": "ConductionNL/pipelinq",
-				"reachedOn": "nothing",
+				"reachedOn": "Website chat window, assistant answers before the handover",
 				"readOn": "2026-09-26",
-				"change": "requests-web-chat-and-bot",
+				"change": "openspec/changes/archive/2026-11-25-requests-web-chat-and-bot",
 				"requirement": [
-					"openspec/changes/requests-web-chat-and-bot/specs/web-chat-and-handover :: The assistant answers first when switched on (REQ-WCH-003)",
-					"openspec/changes/requests-web-chat-and-bot/specs/web-chat-and-handover :: The chat goes to a colleague through the Queue (REQ-WCH-004)"
+					"openspec/specs/web-chat-and-handover :: The assistant answers first when switched on (REQ-WCH-003)",
+					"openspec/specs/web-chat-and-handover :: The chat goes to a colleague through the Queue (REQ-WCH-004)"
 				]
 			},
 			"evidence": {
@@ -10491,7 +10503,7 @@
 			"note": "Specified 2026-09-28 in openspec/changes/contact-moments-call-review (OpenSpec pass).",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -10537,7 +10549,7 @@
 			],
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqContactmoment"
+				"board": "PqContactMoment"
 			}
 		},
 		{
@@ -10555,15 +10567,15 @@
 			"feature": "contactmomenten-rapportage",
 			"featureConfidence": "high",
 			"built": {
-				"state": "specified",
-				"evidence": "a telephony call creates a pending contact moment server side as soon as it rings (lib/Service/CtiService.php:239 \"Create a pending contactmoment ticket\"), so that record survives a closed browser; the manual form src/components/ContactmomentQuickLog.vue (mounted at src/manifest.json:2144) keeps its input only in component data, with no local or server draft",
+				"state": "built",
+				"evidence": "src/mixins/contactMomentDraftMixin.js keeps the quick log as a ticket in OpenRegister status draft and finishes it through the owner action; lib/Settings/register.d/99-zzz-contact-moment-drafts.json sets draftLifetimeDays 7 and draftsListed false on ticket. Checked live 28 Nov 2026 (discard, seven-day expiry, newTicket on Save only)",
 				"owner": "ConductionNL/pipelinq",
 				"reachedOn": "ClientDetail and ContactDetail quick log; CTI screen pop",
 				"readOn": "2026-09-26",
-				"change": "contact-moments-keep-draft",
+				"spec": "openspec/specs/contact-moment-drafts",
 				"requirement": [
-					"openspec/changes/contact-moments-keep-draft/specs/contact-moment-drafts :: A manual contact moment is kept as a private draft (REQ-CMD2-001)",
-					"openspec/changes/contact-moments-keep-draft/specs/contact-moment-drafts :: An expired session does not lose the text (REQ-CMD2-002)"
+					"openspec/specs/contact-moment-drafts :: A manual contact moment is kept as a private draft (REQ-CMD2-001)",
+					"openspec/specs/contact-moment-drafts :: An expired session does not lose the text (REQ-CMD2-002)"
 				]
 			},
 			"note": "a half typed manual contact moment is lost when the tab closes or the session expires. Specified 2026-09-28 in openspec/changes/contact-moments-keep-draft (OpenSpec pass).",
@@ -10578,7 +10590,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1558",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketContactLoggen"
+				"board": "PqTicketLogContact"
 			}
 		},
 		{
@@ -10620,8 +10632,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqTicketContactLoggen",
-					"PqTicketContactmomenten"
+					"PqTicketLogContact",
+					"PqTicketContactMoments"
 				]
 			}
 		},
@@ -10660,7 +10672,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1509",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqInkomendGesprek"
+				"board": "PqIncomingCall"
 			}
 		},
 		{
@@ -10730,7 +10742,7 @@
 			"originUrl": "https://www.pipedrive.com/en/product-updates",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqKlant"
+				"board": "PqCustomer"
 			}
 		},
 		{
@@ -11098,7 +11110,7 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqKlant",
+					"PqCustomer",
 					"PqLead",
 					"PqTicket"
 				]
@@ -11280,8 +11292,8 @@
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
 				"board": [
-					"PqBoekingslink",
-					"PqAfspraken"
+					"PqBookingLink",
+					"PqAppointments"
 				]
 			}
 		},
@@ -11366,7 +11378,7 @@
 			"originUrl": "https://github.com/Klantinteractie-Servicesysteem/KISS-frontend/issues/1559",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",
-				"board": "PqTicketAntwoord"
+				"board": "PqTicketReply"
 			}
 		},
 		{
@@ -11564,8 +11576,8 @@
 		},
 		"client-forms": {
 			"board": [
-				"PqKlantNieuw",
-				"PqKlant"
+				"PqNewCustomer",
+				"PqCustomer"
 			]
 		},
 		"consent-in-integriq": {
@@ -11574,8 +11586,8 @@
 		},
 		"contact-channel-details": {
 			"board": [
-				"PqContactpersoon",
-				"PqKlant"
+				"PqContactPerson",
+				"PqCustomer"
 			]
 		},
 		"declarative-view-system": {
@@ -11584,7 +11596,7 @@
 		},
 		"detail-pages": {
 			"board": [
-				"PqKlant",
+				"PqCustomer",
 				"PqLead",
 				"PqProduct"
 			]
@@ -11595,8 +11607,8 @@
 		},
 		"dossier-questions": {
 			"board": [
-				"PqTicketAntwoord",
-				"BerichtDetail"
+				"PqTicketReply",
+				"MessageDetail"
 			]
 		},
 		"event-listener-work-placement": {
@@ -11604,29 +11616,29 @@
 			"reason": "no screen: background work on object events"
 		},
 		"example-data": {
-			"board": "PqBeheer"
+			"board": "PqAdmin"
 		},
 		"marketing-analytics-connectors": {
 			"board": [
-				"PqBeheerMarketing",
-				"PqZoekinzicht"
+				"PqAdminMarketing",
+				"PqSearchInsights"
 			]
 		},
 		"marketing-campaign-attribution": {
 			"board": [
-				"PqNieuwsbriefPrestaties",
-				"PqCampagne"
+				"PqNewsletterPerformance",
+				"PqCampaign"
 			]
 		},
 		"marketing-competitor-watches": {
-			"board": "PqZoekinzicht"
+			"board": "PqSearchInsights"
 		},
 		"marketing-docs": {
 			"board": null,
 			"reason": "no screen: the changelog and the user guide"
 		},
 		"marketing-keyword-intelligence": {
-			"board": "PqZoekinzicht"
+			"board": "PqSearchInsights"
 		},
 		"marketing-testing": {
 			"board": null,
@@ -11646,20 +11658,20 @@
 			"board": "PqModules"
 		},
 		"notifications": {
-			"board": "PqPersoonlijk"
+			"board": "PqPersonal"
 		},
 		"openregister-integration": {
 			"board": null,
 			"reason": "no screen: storage in OpenRegister, under every page"
 		},
 		"parties": {
-			"board": "PqKlant"
+			"board": "PqCustomer"
 		},
 		"party-fields-and-indicators": {
-			"board": "PqKlant"
+			"board": "PqCustomer"
 		},
 		"party-kind-registry": {
-			"board": "PqKlantNieuw"
+			"board": "PqNewCustomer"
 		},
 		"pipelinq-or-adoption": {
 			"board": null,
@@ -11669,12 +11681,12 @@
 			"board": "PqStore"
 		},
 		"portal-contribution": {
-			"board": "PqBeheerPortaal"
+			"board": "PqAdminPortal"
 		},
 		"pos-display": {
 			"board": [
-				"PqKassa",
-				"PqKassabon"
+				"PqPointOfSale",
+				"PqReceipt"
 			]
 		},
 		"project-portfolio": {
@@ -11682,14 +11694,14 @@
 		},
 		"realtime-updates-ui": {
 			"board": [
-				"PqMijnWerkIndelen",
+				"PqArrangeMyWork",
 				"PqPipeline"
 			]
 		},
 		"register-i18n-locale-formatting": {
 			"board": [
-				"PqVerkoopoverzicht",
-				"PqKassabon"
+				"PqSalesOverview",
+				"PqReceipt"
 			]
 		},
 		"repair-steps": {
@@ -11698,7 +11710,7 @@
 		},
 		"retire-queue-concept": {
 			"board": [
-				"PqWachtrij",
+				"PqQueue",
 				"PqTickets"
 			]
 		},
@@ -11708,8 +11720,8 @@
 		},
 		"walkthrough": {
 			"board": [
-				"PqPersoonlijk",
-				"PqKlantNieuw"
+				"PqPersonal",
+				"PqNewCustomer"
 			]
 		}
 	}

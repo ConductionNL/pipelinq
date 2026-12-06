@@ -2,11 +2,11 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2024 Conduction B.V.
   -
-  - A sale at the cash register (PqKassa): the lines, scanned or typed, the
+  - A sale at the cash register (PqPointOfSale): the lines, scanned or typed, the
   - register, price display and payment method, the customer's purchase
   - history, and beside them the totals with how the payment splits, the
   - customer with the marketing consent and a preview of the receipt.
-  - Checking out opens PosPaymentDialog (PqKassaAfrekenen), which splits
+  - Checking out opens PosPaymentDialog (PqPointOfSaleCheckout), which splits
   - the payment over loyalty points, gift cards and the rest.
   -->
 <template>
@@ -896,19 +896,28 @@ export default {
 		/**
 		 * The sale's id, storing the sale first when it is new or its fields changed.
 		 *
+		 * Once the sale is stored its fields are saved onto that sale: a new sale's
+		 * first price sync stores it, and checkout must update that one, not store
+		 * a second, empty sale and confirm it while the lines stay on the first.
+		 *
 		 * @param {boolean} header Whether to store the sale's own fields.
 		 * @return {Promise<string|null>} The id, or null when it could not be stored.
+		 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-3
 		 */
 		async ensureSale(header) {
 			if (!header && !this.headerDirty && !this.isNew) {
 				return this.transactionId
 			}
-			const saved = await this.objectStore.saveObject('posTransaction', headerPayload({
+			const payload = headerPayload({
 				...this.transaction,
 				status: this.transaction.status || 'draft',
 				// `cashier` is schema-required; default it to the signed-in user.
 				cashier: this.transaction.cashier || (window.OC?.getCurrentUser?.()?.uid ?? ''),
-			}))
+			})
+			if (!this.isNew) {
+				payload.id = this.transactionId
+			}
+			const saved = await this.objectStore.saveObject('posTransaction', payload)
 			if (!saved) {
 				showError(t('pipelinq', 'Failed to save transaction.'))
 				return null

@@ -7,7 +7,7 @@
  * badge, the item's title, how long ago, who and what changed, opens the
  * item's page, and says so when there is nothing.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -38,6 +38,18 @@ describe('My work: Recent activity', () => {
 
 	it('says so when nothing changed', () => {
 		expect(widget.content.emptyText).toBe('No recent activity on your items')
+	})
+
+	it('folds to its header, and the per-user layout keeps it folded after a reload', () => {
+		// The library stores the fold with the page's per-user layout, which
+		// the layout panel turns on (nextcloud-vue widget-collapsible-section).
+		expect(widget.collapsible).toBe(true)
+		expect(page.config.layoutPanel).toBe(true)
+		// Recent activity is not part of the work list, so it may also fold.
+		expect(page.config.layoutPanelLocked).not.toContain('my-activity')
+		// A folded card gives its rows back to the side column.
+		const item = page.config.layout.find((entry) => entry.widgetId === 'my-activity')
+		expect(item.sizeToContent).toBe(true)
 	})
 
 	it('has a place in the side column', () => {

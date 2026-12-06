@@ -1,11 +1,11 @@
 # Screens
 
-- pipelinq/PqKassadiensten kassalade https://identity.conduction.nl/screens/board?id=pipelinq/PqKassadiensten
-- pipelinq/PqKassadienst kassadienst https://identity.conduction.nl/screens/board?id=pipelinq/PqKassadienst
-- pipelinq/PqZRapporten Z-rapporten https://identity.conduction.nl/screens/board?id=pipelinq/PqZRapporten
-- pipelinq/PqZRapport Z-rapport https://identity.conduction.nl/screens/board?id=pipelinq/PqZRapport
-- pipelinq/PqKassaAudit auditlog van de kassa https://identity.conduction.nl/screens/board?id=pipelinq/PqKassaAudit
+- pipelinq/PqTillShifts kassalade https://identity.conduction.nl/screens/board?id=pipelinq/PqTillShifts
+- pipelinq/PqTillShift kassadienst https://identity.conduction.nl/screens/board?id=pipelinq/PqTillShift
+- pipelinq/PqZReports Z-rapporten https://identity.conduction.nl/screens/board?id=pipelinq/PqZReports
+- pipelinq/PqZReport Z-rapport https://identity.conduction.nl/screens/board?id=pipelinq/PqZReport
+- pipelinq/PqPointOfSaleAudit auditlog van de kassa https://identity.conduction.nl/screens/board?id=pipelinq/PqPointOfSaleAudit
 - pipelinq/PqModules modules en meer https://identity.conduction.nl/screens/board?id=pipelinq/PqModules
-- pipelinq/PqProducten producten: de zoekbalk vindt ook een barcode https://identity.conduction.nl/screens/board?id=pipelinq/PqProducten
+- pipelinq/PqProducts producten: de zoekbalk vindt ook een barcode https://identity.conduction.nl/screens/board?id=pipelinq/PqProducts
 
 Components: CnActionButtons, CnActionsBar, CnActionsMenu, CnAppNav, CnAuditTrailCard, CnBreadcrumbs, CnBuildiqEditButton, CnCardGrid, CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage, CnFilterBar, CnIndexPage, CnKpiGrid, CnNavCardGrid, CnNoteCard, CnObjectCard, CnPagination, CnQuickFilterBar, CnRelatedCollections, CnReportsPage, CnRowActions, CnSettingsPage, CnSettingsSection, CnStatsBlock, CnStatusBadge, CnTabs

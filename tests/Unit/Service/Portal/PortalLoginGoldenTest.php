@@ -73,6 +73,7 @@ class PortalLoginGoldenTest extends TestCase {
 			'mfaEnabled' => false,
 		];
 		$mfa = ['mfaEnabled' => true, 'mfaSecret' => 'enc-secret'] + $base;
+		$pending = ['mfaPendingSecret' => 'enc:NEWSECRETBASE32'] + $base;
 		$cases = [
 			'portal not writable' => ['account' => $base, 'writable' => false],
 			'unknown account' => ['account' => null],
@@ -87,6 +88,9 @@ class PortalLoginGoldenTest extends TestCase {
 			'success' => ['account' => $base, 'email' => '  Jan@Pietersen.NL '],
 			'success without status' => ['account' => array_diff_key($base, ['status' => 1])],
 			'tenant enforces mfa, not enrolled' => ['account' => $base, 'enforced' => true],
+			'tenant enforces mfa, pending secret, right code' => ['account' => $pending, 'enforced' => true, 'code' => '123456'],
+			'tenant enforces mfa, pending secret, wrong code' => ['account' => $pending, 'enforced' => true, 'code' => '000000'],
+			'tenant enforces mfa, pending secret, no code' => ['account' => $pending, 'enforced' => true],
 			'mfa enabled without a secret' => ['account' => ['mfaEnabled' => true] + $base],
 			'mfa, no code' => ['account' => $mfa],
 			'mfa, empty code' => ['account' => $mfa, 'code' => ''],
@@ -225,6 +229,13 @@ class PortalLoginGoldenTest extends TestCase {
 				$this->trace[] = ['verifyCode', $encryptedSecret, $code];
 				return $code === '123456';
 			}
+		);
+		$mfa->method('generateSecret')->willReturn('NEWSECRETBASE32');
+		$mfa->method('encryptSecret')->willReturnCallback(static fn (string $secret): string => 'enc:' . $secret);
+		$mfa->method('provisioningUri')->willReturnCallback(
+			static fn (string $secret, string $accountLabel, string $issuer): string => (
+				'otpauth://totp/' . $issuer . ':' . $accountLabel . '?secret=' . $secret
+			)
 		);
 		return $mfa;
 	}//end mfa()

@@ -2,7 +2,7 @@
 
 ## Why
 
-pl4 on boards PqKassabon (8), PqKassadienst (7) and PqLead (9): the board draws the card's list as a framed table. It
+pl4 on boards PqReceipt (8), PqTillShift (7) and PqLead (9): the board draws the card's list as a framed table. It
 has a 1px frame inside the card, a white head with a rule, and 18px outer insets. Live drew a grey head band without a
 frame at 12px. The receipt lines and the drops also read as blue links on live, where the board draws plain text.
 

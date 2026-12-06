@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqGeavanceerdHub and PqVerbindingscontrole: the Advanced links
+ * Boards PqAdvancedHub and PqConnectionCheck: the Advanced links
  * page and the connection audit as a board-look index.
  *
  * @spec openspec/changes/advanced-hub-and-connection-audit-board/specs/board-look/spec.md#requirement-the-connection-audit-reads-as-its-board
@@ -24,7 +24,7 @@ const advanced = read('src/manifest.d/99-advanced.json').pages[0]
 const audit = read(
 	'src/manifest.d/79-marketing-search-intelligence.json',
 ).pages.find((page) => page.id === 'ConnectionAudit')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('the Advanced page', () => {
 	it('is a links page at /advanced with the board groups in order', () => {
@@ -113,10 +113,16 @@ describe('the connection audit', () => {
 		)
 	})
 
-	it('draws no row checkboxes and the board search placeholder (board PqVerbindingscontrole)', () => {
+	it('draws no row checkboxes and the board search placeholder (board PqConnectionCheck)', () => {
 		expect(audit.config.selectable).toBe(false)
 		expect(audit.config.searchPlaceholder).toBe('Search a client or username')
 		expect(nl['Search a client or username']).toBe('Zoek een klant of gebruikersnaam')
+	})
+
+	/** @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-the-connection-audit-page-reads-one-collection-and-renders-the-reasons */
+	it('names the Social accounts page when there is nothing to compare, in Dutch too', () => {
+		expect(audit.config.emptyText).toContain('Social accounts')
+		expect(nl[audit.config.emptyText]).toContain('Sociale accounts')
 	})
 
 	it('re-runs the audit through the endpoint', async () => {

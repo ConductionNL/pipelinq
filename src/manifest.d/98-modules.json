@@ -233,6 +233,14 @@
 				},
 				"cards": [
 					{
+						"id": "MobileTimer",
+						"label": "Timer",
+						"description": "Write down your hours on your phone, also without a connection.",
+						"icon": "Timer",
+						"category": "other",
+						"route": "MobileTimer"
+					},
+					{
 						"id": "Tasks",
 						"label": "Tasks",
 						"description": "Every task and callback request, for the whole team.",

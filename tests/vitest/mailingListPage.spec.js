@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The mailing list page as board PqMailinglijst draws it: every list detail in
+ * The mailing list page as board PqMailingList draws it: every list detail in
  * the Lijstgegevens card (none behind "Show all", none edited inline), the
  * side column with History on top and two titled cards under it, and the
  * Subscribers card with its subtitle and Refresh in the header, each row the
@@ -54,7 +54,7 @@ const part = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.d/76-marke
 const page = part.pages.find((p) => p.id === 'MailingListDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
 const registry = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 
 describe('the mailing list page as the board', () => {
 	it('shows every list detail, none behind Show all and none edited inline', () => {
@@ -154,7 +154,7 @@ describe('the Subscribers table and header line', () => {
 /**
  * @spec openspec/specs/marketing-lists/spec.md#requirement-the-subscribers-table-fits-its-card
  */
-describe('the PqMailinglijst board look (pl4)', () => {
+describe('the PqMailingList board look (pl4)', () => {
 	const sfc = fs.readFileSync(path.join(ROOT, 'src/components/marketing/SubscriptionsSection.vue'), 'utf8')
 	const style = sfc.slice(sfc.indexOf('<style'))
 

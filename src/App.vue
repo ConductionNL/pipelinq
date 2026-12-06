@@ -53,14 +53,15 @@
 			<component :is="pageSidebarComponent" v-if="pageSidebarComponent" />
 		</template>
 		<!-- The app's own sections of the user settings dialog (boards
-		     PqPersoonlijk, PqSynchronisatie), between Notifications and
+		     PqPersonal, PqSynchronisation), between Notifications and
 		     Credentials. -->
 		<template #user-settings-sections>
 			<ContactsSyncSettingsSection />
 			<EmailCalendarSettingsSection />
+			<TimerSettingsSection />
 		</template>
 	</CnAppRoot>
-	<!-- The incoming-call card of board PqInkomendGesprek. It floats over
+	<!-- The incoming-call card of board PqIncomingCall. It floats over
 	     whichever page the agent is on, and renders nothing at all on an
 	     install without a telephony platform. -->
 	<IncomingCallCard />
@@ -70,16 +71,16 @@
 import {
 	builtinIntegrations,
 	CnAppRoot,
-	CnObjectSidebar,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { computed, reactive } from 'vue'
+import { computed, defineAsyncComponent, reactive } from 'vue'
 import IncomingCallCard from './components/IncomingCallCard.vue'
 import ContactsSyncSettingsSection from './components/settings/ContactsSyncSettingsSection.vue'
 import EmailCalendarSettingsSection from './components/settings/EmailCalendarSettingsSection.vue'
+import TimerSettingsSection from './components/settings/TimerSettingsSection.vue'
 import LeadCloseDateCell from './views/leads/cells/LeadCloseDateCell.vue'
 import LeadProbabilityCell from './views/leads/cells/LeadProbabilityCell.vue'
 import LeadScoreCell from './views/leads/cells/LeadScoreCell.vue'
@@ -95,6 +96,23 @@ import { createTicketHandlers } from './services/ticketAssign.js'
 import { createWalkInHandlers } from './services/walkInQueue.js'
 import { useObjectStore } from './store/modules/object.js'
 
+/**
+ * The object sidebar, loaded the first time a detail page opens it.
+ *
+ * A static import from the library's index put the sidebar and everything
+ * its tabs need (files browser with webdav, notes with the rich text box and
+ * the emoji data, audit trail, ...) in the first bundle of every page, though
+ * it only renders while `objectSidebarState.active`. CnAppRoot already loads
+ * this same module on demand for its own fallback sidebar, so both share one
+ * chunk.
+ *
+ * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-app-shell/tasks.md#task-3
+ */
+const CnObjectSidebar = defineAsyncComponent(
+	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
+		.then((m) => m.default),
+)
+
 export default {
 	name: 'App',
 
@@ -103,6 +121,7 @@ export default {
 		CnObjectSidebar,
 		ContactsSyncSettingsSection,
 		EmailCalendarSettingsSection,
+		TimerSettingsSection,
 		IncomingCallCard,
 	},
 
@@ -261,7 +280,7 @@ export default {
 		 * as a `kind: 'handler'` entry.
 		 *
 		 * @return {Record<string, object>}
-		 * @spec openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-131-an-admin-reads-pipelinqs-connections-on-an-integrations-page-over-integriqs-registry
+		 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-131-an-admin-reads-pipelinqs-connections-on-an-integrations-page-over-integriqs-registry
 		 */
 		appRegistry() {
 			const handlers = {
@@ -270,7 +289,7 @@ export default {
 					assign: (url) => window.location.assign(url),
 				}),
 
-				// Check again on the connection audit (board PqVerbindingscontrole).
+				// Check again on the connection audit (board PqConnectionCheck).
 				...createConnectionAuditHandlers({
 					generateUrl,
 					http: axios,
@@ -289,7 +308,7 @@ export default {
 					translate: ncT,
 				}),
 
-				// The walk-in queue's call, help and left actions (PqInloop).
+				// The walk-in queue's call, help and left actions (PqWalkIn).
 				...createWalkInHandlers({
 					generateUrl,
 					http: axios,

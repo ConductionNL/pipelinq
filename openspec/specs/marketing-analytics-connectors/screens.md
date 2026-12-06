@@ -1,8 +1,8 @@
 # Screens
 
-- pipelinq/PqBeheerMarketing instellingen, marketing en gegevens https://identity.conduction.nl/screens/board?id=pipelinq/PqBeheerMarketing
-- pipelinq/PqNieuwsbriefPrestaties prestaties nieuwsbrief https://identity.conduction.nl/screens/board?id=pipelinq/PqNieuwsbriefPrestaties
-- pipelinq/PqVerbindingscontrole verbindingscontrole https://identity.conduction.nl/screens/board?id=pipelinq/PqVerbindingscontrole
-- pipelinq/PqZoekinzicht zoekinzicht https://identity.conduction.nl/screens/board?id=pipelinq/PqZoekinzicht
+- pipelinq/PqAdminMarketing instellingen, marketing en gegevens https://identity.conduction.nl/screens/board?id=pipelinq/PqAdminMarketing
+- pipelinq/PqNewsletterPerformance prestaties nieuwsbrief https://identity.conduction.nl/screens/board?id=pipelinq/PqNewsletterPerformance
+- pipelinq/PqConnectionCheck verbindingscontrole https://identity.conduction.nl/screens/board?id=pipelinq/PqConnectionCheck
+- pipelinq/PqSearchInsights zoekinzicht https://identity.conduction.nl/screens/board?id=pipelinq/PqSearchInsights
 
 Components: CnAdminSettingsShell, CnAppNav, CnBreadcrumbs, CnBuildiqEditButton, CnDataTable, CnDetailGrid, CnFilterBar, CnKpiGrid, CnNoteCard, CnQuickFilterBar, CnSettingsPage, CnSettingsSection, CnStatsBlock, CnStatusBadge, CnTabs, CnTagsCard

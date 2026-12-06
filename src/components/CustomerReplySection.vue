@@ -12,7 +12,7 @@
   - Shows the replies sent from the portal (`portalReplies`), oldest first,
   - and a text area bound to `customerMessage`. "Send answer" writes the
   - message; with "Also set the ticket to waiting for the customer" ticked
-  - (the default, as the PqTicketAntwoord board draws it) it also sets
+  - (the default, as the PqTicketReply board draws it) it also sets
   - `awaiting_customer`, the status a portal reply resumes from. The store's
   - saveObject() is a PUT that
   - replaces the whole object, so the section re-reads the ticket and sends it
@@ -31,7 +31,7 @@
   - "Answer to the customer" frame put the resident's words under the
   - employee's heading (Woo round 5).
   -
-  - With `inDialog` (TicketAnswerDialog, board PqTicketAntwoord) the section
+  - With `inDialog` (TicketAnswerDialog, board PqTicketReply) the section
   - opens with the customer's question, shows portal replies only when there
   - are any, and leaves the send button to the dialog footer: it emits `state`
   - (`{ canSave, busy, waitForCustomer }`) and `saved`, and the dialog calls
@@ -169,7 +169,7 @@ export default {
 		 * Whether this ticket is one a customer can be answered on.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		applies() {
 			return !!this.ticket && !NOT_ANSWERABLE.includes(this.ticket.ticketType)
@@ -179,7 +179,7 @@ export default {
 		 * The portal replies, oldest first.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		replies() {
 			const list =
@@ -200,7 +200,7 @@ export default {
 		 * Whether there is an answer to save.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		canSave() {
 			return this.message.trim() !== ''
@@ -210,7 +210,7 @@ export default {
 		 * What the customer asked: the ticket's description.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/simple-ticket-page/specs/ticket-detail-page/spec.md#REQ-TDP-001
+		 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
 		 */
 		question() {
 			return (this.ticket && this.ticket.description) || ''
@@ -220,7 +220,7 @@ export default {
 		 * What the dialog footer needs to draw its send button.
 		 *
 		 * @return {{canSave: boolean, busy: boolean, waitForCustomer: boolean}}
-		 * @spec openspec/changes/simple-ticket-page/specs/ticket-detail-page/spec.md#REQ-TDP-001
+		 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
 		 */
 		state() {
 			return {
@@ -261,7 +261,7 @@ export default {
 			immediate: true,
 			/**
 			 * @param {object} value The send button's state.
-			 * @spec openspec/changes/simple-ticket-page/specs/ticket-detail-page/spec.md#REQ-TDP-001
+			 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
 			 */
 			handler(value) {
 				this.$emit('state', value)
@@ -271,7 +271,7 @@ export default {
 		objectId: {
 			immediate: true,
 			/**
-			 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+			 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 			 */
 			handler() {
 				this.load()
@@ -285,7 +285,7 @@ export default {
 		/**
 		 * Read the ticket and put its current message in the text area.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		async load() {
 			this.ticket = this.objectId
@@ -321,7 +321,7 @@ export default {
 		 * Save the answer, and optionally wait for the customer's reply.
 		 *
 		 * @param {boolean} wait Also set the status to awaiting_customer.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		async save(wait) {
 			if (this.busy || !this.canSave) {
@@ -372,7 +372,7 @@ export default {
 		/**
 		 * Tell the employee the answer did not save.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		/**
 		 * The ticket with this answer for the customer, waiting for the
@@ -420,7 +420,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The localised date and time, or the raw value.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-answers-from-the-ticket-req-qcd-007
 		 */
 		formatDate(value) {
 			const date = new Date(value)

@@ -300,7 +300,13 @@ final class PortalContributionProviderTest extends TestCase {
 		$collections = $this->indexById($manifest['collections']);
 		// consume-or-dsar removed the customerAvgVerzoeken collection: DSAR
 		// cases moved to OpenRegister's data-subject-requests register.
-		$this->assertSame(['customerBookings', 'customerLoyalty'], $this->sortedKeys($collections));
+		// salesQuote: the client's own quotes (board zuidwaard/PtQuoteAccept).
+		// ticket: the client's portal messages (board zuidwaard/PtMessages).
+		$this->assertSame(['customerBookings', 'customerLoyalty', 'myMessages', 'myQuoteLines', 'myQuotes'], $this->sortedKeys($collections));
+		$this->assertSame('inbox', $collections['myMessages']['kind']);
+		$this->assertSame('clientRef', $collections['myMessages']['scopeClaim']);
+		$this->assertSame('client', $collections['myQuotes']['scopeField']);
+		$this->assertSame('clientRef', $collections['myQuotes']['scopeClaim']);
 
 		$loyalty = $collections['customerLoyalty'];
 		$this->assertSame('pipelinq', $loyalty['register']);
@@ -320,8 +326,12 @@ final class PortalContributionProviderTest extends TestCase {
 		$schemas = array_column($manifest['collections'], 'schema');
 		$this->assertContains('appointmentBooking', $schemas, 'booking is now field-projected in, not excluded');
 		$this->assertNotContains('berichtenboxMessage', $schemas, 'Berichtenbox stays BSN-scoped, not contact/customer-scoped — no inbox');
+		// The one inbox is the client's portal messages, scoped by their client record, never by a BSN.
 		foreach ($manifest['collections'] as $collection) {
-			$this->assertArrayNotHasKey('kind', $collection, 'No inbox collections ship');
+			if (array_key_exists('kind', $collection) === true) {
+				$this->assertSame('myMessages', $collection['id'], 'Only the client-scoped messages inbox ships');
+				$this->assertSame('client', $collection['scopeField']);
+			}
 		}
 	}//end testCustomerCollectionsAreSubjectScoped()
 
@@ -339,7 +349,9 @@ final class PortalContributionProviderTest extends TestCase {
 	public function testCustomerHasNoActionsAfterDsarMovedToOr(): void {
 		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
 		$this->assertIsArray($manifest);
-		$this->assertSame([], $manifest['actions']);
+		// The customer actions: accepting their own quote (PtQuoteAccept) and
+		// replying to their own portal message, with files (REQ-CMP-003).
+		$this->assertSame(expected: ['acceptQuote', 'replyToMessage'], actual: array_column($manifest['actions'], 'id'));
 	}//end testCustomerHasNoActionsAfterDsarMovedToOr()
 
 	/**
@@ -367,7 +379,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/portal-contribution/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testActionsAreCreateOrOwnEndpointActions(): void {
 		foreach ([self::CLIENT_SUBJECT, self::CUSTOMER_SUBJECT, self::CITIZEN_SUBJECT] as $subject) {
@@ -379,7 +391,10 @@ final class PortalContributionProviderTest extends TestCase {
 					continue;
 				}
 
-				$this->assertStringStartsWith('/index.php/apps/pipelinq/api/portal/questions', $action['endpoint']);
+				$this->assertMatchesRegularExpression(
+					pattern: '#^/index\.php/apps/pipelinq/api/portal/(questions|quotes/accept|messages/reply)#',
+					string: $action['endpoint']
+				);
 				$this->assertSame('POST', $action['method']);
 				$this->assertArrayNotHasKey('register', $action, 'an endpoint action never lets portaliq write directly');
 				$this->assertArrayNotHasKey('schema', $action);
@@ -804,7 +819,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
 	 */
 	public function testResidentsReadTheirOwnQuestions(): void {
 		foreach ([self::CITIZEN_SUBJECT, self::CLIENT_SUBJECT] as $subject) {
@@ -913,8 +928,8 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 * @spec openspec/changes/question-detail-on-the-portal/specs/dossier-questions/spec.md#requirement-the-reply-is-offered-on-the-question-while-it-waits-for-the-resident-req-qdp-003
 	 */
 	public function testCitizenAndClientMayAskAndReply(): void {
@@ -944,7 +959,9 @@ final class PortalContributionProviderTest extends TestCase {
 			}
 		}
 
-		$this->assertNull($this->withOpenCatalogi()->getContribution(self::CUSTOMER_SUBJECT)['actions'][0] ?? null, 'customer is not a Woo audience');
+		$customerActions = array_column($this->withOpenCatalogi()->getContribution(self::CUSTOMER_SUBJECT)['actions'], 'id');
+		$this->assertNotContains('askAboutDossier', $customerActions, 'customer is not a Woo audience');
+		$this->assertNotContains('replyToQuestion', $customerActions);
 	}//end testCitizenAndClientMayAskAndReply()
 
 	/**
@@ -957,7 +974,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
+	 * @spec openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
 	 */
 	public function testAResidentAsksAQuestionWithoutADossier(): void {
 		foreach ([true, false] as $installed) {
@@ -988,7 +1005,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
+	 * @spec openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
 	 */
 	public function testAContactQuestionNeedsItsTextAndIsDated(): void {
 		$manifest = $this->withOpenCatalogi(installed: false)->getContribution(self::CITIZEN_SUBJECT);
@@ -1007,7 +1024,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testNoAskActionWithoutOpenCatalogi(): void {
 		// Forced false: in the Nextcloud container opencatalogi IS installed,
@@ -1040,7 +1057,8 @@ final class PortalContributionProviderTest extends TestCase {
 			$this->assertSame(['pipelinq.question.answered'], $manifest['notifications']);
 		}
 
-		$this->assertSame([], $this->provider->getContribution(self::CUSTOMER_SUBJECT)['notifications']);
+		// The customer hears news only (REQ-CMP-005): portaliq's opt-in kind.
+		$this->assertSame(['pipelinq.news'], $this->provider->getContribution(self::CUSTOMER_SUBJECT)['notifications']);
 	}//end testTheAnswerNoticeIsADeclaredKeyNotAChangeRule()
 
 	/**
@@ -1174,7 +1192,7 @@ final class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testTheDefaultProbeFollowsOpenCatalogisClass(): void {
 		$probe = (new ReflectionClass(PortalContributionProvider::class))->getMethod('isOpenCatalogiInstalled');

@@ -77,6 +77,19 @@ class ServiceRegistrar {
 		);
 
 		$this->registerGdprSeamProviders(context: $context);
+		(new AppointmentServiceFactories())->register(context: $context);
+
+		// Added to OpenRegister's DSAR registry at every boot, so it is built
+		// without its ticket resolver: that pulls in OpenRegister's object
+		// service (~13 ms per request); the provider resolves it on first use.
+		$context->registerService(
+			PipelinqEvidenceSourceProvider::class,
+			static fn (ContainerInterface $container): PipelinqEvidenceSourceProvider => new PipelinqEvidenceSourceProvider(
+				appConfig: $container->get(\OCP\IAppConfig::class),
+				container: $container,
+				logger: $container->get(LoggerInterface::class)
+			)
+		);
 	}//end register()
 
 	/**
@@ -94,7 +107,7 @@ class ServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	private function registerGdprSeamProviders(IRegistrationContext $context): void {
 		$context->registerService(
@@ -117,8 +130,9 @@ class ServiceRegistrar {
 	}//end registerGdprSeamProviders()
 
 	/**
-	 * Attach the services' boot-time seams: the appointment collaborators, the
-	 * AVG/DSAR seam providers and the DSAR evidence source.
+	 * Attach the services' boot-time seams: the AVG/DSAR seam providers and the
+	 * DSAR evidence source. The appointment collaborators are attached by
+	 * AppointmentServiceFactories when a booking service is first built.
 	 *
 	 * @param ContainerInterface $container The app container.
 	 *
@@ -127,7 +141,6 @@ class ServiceRegistrar {
 	 * @spec exclude Composition root wiring, no functional requirement.
 	 */
 	public function boot(ContainerInterface $container): void {
-		$this->wireAppointmentSeams(container: $container);
 		$this->wireGdprSeamProviders(container: $container);
 		$this->registerDsarEvidenceSource(container: $container);
 	}//end boot()
@@ -145,7 +158,7 @@ class ServiceRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	private function wireGdprSeamProviders(ContainerInterface $container): void {
 		$identityClass = 'OCA\\OpenRegister\\Service\\Gdpr\\Identity\\IdentityVerifyRegistry';
@@ -194,71 +207,4 @@ class ServiceRegistrar {
 			// without contributing DSAR evidence. No Throwable escapes.
 		}
 	}//end registerDsarEvidenceSource()
-
-	/**
-	 * Wire the three optional appointment-booking seams onto their consumers.
-	 *
-	 * BookingService and AvailabilityService are constructed WITHOUT these
-	 * collaborators and take them through setters, so the lifecycle code never
-	 * depends on an email, calendar or payment transport. Boot is where they are
-	 * attached, which is why they are attached here:
-	 *
-	 *  - confirmation email (chain member 07): confirmation mail goes out on
-	 *    booking create and confirm.
-	 *  - calendar leaf (member 10): AvailabilityService merges leaf-synced staff
-	 *    VEVENTs into slot computation, and BookingService pushes a confirmed
-	 *    booking back to those calendars (REQ-APT-018).
-	 *  - fee payment (member 08): no-show and late-cancellation fees are routed
-	 *    to Integriq instead of only being recorded in statusHistory.
-	 *
-	 * Each seam is wired inside its OWN try. That is the property this method has
-	 * to keep, and it is why the three are a loop rather than one block: a
-	 * container that cannot build the calendar provider must still leave the
-	 * email and payment seams attached. A seam that fails to wire stays null and
-	 * the documented degradation applies — bookings still transition, the fee is
-	 * still recorded, nothing is transported.
-	 *
-	 * This replaced three near-identical private methods (wireAppointmentEmailSeam,
-	 * wireAppointmentCalendarSeam, wireAppointmentPaymentSeam) that differed only
-	 * in which setter they called. Collapsing them took this class back under
-	 * phpmd's ExcessiveClassLength threshold, which the slug-resolver binding
-	 * above had pushed it over by five lines.
-	 *
-	 * @param ContainerInterface $container The app container.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/appointment-booking/spec.md
-	 */
-	private function wireAppointmentSeams(ContainerInterface $container): void {
-		$seams = [
-			// Confirmation email.
-			static function (ContainerInterface $container): void {
-				$container->get(BookingService::class)->setEmailProvider(
-					provider: $container->get(AppointmentEmailService::class)
-				);
-			},
-			// Calendar leaf, consumed by two services.
-			static function (ContainerInterface $container): void {
-				$calendarProvider = $container->get(AppointmentCalendarLeafProvider::class);
-				$container->get(AvailabilityService::class)->setCalendarProvider(provider: $calendarProvider);
-				$container->get(BookingService::class)->setCalendarProvider(provider: $calendarProvider);
-			},
-			// No-show and late-cancellation fee transport.
-			static function (ContainerInterface $container): void {
-				$container->get(BookingService::class)->setPaymentProvider(
-					provider: $container->get(AppointmentPaymentProvider::class)
-				);
-			},
-		];
-
-		foreach ($seams as $wire) {
-			try {
-				$wire($container);
-			} catch (Throwable $e) {
-				// OpenRegister or one of the collaborators is unavailable. This
-				// seam stays null; the other two are unaffected.
-			}
-		}
-	}//end wireAppointmentSeams()
 }//end class

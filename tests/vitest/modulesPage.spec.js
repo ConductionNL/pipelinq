@@ -146,8 +146,8 @@ describe('the Modules page, through the page renderer', () => {
 	})
 
 	it('has every string in the app translations, and reads Dutch through them', async () => {
-		const en = readJson('l10n', 'en.json').translations
-		const nl = readJson('l10n', 'nl.json').translations
+		const en = readJson('l10n', 'source', 'en.json').translations
+		const nl = readJson('l10n', 'source', 'nl.json').translations
 		const strings = [
 			page.title,
 			page.config.description,

@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Marketing;
 
+use OCA\Pipelinq\Service\LeadPipelineDefault;
+
 /**
  * Declares the destination of a campaign's form.
  *
@@ -90,6 +92,16 @@ class CampaignFormDestination {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param LeadPipelineDefault|null $pipelines Finds the default lead pipeline; null names none.
+	 */
+	public function __construct(
+		private readonly ?LeadPipelineDefault $pipelines = null,
+	) {
+	}//end __construct()
+
+	/**
 	 * The destination of one campaign's form.
 	 *
 	 * @param string               $campaignId The campaign's id, or an empty string when unknown.
@@ -108,6 +120,14 @@ class CampaignFormDestination {
 		$fixed = ['title' => $title, 'source' => self::SOURCE];
 		if (trim($campaignId) !== '') {
 			$fixed['campaignId'] = trim($campaignId);
+		}
+
+		// A lead's pipeline is required, and OpenRegister checks that before
+		// LeadStageCreatingListener could fill it in, so the form carries the
+		// default lead pipeline; the listener then picks its first open stage.
+		$pipeline = ($this->pipelines?->pipelineId() ?? '');
+		if ($pipeline !== '') {
+			$fixed['pipeline'] = $pipeline;
 		}
 
 		return [

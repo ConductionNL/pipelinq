@@ -25,7 +25,7 @@
  *
  * @link https://pipelinq.app
  *
- * @spec openspec/changes/specify-capability-rows/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
+ * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Pipelinq\Service\NotificationService;
 /**
  * Sends the owner of a page watch a notification when its fragment changed.
  *
- * @spec openspec/changes/specify-capability-rows/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
+ * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
  */
 class WatchChangeNotifier {
 
@@ -69,7 +69,7 @@ class WatchChangeNotifier {
 	 *
 	 * @return bool True when a notification was sent.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
+	 * @spec openspec/specs/marketing-competitor-watches/spec.md#requirement-the-owner-of-a-watch-is-told-when-the-watched-page-changes
 	 */
 	public function notifyChange(array $watch, int $created): bool {
 		if ($created < 1 || (string)($watch['kind'] ?? '') !== 'page') {

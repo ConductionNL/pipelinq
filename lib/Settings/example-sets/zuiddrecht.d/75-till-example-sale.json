@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's till in the Zuiddrecht set as PqKassa and PqKassaAfrekenen draw it: a sale parked at Balie 2 for Sanne de Vries with the three items the boards scan (open it at /pos/<uuid>/edit), and gift card ZD-GC-7731, sold at Balie 1 on 14 August and valid for two years. Sanne's parked sale and her two earlier purchases (POS-2026-0871, POS-2026-0214) name her contact as customer, which the till's purchase history and consent read; the two earlier ones are changes, because the main file declares them before her contact. Her two earlier purchases each have their one sale line (a yearly parking permit, an extra afvalpas), so the purchase history counts 1 and 1.",
+	"$comment": "pipelinq's till in the Zuiddrecht set as PqPointOfSale and PqPointOfSaleCheckout draw it: a sale parked at Balie 2 for Sanne de Vries with the three items the boards scan (open it at /pos/<uuid>/edit), and gift card ZD-GC-7731, sold at Balie 1 on 14 August and valid for two years. Sanne's parked sale and her two earlier purchases (POS-2026-0871, POS-2026-0214) name her contact as customer, which the till's purchase history and consent read; the two earlier ones are changes, because the main file declares them before her contact. Her two earlier purchases each have their one sale line (a yearly parking permit, an extra afvalpas), so the purchase history counts 1 and 1.",
 	"objects": [
 		{
 			"key": "kassa-geparkeerd-sanne",
@@ -141,9 +141,7 @@
 			"key": "kassabon-0871-klantcontact",
 			"register": "pipelinq",
 			"schema": "posTransaction",
-			"where": {
-				"reference": "POS-2026-0871"
-			},
+			"object": "kassabon-0871",
 			"set": {
 				"customer": "{{object:contact-sanne-thuis.id}}"
 			}
@@ -152,9 +150,7 @@
 			"key": "kassabon-0214-klantcontact",
 			"register": "pipelinq",
 			"schema": "posTransaction",
-			"where": {
-				"reference": "POS-2026-0214"
-			},
+			"object": "kassabon-0214",
 			"set": {
 				"customer": "{{object:contact-sanne-thuis.id}}"
 			}

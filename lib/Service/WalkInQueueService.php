@@ -608,7 +608,7 @@ class WalkInQueueService implements WalkInQueueServiceInterface {
 	 *
 	 * @return int The number for the next ticket.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-walk-in-visitor-gets-a-queue-number
+	 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-walk-in-visitor-gets-a-queue-number
 	 */
 	private function nextQueueNumber(string $today): int {
 		$register = $this->registerId();

@@ -31,7 +31,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PreferencesController;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -80,6 +82,77 @@ class PreferencesControllerTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
+
+	/**
+	 * A controller whose app config answers the walkthrough autostart setting.
+	 *
+	 * @param string $autostart The stored `walkthrough_autostart` value.
+	 *
+	 * @return PreferencesController The controller.
+	 */
+	private function controllerWithAutostart(string $autostart): PreferencesController {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')
+			->with('pipelinq', 'walkthrough_autostart', 'true')
+			->willReturn($autostart);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('1.4.2');
+
+		return new PreferencesController($this->createMock(IRequest::class),
+			$this->config,
+			$this->session,
+			$appConfig,
+			$appManager,
+		);
+	}//end controllerWithAutostart()
+
+	// ---- walkthrough autostart ---------------------------------------------
+
+	/**
+	 * With autostart off, a user who never saw the tour reads the installed version as seen.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenReadsInstalledVersionWhenAutostartIsOff(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$response = $this->controllerWithAutostart(autostart: 'false')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertSame(['value' => '1.4.2'], $response->getData());
+	}//end testWalkthroughSeenReadsInstalledVersionWhenAutostartIsOff()
+
+	/**
+	 * With autostart on (the default), a fresh user still reads null and gets the first-visit tour.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenStaysNullWhenAutostartIsOn(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+
+		$response = $this->controllerWithAutostart(autostart: 'true')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertNull($response->getData()['value']);
+	}//end testWalkthroughSeenStaysNullWhenAutostartIsOn()
+
+	/**
+	 * A stored seen version wins over the setting, and other keys never read it.
+	 *
+	 * @return void
+	 */
+	public function testAutostartOffLeavesStoredAndOtherKeysAlone(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturnMap([
+			['alice', 'pipelinq', 'pref_walkthroughseenversion', '', '1.0.0'],
+			['alice', 'pipelinq', 'pref_support-seen', '', ''],
+		]);
+		$controller = $this->controllerWithAutostart(autostart: 'false');
+
+		$this->assertSame(['value' => '1.0.0'], $controller->getPreference(key: 'walkthrough_seen_version')->getData());
+		$this->assertNull($controller->getPreference(key: 'support-seen')->getData()['value']);
+	}//end testAutostartOffLeavesStoredAndOtherKeysAlone()
 
 	// ---- getPreference -----------------------------------------------------
 

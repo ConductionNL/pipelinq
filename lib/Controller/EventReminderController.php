@@ -4,7 +4,7 @@
  * Pipelinq EventReminderController.
  *
  * POST /api/campaign-events/{id}/reminder: send an event's reminder to
- * everyone with a confirmed place (PqEvenement: "Herinnering versturen").
+ * everyone with a confirmed place (PqEvent: "Herinnering versturen").
  *
  * @category Controller
  * @package  OCA\Pipelinq\Controller

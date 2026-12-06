@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Controller\Support\OcsErrorResponse;
+use OCA\Pipelinq\Service\InvalidTenderException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
@@ -37,7 +38,8 @@ use Psr\Log\LoggerInterface;
  * Answers a POS action for its controller: refuses a request without a
  * logged-in user, and maps the POS services' OCS exceptions to HTTP status
  * codes (404 not found, 422 invalid transition / bad input, 403
- * operator-/manager-only, 500 anything else, logged).
+ * operator-/manager-only, a refused tender at its own status (409 when the
+ * tenders do not cover the total at settle), 500 anything else, logged).
  *
  * @spec openspec/specs/pos-cash-management/spec.md
  */
@@ -89,10 +91,13 @@ final class PosResponses {
 	 * @return JSONResponse The response.
 	 *
 	 * @spec openspec/specs/pos-cash-management/spec.md
+	 * @spec openspec/changes/archive/2026-06-14-pos-split-tender/specs.md#REQ-PST-004
 	 */
 	public function run(callable $respond, string $logLabel): JSONResponse {
 		try {
 			return $respond();
+		} catch (InvalidTenderException $e) {
+			return new JSONResponse(['error' => $e->getMessage()], $e->getStatusCode());
 		} catch (\Throwable $e) {
 			$mapped = $this->ocsErrorResponse(failure: $e);
 			if ($mapped !== null) {

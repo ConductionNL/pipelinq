@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassabon as configuration: the reference names the receipt, the
+ * Board PqReceipt as configuration: the reference names the receipt, the
  * meta line carries the amount, the client and the moment, the status is a
  * pill, the transaction, its lines and the payment sit in an Overview tab
  * beside History, and the totals, the receipt, the related records and a
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const config = manifest.pages.find((p) => p.id === 'PosTransactionDetail').config
 const widget = (id) => config.widgets.find((w) => w.id === id)
 

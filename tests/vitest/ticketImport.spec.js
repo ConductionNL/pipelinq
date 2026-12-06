@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Tickets can be imported from the ticket list, as board PqImporteren draws
+ * Tickets can be imported from the ticket list, as board PqImport draws
  * it: the header's Actions menu offers the library's Import, which opens the
  * mass import dialog. The menu kept only the page's header actions, which the
  * ticket list has none of, so it was hidden and there was no way in.

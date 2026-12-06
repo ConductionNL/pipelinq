@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The Zuiddrecht example set brings the five labels board PqBeheerMarketing draws.
+ * The Zuiddrecht example set brings the five labels board PqAdminMarketing draws.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Settings
@@ -12,7 +12,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/shared-label-list/specs/shared-labels/spec.md
+ * @spec openspec/specs/shared-labels/spec.md
  */
 
 declare(strict_types=1);

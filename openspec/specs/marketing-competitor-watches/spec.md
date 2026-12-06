@@ -150,3 +150,14 @@ The Competitors page MUST list the watch events over a window, newest first, sho
 #### Scenario: The page renders its empty state and names the setting
 - **WHEN** the Competitors page is opened on an instance with no configured egress source
 - **THEN** it says so and names the Marketing intelligence settings, rather than rendering an empty event list that reads as "they published nothing"
+
+### Requirement: The owner of a watch is told when the watched page changes
+
+When a scheduled page watch finds that its selected fragment changed, the system SHALL send the watch owner a Nextcloud notification. The notification SHALL name the competitor and open the Competitors page, which lists the change with its summary.
+
+#### Scenario: A competitor raises its prices
+- GIVEN Sanne owns a page watch on the pricing page of competitor Acme
+- WHEN the scheduled run finds that the price block changed
+- THEN Sanne gets a notification "Acme changed its pricing page"
+- AND opening it shows the change on the Competitors page
+- @e2e exclude runs from a background job; to be covered by PHPUnit with the build task

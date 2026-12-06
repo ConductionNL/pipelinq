@@ -1,4 +1,11 @@
 {
-	"about": "Known WCAG 2.1 A/AA violations on the back office sample, each with the change that fixes it. The axe sweep fails on a violation not listed here and on a listed one that no longer occurs. The four controls of keyboard-accessible-click-toggles were fixed before this list was first written, so it starts empty.",
-	"issues": []
+	"about": "Known WCAG 2.1 A/AA violations on the back office sample, each with the issue or change that fixes it. The axe sweep fails on a violation not listed here and on a listed one that no longer occurs. Targets are compared without generated @nextcloud/vue ids (written #nc-vue-*), Vue scoped-style attributes and :nth-child positions. The four controls of keyboard-accessible-click-toggles were fixed before this list was first written. Listed from the live sweep of 30 Nov 2026 on an instance provisioned by tests/e2e/ci-seed.sh, as CI runs it (docs/compliance/wcag-audit-2026-11-30.md).",
+	"issues": [
+		{
+			"page": "ClientDetail",
+			"rule": "aria-allowed-attr",
+			"target": "#nc-vue-*",
+			"change": "#4428 (4.1.2): the note composer's @nextcloud/vue NcRichContenteditable sets aria-expanded on role=textbox; third party"
+		}
+	]
 }

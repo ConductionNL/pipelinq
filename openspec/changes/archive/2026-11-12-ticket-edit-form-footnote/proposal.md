@@ -2,7 +2,7 @@
 
 ## Why
 
-pl8 on board PqTicketBewerken (1 Nov): the board closes the ticket edit form on a note saying the status is not
+pl8 on board PqEditTicket (1 Nov): the board closes the ticket edit form on a note saying the status is not
 edited there, it moves through the ticket's steps. Live has no note: the form had no place for one.
 
 ## What changes

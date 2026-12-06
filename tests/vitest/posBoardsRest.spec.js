@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The rest of boards PqKassabon, PqKassadienst and PqKassadiensten as
+ * The rest of boards PqReceipt, PqTillShift and PqTillShifts as
  * configuration over the summary endpoints: the receipt card's print, mail
  * and layout rows, related records as plain links with Show all, the
  * reversal as an outlined red button, the cash difference as figures with a
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const pages = read('src/manifest.json').pages
 const page = (id) => pages.find((p) => p.id === id).config
 const widget = (config, id) => config.widgets.find((w) => w.id === id)

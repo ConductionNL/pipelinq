@@ -159,3 +159,24 @@ Operations for task validation and deadline calculation MUST tolerate missing, e
 - WHEN it executes
 - THEN it MUST return a safe default or a validation result
 - AND it MUST NOT raise an unhandled exception
+
+### Requirement: A task with a repeat schedule comes back on that schedule
+
+The system SHALL let a user give a task a repeat schedule and SHALL create the next occurrence each time the schedule comes due.
+
+#### Scenario: A weekly task
+
+- GIVEN a task set to repeat every Monday
+- WHEN the scheduled task job runs on the next Monday
+- THEN a new open task with the same title and assignee exists, due that Monday
+
+### Requirement: Slow work runs as a background job, not in the user's request
+
+The system SHALL run long-running work, such as deadline sweeps, recalculations and exports, as a Nextcloud background job outside the user's request.
+
+#### Scenario: The deadline sweep runs on cron
+
+- GIVEN open tickets with SLA deadlines
+- WHEN the Nextcloud cron runs
+- THEN the SLA deadline sweep job checks the deadlines
+- AND no user waits on a page while it runs

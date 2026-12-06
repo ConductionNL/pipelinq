@@ -43,6 +43,7 @@ use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use OCP\IL10N;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -105,7 +106,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public const EVENT_STOCK_MOVED = 'nl.pipelinq.pos.stock.moved';
 
@@ -609,7 +610,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 */
 	public function taxReport(?string $status = null, string $userId = ''): array {
 		if ($this->policy->isManager(userId: $userId) === false) {
-			throw new OCSForbiddenException('Alleen een beheerder mag het BTW-rapport opvragen.');
+			throw new OCSForbiddenException($this->l10n()->t('Only a manager may request the VAT report.'));
 		}
 
 		$transactions = $this->fetchAllTransactions(status: $status);
@@ -812,7 +813,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 * @return string The emitted event id, or empty string when there were no
 	 *                sold lines / the transaction could not be resolved.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function emitStockMovedEvent(string $transactionId): string {
 		try {
@@ -841,7 +842,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return PosStockMovedEvent
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function buildStockMovedEvent(string $transactionId, array $transaction, array $lines): PosStockMovedEvent {
 		$eventLines = $this->stockEventLines(lines: $lines);
@@ -863,7 +864,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function stockEventLines(array $lines): array {
 		$eventLines = [];
@@ -891,7 +892,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function dispatchStockMovedEvent(PosStockMovedEvent $event, string $transactionId): void {
 		try {
@@ -914,7 +915,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function postStockMovedWebhook(PosStockMovedEvent $event, string $transactionId): void {
 		// Fire-and-forget to OR WebhookService so external subscribers
@@ -945,7 +946,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return array{0: string, 1: string} The `[sku, unit]` pair.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function resolveProductSkuAndUnit(string $productId): array {
 		if ($productId === '') {
@@ -986,7 +987,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 *
 	 * @return string The administration id.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	private function resolveAdministrationId(): string {
 		try {
@@ -1023,7 +1024,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 	 */
 	public function refundTransaction(string $id, string $reason, string $userId): array {
 		if (trim($reason) === '') {
-			throw new OCSBadRequestException('Vul een reden in voor de terugboeking.');
+			throw new OCSBadRequestException($this->l10n()->t('Enter a reason for the refund.'));
 		}
 
 		// Manager authorization is enforced by PosTransactionRefundGuard inside
@@ -1646,7 +1647,7 @@ class PosTransactionService implements PosTransactionServiceInterface {
 		}
 
 		if ($register === '' || $schema === '') {
-			throw new OCSNotFoundException('POS register of schema is niet geconfigureerd.');
+			throw new OCSNotFoundException($this->l10n()->t('The POS register or schema is not configured.'));
 		}
 
 		return [$register, $schema];
@@ -1742,6 +1743,18 @@ class PosTransactionService implements PosTransactionServiceInterface {
 			throw new RuntimeException('OpenRegister TransitionEngine is not available.');
 		}
 	}//end getTransitionEngine()
+
+	/**
+	 * The app's translator, read from the container the service already holds
+	 * so the refusals are translated without a sixth constructor parameter.
+	 *
+	 * @return IL10N The translator.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	private function l10n(): IL10N {
+		return $this->container->get(IL10N::class);
+	}//end l10n()
 
 	/**
 	 * Current time as an ISO 8601 string.

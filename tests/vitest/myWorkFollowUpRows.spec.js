@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * My work's follow-up rows say when a follow-up is planned (REQ-MW-120, board
- * PqMijnWerk): "planned 14:00" and "Follow-up today" for one planned today,
+ * PqMyWork): "planned 14:00" and "Follow-up today" for one planned today,
  * "Tomorrow" or "In 3 days" for one to come, and "2 days overdue" in the
  * danger tone for one past its deadline. The page config is read through the
  * library's own due text, row condition and template, as the record list does.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-follow-ups-read-at-a-glance-req-mw-120
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-follow-ups-read-at-a-glance-req-mw-120
  */
 
 import { resolveDue } from '@conduction/nextcloud-vue/dist/esm/utils/dueText.js'

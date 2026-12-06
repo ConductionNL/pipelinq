@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * The client lookups of the new request dialog (board PqNieuwVerzoek): the
+ * The client lookups of the new request dialog (board PqNewRequest): the
  * open tickets of the found clients, and a client made from a BRP person or a
  * KVK company. Pure functions; the dialog does the calls.
  *

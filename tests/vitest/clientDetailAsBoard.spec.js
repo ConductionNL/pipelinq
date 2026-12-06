@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * ClientDetail as PqKlant and PqOrganisatie draw it: one row of six figures
+ * ClientDetail as PqCustomer and PqOrganisation draw it: one row of six figures
  * (label and value only), the tab strip under it in the boards' order and
  * words, sales in its own tab instead of the side column.
  */
@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
 
@@ -53,13 +53,13 @@ describe('ClientDetail as the boards draw it', () => {
 })
 
 describe('ClientDetail overview as the boards draw it', () => {
-	it('opens on the resident or organisation card, the tickets and the latest contact moments', () => {
+	it('opens on the resident or organisation card, the administrator\'s own fields, the tickets and the latest contact moments', () => {
 		const overview = widget('client-panels').content.tabs[0]
-		expect(overview.widgetIds).toEqual(['client-person-card', 'client-organisation-card', 'client-cases', 'client-tickets', 'client-latest-moments', 'client-found-us', 'client-touchpoints', 'client-activity'])
+		expect(overview.widgetIds).toEqual(['client-person-card', 'client-organisation-card', 'client-other-details', 'client-cases', 'client-tickets', 'client-latest-moments', 'client-found-us', 'client-touchpoints', 'client-activity'])
 		expect(widget('client-person-card').visibleWhen).toEqual({ field: 'type', op: 'eq', value: 'person' })
 		expect(widget('client-organisation-card').visibleWhen).toEqual({ field: 'type', op: 'eq', value: 'organization' })
-		expect(widget('client-person-card').content.fields.map((field) => nl[field.label])).toEqual(['Naam', 'Voornamen', 'Achternaam', 'Geboortedatum', 'Woonadres', 'Omschrijving'])
-		expect(widget('client-organisation-card').content.fields.map((field) => nl[field.label])).toEqual(['Handelsnaam', 'KVK-nummer', 'Rechtsvorm', 'Adres', 'Land', 'Prijslijst'])
+		expect(widget('client-person-card').content.fields.map((field) => nl[field.label])).toEqual(['Naam', 'Voornamen', 'Achternaam', 'Geboortedatum', 'Woonadres', 'Omschrijving', 'Soort partij'])
+		expect(widget('client-organisation-card').content.fields.map((field) => nl[field.label])).toEqual(['Handelsnaam', 'KVK-nummer', 'Rechtsvorm', 'Adres', 'Land', 'Prijslijst', 'Soort partij'])
 	})
 
 	it('draws the tickets as ruled rows with a pill and the date at the end', () => {

@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admin page as tabs (boards PqBeheer, PqBeheerKoppelingen,
- * PqBeheerKassa, PqBeheerMarketing, PqBeheerPortaal): the shell draws an
+ * The admin page as tabs (boards PqAdmin, PqAdminConnections,
+ * PqAdminPointOfSale, PqAdminMarketing, PqAdminPortal): the shell draws an
  * underline tab strip, mounts only the open tab, and every section sits on
  * the tab its board draws it on.
  *
@@ -12,14 +12,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { adminPageScripts, adminPageSource } from './support/adminPageSource.js'
 
-const source = readFileSync(
-	resolve(__dirname, '../../src/views/settings/Settings.vue'),
-	'utf8',
-)
+const source = `${adminPageSource()}\n${adminPageScripts()}`
 const template = source.slice(0, source.indexOf('<script>'))
 const nl = JSON.parse(
-	readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8'),
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
 ).translations
 
 /**
@@ -68,6 +66,7 @@ describe('the admin page tabs', () => {
 		expect(template).toMatch(/:tabs="adminTabs"/)
 		expect(template).toMatch(/tabsVariant="underline"/)
 		expect(template).toMatch(/\n\t\tlazyTabs\n/)
+		expect(template).toMatch(/\n\t\ttabInFragment\n/)
 		expect(template).toMatch(/@tabChange="onTabChange"/)
 	})
 
@@ -157,7 +156,7 @@ describe('the admin page tabs', () => {
 		expect(order).toEqual([...order].sort((a, b) => a - b))
 	})
 
-	it('draws the shared label list last on Marketing, as board PqBeheerMarketing', () => {
+	it('draws the shared label list last on Marketing, as board PqAdminMarketing', () => {
 		const markup = tab('marketing')
 		const card = markup.slice(markup.indexOf('<CnChipListManager'))
 		expect(card).toContain('v-if="isAdmin && isConfigured"')
@@ -188,16 +187,14 @@ describe('the admin page tabs', () => {
 
 	it('puts the till customer lookup on its own tab', () => {
 		expect(tab('pos-lookup')).toContain('<PosCustomerSettings')
-		expect(source).toContain("return '?tab=pos-lookup'")
+		expect(source).toContain("return '#pos-lookup'")
 	})
 
 	it('puts the customer portal on Klantportaal', () => {
 		expect(tab('portal')).toContain('<PortalSettings')
 	})
 
-	it('reads the open tab from the address the shell writes', () => {
-		expect(source).toMatch(
-			/new URLSearchParams\(window\.location\.search\)\.get\('tab'\)/,
-		)
+	it('reads the open tab from the fragment the shell writes', () => {
+		expect(source).toMatch(/window\.location\.hash\.replace\(\/\^#\/, ''\)/)
 	})
 })

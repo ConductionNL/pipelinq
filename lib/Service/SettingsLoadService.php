@@ -41,6 +41,8 @@ class SettingsLoadService {
 	 */
 	private const SCHEMA_SLUGS = [
 		'client',
+		// Website chat channels (requests-web-chat-and-bot); WebChatStore reads the key.
+		'webChatChannel',
 		'contact',
 		'lead',
 		// Party fields and indicators (typed-fields-and-indicators-on-a-party).
@@ -69,6 +71,9 @@ class SettingsLoadService {
 		// the retired `request`, `complaint` and `contactmoment` schemas; a
 		// subtype is selected with the `ticketType` discriminator.
 		'ticket',
+		// The ticket category vocabulary; the customer portal offers the
+		// categories open to clients (specify-capability-rows 20.1).
+		'ticketCategory',
 		'pipeline',
 		'product',
 		'productCategory',

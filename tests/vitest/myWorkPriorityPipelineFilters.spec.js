@@ -8,13 +8,13 @@
  * every list and the download pass them to the worklist, which narrows the
  * items server side.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
  */
 
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))

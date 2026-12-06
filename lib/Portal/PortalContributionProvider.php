@@ -170,7 +170,7 @@ class PortalContributionProvider {
 	 * @return array<int, string> The audience identifiers.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function getAudiences(): array {
 		return ['client', 'customer', 'citizen'];
@@ -206,7 +206,7 @@ class PortalContributionProvider {
 	 * @return array<string, mixed>|null The manifest, or null when not contributing.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function getContribution(array $subject): ?array {
 		$audience = $subject['audience'] ?? '';
@@ -577,6 +577,10 @@ class PortalContributionProvider {
 	 * @return array<string, mixed> The customer manifest.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-client-replies-to-a-message-with-files-in-the-customer-portal-req-cmp-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PortalQuotes and PortalMessages are
+	 *  stateless declaration builders over constants; there is nothing to inject.
 	 */
 	private function customerContribution(): array {
 		// NOTE: the citizen "My privacy requests" collection + "Submit a privacy
@@ -587,10 +591,14 @@ class PortalContributionProvider {
 		// pointed at OR's register is a portal follow-up, not part of this change.
 		return [
 			'label' => self::GROUP_CUSTOMER,
-			'pages' => $this->customerPages(),
-			'collections' => $this->customerCollections(),
-			'actions' => [],
-			'notifications' => [],
+			'pages' => [...$this->customerPages(), PortalQuotes::page(), PortalQuotes::recordPage()],
+			// The client's portal messages land in the portal's own inbox (board zuidwaard/PtMessages).
+			'collections' => [...$this->customerCollections(), PortalQuotes::collection(), PortalQuotes::linesCollection(), PortalMessages::collection()],
+			// The client replies to a message, with files (REQ-CMP-003).
+			'actions' => [PortalQuotes::acceptAction(), PortalMessages::replyAction()],
+			// News from the organisation (PortalNewsNotice): a portaliq news
+			// rule, so the inbox settings offer the opt-in (REQ-CMP-005).
+			'notifications' => [PortalContributionInterface::RULE_NEWS],
 		];
 	}//end customerContribution()
 
@@ -672,7 +680,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The citizen manifest.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
 	 */
 	private function citizenContribution(): array {
 		return [
@@ -698,7 +706,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The collection declaration.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	private function questionsCollection(): array {
@@ -751,11 +759,11 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The action declarations.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-the-reply-is-offered-on-the-question-while-it-waits-for-the-resident-req-qdp-003
-	 * @spec openspec/changes/a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
-	 * @spec openspec/changes/a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
+	 * @spec openspec/changes/archive/2026-11-28-a-resident-asks-a-question-without-a-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-that-is-not-about-a-dossier
+	 * @spec openspec/changes/archive/2026-11-28-a-contact-question-is-required-and-dated/specs/dossier-questions/spec.md#requirement-a-question-asked-on-the-contact-page-needs-its-text-and-is-dated
 	 */
 	private function questionActions(): array {
 		$questions = new PortalQuestionActions();
@@ -773,7 +781,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The page declaration.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-questions-and-the-answers-req-qcd-003
 	 * @spec openspec/specs/dossier-questions/spec.md#requirement-a-resident-reads-their-question-the-dossier-it-was-about-and-the-answers-req-qdp-001
 	 */
 	private function questionsPage(): array {
@@ -947,7 +955,7 @@ class PortalContributionProvider {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	protected function isOpenCatalogiInstalled(): bool {
 		return class_exists('OCA\\OpenCatalogi\\AppInfo\\Application');

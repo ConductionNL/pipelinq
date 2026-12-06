@@ -54,6 +54,13 @@ class WebFormFinder implements WebFormFinderInterface {
 	private const LOOKUP_LIMIT = 2;
 
 	/**
+	 * Most published forms the Intake forms list reads at once.
+	 *
+	 * @var int
+	 */
+	private const LIST_LIMIT = 200;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig             $appConfig     App configuration: the register and webForm schema ids.
@@ -127,6 +134,20 @@ class WebFormFinder implements WebFormFinderInterface {
 		return $this->published(filters: ['key' => $key]);
 
 	}//end allPublishedByKey()
+
+	/**
+	 * Every published form, at most LIST_LIMIT: the Intake forms list asks which of them needs a check.
+	 *
+	 * @return array<int, array<string, mixed>> The forms, each with its `id`.
+	 *
+	 * @throws RuntimeException When the register or webForm schema is not configured.
+	 *
+	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function allPublished(): array {
+		return $this->published(filters: [], limit: self::LIST_LIMIT);
+
+	}//end allPublished()
 
 	/**
 	 * The writes a form declares: its `writes`, or one write from `destination` and `mapping`.
@@ -205,14 +226,15 @@ class WebFormFinder implements WebFormFinderInterface {
 	 * Published forms matching the filters.
 	 *
 	 * @param array<string, mixed> $filters Property filters.
+	 * @param int                  $limit   Most rows read.
 	 *
 	 * @return array<int, array<string, mixed>> The forms, each with its `id`.
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 */
-	private function published(array $filters): array {
+	private function published(array $filters, int $limit=self::LOOKUP_LIMIT): array {
 		$forms = [];
-		foreach ($this->publishedRows(filters: $filters) as $row) {
+		foreach ($this->publishedRows(filters: $filters, limit: $limit) as $row) {
 			$form = $this->bodyOf(row: $row);
 			if ($this->isPublishedMatch(form: $form, filters: $filters) === true) {
 				$forms[] = $form;
@@ -228,16 +250,17 @@ class WebFormFinder implements WebFormFinderInterface {
 	 * read with RBAC and multitenancy off.
 	 *
 	 * @param array<string, mixed> $filters Property filters.
+	 * @param int                  $limit   Most rows read.
 	 *
 	 * @return array<mixed>
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 */
-	private function publishedRows(array $filters): array {
+	private function publishedRows(array $filters, int $limit): array {
 		$rows = $this->objectService->findAll(
 			config: [
 				'filters' => array_merge($this->scope(), ['status' => self::PUBLISHED], $filters),
-				'limit' => self::LOOKUP_LIMIT,
+				'limit' => $limit,
 			],
 			_rbac: false,
 			_multitenancy: false,

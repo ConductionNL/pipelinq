@@ -1,0 +1,40 @@
+{
+  "_note": "Boards zuidwaard/PqLead and PtQuoteAccept: the adviser sees that the client opened the quote in the portal and not yet accepted it; the client accepts it there by ticking the quote's statements and typing their name as a signature, stored with date and time. openedAt is written once, by the portal, the first time the client opens the quote; acceptedAt, acceptedName and acceptedStatements are written with the lifecycle's accept transition. Named to merge after the last salesQuote fragment so its version wins: salesQuote 1.4.0 -> 1.5.0.",
+  "components": {
+    "schemas": {
+      "salesQuote": {
+        "slug": "salesQuote",
+        "version": "1.5.0",
+        "properties": {
+          "openedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened by the client",
+            "description": "When the client first opened the quote in a customer portal. Empty while they have not."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Accepted at",
+            "description": "When the client accepted the quote."
+          },
+          "acceptedName": {
+            "type": "string",
+            "title": "Accepted by",
+            "description": "The name the client typed as their signature when accepting.",
+            "maxLength": 255
+          },
+          "acceptedStatements": {
+            "type": "array",
+            "title": "Statements agreed to",
+            "description": "The statements the client ticked when accepting, in the words they read.",
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    }
+  }
+}

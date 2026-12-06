@@ -8,7 +8,7 @@ While a call is on, the contact centre page SHALL draw who is it in the left col
 requests in the middle column, and the knowledge base, the client's tasks and callback requests and the earlier contact
 in the right column. Without a call the page SHALL keep its own layout.
 
-#### Scenario: Board PqWerkplekKlant
+#### Scenario: Board PqWorkspaceCustomer
 
 - **WHEN** the agent takes a call from a known client
 - **THEN** "Wie is het" heads the left column, the contact form heads the middle column and the knowledge base heads the

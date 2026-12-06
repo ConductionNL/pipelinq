@@ -21,6 +21,11 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\Integration\Providers\CompanySearch;
+use OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface;
+use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
+use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
+use OCA\Pipelinq\Service\CompanyRegistryLeaf;
 use OCA\Pipelinq\Service\KvkApiClient;
 use OCA\Pipelinq\Service\KvkResultMapper;
 use OCA\Pipelinq\Service\OpenCorporatesApiClient;
@@ -29,7 +34,6 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -116,7 +120,13 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 		$mapper->method('mapResult')->willReturnCallback(
 			fn (array $item, string $sbiCode): ?array => (isset($item['kvkNummer']) === true ? ['kvkNumber' => $item['kvkNummer'] . '@' . $sbiCode, 'item' => $item] : null)
 		);
-		$client = new KvkApiClient($this->clients($leafReply, $directReply), $this->config(), $this->logger(), $mapper, $this->urls());
+		$client = new KvkApiClient(
+			clientService: $this->clients(leafReply: $leafReply, directReply: $directReply),
+			appConfig: $this->config(),
+			logger: $this->logger(),
+			resultMapper: $mapper,
+			leaf: $this->leaf(leafReply: $leafReply)
+		);
 		return ['result' => $call($client), 'calls' => $this->trace];
 	}//end runKvk()
 
@@ -137,7 +147,13 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 				? ['kvkNumber' => (string)($company['company_number'] ?? $company['kvkNummer']), 'company' => $company]
 				: null)
 		);
-		$client = new OpenCorporatesApiClient($this->clients($leafReply, $directReply), $this->config(), $this->logger(), $mapper, $this->urls());
+		$client = new OpenCorporatesApiClient(
+			clientService: $this->clients(leafReply: $leafReply, directReply: $directReply),
+			appConfig: $this->config(),
+			logger: $this->logger(),
+			resultMapper: $mapper,
+			leaf: $this->leaf(leafReply: $leafReply)
+		);
 		return ['result' => $client->search($criteria), 'calls' => $this->trace];
 	}//end runOpenCorporates()
 
@@ -165,7 +181,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 				return $response;
 			}
 		);
-		$service = $this->createMock(IClientService::class);
+		$service = $this->createMock(originalClassName: IClientService::class);
 		$service->method('newClient')->willReturnCallback(
 			function () use ($client): IClient {
 				$this->trace[] = ['newClient'];
@@ -194,7 +210,7 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 	 * @return LoggerInterface
 	 */
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		foreach (['warning', 'debug'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message, array $context = []) use ($level): void {
@@ -215,9 +231,57 @@ class CompanyRegistryClientGoldenTest extends TestCase {
 	 *
 	 * @return IURLGenerator
 	 */
-	private function urls(): IURLGenerator {
-		$urls = $this->createMock(IURLGenerator::class);
-		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'http://nc.test' . $path);
-		return $urls;
-	}//end urls()
+	/**
+	 * OpenRegister's company leaves answering as the reply says, in process.
+	 *
+	 * The reply keeps the shape the HTTP leaf had: [status, body], null to throw.
+	 * A 200 with JSON answers the decoded body, another status answers the
+	 * leaf's `unavailable` envelope, a body that is not JSON answers nothing.
+	 *
+	 * @param array{0: int, 1: string}|null $leafReply The leaf's reply.
+	 *
+	 * @return CompanyRegistryLeaf
+	 */
+	private function leaf(?array $leafReply): CompanyRegistryLeaf {
+		$answer = function (string $call, mixed $asked) use ($leafReply): array {
+			$this->trace[] = ['leaf', $call, $asked];
+			if ($leafReply === null) {
+				throw new \RuntimeException('down');
+			}
+
+			if ($leafReply[0] !== 200) {
+				return ['unavailable' => true, 'cause' => 'upstream-error'];
+			}
+
+			$decoded = json_decode($leafReply[1], true);
+			if (is_array($decoded) === false) {
+				return [];
+			}
+
+			return $decoded;
+		};
+		$asked = static fn (CompanySearch $search): array => (
+			[
+				'q'     => $search->text(),
+				'limit' => $search->run(operation: 'search')->limit,
+				'page'  => $search->run(operation: 'search')->page,
+			] + $search->criteria
+		);
+
+		$kvk = $this->createMock(originalClassName: KvkLookupInterface::class);
+		$kvk->method('searchCompanies')->willReturnCallback(
+			static fn (CompanySearch $search): array => $answer('kvk search', $asked($search))
+		);
+		$kvk->method('lookupByKvkNumber')->willReturnCallback(static fn (string $number): array => $answer('kvk company', $number));
+		$openCorporates = $this->createMock(originalClassName: OpenCorporatesSearchInterface::class);
+		$openCorporates->method('searchCompanies')->willReturnCallback(
+			static fn (CompanySearch $search): array => $answer('opencorporates search', $asked($search))
+		);
+		$searches = $this->createMock(originalClassName: CompanySearchFactoryInterface::class);
+		$searches->method('search')->willReturnCallback(
+			static fn (string $query, int $limit, int $page): CompanySearch => new CompanySearch(query: $query, limit: $limit, page: $page)
+		);
+
+		return new CompanyRegistryLeaf(kvk: $kvk, openCorporates: $openCorporates, searches: $searches, logger: $this->logger());
+	}//end leaf()
 }//end class

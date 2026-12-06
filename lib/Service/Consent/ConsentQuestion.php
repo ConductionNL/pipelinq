@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service\Consent;
 /**
  * A consent ask plus how it is traced and whether it is a reply or a probe.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 class ConsentQuestion {
 	/**

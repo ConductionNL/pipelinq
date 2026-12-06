@@ -22,26 +22,25 @@
  * @link https://github.com/ConductionNL/pipelinq
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProviderInterface;
 use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCP\App\IAppManager;
-use OCP\Http\Client\IClientService;
-use OCP\Http\Client\IResponse;
-use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 use Throwable;
 
 /**
  * BRP person lookup through integriq's source.
  *
  * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
  */
 class HaalCentraalClient implements HaalCentraalClientInterface {
 	/**
@@ -50,11 +49,6 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 * @var string
 	 */
 	private const CONNECTION_APP = 'integriq';
-
-	/**
-	 * Lookup timeout (5s per REQ-BSN-003-01).
-	 */
-	private const LOOKUP_TIMEOUT_SECONDS = 5;
 
 	/**
 	 * Sentinel key used in the array returned by {@see lookupViaOpenRegister()} for
@@ -67,30 +61,23 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	private const OR_EMPTY_SENTINEL_KEY = '__or_brp_empty__';
 
 	/**
-	 * The request options of the OpenRegister BRP leaf call (internal,
-	 * OCS-APIREQUEST, allow_local_address).
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const LEAF_REQUEST_OPTIONS = [
-		'timeout' => self::LOOKUP_TIMEOUT_SECONDS,
-		'connect_timeout' => 2,
-		'headers' => ['OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
-		'nextcloud' => ['allow_local_address' => true],
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IClientService  $clientService NC HTTP client factory.
-	 * @param LoggerInterface $logger        Logger (never includes raw BSN).
-	 * @param IURLGenerator   $urlGenerator  URL generator (resolves the BRP leaf endpoint).
-	 * @param IAppManager     $appManager    Tells whether integriq is installed.
+	 * The BRP leaf is OpenRegister's person provider, called in process. It
+	 * used to be reached over a loopback HTTP call to
+	 * `/apps/openregister/api/integrations/brp/person`, which carries no
+	 * session: OpenRegister answered 401 and every lookup failed with "BRP
+	 * lookups go through integriq" (found live, brp-monitor-moves-to-integriq 4.2).
+	 *
+	 * @param BrpPersonProviderInterface $brpProvider OpenRegister's BRP person leaf over integriq's source.
+	 * @param LoggerInterface            $logger      Logger (never includes raw BSN).
+	 * @param IAppManager                $appManager  Tells whether integriq is installed.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/tasks.md#task-4.2
 	 */
 	public function __construct(
-		private IClientService $clientService,
+		private BrpPersonProviderInterface $brpProvider,
 		private LoggerInterface $logger,
-		private IURLGenerator $urlGenerator,
 		private IAppManager $appManager,
 	) {
 	}//end __construct()
@@ -117,12 +104,12 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 *
 	 * @spec openspec/specs/brp-lookup/spec.md
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003-01
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)          BsnValidationService::mask is a pure stateless helper.
 	 */
 	public function lookupPersoon(
-		#[\SensitiveParameter]
+		#[SensitiveParameter]
 		string $bsn,
 		?string $requestIdContext = null,
 	): ?array {
@@ -152,10 +139,9 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	/**
 	 * Lookup a person via the OpenRegister BRP leaf (ADR-022, safe-partial).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/brp/person?bsn=<bsn>`
-	 * server-side (internal, OCS-APIREQUEST, allow_local_address). The BSN is
-	 * passed in the query (the leaf places it in the upstream request BODY and
-	 * never logs it). On HTTP 200 the leaf returns
+	 * Calls OpenRegister's `BrpPersonProviderInterface::lookupByBsn()` in
+	 * process (the leaf places the BSN in the upstream request BODY and never
+	 * logs it). When the source answers, the leaf returns
 	 * `{ results: [<raw HAL+JSON person, 0..1>], total, meta: { correlationId,
 	 * durationMs, status } }`. This method:
 	 *   - maps the asked person through {@see normalisePerson()}, and
@@ -169,13 +155,13 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	 *     `_responseDurationMs` / `_responseStatus`) on a 200 with a person,
 	 *   - {@see OR_EMPTY_SENTINEL_KEY} on a 200 with zero persons (BSN not
 	 *     found; the caller maps that to not-found / null), or
-	 *   - null when the `brp-haalcentraal` source is not usable (503 with
-	 *     `details.cause`, any non-200, or the leaf absent / connection
-	 *     refused); the caller then fails the lookup.
+	 *   - null when the `brp-haalcentraal` source is not usable (the leaf
+	 *     answers `unavailable` with its cause, or throws); the caller then
+	 *     fails the lookup.
 	 *
 	 * The raw BSN is NEVER logged here (only the masked BSN).
 	 *
-	 * @param BsnLookup $lookup The BSN (placed in the leaf query; never logged) and its masked form.
+	 * @param BsnLookup $lookup The BSN (passed to the leaf; never logged) and its masked form.
 	 *
 	 * @return array<string,mixed>|null The normalised+stamped person, the empty sentinel, or null when the source is not usable.
 	 *
@@ -224,19 +210,34 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	}//end logLeafSuccess()
 
 	/**
-	 * The leaf's payload when it answered 200 with a `results` list.
+	 * The leaf's answer when the source answered with a `results` list.
 	 *
 	 * @param BsnLookup $lookup The BSN asked for.
 	 *
-	 * @return array<string, mixed>|null The payload, or null when the leaf is not usable.
+	 * @return array<string, mixed>|null The answer, or null when the source is not usable (logged with the masked BSN).
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/tasks.md#task-4.2
 	 */
 	private function leafPayload(BsnLookup $lookup): ?array {
-		$response = $this->leafResponse(lookup: $lookup);
-		if ($response === null || (int)$response->getStatusCode() !== 200) {
+		try {
+			$payload = $this->brpProvider->lookupByBsn($lookup->bsn);
+		} catch (Throwable $e) {
+			// Never log the raw BSN; only the masked variant.
+			$this->logger->debug(
+				'BRP leaf unavailable',
+				['bsn' => $lookup->maskedBsn, 'error' => $e->getMessage()]
+			);
 			return null;
 		}
 
-		$payload = json_decode((string)$response->getBody(), true);
+		if (($payload['unavailable'] ?? false) === true) {
+			$this->logger->debug(
+				'BRP leaf unavailable',
+				['bsn' => $lookup->maskedBsn, 'cause' => $payload['cause'] ?? null]
+			);
+			return null;
+		}
+
 		if ((new BrpLeafResults())->hasResultList(payload: $payload) === false) {
 			return null;
 		}
@@ -245,37 +246,12 @@ class HaalCentraalClient implements HaalCentraalClientInterface {
 	}//end leafPayload()
 
 	/**
-	 * Ask the leaf for the person.
-	 *
-	 * @param BsnLookup $lookup The BSN asked for.
-	 *
-	 * @return IResponse|null The response, or null when the leaf is unavailable (logged with the masked BSN).
-	 */
-	private function leafResponse(BsnLookup $lookup): ?IResponse {
-		$params = http_build_query(['bsn' => $lookup->bsn]);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/brp/person?' . $params);
-
-		try {
-			return $this->clientService->newClient()->get($url, self::LEAF_REQUEST_OPTIONS);
-		} catch (Throwable $e) {
-			// 503 (source not usable) surfaces as a client exception here, as
-			// does connection-refused / OR absent; the lookup then fails.
-			// Never log the raw BSN; only the masked variant.
-			$this->logger->debug(
-				'BRP leaf unavailable',
-				['bsn' => $lookup->maskedBsn, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end leafResponse()
-
-	/**
 	 * Whether a BRP lookup can be made: integriq, which owns the connection, is installed.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-003
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-brp-person-lookup-goes-through-integriq-only
 	 */
 	public function isConfigured(): bool {
 		return $this->appManager->isInstalled(self::CONNECTION_APP);

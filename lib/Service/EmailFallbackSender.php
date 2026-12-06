@@ -90,7 +90,7 @@ class EmailFallbackSender {
 	 *
 	 * @return array{code:string,reason:string}|null The refusal.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function lastRefusal(): ?array {
 		return $this->lastRefusal;
@@ -128,7 +128,7 @@ class EmailFallbackSender {
 	 * @throws RuntimeException If the recipient address is invalid.
 	 *
 	 * @spec openspec/specs/berichtenbox/spec.md#REQ-FALLBACK-004
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $appendNotice selects between the
 	 *  two documented fallback modes (5-day notice vs no-mailbox); it is not a

@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -37,11 +37,12 @@ use Throwable;
  * nine digits: +31612345678 and +49612345678 are different people, and an
  * agent says the name on screen out loud before anybody can check it.
  *
- * It reads in system context, because a call arrives from a telephony
+ * The mirror reads in system context, because a call arrives from a telephony
  * platform and no user is signed in while it is resolved. What it returns is
- * stored on the mirrored call, which only the server reads.
+ * stored on the mirrored call, which only the server reads. The agent panel
+ * looks the number up again as the signed-in agent, with access checks on.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallerResolver {
 	/**
@@ -54,6 +55,16 @@ class CallerResolver {
 	 * How many open tickets are stored per match.
 	 */
 	private const TICKET_LIMIT = 10;
+
+	/**
+	 * The mirror's reads: system context, no user is signed in while a call arrives.
+	 */
+	private const SYSTEM = ['rbac' => false, 'multitenancy' => false];
+
+	/**
+	 * The agent panel's reads: as the signed-in user, access checks and organisation scoping on.
+	 */
+	private const SIGNED_IN_USER = ['rbac' => true, 'multitenancy' => true];
 
 	/**
 	 * Ticket statuses that mean the matter is over.
@@ -83,9 +94,37 @@ class CallerResolver {
 	 *
 	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function inPipelinq(string $e164): array {
+		return $this->matches(e164: $e164, access: self::SYSTEM);
+	}//end inPipelinq()
+
+	/**
+	 * The clients and contacts that have this number, read as the signed-in user with access checks on.
+	 *
+	 * The agent panel asks this: what the mirror resolved in system context is
+	 * never shown to an agent, so the number is looked up again as the agent.
+	 *
+	 * @param string $e164 The caller's number in E.164. Empty means withheld: nobody matches.
+	 *
+	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
+	 */
+	public function inPipelinqForSignedInUser(string $e164): array {
+		return $this->matches(e164: $e164, access: self::SIGNED_IN_USER);
+	}//end inPipelinqForSignedInUser()
+
+	/**
+	 * The clients and contacts that have this number, read with these access flags.
+	 *
+	 * @param string $e164 The caller's number in E.164.
+	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags for every read.
+	 *
+	 * @return array<int, array{type: string, id: string, name: string, openTickets: array<int, array{id: string, title: string, status: string}>}>
+	 */
+	private function matches(string $e164, array $access): array {
 		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', '');
 		if ($e164 === '' || $register === '') {
 			return [];
@@ -98,7 +137,7 @@ class CallerResolver {
 				continue;
 			}
 
-			foreach ($this->read(register: $register, schema: $schema, filters: [], limit: self::SCAN_LIMIT) as $row) {
+			foreach ($this->read(register: $register, schema: $schema, filters: [], limit: self::SCAN_LIMIT, access: $access) as $row) {
 				$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
 				if ($id === '' || $this->hasNumber(row: $row, e164: $e164) === false) {
 					continue;
@@ -108,13 +147,29 @@ class CallerResolver {
 					'type' => $type,
 					'id' => $id,
 					'name' => (string)($row['name'] ?? ''),
-					'openTickets' => $this->openTickets(register: $register, type: $type, id: $id),
+					'openTickets' => $this->openTickets(register: $register, type: $type, id: $id, access: $access),
 				];
 			}
 		}//end foreach
 
 		return $matches;
-	}//end inPipelinq()
+	}//end matches()
+
+	/**
+	 * The rows of other apps that carry the caller's phone number or one of their BSN/KVK numbers.
+	 *
+	 * Only where each row lives and its name: see {@see ElsewhereResolver}.
+	 *
+	 * @param string $e164 The caller's number in E.164, or '' when withheld.
+	 * @param array<int, array{kind: string, value: string}> $identifiers The caller's BSN/KVK numbers.
+	 *
+	 * @return array<int, array{app: string, register: string, schema: string, id: string, name: string}>
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	public function elsewhere(string $e164, array $identifiers): array {
+		return (new ElsewhereResolver(container: $this->container, logger: $this->logger))->elsewhere(e164: $e164, identifiers: $identifiers);
+	}//end elsewhere()
 
 	/**
 	 * Whether a client or contact carries exactly this number.
@@ -145,17 +200,18 @@ class CallerResolver {
 	 * @param string $register The register.
 	 * @param string $type Either client or contact: also the ticket field that points at them.
 	 * @param string $id Their id.
+	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags.
 	 *
 	 * @return array<int, array{id: string, title: string, status: string}>
 	 */
-	private function openTickets(string $register, string $type, string $id): array {
+	private function openTickets(string $register, string $type, string $id, array $access): array {
 		$schema = $this->appConfig->getValueString(Application::APP_ID, 'ticket_schema', '');
 		if ($schema === '') {
 			return [];
 		}
 
 		$open = [];
-		foreach ($this->read(register: $register, schema: $schema, filters: [$type => $id], limit: 100) as $ticket) {
+		foreach ($this->read(register: $register, schema: $schema, filters: [$type => $id], limit: 100, access: $access) as $ticket) {
 			$status = (string)($ticket['status'] ?? 'new');
 			// Checked again here: a store that ignored the filter must not put
 			// somebody else's ticket beside this caller.
@@ -177,24 +233,25 @@ class CallerResolver {
 	}//end openTickets()
 
 	/**
-	 * Read rows of one schema in system context, as plain arrays.
+	 * Read rows of one schema, in system context or as the signed-in user, as plain arrays.
 	 *
 	 * @param string $register The register.
 	 * @param string $schema The schema.
 	 * @param array<string, mixed> $filters Extra filters.
 	 * @param int $limit Max rows.
+	 * @param array{rbac: bool, multitenancy: bool} $access OpenRegister's access flags.
 	 *
 	 * @return array<int, array<string, mixed>> The rows; empty when the read failed.
 	 */
-	private function read(string $register, string $schema, array $filters, int $limit): array {
+	private function read(string $register, string $schema, array $filters, int $limit, array $access): array {
 		try {
 			$rows = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService')->findAll(
 				config: [
 					'filters' => array_merge(['register' => $register, 'schema' => $schema], $filters),
 					'limit' => $limit,
 				],
-				_rbac: false,
-				_multitenancy: false,
+				_rbac: $access['rbac'],
+				_multitenancy: $access['multitenancy'],
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning('CallerResolver: a read failed', ['schema' => $schema, 'exception' => $e->getMessage()]);

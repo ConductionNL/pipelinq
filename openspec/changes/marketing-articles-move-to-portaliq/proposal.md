@@ -3,13 +3,13 @@
 Ruben's decision of 2026-10-09, taken while reviewing the pipelinq screens: marketing articles belong to portaliq. This is pipelinq's share. The counterpart changes are:
 
 - ConductionNL/portaliq `marketing-articles-from-pipelinq`: portaliq owns the `article` schema, the Articles pages and the `marketing-articles` spec, and imports the existing pipelinq articles.
-- ConductionNL/design-system: the boards `PqArtikel` and `PqArtikelen` become `portaliq/PtArtikel` and `portaliq/PtArtikelen`, in portaliq's header and side bar.
+- ConductionNL/design-system: the boards `PqArtikel` and `PqArtikelen` become `portaliq/PtArticle` and `portaliq/PtArticles`, in portaliq's header and side bar.
 
 ## Why
 
 pipelinq models two different things that are both called an article.
 
-1. **The KCC knowledge base** (`kennisbank`). Agents on the customer workplace (board `PqWerkplekKlant`) look up answers. This content lives in xWiki and reaches pipelinq through the OpenRegister xWiki leaf or pipelinq's xWiki proxy (`src/components/xwiki/`, `src/store/modules/xwiki.js`). The `kennisbank` spec is already marked deprecated in favour of that leaf. **It stays in pipelinq and this change does not touch it.**
+1. **The KCC knowledge base** (`kennisbank`). Agents on the customer workplace (board `PqWorkspaceCustomer`) look up answers. This content lives in xWiki and reaches pipelinq through the OpenRegister xWiki leaf or pipelinq's xWiki proxy (`src/components/xwiki/`, `src/store/modules/xwiki.js`). The `kennisbank` spec is already marked deprecated in favour of that leaf. **It stays in pipelinq and this change does not touch it.**
 2. **Marketing articles** (`marketing-articles`, `marketing-ui`). Texts written once and reused in a newsletter, a social post and a campaign page. pipelinq owns them today: the `article` schema (`lib/Settings/register.d/97-marketing-articles.json`), `ArticleService` and `ArticleController` (8 routes under `/api/articles`), the pages `Articles`, `ArticleNew` and `ArticleDetail` (`src/manifest.d/77-marketing-articles.json`), the Modules card, and five components (`ArticleEditModal`, `ArticleFormView`, `ArticleContentSection`, `ArticleUsageSection`, `ArticleDetailFormDialog`).
 
 A marketing article is public content. portaliq is the fleet's headless CMS (ADR-086): it already owns pages with a markdown body, media, news items and newsletters, and it already renders the campaign landing pages pipelinq hands it (`LandingPageProvisioningService::articleFor()`). Keeping a second content store in the CRM means two places to write public text, two lifecycles and two hero-image pickers.

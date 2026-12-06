@@ -7,13 +7,14 @@
  * administrator also gets the organisation. The lists, the download and the
  * week tiles pass the scope on.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
  */
 
+import { workspaceDefaults } from '@conduction/nextcloud-vue/src/utils/workspaceDefaults.js'
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
@@ -32,6 +33,16 @@ describe('the scope switch on My work', () => {
 			default: 'mine',
 			endpointSource: { url: '/apps/pipelinq/api/my-work/team', responsePath: 'scopes' },
 		})
+	})
+
+	// The filter is hidden for a user with only their own work, and that user's
+	// work is "mine" too, so the page may start every read with that scope: the
+	// worklists and the week figures read once instead of empty and again.
+	it('starts the page on My items before any widget reads, also while the switch is hidden', () => {
+		expect(widget('my-scope').content.seedDefault).toBe(true)
+		expect(workspaceDefaults(config.widgets)).toMatchObject({ scope: 'mine' })
+		// A scope in the address is checked against the endpoint's options by the filter itself, never overruled.
+		expect(workspaceDefaults(config.widgets, { scope: 'team' })).not.toHaveProperty('scope')
 	})
 
 	it('lists the team members with their open items on Team, with Back to team', () => {

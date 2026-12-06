@@ -49,7 +49,7 @@ vi.mock('../../src/dialogs/ClientBrpLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientKvkLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnResourceSelect: { name: 'CnResourceSelect', render: () => null },
+	CnResourceSelect: { name: 'CnResourceSelect', props: ['inputId', 'inputLabel', 'schema', 'disabled'], render: () => null },
 	CnSearchSelect: {
 		name: 'CnSearchSelect',
 		props: ['modelValue', 'options', 'loading', 'filterable', 'inputLabel', 'placeholder'],
@@ -133,6 +133,46 @@ beforeEach(() => {
 	storeMock.fetchCollectionForOptions.mockReset().mockResolvedValue([])
 	storeMock.fetchObject.mockReset().mockResolvedValue(null)
 	storeMock.collections = { pipeline: [] }
+})
+
+describe('RequestForm picker labels', () => {
+	/**
+	 * @param {object} wrapper The mounted form.
+	 * @return {Array<object>} The props of each CnResourceSelect, by schema.
+	 */
+	function pickers(wrapper) {
+		return Object.fromEntries(
+			wrapper.findAllComponents({ name: 'CnResourceSelect' }).map((c) => [c.props('schema'), c.props()]),
+		)
+	}
+
+	it('gives the client and the contact picker an input id of their own, so each label names its own input', async () => {
+		const wrapper = await mountForm()
+		const { client, contact } = pickers(wrapper)
+
+		expect(client.inputLabel).toBe('Client')
+		expect(contact.inputLabel).toBe('Contact')
+		expect(client.inputId).toMatch(/^request-form-[a-z0-9]+-client$/)
+		expect(contact.inputId).toMatch(/^request-form-[a-z0-9]+-contact$/)
+		expect(contact.disabled).toBe(true)
+	})
+
+	it('keeps the contact picker under More details apart from the client search on the board form', async () => {
+		const wrapper = await mountForm({ boardLayout: true })
+		wrapper.vm.showMore = true
+		await flushPromises()
+
+		const { contact } = pickers(wrapper)
+		expect(contact.inputLabel).toBe('Contact')
+		expect(contact.inputId).toMatch(/-contact$/)
+	})
+
+	it('does not share input ids between two forms on one page', async () => {
+		const first = pickers(await mountForm()).contact.inputId
+		const second = pickers(await mountForm()).contact.inputId
+
+		expect(first).not.toBe(second)
+	})
 })
 
 describe('RequestForm client search', () => {

@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/product-service-catalogue-public/specs/product-service-catalog/spec.md
+ * @spec openspec/changes/archive/2026-11-28-product-service-catalogue-public/specs/product-service-catalog/spec.md
  */
 
 declare(strict_types=1);
@@ -109,7 +109,7 @@ class ProductServiceCatalogueSchemaTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function testAProductDeclaresItsVariantAttributes(): void {
 		$product = $this->product();

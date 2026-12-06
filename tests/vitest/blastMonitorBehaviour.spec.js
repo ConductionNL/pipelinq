@@ -28,6 +28,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 
 globalThis.t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
+globalThis.n = (_app, one, other, count, vars) => globalThis.t(_app, count === 1 ? one : other, vars)
 const { default: BlastMonitor } = await import('../../src/views/blasts/BlastMonitor.vue')
 
 /**
@@ -54,7 +55,7 @@ function serve(blast, deliveries = []) {
 async function mountMonitor() {
 	const wrapper = mount(BlastMonitor, {
 		props: { id: 'b1' },
-		global: { mocks: { t: globalThis.t }, stubs: { 'router-link': { template: '<a><slot /></a>' } } },
+		global: { mocks: { t: globalThis.t, n: globalThis.n }, stubs: { 'router-link': { template: '<a><slot /></a>' } } },
 	})
 	await flushPromises()
 	return wrapper

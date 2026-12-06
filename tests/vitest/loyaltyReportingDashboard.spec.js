@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The loyalty reporting page as board PqLoyaliteit draws it: a dashboard with
+ * The loyalty reporting page as board PqLoyalty draws it: a dashboard with
  * a programme filter read from the programmes, a period filter, eight KPI
  * tiles in rows of four, the tier card with its CSV download and the
  * enrolment card, whose create waits for the customer's opt-in.

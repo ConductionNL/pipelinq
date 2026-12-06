@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\Pipelinq\Service\ProgrammePortfolioService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -676,4 +677,22 @@ class ProgrammePortfolioServiceCoverageTest extends TestCase {
 
 		$this->assertSame(expected: ['status' => 500, 'error' => 'The work item could not be saved.'], actual: $result);
 	}//end testLinkWorkSaveFailure()
+
+	/**
+	 * A work item that fails its schema is refused with 422 naming the field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/project-portfolio/spec.md#requirement-a-project-shall-hold-work-it-does-not-own-by-reference-req-prj-002
+	 */
+	public function testLinkWorkFailingItsSchemaIsRefusedNamingTheField(): void {
+		$this->objectService->method('findAll')->willReturn([]);
+		$this->objectService->method('saveObject')->willThrowException(
+			new CustomValidationException(message: 'Field not editable: domainObjectRef', errors: [])
+		);
+
+		$result = $this->service()->linkWork(programmeId: 'prog-1', domainObjectType: 'procest:case', domainObjectRef: 'uuid-1');
+
+		$this->assertSame(expected: ['status' => 422, 'error' => 'Field not editable: domainObjectRef'], actual: $result);
+	}//end testLinkWorkFailingItsSchemaIsRefusedNamingTheField()
 }//end class

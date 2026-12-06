@@ -6,16 +6,17 @@
  * scope: declared as a settings section, saved in the app config, mounted
  * for administrators only.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
  */
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import nl from '../../l10n/nl.json'
+import nl from '../../l10n/source/nl.json'
 import sections from '../../src/views/settings/adminSections.json'
+import { adminPageSource } from './support/adminPageSource.js'
 
-const settingsPage = readFileSync(resolve(__dirname, '../../src/views/settings/Settings.vue'), 'utf8')
+const settingsPage = adminPageSource()
 const settingsService = readFileSync(resolve(__dirname, '../../lib/Service/SettingsService.php'), 'utf8')
 
 describe('team manager groups setting', () => {

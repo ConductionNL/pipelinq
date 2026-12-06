@@ -62,9 +62,15 @@ describe('the Accessibility card', () => {
 		}
 	})
 
+	it('records the date of the audit in docs/compliance', () => {
+		expect(accessibilityStatement.lastAuditDate).toBe('2026-11-30')
+	})
+
 	it('says no audit is recorded while the date is empty', () => {
-		expect(accessibilityStatement.lastAuditDate).toBeNull()
-		const wrapper = mount(AccessibilitySettings, mountOptions)
+		const wrapper = mount(AccessibilitySettings, {
+			...mountOptions,
+			props: { lastAuditDate: null },
+		})
 		expect(wrapper.find('.accessibility-settings__audit').text()).toBe(
 			'No manual audit has been recorded yet.',
 		)

@@ -228,7 +228,7 @@ class PosPaymentController extends Controller {
 
 		if ($providerName === '' || $paymentMethod === '') {
 			return new JSONResponse(
-				['error' => $this->l10n->t('Betaalmethode niet geconfigureerd')],
+				['error' => $this->l10n->t('Payment method not configured')],
 				Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		}

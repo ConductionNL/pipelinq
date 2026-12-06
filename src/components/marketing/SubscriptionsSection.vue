@@ -667,7 +667,7 @@ export default {
 }
 
 /* In a card the table runs to the card's edges, as every Pq card table does
-   (PqMailinglijst): the board look's card padding is taken back, and the
+   (PqMailingList): the board look's card padding is taken back, and the
    first column starts 18px in. */
 .subscriptions-section--card .subscriptions-section__table {
 	width: calc(100% + 2 * var(--cn-board-card-inline-padding, 0px));

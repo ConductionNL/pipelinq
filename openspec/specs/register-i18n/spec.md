@@ -66,7 +66,6 @@ API responses MUST accept `Accept-Language` header and MUST include `Content-Lan
 - THEN the response MUST return the product name as "Consultation"
 - AND the response MUST include the header `Content-Language: en`
 
-
 ### Requirement: App UI MUST provide complete Dutch and English translations per ADR-005
 
 All user-facing strings in Pipelinq MUST be wrapped in Nextcloud's translation system (`t('pipelinq', '...')` in Vue, `$this->l->t('...')` in PHP) and MUST have corresponding entries in both `l10n/en.json` and `l10n/nl.json`. Hardcoded user-facing strings are NOT allowed. The translation files MUST be kept in sync -- every key present in `en.json` MUST also be present in `nl.json` and vice versa.
@@ -377,6 +376,66 @@ All strings in the Pipelinq admin settings panel (configuration, pipeline settin
 - **GIVEN** an admin performing configuration import
 - **WHEN** the operation succeeds or fails
 - **THEN** the feedback message SHALL be translated: "Configuratie succesvol opnieuw geïmporteerd" (Dutch) / "Configuration re-imported successfully" (English)
+
+### Requirement: i18n translation keys MUST be English source strings
+
+Every `t('pipelinq', ...)` / `n('pipelinq', ...)` call site's literal key MUST be an English
+source string, never Dutch (or any other non-English) prose. Locale files MUST map the English
+key to a localized value for the corresponding locale — Dutch text belongs in `l10n/nl.json`'s
+**value**, never as the key used in source.
+
+#### Scenario: Dutch UI text is sourced from an English key
+
+- **GIVEN** a component that previously called `t('pipelinq', 'Boekhoudkundige status')`
+- **WHEN** the component is fixed per this change
+- **THEN** the call site becomes `t('pipelinq', 'Bookkeeping status')`
+- **AND** `l10n/nl.json` maps `"Bookkeeping status": "Boekhoudkundige status"`
+- **AND** the rendered Dutch-locale UI text is unchanged from before the fix
+
+@e2e exclude i18n key-hygiene refactor with no behavior change for the shipped Dutch locale;
+verified by the locale-file reconciliation in tasks.md section 3 and a manual Dutch-locale
+before/after comparison in tasks.md 4.2.
+
+#### Scenario: Non-Dutch locales stop showing raw Dutch text
+
+- **GIVEN** a call site whose key was Dutch prose with no corresponding `en.json`/`de.json`/etc.
+  translation reachable through the correct key (because the key itself was Dutch)
+- **WHEN** the component is fixed per this change
+- **THEN** the English-locale UI shows the English translation instead of raw Dutch text
+- **AND** `de`/`es`/`fr`/`it` locales show either a real translation or an English fallback,
+  never the original Dutch string
+
+@e2e exclude i18n key-hygiene refactor verified by manual English-locale comparison in tasks.md
+4.3; no stable Playwright fixture exists for locale-switching across these specific POS/BRP/
+project/kassakoppeling screens.
+
+### Requirement: The server catalogue holds only what PHP translates
+
+`l10n/<lang>.json`, which Nextcloud's PHP side decodes whole, SHALL be generated from
+`l10n/source/<lang>.json` (the catalogue a person edits) and SHALL hold only the keys the
+server code can translate, without entries equal to their key. `l10n/<lang>.js` SHALL keep
+every entry it carried before.
+
+#### Scenario: A server string stays translated
+@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js and by npm run check:l10n-js}
+
+- **GIVEN** a string PHP translates, with a Dutch value in `l10n/source/nl.json`
+- **WHEN** `npm run l10n:build` runs
+- **THEN** `l10n/nl.json` carries that key with the Dutch value
+
+#### Scenario: A frontend-only string leaves the server file
+@e2e exclude {build-time file layout; asserted in tests/vitest/backendCatalogueSlice.spec.js}
+
+- **GIVEN** a string only the browser translates
+- **WHEN** `npm run l10n:build` runs
+- **THEN** `l10n/nl.json` does not carry it and `l10n/nl.js` does
+
+#### Scenario: A stale server file fails the gate
+@e2e exclude {build-time gate; asserted by npm run check:l10n-js}
+
+- **GIVEN** `l10n/source/nl.json` changed and `l10n/nl.json` was not regenerated
+- **WHEN** `npm run check:l10n-js` runs
+- **THEN** it exits 1 naming `l10n/nl.json`
 
 ## Current Implementation Status
 Partially implemented. App UI translations are in place with ~395 translation keys covering both Dutch (`l10n/nl.json`) and English (`l10n/en.json`), plus companion JS files (`en.js`, `nl.js`). CRM terminology is consistently translated (Client->Klant, Contact->Contactpersoon, Request->Verzoek, Stage->Fase, etc.). Parameterized strings use `{placeholder}` syntax correctly.

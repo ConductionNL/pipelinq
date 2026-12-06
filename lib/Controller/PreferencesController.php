@@ -27,7 +27,9 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -39,16 +41,30 @@ use OCP\IUserSession;
  */
 class PreferencesController extends Controller {
 	/**
+	 * The app setting that, set to `false`, keeps the first-visit walkthrough from opening on its own.
+	 */
+	public const WALKTHROUGH_AUTOSTART_KEY = 'walkthrough_autostart';
+
+	/**
+	 * The walkthrough's `completionConfigKey` as this endpoint stores it (sanitised).
+	 */
+	private const WALKTHROUGH_SEEN_KEY = 'walkthroughseenversion';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
 	 * @param IConfig $config The Nextcloud config (user values).
 	 * @param IUserSession $userSession The user session.
+	 * @param IAppConfig|null $appConfig Reads the walkthrough autostart setting.
+	 * @param IAppManager|null $appManager Reads the installed app version.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IConfig $config,
 		private readonly IUserSession $userSession,
+		private readonly ?IAppConfig $appConfig=null,
+		private readonly ?IAppManager $appManager=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -85,6 +101,10 @@ class PreferencesController extends Controller {
 		$stored = null;
 		if ($value !== '') {
 			$stored = $value;
+		}
+
+		if ($stored === null && $safeKey === self::WALKTHROUGH_SEEN_KEY) {
+			$stored = $this->walkthroughSeenWithoutAutostart();
 		}
 
 		return new JSONResponse(data: ['value' => $stored]);
@@ -131,6 +151,37 @@ class PreferencesController extends Controller {
 
 		return new JSONResponse(data: ['value' => $value]);
 	}//end setPreference()
+
+	/**
+	 * The seen version a user without one reads when the walkthrough does not start on its own.
+	 *
+	 * With the app setting `walkthrough_autostart` at `false` (a demo or story
+	 * set sets it), a user who never saw the tour reads the installed version
+	 * as seen, so neither the first-visit nor the version-bump tour covers the
+	 * page. Nothing is written: the tour stays available as a replay from the
+	 * user settings, and the setting back at `true` restores the first visit.
+	 *
+	 * @return string|null The installed app version, or null when the tour starts as usual.
+	 *
+	 * @spec openspec/changes/walkthrough-autostart-setting/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function walkthroughSeenWithoutAutostart(): ?string {
+		if ($this->appConfig === null || $this->appManager === null) {
+			return null;
+		}
+
+		$autostart = $this->appConfig->getValueString(AppIdentity::APP_ID, self::WALKTHROUGH_AUTOSTART_KEY, 'true');
+		if (strtolower(trim($autostart)) !== 'false') {
+			return null;
+		}
+
+		$version = $this->appManager->getAppVersion(appId: AppIdentity::APP_ID);
+		if ($version === '') {
+			return null;
+		}
+
+		return $version;
+	}//end walkthroughSeenWithoutAutostart()
 
 	/**
 	 * Restrict keys to a safe charset so callers cannot reach arbitrary

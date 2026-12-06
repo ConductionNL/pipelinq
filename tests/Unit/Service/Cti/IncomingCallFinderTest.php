@@ -54,7 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
  * @uses   \OCA\Pipelinq\Service\Cti\IncomingCallScope
  *
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 class IncomingCallFinderTest extends TestCase {
 	/**

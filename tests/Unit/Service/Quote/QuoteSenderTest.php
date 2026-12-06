@@ -15,7 +15,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/products-quote-from-lead/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-4
  */
 
 declare(strict_types=1);
@@ -47,8 +47,8 @@ use RuntimeException;
 /**
  * Render, mail and log; refuse without a recipient; keep the file when the mail fails.
  *
- * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
- * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
  */
 class QuoteSenderTest extends TestCase {
 
@@ -187,7 +187,8 @@ class QuoteSenderTest extends TestCase {
 		$catalog = new ProductCatalogService(
 			appConfig: $config,
 			logger: $logger,
-			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class)
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 		$quotes  = new QuoteService(catalog: $catalog, numbers: $this->numbers, math: new LineTotalMath());
 
@@ -235,7 +236,7 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function testSendsToTheContactAndLogsTheQuote(): void {
 		$this->numbers->expects($this->once())->method('next')->willReturn('OFF-2026-0042');
@@ -340,7 +341,7 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function testWithoutAContactEmailTheClientReceivesIt(): void {
 		$this->readable[self::CONTACT]['email'] = '';
@@ -382,7 +383,7 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function testWithoutARecipientNothingIsSentOrLogged(): void {
 		$this->readable[self::CONTACT]['email'] = '';
@@ -406,7 +407,7 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function testAFailedMailLogsNothingAndNamesTheFile(): void {
 		$this->numbers->method('next')->willReturn('OFF-2026-0042');
@@ -450,7 +451,7 @@ class QuoteSenderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-sent-quote-does-not-change-afterwards-req-qslice-004
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-sent-quote-does-not-change-afterwards-req-qslice-004
 	 */
 	public function testSendingAgainTakesTheNextNumber(): void {
 		$this->numbers->method('next')->willReturnOnConsecutiveCalls('OFF-2026-0042', 'OFF-2026-0043');
@@ -513,4 +514,79 @@ class QuoteSenderTest extends TestCase {
 		);
 		$this->assertArrayNotHasKey(key: 'client', array: $payload);
 	}//end testTheContactMomentCarriesTheMoment()
+
+	/**
+	 * A reminder goes to the quote's recipient, takes no number, renders nothing and is logged on the email channel.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testAReminderMailsTheContactAndIsLogged(): void {
+		$this->numbers->expects($this->never())->method('next');
+		$this->letters->expects($this->never())->method('render');
+		$this->mailer->expects($this->once())->method('sendReminder')
+			->with(
+				['email' => 'kees@degraaf.example', 'name' => 'Kees Bakker', 'source' => 'contact'],
+				'OFF-2026-0141',
+				'2026-11-28',
+				'2026-12-28'
+			)
+			->willReturn(true);
+
+		$saved = null;
+		$this->tickets->expects($this->once())->method('save')->willReturnCallback(
+			static function (string $ticketType, array $payload) use (&$saved): ObjectEntity {
+				$saved  = [$ticketType, $payload];
+				$entity = new ObjectEntity();
+				$entity->setObject(['id' => 'cm-2'] + $payload);
+				return $entity;
+			}
+		);
+
+		$result = $this->sender()->remind(
+			leadId: self::LEAD,
+			lead: self::lead(),
+			quote: ['number' => 'OFF-2026-0141', 'status' => 'sent', 'sentAt' => '2026-11-28T10:00:00+00:00', 'expiresAt' => '2026-12-28']
+		);
+
+		$this->assertSame(expected: 'OFF-2026-0141', actual: $result['number']);
+		$this->assertSame(expected: 'cm-2', actual: $result['contactMomentId']);
+		$this->assertSame(expected: TicketService::TYPE_CONTACTMOMENT, actual: $saved[0]);
+		$this->assertSame(expected: 'Reminder for quote OFF-2026-0141', actual: $saved[1]['title']);
+		$this->assertSame(expected: 'email', actual: $saved[1]['channel']);
+		$this->assertSame(expected: 'outbound', actual: $saved[1]['direction']);
+		$this->assertSame(expected: self::LEAD, actual: $saved[1]['lead']);
+		$this->assertSame(expected: self::CLIENT, actual: $saved[1]['client']);
+		$this->assertSame(expected: self::CONTACT, actual: $saved[1]['contact']);
+		$this->assertSame(expected: 'Reminder for quote OFF-2026-0141 sent to kees@degraaf.example.', actual: $saved[1]['description']);
+	}//end testAReminderMailsTheContactAndIsLogged()
+
+	/**
+	 * Without a recipient nothing is mailed; a failed mail logs nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function testAReminderWithoutRecipientOrMail(): void {
+		$this->tickets->expects($this->never())->method('save');
+		$this->mailer->method('sendReminder')->willReturn(false);
+
+		try {
+			$this->sender()->remind(leadId: self::LEAD, lead: self::lead(), quote: ['number' => 'OFF-2026-0141']);
+			$this->fail(message: 'A failed reminder mail must be refused.');
+		} catch (QuoteRefusedException $e) {
+			$this->assertSame(expected: 502, actual: $e->getStatus());
+		}
+
+		$this->readable[self::CONTACT]['email'] = '';
+		$this->readable[self::CLIENT]['email']  = '';
+		try {
+			$this->sender()->remind(leadId: self::LEAD, lead: self::lead(), quote: ['number' => 'OFF-2026-0141']);
+			$this->fail(message: 'A reminder without a recipient must be refused.');
+		} catch (QuoteRefusedException $e) {
+			$this->assertSame(expected: 422, actual: $e->getStatus());
+		}
+	}//end testAReminderWithoutRecipientOrMail()
 }//end class

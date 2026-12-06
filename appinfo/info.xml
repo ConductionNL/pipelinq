@@ -52,7 +52,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** Voor ondersteuning, neem contact op via support@conduction.nl. Voor een Service Level Agreement (SLA), neem contact op via sales@conduction.nl.
     ]]></description>
-    <version>0.5.39-unstable.20261124175940</version>
+    <version>0.5.69-unstable.20261205161721</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001, #REQ-PLAT-002 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -210,6 +210,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <!-- After InitializeSettings, which imports the ticket phoneE164 property it fills (contact-moments-phone-lookup). -->
             <step>OCA\Pipelinq\Repair\BackfillTicketPhoneE164</step>
             <!--
+                After InitializeSettings, which imports the ticket reference property
+                it fills (ticket-leaf-closed-reference-assignee): a request or
+                complaint stored before reference numbers existed draws one.
+                Idempotent: a ticket that has a reference is not saved.
+            -->
+            <step>OCA\Pipelinq\Repair\BackfillTicketReferences</step>
+            <!--
                 After InitializeSettings, which imports 97-task-name.json: the
                 name comes from crmTask's objectNameField, so a save before the
                 import would hydrate the uuid again. Saves inside OpenRegister's
@@ -238,6 +245,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 that already names one is left alone.
             -->
             <step>OCA\Pipelinq\Repair\NameFormDestinations</step>
+            <!--
+                Billing lines name the humaniq booking of their hours: humaniq books
+                each line once (TimeEntryRequestedEvent) and the line keeps its own
+                hours until a later change drops them. After the import, which adds
+                the line's `timeEntry`; a no-op without humaniq.
+            -->
+            <step>OCA\Pipelinq\Repair\BookBillingLinesInHumaniq</step>
             <!--
                 After NormaliseTicketTitle, and for the same reason it runs after
                 the import: this step rewrites rows, and the `direction` property
@@ -346,6 +360,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
             -->
             <step>OCA\Pipelinq\Repair\RenameDutchPipelinqValues</step>
             <step>OCA\Pipelinq\Repair\SeedTrustConfigurationRows</step>
+            <!--
+                The party kind vocabulary (aanvrager, gemachtigde, ...) and the
+                kinds a client is offered. Without it a fresh install offers no
+                kind at all: /api/party-kinds answers an empty list and every
+                party link is refused.
+            -->
+            <step>OCA\Pipelinq\Repair\SeedPartyKinds</step>
             <!-- Hermiq is an optional peer: the step is a silent no-op without it. -->
             <step>OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate</step>
             <step>OCA\Pipelinq\Repair\CreatePortalServiceGroup</step>
@@ -358,6 +379,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
     <commands>
         <command>OCA\Pipelinq\Command\ConsentMigrateCommand</command>
         <command>OCA\Pipelinq\Command\RemoveMockPipelinesCommand</command>
+        <command>OCA\Pipelinq\Command\ContactsSyncCommand</command>
+        <command>OCA\Pipelinq\Command\PortalNewsCommand</command>
     </commands>
 
     <settings>

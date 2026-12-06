@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [PqAanvraagOmzetten]
+screens: [PqConvertRequest]
 ---
 
 ## Why
 
-The PqAanvraagOmzetten board drew a website-enquiries inbox with a convert step. Decision 179 retired that in-between
+The PqConvertRequest board drew a website-enquiries inbox with a convert step. Decision 179 retired that in-between
 intake layer: a website form submits straight into the object it names, usually a ticket. Ruben decided (23 Oct) that
 the board becomes a lens over what came in through a form, plus a step that links what the visitor typed to a client
 and a contact person. A form ticket carries the reporter's name, e-mail, phone and organisation as typed

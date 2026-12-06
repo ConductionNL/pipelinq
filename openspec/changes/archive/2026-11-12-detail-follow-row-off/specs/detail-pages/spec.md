@@ -7,7 +7,7 @@
 In the simple profile the task, Z report and social post pages SHALL draw no follow row under the page header, as the
 ticket page. The full profile SHALL keep the follow row on those pages.
 
-#### Scenario: Board PqTaak
+#### Scenario: Board PqTask
 
 - **WHEN** the agent opens the task "M. de Graaf terugbellen" in the simple profile
 - **THEN** the header ends in its breadcrumb line, without "Volgen"

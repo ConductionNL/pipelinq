@@ -145,6 +145,16 @@ class SmsAdapterTest extends TestCase {
 					return [['uuid' => $this->contacts[$phone], 'phone' => $phone]];
 				}
 
+				// The contact scan without a number filter reads every contact.
+				if ($phone === '' && ($config['filters']['schema'] ?? '') === 'contact') {
+					$rows = [];
+					foreach ($this->contacts as $stored => $uuid) {
+						$rows[] = ['uuid' => $uuid, 'phone' => $stored];
+					}
+
+					return $rows;
+				}
+
 				return [];
 			}
 		};
@@ -472,6 +482,32 @@ class SmsAdapterTest extends TestCase {
 		$this->assertFalse($result['unknownSender']);
 		$this->assertTrue($result['optOutRecorded']);
 	}//end testInboundStopFindsTheContactByPhone()
+
+	/**
+	 * A STOP from a resident whose number was stored as typed (078 612 33 41)
+	 * still finds the contact: the lookup falls back to the last nine digits.
+	 * Found live (opt-out-before-send 8.1): the STOP stayed an unknown sender.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
+	 */
+	public function testInboundStopFindsAContactStoredInNationalFormat(): void {
+		$this->objectService->contacts = ['06 1111 2222' => 'c-other', '078 612 33 41' => 'c-sanne'];
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'messagebird']);
+		$this->providerFactory->method('create')
+			->willReturn($this->buildClient(vendor: 'messagebird', sendOutcome: 'success', externalId: 'ext-1', sigVerifies: true));
+		$this->consentService->method('isOptOutKeyword')->willReturn(true);
+		$this->consentService->expects($this->once())
+			->method('recordOptOut')
+			->with($this->equalTo(value: 'c-sanne'), $this->equalTo(value: 'sms'))
+			->willReturn(['store' => 'integriq']);
+
+		$result = $this->adapter->handleInboundWebhook(json_encode(['from' => '+31786123341', 'body' => 'STOP']), 'sig', 'prov-1');
+
+		$this->assertFalse(condition: $result['unknownSender']);
+		$this->assertTrue(condition: $result['optOutRecorded']);
+	}//end testInboundStopFindsAContactStoredInNationalFormat()
 
 	/**
 	 * optOutRecorded reports what happened, not that a STOP arrived.

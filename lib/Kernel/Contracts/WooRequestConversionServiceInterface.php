@@ -42,7 +42,7 @@ interface WooRequestConversionServiceInterface {
 	 *
 	 * @return array{available: bool, canConvert: bool, status: string, caseReference: string}
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function availability(array $ticket): array;
 
@@ -57,7 +57,7 @@ interface WooRequestConversionServiceInterface {
 	 *   snapshot, or already converted), `intake-failed`, or `converted-unsynced`
 	 *   when the case exists but the ticket write failed.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function convert(string $ticketId, array $ticket): array;
 }//end interface

@@ -27,7 +27,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Turns an inbound message into a ticket, or adds it to its thread's open ticket.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
  */
 class InboundTicketService {
 	use CastingPayloadToArray {
@@ -81,13 +81,24 @@ class InboundTicketService {
 	private const METADATA_KEYS = ['fromAddress', 'fromDomain', 'fromName', 'mailbox', 'clientSegment', 'sourceLink'];
 
 	/**
+	 * The metadata keys the routing rules read (the decision table's text
+	 * inputs, see register.d/99-inbound-ticket-intake.json). Each is written on
+	 * every new ticket, empty when unknown: OpenRegister refuses a decision
+	 * input that is absent (null) as a type mismatch, which failed the routing
+	 * of every ticket without, say, a client segment.
+	 *
+	 * @var list<string>
+	 */
+	private const ROUTING_KEYS = ['fromAddress', 'fromDomain', 'mailbox', 'clientSegment'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TicketService   $tickets     The ticket register.
 	 * @param ITimeFactory    $timeFactory The time a message is recorded at.
 	 * @param LoggerInterface $logger      Where a failed intake is logged.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
 	 */
 	public function __construct(
 		private readonly TicketService $tickets,
@@ -109,7 +120,7 @@ class InboundTicketService {
 	 * @throws InvalidArgumentException When the channel or the thread key is missing.
 	 * @throws RuntimeException When the open ticket cannot be looked up or the ticket cannot be written.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
 	 */
 	public function receive(array $message): array {
 		$channel   = trim((string) ($message['channel'] ?? ''));
@@ -141,7 +152,7 @@ class InboundTicketService {
 	 *
 	 * @return string The ticket the message is on, or '' when the intake failed.
 	 *
-	 * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-inbound-message-becomes-a-ticket-in-the-queue-req-itq-001
 	 */
 	public function tryReceive(array $message): string {
 		try {
@@ -252,7 +263,7 @@ class InboundTicketService {
 		$metadata = ['messages' => [$entry], 'lastMessageAt' => $entry['at']];
 		foreach (self::METADATA_KEYS as $key) {
 			$value = trim((string) ($message[$key] ?? ''));
-			if ($value !== '') {
+			if ($value !== '' || in_array($key, self::ROUTING_KEYS, true) === true) {
 				$metadata[$key] = $value;
 			}
 		}

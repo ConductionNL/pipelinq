@@ -322,7 +322,7 @@ class Customer360SummaryServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 	 */
 	public function testAwaitingCustomerCountsTheClientsWaitingTickets(): void {
 		$asked = [];
@@ -364,7 +364,7 @@ class Customer360SummaryServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 	 */
 	public function testAwaitingCustomerRechecksEveryRow(): void {
 		$this->ticketService->method('findByType')->willReturnCallback(

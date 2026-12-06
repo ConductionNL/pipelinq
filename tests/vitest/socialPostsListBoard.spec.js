@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const pages = read('src/manifest.d/78-social-publishing.json').pages
 const posts = pages.find((p) => p.id === 'SocialPosts').config
 const accounts = pages.find((p) => p.id === 'SocialAccounts').config
@@ -28,7 +28,9 @@ describe('social posts list (board PqSocial)', () => {
 		expect(posts.headerButtons.map((b) => nl[b.label])).toEqual(['Downloaden', 'Nieuw bericht'])
 		const create = posts.headerButtons.find((b) => b.variant === 'primary')
 		const action = posts.headerActions.find((a) => a.id === create.action)
-		expect(action).toMatchObject({ handler: 'navigate', route: 'SocialPostNew' })
+		// A link to the composer page (#4344: a navigate action drew an inert button).
+		const composer = pages.find((p) => p.id === 'SocialPostNew')
+		expect(action.href).toBe('/apps/pipelinq' + composer.route)
 	})
 
 	it('offers the board lenses with counts and the Filter menu', () => {

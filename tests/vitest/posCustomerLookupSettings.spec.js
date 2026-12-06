@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The till's customer lookup settings as board PqKassaKlantzoeken draws them:
+ * The till's customer lookup settings as board PqPointOfSaleCustomerSearch draws them:
  * one card with the search fields, the history depth as a select (from the
  * last 5 transactions) and the two links to the contact, and a second card
  * that says where cashiers see this, with a way to the till.

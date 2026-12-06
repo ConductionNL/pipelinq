@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin settings page's own logic, run against a plain component context:
- * tabs and breadcrumbs, the register groups, saving the configuration and the
- * xWiki settings, the xWiki status check, and the tag usage counts.
+ * the root page (tabs and breadcrumbs, the configuration it hands the tabs)
+ * and each tab component (the register groups, saving the configuration and
+ * the xWiki settings, the xWiki status check, and the tag usage counts).
  *
  * @spec openspec/specs/admin-settings/spec.md
+ * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,6 +23,7 @@ const stub = (name) => ({ default: { name, render: () => null } })
 const nc = (name) => ({ name, render: () => null })
 vi.mock('@nextcloud/vue', () => ({ NcButton: nc('NcButton'), NcLoadingIcon: nc('NcLoadingIcon'), NcNoteCard: nc('NcNoteCard'), NcSettingsSection: nc('NcSettingsSection'), NcTextField: nc('NcTextField') }))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnAdminSettingsShell: nc('A'), CnChipListManager: nc('B'), CnConnectionsPanel: nc('C'), CnRegisterMapping: nc('D'), CnSettingsFieldsSection: nc('E') }))
+vi.mock('../../src/views/settings/AccessibilitySettings.vue', () => stub('Ac'))
 vi.mock('../../src/store/modules/leadSources.js', () => ({ useLeadSourcesStore: () => ({}) }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('../../src/store/modules/requestChannels.js', () => ({ useRequestChannelsStore: () => ({}) }))
@@ -52,37 +55,60 @@ vi.mock('../../src/views/settings/ProspectSettings.vue', () => stub('T'))
 vi.mock('../../src/views/settings/TagManager.vue', () => stub('U'))
 vi.mock('../../src/views/settings/ScorecardManager.vue', () => stub('Sc'))
 vi.mock('../../src/views/settings/VatRatesSettings.vue', () => stub('V'))
+vi.mock('../../src/views/settings/WebChatSettings.vue', () => stub('Wc'))
 
 const { default: Settings } = await import('../../src/views/settings/Settings.vue')
+const { default: GeneralTab } = await import('../../src/views/settings/tabs/GeneralTab.vue')
+const { default: ConnectionsTab } = await import('../../src/views/settings/tabs/ConnectionsTab.vue')
+const { default: IntegrationsTab } = await import('../../src/views/settings/tabs/IntegrationsTab.vue')
+const { default: PosTab } = await import('../../src/views/settings/tabs/PosTab.vue')
+const { default: MarketingTab } = await import('../../src/views/settings/tabs/MarketingTab.vue')
+const { default: adminTab } = await import('../../src/views/settings/tabs/adminTab.js')
 
 globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
 /**
- * A settings page context with its computed values as getters, its methods
- * bound and its stores doubled.
+ * A component context with its props and data set, its computed values as
+ * getters, its methods bound, `$emit` spied on and its stores doubled.
  *
- * @param {object} [state] Data to set.
+ * @param {object} component The component options.
+ * @param {object} [state] Props and data to set.
  * @return {object} The context.
  */
-function page(state = {}) {
+function context(component, state = {}) {
 	const stores = {
 		settingsStore: { fetchSettings: vi.fn(), saveSettings: vi.fn(), config: null, isAdmin: true },
 		leadSourcesStore: { tags: ['web'], loading: false, fetchSources: vi.fn(), addSource: vi.fn(), removeSource: vi.fn(), renameSource: vi.fn() },
 		requestChannelsStore: { tags: ['phone'], loading: true, fetchChannels: vi.fn(), addChannel: vi.fn(), removeChannel: vi.fn(), renameChannel: vi.fn() },
 		objectStore: { objectTypeRegistry: { lead: { register: 'r', schema: 'lead' }, ticket: { register: 'r', schema: 'ticket' } } },
 	}
-	const ctx = { ...Settings.data(), ...state }
-	for (const [name, def] of Object.entries(Settings.computed)) {
+	const props = { config: {}, isAdmin: false, isConfigured: false, ...state }
+	const ctx = { ...props, $emit: vi.fn() }
+	Object.assign(ctx, component.data ? component.data.call(ctx) : {}, state)
+	const mixins = component.mixins || []
+	const computed = Object.assign({}, ...mixins.map((m) => m.computed || {}), component.computed)
+	const methods = Object.assign({}, ...mixins.map((m) => m.methods || {}), component.methods)
+	for (const [name, def] of Object.entries(computed)) {
 		if (name in stores) {
 			Object.defineProperty(ctx, name, { get: () => stores[name], configurable: true })
 		} else {
 			Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
 		}
 	}
-	for (const [name, fn] of Object.entries(Settings.methods)) {
+	for (const [name, fn] of Object.entries(methods)) {
 		ctx[name] = fn.bind(ctx)
 	}
 	return ctx
+}
+
+/**
+ * The root page's context.
+ *
+ * @param {object} [state] Data to set.
+ * @return {object} The context.
+ */
+function page(state = {}) {
+	return context(Settings, state)
 }
 
 beforeEach(() => {
@@ -97,12 +123,46 @@ afterEach(() => {
 })
 
 describe('tabs', () => {
-	it('opens the tab named in the address, else the first', () => {
-		window.history.replaceState({}, '', '/?tab=portal')
+	it('opens the tab named in the fragment, else the first', () => {
+		window.history.replaceState({}, '', '/#portal')
 		expect(Settings.data().activeTab).toBe('portal')
+		expect(Settings.data().pendingSection).toBe('')
+		window.history.replaceState({}, '', '/#nope')
+		expect(Settings.data().activeTab).toBe('general')
 		window.history.replaceState({}, '', '/?tab=nope')
 		expect(Settings.data().activeTab).toBe('general')
+		expect(window.location.search).toBe('?tab=nope')
 		expect(Settings.data().appVersion).toBe('1.2.3')
+	})
+
+	it('rewrites an old ?tab= link to the fragment and keeps the section it named', () => {
+		window.history.replaceState({}, '', '/settings/admin/pipelinq?tab=connections#section-cti')
+		const data = Settings.data()
+		expect([data.activeTab, data.pendingSection]).toEqual(['connections', 'section-cti'])
+		expect(window.location.search).toBe('')
+		expect(window.location.hash).toBe('#connections')
+
+		window.history.replaceState({}, '', '/settings/admin/pipelinq?tab=portal&subtab=audit')
+		expect(Settings.data().activeTab).toBe('portal')
+		expect(window.location.search).toBe('?subtab=audit')
+		expect(window.location.hash).toBe('#portal')
+	})
+
+	it('scrolls to the section an old link named once, and drops a missing one', () => {
+		const section = document.createElement('div')
+		section.id = 'section-cti'
+		section.scrollIntoView = vi.fn()
+		document.body.appendChild(section)
+		const p = page({ pendingSection: 'section-cti' })
+		p.scrollToPendingSection()
+		p.scrollToPendingSection()
+		expect(section.scrollIntoView).toHaveBeenCalledTimes(1)
+		expect(p.pendingSection).toBe('')
+		section.remove()
+
+		const q = page({ pendingSection: 'section-gone' })
+		expect(() => q.scrollToPendingSection()).not.toThrow()
+		expect(q.pendingSection).toBe('')
 	})
 
 	it('titles the page and the breadcrumb per tab', () => {
@@ -117,33 +177,56 @@ describe('tabs', () => {
 	})
 
 	it('offers the links, connection kinds and register groups the tabs need', () => {
-		const p = page()
-		expect(p.posCustomerLookupUrl).toBe('?tab=pos-lookup')
-		expect(p.labelRenameUrl).toMatch(/\/apps\/pipelinq\/api\/labels\/\{id\}\/rename$/)
-		expect(p.integriqUrl).toContain('/apps/integriq/')
-		expect(p.connectionKinds['social-x']).toEqual({ kind: 'Social network', icon: 'ShareVariant' })
-		expect(p.registerGroups.length).toBeGreaterThan(0)
-		for (const group of p.registerGroups) {
+		expect(context(PosTab).posCustomerLookupUrl).toBe('#pos-lookup')
+		expect(context(MarketingTab).labelRenameUrl).toMatch(/\/apps\/pipelinq\/api\/labels\/\{id\}\/rename$/)
+		const integrations = context(IntegrationsTab)
+		expect(integrations.integriqUrl).toContain('/apps/integriq/')
+		expect(integrations.connectionKinds['social-x']).toEqual({ kind: 'Social network', icon: 'ShareVariant' })
+		const general = context(GeneralTab)
+		expect(general.registerGroups.length).toBeGreaterThan(0)
+		for (const group of general.registerGroups) {
 			expect(group.types.length).toBeGreaterThan(0)
 			expect(Object.keys(group.types[0])).toEqual(['slug', 'label', 'description'])
 		}
-		expect([p.leadSourceTags, p.leadSourcesLoading, p.requestChannelTags, p.requestChannelsLoading]).toEqual([['web'], false, ['phone'], true])
+		expect([general.leadSourceTags, general.leadSourcesLoading, general.requestChannelTags, general.requestChannelsLoading]).toEqual([['web'], false, ['phone'], true])
+	})
+
+	it('draws one component per tab and hands each the configuration', () => {
+		expect(Object.keys(Settings.components).sort()).toEqual(['CnAdminSettingsShell', 'ConnectionsTab', 'GeneralTab', 'IntegrationsTab', 'MarketingTab', 'PortalSettings', 'PosCustomerSettings', 'PosTab'])
+		for (const tab of [GeneralTab, ConnectionsTab, PosTab, MarketingTab]) {
+			expect(tab.mixins).toEqual([adminTab])
+			expect(tab.emits).toContain('sectionSaved')
+		}
+		expect(Object.keys(adminTab.props)).toEqual(['config', 'isAdmin', 'isConfigured'])
+		expect(adminTab.inheritAttrs).toBe(false)
 	})
 })
 
 describe('configuration', () => {
-	it('knows when a register is configured, and merges what a section saved', () => {
+	it('knows when a register is configured, and takes what a tab saved', () => {
 		const p = page()
 		expect(p.isConfigured).toBe(false)
 		p.onSectionSaved({ register: 'r1' })
 		p.onSectionSaved(null)
 		expect([p.config, p.isConfigured]).toEqual([{ register: 'r1' }, true])
-		p.onMarketingTrafficSaved({ register: 'r2' })
-		p.onMarketingTrafficSaved(null)
+		p.onConfigChange({ register: 'r2' })
+		p.onConfigChange(null)
 		expect(p.config).toEqual({ register: 'r2' })
 		p.onReimported({ config: { register: 'r3' } })
 		p.onReimported({})
 		expect(p.config).toEqual({ register: 'r3' })
+	})
+
+	it('hands what a section or the marketing traffic saved to the page', () => {
+		for (const tab of [GeneralTab, ConnectionsTab, PosTab, MarketingTab]) {
+			const c = context(tab)
+			c.onSectionSaved({ a: 1 })
+			expect(c.$emit).toHaveBeenCalledWith('sectionSaved', { a: 1 })
+		}
+		const marketing = context(MarketingTab)
+		marketing.onMarketingTrafficSaved({ register: 'r2' })
+		marketing.onMarketingTrafficSaved(null)
+		expect(marketing.$emit.mock.calls).toEqual([['configChange', { register: 'r2' }]])
 	})
 
 	it('reloads the configuration after a failed reimport', async () => {
@@ -156,66 +239,98 @@ describe('configuration', () => {
 		expect(p.config).toEqual({ register: 'back' })
 	})
 
-	it('saves the configuration and confirms it', async () => {
-		const p = page()
-		p.settingsStore.saveSettings.mockResolvedValueOnce({ register: 'saved' })
-		await p.save({ register: 'x' })
-		expect([p.config, p.message, p.messageType, p.saving]).toEqual([{ register: 'saved' }, 'Configuration saved', 'success', false])
-		p.settingsStore.saveSettings.mockResolvedValueOnce(null)
-		p.message = ''
-		await p.save({})
-		expect(p.message).toBe('')
+	it('saves the configuration, hands it to the page and confirms it', async () => {
+		const g = context(GeneralTab)
+		g.settingsStore.saveSettings.mockResolvedValueOnce({ register: 'saved' })
+		await g.save({ register: 'x' })
+		expect(g.$emit).toHaveBeenCalledWith('configChange', { register: 'saved' })
+		expect([g.message, g.messageType, g.saving]).toEqual(['Configuration saved', 'success', false])
+		g.settingsStore.saveSettings.mockResolvedValueOnce(null)
+		g.message = ''
+		await g.save({})
+		expect(g.message).toBe('')
+		expect(g.$emit).toHaveBeenCalledTimes(1)
+	})
+
+	it('reads the lead sources and request channels once a register is mapped', () => {
+		const g = context(GeneralTab)
+		GeneralTab.watch.isConfigured.handler.call(g, false)
+		expect(g.leadSourcesStore.fetchSources).not.toHaveBeenCalled()
+		GeneralTab.watch.isConfigured.handler.call(g, true)
+		expect(g.leadSourcesStore.fetchSources).toHaveBeenCalledTimes(1)
+		expect(g.requestChannelsStore.fetchChannels).toHaveBeenCalledTimes(1)
+		expect(GeneralTab.watch.isConfigured.immediate).toBe(true)
 	})
 
 	it('passes tag changes to the lead source and request channel stores', async () => {
-		const p = page()
-		await p.addLeadSource('fair')
-		await p.removeLeadSource('id1')
-		await p.renameLeadSource('id1', 'Fair')
-		await p.addRequestChannel('chat')
-		await p.removeRequestChannel('id2')
-		await p.renameRequestChannel('id2', 'Chat')
-		expect(p.leadSourcesStore.addSource).toHaveBeenCalledWith('fair')
-		expect(p.leadSourcesStore.renameSource).toHaveBeenCalledWith('id1', 'Fair')
-		expect(p.requestChannelsStore.removeChannel).toHaveBeenCalledWith('id2')
-		expect(p.requestChannelsStore.renameChannel).toHaveBeenCalledWith('id2', 'Chat')
-		expect(p.leadSourceLabel('web')).toBeTruthy()
+		const g = context(GeneralTab)
+		await g.addLeadSource('fair')
+		await g.removeLeadSource('id1')
+		await g.renameLeadSource('id1', 'Fair')
+		await g.addRequestChannel('chat')
+		await g.removeRequestChannel('id2')
+		await g.renameRequestChannel('id2', 'Chat')
+		expect(g.leadSourcesStore.addSource).toHaveBeenCalledWith('fair')
+		expect(g.leadSourcesStore.renameSource).toHaveBeenCalledWith('id1', 'Fair')
+		expect(g.requestChannelsStore.removeChannel).toHaveBeenCalledWith('id2')
+		expect(g.requestChannelsStore.renameChannel).toHaveBeenCalledWith('id2', 'Chat')
+		expect(g.leadSourceLabel('web')).toBeTruthy()
 	})
 })
 
 describe('xWiki', () => {
+	it('checks xWiki once, when the Koppelingen tab knows the viewer is an administrator', () => {
+		const c = context(ConnectionsTab)
+		c.testXwiki = vi.fn()
+		const { handler, immediate } = ConnectionsTab.watch.isAdmin
+		expect(immediate).toBe(true)
+		handler.call(c, false)
+		expect(c.testXwiki).not.toHaveBeenCalled()
+		handler.call(c, true)
+		handler.call(c, true)
+		expect(c.testXwiki).toHaveBeenCalledTimes(1)
+	})
+
+	it('follows the configuration the page read', () => {
+		const c = context(ConnectionsTab, { config: { xwiki_default_space: 'Docs', xwiki_cache_ttl: '60' } })
+		expect([c.xwikiDefaultSpace, c.xwikiCacheTtl]).toEqual(['Docs', '60'])
+		ConnectionsTab.watch.config.call(c, {})
+		expect([c.xwikiDefaultSpace, c.xwikiCacheTtl]).toEqual(['', ''])
+	})
+
 	it('reports a reachable xWiki through the app', async () => {
 		vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ available: true, source: 'xwiki-app' }) })))
-		const p = page()
-		await p.testXwiki()
+		const c = context(ConnectionsTab)
+		await c.testXwiki()
 		expect(fetch.mock.calls[0][1].headers.requesttoken).toBe('tok')
-		expect([p.xwikiAppInstalled, p.xwikiMessage, p.xwikiMessageType, p.testingXwiki]).toEqual([true, 'xWiki connection successful.', 'success', false])
+		expect([c.xwikiAppInstalled, c.xwikiMessage, c.xwikiMessageType, c.testingXwiki]).toEqual([true, 'xWiki connection successful.', 'success', false])
 	})
 
 	it('warns about an unreachable xWiki and reports a failed check', async () => {
 		vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ available: false, source: 'openregister' }) })))
-		const p = page()
-		await p.testXwiki()
-		expect([p.xwikiAppInstalled, p.xwikiMessageType]).toEqual([false, 'warning'])
-		expect(p.xwikiMessage).toContain('xWiki not reachable')
+		const c = context(ConnectionsTab)
+		await c.testXwiki()
+		expect([c.xwikiAppInstalled, c.xwikiMessageType]).toEqual([false, 'warning'])
+		expect(c.xwikiMessage).toContain('xWiki not reachable')
 		vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
-		await p.testXwiki()
-		expect([p.xwikiMessage, p.xwikiMessageType]).toEqual(['offline', 'error'])
+		await c.testXwiki()
+		expect([c.xwikiMessage, c.xwikiMessageType]).toEqual(['offline', 'error'])
 	})
 
 	it('saves the trimmed space and a default cache time, then checks again', async () => {
 		vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ available: true }) })))
-		const p = page({ config: { xwiki_default_space: ' Docs ' } })
-		p.settingsStore.saveSettings.mockResolvedValueOnce({ ok: 1 })
-		await p.saveXwiki()
-		expect(p.settingsStore.saveSettings).toHaveBeenCalledWith({ xwiki_default_space: 'Docs', xwiki_cache_ttl: '300' })
-		expect([p.config, p.xwikiMessage, p.savingXwiki]).toEqual([{ ok: 1 }, 'xWiki connection successful.', false])
-		p.settingsStore.saveSettings.mockRejectedValueOnce({ response: { data: { message: 'Bad URL' } } })
-		await p.saveXwiki()
-		expect([p.xwikiMessage, p.xwikiMessageType]).toEqual(['Bad URL', 'error'])
-		p.settingsStore.saveSettings.mockRejectedValueOnce({})
-		await p.saveXwiki()
-		expect(p.xwikiMessage).toBe('Failed to save xWiki settings.')
+		const c = context(ConnectionsTab, { config: { xwiki_default_space: ' Docs ' } })
+		c.settingsStore.saveSettings.mockResolvedValueOnce({ ok: 1 })
+		await c.saveXwiki()
+		expect(c.settingsStore.saveSettings).toHaveBeenCalledWith({ xwiki_default_space: 'Docs', xwiki_cache_ttl: '300' })
+		expect(c.$emit).toHaveBeenCalledWith('configChange', { ok: 1 })
+		expect([c.xwikiMessage, c.savingXwiki]).toEqual(['xWiki connection successful.', false])
+		c.settingsStore.saveSettings.mockRejectedValueOnce({ response: { data: { message: 'Bad URL' } } })
+		await c.saveXwiki()
+		expect([c.xwikiMessage, c.xwikiMessageType]).toEqual(['Bad URL', 'error'])
+		c.settingsStore.saveSettings.mockRejectedValueOnce({})
+		await c.saveXwiki()
+		expect(c.xwikiMessage).toBe('Failed to save xWiki settings.')
 	})
 })
 
@@ -223,19 +338,19 @@ describe('tag usage', () => {
 	it('counts the leads and requests that use a tag', async () => {
 		const fetchSpy = vi.fn(async () => ({ ok: true, json: async () => ({ total: 4 }) }))
 		vi.stubGlobal('fetch', fetchSpy)
-		const p = page()
-		expect(await p.checkLeadSourceUsage('web site')).toBe(4)
+		const g = context(GeneralTab)
+		expect(await g.checkLeadSourceUsage('web site')).toBe(4)
 		expect(fetchSpy.mock.calls[0][0]).toContain('/objects/r/lead?source=web%20site&_limit=1')
-		expect(await p.checkRequestChannelUsage('phone')).toBe(4)
+		expect(await g.checkRequestChannelUsage('phone')).toBe(4)
 		expect(fetchSpy.mock.calls[1][0]).toContain('/objects/r/ticket?ticketType=request&channel=phone&_limit=1')
 	})
 
 	it('counts zero for an unknown type, a refused read or no total', async () => {
 		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })))
-		const p = page()
-		expect(await p.countObjectsWithField('unknown', 'f', 'v')).toBe(0)
-		expect(await p.checkLeadSourceUsage('web')).toBe(0)
+		const g = context(GeneralTab)
+		expect(await g.countObjectsWithField('unknown', 'f', 'v')).toBe(0)
+		expect(await g.checkLeadSourceUsage('web')).toBe(0)
 		vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })))
-		expect(await p.checkLeadSourceUsage('web')).toBe(0)
+		expect(await g.checkLeadSourceUsage('web')).toBe(0)
 	})
 })

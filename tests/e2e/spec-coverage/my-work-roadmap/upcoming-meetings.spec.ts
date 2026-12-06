@@ -15,7 +15,7 @@
  *
  * Written from the change's scenarios; not yet run (it needs a seeded instance).
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -57,7 +57,14 @@ function icsDate(days: number): string {
  */
 async function putEvent(user: string, password: string, summary: string, description: string): Promise<void> {
 	const uid = `${RUN}-${events.length}@e2e`
-	const dav = await request.newContext({ baseURL: resolveBaseUrl(), httpCredentials: { username: user, password } })
+	// An empty storage state: in the runner a new request context takes the
+	// suite's signed-in session cookies, and DAV refuses a session cookie that
+	// comes without a request token (Sabre NotAuthenticated, 401).
+	const dav = await request.newContext({
+		baseURL: resolveBaseUrl(),
+		httpCredentials: { username: user, password },
+		storageState: { cookies: [], origins: [] },
+	})
 	const res = await dav.put(`/remote.php/dav/calendars/${user}/personal/${uid}.ics`, {
 		headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
 		data: [
@@ -90,7 +97,7 @@ test.describe('My work: Upcoming meetings', () => {
 			httpCredentials: ADMIN,
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 		})
-		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization' } })
+		const client = await api.post(`${OBJECTS}/client`, { data: { name: `Bakkerij De Jong ${RUN}`, type: 'organization', contactsUid: `e2e-meetings-${RUN}` } })
 		expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
 		const body = await client.json()
 		clientId = String(body.id ?? body['@self']?.id)

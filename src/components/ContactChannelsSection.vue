@@ -479,7 +479,7 @@ export default {
 		 *
 		 * @param {string} value The number as typed.
 		 * @return {string}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		dialNumber(value) {
 			const tel = telHref(value)

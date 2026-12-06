@@ -35,6 +35,8 @@ describe('the leads list as the board', () => {
 		expect(LeadList.computed.appConfig.call(ctx)).toEqual({})
 		const fetchCollection = vi.fn(async () => [{ id: 'p-other' }, { id: 'p-sales', isDefault: true, stages: [] }])
 		Object.assign(ctx, { objectStore: { fetchCollection } })
+		ctx.openingPipeline = LeadList.methods.openingPipeline.bind(ctx)
+		ctx.fetchOpenLeadPipelines = LeadList.methods.fetchOpenLeadPipelines.bind(ctx)
 		await LeadList.methods.loadDefaultPipeline.call(ctx)
 		expect(LeadList.computed.appConfig.call(ctx)).toEqual({ defaultPipeline: 'p-sales' })
 	})

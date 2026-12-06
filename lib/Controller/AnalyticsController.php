@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * the dashboard analytics overview/trends/funnels endpoints.
  *
  * @spec openspec/changes/archive/2026-06-14-klantbeeld-360/tasks.md#task-1.2
- * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
  */
 class AnalyticsController extends Controller {
 	/**
@@ -73,7 +73,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse The overview payload, or an error envelope.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
 	public function overview(): JSONResponse {
@@ -133,7 +133,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse The trend payload, or an error envelope.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
 	public function trends(): JSONResponse {
@@ -170,7 +170,7 @@ class AnalyticsController extends Controller {
 	 *
 	 * @return JSONResponse The funnel payload, or an error envelope.
 	 *
-	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-06-14-dashboard/tasks.md#task-21-create-analyticscontroller
 	 */
 	#[NoAdminRequired]
 	public function funnels(): JSONResponse {

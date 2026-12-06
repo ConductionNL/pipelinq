@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The marketing tab of the admin page as the PqBeheerMarketing board draws it:
+ * The marketing tab of the admin page as the PqAdminMarketing board draws it:
  * the market insight card opens on its fields with its own save label and
  * Dutch title, the signup form can be copied, and the Dutch words of the mail
  * routes table follow the board.
@@ -18,7 +18,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const ROOT = resolve(__dirname, '../..')
-const NL = JSON.parse(readFileSync(resolve(ROOT, 'l10n/nl.json'), 'utf8')).translations
+const NL = JSON.parse(readFileSync(resolve(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
 const sections = JSON.parse(
 	readFileSync(resolve(ROOT, 'src/views/settings/adminSections.json'), 'utf8'),
 )

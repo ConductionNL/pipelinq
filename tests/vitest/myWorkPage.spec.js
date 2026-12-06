@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * My work is a manifest page over record lists (PqMijnWerk), not a custom
+ * My work is a manifest page over record lists (PqMyWork), not a custom
  * component: every list is scoped to the signed-in user and none of the
  * widgets overlap in the grid.
  *
@@ -63,7 +63,7 @@ describe('the My work page', () => {
 		expect(chips).toEqual(['all', 'tickets', 'leads', 'tasks'])
 	})
 
-	// Board PqMijnWerk: the three lists hold tickets, leads and follow-ups
+	// Board PqMyWork: the three lists hold tickets, leads and follow-ups
 	// together; the lens, the sort and the completed switch go to the server.
 	it('follows the chips, and lets the controls sort and show completed work', () => {
 		for (const id of ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer']) {
@@ -155,7 +155,7 @@ describe('the My work page', () => {
 		}
 	})
 
-	// Board PqMobiel: on a phone one list, grouped by when it is due.
+	// Board PqMobile: on a phone one list, grouped by when it is due.
 	it('draws one list grouped by due on a phone, the rest on a wider window', () => {
 		const phone = widget('my-items-phone')
 		expect(phone.viewport).toBe('narrow')
@@ -166,10 +166,10 @@ describe('the My work page', () => {
 		}
 	})
 
-	// Board PqMobiel at 375px: only the title in the header, the filter bar on
+	// Board PqMobile at 375px: only the title in the header, the filter bar on
 	// the page ground with the lens chips as pills, each due group a card
 	// under an uppercase heading, "Te laat" in the error ink.
-	it('draws the phone view as PqMobiel does', () => {
+	it('draws the phone view as PqMobile does', () => {
 		expect(page.config.headerActionsViewport).toBe('wide')
 		const lens = widget('my-lens')
 		expect(lens.borderless).toBe('narrow')
@@ -195,7 +195,26 @@ describe('the My work page', () => {
 		expect(widget('my-saved-views').type).toBe('saved-views')
 	})
 
-	// Board PqMijnWerk: a 300px side column titled as side cards, and the
+	// REQ-MW-150 (board PqMyWork): the page's own saved views store the bar.
+	it('saves My work\'s bar as OpenRegister saved views of this page, counted through the worklist', () => {
+		const content = widget('my-saved-views').content
+		expect(content.scope).toBe('pipelinq/my-work')
+		expect(content.route).toBeUndefined()
+		expect(content.workspace.keys).toEqual(['lens', 'showDone', 'priority', 'pipeline', 'scope', 'member'])
+		// Every stored key reaches the count, the same parameters the lists read.
+		for (const key of content.workspace.keys) {
+			expect(content.workspace.count.url).toContain(`@workspace.${key}`)
+		}
+		expect(content.workspace.count.url.startsWith('/apps/pipelinq/api/worklist/items?')).toBe(true)
+		expect(content.workspace.count.responsePath).toBe('items')
+		// Each key is one the page's controls write.
+		const written = JSON.stringify(page.config.widgets).match(/"writes":"@workspace\.([a-zA-Z]+)"/g).map((w) => w.split('.')[1].replace('"', ''))
+		for (const key of content.workspace.keys) {
+			expect(written).toContain(key)
+		}
+	})
+
+	// Board PqMyWork: a 300px side column titled as side cards, and the
 	// three ticket lists headed by what they hold instead of a link.
 	it('draws the side column at the board width, with side-card titles', () => {
 		expect(page.config.gridSideColumn).toEqual({ width: 300 })

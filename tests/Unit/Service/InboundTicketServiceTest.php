@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-a-follow-up-stays-on-its-ticket-req-itq-002
  */
 
 declare(strict_types=1);
@@ -174,7 +174,10 @@ class InboundTicketServiceTest extends TestCase {
 					'messages' => [['at' => '2026-11-13T12:00:00+00:00', 'text' => 'Is my permit ready?', 'from' => 'Fatima']],
 					'lastMessageAt' => '2026-11-13T12:00:00+00:00',
 					'fromAddress' => '+31611119999',
+					'fromDomain' => '',
 					'fromName' => 'Fatima',
+					'mailbox' => '',
+					'clientSegment' => '',
 				],
 				'contact' => 'fatima',
 			],
@@ -186,6 +189,30 @@ class InboundTicketServiceTest extends TestCase {
 			$this->lookups
 		);
 	}//end testANewThreadOpensOneUnassignedRequestTicket()
+
+	/**
+	 * Every routing input is on a new ticket, empty when unknown: the routing
+	 * rules' decision table refuses an absent input as a type mismatch, so a
+	 * ticket without a client segment was never routed (found live, mail-routing e2e).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+	 */
+	public function testANewTicketCarriesEveryRoutingInput(): void {
+		$this->service()->receive(
+			message: ['channel' => 'email', 'threadKey' => 'mail:x:1', 'text' => 'Vraag', 'fromAddress' => 'a@kadaster.nl', 'fromDomain' => 'kadaster.nl']
+		);
+
+		$metadata = $this->saves[0]['payload']['channelMetadata'];
+		foreach (['fromAddress' => 'a@kadaster.nl', 'fromDomain' => 'kadaster.nl', 'mailbox' => '', 'clientSegment' => ''] as $key => $value) {
+			$this->assertArrayHasKey(key: $key, array: $metadata);
+			$this->assertSame(expected: $value, actual: $metadata[$key]);
+		}
+
+		$this->assertArrayNotHasKey(key: 'sourceLink', array: $metadata);
+		$this->assertArrayNotHasKey(key: 'fromName', array: $metadata);
+	}//end testANewTicketCarriesEveryRoutingInput()
 
 	/**
 	 * A thread with more closed tickets than one lookup page still finds its open ticket: newest first.

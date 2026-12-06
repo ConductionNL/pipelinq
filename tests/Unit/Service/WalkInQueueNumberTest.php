@@ -14,7 +14,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-walk-in-visitor-gets-a-queue-number
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-walk-in-visitor-gets-a-queue-number
  */
 
 declare(strict_types=1);

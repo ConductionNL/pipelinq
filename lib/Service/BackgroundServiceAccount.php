@@ -24,7 +24,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Pipelinq\AppInfo\Application;
 /**
  * Resolves the background service account and runs background writes as it.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 class BackgroundServiceAccount extends ServiceAccount {
 	/**
@@ -57,7 +57,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * The app-config key holding the uid.
 	 *
 	 * @return string The key.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	protected function configKey(): string {
 		return self::CONFIG_KEY;
@@ -67,7 +67,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * The group the background schemas grant.
 	 *
 	 * @return string The group id.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	public function group(): string {
 		return self::GROUP;
@@ -82,7 +82,7 @@ class BackgroundServiceAccount extends ServiceAccount {
 	 * @return never
 	 *
 	 * @throws ServiceAccountUnavailableException Always.
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 	 */
 	protected function refuse(string $userId, string $reason): never {
 		$this->logger->warning(

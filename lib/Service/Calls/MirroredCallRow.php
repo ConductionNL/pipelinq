@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Pipelinq\Service\Calls;
  * bounds of the `mirroredCall` schema or left empty, so one event gives one
  * row of a bounded size. CallMirrorTest pins these bounds to the schema.
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class MirroredCallRow {
 	/**
@@ -85,7 +85,7 @@ class MirroredCallRow {
 	 *
 	 * @return array{callId: string, kind: string, sourceId: string}|null The key.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function key(array $call): ?array {
 		$key = [];
@@ -122,7 +122,7 @@ class MirroredCallRow {
 	 *
 	 * @return array<string, mixed> The row, valid against the mirroredCall schema.
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function build(array $call, int $now): array {
 		$number = $this->matching(value: ($call['callerNumber'] ?? ''), pattern: self::NUMBER_PATTERN);
@@ -170,6 +170,7 @@ class MirroredCallRow {
 			'durationSeconds' => min(self::MAX_DURATION, max(0, $duration)),
 			'openCases' => $openCases,
 			'inPipelinq' => [],
+			'elsewhere' => [],
 			'mirroredAt' => gmdate('Y-m-d\TH:i:s\Z', $now),
 		];
 	}//end build()

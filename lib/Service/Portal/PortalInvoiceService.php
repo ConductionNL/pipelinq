@@ -30,11 +30,12 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Portal;
 
 use OCA\Pipelinq\Kernel\Contracts\PortalInvoiceServiceInterface;
+use Override;
 
 /**
  * Per-customer invoice read facade.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 class PortalInvoiceService extends AbstractPosTransactionFacade implements PortalInvoiceServiceInterface {
 	/**
@@ -57,13 +58,15 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 * @param MainRegisterReader        $reader The main-register reader.
 	 * @param PortalScopeResolver       $scope  The scope resolver.
 	 * @param PortalLedgerInvoices|null $ledger The bookkeeping invoices, or null for POS invoices only.
+	 * @param PortalLedgerInvoicePdf|null $ledgerPdf The PDF of a bookkeeping invoice, or null for none.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function __construct(
 		MainRegisterReader $reader,
 		PortalScopeResolver $scope,
 		private ?PortalLedgerInvoices $ledger = null,
+		private ?PortalLedgerInvoicePdf $ledgerPdf = null,
 	) {
 		parent::__construct(reader: $reader, scope: $scope);
 	}//end __construct()
@@ -78,7 +81,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array<string, mixed>|null The invoice, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function getOneForAccount(array $account, string $id): ?array {
 		$invoice = parent::getOneForAccount(account: $account, id: $id);
@@ -92,13 +95,40 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	/**
 	 * {@inheritDoc}
 	 *
+	 * Only a bookkeeping invoice in the account's scope has a PDF; the
+	 * bookkeeping app makes it.
+	 *
+	 * @param array<string, mixed> $account The authenticated account.
+	 * @param string               $id      The invoice id.
+	 *
+	 * @return array{filename: string, pdf: string}|null The PDF, or null.
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 */
+	#[Override]
+	public function pdfForAccount(array $account, string $id): ?array {
+		if ($this->ledgerPdf === null) {
+			return null;
+		}
+
+		$invoice = $this->getOneForAccount(account: $account, id: $id);
+		if (($invoice['source'] ?? null) !== PortalLedgerInvoices::SOURCE) {
+			return null;
+		}
+
+		return $this->ledgerPdf->pdfFor(invoiceId: $id);
+	}//end pdfForAccount()
+
+	/**
+	 * {@inheritDoc}
+	 *
 	 * The POS invoices, then the bookkeeping invoices of the same clients.
 	 *
 	 * @param array<string, mixed> $resolved The resolved scope.
 	 *
 	 * @return array<int, array{sort: string, present: array<string, mixed>}> The visible rows.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function visibleRows(array $resolved): array {
 		$rows = parent::visibleRows(resolved: $resolved);
@@ -118,7 +148,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return bool False for a cart.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function isListed(array $object): bool {
 		return in_array(strtolower(trim((string)($object['status'] ?? ''))), self::CART_STATES, true) === false;
@@ -132,7 +162,7 @@ class PortalInvoiceService extends AbstractPosTransactionFacade implements Porta
 	 *
 	 * @return array<string, mixed> The invoice row.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	protected function present(array $object, ?string $delegatedFrom): array {
 		return [

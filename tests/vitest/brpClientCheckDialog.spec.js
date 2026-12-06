@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqWerkplekKlant "Wie is het · Opzoeken in de BRP": the employee looks
+ * Board PqWorkspaceCustomer "Wie is het · Opzoeken in de BRP": the employee looks
  * the caller up with what they checked, and the lookup names the client it
  * verifies, so the server records the verified identity on the client.
  *

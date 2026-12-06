@@ -53,10 +53,12 @@
 						"id": "campaign-report",
 						"label": "Campaign report",
 						"icon": "ChartBoxOutline",
-						"handler": "navigate",
-						"route": "CampaignReportPage"
+						"href": "/apps/pipelinq/reports/campaign"
 					}
 				],
+				"_headNote": "Board PqCampaigns draws the page head: the title 'Campagnes' without an icon, Downloaden, Campagnerapport and the primary Nieuwe campagne with its plus (live-pipelinq-2, 29 Nov 2026: the head was missing because showTitle was not set).",
+				"showTitle": true,
+				"showTitleIcon": false,
 				"headerButtons": [
 					{
 						"action": "export",
@@ -71,6 +73,7 @@
 					{
 						"action": "add",
 						"variant": "primary",
+						"icon": "Plus",
 						"label": "New campaign"
 					}
 				],
@@ -309,7 +312,7 @@
 								}
 							]
 						},
-						"_note": "PqCampagne \"In deze campagne\": each line names how many the campaign holds, counted per campaign (countFrom with @objectId, countLabel)."
+						"_note": "PqCampaign \"In deze campagne\": each line names how many the campaign holds, counted per campaign (countFrom with @objectId, countLabel)."
 					},
 					{
 						"id": "campaign-side-history",
@@ -341,7 +344,7 @@
 						"id": "campaign-events",
 						"type": "record-list",
 						"title": "Events",
-						"_note": "campaign-events (PqEvenement): the events this campaign holds, each opening its event page.",
+						"_note": "campaign-events (PqEvent): the events this campaign holds, each opening its event page.",
 						"content": {
 							"register": "pipelinq",
 							"schema": "campaignEvent",

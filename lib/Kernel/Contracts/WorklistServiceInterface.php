@@ -66,7 +66,7 @@ interface WorklistServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-my-work-widget
 	 * @spec openspec/specs/my-work/spec.md
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
 	 */
 	public function getMine(string $userId, ?int $limit=null, string $scope='mine', string $member=''): array;
 
@@ -85,6 +85,7 @@ interface WorklistServiceInterface {
 	 * `organisation`, REQ-MW-180), `member` (one member of the team),
 	 * `priority` (comma-separated priorities to keep) and `pipeline` (keep
 	 * only the leads of this pipeline; tickets and follow-ups stay, REQ-MW-200).
+	 * `clientNames` false leaves out each item's `clientName` (one read less).
 	 *
 	 * @param string $userId The Nextcloud UID asking.
 	 * @param array<string, mixed> $view The view (the keys above).
@@ -95,8 +96,8 @@ interface WorklistServiceInterface {
 	 * @throws \InvalidArgumentException For a scope the user may not choose, a member outside their team, or an unknown priority.
 	 *
 	 * @spec openspec/specs/my-work/spec.md#requirement-my-work-lists-all-my-items-in-one-list
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-priority-and-pipeline-filters-req-mw-200
 	 */
 	public function items(string $userId, array $view=[]): array;
 
@@ -127,7 +128,7 @@ interface WorklistServiceInterface {
 	 *
 	 * @throws InvalidArgumentException For a scope the user may not choose.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-kpi-summary-tiles-on-my-work-req-mw-090
 	 */
 	public function getWeekStats(string $userId, string $scope='mine'): array;
 }//end interface

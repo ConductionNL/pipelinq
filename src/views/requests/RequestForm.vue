@@ -164,6 +164,7 @@
 					schema="client"
 					labelField="name"
 					:modelValue="form.client || ''"
+					:inputId="`${fieldIdBase}-client`"
 					:inputLabel="t('pipelinq', 'Client')"
 					:placeholder="t('pipelinq', 'Select or create a client')"
 					:preload="true"
@@ -219,6 +220,7 @@
 					schema="contact"
 					labelField="name"
 					:modelValue="form.contact || ''"
+					:inputId="`${fieldIdBase}-contact`"
 					:inputLabel="t('pipelinq', 'Contact')"
 					:filters="contactFilters"
 					:disabled="!form.client"
@@ -417,7 +419,7 @@ export default {
 		},
 
 		/**
-		 * The create form of board PqNieuwVerzoek: the kind of ticket first,
+		 * The create form of board PqNewRequest: the kind of ticket first,
 		 * then the client, subject, question, channel and category, priority
 		 * and handler; status, requested at, contact, pipeline and stage sit
 		 * behind More details. Only for a new ticket.
@@ -461,6 +463,16 @@ export default {
 			/** A client from a lookup is being found or created. */
 			lookupSaving: false,
 			typeLabelId: `request-form-type-${Math.random().toString(36).slice(2, 8)}`,
+			/**
+			 * The start of the ids the pickers' inputs get. CnResourceSelect
+			 * hands NcSelect an empty id unless it is given one, which leaves
+			 * the visible label tied to no input: the disabled contact picker
+			 * was then named by its placeholder "Select a client first", so it
+			 * also answered to "Client".
+			 *
+			 * @spec openspec/specs/request-management/spec.md#requirement-request-contact-linking-mvp
+			 */
+			fieldIdBase: `request-form-${Math.random().toString(36).slice(2, 8)}`,
 
 			priorityOptions: ['low', 'normal', 'high', 'urgent'],
 

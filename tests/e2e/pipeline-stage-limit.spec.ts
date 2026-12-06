@@ -200,7 +200,9 @@ test.describe.serial('stage limit', () => {
 		await drag(page, card, proposal)
 
 		await expect(
-			page.locator('.toastify').filter({ hasText: FULL }),
+			// @nextcloud/dialogs 7 renders a toast as role=alert with CSS-module
+			// class names; older versions used .toastify.
+			page.locator('.toastify, [role="alert"]').filter({ hasText: FULL }),
 		).toBeVisible({ timeout: 15_000 })
 		await expect(
 			column(page, 'Qualified').locator('.pipeline-card', {

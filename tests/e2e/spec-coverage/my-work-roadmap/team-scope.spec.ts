@@ -18,7 +18,7 @@
  *
  * Written from the change's scenarios; not yet run (it needs a seeded instance).
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-role-based-content-req-mw-180
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -35,6 +35,7 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 const GROUP = `e2e-team-${RUN}`
+const STAFF = 'sales'
 const MANAGER = { username: `e2e-mgr-${RUN}`, password: `E2e-mgr-${RUN}-Pw!` }
 const MEMBER = { username: `e2e-mbr-${RUN}`, password: `E2e-mbr-${RUN}-Pw!` }
 const AGENT = { username: `e2e-agt-${RUN}`, password: `E2e-agt-${RUN}-Pw!` }
@@ -51,9 +52,13 @@ const tickets: string[] = []
  * @param user.password The password.
  */
 async function as(user: { username: string; password: string }): Promise<APIRequestContext> {
+	// Nextcloud's 401 names no WWW-Authenticate challenge, so the credentials
+	// go on every request; and the context starts without the config's admin
+	// session, which request.newContext otherwise inherits.
 	return request.newContext({
 		baseURL: resolveBaseUrl(),
-		httpCredentials: user,
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { ...user, send: 'always' },
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
 	})
 }
@@ -95,6 +100,12 @@ test.describe('My work: role-based content', () => {
 		for (const user of [MANAGER, MEMBER, AGENT]) {
 			const res = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: user.username, password: user.password } })
 			expect(res.ok(), `creating ${user.username}: ${res.status()}`).toBeTruthy()
+		}
+		// All three are CRM staff: OpenRegister reads tickets under the user's
+		// own rights (design D5), and the ticket schema grants reading to `sales`.
+		await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: STAFF } })
+		for (const user of [MANAGER, MEMBER, AGENT]) {
+			expect((await admin.post(`/ocs/v2.php/cloud/users/${user.username}/groups`, { form: { groupid: STAFF } })).ok()).toBeTruthy()
 		}
 		expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })).ok()).toBeTruthy()
 		for (const user of [MANAGER, MEMBER]) {

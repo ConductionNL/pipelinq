@@ -40,8 +40,8 @@ use ReflectionClass;
  * files rather than fixtures: a fragment that drops a block, a schema that
  * joins the surface, or a tool that declares the wrong reach fails it.
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-every-tool-declares-scope-and-reach-for-the-grant-matrix
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-every-tool-declares-scope-and-reach-for-the-grant-matrix
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
  */
 #[CoversNothing]
 class McpSurfaceConformanceTest extends TestCase {
@@ -139,7 +139,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-crm-crud-tools-are-declared-on-the-schema-not-hand-coded
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-crm-crud-tools-are-declared-on-the-schema-not-hand-coded
 	 */
 	public function testEverySchemaDeclaresExactlyItsVerbs(): void {
 		$blocks = $this->mcpBlocks();
@@ -159,7 +159,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	}//end testEverySchemaDeclaresExactlyItsVerbs()
 
 	/**
-	 * Reads are read-only and writes are not; a declared reach follows the read/write split.
+	 * Reads are read-only and writes are not; every tool declares a reach that follows the read/write split.
 	 *
 	 * @return void
 	 */
@@ -177,17 +177,14 @@ class McpSurfaceConformanceTest extends TestCase {
 					$this->assertNotTrue(condition: ($tool['readOnlyHint'] ?? false), message: "$label is a write");
 				}
 
-				// Until openregister accepts `reach` in a tool entry (companion
-				// mcp-reach-annotation) none is declared; once one is, it must
-				// follow the same split as the curated tools.
-				if (isset($tool['reach']) === true) {
-					$expectedReach = 'instance';
-					if ($scope === 'read') {
-						$expectedReach = 'user';
-					}
-
-					$this->assertSame(expected: $expectedReach, actual: $tool['reach'], message: "$label reach");
+				// Every derived tool declares its reach (openregister mcp-reach-annotation):
+				// reads `user`, writes `instance`, the same split as the curated tools.
+				$expectedReach = 'instance';
+				if ($scope === 'read') {
+					$expectedReach = 'user';
 				}
+
+				$this->assertSame(expected: $expectedReach, actual: ($tool['reach'] ?? null), message: "$label reach");
 			}
 		}
 	}//end testDerivedToolsFollowTheReadWriteSplit()
@@ -197,7 +194,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-every-tool-declares-scope-and-reach-for-the-grant-matrix
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-every-tool-declares-scope-and-reach-for-the-grant-matrix
 	 */
 	public function testCuratedToolsDeclareScopeAndReach(): void {
 		foreach ($this->curatedTools() as [$class, $method, $tool]) {
@@ -219,7 +216,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-hand-written-service-tools-take-precedence-over-derived-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-hand-written-service-tools-take-precedence-over-derived-tools
 	 */
 	public function testTheCuratedSetIsExactlyFourteenTools(): void {
 		$found = [];
@@ -248,7 +245,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
 	 */
 	public function testOnlyAllowListedSchemasCarryAToolBlock(): void {
 		$outside = array_values(array_diff(array_keys($this->mcpBlocks()), self::ALLOWED_SCHEMAS));
@@ -261,7 +258,7 @@ class McpSurfaceConformanceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-excluded-surfaces-are-never-agent-invocable
 	 */
 	public function testNoCuratedToolOutsideTheTwoServices(): void {
 		$lib = dirname(__DIR__, 3) . '/lib';

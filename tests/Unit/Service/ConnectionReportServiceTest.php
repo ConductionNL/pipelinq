@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
+ * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -414,4 +414,61 @@ class ConnectionReportServiceTest extends TestCase {
 			actual: $messages
 		);
 	}//end testSocialReadinessMessagesAreExact()
+
+	/**
+	 * A Matomo read that was answered reads configured.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredMatomoReadReadsConfigured(): void {
+		$this->assertTrue(condition: $this->service()->reportMatomoRead(outcome: ['connected' => true, 'failure' => '', 'reason' => '']));
+
+		$event = $this->onlyEvent();
+		$this->assertSame(expected: 'matomo', actual: $event->key);
+		$this->assertSame(expected: 'configured', actual: $event->status);
+		$this->assertSame(expected: ConnectionReportService::MATOMO_ANSWERED, actual: $event->message);
+	}//end testAnAnsweredMatomoReadReadsConfigured()
+
+	/**
+	 * A Matomo read missing a setting reads unconfigured with its reason.
+	 *
+	 * @return void
+	 */
+	public function testAMatomoReadMissingASettingReadsUnconfigured(): void {
+		$this->service()->reportMatomoRead(
+			outcome: ['connected' => false, 'failure' => 'not_configured', 'reason' => 'No Matomo source is configured under matomo.source_id.']
+		);
+
+		$event = $this->onlyEvent();
+		$this->assertSame(expected: 'unconfigured', actual: $event->status);
+		$this->assertSame(expected: 'No Matomo source is configured under matomo.source_id.', actual: $event->message);
+	}//end testAMatomoReadMissingASettingReadsUnconfigured()
+
+	/**
+	 * A refused Matomo read reads error with the refusal as its reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMatomoReadReadsErrorWithTheRefusal(): void {
+		$this->service()->reportMatomoRead(
+			outcome: ['connected' => false, 'failure' => 'refused', 'reason' => 'Matomo refused the read. Token is invalid.']
+		);
+
+		$event = $this->onlyEvent();
+		$this->assertSame(expected: 'error', actual: $event->status);
+		$this->assertSame(expected: 'Matomo refused the read. Token is invalid.', actual: $event->message);
+	}//end testARefusedMatomoReadReadsErrorWithTheRefusal()
+
+	/**
+	 * A failed Matomo read without a reason still says it failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedMatomoReadWithoutAReasonStillSaysSo(): void {
+		$this->service()->reportMatomoRead(outcome: ['connected' => false, 'failure' => 'relink_needed']);
+
+		$event = $this->onlyEvent();
+		$this->assertSame(expected: 'error', actual: $event->status);
+		$this->assertSame(expected: 'The Matomo read failed.', actual: $event->message);
+	}//end testAFailedMatomoReadWithoutAReasonStillSaysSo()
 }//end class

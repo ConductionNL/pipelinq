@@ -59,7 +59,6 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 		data: {
 			title,
 			ticketType: 'interaction',
-			status: 'closed',
 			channel: 'phone',
 			direction: 'inbound',
 			occurredAt,
@@ -72,8 +71,22 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 		`seeding "${title}": ${created.status()} ${(await created.text()).slice(0, 300)}`,
 	).toBeTruthy()
 	const body = await created.json()
-	seeded.push(String(body.id ?? body['@self']?.id ?? body.uuid))
+	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
+	seeded.push(id)
+	// A ticket starts in `new` (the schema's lifecycle refuses any other state
+	// on create); a finished contact moment then takes the `close` transition.
+	const closed = await admin.patch(`${OBJECTS}/${id}`, { data: { status: 'closed' } })
+	expect(
+		closed.ok(),
+		`closing "${title}": ${closed.status()} ${(await closed.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
+
+// The tests share one seed. Under fullyParallel each worker that takes a
+// test of this file runs beforeAll; two workers loading the file in the same
+// millisecond stamp the same RUN and phone number, so every contact moment
+// was seeded twice and the list showed each row twice. One worker, one seed.
+test.describe.configure({ mode: 'serial' })
 
 test.beforeAll(async () => {
 	admin = await request.newContext({
@@ -167,6 +180,12 @@ test.describe('history by phone number', () => {
 		page,
 	}) => {
 		await gotoAppRoute(page, '/tickets')
+		// The list opens on "All open"; the seeded contact moments are finished
+		// (closed), so look through every ticket.
+		await page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'All', exact: true })
+			.click()
 
 		const search = await openIndexSearch(page)
 		await search.fill(TYPED)

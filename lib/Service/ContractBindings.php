@@ -49,6 +49,7 @@ use OCA\Pipelinq\Kernel\Contracts\CashShiftServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CashShiftSummaryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ChannelProviderRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientBusinessReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\ClientContactCardSyncInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientIdentifierServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientCaseReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientHistorySummaryServiceInterface;
@@ -112,6 +113,8 @@ use OCA\Pipelinq\Kernel\Contracts\GiftCardServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\HaalCentraalClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\HeldObjectDrainInterface;
 use OCA\Pipelinq\Kernel\Contracts\IcpConfigServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\AgentPanelReaderInterface;
+use OCA\Pipelinq\Kernel\Contracts\CompanyAbroadSearchInterface;
 use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\IntegrationDetectorInterface;
 use OCA\Pipelinq\Kernel\Contracts\JourneyServiceInterface;
@@ -175,6 +178,7 @@ use OCA\Pipelinq\Kernel\Contracts\PortalMfaServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalObjectRepositoryInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalOrderServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalProfileServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalRequestAttachmentsInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestGuardInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalRequestServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\PortalSessionManagerInterface;
@@ -195,6 +199,7 @@ use OCA\Pipelinq\Kernel\Contracts\ProgrammeEstimationServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProgrammePortfolioServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ProspectDiscoveryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionAnsweredNoticeInterface;
+use OCA\Pipelinq\Kernel\Contracts\PortalNewsNoticeInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuestionDetailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuotaServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\QuoteNumberSequenceInterface;
@@ -242,8 +247,11 @@ use OCA\Pipelinq\Kernel\Contracts\SubscriptionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyDispatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyInvitationSenderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SurveyResponseServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\SystemObjectStoreInterface;
 use OCA\Pipelinq\Kernel\Contracts\SystemTagServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TaskNameBackfillServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TaskRecurrenceInterface;
+use OCA\Pipelinq\Service\ScheduledTask\TaskRecurrence;
 use OCA\Pipelinq\Kernel\Contracts\TeamLoadServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TemplateApprovalSyncServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\TicketPhoneNumberInterface;
@@ -279,6 +287,8 @@ use OCA\Pipelinq\Service\Calls\CallMirror;
 use OCA\Pipelinq\Service\Competitor\CompetitorWatchService;
 use OCA\Pipelinq\Service\Competitor\WatchEventStore;
 use OCA\Pipelinq\Service\Cti\DialLineReader;
+use OCA\Pipelinq\Service\Calls\AgentPanelReader;
+use OCA\Pipelinq\Service\CompanyAbroadSearch;
 use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCA\Pipelinq\Service\Egress\ConnectorEgress;
@@ -310,8 +320,9 @@ use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\PreferenceCentreService;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
+use OCA\Pipelinq\Service\Marketing\SystemAccountObjectStore;
 use OCA\Pipelinq\Service\Marketing\WeeklyReviewService;
-use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Matomo\ReportingMatomoReader;
 use OCA\Pipelinq\Service\Mdm\MdmObjectRepository;
 use OCA\Pipelinq\Service\Mdm\OpenRegisterSyncService;
 use OCA\Pipelinq\Service\Merge\MergedAwayCard;
@@ -334,10 +345,12 @@ use OCA\Pipelinq\Service\Portal\PortalMfaService;
 use OCA\Pipelinq\Service\Portal\PortalObjectRepository;
 use OCA\Pipelinq\Service\Portal\PortalOrderService;
 use OCA\Pipelinq\Service\Portal\PortalProfileService;
+use OCA\Pipelinq\Service\Portal\PortalRequestAttachments;
 use OCA\Pipelinq\Service\Portal\PortalRequestGuard;
 use OCA\Pipelinq\Service\Portal\PortalRequestService;
 use OCA\Pipelinq\Service\Portal\PortalSessionManager;
 use OCA\Pipelinq\Service\Portal\PortalTenantService;
+use OCA\Pipelinq\Service\Portal\PortalNewsNotice;
 use OCA\Pipelinq\Service\Portal\QuestionAnsweredNotice;
 use OCA\Pipelinq\Service\Portal\QuestionDetailService;
 use OCA\Pipelinq\Service\PosCart\PosCartRepricer;
@@ -421,9 +434,11 @@ final class ContractBindings {
 		$context->registerServiceAlias(CashShiftServiceInterface::class, CashShiftService::class);
 		$context->registerServiceAlias(CashShiftSummaryServiceInterface::class, CashShiftSummaryService::class);
 		$context->registerServiceAlias(ChannelProviderRepositoryInterface::class, ChannelProviderRepository::class);
+		$this->registerObjectStoreContracts(context: $context);
 		$this->registerClientContracts(context: $context);
 		$this->registerMyWorkContracts(context: $context);
 		$this->registerTelephonyContracts(context: $context);
+		$this->registerPortalContracts(context: $context);
 		$context->registerServiceAlias(CoachingPointAgreementInterface::class, CoachingPointAgreement::class);
 		$context->registerServiceAlias(CompetitorWatchServiceInterface::class, CompetitorWatchService::class);
 		$context->registerServiceAlias(ComplianceServiceInterface::class, ComplianceService::class);
@@ -433,7 +448,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(ConsentMigrationServiceInterface::class, ConsentMigrationService::class);
 		$context->registerServiceAlias(ConsentServiceInterface::class, ConsentService::class);
 		$context->registerServiceAlias(ContactCaptureServiceInterface::class, ContactCaptureService::class);
-		$context->registerServiceAlias(ConfiguredListObjectStoreInterface::class, ListObjectStore::class);
 		$context->registerServiceAlias(ContactPhotoReaderInterface::class, ContactPhotoReader::class);
 		$context->registerServiceAlias(ContactMomentFilingServiceInterface::class, ContactMomentFilingService::class);
 		$context->registerServiceAlias(ContactSyncServiceInterface::class, ContactSyncService::class);
@@ -494,7 +508,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(LeadRotationServiceInterface::class, LeadRotationService::class);
 		$context->registerServiceAlias(LetterLogInterface::class, LetterLog::class);
 		$context->registerServiceAlias(LineRollUpInterface::class, LineRollUp::class);
-		$context->registerServiceAlias(ListObjectStoreInterface::class, ListObjectStore::class);
 		$context->registerServiceAlias(LogiusConnectorInterface::class, LogiusConnector::class);
 		$context->registerServiceAlias(LoyaltyAccountServiceInterface::class, LoyaltyAccountService::class);
 		$context->registerServiceAlias(LoyaltyEngineServiceInterface::class, LoyaltyEngineService::class);
@@ -503,7 +516,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(LoyaltyReportingServiceInterface::class, LoyaltyReportingService::class);
 		$context->registerServiceAlias(MailingListServiceInterface::class, MailingListService::class);
 		$context->registerServiceAlias(MainRegisterReaderInterface::class, MainRegisterReader::class);
-		$context->registerServiceAlias(MatomoReportServiceInterface::class, MatomoReportService::class);
+		$context->registerServiceAlias(MatomoReportServiceInterface::class, ReportingMatomoReader::class);
 		$context->registerServiceAlias(MdmObjectRepositoryInterface::class, MdmObjectRepository::class);
 		$context->registerServiceAlias(MenuStructureInterface::class, MenuStructure::class);
 		$context->registerServiceAlias(MergedAwayCardInterface::class, MergedAwayCard::class);
@@ -530,22 +543,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(PhoneHistoryServiceInterface::class, PhoneHistoryService::class);
 		$context->registerServiceAlias(PhysicalAddressRendererInterface::class, PhysicalAddressRenderer::class);
 		$context->registerServiceAlias(PointsLedgerServiceInterface::class, PointsLedgerService::class);
-		$context->registerServiceAlias(PortalAccountServiceInterface::class, PortalAccountService::class);
-		$context->registerServiceAlias(PortalAuditServiceInterface::class, PortalAuditService::class);
-		$context->registerServiceAlias(PortalAuthServiceInterface::class, PortalAuthService::class);
-		$context->registerServiceAlias(PortalCleanupServiceInterface::class, PortalCleanupService::class);
-		$context->registerServiceAlias(PortalContractServiceInterface::class, PortalContractService::class);
-		$context->registerServiceAlias(PortalDelegationServiceInterface::class, PortalDelegationService::class);
-		$context->registerServiceAlias(PortalExportServiceInterface::class, PortalExportService::class);
-		$context->registerServiceAlias(PortalInvoiceServiceInterface::class, PortalInvoiceService::class);
-		$context->registerServiceAlias(PortalMfaServiceInterface::class, PortalMfaService::class);
-		$context->registerServiceAlias(PortalObjectRepositoryInterface::class, PortalObjectRepository::class);
-		$context->registerServiceAlias(PortalOrderServiceInterface::class, PortalOrderService::class);
-		$context->registerServiceAlias(PortalProfileServiceInterface::class, PortalProfileService::class);
-		$context->registerServiceAlias(PortalRequestGuardInterface::class, PortalRequestGuard::class);
-		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
-		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
-		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
 		$context->registerServiceAlias(PosBookkeepingServiceInterface::class, PosBookkeepingService::class);
 		$context->registerServiceAlias(PosCartRepricerInterface::class, PosCartRepricer::class);
 		$context->registerServiceAlias(PosCustomerLinkServiceInterface::class, PosCustomerLinkService::class);
@@ -562,6 +559,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(ProgrammePortfolioServiceInterface::class, ProgrammePortfolioService::class);
 		$context->registerServiceAlias(ProspectDiscoveryServiceInterface::class, ProspectDiscoveryService::class);
 		$context->registerServiceAlias(QuestionAnsweredNoticeInterface::class, QuestionAnsweredNotice::class);
+		$context->registerServiceAlias(PortalNewsNoticeInterface::class, PortalNewsNotice::class);
 		$context->registerServiceAlias(QuestionDetailServiceInterface::class, QuestionDetailService::class);
 		$context->registerServiceAlias(QuotaServiceInterface::class, QuotaService::class);
 		$context->registerServiceAlias(QuoteNumberSequenceInterface::class, QuoteNumberSequence::class);
@@ -640,6 +638,22 @@ final class ContractBindings {
 	}//end register()
 
 	/**
+	 * Alias the register-scoped object store contracts: the session-free store,
+	 * and the store that runs as the system account with access checks on.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerObjectStoreContracts(IRegistrationContext $context): void {
+		$context->registerServiceAlias(ConfiguredListObjectStoreInterface::class, ListObjectStore::class);
+		$context->registerServiceAlias(ListObjectStoreInterface::class, ListObjectStore::class);
+		$context->registerServiceAlias(SystemObjectStoreInterface::class, SystemAccountObjectStore::class);
+	}//end registerObjectStoreContracts()
+
+	/**
 	 * Alias the client contracts to their implementations.
 	 *
 	 * @param IRegistrationContext $context Registration context
@@ -652,6 +666,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(ClientBusinessReaderInterface::class, ClientBusinessReader::class);
 		$context->registerServiceAlias(ClientIdentifierServiceInterface::class, ClientIdentifierService::class);
 		$context->registerServiceAlias(ClientCaseReaderInterface::class, ClientCaseReader::class);
+		$context->registerServiceAlias(ClientContactCardSyncInterface::class, ClientContactCardSync::class);
 		$context->registerServiceAlias(ClientHistorySummaryServiceInterface::class, ClientHistorySummaryService::class);
 		$context->registerServiceAlias(ClientManagementIntegrationInterface::class, ClientManagementIntegration::class);
 		$context->registerServiceAlias(ClientRiskServiceInterface::class, ClientRiskService::class);
@@ -669,6 +684,7 @@ final class ContractBindings {
 	private function registerMyWorkContracts(IRegistrationContext $context): void {
 		$context->registerServiceAlias(RecentActivityServiceInterface::class, RecentActivityService::class);
 		$context->registerServiceAlias(WorklistServiceInterface::class, WorklistService::class);
+		$context->registerServiceAlias(TaskRecurrenceInterface::class, TaskRecurrence::class);
 	}//end registerMyWorkContracts()
 
 	/**
@@ -683,5 +699,36 @@ final class ContractBindings {
 	private function registerTelephonyContracts(IRegistrationContext $context): void {
 		$context->registerServiceAlias(DialLineReaderInterface::class, DialLineReader::class);
 		$context->registerServiceAlias(IncomingCallFinderInterface::class, IncomingCallFinder::class);
+		$context->registerServiceAlias(AgentPanelReaderInterface::class, AgentPanelReader::class);
+		$context->registerServiceAlias(CompanyAbroadSearchInterface::class, CompanyAbroadSearch::class);
 	}//end registerTelephonyContracts()
+
+	/**
+	 * Alias the customer portal contracts to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerPortalContracts(IRegistrationContext $context): void {
+		$context->registerServiceAlias(PortalAccountServiceInterface::class, PortalAccountService::class);
+		$context->registerServiceAlias(PortalAuditServiceInterface::class, PortalAuditService::class);
+		$context->registerServiceAlias(PortalAuthServiceInterface::class, PortalAuthService::class);
+		$context->registerServiceAlias(PortalCleanupServiceInterface::class, PortalCleanupService::class);
+		$context->registerServiceAlias(PortalContractServiceInterface::class, PortalContractService::class);
+		$context->registerServiceAlias(PortalDelegationServiceInterface::class, PortalDelegationService::class);
+		$context->registerServiceAlias(PortalExportServiceInterface::class, PortalExportService::class);
+		$context->registerServiceAlias(PortalInvoiceServiceInterface::class, PortalInvoiceService::class);
+		$context->registerServiceAlias(PortalMfaServiceInterface::class, PortalMfaService::class);
+		$context->registerServiceAlias(PortalObjectRepositoryInterface::class, PortalObjectRepository::class);
+		$context->registerServiceAlias(PortalOrderServiceInterface::class, PortalOrderService::class);
+		$context->registerServiceAlias(PortalProfileServiceInterface::class, PortalProfileService::class);
+		$context->registerServiceAlias(PortalRequestAttachmentsInterface::class, PortalRequestAttachments::class);
+		$context->registerServiceAlias(PortalRequestGuardInterface::class, PortalRequestGuard::class);
+		$context->registerServiceAlias(PortalRequestServiceInterface::class, PortalRequestService::class);
+		$context->registerServiceAlias(PortalSessionManagerInterface::class, PortalSessionManager::class);
+		$context->registerServiceAlias(PortalTenantServiceInterface::class, PortalTenantService::class);
+	}//end registerPortalContracts()
 }//end class

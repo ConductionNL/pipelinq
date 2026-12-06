@@ -1,6 +1,7 @@
 import { registerIcons, registerTranslations } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createApp } from 'vue'
+import ChartLine from 'vue-material-design-icons/ChartLine.vue'
 import EmailFastOutline from 'vue-material-design-icons/EmailFastOutline.vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import Headset from 'vue-material-design-icons/Headset.vue'
@@ -10,10 +11,9 @@ import Settings from './views/settings/Settings.vue'
 import pinia from './pinia.js'
 import { initializeStores } from './store/store.js'
 
-// Library CSS. The admin page is its own entry and gets none from main.js:
-// without this import it had 59 library rules against 7,779 on the app pages,
-// so the library's settings sections and cards drew unstyled.
-import '@conduction/nextcloud-vue/css/index.css'
+// Library CSS: templates/settings/admin.php links css/nextcloud-vue.css (copied
+// there by the build). The admin page is its own entry and gets none from
+// main.js; without it the library's settings sections and cards drew unstyled.
 
 // The library's own catalogue (version card, shell chrome). main.js registers
 // it for the app pages; this entry is a separate bundle.
@@ -28,7 +28,7 @@ app.mixin({ methods: { t, n } })
 // it; this entry has no CnAppRoot, so it provides the app's catalogue itself.
 app.provide('cnTranslate', (text, vars) => t('pipelinq', text, vars))
 // The icons the Integrations tab's connection cards name (lib/Settings/connections.json).
-registerIcons({ EmailFastOutline, EmailOutline, Headset, PowerPlugOutline, ShareVariant })
+registerIcons({ ChartLine, EmailFastOutline, EmailOutline, Headset, PowerPlugOutline, ShareVariant })
 app.use(pinia)
 
 // Register object types in the store before mounting, so the object-backed

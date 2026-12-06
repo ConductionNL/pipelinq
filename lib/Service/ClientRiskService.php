@@ -32,6 +32,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
 use OCA\Pipelinq\Util\LockedRecord;
@@ -112,6 +113,11 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * Rows read per call.
 	 */
 	public const BATCH_SIZE = 500;
+
+	/**
+	 * The readOnly client fields this service writes: OpenRegister lets exactly these through on its save.
+	 */
+	private const STAMPED_FIELDS = ['churnRisk'];
 
 	/**
 	 * The statuses of an open ticket.
@@ -311,19 +317,31 @@ class ClientRiskService implements ClientRiskServiceInterface {
 	 * @param RegisterSchema      $location The register and client schema ids.
 	 *
 	 * @return bool Whether the client was written.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is OpenRegister's scope frame; there is no instance to inject.
 	 */
 	private function saveRisk(array $client, RegisterSchema $location): bool {
-		$uuid = $this->clientUuid(client: $client);
+		$uuid  = $this->clientUuid(client: $client);
+		$write = fn () => $this->objectService->saveObject(
+			object: $client,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $location->register, schema: $location->schema),
+				uuid: $uuid
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
 		try {
-			$this->objectService->saveObject(
-				object: $client,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $location->register, schema: $location->schema),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			// The field churnRisk is readOnly so nobody types it by hand; this
+			// service is its only author. Without the stamp OpenRegister refuses
+			// every update ("Cannot modify readOnly property: churnRisk") and no
+			// stored client ever carries a risk.
+			if (class_exists(ReadOnlyStamp::class) === false) {
+				$write();
+				return true;
+			}
+
+			ReadOnlyStamp::run(uuid: $uuid, properties: self::STAMPED_FIELDS, operation: $write);
 		} catch (Throwable $e) {
 			$this->logger->error('ClientRiskService: the risk could not be stored', ['clientId' => $uuid, 'exception' => $e->getMessage()]);
 			return false;

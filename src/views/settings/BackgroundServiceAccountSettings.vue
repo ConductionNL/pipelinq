@@ -7,7 +7,12 @@
   - call a telephony connection reports is kept for 30 days. Until an account
   - is picked, nothing is logged.
   -
-  - @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+  - The same account saves the contact of a public form a visitor sent. It
+  - writes to its own addressbook, which Nextcloud makes when the account
+  - first signs in, so an account that never did is named here.
+  -
+  - @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+  - @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
   -->
 <template>
 	<NcSettingsSection
@@ -46,7 +51,8 @@
 			:saveError="
 				t('pipelinq', 'Could not save the background service account.')
 			"
-			defaultGroup="pipelinq-background-service" />
+			defaultGroup="pipelinq-background-service"
+			:usableWarning="addressBookWarning" />
 	</NcSettingsSection>
 </template>
 
@@ -66,13 +72,34 @@ export default {
 		 *
 		 * @return {string} The URL.
 		 *
-		 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+		 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
 		 */
 		serviceAccountUrl() {
 			return generateUrl('/apps/pipelinq/api/background/service-account')
 		},
 	},
 
-	methods: { t },
+	methods: {
+		t,
+
+		/**
+		 * The warning for an account that owns no addressbook yet.
+		 *
+		 * @param {{userId: string, addressBook: (boolean|null|undefined)}} account What the endpoint answered.
+		 * @return {string} The warning, or '' when it owns one or that is unknown.
+		 *
+		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+		 */
+		addressBookWarning(account) {
+			if (account.addressBook !== false) {
+				return ''
+			}
+			return t(
+				'pipelinq',
+				'{user} has no addressbook yet, so public forms save leads without their contact. Sign in as {user} once to create it.',
+				{ user: account.userId },
+			)
+		},
+	},
 }
 </script>

@@ -1,0 +1,32 @@
+{
+  "_note": "Board zuidwaard/PqLead, the Signalen card: what the adviser should know before the next contact, beyond what the page derives itself (a quote opened but not accepted, an open question from the client). The setup or the adviser fills these lines, such as stock news or a price-list change. Named to merge after the last lead fragment so its version wins: lead 1.12.0 -> 1.13.0.",
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "version": "1.13.0",
+        "properties": {
+          "signals": {
+            "type": "array",
+            "title": "Signals",
+            "description": "Lines the adviser should know before the next contact, such as stock news or a price-list change.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "tone": {
+                  "type": "string",
+                  "enum": ["info", "success", "warning"]
+                }
+              },
+              "required": ["text"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

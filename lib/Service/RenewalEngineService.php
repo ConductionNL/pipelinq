@@ -210,7 +210,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			$contract['renewalLeadRef'] = $leadUuid;
 			// Guarded transition (engine path).
 			$this->contractService->assertTransitionAllowed($contract, 'expiring', true);
-			$this->contractService->save($contract, $uuid);
+			$this->store()->save($contract, $uuid);
 			return 'expiring';
 		}
 
@@ -244,7 +244,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			if ($deadline !== '' && $today >= $deadline) {
 				$this->createNoticeMyWorkEntry(contract: $contract);
 				$contract['noticeReminderSent'] = true;
-				$this->contractService->save($contract, $uuid);
+				$this->store()->save($contract, $uuid);
 				return 'noticed';
 			}
 		}
@@ -269,8 +269,8 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 
 		if ($outcome === 'won') {
 			$this->transition(contract: $contract, newStatus: 'renewed');
-			$successor = $this->contractService->buildSuccessorDraft($contract);
-			$this->contractService->save($successor, null);
+			// The renew lifecycle action may already have drafted it on the save.
+			(new ContractSuccessorDrafter(contractService: $this->contractService, store: $this->store()))->draftOnce(predecessor: $contract);
 			return 'renewed';
 		}
 
@@ -283,6 +283,15 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	}//end reconcile()
 
 	/**
+	 * Contract storage as the system: the engine runs from cron, without a user.
+	 *
+	 * @return ContractSystemStore
+	 */
+	private function store(): ContractSystemStore {
+		return new ContractSystemStore(contractService: $this->contractService, container: $this->container, logger: $this->logger);
+	}//end store()
+
+	/**
 	 * Apply a guarded status transition and persist it.
 	 *
 	 * @param array<string,mixed> $contract The contract.
@@ -293,7 +302,7 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 	private function transition(array $contract, string $newStatus): void {
 		$this->contractService->assertTransitionAllowed($contract, $newStatus, true);
 		$contract['status'] = $newStatus;
-		$this->contractService->save($contract, $this->uuidOf(contract: $contract));
+		$this->store()->save($contract, $this->uuidOf(contract: $contract));
 	}//end transition()
 
 	/**
@@ -325,7 +334,9 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$saved = $objectService->saveObject(
 				$this->buildRenewalLead(contract: $contract),
-				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $leadSchema))
+				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $leadSchema)),
+				_rbac: false,
+				_multitenancy: false
 			);
 
 			return $this->savedLeadId(saved: $saved);
@@ -388,7 +399,9 @@ class RenewalEngineService implements RenewalEngineServiceInterface {
 					'relatedEntityType' => 'contract',
 					'relatedEntityId' => (string)($contract['id'] ?? ($contract['uuid'] ?? '')),
 				],
-				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $taskSchema))
+				new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerId, schema: $taskSchema)),
+				_rbac: false,
+				_multitenancy: false
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('RenewalEngineService: notice My Work entry failed', ['error' => $e->getMessage()]);

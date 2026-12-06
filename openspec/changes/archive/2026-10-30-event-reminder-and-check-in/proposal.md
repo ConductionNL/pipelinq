@@ -2,7 +2,7 @@
 
 ## Why
 
-PqEvenement draws an event page with "Herinnering versturen" and "Inchecken bij de deur" in its header, a Resultaten tab, and the registrations with a list's full toolbar. The campaign-events change left the reminder mail and the door check-in out, so live had neither, and the registrations were a plain table.
+PqEvent draws an event page with "Herinnering versturen" and "Inchecken bij de deur" in its header, a Resultaten tab, and the registrations with a list's full toolbar. The campaign-events change left the reminder mail and the door check-in out, so live had neither, and the registrations were a plain table.
 
 ## What changes
 

@@ -14,7 +14,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
  * CONSENT_DECIDE_GOLDEN_RECORD=1 to rewrite the file, then run once more
  * without it.
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md
  */
 class IntegriqConsentDecideGoldenTest extends TestCase {
 	private const GOLDEN = __DIR__ . '/IntegriqConsentDecideGolden.json';

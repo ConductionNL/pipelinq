@@ -32,7 +32,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+ * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Fired when a settled posTransaction's sold lines have moved stock.
  *
- * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+ * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
  */
 class PosStockMovedEvent extends Event {
 	/**
@@ -73,7 +73,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return string The event id.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getEventId(): string {
 		return $this->eventId;
@@ -84,7 +84,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return string The transaction UUID.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getTransactionUuid(): string {
 		return $this->transactionUuid;
@@ -95,7 +95,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getTransactionReference(): string {
 		return $this->transactionReference;
@@ -106,7 +106,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return string The administration id.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getAdministrationId(): string {
 		return $this->administrationId;
@@ -117,7 +117,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return array<int, array<string, mixed>> The lines.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getLines(): array {
 		return $this->lines;
@@ -128,7 +128,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return string The timestamp.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function getEmittedAt(): string {
 		return $this->emittedAt;
@@ -139,7 +139,7 @@ class PosStockMovedEvent extends Event {
 	 *
 	 * @return array<string, mixed> The CloudEvents envelope.
 	 *
-	 * @spec openspec/changes/pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
+	 * @spec openspec/changes/archive/2026-11-28-pos-stock-moved-event/specs/pos-stock-moved-event/spec.md#Requirement:-A-settled-POS-sale-SHALL-emit-a-typed-stock-moved-CloudEvent
 	 */
 	public function toCloudEvent(): array {
 		return [

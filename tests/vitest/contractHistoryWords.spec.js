@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const fragment = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.d', '96-contracts.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 const page = fragment.pages.find((p) => p.id === 'ContractDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)

@@ -7,7 +7,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
  * A client that already has this e-mail address or, failing that, exactly
- * this name (board PqKlantNieuw: "Bakkerij De Graaf heeft hetzelfde
+ * this name (board PqNewCustomer: "Bakkerij De Graaf heeft hetzelfde
  * e-mailadres"). An address is compared without case; a name only from three
  * characters on. A failed lookup finds nothing, so it never blocks a save.
  *

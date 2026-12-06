@@ -222,8 +222,11 @@ test.describe('A campaign event with two seats', () => {
 		await gotoAppRoute(page, `/campaign-events/${eventId}`)
 		await expect(page.getByText(`Webinar e2e ${STAMP}`).first()).toBeVisible({ timeout: 30000 })
 		await page.getByRole('tab', { name: /Registrations/ }).click()
+		// Each registration is a row of the tab's table; the first text match on
+		// the page can be a hidden copy of the name.
+		const registrations = page.getByRole('tabpanel', { name: /Registrations/ })
 		for (const person of PEOPLE) {
-			await expect(page.getByText(person.name).first()).toBeVisible({ timeout: 30000 })
+			await expect(registrations.getByRole('row').filter({ hasText: person.name })).toBeVisible({ timeout: 30000 })
 		}
 	})
 

@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's ticket categories in the Zuiddrecht set: one per code the set's tickets store in category, with the Dutch name the boards read (PqOperationeel's slices).",
+	"$comment": "pipelinq's ticket categories in the Zuiddrecht set: one per code the set's tickets store in category, with the Dutch name the boards read (PqOperations's slices).",
 	"objects": [
 		{
 			"key": "categorie-afval",

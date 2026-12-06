@@ -728,7 +728,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @return array<string, mixed> `['ticketId' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
 	 */
 	public function createTicket(
@@ -779,7 +779,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @return array<string, mixed> `['ticketId' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 * @orphaned-write-capability exclude MCP tool, reached by OpenRegister's AttributeToolScanner through ServiceRegistrar::MCP_SCANNABLE_SERVICES.
 	 */
 	public function updateTicket(
@@ -834,7 +834,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The envelope, or null.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	private function createTicketRefusal(string $ticketType, string $title): ?array {
 		if (in_array($ticketType, [self::TYPE_REQUEST, self::TYPE_COMPLAINT], true) === false) {
@@ -876,7 +876,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @return array<string, mixed> `['ticketId' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-mcp-provider-exposes-rbac-guarded-crm-write-tools
 	 */
 	private function writeTicket(string $ticketType, array $payload, ?string $uuid): array {
 		$operation = 'update ticket';
@@ -913,7 +913,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function startTicket(string $id): array {
 		return $this->transition(id: $id, action: 'start');
@@ -937,7 +937,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function completeTicket(string $id): array {
 		return $this->transition(id: $id, action: 'complete');
@@ -961,7 +961,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function convertTicket(string $id): array {
 		return $this->transition(id: $id, action: 'convert');
@@ -985,7 +985,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function resolveTicket(string $id): array {
 		return $this->transition(id: $id, action: 'resolve');
@@ -1010,7 +1010,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function rejectTicket(string $id): array {
 		return $this->transition(id: $id, action: 'reject');
@@ -1034,7 +1034,7 @@ class TicketService implements TicketServiceInterface {
 	 * @param string $id The ticket uuid.
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
-	 * @spec   openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec   openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	public function closeTicket(string $id): array {
 		return $this->transition(id: $id, action: 'close');
@@ -1057,7 +1057,7 @@ class TicketService implements TicketServiceInterface {
 	 *
 	 * @return array<string, mixed> `['ticket' => ...]`, or an MCP error envelope.
 	 *
-	 * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+	 * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
 	 */
 	private function transition(string $id, string $action): array {
 		if ($this->transitions === null) {

@@ -440,7 +440,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 *     unsubscribe: array<string, string>
 	 * } The segment check plus integriq's link per allowed member.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	private function segmentComplianceViaIntegriq(array $members, SegmentConsentRun $run): array {
 		[$category, $requiresConsent] = $this->integriq->categoryFor(intent: $run->intent);
@@ -601,7 +601,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 *
 	 * @return bool True when a channel or list record was withdrawn for a bounce.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	private function isBounceWithdrawn(string $contactId, string $channel, ?string $listId = null): bool {
 		$channel = strtolower(trim($channel));
@@ -1269,7 +1269,7 @@ class ComplianceService implements ComplianceServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/marketing-compliance/spec.md#requirement-consent-withdrawal-propagates
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One branch over: the integriq write-through
 	 *   (opt-out-before-send) returns early before the unchanged local ledger path.

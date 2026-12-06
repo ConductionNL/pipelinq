@@ -31,14 +31,20 @@ use OCP\EventDispatcher\Event;
  */
 class WebhookService {
 	/**
-	 * Dispatch a CloudEvent to registered webhook consumers.
+	 * Dispatch a CloudEvent to registered webhook consumers (OpenRegister main's signature).
 	 *
-	 * @param Event $_event The originating event.
-	 * @param string $eventName The webhook event name.
-	 * @param array<string, mixed> $payload The CloudEvent payload.
+	 * @param string|Event|null $eventName The event name (an Event here is the published positional form).
+	 * @param array<string, mixed>|string|null $payload The payload (the event name in the positional form).
+	 * @param array<string, mixed>|null $positionalPayload The payload in the positional form.
+	 * @param Event|null $_event The originating event; not read.
 	 *
 	 * @return void
 	 */
-	public function dispatchEvent(Event $_event, string $eventName, array $payload): void {
+	public function dispatchEvent(
+		string|Event|null $eventName = null,
+		array|string|null $payload = null,
+		?array $positionalPayload = null,
+		?Event $_event = null,
+	): void {
 	}//end dispatchEvent()
 }//end class

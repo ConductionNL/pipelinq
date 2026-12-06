@@ -12,7 +12,7 @@
                 "slug": "mirroredCall",
                 "title": "Mirrored call",
                 "icon": "PhoneLog",
-                "version": "1.0.0",
+                "version": "1.2.0",
                 "summary": "A call event from a telephony source, kept 30 days",
                 "description": "One row per call event that reached pipelinq: ringing, answered, ended or transferred. The row names who the caller is in pipelinq and what is open for them, resolved once when the event arrived. Rows are removed 30 days after they were written. Only the Pipelinq background service account writes, reads and removes rows. No other user reads this schema: a row holds a phone number.",
                 "type": "object",
@@ -178,6 +178,61 @@
                                             }
                                         }
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "elsewhere": {
+                        "type": "array",
+                        "title": "Elsewhere",
+                        "description": "The rows of other apps that implement a requester or customer and carry one of the caller's identifying numbers (BSN, KVK number or phone number), found through OpenRegister's identifier match. Only where each row lives and its name are kept, never the number.",
+                        "maxItems": 10,
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "app",
+                                "id"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                                "app": {
+                                    "title": "App",
+                                    "description": "The app that owns the row.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                },
+                                "register": {
+                                    "title": "Register",
+                                    "description": "The register slug of the row.",
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "schema": {
+                                    "title": "Schema",
+                                    "description": "The schema slug of the row.",
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "id": {
+                                    "title": "Id",
+                                    "description": "The row's id in its own app.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 255
+                                },
+                                "name": {
+                                    "title": "Name",
+                                    "description": "The row's display name.",
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "url": {
+                                  "title": "Page",
+                                  "description": "The owning app's own page for the row, as OpenRegister's identifier match answers it from the app's deep link. Absent when the app claimed none; the panel then opens OpenRegister's object page.",
+                                  "type": "string",
+                                  "pattern": "^/[^/]",
+                                  "maxLength": 512
                                 }
                             }
                         }

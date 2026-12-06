@@ -12,7 +12,7 @@
  * properties, the registry, the icons and the translations. The stage, the
  * menu groups and the pills are resolved with the library's own functions.
  *
- * @spec openspec/changes/simple-ticket-page/specs/ticket-detail-page/spec.md
+ * @spec openspec/specs/ticket-detail-page/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -67,8 +67,8 @@ const fullFile = readJson('src', 'menu-layout.json')
 const simpleFile = readJson('src', 'menu-layout.simple.json')
 const registrySource = read('src', 'registry.js')
 const iconsSource = read('src', 'icons.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const manifest = () => readJson('src', 'manifest.json')
 function build(file) {
@@ -122,24 +122,33 @@ describe('the full structure', () => {
 		// The header actions on the full page are Link to a client
 		// (website-submissions-link-to-client, shown while the ticket has no
 		// client), Make a letter (work-letter-from-filinq-template, shown only
-		// with filinq) and Assign to me (detail-pages-read-at-a-glance), which
-		// sets the assignee and changes no status. Review this call
+		// with filinq), and Pass on
+		// (ticket-handover-history), which passes it to a colleague with a
+		// note for the History tab. Review this call
 		// (contact-moments-call-review) shows for the call review group on a
 		// ticket with a recording. Then Lock and Unlock (platform-record-lock),
-		// one of which shows at a time.
+		// one of which shows at a time. Take this chat and End chat
+		// (requests-web-chat-and-bot) show on a website chat ticket only.
 		expect(full.config.headerActions.map((action) => action.id)).toEqual([
 			'link-to-client',
 			'make-letter',
-			'assign-to-me',
+			'web-chat-take',
+			'web-chat-end',
+			'pass-on',
 			'review-call',
 			'lock-record',
 			'unlock-record',
 		])
+		// Assign to me (detail-pages-read-at-a-glance) sets the assignee and
+		// changes no status. It is the ticket schema's declared action, which
+		// OpenRegister lists, checks and runs (object-actions-declared-and-run).
+		expect(full.config.actionsFrom).toBe('openregister')
+		expect(full.config.actionsInclude).toEqual(['assign-to-me'])
 		expect(full.config.sideColumn).toBeUndefined()
 	})
 })
 
-describe('the header, as DqZaak draws it', () => {
+describe('the header, as DqCase draws it', () => {
 	it('reads the list as a text breadcrumb, has no type eyebrow, sits in a card and shows the tabs as the folder tabs of the board', () => {
 		const interaction = { field: 'ticketType', op: 'eq', value: 'interaction' }
 		expect(simple.breadcrumb).toEqual([
@@ -172,17 +181,20 @@ describe('the header, as DqZaak draws it', () => {
 })
 
 describe('the status actions', () => {
-	// Status changes only: Assign to me is an api-call too, but it sets the
-	// assignee through pipelinq's own endpoint and leaves the status alone.
+	// Status changes only: Assign to me runs the ticket schema's declared
+	// assign-to-me through OpenRegister and leaves the status alone.
 	const transitions = simple.headerActions.filter(
 		(action) => action.type === 'api-call' && action.url.endsWith('/transition'),
 	)
 
-	it('include Assign to me, which changes no status', () => {
+	it('include Assign to me, OpenRegister\'s declared action, which changes no status', () => {
 		expect(actionsById['assign-to-me']).toMatchObject({
-			type: 'api-call',
-			url: '/apps/pipelinq/api/tickets/@objectId/assign-to-me',
+			type: 'object-action',
+			action: 'assign-to-me',
 		})
+		// No errorMessage: a refusal shows OpenRegister's reason.
+		expect(actionsById['assign-to-me'].url).toBeUndefined()
+		expect(actionsById['assign-to-me'].errorMessage).toBeUndefined()
 	})
 
 	it('are transitions of the ticket lifecycle, posted to the transition endpoint', () => {
@@ -344,7 +356,7 @@ describe('the quick actions and the menu', () => {
 		}
 	})
 
-	it('logs a contact moment on this ticket in its own dialog (board PqTicketContactLoggen)', () => {
+	it('logs a contact moment on this ticket in its own dialog (board PqTicketLogContact)', () => {
 		expect(actionsById['ticket-log-contact']).toMatchObject({ type: 'open-modal', target: 'ContactLogDialog' })
 	})
 
@@ -384,15 +396,19 @@ describe('the pills and the side column', () => {
 				typeof card === 'string' ? card : card.id,
 			),
 		).toEqual([
+			'call-person',
 			'side-cm-client',
 			'side-cm-handling',
 			'side-cm-case',
+			'call-cases',
+			'call-history',
 			'side-cm-colleagues',
 			'side-cm-follow-up',
 			'side-customer',
 			'side-deadline',
 			'side-case',
 			'side-related',
+			'ticket-web-chat',
 			'ticket-resident-view',
 		])
 		for (const card of simple.sideColumn.filter(
@@ -436,7 +452,12 @@ describe('the body', () => {
 		)
 		// The strip itself is the page's own, given the board's four tabs.
 		// A banner the simple layout places above the strip is not a tab.
-		const placed = simple.layout.map((cell) => cell.widgetId)
+		// A card the simple layout puts in the side column (the website chat)
+		// is not a tab either.
+		const placed = [
+			...simple.layout.map((cell) => cell.widgetId),
+			...simple.sideColumn.map((card) => (typeof card === 'string' ? card : card.id)),
+		]
 		const children = full.config.widgets.filter(
 			(widget) => widget.id !== 'ticket-panels' && !placed.includes(widget.id),
 		)
@@ -583,12 +604,12 @@ describe('the body', () => {
 })
 
 /**
- * Board PqContactmoment: a contact moment (ticketType interaction) is read on
+ * Board PqContactMoment: a contact moment (ticketType interaction) is read on
  * the same page with its own cards, and a request keeps its own.
  *
  * @spec openspec/specs/ticket-detail-page/spec.md#requirement-a-contact-moment-has-its-own-overview-on-the-ticket-page
  */
-describe('the contact moment (board PqContactmoment)', () => {
+describe('the contact moment (board PqContactMoment)', () => {
 	const MOMENT = { ticketType: 'interaction', status: 'in_progress', client: 'c-1', parentTicket: 't-0' }
 	const REQUEST = { ticketType: 'request', status: 'in_progress' }
 	const widgetById = Object.fromEntries(simple.widgets.map((widget) => [widget.id, widget]))
@@ -606,7 +627,8 @@ describe('the contact moment (board PqContactmoment)', () => {
 
 	it('shows the contact details, the notes and the request it was about in the Overview, and none of the request\'s cards', () => {
 		expect(overviewOf(MOMENT)).toHaveLength(1)
-		expect(overviewOf(MOMENT)[0].widgetId).toBe('contact-overview')
+		// Under the board's one panel: the quick adds into the case and the knowledge base on the call's subjects (call-screen-side-column).
+		expect(overviewOf(MOMENT)[0].widgetIds).toEqual(['contact-overview', 'ticket-quick-add', 'ticket-kb'])
 		expect(overviewOf(REQUEST)).toHaveLength(1)
 		expect(overviewOf(REQUEST)[0].widgetIds.filter((id) => shows(widgetById[id], REQUEST))).toEqual(['ticket-data', 'ticket-conversation', 'ticket-dossier', 'ticket-woo', 'ticket-case'])
 	})
@@ -631,7 +653,9 @@ describe('the contact moment (board PqContactmoment)', () => {
 
 	it('draws the side cards of the board, and a request keeps its own', () => {
 		const ids = (ticket) => simple.sideColumn.map(cardOf).filter((card) => shows(card, ticket)).map((card) => card.id)
-		expect(ids(MOMENT)).toEqual(['side-cm-client', 'side-cm-handling', 'side-cm-case', 'side-cm-colleagues', 'side-cm-follow-up'])
+		expect(ids(MOMENT)).toEqual(['side-cm-client', 'side-cm-handling', 'side-cm-case', 'call-cases', 'call-history', 'side-cm-colleagues', 'side-cm-follow-up'])
+		// The caller's card shows once the contact moment names the caller's address-book UID (call-screen-side-column).
+		expect(ids({ ...MOMENT, contactsUid: 'u-1' })[0]).toBe('call-person')
 		expect(ids(REQUEST)).toEqual(['side-customer', 'side-deadline', 'side-case', 'side-related', 'ticket-resident-view'])
 	})
 

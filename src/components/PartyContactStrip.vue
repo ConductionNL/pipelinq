@@ -2,7 +2,7 @@
 SPDX-License-Identifier: EUPL-1.2
 Copyright (C) 2026 Conduction B.V.
 
-The client page's contact strip, as boards PqKlant and PqOrganisatie draw it:
+The client page's contact strip, as boards PqCustomer and PqOrganisation draw it:
 one card with the warnings line on top (or "No warnings on this resident."
 with Add a warning) and the ways to reach the party under it: call, mail,
 directions, log a visit and send a message. It composes the warnings panel,

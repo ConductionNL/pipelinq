@@ -90,11 +90,19 @@ async function showMunicipalityColumn(page: Page): Promise<void> {
 	if (await header.isVisible()) {
 		return
 	}
-	const toggle = page.locator('.app-sidebar__toggle').first()
-	if (await toggle.isVisible()) {
-		await toggle.click()
+	const columns = page.getByRole('tab', { name: /columns/i })
+	if (!(await columns.isVisible())) {
+		// The board look opens the Search / Columns / Views sidebar from the
+		// actions bar's Filter button; the classic look from the sidebar toggle.
+		const filter = page.locator('#content-vue').getByRole('button', { name: 'Filter', exact: true }).first()
+		const toggle = page.locator('.app-sidebar__toggle').first()
+		if (await filter.isVisible()) {
+			await filter.click()
+		} else if (await toggle.isVisible()) {
+			await toggle.click()
+		}
 	}
-	await page.getByRole('tab', { name: /columns/i }).click()
+	await columns.click()
 	await page
 		.locator('.cn-sidebar-columns__group-content')
 		.getByText('Municipality', { exact: true })
@@ -126,6 +134,7 @@ test.describe('One desk, several municipalities', () => {
 		ids.client = await seed('client', {
 			name: `E2E-RMC-${RUN} resident`,
 			type: 'person',
+			contactsUid: `e2e-rmc-${RUN}`,
 			municipality: ids.borsele,
 		})
 		ids.ticketGoes = await seed('ticket', {
@@ -202,7 +211,8 @@ test.describe('One desk, several municipalities', () => {
 		await picker.click()
 		await picker.fill(REIMERSWAAL)
 		await page.getByRole('option', { name: REIMERSWAAL }).click()
-		await form.getByRole('button', { name: 'Save', exact: true }).click()
+		// Cancel and Save sit in the dialog's footer, outside the form element.
+		await page.getByRole('dialog', { name: 'Edit' }).getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(form).toBeHidden({ timeout: 20_000 })
 
 		await expect(page.getByTestId('cn-detail-page')).toContainText(REIMERSWAAL, {

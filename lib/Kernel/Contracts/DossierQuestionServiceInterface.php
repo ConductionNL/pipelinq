@@ -47,7 +47,7 @@ interface DossierQuestionServiceInterface {
 	 *
 	 * @throws \RuntimeException When the ticket cannot be saved.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function ask(string $subjectRef, string $collectionId, string $question, string $title = ''): ?array;
 
@@ -62,7 +62,7 @@ interface DossierQuestionServiceInterface {
 	 *
 	 * @throws \RuntimeException When the ticket cannot be saved.
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function reply(string $subjectRef, string $ticketId, string $message): ?array;
 }//end interface

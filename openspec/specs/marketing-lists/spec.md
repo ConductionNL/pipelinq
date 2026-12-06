@@ -193,7 +193,7 @@ Every public list endpoint SHALL be reachable without a session, SHALL carry an 
 The mailing list's Subscribers table SHALL fit the width of its card, with its heads drawn as labels and a small filter
 button on the card's ground, and SHALL show the "Subscribers" heading once.
 
-#### Scenario: Board PqMailinglijst
+#### Scenario: Board PqMailingList
 
 - **WHEN** a user opens a mailing list with six subscribers at a 1440px viewport
 - **THEN** every column, Bevestigd included, sits inside the Subscribers card
@@ -207,7 +207,7 @@ The mailing list page SHALL show every list detail in its details card without a
 top of the side column with the three newest changes and no reads, SHALL draw the sign-up form and the subscriber
 preview as titled cards, and SHALL head the Subscribers card with its subtitle and Refresh.
 
-#### Scenario: PqMailinglijst
+#### Scenario: PqMailingList
 
 - **WHEN** a user opens a mailing list
 - **THEN** the page shows the Lijstgegevens card with seven details, Geschiedenis first in the side column, and the
@@ -257,7 +257,7 @@ The mailing list page's header line SHALL read the count of confirmed subscriber
 
 The mailing list page's Overview tab SHALL head the list details with their title, "Lijstgegevens" in Dutch.
 
-#### Scenario: Board PqMailinglijst
+#### Scenario: Board PqMailingList
 
 - **WHEN** a user opens a mailing list
 - **THEN** the Overview tab reads "Lijstgegevens" above the sender, reply and sign-up fields

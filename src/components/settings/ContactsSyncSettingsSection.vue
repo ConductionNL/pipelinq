@@ -3,7 +3,7 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
   -
   - The "Contacts" section of pipelinq's user settings dialog (board
-  - PqPersoonlijk): how many records are linked to Nextcloud Contacts, the
+  - PqPersonal): how many records are linked to Nextcloud Contacts, the
   - addressbook new cards go to, the user's write-back switch, the last full
   - run, and the buttons to run it now or import from Contacts.
   -
@@ -129,7 +129,8 @@ export default {
 			const shown = Number.isNaN(when.getTime())
 				? run.at
 				: when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-			return this.t('pipelinq', '{when}, {count} cards updated', { when: shown, count: Number(run.updated) || 0 })
+			const updated = Number(run.updated) || 0
+			return this.n('pipelinq', '{when}, {count} card updated', '{when}, {count} cards updated', updated, { when: shown, count: updated })
 		},
 
 		/**

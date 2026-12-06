@@ -525,4 +525,35 @@ class EligibilityServiceTest extends TestCase {
 		$this->assertSame(expected: ['svc-a' => 1, 'svc-b' => 2], actual: $service->matchingResourceCounts());
 		$this->assertSame(expected: ['svc-a' => 1], actual: $service->matchingResourceCounts(serviceIds: ['svc-a', 'svc-a']));
 	}//end testMatchingResourceCountsPerService()
+
+	/**
+	 * Counting every service reads the services and the resources once each and
+	 * loads no service again, however many services there are (the services list
+	 * took 0.25 s for 12 services: two finds and a resource list per service).
+	 *
+	 * @return void
+	 */
+	public function testMatchingResourceCountsForEveryServiceReadEachListOnce(): void {
+		$svcA = ['@self' => ['id' => 'svc-a'], 'name' => 'A', 'requiredSkills' => ['x'], 'requiredResourceTypes' => ['staff'], 'multiStep' => []];
+		$svcB = ['@self' => ['id' => 'svc-b'], 'name' => 'B', 'requiredSkills' => [], 'requiredResourceTypes' => ['room'], 'multiStep' => []];
+		$hasX = ['@self' => ['id' => 'r1'], 'name' => 'HasX', 'type' => 'staff', 'skills' => ['x']];
+		$room = ['@self' => ['id' => 'r2'], 'name' => 'Room', 'type' => 'room', 'skills' => []];
+
+		$mock = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$mock->expects($this->never())->method('find');
+		$read = [];
+		$mock->method('findAll')->willReturnCallback(
+			callback: static function (array $config = []) use (&$read, $svcA, $svcB, $hasX, $room): array {
+				$schema = (string)($config['filters']['schema'] ?? '');
+				$read[] = $schema;
+				$rows = ['appointmentService' => [$svcA, $svcB], 'appointmentResource' => [$hasX, $room]];
+				return array_map(static fn (array $row) => self::entity(row: $row), ($rows[$schema] ?? []));
+			}
+		);
+		$service = $this->buildService(objectService: $mock);
+
+		$this->assertSame(expected: ['svc-a' => 1, 'svc-b' => 1], actual: $service->matchingResourceCounts());
+		sort($read);
+		$this->assertSame(expected: ['appointmentResource', 'appointmentService'], actual: $read);
+	}//end testMatchingResourceCountsForEveryServiceReadEachListOnce()
 }//end class

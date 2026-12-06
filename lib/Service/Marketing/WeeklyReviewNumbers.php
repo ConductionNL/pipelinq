@@ -39,6 +39,14 @@ namespace OCA\Pipelinq\Service\Marketing;
 class WeeklyReviewNumbers {
 
 	/**
+	 * Rows read so far, per schema slug. A review counts two weeks and probes
+	 * every source for emptiness, all from the same rows.
+	 *
+	 * @var array<string, array<int, array<string, mixed>>>
+	 */
+	private array $rows = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ListObjectStore $store Register-scoped object plumbing.
@@ -49,6 +57,32 @@ class WeeklyReviewNumbers {
 		private ListObjectStore $store,
 	) {
 	}//end __construct()
+
+	/**
+	 * Forget the rows read so far, so the next count reads afresh.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
+	 */
+	public function reset(): void {
+		$this->rows = [];
+	}//end reset()
+
+	/**
+	 * Every row of one collection, read once until the next reset().
+	 *
+	 * @param string $schemaSlug The schema to read.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOf(string $schemaSlug): array {
+		if (array_key_exists($schemaSlug, $this->rows) === false) {
+			$this->rows[$schemaSlug] = $this->store->findAll(schemaSlug: $schemaSlug);
+		}
+
+		return $this->rows[$schemaSlug];
+	}//end rowsOf()
 
 	/**
 	 * What the mailings did.
@@ -62,14 +96,14 @@ class WeeklyReviewNumbers {
 	 */
 	public function mail(string $from, string $to): array {
 		$sent = 0;
-		foreach ($this->store->findAll(schemaSlug: $this->store->schemaSlug('blast_schema', 'blast')) as $blast) {
+		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('blast_schema', 'blast')) as $blast) {
 			if ($this->inWeek(value: ($blast['sentAt'] ?? ''), week: [$from, $to]) === true) {
 				$sent++;
 			}
 		}
 
 		$clicks = 0;
-		foreach ($this->store->findAll(schemaSlug: $this->store->schemaSlug('touchpoint_schema', 'touchpoint')) as $touchpoint) {
+		foreach ($this->rowsOf(schemaSlug: $this->store->schemaSlug('touchpoint_schema', 'touchpoint')) as $touchpoint) {
 			$isClick = ((string)($touchpoint['kind'] ?? '') === 'click');
 			if ($isClick === true && $this->inWeek(value: ($touchpoint['occurredAt'] ?? ''), week: [$from, $to]) === true) {
 				$clicks++;
@@ -98,7 +132,7 @@ class WeeklyReviewNumbers {
 		$published = 0;
 		$views = 0;
 		$schema = $this->store->schemaSlug('socialPublication_schema', 'socialPublication');
-		foreach ($this->store->findAll(schemaSlug: $schema) as $publication) {
+		foreach ($this->rowsOf(schemaSlug: $schema) as $publication) {
 			if ($this->inWeek(value: ($publication['publishedAt'] ?? ''), week: [$from, $to]) === false) {
 				continue;
 			}
@@ -130,7 +164,7 @@ class WeeklyReviewNumbers {
 	public function search(string $from, string $to): array {
 		$tally = ['clicks' => 0, 'impressions' => 0, 'byQuery' => []];
 		$schema = $this->store->schemaSlug('searchQueryDaily_schema', 'searchQueryDaily');
-		foreach ($this->store->findAll(schemaSlug: $schema) as $row) {
+		foreach ($this->rowsOf(schemaSlug: $schema) as $row) {
 			if ($this->inWeek(value: ($row['date'] ?? ''), week: [$from, $to]) === true) {
 				$tally = $this->withSearchRow(tally: $tally, row: $row);
 			}
@@ -198,7 +232,7 @@ class WeeklyReviewNumbers {
 		$moves = 0;
 		$byTitle = [];
 		$schema = $this->store->schemaSlug('watchEvent_schema', 'watchEvent');
-		foreach ($this->store->findAll(schemaSlug: $schema) as $event) {
+		foreach ($this->rowsOf(schemaSlug: $schema) as $event) {
 			if ($this->inWeek(value: ($event['seenAt'] ?? ''), week: [$from, $to]) === false) {
 				continue;
 			}
@@ -230,7 +264,7 @@ class WeeklyReviewNumbers {
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
 	public function readable(string $schemaSlug): bool {
-		return ($this->store->findAll(schemaSlug: $schemaSlug) !== []);
+		return ($this->rowsOf(schemaSlug: $schemaSlug) !== []);
 	}//end readable()
 
 	/**

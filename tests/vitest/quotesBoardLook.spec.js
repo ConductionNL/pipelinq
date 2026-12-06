@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The quote a salesperson makes from a lead (PqOfferte): its schemas and
+ * The quote a salesperson makes from a lead (PqQuote): its schemas and
  * its page.
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md
@@ -74,7 +74,7 @@ describe('quote page', () => {
 	})
 })
 
-describe('quote page as the PqOfferte board draws it', () => {
+describe('quote page as the PqQuote board draws it', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 
 	it('names the quote by its number and title', () => {
@@ -101,9 +101,9 @@ describe('quote page as the PqOfferte board draws it', () => {
 	})
 })
 
-describe('quote page parts as the PqOfferte board draws them', () => {
+describe('quote page parts as the PqQuote board draws them', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
-	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 	it('puts the status pill first, then the version pill', () => {
 		expect(detail.config.typePill).toMatchObject({ field: 'status' })
@@ -113,10 +113,11 @@ describe('quote page parts as the PqOfferte board draws them', () => {
 
 	it('says a draft is not sent yet, and when a sent quote went out', () => {
 		expect(detail.config.headerMeta).toBe('prices excl. VAT')
-		expect(detail.config.headerMetaWhen).toEqual([
+		// Accepted and opened-by-the-client lines lead (#4617), then draft and sent.
+		expect(detail.config.headerMetaWhen).toEqual(expect.arrayContaining([
 			{ when: { field: 'status', value: 'draft' }, text: 'not sent yet · prices excl. VAT' },
 			{ when: { field: 'sentAt', op: 'notEmpty' }, text: 'sent {sentAt|date} · prices excl. VAT' },
-		])
+		]))
 		expect(nl['not sent yet · prices excl. VAT']).toBe('nog niet verstuurd · prijzen excl. btw')
 	})
 
@@ -149,7 +150,7 @@ describe('quote page parts as the PqOfferte board draws them', () => {
 })
 
 describe('the quote PDF', () => {
-	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 	it('offers "Voorbeeld pdf" beside the header actions while a template can make it', () => {
 		const action = detail.config.headerActions.find((a) => a.id === 'quote-pdf')
@@ -171,7 +172,7 @@ describe('the quote PDF', () => {
 })
 
 describe('the quote form, line names and the VAT rate', () => {
-	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 	const part = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/register.d/99-zzzzz-quote-name-and-vat-rate.json'), 'utf8')).components.schemas
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 
@@ -205,7 +206,7 @@ describe('the quote form, line names and the VAT rate', () => {
 })
 
 describe('the Product cell of a line without a name', () => {
-	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 	it('reads the line\'s name, else the linked product\'s name, else its description, with the kind under it', () => {
 		const product = detail.config.widgets.find((w) => w.id === 'quote-lines').content.columns[0]
@@ -220,10 +221,10 @@ describe('the Product cell of a line without a name', () => {
 	})
 })
 
-describe('the quote page leftovers against PqOfferte', () => {
+describe('the quote page leftovers against PqQuote', () => {
 	const widget = (id) => detail.config.widgets.find((w) => w.id === id)
 	const cell = (id) => detail.config.layout.find((item) => item.widgetId === id)
-	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/nl.json'), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
 
 	it('gives the quote card room for all eight fields, so none fold away', () => {
 		expect(widget('quote-facts').content.include).toHaveLength(8)

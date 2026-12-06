@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassaAudit: an opened audit row is a 360px card beside the list,
+ * Board PqPointOfSaleAudit: an opened audit row is a 360px card beside the list,
  * and its sections are as tall as what they say rather than fixed rows.
  *
  * @spec openspec/specs/pos-audit-record-side-card/spec.md#requirement-an-opened-audit-entry-is-the-side-card-the-board-draws

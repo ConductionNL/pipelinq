@@ -145,7 +145,7 @@ describe('POS tender types', () => {
 		const wrapper = mount(PosTenderTypeList, mountOptions)
 		await flushPromises()
 
-		// One table row per tender type, as the board draws it (pl2 PqBeheerKassa),
+		// One table row per tender type, as the board draws it (pl2 PqAdminPointOfSale),
 		// sorted and filtered from its own heads.
 		const table = wrapper.get('[data-stub="CnDataTable"]')
 		expect(table.attributes('data-filterable')).toBe('true')

@@ -5,7 +5,7 @@ const webpack = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const { VueLoaderPlugin } = require('vue-loader')
-const { appVersionDefine } = require('@conduction/nextcloud-vue/webpack')
+const { appVersionDefine, LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
 const { readInfoXmlVersion } = require('./scripts/readInfoXmlVersion.js')
 
 // ⚠️ `node-polyfill-webpack-plugin` and `terser-webpack-plugin` are BUILD-TIME
@@ -60,39 +60,61 @@ webpackConfig.entry = {
 		import: path.join(__dirname, 'src', 'settings.js'),
 		filename: appId + '-settings.js',
 	},
+	// The six widget registrars: "l10n" in the file name makes Nextcloud add no
+	// catalogue with them (src/mountDashboardWidget.js loads it when a widget is drawn).
 	dealsOverviewWidget: {
 		import: path.join(__dirname, 'src', 'dealsOverviewWidget.js'),
-		filename: appId + '-dealsOverviewWidget.js',
+		filename: appId + '-dealsOverviewWidget-l10nOnDemand.js',
 	},
 	myLeadsWidget: {
 		import: path.join(__dirname, 'src', 'myLeadsWidget.js'),
-		filename: appId + '-myLeadsWidget.js',
+		filename: appId + '-myLeadsWidget-l10nOnDemand.js',
 	},
 	recentActivitiesWidget: {
 		import: path.join(__dirname, 'src', 'recentActivitiesWidget.js'),
-		filename: appId + '-recentActivitiesWidget.js',
+		filename: appId + '-recentActivitiesWidget-l10nOnDemand.js',
 	},
 	findClientWidget: {
 		import: path.join(__dirname, 'src', 'findClientWidget.js'),
-		filename: appId + '-findClientWidget.js',
+		filename: appId + '-findClientWidget-l10nOnDemand.js',
 	},
 	startRequestWidget: {
 		import: path.join(__dirname, 'src', 'startRequestWidget.js'),
-		filename: appId + '-startRequestWidget.js',
+		filename: appId + '-startRequestWidget-l10nOnDemand.js',
 	},
 	createLeadWidget: {
 		import: path.join(__dirname, 'src', 'createLeadWidget.js'),
-		filename: appId + '-createLeadWidget.js',
+		filename: appId + '-createLeadWidget-l10nOnDemand.js',
 	},
 	portal: {
 		import: path.join(__dirname, 'src', 'portal.js'),
 		filename: appId + '-portal.js',
+	},
+	// requests-web-chat-and-bot: the line a website pastes, and the chat window
+	// it frames. Both stand alone (no shared chunks, see splitChunks below): the
+	// embed runs on somebody else's page, the window in a frame of it.
+	webChat: {
+		import: path.join(__dirname, 'src', 'webChat', 'embed.js'),
+		filename: appId + '-web-chat.js',
+	},
+	webChatWindow: {
+		import: path.join(__dirname, 'src', 'webChat', 'window.js'),
+		filename: appId + '-web-chat-window.js',
 	},
 	// The Outlook add-in's task pane (contact-moments-mail-add-in). Plain DOM,
 	// no Vue: it runs inside Outlook, outside the Nextcloud shell.
 	mailAddIn: {
 		import: path.join(__dirname, 'src', 'mailAddIn.js'),
 		filename: appId + '-mailAddIn.js',
+	},
+	// On Mail's page: offers pipelinq's New ticket / New lead dialogs to
+	// OpenRegister's Mail panel (mail-new-ticket-or-lead). Tiny on purpose;
+	// the dialog itself is an on-demand chunk.
+	mailCreateDialog: {
+		import: path.join(__dirname, 'src', 'mail-create-dialog.js'),
+		// "l10n" in the name: Nextcloud adds no pipelinq catalogue to Mail's page
+		// with it; a dialog loads it when it opens.
+		filename: appId + '-mail-create-dialog-l10nOnDemand.js',
 	},
 }
 
@@ -236,11 +258,20 @@ webpackConfig.resolve.fallback = {
 // mean each widget's `Util::addScript` PHP call can reference the chunk
 // directly without a manifest. The vendor chunk is loaded once and cached
 // across every widget/page in the app.
+// Entries whose pages load no shared chunk: the web chat embed runs on somebody
+// else's page and its window in a frame of it; the Outlook add-in's task pane
+// (templates/mail-add-in.php) loads its own bundle only; on Nextcloud Mail's
+// page only the mailCreateDialog entry is loaded (its @nextcloud/l10n import
+// resolves to nextcloud-vue's lean module, which -shared-nc-vue would take).
+const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn', 'mailCreateDialog']
+
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
 	splitChunks: {
 		...(webpackConfig.optimization?.splitChunks || {}),
-		chunks: 'all',
+		// The web chat entries and the Outlook add-in stand alone: their pages
+		// load no shared chunk.
+		chunks: (chunk) => !STANDALONE_ENTRIES.includes(chunk.name),
 		cacheGroups: {
 			default: false,
 			defaultVendors: false,
@@ -251,8 +282,12 @@ webpackConfig.optimization = {
 				// eager chunk and destroying the code-splitting they exist for —
 				// nc-vue's RVO icon set (~1.9 MB) landed here in full, loaded on
 				// every page, instead of being fetched when its picker tab is
-				// opened. 'initial' leaves async imports in their own chunks.
-				chunks: 'initial',
+				// opened. Initial chunks leave async imports in their own chunks;
+				// withLeanBundles (below) narrows this function to initial chunks.
+				// A string 'initial' here would also take the standalone entries:
+				// the add-in's bundle then waited for -shared-nc-vue, which its
+				// task pane never loads, and the pane stayed on "Loading…".
+				chunks: (chunk) => !STANDALONE_ENTRIES.includes(chunk.name),
 				test: /[\\/]node_modules[\\/](@nextcloud[\\/]vue|@conduction[\\/]nextcloud-vue)[\\/]/,
 				priority: 30,
 				reuseExistingChunk: true,
@@ -272,27 +307,30 @@ webpackConfig.optimization = {
 }
 
 if (!isDev) {
-	// Minify with esbuild instead of Terser in production. Terser parses every
-	// chunk into a full JS AST held in the Node heap and runs `CPU cores - 1`
-	// parallel workers; across these large entrypoints the build peaked at ~12 GB
-	// in ~33s. esbuild minifies in native (Go) code with a tiny heap footprint and
-	// is ~10-100x faster, at the cost of only ~1-2% larger output. We reuse
-	// terser-webpack-plugin purely as the wiring and swap its engine to the
-	// built-in esbuild minifier.
+	// Minify with swc in production. Terser parsed every chunk in JavaScript and
+	// cost minutes and gigabytes here; esbuild (used until 25 Nov 2026) is fast
+	// but its transform API never removes unused declarations, so webpack's
+	// unused-export marking was thrown away and every library shipped whole:
+	// all 7,447 @mdi/js icons sat in the main chunk and in each dashboard-widget
+	// entry because @nextcloud/dialogs imports a handful of them by name. swc
+	// minifies in native code AND drops what webpack marked unused (main
+	// 7.2 MB -> 4.4 MB, a widget entry 4.7 MB -> 1.9 MB, all js 67 -> 43 MB;
+	// PERF-HANDOFF pipelinq main bundle). Legal comments (/*! ..., @license,
+	// @preserve) stay in the bundle, as before, so the MIT/AGPL attribution
+	// our dependencies require ships with the code.
 	webpackConfig.optimization.minimizer = [
 		new TerserPlugin({
-			minify: TerserPlugin.esbuildMinify,
-			// esbuild parallelizes internally (in Go), so terser-webpack-plugin's
-			// default `cpus-1` Node worker processes only add memory overhead.
-			// Disabling them lowers peak build RAM with no real speed cost.
+			minify: TerserPlugin.swcMinify,
+			// swc parallelizes internally; terser-webpack-plugin's worker
+			// processes would only add memory.
 			parallel: false,
-			// esbuild minify options (NOT terserOptions). Keep legal/license
-			// comments at end-of-file so MIT/AGPL attribution required by our
-			// deps survives minification. (esbuild's sidecar-emitting 'linked'
-			// mode is unavailable here — terser-webpack-plugin drives esbuild via
-			// its transform API, which rejects 'linked'/'external'.)
+			extractComments: false,
 			terserOptions: {
-				legalComments: 'eof',
+				compress: true,
+				mangle: true,
+				format: {
+					comments: 'some',
+				},
 			},
 		}),
 	]
@@ -303,4 +341,20 @@ if (!isDev) {
 	webpackConfig.cache = false
 }
 
-module.exports = webpackConfig
+// nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which every page
+// loading the -shared-nc-vue chunk links (templates/index.php, portal.php,
+// settings/admin.php, AbstractPipelinqWidget::load()) instead of the bundles
+// inserting ~1.1 MB of CSS text: a linked sheet stays parsed between page
+// loads. The library's plugin copies the file '@conduction/nextcloud-vue/css/index.css'
+// @imports, the same file the copy that lived here wrote.
+webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// Applied last, after the rules and splitChunks above (PERF-HANDOFF pipelinq
+// main bundle). It narrows every cache group that would also take async chunks
+// to initial chunks: the `vendor` group inherited the "every entry but the web
+// chat" function above, so modules only an import() needs could land in the
+// chunk every page loads. It also marks @nextcloud/vue's index free of side
+// effects (one named import no longer keeps every component it lists), reads
+// the body style tokens once per page in NcSelect / NcSelectUsers /
+// NcProgressBar, and turns css-loader's source maps off.
+module.exports = withLeanBundles(webpackConfig)

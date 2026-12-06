@@ -16,7 +16,7 @@
  * number than the app does, and a string without a translation is shown in
  * English. So every one of those is held here.
  *
- * @spec openspec/changes/simple-contact-dashboard/specs/kcc-werkplek/spec.md
+ * @spec openspec/specs/kcc-werkplek/spec.md
  */
 
 import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest.js'
@@ -174,8 +174,8 @@ describe('the declared item counts the tickets the dashboard card picks from', (
 describe('every text of the declaration is translated', () => {
 	// LaunchPad translates with THIS app's catalogues, on the server.
 	const catalogues = {
-		en: readJson('l10n', 'en.json').translations,
-		nl: readJson('l10n', 'nl.json').translations,
+		en: readJson('l10n', 'source', 'en.json').translations,
+		nl: readJson('l10n', 'source', 'nl.json').translations,
 	}
 
 	it('has the title, the reason and the action label in English and in Dutch', () => {

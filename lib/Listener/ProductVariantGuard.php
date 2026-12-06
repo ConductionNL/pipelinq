@@ -17,7 +17,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/tasks.md#task-29.1
+ * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-29.1
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IL10N;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+ * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
  */
 class ProductVariantGuard implements IEventListener {
 	/**
@@ -65,7 +65,7 @@ class ProductVariantGuard implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
+	 * @spec openspec/specs/product-catalog/spec.md#requirement-a-product-keeps-attributes-and-variants-with-their-own-code-and-price
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {

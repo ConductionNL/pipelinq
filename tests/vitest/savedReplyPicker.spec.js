@@ -21,6 +21,8 @@ const storeMock = vi.hoisted(() => ({
 }))
 const stateMock = vi.hoisted(() => ({ statuses: {} }))
 
+const bookingLinkMock = vi.hoisted(() => ({ fetchBookingLink: vi.fn() }))
+vi.mock('../../src/services/bookingLinkApi.js', () => bookingLinkMock)
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({
@@ -73,7 +75,7 @@ vi.mock('@nextcloud/vue', () => ({
 
 globalThis.t = (app, text) => text
 
-const { composeUrl, fillPlaceholders, repliesForChannel } =
+const { composeUrl, fillPlaceholders, needsBookingLink, repliesForChannel } =
 	await import('../../src/services/savedReplies.js')
 const { default: SavedReplyPicker } =
 	await import('../../src/components/SavedReplyPicker.vue')
@@ -193,6 +195,56 @@ describe('SavedReplyPicker', () => {
 			['Dear Jan de Vries, we are open until five.'],
 			['Bedankt, Pieter Jansen'],
 		])
+	})
+})
+
+describe('the agent\'s booking link in a reply (board PqBookingLink)', () => {
+	const linkReply = {
+		id: 'r5',
+		title: 'Pick a moment',
+		body: 'Dear {{contact.name}}, pick a moment that suits you: {{agent.bookingLink}}',
+		channels: ['portal', 'email'],
+	}
+
+	beforeEach(() => {
+		storeMock.fetchCollection.mockReset()
+		storeMock.fetchCollection.mockResolvedValue([...replies, linkReply])
+		bookingLinkMock.fetchBookingLink.mockReset()
+	})
+
+	it('knows which replies name the link, and fills a camel-case placeholder', () => {
+		expect(needsBookingLink(linkReply.body)).toBe(true)
+		expect(needsBookingLink('{{ agent.bookingLink }}')).toBe(true)
+		expect(needsBookingLink(replies[0].body)).toBe(false)
+		expect(fillPlaceholders('Here: {{agent.bookingLink}}', { 'agent.bookingLink': 'https://x/book/T' })).toBe('Here: https://x/book/T')
+	})
+
+	it('fills the agent\'s own link into the reply on a ticket', async () => {
+		bookingLinkMock.fetchBookingLink.mockResolvedValue({ pageUrl: 'https://cloud.example/index.php/apps/pipelinq/book/T1' })
+		const wrapper = mount(SavedReplyPicker, { props: { channel: 'portal', values: { 'contact.name': 'Sanne Visser' } } })
+		await flushPromises()
+
+		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', linkReply)
+		await flushPromises()
+
+		expect(bookingLinkMock.fetchBookingLink).toHaveBeenCalledTimes(1)
+		expect(wrapper.emitted('pick')).toEqual([
+			['Dear Sanne Visser, pick a moment that suits you: https://cloud.example/index.php/apps/pipelinq/book/T1'],
+		])
+	})
+
+	it('reads no link for a reply that does not name it, and keeps the placeholder when the link cannot be read', async () => {
+		bookingLinkMock.fetchBookingLink.mockRejectedValue(new Error('503'))
+		const wrapper = mount(SavedReplyPicker, { props: { channel: 'email' } })
+		await flushPromises()
+
+		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', replies[0])
+		expect(bookingLinkMock.fetchBookingLink).not.toHaveBeenCalled()
+
+		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', linkReply)
+		await flushPromises()
+
+		expect(wrapper.emitted('pick')[1]).toEqual(['Dear {{contact.name}}, pick a moment that suits you: {{agent.bookingLink}}'])
 	})
 })
 

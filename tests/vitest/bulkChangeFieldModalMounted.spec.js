@@ -21,7 +21,7 @@ const http = vi.hoisted(() => ({
 	post: vi.fn(),
 }))
 const bus = vi.hoisted(() => ({ emit: vi.fn() }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
+const toasts = vi.hoisted(() => ({ showError: vi.fn(), showInfo: vi.fn(), showSuccess: vi.fn() }))
 const schemaFetch = vi.hoisted(() => vi.fn())
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
@@ -77,6 +77,7 @@ vi.mock('@nextcloud/vue', async () => ({
 vi.mock('@conduction/nextcloud-vue', async () => ({
 	CnDialog: await standIn('CnDialog'),
 	CnStatusBadge: await standIn('CnStatusBadge'),
+	dispatchObjectsChanged: vi.fn(),
 }))
 
 const BulkChangeFieldModal = (await import('../../src/modals/BulkChangeFieldModal.vue')).default
@@ -231,7 +232,10 @@ describe('preview and confirm', () => {
 	})
 
 	it('shows the counts after Preview and commits on Confirm', async () => {
-		http.get.mockResolvedValue({ data: { '@self': { register: 3, schema: 4 } } })
+		// The scope read answers the object; the read after the commit answers the settled job.
+		http.get.mockImplementation((url) => Promise.resolve(/\/bulk-jobs\/\d+$/.test(url)
+			? { data: { state: 'completed', counts: { applied: 1 } } }
+			: { data: { '@self': { register: 3, schema: 4 } } }))
 		http.post
 			.mockResolvedValueOnce({ data: { id: 11, processed: { counts: { applied: 1, skipped: 1 } } } })
 			.mockResolvedValueOnce({ data: { id: 11, state: 'applied' } })

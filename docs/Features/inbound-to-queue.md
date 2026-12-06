@@ -59,15 +59,14 @@ Example: the rule "sender domain `kadaster.nl` sets category Registratie and pri
 
 ## What the social half waits on
 
-Facebook and Instagram messages are read every five minutes from each connected Facebook page and Instagram business account, through OpenRegister's credential broker. Two things outside Pipelinq have to happen first:
+Facebook and Instagram messages are read every five minutes from each connected Facebook page and Instagram business account, through OpenRegister's credential broker. OpenRegister's credential broker allows the conversations read (`GET /{version}/{id}/conversations`) on its Meta provider since OpenRegister 1.14.0. One thing outside Pipelinq still has to happen:
 
-- Meta has to approve the permissions `pages_messaging` and `instagram_manage_messages` for the app the accounts are connected through.
-- The broker's Meta provider has to allow the conversations read (`GET /{version}/{id}/conversations`).
+- Meta has to approve the permissions `pages_messaging` and `instagram_manage_messages` for the app the accounts are connected through (App Review). Once Meta approves them, an administrator adds both to the broker's Meta provider scopes and reconnects the accounts.
 
-Until then the read is refused. The account keeps a messaging status of its own, apart from its posting status, with the reason, so an account that posts fine is not marked as broken because its messages cannot be read yet.
+Until then Meta refuses the read, and the Social accounts page shows "Messages: waiting on Meta" with the reason. The account keeps a messaging status of its own, apart from its posting status, with the reason, so an account that posts fine is not marked as broken because its messages cannot be read yet.
 
 ## Related files
 
-- Spec: `openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md`
-- Design: `openspec/changes/requests-inbound-to-queue/design.md`
-- Tasks: `openspec/changes/requests-inbound-to-queue/tasks.md`
+- Spec: `openspec/specs/inbound-ticket-intake/spec.md`
+- Design: `openspec/changes/archive/2026-12-04-requests-inbound-to-queue/design.md`
+- Tasks: `openspec/changes/archive/2026-12-04-requests-inbound-to-queue/tasks.md`

@@ -48,10 +48,11 @@ class StageLimitGuardTest extends TestCase {
 	 *
 	 * @param int $inStage How many items the count answers per mapped schema.
 	 * @param array<int, array<string, string>> $mappings The pipeline's propertyMappings.
+	 * @param array<string, mixed>              $extra    More fields of the pipeline.
 	 *
 	 * @return StageLimitGuard The guard.
 	 */
-	private function guard(int $inStage, array $mappings = [['schemaSlug' => 'lead', 'columnProperty' => 'stage']]): StageLimitGuard {
+	private function guard(int $inStage, array $mappings = [['schemaSlug' => 'lead', 'columnProperty' => 'stage']], array $extra = []): StageLimitGuard {
 		$this->counted = [];
 		$counted = &$this->counted;
 
@@ -66,7 +67,7 @@ class StageLimitGuardTest extends TestCase {
 					['name' => 'Proposal', 'order' => 2, 'maxItems' => 8],
 					['name' => 'Won', 'order' => 3, 'isClosed' => true, 'maxItems' => 1],
 				],
-			]
+			] + $extra
 		);
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
@@ -225,4 +226,46 @@ class StageLimitGuardTest extends TestCase {
 		$this->assertSame('request', $this->counted[1]['ticketType']);
 		$this->assertSame('s-ticket', $this->counted[1]['schema']);
 	}//end testCountsAcrossEveryMappedType()
+	/**
+	 * A pipeline without propertyMappings boards leads and requests on its
+	 * stages, so a lead moved into its full stage is refused (found live: such
+	 * a pipeline let a third lead into a stage of two).
+	 *
+	 * @return void
+	 */
+	public function testAnUnscopedPipelineLimitsLeadsAndRequests(): void {
+		$guard = $this->guard(inStage: 4, mappings: []);
+
+		$event = new ObjectUpdatingEvent(
+			newObject: $this->entity(schema: 's-lead', data: ['pipeline' => 'p-1', 'stage' => 'Proposal']),
+			oldObject: $this->entity(schema: 's-lead', data: ['pipeline' => 'p-1', 'stage' => 'New'])
+		);
+		$guard->handle(event: $event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'Stage Proposal is full (8 of 8)', actual: $event->getErrors()['message']);
+		$this->assertSame(expected: 's-lead', actual: $this->counted[0]['schema']);
+		$this->assertSame(expected: 'request', actual: $this->counted[1]['ticketType']);
+	}//end testAnUnscopedPipelineLimitsLeadsAndRequests()
+
+	/**
+	 * A pipeline without propertyMappings but with a legacy entityType counts that type only.
+	 *
+	 * @return void
+	 */
+	public function testALegacyEntityTypeScopesTheCount(): void {
+		$guard = $this->guard(inStage: 8, mappings: [], extra: ['entityType' => 'lead']);
+
+		$event = new ObjectCreatingEvent(object: $this->entity(schema: 's-lead', data: ['pipeline' => 'p-1', 'stage' => 'Proposal']));
+		$guard->handle(event: $event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertCount(expectedCount: 1, haystack: $this->counted);
+
+		$ticket = new ObjectCreatingEvent(
+			object: $this->entity(schema: 's-ticket', data: ['pipeline' => 'p-1', 'stage' => 'Proposal', 'ticketType' => 'request'])
+		);
+		$guard->handle(event: $ticket);
+		$this->assertFalse(condition: $ticket->isPropagationStopped());
+	}//end testALegacyEntityTypeScopesTheCount()
 }//end class

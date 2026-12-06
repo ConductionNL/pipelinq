@@ -95,6 +95,19 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the contract MUST become `renewed`
 - AND a successor contract MUST exist with status `draft`, startDate 2027-07-01, and predecessorContractRef pointing at the renewed contract
 
+#### Scenario: Renewing from the action list drafts the successor once
+
+- GIVEN an `expiring` contract whose renewal lead is won
+- WHEN a colleague runs the `renew` move from OpenRegister's action list, or the engine reconciles it
+- THEN the contract MUST become `renewed`
+- AND exactly one successor contract MUST name it as predecessorContractRef, however many of those paths ran
+
+#### Scenario: Renew and cancel keep their conditions in the lifecycle
+
+- GIVEN a contract whose renewal lead is not won, or a cancel without a cancellationReason
+- WHEN the `renew` or `cancel` move is run through OpenRegister
+- THEN the move MUST be refused with the lifecycle's message, and nothing MUST be drafted
+
 #### Scenario: Lost renewal churns the contract
 
 - GIVEN an `expiring` contract whose renewal lead is marked lost
@@ -131,7 +144,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 
 ### Requirement: Recurring Revenue Roll-Up
 
-The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the dashboard, the client view, and a recurring-revenue block in pipeline insights.
+The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the client view and a recurring-revenue block in pipeline insights. The dashboard tile does not use this roll-up: it reads the run-rate from shillinq (see MRR KPI Card; dashboard leg removed by change recurring-revenue-runrate-widget).
 
 **Feature tier**: MVP
 
@@ -158,36 +171,49 @@ The system MUST compute recurring-revenue metrics from `active` and `expiring` c
 
 ### Requirement: MRR KPI Card
 
-The main dashboard MUST include an MRR KPI card showing current MRR and ARR, computed by the recurring-revenue roll-up over active + expiring contracts.
+The main dashboard MUST include a recurring-revenue KPI tile that shows the recurring **run-rate**
+— the point-in-time sum of the monthly-normalized value of every active recurring sales order line
+— read directly from OpenRegister as a plain `type: "stat"` aggregation, NOT a local run-rate
+roll-up over pipelinq `contract` objects. The tile's `source` MUST be the standard OpenRegister
+aggregation shape `{ register: "shillinq", schema: "SalesOrderLine", metric: "sum", field:
+"monthValue", filter: { nature: "RECURRING" } }`, where `monthValue` is shillinq's declarative
+monthly-normalized recurring amount (0 for one-off lines). The tile MUST keep
+`requiresApp: "shillinq"` and show the "Install shillinq" call-to-action when shillinq is absent.
+The tile MUST NOT depend on any bespoke pipelinq widget component or on
+`src/services/recurringRevenue.js`, and MUST NOT call any custom recognition endpoint — the figure
+is a plain cross-app OpenRegister read.
 
 **Feature tier**: MVP
+
+#### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+
+- GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
+- WHEN the commercial dashboard loads
+- THEN the recurring-revenue tile MUST aggregate `SUM(monthValue)` over `SalesOrderLine` filtered
+  to `nature == "RECURRING"` from the `shillinq` OpenRegister register
+- AND MUST display that run-rate formatted as EUR currency
+
+#### Scenario: shillinq absent shows the install CTA
+
+- GIVEN shillinq is not installed
+- WHEN the dashboard loads
+- THEN the recurring-revenue tile MUST show the "Install shillinq" call-to-action
+- AND MUST NOT display a locally-computed run-rate number
+
+#### Scenario: No recurring order lines yet shows an empty figure
+
+- GIVEN shillinq is installed but no recurring `SalesOrderLine` rows exist in its register
+- WHEN the dashboard loads
+- THEN the tile MUST display €0 (the true aggregate)
+- AND MUST NOT fall back to a locally-computed `contract`-based number
 
 #### Scenario: MRR card reflects contract changes
 
-- GIVEN a dashboard showing MRR €2,000
-- WHEN a new €500/month contract is activated
-- THEN the MRR card MUST show €2,500 on next load
+- GIVEN the recurring-revenue tile shows a run-rate of €2,000
+- WHEN a new recurring contract of €500 per month becomes active as a recurring `SalesOrderLine` in shillinq
+- THEN the tile MUST show €2,500 on next load
 
 ---
-
-### Requirement: Renewals Due Widget
-
-The main dashboard MUST include a "Renewals due" widget listing `expiring` contracts ordered by endDate, each deep-linking to the contract detail view, with an empty state when no contracts are in their renewal window.
-
-**Feature tier**: MVP
-
-#### Scenario: Expiring contracts listed by urgency
-
-- GIVEN three `expiring` contracts with different end dates
-- WHEN the dashboard loads
-- THEN the widget MUST list them ordered by soonest endDate first
-- AND clicking an entry MUST open that contract's detail view
-
-#### Scenario: Renewals widget empty state
-
-- GIVEN no contracts in their renewal window
-- WHEN the dashboard loads
-- THEN the widget MUST show an explanatory empty state instead of an empty list
 
 ### Requirement: Contract-to-Invoicing Handoff Emit
 
@@ -234,3 +260,26 @@ The contract's Overview SHALL show the billing fields (period, value per period,
 - GIVEN CON-2026-0031 with invoice reference INV-2026-0187, sent on 2 January 2026 by Pieter Jansen
 - WHEN its page opens
 - THEN Facturering shows INV-2026-0187 with a copy button and "Op 2 januari 2026 naar facturering gestuurd door Pieter Jansen"
+
+### Requirement: A won lead can be turned into a numbered contract
+
+The system SHALL let a user create a contract from a won lead, carrying over the lead's client and value and giving the contract a contract number of its own.
+
+#### Scenario: Creating a contract from a won deal
+
+- GIVEN a lead in a won stage
+- WHEN a user chooses Create contract on it
+- THEN a draft contract exists with the lead's client and value
+- AND it has a new unique contract number and refers to the lead
+
+### Requirement: Marking a contract renewed drafts next term's contract
+
+When a user moves a contract to `renewed`, the system SHALL draft the successor contract in the same step. The draft SHALL have the same client, lines, interval and value, start the day after the current contract ends, and point back to it.
+
+#### Scenario: Renewing a yearly contract
+- GIVEN contract C-2026-004 for client Acme ends on 31 December 2026
+- WHEN the account manager moves it to Renewed
+- THEN a draft contract for Acme exists that starts on 1 January 2027
+- AND it has the same lines, interval and value as C-2026-004
+- AND it names C-2026-004 as its predecessor
+- @e2e exclude covered by PHPUnit `ContractServiceTest` over the successor draft

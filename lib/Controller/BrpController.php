@@ -62,6 +62,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 use Throwable;
 
 /**
@@ -274,7 +275,7 @@ class BrpController extends Controller {
 	private function purposeRefusal(string $actor, LookupQuery $query): JSONResponse|null {
 		if ($query->hasPurpose() === false) {
 			$this->auditRefusal(actor: $actor, query: $query, outcome: 'refused-missing-purpose', responseCode: Http::STATUS_BAD_REQUEST);
-			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('Verzoekreden en doelbinding zijn verplicht.'));
+			return $this->badLookupRequest(errorCode: 'doelbinding-missing', message: $this->l10n->t('A request reason and a purpose binding are required.'));
 		}
 
 		return null;
@@ -327,7 +328,7 @@ class BrpController extends Controller {
 		return new JSONResponse(
 			[
 				'errorCode' => 'unauthorized',
-				'errorMessage' => $this->l10n->t('U bent niet bevoegd voor deze lookup.'),
+				'errorMessage' => $this->l10n->t('You are not authorised for this lookup.'),
 			],
 			Http::STATUS_FORBIDDEN
 		);
@@ -482,6 +483,7 @@ class BrpController extends Controller {
 	/**
 	 * A BRP answer as a person to cache: meta keys removed, BSN hashed, links set.
 	 *
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/tasks.md#task-4.2
 	 * @param array<string, mixed> $remote The BRP answer.
 	 * @param LookupQuery          $query  The lookup.
 	 *
@@ -493,9 +495,14 @@ class BrpController extends Controller {
 		unset($remote['_correlationId'], $remote['_responseDurationMs'], $remote['_responseStatus']);
 
 		$remote['bsnHash'] = BsnValidationService::hash($query->rawBsn);
-		// Back-filled once the lookup verzoek is saved.
-		$remote['lookupRequestId'] = '';
-		$remote['gekoppeldContact'] = $query->links->contactId;
+		// `lookupRequestId` is back-filled once the lookup verzoek is saved,
+		// and `gekoppeldContact` is set only when the lookup names a contact:
+		// both are uuids, so an empty string would make the cache write fail.
+		unset($remote['lookupRequestId'], $remote['gekoppeldContact']);
+		if ($query->links->contactId !== '') {
+			$remote['gekoppeldContact'] = $query->links->contactId;
+		}
+
 		return $remote;
 	}//end remotePerson()
 
@@ -586,7 +593,7 @@ class BrpController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#scenario-without-integriq-a-lookup-fails-and-says-why
 	 */
 	private function lookupResponse(PersonFetch $fetch, string $requestUuid): JSONResponse {
 		$outcome = $fetch->result->outcome;
@@ -594,7 +601,7 @@ class BrpController extends Controller {
 			return new JSONResponse(
 				[
 					'errorCode' => 'not-found',
-					'errorMessage' => $this->l10n->t('BSN niet aangetroffen in BRP — controleer invoer.'),
+					'errorMessage' => $this->l10n->t('BSN not found in the BRP; check the input.'),
 					'responseInCache' => false,
 					'lookupRequestId' => $requestUuid,
 				],
@@ -605,7 +612,7 @@ class BrpController extends Controller {
 		if ($outcome === 'error' || $outcome === 'timeout') {
 			// Without a working integriq source the message names integriq
 			// (brp-monitor-moves-to-integriq); otherwise the BRP is down.
-			$message = $this->l10n->t('BRP momenteel niet bereikbaar — probeer over enkele minuten opnieuw.');
+			$message = $this->l10n->t('The BRP cannot be reached right now; try again in a few minutes.');
 			if ($fetch->result->responseCode === HaalCentraalClientInterface::NO_SOURCE_STATUS) {
 				$message = $this->l10n->t('BRP lookups go through integriq. Ask your administrator to set up the BRP connection there.');
 			}
@@ -731,8 +738,7 @@ class BrpController extends Controller {
 			[
 				'error' => $this->l10n->t('Address reveal could not be recorded'),
 				'errorMessage' => $this->l10n->t(
-					'De onthulling kon niet worden vastgelegd in het BSN-auditlogboek. '
-					. 'Het adres is daarom niet getoond.'
+					'The reveal could not be recorded in the BSN audit log, so the address is not shown.'
 				),
 			],
 			Http::STATUS_INTERNAL_SERVER_ERROR
@@ -781,7 +787,7 @@ class BrpController extends Controller {
 			return new JSONResponse(
 				[
 					'errorCode' => 'unauthorized',
-					'errorMessage' => $this->l10n->t('U bent niet bevoegd voor deze actie.'),
+					'errorMessage' => $this->l10n->t('You are not authorised for this action.'),
 				],
 				Http::STATUS_FORBIDDEN
 			);
@@ -817,7 +823,7 @@ class BrpController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function recordOptOut(
-		#[\SensitiveParameter]
+		#[SensitiveParameter]
 		string $rawBsn,
 		string $actor,
 		mixed $note,

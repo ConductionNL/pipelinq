@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqTaak as configuration: the subject names the task, kind and
+ * Board PqTask as configuration: the subject names the task, kind and
  * status are coloured pills, Call dials the callback number and leads while
  * the task is open, the next step reads per stage, and the task sits in an
  * Overview tab beside History with the related records aside.
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const config = manifest.pages.find((p) => p.id === 'TaskDetail').config
 
 describe('task page', () => {

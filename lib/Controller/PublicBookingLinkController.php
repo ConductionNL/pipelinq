@@ -21,7 +21,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IRequest;
 /**
  * List and book the free slots behind a booking link.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 class PublicBookingLinkController extends Controller {
 
@@ -87,7 +87,7 @@ class PublicBookingLinkController extends Controller {
 	 *
 	 * @return JSONResponse `date` and `slots` (start and end per slot), or 404 for a link nobody holds.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -114,14 +114,14 @@ class PublicBookingLinkController extends Controller {
 	 *
 	 * @return JSONResponse `outcome`: 201 booked, 400 invalid, 404 unknown link, 409 not free, 503 no calendar.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-34.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-34.1
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 300)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function book(string $token, string $start = '', string $name = '', string $email = ''): JSONResponse {
-		$outcome = $this->bookings->book(token: $token, start: $start, name: $name, email: $email);
+		$outcome = $this->bookings->book(token: $token, start: $start, booker: ['name' => $name, 'email' => $email]);
 		$response = new JSONResponse(['outcome' => $outcome], (self::STATUS[$outcome] ?? Http::STATUS_INTERNAL_SERVER_ERROR));
 		if ($outcome === BookingLinkService::UNKNOWN_LINK) {
 			$response->throttle(['action' => self::THROTTLE_ACTION]);

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The appointment a letter reads (PqBriefOpstellen's Afspraak field): the
+ * The appointment a letter reads (PqComposeLetter's Afspraak field): the
  * client's next one that still stands, the one on the letter's ticket first.
  *
  * @spec openspec/specs/client-letters/spec.md#requirement-a-letter-reads-the-clients-appointment

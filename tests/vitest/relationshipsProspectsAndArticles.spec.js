@@ -33,7 +33,7 @@ vi.mock('@nextcloud/dialogs', () => ({
 	showError: (m) => toasts.push(['error', m]),
 	showSuccess: (m) => toasts.push(['success', m]),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton'), NcEmptyContent: stub('NcEmptyContent'), NcLoadingIcon: stub('NcLoadingIcon'), NcNoteCard: stub('NcNoteCard'), NcSelect: stub('NcSelect') }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton'), NcEmptyContent: stub('NcEmptyContent'), NcLoadingIcon: stub('NcLoadingIcon'), NcNoteCard: stub('NcNoteCard'), NcSelect: stub('NcSelect'), NcTextField: stub('NcTextField') }))
 const openRowTarget = vi.fn()
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDetailCard: stub('CnDetailCard'),

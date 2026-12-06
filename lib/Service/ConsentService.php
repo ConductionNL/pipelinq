@@ -139,7 +139,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @return bool True if sending is allowed.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function canSend(string $contactId, string $channel, string $address = '', ?string $inReplyTo = null): bool {
 		if ($contactId === '' || $channel === '') {
@@ -188,7 +188,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @return bool True only when the latest record is `opted-in`.
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function canSendBusinessInitiated(string $contactId, string $channel, string $address = ''): bool {
 		if ($contactId === '' || $channel === '') {
@@ -230,7 +230,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @return string `opted-in` / `opted-out` / `unknown`.
 	 *
 	 * @spec openspec/specs/outbound-messaging/spec.md#requirement-req-om-005-consent-gating-and-recording
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
 	 * @spec openspec/specs/consent-in-integriq/spec.md#requirement-lateststate-asks-integriq-as-a-probe-req-cii-007
 	 */
 	public function latestState(string $contactId, string $channel): string {
@@ -308,7 +308,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordOptIn(
 		string $contactId,
@@ -337,7 +337,7 @@ class ConsentService implements ConsentServiceInterface {
 	 * @return array<string, mixed>|null Saved row or null on failure.
 	 *
 	 * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function recordOptOut(
 		string $contactId,
@@ -467,7 +467,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Rows.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function allRecords(): array {
 		return $this->loadRecords(filters: []);
@@ -480,7 +480,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The latest per pair.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function latestPerPair(array $rows): array {
 		$pairs = [];
@@ -505,7 +505,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @return array<string, mixed> The request.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-s-consent-records-are-migrated-into-integriq-once-req-cii-001
 	 */
 	public function changeRequestFor(array $row, string $address): array {
 		$wish = new ConsentWish(
@@ -540,7 +540,7 @@ class ConsentService implements ConsentServiceInterface {
 	 *
 	 * @return array{replayed: int, failed: int} Counts.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function replayPending(string $contactId = ''): array {
 		$counts = ['replayed' => 0, 'failed' => 0];

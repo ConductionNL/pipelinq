@@ -25,6 +25,8 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Controller\XWikiController;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCA\Pipelinq\Service\XWikiService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -33,7 +35,6 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IRequest;
-use OCP\IURLGenerator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -161,11 +162,7 @@ class XWikiSearchGoldenTest extends TestCase {
 			function (string $url, array $options) use ($case): IResponse {
 				$this->calls[] = ['get' => $url, 'options' => $options];
 				$answer = ['status' => 200, 'body' => (string)($case['xml'] ?? '')];
-				if (str_contains($url, '/apps/openregister/') === true) {
-					$answer = $case['or'];
-				}
-
-				if (($answer['throw'] ?? false) === true || (str_contains($url, '/apps/openregister/') === false && ($case['xml'] ?? null) === null)) {
+				if (($case['xml'] ?? null) === null) {
 					throw new RuntimeException('http down');
 				}
 
@@ -218,15 +215,35 @@ class XWikiSearchGoldenTest extends TestCase {
 		$container->method('has')->willReturn($base !== '');
 		$container->method('get')->willReturn($manager);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
-		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example' . $path);
+		// OpenRegister's xWiki leaf, in process, answering as the case's `or` says.
+		$xwikiLinks = $this->createMock(originalClassName: XwikiLinkServiceInterface::class);
+		$xwikiLinks->method('searchPages')->willReturnCallback(
+			function (ListQuery $query) use ($case): array {
+				$this->calls[] = ['leaf' => ['search' => $query->search, 'limit' => $query->limit, 'offset' => $query->offset]];
+				$answer = $case['or'];
+				if (($answer['throw'] ?? false) === true) {
+					throw new RuntimeException('xwiki source not usable');
+				}
+
+				if ($answer['status'] !== 200) {
+					return ['unavailable' => true, 'cause' => 'upstream-service-down'];
+				}
+
+				$decoded = json_decode($answer['body'], true);
+				if (is_array($decoded) === false) {
+					return [];
+				}
+
+				return $decoded;
+			}
+		);
 
 		$service = new XWikiService(
 			clientService: $clientService,
 			appConfig: $appConfig,
 			cacheFactory: $cacheFactory,
 			container: $container,
-			urlGenerator: $urls,
+			xwikiLinks: $xwikiLinks,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 

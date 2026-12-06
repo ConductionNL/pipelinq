@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/kcc-agent-panel/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-04-kcc-agent-panel/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -43,9 +43,19 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */
 class CallEventListener implements IEventListener {
+	/**
+	 * Klantinteracties `codeSoortObjectId` values per identifier kind.
+	 */
+	private const SOORT = [
+		'bsn' => 'bsn',
+		'kvk' => 'kvk',
+		'kvk_nummer' => 'kvk',
+		'kvknummer' => 'kvk',
+	];
+
 	/**
 	 * Integriq's call event. A plain string, never imported.
 	 *
@@ -75,7 +85,7 @@ class CallEventListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
 	 */
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false) {
@@ -92,6 +102,7 @@ class CallEventListener implements IEventListener {
 					'sourceId' => ($fields['sourceId'] ?? ''),
 					'callerNumber' => ($fields['callerNumber'] ?? ''),
 					'callerName' => $this->nameOf(caller: $caller),
+					'callerIdentifiers' => $this->identifiersOf(caller: $caller),
 					'openCases' => ($fields['openCases'] ?? []),
 					'agentId' => ($fields['agentId'] ?? ''),
 					'at' => ($fields['at'] ?? ''),
@@ -123,4 +134,90 @@ class CallEventListener implements IEventListener {
 
 		return '';
 	}//end nameOf()
+
+	/**
+	 * The BSN and KVK numbers of the party integriq resolved, for the "Elsewhere" match only.
+	 *
+	 * Reads Klantinteracties `partijIdentificatoren`, nested
+	 * (`partijIdentificator.codeSoortObjectId` / `objectId`) or flat. An entry
+	 * without a kind counts by its shape: nine digits is a BSN, eight a KVK
+	 * number. Any other kind is not asked for. The mirror stores none of them.
+	 *
+	 * @param mixed $caller The resolved party, or null.
+	 *
+	 * @return array<int, array{kind: string, value: string}>
+	 *
+	 * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
+	 */
+	private function identifiersOf(mixed $caller): array {
+		$entries = [];
+		if (is_array($caller) === true && is_array($caller['partijIdentificatoren'] ?? null) === true) {
+			$entries = $caller['partijIdentificatoren'];
+		}
+
+		$found = [];
+		foreach ($entries as $entry) {
+			$identifier = $this->identifierOf(entry: $entry);
+			if ($identifier !== null) {
+				$found[$identifier['kind'] . ':' . $identifier['value']] = $identifier;
+			}
+		}
+
+		return array_values($found);
+	}//end identifiersOf()
+
+	/**
+	 * One identifier of a `partijIdentificatoren` entry, or null.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return array{kind: string, value: string}|null
+	 */
+	private function identifierOf(mixed $entry): ?array {
+		if (is_array($entry) === false) {
+			return null;
+		}
+
+		$inner = $entry;
+		if (is_array($entry['partijIdentificator'] ?? null) === true) {
+			$inner = $entry['partijIdentificator'];
+		}
+
+		$value = ($inner['objectId'] ?? null);
+		if (is_string($value) === false || preg_match('/^[0-9]{8,9}$/', $value) !== 1) {
+			return null;
+		}
+
+		$kind = $this->kindOf(soort: ($inner['codeSoortObjectId'] ?? ''), value: $value);
+		if ($kind === null) {
+			return null;
+		}
+
+		return ['kind' => $kind, 'value' => $value];
+	}//end identifierOf()
+
+	/**
+	 * The identifier kind of a `codeSoortObjectId`, or by the value's shape when it names none.
+	 *
+	 * @param mixed $soort The `codeSoortObjectId`.
+	 * @param string $value The digits.
+	 *
+	 * @return string|null bsn, kvk, or null for a kind pipelinq does not ask for.
+	 */
+	private function kindOf(mixed $soort, string $value): ?string {
+		$named = '';
+		if (is_string($soort) === true) {
+			$named = strtolower(trim($soort));
+		}
+
+		if ($named !== '') {
+			return (self::SOORT[$named] ?? null);
+		}
+
+		if (strlen($value) === 9) {
+			return 'bsn';
+		}
+
+		return 'kvk';
+	}//end kindOf()
 }//end class

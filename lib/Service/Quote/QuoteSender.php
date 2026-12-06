@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * A quote from a lead's lines, rendered, mailed and logged.
  *
- * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The orchestration touches filinq, the mailer, the ticket store and OpenRegister by design.
  */
@@ -62,6 +62,13 @@ class QuoteSender {
 	 * @var int
 	 */
 	private const LINE_LIMIT = 200;
+
+	/**
+	 * The channel of a quote reminder's contact moment.
+	 *
+	 * @var string
+	 */
+	public const REMINDER_CHANNEL = 'email';
 
 	/**
 	 * Constructor.
@@ -97,7 +104,7 @@ class QuoteSender {
 	 *
 	 * @return array{email: string, name: string, source: string}|null The recipient.
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function recipientFor(array $lead): ?array {
 		$parties = $this->parties(lead: $lead);
@@ -120,8 +127,8 @@ class QuoteSender {
 	 *
 	 * @throws QuoteRefusedException When there is no recipient, filinq cannot render, or the mail fails.
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-sent-quote-does-not-change-afterwards-req-qslice-004
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-sent-quote-does-not-change-afterwards-req-qslice-004
 	 */
 	public function send(string $leadId, array $lead, string $templateId, string $validUntil): array {
 		$parties   = $this->parties(lead: $lead);
@@ -171,6 +178,115 @@ class QuoteSender {
 	}//end send()
 
 	/**
+	 * Mail the client a reminder about a sent quote that waits for them, and
+	 * log it as an outbound contact moment on the lead (board zuidwaard/PqLead,
+	 * "Herinnering sturen"). It goes to the same address as the quote did.
+	 *
+	 * @param string               $leadId The lead id.
+	 * @param array<string, mixed> $lead   The lead, read as the caller.
+	 * @param array<string, mixed> $quote  The quote, read as the caller; sent and not accepted.
+	 *
+	 * @return array{number: string, recipient: array{email: string, name: string, source: string}, contactMomentId: string|null} What went out.
+	 *
+	 * @throws QuoteRefusedException When there is no recipient, or the mail fails.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function remind(string $leadId, array $lead, array $quote): array {
+		$parties   = $this->parties(lead: $lead);
+		$recipient = $this->quotes->recipient(contact: $parties['contact'], client: $parties['client']);
+		if ($recipient === null) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('Add an email address to the contact or the client of this lead, then send the reminder.'),
+				status: Http::STATUS_UNPROCESSABLE_ENTITY
+			);
+		}
+
+		$number = trim((string) ($quote['number'] ?? ''));
+		if ($number === '') {
+			$number = trim((string) ($quote['title'] ?? ''));
+		}
+
+		$sent = $this->mailer->sendReminder(
+			recipient: $recipient,
+			number: $number,
+			sentAt: self::day(value: $quote['sentAt'] ?? ''),
+			validUntil: self::day(value: $quote['expiresAt'] ?? '')
+		);
+		if ($sent === false) {
+			throw new QuoteRefusedException(
+				message: $this->l10n->t('The reminder could not be sent.'),
+				status: Http::STATUS_BAD_GATEWAY
+			);
+		}
+
+		$payload = $this->reminderPayload(
+			leadId: $leadId,
+			parties: $parties,
+			number: $number,
+			recipient: $recipient,
+			occurredAt: new DateTimeImmutable()
+		);
+
+		return [
+			'number'          => $number,
+			'recipient'       => $recipient,
+			'contactMomentId' => $this->log(payload: $payload, number: $number),
+		];
+	}//end remind()
+
+	/**
+	 * The outbound contact moment of a quote reminder, on the lead, its client and contact.
+	 *
+	 * It is logged on the email channel, not the quote channel: quote numbers are counted on that one.
+	 *
+	 * @param string                                             $leadId     The lead id.
+	 * @param array{contactId: string|null, clientId: string|null} $parties    The lead's readable contact and client ids.
+	 * @param string                                             $number     The quote number.
+	 * @param array{email: string, name: string, source: string} $recipient  Who it went to.
+	 * @param DateTimeImmutable                                  $occurredAt When it was sent.
+	 *
+	 * @return array<string, string> The contact moment.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-reminder-about-a-sent-quote-is-mailed-and-logged-req-qslice-005
+	 */
+	public function reminderPayload(string $leadId, array $parties, string $number, array $recipient, DateTimeImmutable $occurredAt): array {
+		$payload = [
+			'lead'        => $leadId,
+			'title'       => mb_substr($this->l10n->t('Reminder for quote %s', [$number]), 0, 255),
+			'direction'   => 'outbound',
+			'channel'     => self::REMINDER_CHANNEL,
+			'outcome'     => 'handled',
+			'description' => $this->l10n->t('Reminder for quote %1$s sent to %2$s.', [$number, $recipient['email']]),
+			'occurredAt'  => $occurredAt->format('c'),
+		];
+		if ($parties['clientId'] !== null) {
+			$payload['client'] = $parties['clientId'];
+		}
+
+		if ($parties['contactId'] !== null) {
+			$payload['contact'] = $parties['contactId'];
+		}
+
+		return $payload;
+	}//end reminderPayload()
+
+	/**
+	 * The Y-m-d day of a stored date or date-time, or '' when there is none.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string The day.
+	 */
+	private static function day(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return substr(trim($value), 0, 10);
+	}//end day()
+
+	/**
 	 * The outbound contact moment of a sent quote: on the lead, its client and
 	 * contact, with the number, total and the copy in Files.
 	 *
@@ -182,7 +298,7 @@ class QuoteSender {
 	 *
 	 * @return array<string, string> The contact moment.
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public function contactMomentPayload(string $leadId, array $parties, SentQuote $quote, array $recipient, DateTimeImmutable $occurredAt): array {
 		$description = $this->l10n->t(
@@ -224,7 +340,7 @@ class QuoteSender {
 	 *
 	 * @return array<string, mixed> The template data.
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
 	 */
 	public static function templateData(string $number, string $validUntil, array $totals, array $lines, array $recipient): array {
 		return [
@@ -247,7 +363,7 @@ class QuoteSender {
 	 *
 	 * @return string The file name.
 	 *
-	 * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
 	 */
 	public static function filename(string $number, string $title): string {
 		$title = trim((string) preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', ' ', $title));

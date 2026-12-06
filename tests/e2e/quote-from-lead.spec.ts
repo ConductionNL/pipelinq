@@ -23,7 +23,7 @@
  * Not run yet: it needs an instance with filinq, a quote template and a mail
  * transport. Everything it made is removed afterwards.
  *
- * @spec openspec/changes/products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
@@ -110,7 +110,7 @@ test.describe('a quote sent from a lead', () => {
 		test.setTimeout(180_000)
 		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
 
-		const clientId = await create('client', { name: `E2E Quote client ${RUN}`, type: 'organization', email: EMAIL })
+		const clientId = await create('client', { name: `E2E Quote client ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-mail`, email: EMAIL })
 		const contactId = await create('contact', { name: `E2E Quote contact ${RUN}`, email: EMAIL, client: clientId })
 		const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor`, client: clientId, contact: contactId, status: 'open' })
 		const adviceId = await create('product', { name: `E2E Advies ${RUN}`, type: 'service', status: 'active', unit: 'hour', unitPrice: 100 })
@@ -148,7 +148,7 @@ test.describe('a quote sent from a lead', () => {
 		test.setTimeout(120_000)
 		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
 
-		const clientId = await create('client', { name: `E2E Quote no mail ${RUN}`, type: 'organization' })
+		const clientId = await create('client', { name: `E2E Quote no mail ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-nomail` })
 		const leadId = await create('lead', { title: `E2E-QTE-${RUN} no recipient`, client: clientId, status: 'open' })
 
 		await openSendQuote(page, leadId)

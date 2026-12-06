@@ -96,7 +96,38 @@ async function seed(
 	return (created?.id ?? created?.['@self']?.id) as string
 }
 
+/**
+ * Open one tab of a detail page (Messages, Channels, ...).
+ *
+ * @param page The page to run in.
+ * @param name The tab label.
+ */
+async function openTab(page: Page, name: string): Promise<void> {
+	await page.getByRole('tab', { name: new RegExp(`^${name}`) }).first().click()
+}
+
+/**
+ * Pick an open select's option by its text. NcSelect splits a long label in
+ * two spans, so the accessible name gains a space ("Thanks 179 5991..."); the
+ * text content keeps the label as written.
+ *
+ * @param page The page to run in.
+ * @param text The option's label.
+ */
+async function pickOption(page: Page, text: string): Promise<void> {
+	await page.getByRole('option').filter({ hasText: text }).first().click()
+}
+
 test.describe('saved replies and send again', () => {
+	// Providers a test switched on; switched off again after each test so no
+	// other spec finds an SMS channel it did not set up.
+	const switchOff: string[] = []
+	test.afterEach(async ({ page }) => {
+		while (switchOff.length > 0) {
+			await api(page, 'PATCH', switchOff.pop() as string, { active: false })
+		}
+	})
+
 	test.setTimeout(180000)
 
 	test('a contact lists its messages and a failed SMS is sent again once', async ({
@@ -105,6 +136,7 @@ test.describe('saved replies and send again', () => {
 		await openApp(page)
 		const contactId = await seed(page, 'contact', {
 			name: `Jan de Vries ${STAMP}`,
+			contactsUid: `e2e-jan-de-vries-${STAMP}`,
 			phone: '+31611111111',
 		})
 		const yesterday = new Date(Date.now() - 86400000).toISOString()
@@ -126,6 +158,7 @@ test.describe('saved replies and send again', () => {
 		})
 
 		await gotoAppRoute(page, `/contacts/${contactId}`)
+		await openTab(page, 'Messages')
 		await expect(page.getByText(`Uw afspraak staat ${STAMP}`)).toBeVisible()
 		await expect(page.getByText('No messages yet.')).toHaveCount(0)
 
@@ -159,6 +192,7 @@ test.describe('saved replies and send again', () => {
 		await openApp(page)
 		const contactId = await seed(page, 'contact', {
 			name: `Wa ${STAMP}`,
+			contactsUid: `e2e-wa-${STAMP}`,
 			phone: '+31622222222',
 		})
 		await seed(page, 'channelMessage', {
@@ -171,6 +205,7 @@ test.describe('saved replies and send again', () => {
 		})
 
 		await gotoAppRoute(page, `/contacts/${contactId}`)
+		await openTab(page, 'Messages')
 		await page.getByTestId('messaging-resend').first().click()
 		await expect(
 			page.getByRole('dialog', { name: 'Send message' }),
@@ -191,17 +226,29 @@ test.describe('saved replies and send again', () => {
 		await gotoAppRoute(page, '/saved-replies')
 		await expect(page.getByText(title)).toBeVisible()
 
+		// SMS is offered only while an SMS provider is active (MessagingService::availableChannels).
+		const smsProvider = await seed(page, 'channelProvider', {
+			kind: 'sms',
+			vendor: 'messagebird',
+			displayName: `E2E SMS ${STAMP}`,
+			phoneNumber: '+31200000001',
+			active: true,
+			sandbox: true,
+		})
+		switchOff.push(`${OBJECTS}/channelProvider/${smsProvider}`)
 		const contactId = await seed(page, 'contact', {
 			name: `Jan ${STAMP}`,
+			contactsUid: `e2e-jan-${STAMP}`,
 			phone: '+31633333333',
 		})
 		await gotoAppRoute(page, `/contacts/${contactId}`)
+		await openTab(page, 'Messages')
 		await page.getByRole('button', { name: 'Send message' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Send message' })
-		await dialog.getByLabel('Channel').click()
-		await page.getByRole('option', { name: 'SMS' }).click()
+		// The channel is a radio switch; SMS is enabled while an SMS provider is active.
+		await dialog.getByRole('radio', { name: 'SMS' }).click()
 		await dialog.getByLabel('Saved reply').click()
-		await page.getByRole('option', { name: title }).click()
+		await pickOption(page, title)
 		await expect(dialog.getByLabel('Message')).toHaveValue(
 			`Dear Jan ${STAMP}, we are open until five.`,
 		)
@@ -221,15 +268,20 @@ test.describe('saved replies and send again', () => {
 			ticketType: 'request',
 			title: `Straatfeest ${STAMP}`,
 			channel: 'portal',
-			status: 'in_progress',
 			portalReplies: [
 				{ message: 'Is er nieuws?', createdAt: new Date().toISOString() },
 			],
 		})
 
+		// A ticket starts in `new`; an agent picks it up (the `start` transition).
+		const started = await api(page, 'PATCH', `${OBJECTS}/ticket/${ticketId}`, {
+			status: 'in_progress',
+		})
+		expect(started.status, `could not start the ticket: ${JSON.stringify(started.body).slice(0, 300)}`).toBeLessThan(400)
+
 		await gotoAppRoute(page, `/tickets/${ticketId}`)
 		await page.getByLabel('Saved reply').click()
-		await page.getByRole('option', { name: title }).click()
+		await pickOption(page, title)
 		await page
 			.getByLabel('Message to the customer')
 			.fill(`About Straatfeest ${STAMP}: we will call you tomorrow.`)
@@ -259,14 +311,16 @@ test.describe('saved replies and send again', () => {
 		})
 		const contactId = await seed(page, 'contact', {
 			name: `Mail ${STAMP}`,
+			contactsUid: `e2e-mail-${STAMP}`,
 			emails: [{ kind: 'work', value: 'jan@example.nl', primary: true }],
 		})
 
 		await gotoAppRoute(page, `/contacts/${contactId}`)
+		await openTab(page, 'Channels')
 		await page.getByTestId('write-email-button').first().click()
 		await page.getByLabel('Subject').fill('Uw vraag')
 		await page.getByLabel('Saved reply').click()
-		await page.getByRole('option', { name: title }).click()
+		await pickOption(page, title)
 		const opened = context.waitForEvent('page')
 		await page.getByTestId('write-email-open').click()
 		const tab = await opened

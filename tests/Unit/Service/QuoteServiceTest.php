@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/products-quote-from-lead/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -60,6 +60,26 @@ final class QuoteServiceTestSequence extends QuoteNumberSequence {
 		$this->counter = $next;
 		return 1;
 	}//end casCounter()
+
+	/**
+	 * The in-memory counter row, or null when there is none.
+	 *
+	 * @return int|null The stored value.
+	 */
+	protected function readCounter(): ?int {
+		return $this->counter;
+	}//end readCounter()
+
+	/**
+	 * Zero the in-memory counter row when there is one.
+	 *
+	 * @return void
+	 */
+	protected function resetCounter(): void {
+		if ($this->counter !== null) {
+			$this->counter = 0;
+		}
+	}//end resetCounter()
 
 	/**
 	 * Seed the in-memory counter at 1 when there is none.
@@ -138,9 +158,10 @@ class QuoteServiceTest extends TestCase {
 		);
 
 		$catalog = new ProductCatalogService(
-			$appConfig,
-			$this->createMock(LoggerInterface::class),
-			objectService: $this->createMock(ObjectServiceInterface::class)
+			appConfig: $appConfig,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this)
 		);
 
 		$this->sequence = new QuoteServiceTestSequence(

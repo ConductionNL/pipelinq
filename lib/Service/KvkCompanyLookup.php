@@ -26,9 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCP\Http\Client\IClientService;
-use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
 
 /**
  * One KvK number looked up in the KvK register.
@@ -38,32 +35,27 @@ use Psr\Log\LoggerInterface;
 class KvkCompanyLookup {
 
 	/**
-	 * The leaf path, relative to the Nextcloud root.
-	 *
-	 * @var string
-	 */
-	private const LEAF_PATH = '/apps/openregister/api/integrations/kvk/company?';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IClientService  $clientService The HTTP client factory for the KvK leaf.
-	 * @param IURLGenerator   $urlGenerator  Resolves the KvK leaf URL.
-	 * @param LoggerInterface $logger        The logger.
+	 * The KvK leaf is called in process: a loopback HTTP call carried no
+	 * session, OpenRegister answered 401 and every check read unavailable
+	 * (found live 28 Nov 2026).
+	 *
+	 * @param CompanyRegistryLeaf $leaf OpenRegister's company leaves.
+	 *
+	 * @spec openspec/changes/archive/2026-11-21-clients-registry-numbers-and-enrichment/tasks.md#task-2.2
 	 */
 	public function __construct(
-		private readonly IClientService $clientService,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly LoggerInterface $logger,
+		private readonly CompanyRegistryLeaf $leaf,
 	) {
 	}//end __construct()
 
 	/**
 	 * Look a normalised KvK number up through OpenRegister's KvK leaf.
 	 *
-	 * Found: valid, with the register's row. Not found (404, or an answer
-	 * without the number): invalid. Not reachable (a 5xx, or no answer):
-	 * unavailable.
+	 * Found: valid, with the register's row. Not found (an answer without
+	 * the number): invalid. Not reachable (the source is not usable, or the
+	 * leaf throws): unavailable.
 	 *
 	 * @param string $number The KvK number, normalised.
 	 *
@@ -72,18 +64,12 @@ class KvkCompanyLookup {
 	 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-2.2
 	 */
 	public function company(string $number): array {
-		$url = $this->urlGenerator->getAbsoluteURL(self::LEAF_PATH . http_build_query(['kvkNumber' => $number]));
-		$answer = (new CompanyRegistryHttp(clientService: $this->clientService, logger: $this->logger))->leafAnswer(url: $url);
-
-		if ($answer['status'] === 404) {
-			return ['checkStatus' => ClientIdentifierChecks::STATUS_INVALID, 'company' => null];
-		}
-
-		if ($answer['status'] !== 200) {
+		$rows = $this->leaf->kvkCompany(kvkNumber: $number);
+		if ($rows === null) {
 			return ['checkStatus' => ClientIdentifierChecks::STATUS_UNAVAILABLE, 'company' => null];
 		}
 
-		foreach (($answer['rows'] ?? []) as $row) {
+		foreach ($rows as $row) {
 			if ((string)($row['kvkNummer'] ?? '') === $number) {
 				return ['checkStatus' => ClientIdentifierChecks::STATUS_VALID, 'company' => $row];
 			}

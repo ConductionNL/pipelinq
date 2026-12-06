@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\Pipelinq\Event\BrpConnectionHandoverEvent;
 /**
  * The answered handover event, the stored values and why a key could not be handed over.
  *
- * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+ * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
  */
 final class BrpHandover {
 
@@ -42,7 +42,7 @@ final class BrpHandover {
 	 * @param array<string, string>      $values   The stored values, by key.
 	 * @param array<string, string>      $problems Why a key could not be handed over, by key.
 	 *
-	 * @spec openspec/changes/brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
+	 * @spec openspec/changes/archive/2026-11-28-brp-monitor-moves-to-integriq/specs/brp-lookup/spec.md#requirement-the-brp-connection-settings-move-to-integriq-once
 	 */
 	public function __construct(
 		public readonly BrpConnectionHandoverEvent $event,

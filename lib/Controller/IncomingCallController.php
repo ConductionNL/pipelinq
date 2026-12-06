@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/screen-pop-incoming-call/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IRequest;
  * Its own controller, beside CtiController: that one carries the webhook,
  * click-to-dial and the telephony settings, and has no room for another route.
  *
- * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 class IncomingCallController extends Controller {
 	/**
@@ -67,7 +67,7 @@ class IncomingCallController extends Controller {
 	 *
 	 * @return JSONResponse `{enabled, delayMs, call}`; `call` is null when no call is open.
 	 *
-	 * @spec openspec/changes/screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	#[NoAdminRequired]
 	public function show(): JSONResponse {
@@ -91,7 +91,7 @@ class IncomingCallController extends Controller {
 	 * @return JSONResponse `{enabled, extension, busy}`.
 	 *
 	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 	 */
 	#[NoAdminRequired]
 	public function dialLine(): JSONResponse {

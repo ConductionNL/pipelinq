@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Mijn werk as board PqMijnWerk draws its lists: a rule under each list's
+ * Mijn werk as board PqMyWork draws its lists: a rule under each list's
  * header, the kind pills in the board's tones (Opvolging violet, Lead
  * teal), a chevron at the end of every bucket row, the priority as words in
  * its tone beside the kind pill, and "Show completed" as a checkbox in the
@@ -46,7 +46,15 @@ describe('Mijn werk lists as the board draws them', () => {
 	it('hides a group without items: each bucket list shows only when its bucket holds one', () => {
 		BUCKETS.forEach((id) => {
 			const bucket = id.replace(/^my-/, '')
-			expect(widget(id).visibleWhen).toEqual({ endpoint: `/apps/pipelinq/api/worklist/items?bucket=${bucket}&scope=@workspace.scope&member=@workspace.member`, field: 'items', op: 'notEmpty' })
+			expect(widget(id).visibleWhen).toEqual({ endpoint: widget(id).content.endpointSource.url, field: 'items', op: 'notEmpty' })
+			expect(widget(id).visibleWhen.endpoint).toContain(`bucket=${bucket}&`)
+		})
+	})
+
+	it('reads the list the group shows for its condition, so the list is read once', () => {
+		BUCKETS.forEach((id) => {
+			expect(widget(id).visibleWhen.endpoint).toBe(widget(id).content.endpointSource.url)
+			expect(widget(id).visibleWhen.endpoint).toContain('scope=@workspace.scope&member=@workspace.member')
 		})
 	})
 

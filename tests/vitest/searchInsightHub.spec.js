@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The search insight page as board PqZoekinzicht draws it: one page with the
+ * The search insight page as board PqSearchInsights draws it: one page with the
  * search queries, the keyword proposals, the competitor watches and the
  * connection audit as titled sections.
  *
@@ -20,7 +20,7 @@ function read(file) {
 const hub = read('src/views/marketing/SearchQueries.vue')
 const keywords = read('src/views/marketing/KeywordIntelligence.vue')
 const competitors = read('src/views/marketing/CompetitorWatches.vue')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the search insight page header', () => {
 	it('is a CnPageHeader titled Search insight with Download and buildiq', () => {
@@ -57,7 +57,7 @@ describe('the four sections', () => {
 	})
 })
 
-describe('the sections as board PqZoekinzicht draws them (pl3 10, 11, 13-24)', () => {
+describe('the sections as board PqSearchInsights draws them (pl3 10, 11, 13-24)', () => {
 	it('draws the table heads on the board head ground with the sorted label in the muted ink', () => {
 		expect(hub).not.toMatch(/--cn-board-table-head-bg: var\(--color-main-background\)/)
 		expect(hub).toMatch(/th\[aria-sort\] \.cn-table-header__sort\)[\s\S]*?color: inherit/)

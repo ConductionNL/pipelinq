@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * PqAanvragen as pl2 measured it: the status reads as a coloured pill, the
+ * PqRequests as pl2 measured it: the status reads as a coloured pill, the
  * lenses carry their counts, and a submission is not added by hand.
  *
  * @spec openspec/specs/unify-ticket-supertype/spec.md#requirement-a-colleague-links-a-submission-to-a-client-and-a-contact-in-one-step

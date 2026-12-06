@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * The till's purchase history depth, as board PqKassaKlantzoeken draws it
+ * The till's purchase history depth, as board PqPointOfSaleCustomerSearch draws it
  * ("Laatste 5 transacties").
  */
 class PosCustomerSettingsControllerTest extends TestCase {
@@ -62,6 +62,7 @@ class PosCustomerSettingsControllerTest extends TestCase {
 			request: $request,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 	}//end controller()
 

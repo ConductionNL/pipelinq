@@ -30,7 +30,7 @@ test.describe('Deliverability panel', () => {
 	test('the admin settings page lists the seeded mail transports with their state', async ({
 		page,
 	}) => {
-		await page.goto('/settings/admin/pipelinq')
+		await page.goto('/settings/admin/pipelinq#marketing')
 		await expect(page.locator('body')).not.toContainText(
 			'Internal Server Error',
 			{
@@ -68,7 +68,10 @@ test.describe('Blast wizard transport step', () => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
 		await page
-			.locator('#content-vue [data-testid="cn-cta-primary"]')
+			// New newsletter stands in the page head beside the title (board
+			// PqNewsletters), not in the actions bar.
+			.locator('#content-vue')
+			.getByRole('button', { name: 'New newsletter' })
 			.first()
 			.click()
 

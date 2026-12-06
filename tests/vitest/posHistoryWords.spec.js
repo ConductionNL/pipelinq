@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The side History cards of a POS receipt (PqKassabon) and a cash shift
- * (PqKassadienst) say what happened in words, as the Dq history cards do
+ * The side History cards of a POS receipt (PqReceipt) and a cash shift
+ * (PqTillShift) say what happened in words, as the Dq history cards do
  * (`actionLabels`, `changeLabels`, stacked and compact): "Aangemaakt door
  * Pieter Jansen", "Bevestigd", "Afgerekend", "Gesloten en geteld", not the
  * raw "update" with "System" under it.
@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
 const widget = (pageId, id) => manifest.pages.find((p) => p.id === pageId).config.widgets.find((w) => w.id === id)
 /**

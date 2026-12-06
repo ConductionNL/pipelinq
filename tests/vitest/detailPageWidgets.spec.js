@@ -80,7 +80,7 @@ describe('contact detail', () => {
 		])
 	})
 
-	it('opens on Overview and ends on History (board PqContactpersoon)', () => {
+	it('opens on Overview and ends on History (board PqContactPerson)', () => {
 		const tabs = widget(contact, 'contact-panels').content.tabs
 		expect(tabs[0].widgetId).toBe('contact-overview')
 		expect(tabs[tabs.length - 1].widgetId).toBe('contact-history')
@@ -106,6 +106,8 @@ describe('lead detail', () => {
 		])
 		expect(lead.config.sideColumn).toEqual([
 			'side-client',
+			// Board PqLead's Signalen card; drawn only when it has a line.
+			'side-signals',
 			// Shown only when lead rotation wrote a reason (pipeline-lead-rotation).
 			'side-assignment',
 			'side-suggested',
@@ -124,9 +126,9 @@ describe('lead detail', () => {
 		])
 	})
 
-	it('puts logging a visit and the two close buttons in the header', () => {
-		expect(lead.config.quickActions).toEqual(['log-contact', 'close-won', 'close-lost'])
-		expect(lead.actionsComponent).toBe('LogVisitAction')
+	it('puts logging a contact moment, a reminder and recording the acceptance in the header (board PqLead)', () => {
+		expect(lead.config.quickActions).toEqual(['log-contact', 'send-reminder', 'record-acceptance'])
+		expect(lead.actionsComponent).toBeUndefined()
 		const won = lead.config.headerActions.find((a) => a.id === 'close-won')
 		expect(won.payload).toEqual({ action: 'win' })
 		expect(won.visibleWhen).toEqual({ field: 'status', op: 'eq', value: 'open' })

@@ -1,11 +1,11 @@
 ---
 kind: code
-screens: [LijstBord]
+screens: [ListBoard]
 ---
 
 ## Why
 
-The LijstBord board draws the questions and reports list as a board by status: one column per status, a card per
+The ListBoard board draws the questions and reports list as a board by status: one column per status, a card per
 ticket, and a drag that changes the status. On /tickets the Bord segment was drawn disabled ("not available in this
 list") because the page named no board. The lenses the board draws (all open, mine, unassigned, waiting for the
 customer, past the deadline) were not there either; the list only had a tab per ticket type.

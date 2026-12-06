@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqContactenImporteren: a chosen card keeps its outlined Import button
+ * Board PqImportContacts: a chosen card keeps its outlined Import button
  * and its row takes the selection tint; a card shows grey initials, not a
  * coloured avatar; "Already linked" is the soft success pill; the note is a
  * neutral grey line, not a blue info card.

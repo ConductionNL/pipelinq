@@ -16,6 +16,7 @@ import { createNameFormatter } from './nameFormatters.js'
 import { currencyOr } from './reportingCurrency.js'
 import { createUserDisplayNameFormatter } from './userDisplayName.js'
 import { MARKETING_FORMATTERS } from './valueFormatters.js'
+import { WEB_FORM_FORMATTERS } from './webFormFormatters.js'
 
 /**
  * Format an amount in the row's own currency (`row.currency`), or in the
@@ -190,6 +191,32 @@ export function isoDuration(value) {
 }
 
 /**
+ * Print an ISO 8601 duration as a clock, the way a call timer reads it:
+ * "PT4M12S" is "04:12", "PT1H2M5S" is "1:02:05", "P1DT2H" is "26:00:00".
+ * A value that is not an ISO duration shows as stored.
+ *
+ * @param {unknown} value The stored value.
+ * @return {string} The duration as a clock, or '' when unset.
+ * @spec openspec/changes/call-duration-clock/specs/contactmomenten/spec.md
+ */
+export function isoDurationClock(value) {
+	if (isBlank(value)) {
+		return ''
+	}
+	const match = ISO_DURATION.exec(String(value))
+	if (!match || match[0] === 'P' || match[0] === 'PT') {
+		return String(value)
+	}
+	const [, days, hours, minutes, seconds] = match
+	const total = (Number(days || 0) * 86400) + (Number(hours || 0) * 3600) + (Number(minutes || 0) * 60) + Math.round(Number(seconds || 0))
+	const two = (n) => String(n).padStart(2, '0')
+	const h = Math.floor(total / 3600)
+	const m = Math.floor((total % 3600) / 60)
+	const sec = total % 60
+	return h > 0 ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`
+}
+
+/**
  * @param {Array<string>} match The ISO duration match: days, hours, minutes, seconds.
  * @return {Array<string>} The parts in words; seconds only when nothing larger is set.
  */
@@ -221,7 +248,7 @@ function dayAndTimeWords([, days, hours, minutes]) {
 }
 
 /**
- * When an appointment is, as the PqAfspraken board writes it: the start and
+ * When an appointment is, as the PqAppointments board writes it: the start and
  * end time of day ("08:45 tot 09:00"). The row's `endAt` gives the end; a
  * row without one shows the start alone.
  *
@@ -235,7 +262,7 @@ export function bookingWhen(value, row) {
 }
 
 /**
- * When a POS transaction happened, as the PqKassabonnen board writes it
+ * When a POS transaction happened, as the PqReceipts board writes it
  * ("7 okt, 11:42"): its confirmation, else its parking, else its creation.
  * The year is added outside the current one.
  *
@@ -406,6 +433,7 @@ export const CELL_FORMATTERS = {
 	enumLabel,
 	yesNo,
 	callDuration: isoDuration,
+	callClock: isoDurationClock,
 	bookingWhen,
 	languageCodes,
 	labelList,
@@ -414,6 +442,7 @@ export const CELL_FORMATTERS = {
 	timeOfDay,
 	exportMoment: (value) => exportMoment(value),
 	exportSchedule: (value) => exportSchedule(value),
+	...WEB_FORM_FORMATTERS,
 }
 
 /**

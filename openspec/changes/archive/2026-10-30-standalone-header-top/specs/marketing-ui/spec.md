@@ -7,4 +7,4 @@ The Weekly review, Search insight and Forecast views MUST start their page heade
 #### Scenario: Opening the weekly review
 - GIVEN the board look
 - WHEN Pieter opens Weekoverzicht
-- THEN its title stands 28px under the top of the content, as on DqProcesanalyse
+- THEN its title stands 28px under the top of the content, as on DqProcessAnalysis

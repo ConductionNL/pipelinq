@@ -17,7 +17,7 @@ const read = (path) => JSON.parse(text(path))
 
 const detail = read('src/manifest.d/79-marketing-journeys.json').pages.find((p) => p.id === 'JourneyDetail')
 const widget = (id) => detail.config.widgets.find((w) => w.id === id)
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 
 describe('journey details', () => {
 	it('offers no inline edit: a journey is written through Edit, which compiles it', () => {

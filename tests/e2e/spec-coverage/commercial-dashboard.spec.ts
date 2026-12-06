@@ -28,22 +28,19 @@ test('Commercial dashboard: KPI strip + sales charts render on the landing page'
 	const content = page.locator('#content-vue')
 
 	// The six commercial KPI cards.
-	await expect(content.getByText('Revenue', { exact: true }).first()).toBeVisible({
+	// Board PqSalesOverview: the KPI band above the grid, one region per
+	// figure, then the sales charts and deal lists by their drawn titles.
+	await expect(content.getByRole('heading', { name: 'Sales overview' })).toBeVisible({
 		timeout: 15000,
 	})
-	await expect(content.getByText('Won Value').first()).toBeVisible()
-	await expect(content.getByText('Win Rate').first()).toBeVisible()
-	await expect(content.getByText('Avg Deal Size').first()).toBeVisible()
-	await expect(content.getByText('Weighted Forecast').first()).toBeVisible()
-	await expect(content.getByText('Open Pipeline').first()).toBeVisible()
+	for (const kpi of ['Revenue', 'Won value', 'Win percentage', 'Average deal', 'Weighted forecast']) {
+		await expect(content.getByRole('region', { name: kpi, exact: true })).toBeVisible()
+	}
 
-	// The commercial chart + table widget chrome titles.
-	await expect(content.getByText('Revenue over time').first()).toBeVisible()
-	await expect(content.getByText('Pipeline by stage').first()).toBeVisible()
-	await expect(content.getByText('Top customers by revenue').first()).toBeVisible()
-	await expect(content.getByText('Deals closing soon').first()).toBeVisible()
+	for (const widget of ['Revenue per month', 'Open pipeline by stage', 'Largest customers by revenue', 'Closing soon']) {
+		await expect(content.getByRole('heading', { name: widget, exact: true })).toBeVisible()
+	}
 
-	// At least one ApexCharts svg has mounted from a commercial chart.
 	await expect(content.locator('svg.apexcharts-svg').first()).toBeVisible({
 		timeout: 15000,
 	})
@@ -73,34 +70,13 @@ test('Operational dashboard: previous widgets remain reachable from the nav', as
 
 	const content = page.locator('#content-vue')
 	// Operational KPIs/panels that used to live on the old Dashboard.
-	await expect(content.getByText('Lead Conversion Rate').first()).toBeVisible({
-		timeout: 15000,
-	})
-	await expect(content.getByText('Avg Request Resolution').first()).toBeVisible()
-	await expect(content.getByText('Open Requests').first()).toBeVisible()
-	await expect(content.getByText('Requests by Status').first()).toBeVisible()
+	// Board PqOperations: the lead and request tiles and the request chart
+	// that left the landing page.
+	for (const tile of ['Open leads', 'Open requests', 'Lead conversion', 'Average request turnaround']) {
+		await expect(content.getByText(tile, { exact: true }).first()).toBeVisible({ timeout: 15000 })
+	}
+	await expect(content.getByText('Requests by status', { exact: true }).first()).toBeVisible()
 
-	// NOTE 2026-08-06 — 'Contact Moment Volume' was tried here and is NOT
-	// assertable by that string. Every stat tile on this dashboard carries
-	// `showTitle: false` in its layout slot, so the manifest `title` is never
-	// painted; what renders is `content.label`. For six of the seven tiles the
-	// two strings are identical, which is why asserting titles worked at all —
-	// but `contact-volume` is `title: "Contact Moment Volume"` with
-	// `label: "Contacts"`, and "Contacts" is far too generic to assert on a page
-	// that also carries a Client Overview table. 'Open Requests' is one of the
-	// operational tiles this test exists to protect and its label is unambiguous.
-
-	// CORRECTED 2026-08-06. This test asserted that a "Customer Satisfaction"
-	// widget was VISIBLE here. The canonical spec says the opposite:
-	// openspec/specs/dashboard/spec.md — "THEN no Customer Satisfaction widget
-	// MUST be present". The SatisfactionKpiWidget (widget id `satisfaction`,
-	// layout slot 17) was removed in 2026-07 because AnalyticsService hardcodes
-	// an empty survey-response set after the forms-leaf migration, so the tile
-	// was permanently null for every install; it returns with real CSAT data via
-	// the `customer-satisfaction-closed-loop` change. Asserting its presence
-	// could only ever fail — and would have kept failing after a correct fix.
-	// Assert the shipped decision instead, so re-adding a permanently-empty tile
-	// is caught here.
 	await expect(content.getByText('Customer Satisfaction')).toHaveCount(0)
 
 	await assertNoHardError(page)
@@ -136,7 +112,7 @@ test('Commercial dashboard: the charts start on the row below the KPI tiles', as
 	// instead of its tile — it failed at 286px against a 64px "row" that was
 	// really the text line box, i.e. it measured the wrong two things and would
 	// have been "fixed" by loosening the threshold.
-	const lastKpi = content.getByRole('group', { name: 'avg-deal-size' })
+	const lastKpi = content.getByRole('region', { name: 'Weighted forecast', exact: true })
 	const firstChart = content.getByRole('group', { name: 'revenue-over-time' })
 	await expect(lastKpi).toBeVisible({ timeout: 15000 })
 	await expect(firstChart).toBeVisible({ timeout: 15000 })
@@ -148,7 +124,7 @@ test('Commercial dashboard: the charts start on the row below the KPI tiles', as
 
 	const kpiBox = await lastKpi.boundingBox()
 	const chartBox = await firstChart.boundingBox()
-	expect(kpiBox, 'the avg-deal-size KPI tile has no bounding box').not.toBeNull()
+	expect(kpiBox, 'the Weighted forecast KPI tile has no bounding box').not.toBeNull()
 	expect(
 		chartBox,
 		'the revenue-over-time chart has no bounding box',
@@ -160,12 +136,10 @@ test('Commercial dashboard: the charts start on the row below the KPI tiles', as
 		kpiBox.y,
 	)
 
-	// `avg-deal-size` is declared `gridY: 2, gridHeight: 2` and
-	// `revenue-over-time` is `gridY: 4`, so the chart begins on the row
-	// immediately after the KPI band and the gap should be one gutter. Half the
-	// KPI tile's rendered height is exactly one grid row, which makes the
-	// threshold self-calibrating: an inserted empty row adds a full row and
-	// fails, a theme with different row heights does not.
+	// The KPI band sits above the grid and `revenue-over-time` is declared
+	// `gridY: 0`, so the chart begins right under the band and the gap is one
+	// gutter. Half the KPI tile's rendered height is less than any grid row, so
+	// an inserted empty row fails, a theme with different row heights does not.
 	const oneGridRow = kpiBox.height / 2
 	const gap = chartBox.y - (kpiBox.y + kpiBox.height)
 	expect(

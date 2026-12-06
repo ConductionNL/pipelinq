@@ -1,5 +1,5 @@
 {
-	"$comment": "pipelinq's admin settings in the Zuiddrecht set, integrations, marketing and portal tabs, as PqBeheerKoppelingen, PqBeheerMarketing and PqBeheerPortaal draw them: the Asterisk telephony link, the WhatsApp and SMS senders with their monthly budgets, and the service account their webhooks write as; the crawl source, Matomo and Search Console settings and the two mail transports; the three portal tenants, Mijn Zuiddrecht as the default one, with three portal accounts from the cast and their latest audit events. No secret is in the set: the telephony webhook secret, provider keys and the Matomo token live on their OpenConnector sources and the credential broker, and settings only name them. A tenant's live or concept state has no field, so it is not here.",
+	"$comment": "pipelinq's admin settings in the Zuiddrecht set, integrations, marketing and portal tabs, as PqAdminConnections, PqAdminMarketing and PqAdminPortal draw them: the Asterisk telephony link, the WhatsApp and SMS senders with their monthly budgets, and the service account their webhooks write as; the crawl source, Matomo and Search Console settings and the two mail transports; the three portal tenants, Mijn Zuiddrecht as the default one, with three portal accounts from the cast and their latest audit events, all in the pipelinq-portal register where the portal reads them, and the portal service account (pipelinq-portal) the portal's logins and audit trail write as. No secret is in the set: the telephony webhook secret, provider keys and the Matomo token live on their OpenConnector sources and the credential broker, and settings only name them. Mijn Zuiddrecht and Mijn Westervliet are live; Ondernemersloket Oosterhaven is still a draft (Concept), as the overview's two live and one draft portals.",
 	"serviceAccounts": [
 		{
 			"key": "berichten",
@@ -8,12 +8,24 @@
 			"groups": [
 				"pipelinq-messaging-service"
 			]
+		},
+		{
+			"key": "portaal",
+			"uid": "pipelinq-portal",
+			"displayName": "Pipelinq portaal",
+			"groups": [
+				"pipelinq-portal-service"
+			]
 		}
 	],
 	"appConfig": [
 		{
 			"key": "messaging_service_account",
 			"value": "pipelinq-berichten"
+		},
+		{
+			"key": "portal_service_account",
+			"value": "pipelinq-portal"
 		},
 		{
 			"key": "search.crawl_source",
@@ -176,10 +188,11 @@
 		},
 		{
 			"key": "portaal-mijn-zuiddrecht",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalTenantConfig",
 			"data": {
 				"tenantId": "default",
+				"status": "live",
 				"displayName": "Mijn Zuiddrecht",
 				"brandPrimaryColor": "#c8102e",
 				"customDomain": "mijn.zuiddrecht.example",
@@ -197,10 +210,11 @@
 		},
 		{
 			"key": "portaal-mijn-westervliet",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalTenantConfig",
 			"data": {
 				"tenantId": "westervliet",
+				"status": "live",
 				"displayName": "Mijn Westervliet",
 				"brandPrimaryColor": "#00707a",
 				"customDomain": "mijn.westervliet.example",
@@ -214,10 +228,11 @@
 		},
 		{
 			"key": "portaal-ondernemersloket-oosterhaven",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalTenantConfig",
 			"data": {
 				"tenantId": "oosterhaven",
+				"status": "draft",
 				"displayName": "Ondernemersloket Oosterhaven",
 				"brandPrimaryColor": "#4a3f8f",
 				"customDomain": "loket.oosterhaven.example",
@@ -232,7 +247,7 @@
 		},
 		{
 			"key": "portaalaccount-henk",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "crmPortalAccount",
 			"data": {
 				"email": "{{cast:henk.email}}",
@@ -246,7 +261,7 @@
 		},
 		{
 			"key": "portaalaccount-vandam",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "crmPortalAccount",
 			"data": {
 				"email": "{{cast:vandam.email}}",
@@ -261,7 +276,7 @@
 		},
 		{
 			"key": "portaalaccount-fatima",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "crmPortalAccount",
 			"data": {
 				"email": "{{cast:fatima.email}}",
@@ -275,7 +290,7 @@
 		},
 		{
 			"key": "portaalactie-vandam-inlog",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalAuditEvent",
 			"data": {
 				"accountId": "{{object:portaalaccount-vandam.id}}",
@@ -287,7 +302,7 @@
 		},
 		{
 			"key": "portaalactie-henk-inlog-mislukt",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalAuditEvent",
 			"data": {
 				"accountId": "{{object:portaalaccount-henk.id}}",
@@ -299,7 +314,7 @@
 		},
 		{
 			"key": "portaalactie-henk-inlog",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalAuditEvent",
 			"data": {
 				"accountId": "{{object:portaalaccount-henk.id}}",
@@ -311,7 +326,7 @@
 		},
 		{
 			"key": "portaalactie-fatima-export",
-			"register": "pipelinq",
+			"register": "pipelinq-portal",
 			"schema": "portalAuditEvent",
 			"data": {
 				"accountId": "{{object:portaalaccount-fatima.id}}",

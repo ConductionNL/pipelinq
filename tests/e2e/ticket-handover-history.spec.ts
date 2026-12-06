@@ -19,7 +19,7 @@
  * handover-note field yet (see tasks.md). The admin account only provisions
  * the two users and the ticket, and removes them again.
  *
- * @spec openspec/changes/ticket-handover-history/specs/ticket-handover-history/spec.md#requirement-the-ticket-page-has-a-history-tab-in-words-req-thh-001
+ * @spec openspec/specs/ticket-handover-history/spec.md#requirement-the-ticket-page-has-a-history-tab-in-words-req-thh-001
  */
 import type { APIRequestContext } from '@playwright/test'
 
@@ -56,7 +56,14 @@ test.use({ storageState: { cookies: [], origins: [] } })
  * @param password Its password.
  */
 async function as(username: string, password: string): Promise<APIRequestContext> {
-	return request.newContext({ baseURL: BASE_URL, httpCredentials: { username, password }, extraHTTPHeaders: OCS })
+	// Basic auth on every request, not only after a challenge: an
+	// OCS-APIRequest call answers 401 without WWW-Authenticate, so
+	// httpCredentials alone never sends the password when OCS is called first.
+	return request.newContext({
+		baseURL: BASE_URL,
+		httpCredentials: { username, password },
+		extraHTTPHeaders: { ...OCS, Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}` },
+	})
 }
 
 /**
@@ -118,6 +125,8 @@ test('a handover and what came after it read as sentences on the History tab', a
 		await sanne.dispose()
 
 		const joris = await as(JORIS.id, JORIS.password)
+		// The ticket lifecycle resolves only a ticket in progress: pick it up first.
+		await change(joris, ticketId, { status: 'in_progress' })
 		await change(joris, ticketId, { status: 'resolved' })
 		await joris.dispose()
 
@@ -125,9 +134,13 @@ test('a handover and what came after it read as sentences on the History tab', a
 		const page = await context.newPage()
 		await login(page, SANNE.id, SANNE.password)
 		await page.goto(appUrl(`/tickets/${ticketId}`))
+		// A fresh account gets the support dialog and the tour once the page
+		// has rendered, so wait for the tab before clearing them.
+		const historyTab = page.getByRole('tab', { name: /^(History|Geschiedenis)$/ })
+		await expect(historyTab).toBeVisible({ timeout: 30_000 })
 		await dismissSupportDialog(page)
 		await dismissWalkthrough(page)
-		await page.getByRole('tab', { name: /^(History|Geschiedenis)$/ }).click()
+		await historyTab.click()
 
 		const handover = new RegExp(`(Passed to|Overgedragen aan) ${JORIS.displayName} (by|door) ${SANNE.displayName}`)
 		const resolved = new RegExp(`(Resolved|Opgelost) (by|door) ${JORIS.displayName}`)

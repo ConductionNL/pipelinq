@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Boards PqKassadienst and PqLead as configuration: the opening float and the
+ * Boards PqTillShift and PqLead as configuration: the opening float and the
  * win chance stand as 26px figures in their side cards, and the cash
  * difference card carries the "Afstemming" line under its title with no
  * pill while the difference waits for a manager.
@@ -16,8 +16,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'nl.json'), 'utf8')).translations
-const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'en.json'), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'en.json'), 'utf8')).translations
 const page = (id) => manifest.pages.find((p) => p.id === id).config
 const widget = (pageId, id) => page(pageId).widgets.find((w) => w.id === id)
 const titleOf = (w) => w.content.fields.find((f) => f.as === 'title')

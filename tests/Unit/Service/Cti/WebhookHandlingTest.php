@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\CtiContactMatcher;
 use OCA\Pipelinq\Service\CtiDispositionService;
 use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\PhoneNormaliser;
+use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,13 @@ class WebhookHandlingTest extends TestCase {
 	private array $logs = [];
 
 	/**
+	 * The system account the service records through.
+	 *
+	 * @var PassThroughSystemAccount
+	 */
+	private PassThroughSystemAccount $account;
+
+	/**
 	 * A verified delivery with a raw body is checked against that body,
 	 * dispatched and logged.
 	 *
@@ -94,6 +102,23 @@ class WebhookHandlingTest extends TestCase {
 			$this->eventLogWithoutTimes()
 		);
 	}//end testAVerifiedDeliveryIsCheckedAgainstTheRawBodyAndLogged()
+
+	/**
+	 * The public route has no session user: a delivery is dispatched and
+	 * logged through the system account, once, after the signature check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	public function testADeliveryIsRecordedThroughTheSystemAccount(): void {
+		$service = $this->service(accepts: true, event: $this->event(type: 'unknown'));
+
+		$service->handleWebhook('callvoip', ['a' => 1], '{"raw":true}', 'sig-1');
+
+		$this->assertSame(expected: 1, actual: $this->account->runs);
+		$this->assertCount(expectedCount: 1, haystack: $this->eventLog);
+	}//end testADeliveryIsRecordedThroughTheSystemAccount()
 
 	/**
 	 * Without a raw body the encoded payload is checked; without a
@@ -248,8 +273,17 @@ class WebhookHandlingTest extends TestCase {
 			}
 		};
 		$this->eventLog = &$eventLog->rows;
+		$this->account = new PassThroughSystemAccount();
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($eventLog);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use ($eventLog): object {
+				if ($id === SystemServiceAccount::class) {
+					return $this->account;
+				}
+
+				return $eventLog;
+			}
+		);
 
 		$tickets = $this->createMock(TicketService::class);
 		$tickets->method('findByType')->willReturnCallback(

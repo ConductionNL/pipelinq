@@ -6,7 +6,7 @@
 // they travel to the API unchanged, and a name the service does not know is
 // rejected. Labels are English source strings, translated by the caller.
 //
-// @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+// @spec openspec/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
 
 const EQUALITY = [
 	{ value: 'equals', label: 'Equals' },
@@ -55,7 +55,7 @@ export const DATE_OPERATORS = [
  * @param {{type?: string, format?: string}|undefined} field The field option.
  * @return {Array<{value: string, label: string}>} The operators.
  *
- * @spec openspec/changes/segment-groups-its-rules/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
+ * @spec openspec/specs/marketing-ui/spec.md#requirement-a-segment-groups-its-rules
  */
 export function segmentOperatorsFor(field) {
 	const base = OPERATORS_BY_TYPE[field?.type] || OPERATORS_BY_TYPE.string

@@ -46,6 +46,13 @@ class FakeRenewalObjectService {
 	public array $saved = [];
 
 	/**
+	 * The `_rbac` flag of every saveObject call, in order.
+	 *
+	 * @var array<int, bool>
+	 */
+	public array $rbac = [];
+
+	/**
 	 * Sequence for generated ids.
 	 *
 	 * @var int
@@ -72,8 +79,28 @@ class FakeRenewalObjectService {
 		$this->seq++;
 		$data['id'] = ($uuid ?? 'new-' . $this->seq);
 		$this->saved[] = [(string)$register, (string)$schema, $data];
+		$this->rbac[] = $_rbac;
 		return $data;
 	}//end saveObject()
+
+	/**
+	 * Return the saved objects of the filtered register and schema (OR findAll shape).
+	 *
+	 * @param array<string,mixed> $config The query; only filters.register / filters.schema are read.
+	 *
+	 * @return array<int, array<string,mixed>>
+	 */
+	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+		$filters = $config['filters'] ?? [];
+		$rows = [];
+		foreach ($this->saved as [$register, $schema, $data]) {
+			if ($register === (string)($filters['register'] ?? $register) && $schema === (string)($filters['schema'] ?? $schema)) {
+				$rows[] = $data;
+			}
+		}
+
+		return $rows;
+	}//end findAll()
 }//end class
 
 /**
@@ -254,6 +281,42 @@ class RenewalEngineServiceTest extends TestCase {
 		$this->assertSame('2027-07-01', $successor['startDate']);
 		$this->assertSame('k-1', $successor['predecessorContractRef']);
 	}//end testReconcileWonDraftsSuccessor()
+
+	/**
+	 * A contract that already has a successor (drafted by the renew lifecycle
+	 * action during the save) gets no second draft from the engine.
+	 *
+	 * @return void
+	 */
+	public function testReconcileWonDoesNotDraftASecondSuccessor(): void {
+		$os = new FakeRenewalObjectService();
+		$engine = $this->makeEngine($os);
+		$os->saved[] = ['reg-1', 'contract-schema', ['id' => 's-1', 'status' => 'draft', 'predecessorContractRef' => 'k-1']];
+
+		$action = $engine->reconcile(
+			['id' => 'k-1', 'status' => 'expiring', 'endDate' => '2027-06-30', 'renewalLeadOutcome' => 'won']
+		);
+
+		$this->assertSame('renewed', $action);
+		$drafts = array_filter($os->saved, static fn ($s) => ($s[2]['predecessorContractRef'] ?? '') === 'k-1');
+		$this->assertCount(1, $drafts);
+	}//end testReconcileWonDoesNotDraftASecondSuccessor()
+
+	/**
+	 * The engine runs from cron without a user, so every write it makes goes
+	 * out as the system: OpenRegister refused them as 'Anonymous' before.
+	 *
+	 * @return void
+	 */
+	public function testEngineWritesAsTheSystem(): void {
+		$os = new FakeRenewalObjectService();
+		$engine = $this->makeEngine($os);
+
+		$engine->reconcile(['id' => 'k-9', 'status' => 'expiring', 'endDate' => '2027-06-30', 'renewalLeadOutcome' => 'won']);
+
+		$this->assertGreaterThanOrEqual(2, count($os->rbac));
+		$this->assertNotContains(true, $os->rbac);
+	}//end testEngineWritesAsTheSystem()
 
 	/**
 	 * A lost renewal lead churns the contract.

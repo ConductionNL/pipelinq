@@ -1,0 +1,43 @@
+{
+  "_note": "Board zuidwaard/PtMessages: a client reads the messages staff wrote to them in the customer portal, and their own, as the portal interactions (ticketType interaction, channel portal) on their client record. These fields carry what the portal's messages page shows beside the text: who wrote it, what it is about with a link to that page, the filter chip it falls under, and when the client opened it. Named to merge after the last ticket fragment so its version wins: ticket 1.10.0 -> 1.11.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.11.0",
+        "properties": {
+          "portalSender": {
+            "type": "string",
+            "title": "Sender in the portal",
+            "description": "Who the client reads as the writer of a portal message, such as 'Kees Rozendaal, monteur'. Empty shows the app's name.",
+            "maxLength": 255
+          },
+          "portalAbout": {
+            "type": "string",
+            "title": "About (portal)",
+            "description": "What a portal message is about in the client's words, such as 'Mijn project' or 'Factuur 2026-0944'.",
+            "maxLength": 255
+          },
+          "portalAboutLink": {
+            "type": "string",
+            "title": "About link (portal)",
+            "description": "The portal page the 'about' line opens, as a route inside the portal such as /mijn/planninq/clientProjects.",
+            "maxLength": 500
+          },
+          "portalTab": {
+            "type": "string",
+            "title": "Filter in the portal",
+            "description": "The filter chip a portal message falls under on the messages page, such as 'Over mijn project' or 'Facturen'. Empty shows it under All only.",
+            "maxLength": 100
+          },
+          "portalReadAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Read by the client",
+            "description": "When the client first opened the message in the portal. Empty while they have not: the message counts as new."
+          }
+        }
+      }
+    }
+  }
+}

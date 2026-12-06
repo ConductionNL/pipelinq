@@ -166,6 +166,53 @@ class PortalRequestServiceTest extends TestCase {
 	}//end testHandlerMessageShownAndInternalNotesHidden()
 
 	/**
+	 * Every answer the handler sent reaches the resident, oldest first with
+	 * its date, the latest is not shown twice, and the internal note stays
+	 * internal (two notes for the client, one internal: two shown).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r1', [
+			'ticketType' => 'request',
+			'contact' => 'contact-a',
+			'title' => 'Mine',
+			'notes' => 'internal: check the permit first',
+			'customerMessage' => 'Your permit is ready.',
+			'portalAnswers' => [
+				['message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['message' => '  ', 'createdAt' => '2026-05-02T09:00:00Z'],
+				['message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+		]);
+
+		$notes = self::callDetailNotes(service: $this->service, account: $account);
+
+		self::assertSame(
+			expected: [
+				['author' => 'handler', 'message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['author' => 'handler', 'message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+			actual: $notes
+		);
+	}//end testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot()
+
+	/**
+	 * The notes of request r1 as the account reads them.
+	 *
+	 * @param PortalRequestService $service The service.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private static function callDetailNotes(PortalRequestService $service, array $account): array {
+		return $service->getDetailForAccount($account, 'r1', false)['notes'];
+	}//end callDetailNotes()
+
+	/**
 	 * The assignee is hidden unless the tenant exposes it.
 	 *
 	 * @return void
@@ -486,4 +533,50 @@ class PortalRequestServiceTest extends TestCase {
 		$this->assertSame('contact-b', $stored['contact']);
 		$this->assertNull($stored['client'] ?? null);
 	}//end testSubmitLinksTheFirstUsableIdOfALinkedList()
+	/**
+	 * The categories a client is offered are the active ones a desk opened to
+	 * clients, by name; once one is open a request must name an open one.
+	 *
+	 * @return void
+	 */
+	public function testOnlyCategoriesOpenToClientsAreOfferedAndAccepted(): void {
+		$this->reader->seed('ticketCategory', 'tc-1', ['key' => 'overlast', 'name' => 'Overlast', 'exposeToCustomer' => true]);
+		$this->reader->seed('ticketCategory', 'tc-2', ['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers', 'exposeToCustomer' => true]);
+		$this->reader->seed('ticketCategory', 'tc-3', ['key' => 'woo', 'name' => 'Woo-verzoek']);
+		$this->reader->seed('ticketCategory', 'tc-4', ['key' => 'oud', 'name' => 'Oud', 'exposeToCustomer' => true, 'active' => false]);
+
+		$this->assertSame(
+			expected: [
+				['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers'],
+				['key' => 'overlast', 'name' => 'Overlast', 'description' => ''],
+			],
+			actual: $this->service->openCategories()
+		);
+
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$saved = $this->service->submit($account, 'tenant-a', 'Container', 'Niet geleegd', [], 'afval');
+		$this->assertSame(expected: 'new', actual: $saved['status']);
+
+		foreach (['woo', 'oud', ''] as $refused) {
+			try {
+				$this->service->submit(account: $account, tenantId: 'tenant-a', subject: 'Subject', body: 'Body', attachments: [], categoryId: $refused);
+				$this->fail(message: 'Expected categoryNotAvailable for "' . $refused . '"');
+			} catch (PortalException $e) {
+				$this->assertSame(expected: 422, actual: $e->getStatus());
+			}
+		}
+	}//end testOnlyCategoriesOpenToClientsAreOfferedAndAccepted()
+
+	/**
+	 * While no category is open to clients nothing is offered and the intake stays open.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenCategoriesTheIntakeStaysOpen(): void {
+		$this->reader->seed('ticketCategory', 'tc-3', ['key' => 'woo', 'name' => 'Woo-verzoek']);
+		$this->assertSame(expected: [], actual: $this->service->openCategories());
+
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->assertSame(expected: 'new', actual: $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], '')['status']);
+	}//end testWithoutOpenCategoriesTheIntakeStaysOpen()
 }//end class

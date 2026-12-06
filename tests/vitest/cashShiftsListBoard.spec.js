@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Board PqKassadiensten as configuration (the simple structure's list of
+ * Board PqTillShifts as configuration (the simple structure's list of
  * cash shifts): Download and Open shift in the header, the All / Open /
  * To check lenses with counts, the Filter menu, the board's columns with
  * times and money, and the count line with the blind-count note.
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const base = read('src/manifest.json').pages.find((p) => p.id === 'CashShifts').config
 const config = read('src/menu-layout.simple.json').pages.find((p) => p.id === 'CashShifts').config
 

@@ -13,7 +13,7 @@
  * an empty field is the wildcard `-`. Sender address and domain are compared
  * in lower case, as the intake stores them.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 
 export const FLOW_NAME = 'Route incoming tickets'
@@ -32,7 +32,7 @@ const LOWER_CASE = ['fromAddress', 'fromDomain']
  *
  * @return {object} The rule.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function catchAllRule() {
 	return {
@@ -48,7 +48,7 @@ export function catchAllRule() {
  *
  * @return {object} The row.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function emptyRow() {
 	return {
@@ -69,7 +69,7 @@ export function emptyRow() {
  * @param {string|null|undefined} cell The table cell.
  * @return {string} The value.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function valueFromCell(cell) {
 	const text = String(cell ?? '').trim()
@@ -89,7 +89,7 @@ export function valueFromCell(cell) {
  * @param {string|null|undefined} value The value.
  * @return {string} The cell.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function cellFromValue(name, value) {
 	let text = String(value ?? '').trim().replaceAll('"', '')
@@ -105,7 +105,7 @@ export function cellFromValue(name, value) {
  * @param {object} table The decision table.
  * @return {Array<object>} The rows.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function rowsFromTable(table) {
 	const inputs = Array.isArray(table?.inputs) ? table.inputs.map((input) => input?.name) : INPUTS
@@ -139,7 +139,7 @@ export function rowsFromTable(table) {
  * @param {object} base The table the rows came from; its other keys are kept.
  * @return {object} The table.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function tableFromRows(rows, base = {}) {
 	const used = new Set()
@@ -177,7 +177,7 @@ export function tableFromRows(rows, base = {}) {
  * @param {Array<object>} rows The rows.
  * @return {Array<{row: number, problem: string}>} The problems; none when the rows can be saved.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function rowProblems(rows) {
 	const problems = []
@@ -198,7 +198,7 @@ export function rowProblems(rows) {
  * @param {Array<object>} flows The flows.
  * @return {object|null} The flow.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function findRoutingFlow(flows) {
 	return (Array.isArray(flows) ? flows : []).find((flow) => flow?.name === FLOW_NAME && flow?.app === FLOW_APP) ?? null
@@ -210,7 +210,7 @@ export function findRoutingFlow(flows) {
  * @param {object} flow The flow.
  * @return {object|null} The table.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function tableOf(flow) {
 	const node = (Array.isArray(flow?.nodes) ? flow.nodes : []).find((candidate) => candidate?.type === TABLE_NODE_TYPE)
@@ -224,7 +224,7 @@ export function tableOf(flow) {
  * @param {Array<object>} rows The rows.
  * @return {Array<object>} The nodes.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function nodesWithRows(flow, rows) {
 	return (Array.isArray(flow?.nodes) ? flow.nodes : []).map((node) => {
@@ -243,7 +243,7 @@ export function nodesWithRows(flow, rows) {
  * @param {number} step -1 for up, 1 for down.
  * @return {Array<object>} The rows in their new order.
  *
- * @spec openspec/changes/requests-inbound-to-queue/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
+ * @spec openspec/specs/inbound-ticket-intake/spec.md#requirement-an-administrator-routes-new-tickets-by-rules-req-itq-005
  */
 export function moveRow(rows, index, step) {
 	const target = index + step

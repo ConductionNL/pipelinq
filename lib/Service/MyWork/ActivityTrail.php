@@ -17,7 +17,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * The trail is read for the most recently changed items only, one read per
  * item, to keep the page cheap for a user with a long list.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
 class ActivityTrail {
 
@@ -70,7 +70,8 @@ class ActivityTrail {
 	 * The latest audit-trail entries of the given work items.
 	 *
 	 * Each entry: `{ id, action, changes, user, userName, created, title,
-	 * kind, routeName, recordId }`, newest first, at most LIMIT. An item whose
+	 * kind, routeName, recordId }`, newest first, at most LIMIT. Read rows
+	 * (someone opened the item) are no change and are left out. An item whose
 	 * trail cannot be read is left out, so one broken object never empties
 	 * the section.
 	 *
@@ -78,13 +79,19 @@ class ActivityTrail {
 	 *
 	 * @return array<int, array<string, string>> The entries.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	public function latest(array $items): array {
 		$entries = [];
 		foreach ($this->recentlyChanged(items: $items) as $item) {
 			foreach ($this->trailOf(item: $item) as $row) {
-				$entries[] = $this->entry(row: $row, item: $item);
+				$entry = $this->entry(row: $row, item: $item);
+				if ($entry['action'] === 'read') {
+					// Opening an item is logged as a read; it changes nothing, so it is no activity.
+					continue;
+				}
+
+				$entries[] = $entry;
 			}
 		}
 
@@ -100,7 +107,7 @@ class ActivityTrail {
 	 *
 	 * @return array<int, array<string, mixed>> The items whose trail is read.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function recentlyChanged(array $items): array {
 		$items = array_values(array_filter($items, fn (array $item): bool => $this->uuidOf(item: $item) !== ''));
@@ -119,11 +126,11 @@ class ActivityTrail {
 	 *
 	 * @return array<int, mixed> The rows.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function trailOf(array $item): array {
 		try {
-			return array_values($this->objectService->getLogs(uuid: $this->uuidOf(item: $item)));
+			return array_values($this->objectService->getLogs(uuid: $this->uuidOf(item: $item), filters: $this->tableOf(item: $item)));
 		} catch (Throwable $e) {
 			$this->logger->info('Pipelinq: My work read no audit trail for an item', ['exception' => $e->getMessage()]);
 			return [];
@@ -138,7 +145,7 @@ class ActivityTrail {
 	 *
 	 * @return array<string, string> The entry.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function entry(mixed $row, array $item): array {
 		$values = $this->rowValues(row: $row);
@@ -147,7 +154,7 @@ class ActivityTrail {
 		return [
 			'id'        => (string)($values['uuid'] ?? ($values['id'] ?? '')),
 			'action'    => (string)($values['action'] ?? ''),
-			'changes'   => $this->changedFields(changed: ($values['changed'] ?? null)),
+			'changes'   => $this->changesOf(action: (string)($values['action'] ?? ''), changed: ($values['changed'] ?? null)),
 			'user'      => $user,
 			'userName'  => (string)($values['userName'] ?? $user),
 			'created'   => $this->moment(value: ($values['created'] ?? null)),
@@ -159,6 +166,29 @@ class ActivityTrail {
 	}//end entry()
 
 	/**
+	 * What an audit-trail row changed, as the section shows it.
+	 *
+	 * A create row names every field the new object was stored with, which is
+	 * not a change of anything: My work showed "id, title, source, value, ..."
+	 * under every new item. A create row shows no field line; the time and the
+	 * user say enough (board PqMyWork draws one short line per change).
+	 *
+	 * @param string $action  The row's action (create, update, ...).
+	 * @param mixed  $changed The row's `changed` map.
+	 *
+	 * @return string The field names, or '' for a create row or a row that names none.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	private function changesOf(string $action, mixed $changed): string {
+		if ($action === 'create') {
+			return '';
+		}
+
+		return $this->changedFields(changed: $changed);
+	}//end changesOf()
+
+	/**
 	 * The fields an audit-trail row names as changed, as one line ("status, priority").
 	 *
 	 * Keys starting with `@` or `_` are bookkeeping, not fields the user set.
@@ -167,7 +197,7 @@ class ActivityTrail {
 	 *
 	 * @return string The field names, or '' when it names none.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function changedFields(mixed $changed): string {
 		if (is_array($changed) === false) {
@@ -189,7 +219,7 @@ class ActivityTrail {
 	 *
 	 * @return int The timestamp.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function timestamp(string $moment): int {
 		$time = strtotime($moment);
@@ -207,7 +237,7 @@ class ActivityTrail {
 	 *
 	 * @return array<string, mixed> Its values; empty for anything else.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function rowValues(mixed $row): array {
 		if ($row instanceof JsonSerializable) {
@@ -228,7 +258,7 @@ class ActivityTrail {
 	 *
 	 * @return string The moment.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function moment(mixed $value): string {
 		if ($value instanceof DateTimeInterface) {
@@ -249,7 +279,7 @@ class ActivityTrail {
 	 *
 	 * @return string The uuid, or ''.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function uuidOf(array $item): string {
 		$record = $this->recordOf(item: $item);
@@ -258,13 +288,38 @@ class ActivityTrail {
 	}//end uuidOf()
 
 	/**
+	 * The item's register and schema from `@self`, so OpenRegister finds it in its own
+	 * table instead of across every one; empty when either is unknown.
+	 *
+	 * @param array<string, mixed> $item The work item.
+	 *
+	 * @return array<string, string> The register and schema filters.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	private function tableOf(array $item): array {
+		$self = ($this->recordOf(item: $item)['@self'] ?? null);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		$register = ($self['register'] ?? null);
+		$schema = ($self['schema'] ?? null);
+		if (is_scalar($register) === false || is_scalar($schema) === false || (string)$register === '' || (string)$schema === '') {
+			return [];
+		}
+
+		return ['register' => (string)$register, 'schema' => (string)$schema];
+	}//end tableOf()
+
+	/**
 	 * When the item last changed, as stored in `@self.updated`; '' when unknown.
 	 *
 	 * @param array<string, mixed> $item The work item.
 	 *
 	 * @return string The moment.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function updatedOf(array $item): string {
 		$record = $this->recordOf(item: $item);
@@ -279,7 +334,7 @@ class ActivityTrail {
 	 *
 	 * @return array<string, mixed> The record.
 	 *
-	 * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
 	 */
 	private function recordOf(array $item): array {
 		$record = ($item['record'] ?? null);

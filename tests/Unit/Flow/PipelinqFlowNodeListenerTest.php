@@ -22,9 +22,12 @@ namespace OCA\Pipelinq\Tests\Unit\Flow;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\Pipelinq\Flow\CompetitorWatchRunNode;
+use OCA\Pipelinq\Flow\ConvertRequestToCaseNode;
+use OCA\Pipelinq\Flow\ConvertTicketToWooRequestNode;
 use OCA\Pipelinq\Flow\JourneyActionNode;
 use OCA\Pipelinq\Flow\PipelinqFlowNodeListener;
 use OCA\Pipelinq\Flow\ProvisionContactIdentityNode;
+use OCA\Pipelinq\Flow\SendContractToInvoicingNode;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -38,15 +41,45 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Flow\PipelinqFlowNodeListener
  */
 class PipelinqFlowNodeListenerTest extends TestCase {
+	/**
+	 * The nodes the listener registered on the event.
+	 *
+	 * @var array<int, IFlowNode>
+	 */
+	private array $registered = [];
 
 	/**
-	 * The three nodes, in registration order.
+	 * A RegisterFlowNodesEvent that records each registered node.
+	 *
+	 * A double: OpenRegister main's event wraps a FlowNodeRegistry and has no nodes() read.
+	 *
+	 * @return RegisterFlowNodesEvent The double.
+	 */
+	private function recordingEvent(): RegisterFlowNodesEvent {
+		$this->registered = [];
+		$event = $this->createMock(originalClassName: RegisterFlowNodesEvent::class);
+		$event->method('registerNode')->willReturnCallback(function (IFlowNode $node): void {
+			$this->registered[] = $node;
+		});
+		return $event;
+	}//end recordingEvent()
+
+
+	/**
+	 * The six nodes, in registration order.
 	 *
 	 * @return void
 	 */
 	public function testNodeClasses(): void {
 		$this->assertSame(
-			[CompetitorWatchRunNode::class, JourneyActionNode::class, ProvisionContactIdentityNode::class],
+			[
+				CompetitorWatchRunNode::class,
+				JourneyActionNode::class,
+				ProvisionContactIdentityNode::class,
+				ConvertRequestToCaseNode::class,
+				SendContractToInvoicingNode::class,
+				ConvertTicketToWooRequestNode::class,
+			],
 			PipelinqFlowNodeListener::nodeClasses()
 		);
 	}//end testNodeClasses()
@@ -63,14 +96,14 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 		}
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(3))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
+		$container->expects($this->exactly(6))->method('get')->willReturnCallback(static fn (string $id): IFlowNode => $nodes[$id]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		$event = new RegisterFlowNodesEvent();
+		$event = $this->recordingEvent();
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame(array_values($nodes), $event->nodes());
+		$this->assertSame(expected: array_values($nodes), actual: $this->registered);
 	}//end testRegistersEveryNode()
 
 	/**
@@ -96,11 +129,11 @@ class PipelinqFlowNodeListenerTest extends TestCase {
 			'pipelinq: flow node ' . JourneyActionNode::class . ' could not be registered: missing dependency',
 			['app' => 'pipelinq']
 		);
-		$event = new RegisterFlowNodesEvent();
+		$event = $this->recordingEvent();
 
 		(new PipelinqFlowNodeListener($container, $logger))->handle($event);
 
-		$this->assertSame([$first, $third], $event->nodes());
+		$this->assertSame(expected: [$first, $third, $third, $third, $third], actual: $this->registered);
 	}//end testSkipsANodeThatCannotBeBuilt()
 
 	/**

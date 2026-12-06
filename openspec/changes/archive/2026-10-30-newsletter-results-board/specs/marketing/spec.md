@@ -26,7 +26,7 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: older tests are summarised
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNieuwsbriefABTest covers the drawn tab.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn tab.
 
 - GIVEN two A/B tests
 - WHEN the user opens the A/B testing tab
@@ -35,7 +35,7 @@ When an A/B test has enough data for a verdict, the A/B tab MUST mark the varian
 
 #### Scenario: each variant shows the subject it was sent with
 
-@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNieuwsbriefABTest covers the drawn subject lines.
+@e2e exclude Asserted in tests/vitest/newsletterResultsBoard.spec.js; the pixel check against board PqNewsletterABTest covers the drawn subject lines.
 
 - GIVEN an A/B test whose variant B sent a different template than variant A
 - WHEN the user opens the A/B testing tab

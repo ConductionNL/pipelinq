@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The latest audit-trail entries of the user's assigned work, newest first.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
  */
 #[CoversClass(RecentActivityService::class)]
 #[CoversClass(ActivityTrail::class)]
@@ -77,7 +77,7 @@ class RecentActivityServiceTest extends TestCase {
 	 */
 	private function service(array $items, array $trails, array &$read=[]): RecentActivityService {
 		$worklist = $this->createMock(originalClassName: WorklistService::class);
-		$worklist->expects($this->once())->method('items')->with('daan')->willReturn(['items' => $items, 'total' => count($items)]);
+		$worklist->expects($this->once())->method('items')->with('daan', ['clientNames' => false])->willReturn(['items' => $items, 'total' => count($items)]);
 
 		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$objects->method('getLogs')->willReturnCallback(
@@ -139,6 +139,54 @@ class RecentActivityServiceTest extends TestCase {
 			actual: $entries
 		);
 	}//end testAStatusChangeOnMyTicket()
+
+	/**
+	 * A create row names every stored field; the entry shows no field line for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	public function testACreateRowListsNoFields(): void {
+		$entries = $this->service(
+			items: [self::item(uuid: 'l1', kind: 'lead', title: 'Implementatie ERP', updated: '2026-11-30T14:00:00+00:00')],
+			trails: [
+				'l1' => [
+					[
+						'uuid'    => 'a1',
+						'action'  => 'create',
+						'created' => '2026-11-30T14:00:00+00:00',
+						'changed' => ['id' => ['new' => 'l1'], 'title' => ['new' => 'Implementatie ERP'], 'value' => ['new' => 5000]],
+					],
+				],
+			]
+		)->forUser(userId: 'daan');
+
+		$this->assertCount(expectedCount: 1, haystack: $entries);
+		$this->assertSame(expected: 'create', actual: $entries[0]['action']);
+		$this->assertSame(expected: '', actual: $entries[0]['changes']);
+	}//end testACreateRowListsNoFields()
+
+	/**
+	 * Opening an item is logged as a read row; it is no change and is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	public function testAReadRowIsNoActivity(): void {
+		$entries = $this->service(
+			items: [self::item(uuid: 't1', kind: 'request', title: 'Parking permit', updated: '2026-11-21T07:00:00+00:00')],
+			trails: [
+				't1' => [
+					['uuid' => 'a2', 'action' => 'read', 'created' => '2026-11-21T09:00:00+00:00'],
+					['uuid' => 'a1', 'action' => 'update', 'created' => '2026-11-21T07:00:00+00:00', 'changed' => ['status' => ['new' => 'closed']]],
+				],
+			]
+		)->forUser(userId: 'daan');
+
+		$this->assertSame(expected: ['a1'], actual: array_column($entries, 'id'));
+	}//end testAReadRowIsNoActivity()
 
 	/**
 	 * Entries of several items come newest first, compared as moments, not as text.
@@ -268,4 +316,34 @@ class RecentActivityServiceTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $service->forUser(userId: 'daan'));
 	}//end testUnreadableWorkIsNoActivity()
+
+	/**
+	 * An item's trail is read in its own register and schema; one without them is read without filters.
+	 *
+	 * @return void
+	 */
+	public function testTheTrailIsReadInTheItemsOwnTable(): void {
+		$scoped = self::item(uuid: 't1', kind: 'request', title: 'Parking permit', updated: '2026-11-21T07:00:00+00:00');
+		$scoped['record']['@self'] += ['register' => 12, 'schema' => '34'];
+		$bare = self::item(uuid: 't2', kind: 'request', title: 'Bin', updated: '2026-11-20T07:00:00+00:00');
+
+		$worklist = $this->createMock(originalClassName: WorklistService::class);
+		$worklist->method('items')->willReturn(['items' => [$scoped, $bare], 'total' => 2]);
+		$filters = [];
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('getLogs')->willReturnCallback(
+			static function (string $uuid, array $given=[]) use (&$filters): array {
+				$filters[$uuid] = $given;
+				return [];
+			}
+		);
+
+		(new RecentActivityService(
+			worklist: $worklist,
+			objectService: $objects,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		))->forUser(userId: 'daan');
+
+		$this->assertSame(expected: ['t1' => ['register' => '12', 'schema' => '34'], 't2' => []], actual: $filters);
+	}//end testTheTrailIsReadInTheItemsOwnTable()
 }//end class

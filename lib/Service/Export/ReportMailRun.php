@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/reports-compare-periods-and-scheduled-delivery/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-11-26-reports-compare-periods-and-scheduled-delivery/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class ReportMailRun {
 	 * @param NotificationService $notifications Tells the owner about a failed send.
 	 * @param LoggerInterface     $logger        The logger.
 	 *
-	 * @spec openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
 	 */
 	public function __construct(
 		private IUserManager $userManager,
@@ -89,7 +89,7 @@ class ReportMailRun {
 	 *
 	 * @return list<string> The user ids.
 	 *
-	 * @spec openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
 	 */
 	public function recipientIds(mixed $recipients): array {
 		$ids = [];
@@ -110,14 +110,16 @@ class ReportMailRun {
 	 * Run a mail delivery: one mail per person with the rows that person may
 	 * read. The outcome is shaped for ExportRunService::completeRun(): the
 	 * run succeeded when every mail went out, failed when none did, and is
-	 * partial otherwise; the manifest lists each person's outcome.
+	 * partial otherwise; the manifest lists each person's outcome, one entry
+	 * per person, since the run's `fileManifestJson` is an array of objects
+	 * (a keyed `{mail: [...]}` was refused on save and failed every mailed run).
 	 *
 	 * @param array<string, mixed> $job         The export job.
 	 * @param array<string, mixed> $destination The mail destination.
 	 *
 	 * @return array<string, mixed> The run outcome.
 	 *
-	 * @spec openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
+	 * @spec openspec/specs/report-periods-and-delivery/spec.md#requirement-a-scheduled-report-can-be-delivered-by-mail-req-rpd-002
 	 */
 	public function deliver(array $job, array $destination): array {
 		$outcomes = [];
@@ -142,7 +144,7 @@ class ReportMailRun {
 			'rowCount'     => $rows,
 			'byteCount'    => $bytes,
 			'fileCount'    => $files,
-			'manifest'     => ['mail' => $outcomes],
+			'manifest'     => $outcomes,
 			'errorMessage' => $this->reasonOf(failed: $failed),
 		];
 	}//end deliver()

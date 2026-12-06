@@ -35,7 +35,7 @@ use Throwable;
  * Tests that a lifecycle transition reaches the engine and its refusals come
  * back as the right MCP envelope.
  *
- * @spec openspec/changes/mcp-full-action-coverage/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
+ * @spec openspec/specs/crm-mcp-tool-surface/spec.md#requirement-lifecycle-transitions-are-curated-tools-one-per-action
  */
 #[CoversClass(McpTransition::class)]
 #[UsesClass(McpAnswer::class)]

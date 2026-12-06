@@ -10,7 +10,7 @@
   - extension; during a call it is disabled.
   -
   - @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-5.3
-  - @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+  - @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
   -->
 <template>
 	<span v-if="showNumber || canDial" class="cti-click-to-dial">
@@ -87,7 +87,7 @@ export default {
 		 * The extension the call is placed from: the given one, else the agent's own line.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		fromExtension() {
 			if (this.extension) {
@@ -100,7 +100,7 @@ export default {
 		 * Whether the button shows: allowed, a number, and an extension to call from.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		canDial() {
 			return this.enabled && Boolean(this.targetNumber) && this.fromExtension !== ''
@@ -110,7 +110,7 @@ export default {
 		 * Whether the agent's own line is on a call or in its wrap-up.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		busy() {
 			return !this.extension && this.line?.busy === true
@@ -118,7 +118,7 @@ export default {
 
 		/**
 		 * @return {string} Why a busy line cannot dial.
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		busyLabel() {
 			return t('pipelinq', 'Cannot initiate call while on another call')
@@ -128,7 +128,7 @@ export default {
 	/**
 	 * Read the agent's own dial line when no extension is given.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 	 */
 	async created() {
 		if (this.enabled && !this.extension) {
@@ -141,7 +141,7 @@ export default {
 		 * Say the call is placed and tell the host, or say why it was not.
 		 *
 		 * @param {object|null} result The dial answer.
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		reportDial(result) {
 			if (result && result.success) {
@@ -159,7 +159,7 @@ export default {
 		/**
 		 * Place the call from the extension, unless the line is busy.
 		 *
-		 * @spec openspec/changes/specify-capability-rows/tasks.md#task-36.1
+		 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-36.1
 		 */
 		async dial() {
 			if (!this.targetNumber || !this.fromExtension || this.busy) {

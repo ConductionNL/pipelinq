@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ interface SharedAwareCalendar extends ICalendar, ICalendarIsShared {
 /**
  * The linked meetings of the next seven days, from the user's own calendars.
  *
- * @spec openspec/changes/my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
+ * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-upcoming-meetings-from-the-calendar-req-mw-130
  */
 #[CoversClass(MyWorkCalendarService::class)]
 #[CoversClass(MeetingRecordLink::class)]
@@ -188,6 +188,41 @@ class MyWorkCalendarServiceTest extends TestCase {
 		$this->assertSame(expected: '2026-11-21T09:00:00+00:00', actual: $this->asked['start']);
 		$this->assertSame(expected: '2026-11-28T09:00:00+00:00', actual: $this->asked['end']);
 	}//end testAMeetingWithAClientThisWeek()
+
+	/**
+	 * The meeting is read from the shape Nextcloud's calendar search returns:
+	 * a property that occurs once is one [value, parameters] pair, not a list.
+	 *
+	 * @return void
+	 */
+	public function testAMeetingInTheShapeNextcloudReturns(): void {
+		$service = $this->service(
+			calendars: [['personal', false]],
+			results: [
+				[
+					'objects' => [
+						[
+							'UID' => ['e2', []],
+							'SUMMARY' => ['Kennismaking', []],
+							'DTSTART' => [new DateTimeImmutable('2026-11-26T14:00:00+01:00'), ['TZID' => 'Europe/Amsterdam']],
+							'DTEND' => [new DateTimeImmutable('2026-11-26T15:00:00+01:00'), []],
+							'DESCRIPTION' => ['Zie /apps/pipelinq/clients/' . self::CLIENT, []],
+						],
+					],
+					'calendar-key' => '1',
+					'calendar-uri' => 'personal',
+				],
+			],
+			records: [self::CLIENT => ['name' => 'Bakkerij De Jong']]
+		);
+
+		$meetings = $service->upcoming(userId: 'daan');
+		$this->assertCount(expectedCount: 1, haystack: $meetings);
+		$this->assertSame(expected: 'e2', actual: $meetings[0]['id']);
+		$this->assertSame(expected: 'Kennismaking', actual: $meetings[0]['title']);
+		$this->assertSame(expected: '2026-11-26T13:00:00+00:00', actual: $meetings[0]['startsAt']);
+		$this->assertSame(expected: 'Bakkerij De Jong', actual: $meetings[0]['recordName']);
+	}//end testAMeetingInTheShapeNextcloudReturns()
 
 	/**
 	 * A calendar a colleague shares is not searched; without an own calendar nothing is.

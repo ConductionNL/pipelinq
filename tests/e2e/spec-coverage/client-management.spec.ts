@@ -8,7 +8,7 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { revealNavEntry } from '../helpers/pipelinq.ts'
+import { openIndexSearch, revealNavEntry } from '../helpers/pipelinq.ts'
 
 // @e2e openspec/specs/client-management/spec.md#display-client-list-with-default-settings
 test('client list page renders with controls', async ({ page }) => {
@@ -84,27 +84,15 @@ test('client list has search capability', async ({ page }) => {
 	// being awaited or asserted — so the search input this test is named for
 	// was never actually checked.
 	//
-	// THE INPUT IS NOT ON THE PAGE UNTIL IT IS ASKED FOR. CnIndexPage puts
-	// search behind a "Search and columns" disclosure button, so asserting the
-	// input directly fails on an index that offers search perfectly well. The
-	// user path is the contract: open the control, then the input is there.
-	await page
-		.getByRole('button', { name: /Search and columns/i })
-		.first()
-		.click()
-
-	// SCOPED TO THE PANEL, and asserted by role. A page-wide
-	// `input[placeholder*="search" i]` with `.first()` does not find this input:
-	// it finds Nextcloud's own unified-search field in the header, which sits
-	// earlier in the DOM and is hidden, so the assertion failed on an element
-	// that was never the subject. The index does render the field, as
-	// `textbox "Search"` with placeholder "Type to search..." inside the
-	// tabpanel the button opens.
+	// The board look draws the search inline ("Search in this list") with no
+	// "Search and columns" toggle; openIndexSearch finds the field in either
+	// look, and typing narrows the list.
+	const search = await openIndexSearch(page)
+	await expect(search, 'the client index must offer a search input').toBeVisible({ timeout: 15000 })
+	await search.fill('Bakkerij')
 	await expect(
-		page.getByRole('tabpanel', { name: 'Search' }).getByRole('textbox', {
-			name: 'Search',
-		}),
-		'the client index must offer a search input once "Search and columns" is opened',
+		page.locator('#content-vue').getByText('Bakkerij').first(),
+		'searching the client index by name must find the seeded client',
 	).toBeVisible({ timeout: 15000 })
 
 	// Check the page loads fully

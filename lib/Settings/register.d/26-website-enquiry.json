@@ -103,6 +103,7 @@
               "search": {
                 "description": "Search website enquiries, optionally filtered by lifecycle status, intake source, or the organisation the submitter named. Returns RBAC-scoped enquiry summaries, newest first.",
                 "scope": "read",
+                "reach": "user",
                 "filters": [
                   "status",
                   "source",
@@ -113,6 +114,7 @@
               "get": {
                 "description": "Get a single website enquiry by id, including the submitter's contact details and the message they wrote.",
                 "scope": "read",
+                "reach": "user",
                 "readOnlyHint": true
               }
             }

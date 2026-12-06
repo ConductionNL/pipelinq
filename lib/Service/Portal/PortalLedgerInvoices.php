@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Pipelinq\Service\ShillinqInvoiceReader;
 /**
  * Bookkeeping invoices of the clients in a resolved portal scope.
  *
- * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+ * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
  */
 class PortalLedgerInvoices {
 	/**
@@ -50,7 +50,7 @@ class PortalLedgerInvoices {
 	 * @param MainRegisterReader    $reader The main-register reader, for the client rows.
 	 * @param ShillinqInvoiceReader $ledger The bookkeeping invoice reader.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function __construct(
 		private MainRegisterReader $reader,
@@ -68,7 +68,7 @@ class PortalLedgerInvoices {
 	 *
 	 * @return array<int, array{sort: string, present: array<string, mixed>}> The rows, unsorted.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function rowsFor(array $resolved): array {
 		if ($this->ledger->isAvailable() === false) {
@@ -103,7 +103,7 @@ class PortalLedgerInvoices {
 	 *
 	 * @return array<string, mixed>|null The invoice in portal shape, or null.
 	 *
-	 * @spec openspec/changes/specify-capability-rows/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-sees-their-own-invoices-contracts-orders-and-quotes
 	 */
 	public function findFor(array $resolved, string $id): ?array {
 		if ($id === '') {

@@ -3,7 +3,7 @@
 /**
  * Verifies appointment-booking i18n: every user-visible string in the public
  * booking portal (BookingPortal.vue + BookingConfirmationPage.vue) has both an
- * English (`l10n/en.json`) and a Dutch (`l10n/nl.json`) translation, and the
+ * English (`l10n/source/en.json`) and a Dutch (`l10n/source/nl.json`) translation, and the
  * booking-related key set is identical between the two files (REQ-APT-020).
  *
  * @category Test
@@ -122,7 +122,7 @@ class AppointmentBookingI18nTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private function loadCatalogue(string $lang): array {
-		$path = sprintf('%s/l10n/%s.json', $this->repoRoot, $lang);
+		$path = sprintf('%s/l10n/source/%s.json', $this->repoRoot, $lang);
 		$this->assertFileExists($path);
 		$decoded = json_decode((string)file_get_contents($path), true);
 		$this->assertIsArray($decoded);

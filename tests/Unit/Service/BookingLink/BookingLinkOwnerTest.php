@@ -14,13 +14,14 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\BookingLink;
 
+use OCA\Pipelinq\Service\BookingLink\BookingLinkChoices;
 use OCA\Pipelinq\Service\BookingLink\BookingLinkOwner;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The owner's time zone, with its fallbacks, and the owner's language.
  *
- * @spec openspec/changes/specify-capability-rows/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
+ * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkOwner::class)]
 class BookingLinkOwnerTest extends TestCase {
@@ -56,7 +57,12 @@ class BookingLinkOwnerTest extends TestCase {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturnMap([['daan', $daan]]);
 
-		return new BookingLinkOwner(config: $config, users: $users, l10n: ($l10n ?? $this->createMock(originalClassName: IFactory::class)));
+		return new BookingLinkOwner(
+			config: $config,
+			users: $users,
+			l10n: ($l10n ?? $this->createMock(originalClassName: IFactory::class)),
+			choices: new BookingLinkChoices(config: $config)
+		);
 	}//end owner()
 
 	/**

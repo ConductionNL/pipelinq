@@ -2,7 +2,7 @@
 
 /**
  * Guards the pipelinq register's schema membership against what the app writes
- * into it: the Zuiddrecht example set and the ticket supertype.
+ * into it: the example sets and the ticket supertype.
  *
  * @category Test
  * @package  OCA\Pipelinq\Tests\Unit\Service
@@ -16,7 +16,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/example-set-zuiddrecht/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-11-26-example-set-zuiddrecht/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -97,16 +98,32 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 	}//end testTheProgrammeSchemasAreMembersOfThePipelinqRegister()
 
 	/**
-	 * Every object of the Zuiddrecht fragment names a schema the register lists.
+	 * The example sets this app ships.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function exampleSets(): array {
+		return [
+			'zuiddrecht' => ['zuiddrecht'],
+			'kvk' => ['kvk'],
+			'frankendesk' => ['frankendesk'],
+		];
+	}//end exampleSets()
+
+	/**
+	 * Every object of the set's main fragment names a schema the register lists.
+	 *
+	 * @param string $set The example set id.
 	 *
 	 * @return void
 	 */
-	public function testEveryZuiddrechtObjectNamesAMemberSchema(): void {
-		$members = self::members(register: $this->mergedRegister());
-		$set     = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/example-sets/zuiddrecht.json'), true);
+	#[DataProvider('exampleSets')]
+	public function testEverySetObjectNamesAMemberSchema(string $set): void {
+		$members  = self::members(register: $this->mergedRegister());
+		$fragment = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/example-sets/' . $set . '.json'), true);
 
 		$used = [];
-		foreach ((array)($set['objects'] ?? []) as $object) {
+		foreach ((array)($fragment['objects'] ?? []) as $object) {
 			if (($object['register'] ?? null) === 'pipelinq') {
 				$used[(string)$object['schema']] = true;
 			}
@@ -114,5 +131,5 @@ class ExampleSetRegisterMembershipTest extends TestCase {
 
 		self::assertNotSame(expected: [], actual: $used);
 		self::assertSame(expected: [], actual: array_values(array_diff(array_keys($used), $members)));
-	}//end testEveryZuiddrechtObjectNamesAMemberSchema()
+	}//end testEverySetObjectNamesAMemberSchema()
 }//end class

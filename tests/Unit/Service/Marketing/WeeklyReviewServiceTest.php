@@ -115,6 +115,29 @@ class WeeklyReviewServiceTest extends TestCase {
 	}//end testComposesFromOneReadOfEachCollection()
 
 	/**
+	 * Both weeks and the empty-source probe come from one read of each
+	 * collection; a second compose reads afresh, so a new row counts.
+	 *
+	 * @return void
+	 */
+	public function testEachCollectionIsReadOncePerCompose(): void {
+		$service = $this->service();
+		$service->compose();
+
+		$once = array_fill_keys(WeeklyReviewService::SOURCES, 1);
+		ksort($once);
+		$reads = $this->store->reads;
+		ksort($reads);
+		$this->assertSame($once, $reads);
+
+		$this->store->rows['blast'][] = ['uuid' => 'b-9', 'name' => 'Extra', 'sentAt' => '2026-08-26T09:00:00+02:00'];
+		$review = $service->compose();
+
+		$this->assertSame(2, $this->store->reads['blast']);
+		$this->assertStringContainsString('2 mailings went out', implode(' ', $review['highlights']));
+	}//end testEachCollectionIsReadOncePerCompose()
+
+	/**
 	 * Each highlight line carries whether its figure rose, fell or held
 	 * against the week before: mail by clicks, social by views, search by
 	 * clicks and the watches by items seen.

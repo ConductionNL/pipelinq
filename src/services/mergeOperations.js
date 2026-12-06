@@ -7,7 +7,7 @@
 // (POST /api/objects/merge/{id}/reverse). The reversal window is the
 // merged schema's `x-openregister-merge.reversalWindowDays`.
 //
-// @spec openspec/changes/clients-reversible-merge
+// @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -19,7 +19,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  *
  * @param {string} recordId The surviving record's uuid.
  * @return {Promise<Array<object>>} The merge operations.
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export async function fetchMergesInto(recordId) {
 	if (!recordId) {
@@ -40,7 +40,7 @@ export async function fetchMergesInto(recordId) {
  *
  * @param {string} operationId The merge operation's uuid.
  * @return {Promise<object>} The updated merge operation.
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export async function reverseMergeOperation(operationId) {
 	const { data } = await axios.post(
@@ -55,7 +55,7 @@ export async function reverseMergeOperation(operationId) {
  * @param {string} mergedAt The merge time (ISO).
  * @param {number} windowDays The reversal window in days.
  * @return {Date|null} The deadline, or null when the time cannot be read.
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export function mergeFinalAt(mergedAt, windowDays) {
 	const merged = Date.parse(mergedAt || '')
@@ -75,7 +75,7 @@ export function mergeFinalAt(mergedAt, windowDays) {
  * @param {number} windowDays The reversal window in days.
  * @param {Date} now The moment to judge.
  * @return {'open'|'final'|'reversed'} The state.
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export function mergeState(operation, windowDays, now) {
 	if (operation.reversedAt) {
@@ -94,7 +94,7 @@ export function mergeState(operation, windowDays, now) {
  *
  * @param {object} operation The merge operation.
  * @return {string} Its name, or an empty string.
- * @spec openspec/changes/clients-reversible-merge
+ * @spec openspec/changes/archive/2026-11-16-clients-reversible-merge/tasks.md
  */
 export function mergedAwayName(operation) {
 	const fromId = Array.isArray(operation.mergedFromUuids) ? operation.mergedFromUuids[0] : ''

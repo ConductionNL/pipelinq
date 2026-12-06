@@ -18,7 +18,7 @@ function read(file) {
 }
 
 const store = JSON.parse(read('src/manifest.json')).pages.find((page) => page.id === 'Store')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the store page (board PqStore)', () => {
 	it('is the library store page for pipelinq, not a custom view', () => {

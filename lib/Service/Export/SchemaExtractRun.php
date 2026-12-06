@@ -44,6 +44,14 @@ final class SchemaExtractRun {
 	public ?string $watermarkTo = null;
 
 	/**
+	 * The columns that are no longer fields of the source schema: exported
+	 * empty and left out of the column definitions.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $leftSchema = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>             $job  The export job configuration.

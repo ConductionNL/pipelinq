@@ -21,6 +21,16 @@
  * the rate line and "Typed in Forecast settings", and the forecast page must
  * show the same rate line for the currency (`forecast-rate-line`).
  *
+ * The forecast page reads forecast snapshots, which ForecastSnapshotJob writes
+ * once a week (Monday 06:00) and no HTTP route triggers. A deal created during
+ * the run is therefore in no snapshot yet. The run writes the rep snapshot that
+ * generation would write for this deal: this quarter, today, the converted
+ * amount as commit, and `exchange_rates` holding exactly the five fields
+ * ForecastRollupService::rateMetadata() stores, taken from the server's own
+ * convert answer. Its owner is a run-unique id, so the newest-per-owner pick of
+ * the forecast shows it whatever other snapshots the instance holds. It is
+ * removed afterwards.
+ *
  * @spec openspec/changes/pipeline-live-exchange-rates/specs/deal-exchange-rates/spec.md#requirement-rates-come-from-the-fleets-rate-store-before-the-hand-kept-table-req-dxr-001
  */
 import type { APIRequestContext } from '@playwright/test'
@@ -46,6 +56,7 @@ let admin: APIRequestContext
 let previousRates: Record<string, number> = {}
 let currency = 'GBP'
 let leadId = ''
+let snapshotId = ''
 let typedRateSaved = false
 
 /**
@@ -56,6 +67,22 @@ function closeDateThisQuarter(): string {
 	const endMonth = Math.ceil((now.getMonth() + 1) / 3) * 3
 	const lastDay = new Date(now.getFullYear(), endMonth, 0).getDate()
 	return `${now.getFullYear()}-${String(endMonth).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+}
+
+/**
+ * The period id the forecast page shows: `Q<n>-<year>` of today.
+ */
+function periodIdNow(): string {
+	const now = new Date()
+	return `Q${Math.floor(now.getMonth() / 3) + 1}-${now.getFullYear()}`
+}
+
+/**
+ * Today as an ISO date, the `as_of_date` a run of today writes.
+ */
+function today(): string {
+	const now = new Date()
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
 test.beforeAll(async () => {
@@ -91,6 +118,11 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+	if (snapshotId !== '') {
+		await admin
+			.delete(`${OR}/forecastSnapshot/${snapshotId}`)
+			.catch(() => undefined)
+	}
 	if (leadId !== '') {
 		await admin.delete(`${OR}/lead/${leadId}`).catch(() => undefined)
 	}
@@ -158,6 +190,36 @@ test('without a rate store a foreign deal shows the typed rate, source manual an
 	})
 
 	await test.step('the forecast shows the same rate line for the currency', async () => {
+		const snapshot = await admin.post(`${OR}/forecastSnapshot`, {
+			data: {
+				period_id: periodIdNow(),
+				as_of_date: today(),
+				owner_id: `e2e-dxr-${RUN}`,
+				level: 'rep',
+				commit_amount: Number(converted.amount),
+				best_case_amount: 0,
+				pipeline_amount: 0,
+				closed_won_amount: 0,
+				currency: String(converted.reportingCurrency ?? 'EUR'),
+				deal_snapshot_ids: [leadId],
+				exchange_rates: {
+					[currency]: {
+						rate: converted.rate,
+						source: converted.source,
+						origin: converted.origin ?? null,
+						rateDate: converted.rateDate,
+						stale: converted.stale ?? false,
+					},
+				},
+			},
+		})
+		expect(
+			snapshot.ok(),
+			`writing the rep snapshot of this run: ${snapshot.status()} ${(await snapshot.text()).slice(0, 300)}`,
+		).toBeTruthy()
+		const written = await snapshot.json()
+		snapshotId = String(written.id ?? written['@self']?.id ?? written.uuid)
+
 		await gotoAppRoute(page, '/forecast')
 		const line = page
 			.getByTestId('forecast-rate-line')

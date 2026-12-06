@@ -77,7 +77,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 * @spec openspec/specs/avg-verzoeken-workflow/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) A flat DI registration
@@ -274,7 +274,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function boot(IBootContext $context): void {
 		$server = $context->getServerContainer();
@@ -429,31 +429,19 @@ class Application extends App implements IBootstrap {
 	 * of which would take the whole page down from inside `boot()`.
 	 *
 	 * @return array<int, string> Dependency app IDs (empty when absent/malformed).
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-manifest-dependencies-read-once/tasks.md#task-1
 	 */
 	private function readManifestDependencies(): array {
-		$manifestPath = __DIR__ . '/../../src/manifest.json';
-		if (is_file($manifestPath) === false) {
-			return [];
+		$cache = null;
+		try {
+			$cache = $this->getContainer()->get(ICacheFactory::class)->createLocal('pipelinq_deps');
+		} catch (\Throwable $e) {
+			// No local cache: the manifest is decoded on each page render, as before.
+			$cache = null;
 		}
 
-		$manifest = json_decode((string)file_get_contents($manifestPath), associative: true);
-		if (is_array($manifest['dependencies'] ?? null) === false) {
-			return [];
-		}
-
-		$ids = [];
-		foreach ($manifest['dependencies'] as $entry) {
-			$id = $entry;
-			if (is_array($entry) === true) {
-				$id = ($entry['id'] ?? null);
-			}
-
-			if (is_string($id) === true && $id !== '') {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
+		return (new ManifestDependencies(path: __DIR__ . '/../../src/manifest.json', cache: $cache))->ids();
 	}//end readManifestDependencies()
 
 	/**

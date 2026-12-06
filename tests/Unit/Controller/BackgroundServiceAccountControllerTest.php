@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/kcc-agent-panel/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
+ * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
  */
 
 declare(strict_types=1);
@@ -15,7 +15,9 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\Pipelinq\Controller\BackgroundServiceAccountController;
+use OCA\Pipelinq\Service\AccountAddressBook;
 use OCA\Pipelinq\Service\BackgroundServiceAccount;
+use OCA\Pipelinq\Service\BackgroundServiceAccountStatus;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -67,7 +69,16 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
 
-		return new BackgroundServiceAccountController($request, $this->account, $session, $groups);
+		$addressBooks = $this->createMock(originalClassName: AccountAddressBook::class);
+		$addressBooks->method('owns')->willReturn(true);
+		$status = new BackgroundServiceAccountStatus(account: $this->account, addressBooks: $addressBooks);
+
+		return new BackgroundServiceAccountController(
+			request: $request,
+			serviceAccount: $status,
+			userSession: $session,
+			groupManager: $groups
+		);
 	}//end controller()
 
 	/**
@@ -114,7 +125,7 @@ class BackgroundServiceAccountControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(
-			['userId' => '', 'usable' => false, 'reason' => 'unset', 'group' => 'pipelinq-background-service'],
+			['userId' => '', 'usable' => false, 'reason' => 'unset', 'group' => 'pipelinq-background-service', 'addressBook' => null],
 			$response->getData()
 		);
 	}//end testAnAdminReadsTheStatus()

@@ -3,8 +3,17 @@
  *
  * Every `pipelinq-*Widget.js` entry point registers one widget with
  * `OCA.Dashboard.register()` and mounts a single SFC into the element the
- * dashboard hands the callback. The six entries were byte-identical apart from
+ * dashboard hands the callback. Nextcloud runs every enabled widget's load()
+ * on every Dashboard, shown or not, so this file and the entries import
+ * nothing heavy: Vue, pinia, the widget's SFC (with nextcloud-vue) and the
+ * library stylesheet load (dashboardWidgetApp.js) only when the Dashboard
+ * draws the widget. The six entries were byte-identical apart from
  * the widget id and the component, so the shape lives here once.
+ *
+ * The entries are written and added as `pipelinq-<entry>-l10nOnDemand.js`:
+ * Util::addScript adds the app's whole translation catalogue (0.9 MB in Dutch)
+ * with any script whose file name does not hold "l10n". The catalogue loads
+ * here instead, with the widget, before it mounts.
  *
  * Vue 3 notes that this file encodes, all of which are silent if got wrong:
  *
@@ -23,21 +32,63 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
-import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import { createApp } from 'vue'
-import pinia from './pinia.js'
+import { catalogueUrl as catalogueUrlNextTo, onDemandCatalogue } from './l10nOnDemand.js'
+
+/**
+ * The `v` cache key the entry script was served with, for the stylesheet link.
+ * Read while the entry runs: `document.currentScript` is null afterwards.
+ */
+const version = (() => {
+	try {
+		return new URL(document.currentScript.src).searchParams.get('v') || ''
+	} catch {
+		return ''
+	}
+})()
+
+// Where the entry was served from, and its CSP nonce, for the catalogue.
+const ownScript = (typeof document !== 'undefined' && document.currentScript) || null
+
+/**
+ * The URL of pipelinq's catalogue in the page's language, next to the entry
+ * script (`apps/pipelinq/l10n/<lang>.js`), or null when the page names none.
+ *
+ * @param {HTMLScriptElement|null} script The entry's script element.
+ * @param {string} lang The page's language (`<html lang>`, `nl` or `de-DE`).
+ * @return {string|null} The URL.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+export function catalogueUrl(script, lang) {
+	return catalogueUrlNextTo(script, lang)
+}
+
+/**
+ * Load pipelinq's catalogue once, unless the page already holds it. A
+ * catalogue that does not load leaves the widgets in English.
+ *
+ * @return {Promise<void>} Settles when the catalogue is in, or failed.
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ */
+export const loadTranslations = onDemandCatalogue('pipelinq', ownScript)
 
 /**
  * Register one Nextcloud dashboard widget backed by a Vue 3 SFC.
  *
  * @param {string} widgetId The dashboard widget id registered in PHP.
- * @param {object} Component The single-file component to mount.
+ * @param {(() => Promise<object>)|object} loadComponent `() => import('./views/widgets/X.vue')`, loaded when the widget is drawn; a component object is mounted as is.
+ * @return {void}
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
+ * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
-export function registerDashboardWidget(widgetId, Component) {
+export function registerDashboardWidget(widgetId, loadComponent) {
 	OCA.Dashboard.register(widgetId, (el, { widget }) => {
-		const app = createApp(Component, { title: widget.title })
-		app.mixin({ methods: { t, n } })
-		app.use(pinia)
-		app.mount(el)
+		const component = typeof loadComponent === 'function'
+			? Promise.resolve(loadComponent()).then((module) => (module && module.default) || module)
+			: Promise.resolve(loadComponent)
+		return Promise.all([import(/* webpackChunkName: "dashboard-widget-app" */ './dashboardWidgetApp.js'), component, loadTranslations()])
+			.then(([app, Component]) => app.mountWidget(el, Component, widget.title, version))
+			.catch((error) => {
+				console.error('[pipelinq] dashboard widget failed to load', widgetId, error)
+			})
 	})
 }

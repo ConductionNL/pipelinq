@@ -31,10 +31,11 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\XWikiServiceInterface;
 use OCP\Http\Client\IClientService;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\XwikiLinkServiceInterface;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
-use OCP\IURLGenerator;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -96,8 +97,8 @@ class XWikiService implements XWikiServiceInterface {
 	 * @param ContainerInterface $container PSR container (used to lazily
 	 *                                      load `OCA\Xwiki\SettingsManager`
 	 *                                      when the xWiki app is present).
-	 * @param IURLGenerator $urlGenerator URL generator (resolves the OR
-	 *                                    xWiki search endpoint — ADR-022).
+	 * @param XwikiLinkServiceInterface $xwikiLinks OpenRegister's xWiki leaf, called in process (a loopback
+	 *                                              HTTP call carried no session and was answered 401).
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
@@ -105,7 +106,7 @@ class XWikiService implements XWikiServiceInterface {
 		private IAppConfig $appConfig,
 		private ICacheFactory $cacheFactory,
 		private ContainerInterface $container,
-		private IURLGenerator $urlGenerator,
+		private XwikiLinkServiceInterface $xwikiLinks,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -257,11 +258,12 @@ class XWikiService implements XWikiServiceInterface {
 	/**
 	 * Search xWiki via OpenRegister's OpenConnector-routed endpoint (ADR-022).
 	 *
-	 * Calls `GET /apps/openregister/api/integrations/xwiki/search` server-side.
-	 * Returns the normalised result rows on success (HTTP 200), or `null` when
-	 * the OR `xwiki` source is not usable yet — i.e. OR returns a 503 whose
-	 * `details.cause` is `openconnector-down` / `openconnector-source-missing`
-	 * / `upstream-service-down`, or OR/openregister is absent. A `null` return
+	 * Calls OpenRegister's `XwikiLinkServiceInterface::searchPages()` in process:
+	 * the loopback HTTP call to `/apps/openregister/api/integrations/xwiki/search`
+	 * carried no session, OpenRegister answered 401 and every search came back
+	 * empty (found live 28 Nov 2026). Returns the normalised result rows, or
+	 * `null` when the OR `xwiki` source is not usable yet (the leaf answers
+	 * `unavailable` with its cause, or throws). A `null` return
 	 * tells {@see search()} to fall back to the legacy direct path so configured
 	 * envs keep working until an operator enables the OR source. The OR row
 	 * shape (`{id|reference,title,space,url,...}`) is mapped to the widget shape
@@ -274,81 +276,27 @@ class XWikiService implements XWikiServiceInterface {
 	 * @spec openspec/specs/xwiki-proxy/spec.md
 	 */
 	private function searchViaOpenRegister(array $request): ?array {
-		$params = http_build_query(['q' => $request['query'], 'limit' => $request['limit'], 'offset' => $request['offset']]);
-		$url = $this->urlGenerator->getAbsoluteURL('/apps/openregister/api/integrations/xwiki/search?' . $params);
-
-		$response = $this->fetchOpenRegisterSearch(url: $url);
-		if ($response === null || $this->isOkSearchResponse(response: $response) === false) {
-			return null;
-		}
-
-		$results = $this->searchResults(response: $response);
-		if ($results === null) {
-			return null;
-		}
-
-		return $this->mapOpenRegisterRows(rows: $results);
-	}//end searchViaOpenRegister()
-
-	/**
-	 * Ask OpenRegister's xWiki search, or null when it cannot be reached.
-	 *
-	 * @param string $url The absolute search URL.
-	 *
-	 * @return \OCP\Http\Client\IResponse|null
-	 */
-	private function fetchOpenRegisterSearch(string $url): \OCP\Http\Client\IResponse|null {
 		try {
-			$client = $this->clientService->newClient();
-			return $client->get(
-				$url,
-				[
-					'timeout' => 10,
-					'connect_timeout' => 3,
-					'headers' => ['OCS-APIREQUEST' => 'true', 'Accept' => 'application/json'],
-					'nextcloud' => ['allow_local_address' => true],
-				]
+			$result = $this->xwikiLinks->searchPages(
+				new ListQuery(limit: (int)$request['limit'], offset: (int)$request['offset'], search: (string)$request['query'])
 			);
 		} catch (Throwable $e) {
-			// 503 (source not usable) surfaces as a client exception here — fall
-			// back to the legacy path. Also covers connection refused / OR absent.
+			// The source is not usable, or OpenRegister is absent: fall back to the legacy path.
 			$this->logger->debug('xWiki OR search unavailable, falling back to direct path', ['exception' => $e]);
 			return null;
 		}
-	}//end fetchOpenRegisterSearch()
 
-	/**
-	 * Whether the search answered 200, logging when it did not.
-	 *
-	 * @param \OCP\Http\Client\IResponse $response The search response.
-	 *
-	 * @return bool
-	 */
-	private function isOkSearchResponse(\OCP\Http\Client\IResponse $response): bool {
-		$status = $response->getStatusCode();
-		if ($status !== 200) {
-			$this->logger->debug('xWiki OR search returned non-200, falling back', ['status' => $status]);
-			return false;
-		}
-
-		return true;
-	}//end isOkSearchResponse()
-
-	/**
-	 * The `results` list of a search response body, or null when it has none.
-	 *
-	 * @param \OCP\Http\Client\IResponse $response The search response.
-	 *
-	 * @return array<int|string, mixed>|null
-	 */
-	private function searchResults(\OCP\Http\Client\IResponse $response): array|null {
-		$decoded = json_decode((string)$response->getBody(), true);
-		if (is_array($decoded) === false || isset($decoded['results']) === false || is_array($decoded['results']) === false) {
+		if (($result['unavailable'] ?? false) === true) {
+			$this->logger->debug('xWiki OR search unavailable, falling back', ['cause' => ($result['cause'] ?? null)]);
 			return null;
 		}
 
-		return $decoded['results'];
-	}//end searchResults()
+		if (is_array($result['results'] ?? null) === false) {
+			return null;
+		}
+
+		return $this->mapOpenRegisterRows(rows: $result['results']);
+	}//end searchViaOpenRegister()
 
 	/**
 	 * Map raw OpenRegister search result rows to the widget row shape.

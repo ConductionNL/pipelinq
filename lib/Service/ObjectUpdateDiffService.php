@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+ * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ class ObjectUpdateDiffService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
 	 */
 	public function dispatchAssigneeChangeIfNeeded(array $change, ObjectEventDispatcher $dispatcher): void {
 		$assignee = $change['assignee'];
@@ -81,7 +81,7 @@ class ObjectUpdateDiffService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
 	 */
 	public function dispatchStageChangeIfNeeded(array $change, ObjectEventDispatcher $dispatcher): void {
 		$newStage = $change['new']['stage'] ?? '';
@@ -116,7 +116,7 @@ class ObjectUpdateDiffService {
 	 *
 	 * @return bool True when the value changed by more than epsilon.
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
 	 */
 	public function hasValueChanged(array $newData, array $oldData): bool {
 		$newValue = (float)($newData['value'] ?? 0);
@@ -136,7 +136,7 @@ class ObjectUpdateDiffService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
+	 * @spec openspec/changes/archive/2026-03-21-crm-workflow-automation/specs/crm-workflow-automation/spec.md#requirement-trigger-conditions
 	 */
 	public function dispatchStatusChangeIfNeeded(array $change, ObjectEventDispatcher $dispatcher): void {
 		$newStatus = $change['new']['status'] ?? '';

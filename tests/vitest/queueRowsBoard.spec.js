@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * The queue's list as board PqWachtrij draws it: each row ends in "In
+ * The queue's list as board PqQueue draws it: each row ends in "In
  * behandeling nemen" and an eye, with no menu; the list has no search field,
  * no add button and no column filters.
  *
@@ -23,7 +23,7 @@ const fragments = fs.readdirSync(path.join(ROOT, 'src', 'manifest.d'))
 const built = buildProfiledManifest(buildManifest, readJson('src', 'manifest.json'), fragments, applyMenuModules(readJson('src', 'menu-layout.simple.json'), []))
 const simple = built.pages.find((page) => page.id === 'Queue').config
 
-describe('the queue rows (PqWachtrij)', () => {
+describe('the queue rows (PqQueue)', () => {
 	it('shows Take it on and View in the row, View as an eye', () => {
 		expect(simple.rowInlineActions).toBe(2)
 		const view = simple.actions.find((action) => action.id === 'view')

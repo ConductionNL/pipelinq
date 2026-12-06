@@ -85,7 +85,7 @@ final class SegmentConsentRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function useDecisions(array $decisions): void {
 		$this->decisions = $decisions;
@@ -98,7 +98,7 @@ final class SegmentConsentRun {
 	 *
 	 * @return array<string, mixed> The decision.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function decisionFor(string $contactId): array {
 		return ($this->decisions[$contactId] ?? ['send' => false, 'unsubscribe' => null]);
@@ -138,7 +138,7 @@ final class SegmentConsentRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function link(string $contactId, string $url): void {
 		$this->unsubscribe[$contactId] = $url;
@@ -180,7 +180,7 @@ final class SegmentConsentRun {
 	 *     unsubscribe: array<string, string>
 	 * }
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function resultWithLinks(): array {
 		return $this->result() + ['unsubscribe' => array_filter($this->unsubscribe)];

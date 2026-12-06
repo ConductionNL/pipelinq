@@ -2,9 +2,9 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The SIMPLE structure profile, and the default one (openspec/changes/simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE STANDARD KEYS (`removals`, `settingsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is absent: the simple menu is flat and moves nothing. (Before nextcloud-vue 2.84.0 the relocation step also dropped every caption; since #1608 it keeps them.) THE PROFILE KEYS `menu`, `pages`, `nav` and `tours` are read by src/utils/structureProfile.js. `tours` is the contact centre tour: the sales tour points at Contacts, Products, Leads and Contracts, which this menu lacks, so holdUnreachableTours holds it back and without a tour of its own the user settings had no Walkthrough section (openspec/changes/simple-tour-and-readable-labels). `nav` is merged over the manifest's own `nav`: the brand block at the top of the navigation (PqDashboard, AppZijbalk) names the app, and the instance's name comes from its theming capabilities through `@theming.name` and its mark through `@theming.emblem|@theming.logo` (the active set's emblem from thematiq, the wordmark when the set ships none), so no municipality is written here; an instance that answers nothing shows the app's name alone. `menu` is merged BEFORE the manifest's own menu; buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` keeps its label, icon and route from the manifest, and an entry the manifest does not know (the captions, Contact moments, Appointments, Organisations, Modules and more) is added as written. `pages` holds page overlays. THE PIPELINQ KEYS `modules`, `modulesCaption` and `home` are read by src/utils/menuModules.js.",
+		"description": "The SIMPLE structure profile, and the default one (openspec/changes/simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE STANDARD KEYS (`removals`, `settingsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is absent: the simple menu is flat and moves nothing. (Before nextcloud-vue 2.84.0 the relocation step also dropped every caption; since #1608 it keeps them.) THE PROFILE KEYS `menu`, `pages`, `nav` and `tours` are read by src/utils/structureProfile.js. `tours` is the contact centre tour: the sales tour points at Contacts, Products, Leads and Contracts, which this menu lacks, so holdUnreachableTours holds it back and without a tour of its own the user settings had no Walkthrough section (openspec/changes/simple-tour-and-readable-labels). `nav` is merged over the manifest's own `nav`: the brand block at the top of the navigation (PqDashboard, AppSidebar) names the app, and the instance's name comes from its theming capabilities through `@theming.name` and its mark through `@theming.emblem|@theming.logo` (the active set's emblem from thematiq, the wordmark when the set ships none), so no municipality is written here; an instance that answers nothing shows the app's name alone. `menu` is merged BEFORE the manifest's own menu; buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` keeps its label, icon and route from the manifest, and an entry the manifest does not know (the captions, Contact moments, Appointments, Organisations, Modules and more) is added as written. `pages` holds page overlays. THE PIPELINQ KEYS `modules`, `modulesCaption` and `home` are read by src/utils/menuModules.js.",
 		"removalsNote": "The first six are the full profile's own removals, repeated because buildManifest takes ONE list; the spec fails when the two drift. The rest leave the simple menu and stay one step away: `Contacts`, `Tasks` and `OperationalDashboard` have a card on the Modules page, `SlaAttainment` a card on Reports, and `Bookings` is replaced by `AppointmentsMenu`, which opens the same page from the top level. `PointOfSale` and `SettingsIntegrationsCaption` are empty shells in the manifest (a label and no route). The full profile fills the first with children and, since nextcloud-vue 2.84.0, keeps the second as the caption above Connections and BI export in its settings; this flat menu removes both by name. The ids of a module that is switched off are added to this list at boot, by applyMenuModules.",
-		"settingsNote": "The first three are the full profile's. `Services` and `Resources` join them: what can be booked and with whom is set-up, the bookings themselves are daily work. `SavedReplies` too: the team writes them once, agents pick them where they answer.",
+		"settingsNote": "The first three are the full profile's. `Services` and `Resources` join them: what can be booked and with whom is set-up, the bookings themselves are daily work. `SavedReplies` too: the team writes them once, agents pick them where they answer. `MyBookingLink` as well: each user copies their own link once and sends it from mail or a reply.",
 		"viewsNote": "`ContactMomentsMenu` opens the tickets list narrowed to ticketType `interaction`, and `OrganisationsMenu` the clients list narrowed to type `organization`. Both values are enum members of the seeded schema (register.d/99-unify-ticket-supertype.json, pipelinq_register.json), so they are the same on every instance. A filtered list is a view, not a page. Known gap: CnAppNav decides `active` by route name and ignores `query`, so each pair lights up together.",
 		"modulesNote": "A module is a set of menu entries that a municipality does not need and a business does. Every module is OFF in the simple menu until an administrator names it in the setting `menu_modules` (a comma separated list of the keys below). `ids` are the manifest entries that leave the menu while the module is off. `menu` is what joins the profile menu when it is on, under the one caption `modulesCaption` declares. Off or on, every entry has a card on the Modules page (src/manifest.d/98-modules.json), which the footer entry `ModulesMenu` opens. The full profile ignores modules: it shows everything, as before.",
 		"homeNote": "The app opens on `/`, and `/` is the Sales overview. In the simple profile the contact centre dashboard is the start page: `/` redirects to `home.page`, and the page that owned `/` moves to `home.rootMovesTo` so it keeps an address of its own. The full profile has no `home` and keeps `/` as it was."
@@ -42,7 +42,8 @@
 		"CompetitorWatches",
 		"ConnectionAudit",
 		"SearchQueries",
-		"CallReviews"
+		"CallReviews",
+		"MobileTimer"
 	],
 	"removalsReplacedBy": {
 		"Rapportage": "Reports",
@@ -56,19 +57,22 @@
 		"OperationalDashboard": "Modules",
 		"SlaAttainment": "Reports",
 		"Bookings": "AppointmentsMenu",
-		"CallReviews": "Modules"
+		"CallReviews": "Modules",
+		"MobileTimer": "Modules"
 	},
 	"settingsSection": [
 		"Pipelines",
 		"Municipalities",
 		"WebsiteSubmissions",
+		"IntakeForms",
 		"SettingsIntegrationsCaption",
 		"ExportJobs",
 		"RetentionReview",
 		"Services",
 		"Resources",
 		"SavedReplies",
-		"BulkChanges"
+		"BulkChanges",
+		"MyBookingLink"
 	],
 	"nav": {
 		"brand": {
@@ -520,55 +524,110 @@
 		},
 		{
 			"id": "TaskDetail",
-			"_note": "Board PqTaak draws no follow row under the header, as the ticket page (openspec/changes/detail-follow-row-off). The full profile keeps it.",
+			"_note": "Board PqTask draws no follow row under the header, as the ticket page (openspec/changes/detail-follow-row-off). The full profile keeps it.",
 			"config": {
 				"follow": false
 			}
 		},
 		{
 			"id": "ZReportDetail",
-			"_note": "Board PqZRapport draws no follow row under the header (openspec/changes/detail-follow-row-off).",
+			"_note": "Board PqZReport draws no follow row under the header (openspec/changes/detail-follow-row-off).",
 			"config": {
 				"follow": false
 			}
 		},
 		{
 			"id": "SocialPostDetail",
-			"_note": "Board PqSocialBericht draws no follow row under the header (openspec/changes/detail-follow-row-off).",
+			"_note": "Board PqSocialPost draws no follow row under the header (openspec/changes/detail-follow-row-off).",
 			"config": {
 				"follow": false
 			}
 		},
 		{
 			"id": "ClientDetail",
-			"_note": "Boards PqKlant and PqOrganisatie draw no follow row under the header, as DqContact and DqOrganisatie (openspec/changes/client-contact-follow-row-off). The full profile keeps it.",
+			"_note": "Boards PqCustomer and PqOrganisation draw no follow row under the header, as DqContact and DqOrganisation (openspec/changes/client-contact-follow-row-off). The full profile keeps it.",
 			"config": {
 				"follow": false
 			}
 		},
 		{
 			"id": "ContactDetail",
-			"_note": "Board PqContactpersoon draws no follow row under the header (openspec/changes/client-contact-follow-row-off). The full profile keeps it.",
+			"_note": "Board PqContactPerson draws no follow row under the header (openspec/changes/client-contact-follow-row-off). The full profile keeps it.",
 			"config": {
 				"follow": false
 			}
 		},
 		{
 			"id": "TicketDetail",
-			"_note": "The ticket page in the simple structure (openspec/changes/simple-ticket-page). The full structure has no overlay, so its page is today's page. STAGE: `status`, the ticket's own lifecycle field. EVERY STATUS CHANGE HERE IS A TRANSITION OF THE SCHEMA'S x-openregister-lifecycle, posted to OpenRegister's transition endpoint, which checks the `from` state and the authorization again. `visibleWhen` only hides a button on a status its transition cannot leave; it decides nothing. The spec fails when an action names a transition the schema lacks or shows on a status outside the transition's `from`. THE DESIGN NAMES THREE THINGS PIPELINQ DOES NOT HAVE and they are not invented: a reminder to a customer who does not answer (the waiting stage offers Answer again), a step from answered to closed (resolved, completed, rejected, converted and closed are all final, so a finished ticket has no primary button), and a convert-to-case header action (conversion needs an availability answer first, so it stays the self-hiding section it is). A CONTACT MOMENT HAS NO CUSTOMER TO ANSWER: Answer hides on it, the stage then has no primary button, and Close the ticket is in the More menu. THE ANSWER IS WRITTEN IN ONE PLACE: `customer-reply` leaves the body and opens as a dialog from the Answer button, and the body shows the conversation to read. THE GRID IS ONE TABS WIDGET, full width: beside the side column the grid is narrow, and three cards side by side would stack. LOG CONTACT SEEDS THE TICKET AND NOT THE CUSTOMER: the library leaves a token it cannot resolve in place, so `@object.contact` on a ticket without a contact would be saved as those fifteen characters, a foreign key to nothing. `@objectId` always resolves. The contact moment hangs on the ticket, and the ticket names the customer. THE WHAT-NOW CARD (DqZaak, Acties: one next-step button inside a card that lists what the step still needs): `nextStep` names a checklist per stage on fields the ticket has (assignee, client, slaDeadline, portalReplies), and the stage's primary button sits in the card. A finished ticket has no stage entry, so it shows no card. Nothing in the checklist is a guess: an item is done when its field holds a value.",
+			"_note": "The ticket page in the simple structure (openspec/changes/archive/2026-11-25-simple-ticket-page). The full structure has no overlay, so its page is today's page. STAGE: `status`, the ticket's own lifecycle field. EVERY STATUS CHANGE HERE IS A TRANSITION OF THE SCHEMA'S x-openregister-lifecycle, posted to OpenRegister's transition endpoint, which checks the `from` state and the authorization again. `visibleWhen` only hides a button on a status its transition cannot leave; it decides nothing. The spec fails when an action names a transition the schema lacks or shows on a status outside the transition's `from`. THE DESIGN NAMES THREE THINGS PIPELINQ DOES NOT HAVE and they are not invented: a reminder to a customer who does not answer (the waiting stage offers Answer again), a step from answered to closed (resolved, completed, rejected, converted and closed are all final, so a finished ticket has no primary button), and a convert-to-case header action (conversion needs an availability answer first, so it stays the self-hiding section it is). A CONTACT MOMENT HAS NO CUSTOMER TO ANSWER: Answer hides on it, the stage then has no primary button, and Close the ticket is in the More menu. THE ANSWER IS WRITTEN IN ONE PLACE: `customer-reply` leaves the body and opens as a dialog from the Answer button, and the body shows the conversation to read. THE GRID IS ONE TABS WIDGET, full width: beside the side column the grid is narrow, and three cards side by side would stack. LOG CONTACT SEEDS THE TICKET AND NOT THE CUSTOMER: the library leaves a token it cannot resolve in place, so `@object.contact` on a ticket without a contact would be saved as those fifteen characters, a foreign key to nothing. `@objectId` always resolves. The contact moment hangs on the ticket, and the ticket names the customer. THE WHAT-NOW CARD (DqCase, Acties: one next-step button inside a card that lists what the step still needs): `nextStep` names a checklist per stage on fields the ticket has (assignee, client, slaDeadline, portalReplies), and the stage's primary button sits in the card. A finished ticket has no stage entry, so it shows no card. Nothing in the checklist is a guess: an item is done when its field holds a value.",
 			"config": {
 				"stageField": "status",
 				"headerActions": [
 					{
 						"id": "assign-to-me",
-						"type": "api-call",
+						"type": "object-action",
+						"action": "assign-to-me",
 						"group": "Status",
 						"label": "Assign to me",
 						"icon": "AccountArrowLeftOutline",
-						"url": "/apps/pipelinq/api/tickets/@objectId/assign-to-me",
+						"successMessage": "Assigned to you. It is on your My Work now."
+					},
+					{
+						"id": "web-chat-take",
+						"group": "Status",
+						"type": "api-call",
+						"label": "Take this chat",
+						"icon": "AccountArrowLeftOutline",
 						"method": "POST",
-						"successMessage": "Assigned to you. It is on your My Work now.",
-						"errorMessage": "Could not assign this ticket to you."
+						"url": "/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/take",
+						"successMessage": "The chat is yours. The visitor sees that a colleague answers.",
+						"errorMessage": "Could not take this chat.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "channel",
+									"op": "eq",
+									"value": "chat"
+								},
+								{
+									"field": "assignee",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "web-chat-end",
+						"group": "Status",
+						"type": "api-call",
+						"label": "End chat",
+						"icon": "CloseCircleOutline",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/end",
+						"confirm": true,
+						"confirmTitle": "End this chat?",
+						"confirmMessage": "The visitor can no longer send messages in this chat. The ticket stays as it is.",
+						"successMessage": "Chat ended.",
+						"errorMessage": "Could not end this chat.",
+						"visibleWhen": {
+							"field": "channel",
+							"op": "eq",
+							"value": "chat"
+						}
+					},
+					{
+						"id": "pass-on",
+						"type": "open-form",
+						"group": "Status",
+						"label": "Pass on",
+						"icon": "AccountArrowRightOutline",
+						"endpoint": { "url": "/apps/pipelinq/api/tickets/@objectId/pass-on", "method": "POST" },
+						"formProperties": {
+							"assignee": { "type": "string", "format": "user", "title": "Colleague", "required": true },
+							"handoverNote": { "type": "string", "format": "textarea", "maxLength": 1000, "title": "Note for your colleague", "description": "Shown under the handover in the ticket's History." }
+						},
+						"successMessage": "Ticket passed on.",
+						"errorMessage": "Could not pass this ticket on."
 					},
 					{
 						"id": "ticket-start",
@@ -945,6 +1004,73 @@
 				},
 				"sideColumn": [
 					{
+						"id": "call-person",
+						"type": "facts",
+						"title": "Caller",
+						"icon": "Account",
+						"_note": "Call screen (board PqContactMoment, Ondernemer): the person on the line, found by the address-book UID the call or the agent stamped on the ticket. The phone is masked to its last four digits with Show, as everywhere a phone is shown to a contact-centre agent. The Client card below names the organisation the contact moment is about.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "contactsUid",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"source": {
+								"register": "pipelinq",
+								"schema": "client",
+								"filter": {
+									"contactsUid": "@object.contactsUid",
+									"type": "person"
+								}
+							},
+							"fields": [
+								{
+									"as": "lead",
+									"initialsPath": "name",
+									"title": "name",
+									"subtitle": [
+										{
+											"path": "notes"
+										}
+									]
+								},
+								{
+									"label": "Phone",
+									"path": "phone",
+									"format": "masked",
+									"reveal": true
+								},
+								{
+									"label": "Email",
+									"path": "email",
+									"format": "email"
+								},
+								{
+									"label": "Home address",
+									"path": "address"
+								}
+							],
+							"link": {
+								"label": "Client page",
+								"route": {
+									"name": "ClientDetail",
+									"params": {
+										"id": "{id}"
+									}
+								}
+							},
+							"emptyText": "The caller is not a known client"
+						}
+					},
+					{
 						"id": "side-cm-client",
 						"type": "facts",
 						"title": "Client",
@@ -1146,6 +1272,107 @@
 									"successMessage": "The contact moment is saved with the case."
 								}
 							]
+						}
+					},
+					{
+						"id": "call-cases",
+						"type": "record-list",
+						"title": "Running cases",
+						"icon": "FolderAccountOutline",
+						"_note": "The client's open cases in the installed case app, read through pipelinq's client-cases endpoint (as ClientDetail's Cases card). A row opens the case.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "client",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"endpointSource": {
+								"url": "/apps/pipelinq/api/clients/@object.client/cases",
+								"params": {
+									"status": "open",
+									"limit": 20
+								},
+								"responsePath": "results"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": {
+								"parts": [
+									"{identifier}",
+									"{caseTypeTitle}",
+									"{assigneeName}"
+								]
+							},
+							"pill": {
+								"field": "statusName",
+								"variant": "purple",
+								"colorField": "statusColour"
+							},
+							"trailing": [
+								"By {deadline|date}"
+							],
+							"rowHrefField": "url",
+							"emptyText": "No running cases"
+						}
+					},
+					{
+						"id": "call-history",
+						"type": "record-list",
+						"title": "Earlier contact moments",
+						"icon": "History",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "ticketType",
+									"op": "eq",
+									"value": "interaction"
+								},
+								{
+									"field": "client",
+									"op": "notEmpty"
+								}
+							]
+						},
+						"content": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"filter": {
+								"client": "@object.client",
+								"ticketType": "interaction",
+								"occurredAt": {
+									"lt": "@object.occurredAt"
+								}
+							},
+							"sort": {
+								"field": "occurredAt",
+								"dir": "desc"
+							},
+							"limit": 3,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": {
+								"parts": [
+									"{occurredAt|date}",
+									"{channel}",
+									"{assignee}"
+								]
+							},
+							"rowRoute": {
+								"name": "TicketDetail",
+								"params": {
+									"id": "{id}"
+								}
+							},
+							"emptyText": "No earlier contact moments"
 						}
 					},
 					{
@@ -1431,6 +1658,7 @@
 							"value": "interaction"
 						}
 					},
+					"ticket-web-chat",
 					"ticket-resident-view"
 				],
 				"layout": [
@@ -1608,6 +1836,7 @@
 					"dossier-snapshot": null,
 					"woo-conversion": null,
 					"resident-view": null,
+					"web-chat": null,
 					"routing-suggestions": {
 						"title": "Suggested colleagues",
 						"visibleWhen": {
@@ -1635,7 +1864,11 @@
 							"moreLabel": "More",
 							"tabs": [
 								{
-									"widgetId": "contact-overview",
+									"widgetIds": [
+										"contact-overview",
+										"ticket-quick-add",
+										"ticket-kb"
+									],
 									"label": "Overview",
 									"visibleWhen": {
 										"field": "ticketType",
@@ -1787,7 +2020,7 @@
 							"emptyText": "No contact moments on this ticket yet.",
 							"allowCreate": true,
 							"addLabel": "Log contact",
-							"_addPlacementNote": "Board PqTicketContactmomenten: Log contact is the outlined phone button in the tab's title row, with the count line under the title.",
+							"_addPlacementNote": "Board PqTicketContactMoments: Log contact is the outlined phone button in the tab's title row, with the count line under the title.",
 							"addPlacement": "header",
 							"addIcon": "Phone",
 							"headerSubtitle": "{total} on this ticket, newest first",
@@ -1907,7 +2140,8 @@
 									"action": "update",
 									"field": "assignee",
 									"label": "Passed to {to} by {actor}",
-									"values": "user"
+									"values": "user",
+									"note": "handoverNote"
 								},
 								{
 									"action": "update",
@@ -1964,6 +2198,41 @@
 						}
 					},
 					{
+						"id": "ticket-web-chat",
+						"type": "conversation",
+						"title": "Website chat",
+						"icon": "MessageTextOutline",
+						"_note": "requests-web-chat-and-bot D6, decision on #3943 (option 1): the library's conversation widget reads the chat from GET /api/web-chat/conversations/{threadKey} every three seconds until the chat has ended, and the reply box posts to its /reply. Take this chat and End chat are header actions.",
+						"visibleWhen": {
+							"field": "channel",
+							"op": "eq",
+							"value": "chat"
+						},
+						"content": {
+							"source": {
+								"url": "/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey",
+								"responsePath": "messages"
+							},
+							"pollSeconds": 3,
+							"pollUntil": {
+								"path": "status",
+								"in": [
+									"closed"
+								]
+							},
+							"textField": "body",
+							"timeField": "at",
+							"authorField": "authorName",
+							"sideField": "side",
+							"usValue": "us",
+							"endpoint": "/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/reply",
+							"messageKey": "text",
+							"replyLabel": "Your answer",
+							"sendLabel": "Send",
+							"emptyText": "No messages in this chat yet."
+						}
+					},
+					{
 						"id": "ticket-resident-view",
 						"type": "ResidentViewWidget",
 						"title": "What the resident sees",
@@ -1977,7 +2246,7 @@
 					{
 						"id": "contact-overview",
 						"type": "sections",
-						"_note": "Board PqContactmoment draws the Overview as one panel: three headed sections with a rule between them, not three cards. A single widget in a tab renders bare in the panel, and with no title of its own it draws no heading row. About this request follows its own visibleWhen (nc-vue feat/sections-child-visible-when).",
+						"_note": "Board PqContactMoment draws the Overview as one panel: three headed sections with a rule between them, not three cards. A single widget in a tab renders bare in the panel, and with no title of its own it draws no heading row. About this request follows its own visibleWhen (nc-vue feat/sections-child-visible-when).",
 						"visibleWhen": {
 							"field": "ticketType",
 							"op": "eq",
@@ -2216,7 +2485,7 @@
 		},
 		{
 			"id": "KccWerkplek",
-			"_note": "The contact centre dashboard in the simple structure (openspec/changes/simple-contact-dashboard). The design's widgets come first and every widget the page had follows, moved down by 15 rows and otherwise untouched: the spec fails when an old widget or an old layout entry differs in anything but `gridY`, or when two cards share a grid cell. EVERY NUMBER IS A FILTER ON REAL FIELDS, and a stat links to the list with the same filter as its query, so the number and the list agree. `Waiting for me` is the same filter as the tickets list view of that name. THE DESIGN SHOWS THINGS A TICKET CANNOT ANSWER and they are left out, not invented: the response time this week (no ticket field holds when the first answer went out), the one named ticket in the attention card (a banner counts, it cannot name a record, so the card says how many are late), the customer's initials and name in the list (a ticket holds its client as a reference without a name) and how long a ticket waits as a duration (the list shows the date it came in, oldest first). `Open` is not one number either: the count endpoint and the list spell a set of statuses differently, so the stats each use one status. THE ATTENTION CARD'S FILTER IS FLAT: `slaDeadline[lt]`, not `slaDeadline: { lt }`. A visibleWhen source is read through the objects list, and the library's query builder writes a nested operator as one JSON value, which OpenRegister answers with a 500 (live check, 5 October 2026). The bar's `occurredAt: { gte }` is nested on purpose: it goes to the aggregation endpoint, whose own flattener reads that shape. DATES IN THE LISTS carry `format: date-time`, or the cell prints the stored ISO text. THE ATTENTION CARD CARRIES `text` AS WELL AS `title`, with the same words: the dashboard gives up the grid cell of any banner whose `text` is empty before it looks at the condition (nextcloud-vue 2.60.0, CnDashboardPage isCollapsedWidget), so a card with only a title and a reason never rendered (live check, 5 October 2026). The attention layout shows the title and does not repeat the text. THE BOARD (PqDashboard, 6 October 2026): the attention card's first action is the primary one; the two lists that are the reader's own work (Waiting for me, Contact today per channel) take two thirds of the row and the two the reader looks up (Callbacks, Latest contact) the right third; the type of a waiting ticket is a pill, drawn by the cell renderer from the column's enum with the same labels the ticket page's type pill uses; and Waiting for me links to the whole list with the filter it counts by. The customer's initials and name and the waiting time as a duration stay out, as above. ROUND 12 (PqDashboard, 16 October 2026): the page header carries the title, the greeting with the date and the Log contact button beside availability, so the greeting and the availability widgets left the grid (availability is the page's own header component), and the client picker beside the title is taken out because the Start a contact card does that job; the four counts carry no icon and a caption with its own count; the three lists draw rows (initials, title, customer and channel, a type pill, how many days it waits, a chevron) instead of tables; the grid closes up behind each card.",
+			"_note": "The contact centre dashboard in the simple structure (openspec/changes/archive/2026-11-25-simple-contact-dashboard). The design's widgets come first and every widget the page had follows, moved down by 15 rows and otherwise untouched: the spec fails when an old widget or an old layout entry differs in anything but `gridY`, or when two cards share a grid cell. EVERY NUMBER IS A FILTER ON REAL FIELDS, and a stat links to the list with the same filter as its query, so the number and the list agree. `Waiting for me` is the same filter as the tickets list view of that name. THE DESIGN SHOWS THINGS A TICKET CANNOT ANSWER and they are left out, not invented: the response time this week (no ticket field holds when the first answer went out), the one named ticket in the attention card (a banner counts, it cannot name a record, so the card says how many are late), the customer's initials and name in the list (a ticket holds its client as a reference without a name) and how long a ticket waits as a duration (the list shows the date it came in, oldest first). `Open` is not one number either: the count endpoint and the list spell a set of statuses differently, so the stats each use one status. THE ATTENTION CARD'S FILTER IS FLAT: `slaDeadline[lt]`, not `slaDeadline: { lt }`. A visibleWhen source is read through the objects list, and the library's query builder writes a nested operator as one JSON value, which OpenRegister answers with a 500 (live check, 5 October 2026). The bar's `occurredAt: { gte }` is nested on purpose: it goes to the aggregation endpoint, whose own flattener reads that shape. DATES IN THE LISTS carry `format: date-time`, or the cell prints the stored ISO text. THE ATTENTION CARD CARRIES `text` AS WELL AS `title`, with the same words: the dashboard gives up the grid cell of any banner whose `text` is empty before it looks at the condition (nextcloud-vue 2.60.0, CnDashboardPage isCollapsedWidget), so a card with only a title and a reason never rendered (live check, 5 October 2026). The attention layout shows the title and does not repeat the text. THE BOARD (PqDashboard, 6 October 2026): the attention card's first action is the primary one; the two lists that are the reader's own work (Waiting for me, Contact today per channel) take two thirds of the row and the two the reader looks up (Callbacks, Latest contact) the right third; the type of a waiting ticket is a pill, drawn by the cell renderer from the column's enum with the same labels the ticket page's type pill uses; and Waiting for me links to the whole list with the filter it counts by. The customer's initials and name and the waiting time as a duration stay out, as above. ROUND 12 (PqDashboard, 16 October 2026): the page header carries the title, the greeting with the date and the Log contact button beside availability, so the greeting and the availability widgets left the grid (availability is the page's own header component), and the client picker beside the title is taken out because the Start a contact card does that job; the four counts carry no icon and a caption with its own count; the three lists draw rows (initials, title, customer and channel, a type pill, how many days it waits, a chevron) instead of tables; the grid closes up behind each card.",
 			"title": "My customer contact",
 			"config": {
 				"layout": [
@@ -2587,7 +2856,7 @@
 						]
 					}
 				],
-				"_inCallNote": "In a call (the header sets @workspace.callActive from client=<id>&call=active or inCallPreview=<number>), the dashboard cards step aside and the client-bound cards float up: the contact form, the open requests, the knowledge base, the tasks and callbacks for the client and the earlier contact (board PqWerkplekKlant). `layoutWhen` gives the call its own arrangement in three columns: who is it on the left, the contact form and the open requests in the middle, the knowledge base, the tasks and the earlier contact on the right (nextcloud-vue dashboard-layout-when; before it the key is ignored and the cards close up as before)."
+				"_inCallNote": "In a call (the header sets @workspace.callActive from client=<id>&call=active or inCallPreview=<number>), the dashboard cards step aside and the client-bound cards float up: the contact form, the open requests, the knowledge base, the tasks and callbacks for the client and the earlier contact (board PqWorkspaceCustomer). `layoutWhen` gives the call its own arrangement in three columns: who is it on the left, the contact form and the open requests in the middle, the knowledge base, the tasks and the earlier contact on the right (nextcloud-vue dashboard-layout-when; before it the key is ignored and the cards close up as before)."
 			},
 			"configAppend": {
 				"widgets": [
@@ -3424,14 +3693,15 @@
 		},
 		{
 			"id": "Tickets",
-			"_note": "The tickets list in the simple structure (openspec/changes/simple-contact-dashboard). No view is dropped: the four the page had keep their filter and gain a count, three join them, five show and the rest sit behind the overflow chip. `Waiting for me`, `New` and `Waiting for customer` use the same filters as the dashboard stats that link here. THE AVATAR IS THE HANDLER'S: `assignee` holds a Nextcloud user id. The design draws the customer's initials, and a ticket holds its client as a reference without a name. THE COLOUR IS ON THE DEADLINE: late or due today is red (`lte 0`), due within two days is amber. How long a ticket has waited cannot be coloured, a date rule counts days until a date and a wait lies in the past. BOARD PqTickets: no menu per row (a row opens the ticket, where Edit and the rest live; copy and delete stay on the selection), and the footer says how the list is sorted.",
+			"_note": "The tickets list in the simple structure (openspec/changes/archive/2026-11-25-simple-contact-dashboard). No view is dropped: the four the page had keep their filter and gain a count, three join them, five show and the rest sit behind the overflow chip. `Waiting for me`, `New` and `Waiting for customer` use the same filters as the dashboard stats that link here. THE AVATAR IS THE HANDLER'S: `assignee` holds a Nextcloud user id. The design draws the customer's initials, and a ticket holds its client as a reference without a name. THE COLOUR IS ON THE DEADLINE: late or due today is red (`lte 0`), due within two days is amber. How long a ticket has waited cannot be coloured, a date rule counts days until a date and a wait lies in the past. BOARD PqTickets: no menu per row (a row opens the ticket, where Edit and the rest live; copy and delete stay on the selection), and the footer says how the list is sorted.",
 			"config": {
 				"createModal": "RequestCreateDialog",
 				"quickFilterMaxVisible": 6,
 				"columns": [
 					{
 						"key": "title",
-						"label": "Subject"
+						"label": "Subject",
+						"secondary": "{reference}"
 					},
 					{
 						"key": "client",
@@ -3539,7 +3809,7 @@
 				"showCopyAction": false,
 				"showDeleteAction": false,
 				"footerNote": "newest first · click a column header to sort",
-				"_queryPresetsNote": "The Contact moments entry opens this list with ?ticketType=interaction; the preset gives that view the lenses, columns and copy of board PqContactmomenten. The default lens is the last 30 days, so the list opens with the recent moments, as the board opens on this month. The board's Mijn Zuiddrecht lens is the online channel, labelled Online because the portal's name belongs to the instance. Channel lenses list both vocabularies the channel field carries (phone and telefoon, counter and balie).",
+				"_queryPresetsNote": "The Contact moments entry opens this list with ?ticketType=interaction; the preset gives that view the lenses, columns and copy of board PqContactMoments. The list opens on Today, as the board does (\"8 van 21 contactmomenten vandaag\", lens Vandaag pressed); the board draws no wider date lens, so there is none. The board's Mijn Zuiddrecht lens is the online channel, labelled Online because the portal's name belongs to the instance. Channel lenses list both vocabularies the channel field carries (phone and telefoon, counter and balie).",
 				"queryPresets": [
 					{
 						"id": "contact-moments",
@@ -3562,6 +3832,7 @@
 								"filter": {
 									"occurredAt[gte]": "@today"
 								},
+								"default": true,
 								"showCount": true
 							},
 							{
@@ -3606,14 +3877,6 @@
 								"filter": {
 									"outcome": "callbackRequest"
 								},
-								"showCount": true
-							},
-							{
-								"label": "Last 30 days",
-								"filter": {
-									"occurredAt[gte]": "@today-30d"
-								},
-								"default": true,
 								"showCount": true
 							}
 						],
@@ -4019,7 +4282,7 @@
 		},
 		{
 			"id": "KassakoppelingAuditList",
-			"_note": "The cash register audit log as its board draws it (PqKassaAudit): the tax authority export is the only header button. The log is append-only, so the index defaults (Download, Actions, Add) do not apply.",
+			"_note": "The cash register audit log as its board draws it (PqPointOfSaleAudit): the tax authority export is the only header button. The log is append-only, so the index defaults (Download, Actions, Add) do not apply.",
 			"config": {
 				"headerButtons": [
 					{
@@ -4032,7 +4295,7 @@
 		},
 		{
 			"id": "CashShifts",
-			"_note": "The cash shifts as their board draws them (PqKassadiensten): Download and Open shift as the header buttons, the All / Open / To check lenses (To check: counted, the difference not yet approved or rejected), the board's columns and the blind-count note.",
+			"_note": "The cash shifts as their board draws them (PqTillShifts): Download and Open shift as the header buttons, the All / Open / To check lenses (To check: counted, the difference not yet approved or rejected), the board's columns and the blind-count note.",
 			"config": {
 				"headerButtons": [
 					{
@@ -4151,7 +4414,7 @@
 		},
 		{
 			"id": "Contacts",
-			"_note": "The contacts list as its board draws it (PqContacten). The second chip lists the people on at least one deal (`leads` holds every deal a person is a stakeholder on), so it reads With deals: the list cannot ask whether those deals are still open. The import button opens the Nextcloud Contacts import (PqContactenImporteren).",
+			"_note": "The contacts list as its board draws it (PqContacts). The second chip lists the people on at least one deal (`leads` holds every deal a person is a stakeholder on), so it reads With deals: the list cannot ask whether those deals are still open. The import button opens the Nextcloud Contacts import (PqImportContacts).",
 			"config": {
 				"quickFilters": [
 					{
@@ -4224,7 +4487,7 @@
 		},
 		{
 			"id": "Queue",
-			"_note": "The queue in the simple structure, as board PqWachtrij: Download and Take the oldest in the header, three tiles (unassigned, how long the oldest has waited, and within the deadline: the waiting tickets minus those past their deadline, out of all waiting ones, through `limitSource` and `limitStyle: \"of\"`, nextcloud-vue stat-limit-of-a-count), the type tabs with a channel strip under them, as DqTeamwachtrij draws its lenses (Dq wins over the board's in-card lenses), rows without column heads (`hideTableHeader`), and per row the wait, the title with the customer and channel, the type, the priority, Take on as a pill and View as an eye beside it with no menu (`rowInlineActions`, nextcloud-vue index-row-inline-actions). No search field, no add button and no column filters: a queue is worked from the top. No checkbox: a queue row is picked up, not selected. TAKE THE OLDEST is POST /api/tickets/assign-oldest, which assigns the first open unassigned ticket by occurredAt to the reader. THE LONGEST WAIT is the occurredAt of the first row of the same list, oldest first, read through the list endpoint and drawn as a day count. BESIDE THE LIST: Team today reads GET /api/routing/team-load (every agent profile, its open items and its capacity) and draws a load bar per colleague (record-list `bar`, nextcloud-vue L28); Agreements is a text card with a link to the service levels (text `link` and translated text, nextcloud-vue L27). Until those land the bar and the link are ignored and the text shows untranslated. THE CHANNEL STRIP: channel is a free string and each ticket type stores its own spelling (phone and web on requests and complaints, telefoon and balie on contact moments), so each pill lists its spellings in `values` (nextcloud-vue filter-strip-option-values). Before that library change an option without `value` is skipped and the strip stays away, as it was.",
+			"_note": "The queue in the simple structure, as board PqQueue: Download and Take the oldest in the header, three tiles (unassigned, how long the oldest has waited, and within the deadline: the waiting tickets minus those past their deadline, out of all waiting ones, through `limitSource` and `limitStyle: \"of\"`, nextcloud-vue stat-limit-of-a-count), the type tabs with a channel strip under them, as DqTeamQueue draws its lenses (Dq wins over the board's in-card lenses), rows without column heads (`hideTableHeader`), and per row the wait, the title with the customer and channel, the type, the priority, Take on as a pill and View as an eye beside it with no menu (`rowInlineActions`, nextcloud-vue index-row-inline-actions). No search field, no add button and no column filters: a queue is worked from the top. No checkbox: a queue row is picked up, not selected. TAKE THE OLDEST is POST /api/tickets/assign-oldest, which assigns the first open unassigned ticket by occurredAt to the reader. THE LONGEST WAIT is the occurredAt of the first row of the same list, oldest first, read through the list endpoint and drawn as a day count. BESIDE THE LIST: Team today reads GET /api/routing/team-load (every agent profile, its open items and its capacity) and draws a load bar per colleague (record-list `bar`, nextcloud-vue L28); Agreements is a text card with a link to the service levels (text `link` and translated text, nextcloud-vue L27). Until those land the bar and the link are ignored and the text shows untranslated. THE CHANNEL STRIP: channel is a free string and each ticket type stores its own spelling (phone and web on requests and complaints, telefoon and balie on contact moments), so each pill lists its spellings in `values` (nextcloud-vue filter-strip-option-values). Before that library change an option without `value` is skipped and the strip stays away, as it was.",
 			"config": {
 				"headerButtons": [
 					{
@@ -4504,7 +4767,7 @@
 		},
 		{
 			"id": "Clients",
-			"_note": "The Organisations entry opens this list with ?type=organization; the preset gives that view the columns, lenses and copy of board PqOrganisaties. Open cases counts the client's requests that became a case (status converted); open tickets counts its requests and complaints that are new, in progress or waiting on the customer; last contact is its newest contact moment. The board's With open case chip is not drawn: a lens filters clients by their own fields and cannot ask about their tickets.",
+			"_note": "The Organisations entry opens this list with ?type=organization; the preset gives that view the columns, lenses and copy of board PqOrganisations. Open cases counts the client's requests that became a case (status converted); open tickets counts its requests and complaints that are new, in progress or waiting on the customer; last contact is its newest contact moment. The board's With open case chip is not drawn: a lens filters clients by their own fields and cannot ask about their tickets.",
 			"config": {
 				"queryPresets": [
 					{

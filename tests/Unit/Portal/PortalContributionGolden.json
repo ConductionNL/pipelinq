@@ -700,6 +700,41 @@
                         "collection": "customerBookings"
                     }
                 ]
+            },
+            {
+                "id": "quotes",
+                "label": "Offertes",
+                "group": "Offertes",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myQuotes"
+                    }
+                ]
+            },
+            {
+                "id": "quote",
+                "label": "Offerte",
+                "group": "Offertes",
+                "menu": false,
+                "record": {
+                    "collection": "myQuotes",
+                    "titleFields": [
+                        "title"
+                    ],
+                    "heading": "record"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myQuotes"
+                    },
+                    {
+                        "type": "collection",
+                        "collection": "myQuoteLines",
+                        "recordField": "quote"
+                    }
+                ]
             }
         ],
         "collections": [
@@ -730,10 +765,329 @@
                     "depositAmount",
                     "depositPaidAt"
                 ]
+            },
+            {
+                "id": "myQuotes",
+                "register": "pipelinq",
+                "schema": "salesQuote",
+                "scopeField": "client",
+                "scopeClaim": "clientRef",
+                "filter": {
+                    "status": [
+                        "sent",
+                        "accepted",
+                        "rejected",
+                        "expired",
+                        "ordered"
+                    ]
+                },
+                "label": "Offertes",
+                "listable": true,
+                "fields": [
+                    "number",
+                    "title",
+                    "status",
+                    "version",
+                    "sentAt",
+                    "expiresAt",
+                    "paymentTerm",
+                    "subtotal",
+                    "vatAmount",
+                    "total",
+                    "acceptedAt",
+                    "acceptedName",
+                    "openedAt"
+                ],
+                "openedAtField": "openedAt",
+                "columns": [
+                    {
+                        "field": "number",
+                        "label": "Offerte",
+                        "render": "text"
+                    },
+                    {
+                        "field": "title",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "sentAt",
+                        "label": "Verstuurd",
+                        "render": "date"
+                    },
+                    {
+                        "field": "expiresAt",
+                        "label": "Geldig tot",
+                        "render": "date"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Totaal",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "status",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "number",
+                        "title",
+                        "version",
+                        "sentAt",
+                        "expiresAt",
+                        "paymentTerm",
+                        "subtotal",
+                        "vatAmount",
+                        "total",
+                        "status",
+                        "acceptedAt",
+                        "acceptedName"
+                    ]
+                },
+                "fieldConfigs": {
+                    "status": {
+                        "valueLabels": {
+                            "draft": "In voorbereiding",
+                            "sent": "Wacht op jouw akkoord",
+                            "accepted": "Akkoord gegeven",
+                            "rejected": "Afgewezen",
+                            "expired": "Verlopen",
+                            "ordered": "In opdracht"
+                        }
+                    },
+                    "version": {
+                        "label": "Versie"
+                    },
+                    "paymentTerm": {
+                        "label": "Betaling"
+                    },
+                    "subtotal": {
+                        "label": "Subtotaal",
+                        "format": "eur"
+                    },
+                    "vatAmount": {
+                        "label": "Btw",
+                        "format": "eur"
+                    },
+                    "acceptedAt": {
+                        "label": "Akkoord gegeven op"
+                    },
+                    "acceptedName": {
+                        "label": "Akkoord gegeven door"
+                    }
+                },
+                "defaultSort": {
+                    "field": "sentAt",
+                    "direction": "desc"
+                }
+            },
+            {
+                "id": "myQuoteLines",
+                "register": "pipelinq",
+                "schema": "salesQuoteLine",
+                "scopeField": "quote",
+                "scopeClaim": "clientRef",
+                "via": {
+                    "register": "pipelinq",
+                    "schema": "salesQuote",
+                    "scopeField": "client",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Wat je krijgt",
+                "listable": true,
+                "fields": [
+                    "quote",
+                    "name",
+                    "description",
+                    "quantity",
+                    "unitPrice",
+                    "discount",
+                    "total",
+                    "sortOrder"
+                ],
+                "columns": [
+                    {
+                        "field": "name",
+                        "label": "Omschrijving",
+                        "render": "text"
+                    },
+                    {
+                        "field": "quantity",
+                        "label": "Aantal",
+                        "render": "text"
+                    },
+                    {
+                        "field": "unitPrice",
+                        "label": "Prijs",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "total",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    }
+                ],
+                "sums": [
+                    {
+                        "label": "Subtotaal",
+                        "field": "total"
+                    }
+                ],
+                "defaultSort": {
+                    "field": "sortOrder",
+                    "direction": "asc"
+                }
+            },
+            {
+                "id": "myMessages",
+                "kind": "inbox",
+                "register": "pipelinq",
+                "schema": "ticket",
+                "scopeField": "client",
+                "scopeClaim": "clientRef",
+                "filter": {
+                    "ticketType": "interaction",
+                    "channel": "portal"
+                },
+                "label": "Berichten",
+                "fields": [
+                    "title",
+                    "description",
+                    "occurredAt",
+                    "direction",
+                    "portalSender",
+                    "portalAbout",
+                    "portalAboutLink",
+                    "portalTab",
+                    "portalReadAt",
+                    "parentTicket"
+                ],
+                "messageFields": {
+                    "subject": "title",
+                    "body": "description",
+                    "receivedAt": "occurredAt",
+                    "readAt": "portalReadAt"
+                },
+                "senderRoleField": "portalSender",
+                "aboutField": "portalAbout",
+                "aboutLinkField": "portalAboutLink",
+                "tabField": "portalTab",
+                "threadField": "parentTicket",
+                "defaultSort": {
+                    "field": "occurredAt",
+                    "direction": "desc"
+                }
             }
         ],
-        "actions": [],
-        "notifications": []
+        "actions": [
+            {
+                "id": "acceptQuote",
+                "label": "Akkoord geven",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/quotes/accept",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "salesQuote",
+                    "collection": "myQuotes"
+                },
+                "rowField": "quote",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "sent"
+                    ]
+                },
+                "scopeClaim": "clientRef",
+                "fields": [
+                    "quote",
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "requiredFields": [
+                    "statementRead",
+                    "statementTerms",
+                    "statementPayment",
+                    "acceptedName"
+                ],
+                "fieldConfigs": {
+                    "quote": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "statementRead": {
+                        "label": "Ik heb de offerte gelezen en de prijs is me duidelijk.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementTerms": {
+                        "label": "Ik ga akkoord met de algemene voorwaarden.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "statementPayment": {
+                        "label": "Ik ga akkoord met de betaaltermijnen in de offerte.",
+                        "widget": "tick",
+                        "required": true
+                    },
+                    "acceptedName": {
+                        "label": "Je naam, als handtekening",
+                        "required": true,
+                        "size": "medium",
+                        "help": "Wij slaan je akkoord op met datum en tijd."
+                    }
+                },
+                "submitLabel": "Akkoord geven op deze offerte",
+                "successMessage": "Bedankt voor je akkoord. We bellen je voor een montagedatum."
+            },
+            {
+                "id": "replyToMessage",
+                "label": "Reageren",
+                "endpoint": "/index.php/apps/pipelinq/api/portal/messages/reply",
+                "method": "POST",
+                "attachTo": {
+                    "app": "pipelinq",
+                    "schema": "ticket",
+                    "collection": "myMessages"
+                },
+                "rowField": "message",
+                "scopeClaim": "clientRef",
+                "fields": [
+                    "message",
+                    "text"
+                ],
+                "requiredFields": [
+                    "text"
+                ],
+                "fieldConfigs": {
+                    "message": {
+                        "visible": false,
+                        "required": true
+                    },
+                    "text": {
+                        "label": "Je reactie",
+                        "required": true,
+                        "size": "full"
+                    }
+                },
+                "files": {
+                    "field": "files",
+                    "max": 5,
+                    "label": "Foto of bestand toevoegen"
+                },
+                "submitLabel": "Reactie versturen",
+                "successMessage": "Je reactie is verstuurd."
+            }
+        ],
+        "notifications": [
+            "pipelinq.news"
+        ]
     },
     "contribution: citizen": {
         "label": "Vragen en contact",

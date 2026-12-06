@@ -474,7 +474,6 @@ OC.L10N.register(
         "Won": "Won",
         "Yes": "Yes",
         "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.": "{count} items currently use \"{name}\". They will retain their value, but it will no longer be available for new items.",
-        "{count} leads": "{count} leads",
         "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.": "{count} leads/requests are on this pipeline. They will be removed from the pipeline but not deleted.",
         "{days}d ago": "{days}d ago",
         "{hours}h ago": "{hours}h ago",
@@ -558,8 +557,8 @@ OC.L10N.register(
         "Projecten": "Projecten",
         "Factureerbaar": "Factureerbaar",
         "Einddatum": "Einddatum",
-        "Wilt u deze berichten niet meer ontvangen? Meld u af: %s": "No longer want these messages? Unsubscribe: %s",
-        "De herinnering is niet verstuurd: %s": "The reminder was not sent: %s",
+        "No longer want these messages? Unsubscribe: %s": "No longer want these messages? Unsubscribe: %s",
+        "The reminder was not sent: %s": "The reminder was not sent: %s",
         "Assign the selected tickets": "Assign the selected tickets",
         "Search by name": "Search by name",
         "Every ticket that moves keeps this reason.": "Every ticket that moves keeps this reason.",
@@ -567,7 +566,12 @@ OC.L10N.register(
         "Finish this task": "Finish this task",
         "What came out of the callback?": "What came out of the callback?",
         "Log attempt": "Log attempt",
-        "Attempt logged.": "Attempt logged."
+        "Attempt logged.": "Attempt logged.",
+        "New ticket from this mail": "New ticket from this mail",
+        "New lead from this mail": "New lead from this mail",
+        "Ticket created from the mail.": "Ticket created from the mail.",
+        "Lead created from the mail.": "Lead created from the mail.",
+        "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"]
     },
     "nplurals=2; plural=(n != 1);"
 )

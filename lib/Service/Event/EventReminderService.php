@@ -4,7 +4,7 @@
  * Pipelinq EventReminderService.
  *
  * Sends an event's reminder to everyone with a confirmed place
- * (PqEvenement: "Herinnering versturen"). The event is stamped with
+ * (PqEvent: "Herinnering versturen"). The event is stamped with
  * reminderSentAt first, as the caller: a caller who may not change the
  * event is refused before a single mail goes out.
  *

@@ -44,7 +44,8 @@ if (class_exists(\OC::class) === false) {
 }
 
 /**
- * Every widget loads the shared chunks, then its own entry, then the widget styles.
+ * Every widget loads only its own registrar entry and the widget styles; the
+ * shared chunks and nextcloud-vue's stylesheet load when the widget is drawn.
  *
  * @covers \OCA\Pipelinq\Dashboard\AbstractPipelinqWidget
  * @covers \OCA\Pipelinq\Dashboard\CreateLeadWidget
@@ -152,8 +153,10 @@ class DashboardWidgetLoadTest extends TestCase {
 	}//end queuedScripts()
 
 	/**
-	 * load() queues vendor, nc-vue and the widget's own entry in that order,
-	 * with the app's translations, after core, plus the widget stylesheet.
+	 * load() queues only the widget's own registrar, after core, plus the widget
+	 * stylesheet: no shared chunk, no nextcloud-vue stylesheet and no pipelinq
+	 * translation catalogue on a Dashboard that may not show the widget. The
+	 * registrar loads the catalogue itself when the widget is drawn.
 	 *
 	 * @param string $class The widget class.
 	 * @param string $entry The widget's script entry.
@@ -161,47 +164,39 @@ class DashboardWidgetLoadTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('widgets')]
-	public function testLoadQueuesSharedChunksThenTheWidgetEntry(string $class, string $entry): void {
+	public function testLoadQueuesOnlyTheWidgetEntry(string $class, string $entry): void {
 		$widget = new $class($this->createMock(IL10N::class));
 
 		$widget->load();
 
 		$this->assertSame(
-			[
-				'pipelinq/js/pipelinq-shared-vendor',
-				'pipelinq/js/pipelinq-shared-nc-vue',
-				'pipelinq/js/pipelinq-' . $entry,
-			],
+			['pipelinq/js/pipelinq-' . $entry . AbstractPipelinqWidget::SCRIPT_SUFFIX],
 			$this->queuedScripts()
 		);
 
 		$scripts = (new ReflectionProperty(Util::class, 'scripts'))->getValue();
-		$this->assertCount(3, array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
+		$this->assertCount(expectedCount: 0, haystack: array_filter($scripts['pipelinq'], static fn (string $path): bool => str_contains($path, '/l10n/')));
 
 		$deps = (new ReflectionProperty(Util::class, 'scriptDeps'))->getValue();
 		$this->assertArrayHasKey('pipelinq', $deps);
 		$this->assertSame(['core'], array_values($deps['pipelinq']->getDeps()));
 
-		$this->assertSame(['pipelinq/css/dashboardWidgets'], \OC_Util::$styles);
-	}//end testLoadQueuesSharedChunksThenTheWidgetEntry()
+		$this->assertSame(expected: ['pipelinq/css/dashboardWidgets'], actual: \OC_Util::$styles);
+	}//end testLoadQueuesOnlyTheWidgetEntry()
 
 	/**
-	 * Two widgets on one page share the chunk entries and keep their own.
+	 * Two widgets on one page each queue their own entry.
 	 *
 	 * @return void
 	 */
-	public function testTwoWidgetsQueueTheSharedChunksForEachAndBothEntries(): void {
+	public function testTwoWidgetsQueueBothEntries(): void {
 		(new MyLeadsWidget($this->createMock(IL10N::class)))->load();
 		(new DealsOverviewWidget($this->createMock(IL10N::class)))->load();
 
 		$this->assertSame(
 			[
-				'pipelinq/js/pipelinq-shared-vendor',
-				'pipelinq/js/pipelinq-shared-nc-vue',
-				'pipelinq/js/pipelinq-myLeadsWidget',
-				'pipelinq/js/pipelinq-shared-vendor',
-				'pipelinq/js/pipelinq-shared-nc-vue',
-				'pipelinq/js/pipelinq-dealsOverviewWidget',
+				'pipelinq/js/pipelinq-myLeadsWidget' . AbstractPipelinqWidget::SCRIPT_SUFFIX,
+				'pipelinq/js/pipelinq-dealsOverviewWidget' . AbstractPipelinqWidget::SCRIPT_SUFFIX,
 			],
 			$this->queuedScripts()
 		);
@@ -209,5 +204,5 @@ class DashboardWidgetLoadTest extends TestCase {
 			['pipelinq/css/dashboardWidgets', 'pipelinq/css/dashboardWidgets'],
 			\OC_Util::$styles
 		);
-	}//end testTwoWidgetsQueueTheSharedChunksForEachAndBothEntries()
+	}//end testTwoWidgetsQueueBothEntries()
 }//end class

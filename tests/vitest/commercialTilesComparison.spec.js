@@ -5,7 +5,7 @@
  * Every stat tile that compares with the previous period says which way is
  * good and what to show when there is no earlier period to compare with.
  *
- * @spec openspec/changes/reports-compare-periods-and-scheduled-delivery/specs/report-periods-and-delivery/spec.md
+ * @spec openspec/specs/report-periods-and-delivery/spec.md
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -13,8 +13,8 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../../')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-const en = JSON.parse(readFileSync(resolve(root, 'l10n/en.json'), 'utf8')).translations
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const en = JSON.parse(readFileSync(resolve(root, 'l10n/source/en.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 const tiles = manifest.pages
 	.flatMap((p) => p.config?.widgets ?? [])

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * PqOrganisatie Hoofdcontact: the side card under KvK and address shows the
+ * PqOrganisation Hoofdcontact: the side card under KvK and address shows the
  * organisation's main contact (initials, name, role, e-mail) and links to the
  * Contact persons tab.
  */
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
-const nl = read('l10n/nl.json').translations
+const nl = read('l10n/source/nl.json').translations
 const part = read('lib/Settings/register.d/98-main-contact.json')
 const example = read('lib/Settings/example-sets/zuiddrecht.json')
 const config = manifest.pages.find((page) => page.id === 'ClientDetail').config

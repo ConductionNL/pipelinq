@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The convert-to-case dialog's own choices (board PqTicketOmzetten): the two
+ * The convert-to-case dialog's own choices (board PqConvertTicket): the two
  * options and the case type reach the confirm event as set, Cancel and the
  * dialog close without confirming, and the texts fall back when the ticket
  * has no reference, no requester or no portal name.

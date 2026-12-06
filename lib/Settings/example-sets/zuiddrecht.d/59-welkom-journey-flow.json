@@ -33,7 +33,7 @@
 							"y": 160
 						},
 						"config": {
-							"for": "P3D"
+							"for": "3 days"
 						}
 					},
 					{
@@ -129,9 +129,7 @@
 			"key": "journey-welkom-flow",
 			"register": "pipelinq",
 			"schema": "journey",
-			"where": {
-				"name": "Welkom nieuwe inwoners"
-			},
+			"object": "journey-welkom",
 			"set": {
 				"flowUuid": "{{flow:flow-journey-welkom.uuid}}"
 			}

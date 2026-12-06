@@ -40,7 +40,7 @@ interface AppointmentEmailServiceInterface {
 	 *
 	 * @return array{code:string,reason:string}|null The refusal.
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function lastRefusal(): ?array;
 

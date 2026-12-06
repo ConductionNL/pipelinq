@@ -38,6 +38,7 @@ use OCA\Pipelinq\Util\NullableRowIdOf;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -273,7 +274,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 		$accountId = (string)$this->idOf(object: $account);
 		$this->assertWithinRateLimit(accountId: $accountId);
 		$this->assertAttachmentsWithinLimit(attachments: $attachments);
-		$this->assertCategoryExposed(categoryId: $categoryId);
+		(new OpenRequestCategories(reader: $this->reader))->assertOpen(categoryId: $categoryId);
 
 		$record = $this->ticketHead(message: $message, account: $account)
 			+ ['category' => $categoryId, 'status' => 'new', 'channel' => 'portal', 'reporterAccountId' => $accountId]
@@ -619,32 +620,17 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	}//end assertAttachmentsWithinLimit()
 
 	/**
-	 * Reject a category that is not customer-exposed.
+	 * The categories a client may file a request under: the active ticket
+	 * categories a desk opened to clients, by name.
 	 *
-	 * A category is acceptable when no category catalogue is configured (open
-	 * intake) or when the catalogue marks it exposeToCustomer: true. An
-	 * internal-only category is rejected with 422.
+	 * @return array<int, array{key: string, name: string, description: string}> The categories.
 	 *
-	 * @param string $categoryId The chosen category id.
-	 *
-	 * @return void
-	 *
-	 * @throws PortalException When the category is internal-only.
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
-	private function assertCategoryExposed(string $categoryId): void {
-		if ($this->reader->hasSchema(schemaKey: 'requestCategory') === false) {
-			return;
-		}
-
-		$category = $this->reader->find('requestCategory', $categoryId);
-		if ($category === null || ($category['exposeToCustomer'] ?? false) !== true) {
-			throw new PortalException(
-				Http::STATUS_UNPROCESSABLE_ENTITY,
-				'categoryNotAvailable',
-				'Deze categorie is niet beschikbaar.'
-			);
-		}
-	}//end assertCategoryExposed()
+	#[Override]
+	public function openCategories(): array {
+		return (new OpenRequestCategories(reader: $this->reader))->all();
+	}//end openCategories()
 
 	/**
 	 * Dispatch a generic request-submitted event for the SLA engine to pick up.
@@ -715,7 +701,7 @@ class PortalRequestService implements PortalRequestServiceInterface {
 
 	/**
 	 * What a resident reads of the conversation, oldest first: the handler's
-	 * message to the customer (`customerMessage`) and the resident's own
+	 * answers to the customer (`portalAnswers`, else `customerMessage`) and the resident's own
 	 * portal replies (`portalReplies`). The ticket's `notes` string is
 	 * internal and is never shown.
 	 *
@@ -735,19 +721,40 @@ class PortalRequestService implements PortalRequestServiceInterface {
 	}//end customerNotes()
 
 	/**
-	 * The handler's message to the customer as a note, when there is one.
+	 * Every answer the handler sent the customer, oldest first, as notes:
+	 * the dated `portalAnswers` the ticket's answer section appends, and the
+	 * latest answer (`customerMessage`) when no dated entry holds it yet (a
+	 * ticket answered before answers were kept, or one answered elsewhere).
 	 *
 	 * @param array<string, mixed> $request The request ticket.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
 	 */
 	private function handlerNotes(array $request): array {
 		$kept = [];
-		$handlerMessage = trim((string)($request['customerMessage'] ?? ''));
-		if ($handlerMessage !== '') {
+		$answers = ($request['portalAnswers'] ?? null);
+		if (is_array($answers) === false) {
+			$answers = [];
+		}
+
+		foreach ($answers as $answer) {
+			$message = '';
+			if (is_array($answer) === true) {
+				$message = trim((string)($answer['message'] ?? ''));
+			}
+
+			if ($message !== '') {
+				$kept[] = ['author' => 'handler', 'message' => $message, 'createdAt' => ($answer['createdAt'] ?? null)];
+			}
+		}
+
+		$latest = trim((string)($request['customerMessage'] ?? ''));
+		if ($latest !== '' && in_array($latest, array_column($kept, 'message'), true) === false) {
 			$kept[] = [
 				'author' => 'handler',
-				'message' => $handlerMessage,
+				'message' => $latest,
 				'createdAt' => ($request['@self']['updated'] ?? null),
 			];
 		}
