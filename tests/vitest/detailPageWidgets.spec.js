@@ -126,8 +126,8 @@ describe('lead detail', () => {
 		])
 	})
 
-	it('puts logging a contact moment, a reminder and recording the acceptance in the header (board PqLead)', () => {
-		expect(lead.config.quickActions).toEqual(['log-contact', 'send-reminder', 'record-acceptance'])
+	it('puts logging a contact and closing as won or lost in the header (board PqLead)', () => {
+		expect(lead.config.quickActions).toEqual(['log-contact', 'close-won', 'close-lost'])
 		expect(lead.actionsComponent).toBeUndefined()
 		const won = lead.config.headerActions.find((a) => a.id === 'close-won')
 		expect(won.payload).toEqual({ action: 'win' })
