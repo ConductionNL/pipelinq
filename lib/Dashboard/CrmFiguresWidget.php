@@ -57,6 +57,7 @@ class CrmFiguresWidget extends AbstractPipelinqWidget implements IConditionalWid
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'pipelinq_crm_figures_widget';
 	}//end getId()
@@ -68,6 +69,7 @@ class CrmFiguresWidget extends AbstractPipelinqWidget implements IConditionalWid
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('CRM figures');
 	}//end getTitle()
@@ -79,6 +81,7 @@ class CrmFiguresWidget extends AbstractPipelinqWidget implements IConditionalWid
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 18;
 	}//end getOrder()
@@ -91,6 +94,7 @@ class CrmFiguresWidget extends AbstractPipelinqWidget implements IConditionalWid
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->privilege->refusal() === null;
 	}//end isEnabled()
@@ -102,6 +106,7 @@ class CrmFiguresWidget extends AbstractPipelinqWidget implements IConditionalWid
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 	 */
+	#[\Override]
 	protected function scriptEntry(): string {
 		return 'crmFiguresWidget';
 	}//end scriptEntry()

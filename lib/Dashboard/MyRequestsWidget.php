@@ -47,6 +47,7 @@ class MyRequestsWidget extends AbstractPipelinqWidget {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'pipelinq_my_requests_widget';
 	}//end getId()
@@ -58,6 +59,7 @@ class MyRequestsWidget extends AbstractPipelinqWidget {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('My requests');
 	}//end getTitle()
@@ -69,6 +71,7 @@ class MyRequestsWidget extends AbstractPipelinqWidget {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 16;
 	}//end getOrder()
@@ -80,6 +83,7 @@ class MyRequestsWidget extends AbstractPipelinqWidget {
 	 *
 	 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 	 */
+	#[\Override]
 	protected function scriptEntry(): string {
 		return 'myRequestsWidget';
 	}//end scriptEntry()
