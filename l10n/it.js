@@ -2505,7 +2505,21 @@ OC.L10N.register(
         "Referred": "Inoltrato",
         "Transferred": "Trasferito",
         "Escalated": "Escalato",
-        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Il collega responsabile di questo cliente. Per impostazione predefinita sei tu; non limita chi può vedere il cliente."
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Il collega responsabile di questo cliente. Per impostazione predefinita sei tu; non limita chi può vedere il cliente.",
+        "Relationship types": "Tipi di relazione",
+        "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "Come contatti e organizzazioni possono essere collegati. Ogni tipo ha un lato inverso, che appare sull’altro record.",
+        "Inverse": "Inverso",
+        "Between": "Tra",
+        "Person and person": "Persona e persona",
+        "Person and organisation": "Persona e organizzazione",
+        "Organisation and organisation": "Organizzazione e organizzazione",
+        "Remove the relationship type \"{name}\"?": "Rimuovere il tipo di relazione \"{name}\"?",
+        "A relationship type with that name already exists.": "Esiste già un tipo di relazione con quel nome.",
+        "Choose what the type connects.": "Scegli cosa collega il tipo.",
+        "The relationship types could not be saved.": "Impossibile salvare i tipi di relazione.",
+        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" non può essere rimosso: %n relazione lo usa.","\"{name}\" non può essere rimosso: %n relazioni lo usano."],
+        "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" non può essere rimosso: %n relazione lo usa.",
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano."
     },
     "nplurals=2; plural=(n != 1);"
 )
