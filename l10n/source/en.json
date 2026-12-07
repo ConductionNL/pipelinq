@@ -11188,6 +11188,7 @@
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.",
         "{share}%, was {previous}%": "{share}%, was {previous}%",
         "Contacts per channel": "Contacts per channel",
-        "Every channel keeps its colour in every chart": "Every channel keeps its colour in every chart"
+        "Every channel keeps its colour in every chart": "Every channel keeps its colour in every chart",
+        "yesterday {time}": "yesterday {time}"
     }
 }
