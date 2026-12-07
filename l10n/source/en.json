@@ -11267,6 +11267,49 @@
             "\"{name}\" cannot be removed: %n relationships use it."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" cannot be removed: %n relationship uses it.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it.",
+        "No open requests in your name": "No open requests in your name",
+        "All requests in my name": "All requests in my name",
+        "converted to a case": "converted to a case",
+        "in dossiq": "in dossiq",
+        "Untitled request": "Untitled request",
+        "No open tasks with a deadline": "No open tasks with a deadline",
+        "All my tasks": "All my tasks",
+        "Untitled task": "Untitled task",
+        "%n day overdue": [
+            "%n day overdue",
+            "%n days overdue"
+        ],
+        "due today": "due today",
+        "%n day left": [
+            "%n day left",
+            "%n days left"
+        ],
+        "%n hour overdue": [
+            "%n hour overdue",
+            "%n hours overdue"
+        ],
+        "Open the pipelinq dashboard": "Open the pipelinq dashboard",
+        "Conversion": "Conversion",
+        "+{count} this month": "+{count} this month",
+        "%n new this week": [
+            "%n new this week",
+            "%n new this week"
+        ],
+        "weighted {value}": "weighted {value}",
+        "this quarter": "this quarter",
+        "quarter, {points} point": [
+            "quarter, {points} point",
+            "quarter, {points} points"
+        ],
+        "CRM figures": "CRM figures",
+        "%n days left": "%n days left",
+        "%n days overdue": "%n days overdue",
+        "%n hours overdue": "%n hours overdue",
+        "quarter, {points} points": "quarter, {points} points",
+        "%n complaints": "%n complaints",
+        "%n reports": "%n reports",
+        "%n requests": "%n requests",
+        "%n tickets": "%n tickets"
     }
 }

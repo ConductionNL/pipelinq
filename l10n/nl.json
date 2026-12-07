@@ -111,6 +111,7 @@
         "Missing objectType or objectId": "Ontbrekend objectType of objectId",
         "Missing uid parameter": "Ontbrekende uid parameter",
         "My Leads": "Mijn leads",
+        "My requests": "Mijn verzoeken",
         "Name": "Naam",
         "Name is required": "Naam is verplicht",
         "New": "Nieuw",
@@ -247,6 +248,7 @@
         "channel": "kanaal",
         "handler": "behandelaar",
         "started": "gestart",
+        "Open tasks": "Open taken",
         "paid": "betaald",
         "Enter the counted amount.": "Vul het getelde bedrag in.",
         "Invalid account": "Ongeldig account",
@@ -632,6 +634,7 @@
         "waiting": "wacht",
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
-        "Booking not found": "Boeking niet gevonden"
+        "Booking not found": "Boeking niet gevonden",
+        "CRM figures": "CRM-cijfers"
     }
 }

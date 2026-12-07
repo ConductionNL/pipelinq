@@ -11273,6 +11273,48 @@
             "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kan niet worden verwijderd: %n relatie gebruikt het.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het.",
+        "No open requests in your name": "Geen open verzoeken op uw naam",
+        "All requests in my name": "Alle verzoeken op mijn naam",
+        "converted to a case": "omgezet naar een zaak",
+        "in dossiq": "bij dossiq",
+        "Untitled request": "Verzoek zonder titel",
+        "No open tasks with a deadline": "Geen open taken met een deadline",
+        "All my tasks": "Al mijn taken",
+        "Untitled task": "Taak zonder titel",
+        "%n day overdue": [
+            "%n dag te laat",
+            "%n dagen te laat"
+        ],
+        "due today": "termijn vandaag",
+        "%n day left": [
+            "nog %n dag",
+            "nog %n dagen"
+        ],
+        "%n hour overdue": [
+            "%n uur te laat",
+            "%n uur te laat"
+        ],
+        "Open the pipelinq dashboard": "Open het dashboard van pipelinq",
+        "Conversion": "Conversie",
+        "+{count} this month": "+{count} deze maand",
+        "%n new this week": [
+            "%n nieuw deze week",
+            "%n nieuw deze week"
+        ],
+        "weighted {value}": "gewogen {value}",
+        "this quarter": "dit kwartaal",
+        "quarter, {points} point": [
+            "kwartaal, {points} punt",
+            "kwartaal, {points} punten"
+        ],
+        "CRM figures": "CRM-cijfers",
+        "%n days left": "nog %n dagen",
+        "%n days overdue": "%n dagen te laat",
+        "%n hours overdue": "%n uur te laat",
+        "quarter, {points} points": "kwartaal, {points} punten",
+        "%n complaints": "%n klachten",
+        "%n reports": "%n meldingen",
+        "%n requests": "%n verzoeken"
     }
 }
