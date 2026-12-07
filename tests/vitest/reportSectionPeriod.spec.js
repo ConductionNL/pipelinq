@@ -15,6 +15,8 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {} }))
 
+globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => String(vars[key] ?? whole))
+
 let sections
 
 beforeAll(async () => {
@@ -99,14 +101,14 @@ describe('the report sections', () => {
 		}
 	})
 
-	it('colour each channel, and an unknown one grey', async () => {
+	it('name and colour each channel, and leave an unknown one its code and grey', async () => {
 		http.get.mockResolvedValue({ data: { distribution: { telefoon: 3, email: 1, fax: 0 } } })
 		const ctx = { effectivePeriod: 'today', loading: false, channelData: [], ...optionOf(sections.distribution, 'methods') }
 		await ctx.fetchData()
 		expect(ctx.channelData).toEqual([
-			{ name: 'telefoon', count: 3, percentage: 75, color: '#4c84db' },
-			{ name: 'email', count: 1, percentage: 25, color: '#f5a623' },
-			{ name: 'fax', count: 0, percentage: 0, color: '#95a5a6' },
+			{ channel: 'telefoon', name: 'Phone', count: 3, percentage: 75, color: '#4c84db' },
+			{ channel: 'email', name: 'Email', count: 1, percentage: 25, color: '#f5a623' },
+			{ channel: 'fax', name: 'fax', count: 0, percentage: 0, color: '#95a5a6' },
 		])
 	})
 })
