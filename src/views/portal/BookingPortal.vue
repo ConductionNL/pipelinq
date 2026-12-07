@@ -561,7 +561,18 @@ export default {
 	margin: 0 0 8px;
 }
 
+.booking-meta-item dt,
+.booking-meta-item dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .booking-meta-item dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	font-weight: bold;
 	color: var(--color-text-maxcontrast);
 	font-size: 0.85em;

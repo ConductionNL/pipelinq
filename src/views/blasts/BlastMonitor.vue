@@ -877,7 +877,19 @@ export default {
 	font-weight: 600;
 }
 
+.blast-monitor__sent dt,
+.blast-monitor__sent dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	display: block;
+	margin: 0;
+	padding: 0;
+}
+
 .blast-monitor__sent dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast);
 	font-size: 14px;
 	margin-top: 8px;

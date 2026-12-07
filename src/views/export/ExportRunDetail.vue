@@ -248,7 +248,18 @@ export default {
 	gap: 4px 16px;
 }
 
+.run-summary dt,
+.run-summary dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .run-summary dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	font-weight: bold;
 	color: var(--color-text-maxcontrast);
 }

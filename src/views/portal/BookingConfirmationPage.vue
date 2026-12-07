@@ -272,7 +272,18 @@ export default {
 	border-bottom: 1px solid var(--color-border);
 }
 
+.booking-summary-row dt,
+.booking-summary-row dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .booking-summary-row dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	font-weight: bold;
 	color: var(--color-text-maxcontrast);
 }
