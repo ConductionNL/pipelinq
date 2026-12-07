@@ -9869,6 +9869,7 @@
         "Unlock": "Ontgrendelen",
         "Locked": "Vergrendeld",
         "Locked by {subject.@self.frozen.by} on {subject.@self.frozen.at|date}. Unlock it to make a change.": "Vergrendeld door {subject.@self.frozen.by} op {subject.@self.frozen.at|date}. Ontgrendel het record om iets te wijzigen.",
+        "Locked by {subject.@self.frozen.by|user} on {subject.@self.frozen.at|longdate:year} at {subject.@self.frozen.at|time}. Nobody can change or delete this ticket. Does something need to change after all? Unlock it first; the history shows who locked and unlocked it.": "Vergrendeld door {subject.@self.frozen.by|user} op {subject.@self.frozen.at|longdate:year} om {subject.@self.frozen.at|time}. Niemand kan dit ticket wijzigen of verwijderen. Moet er toch iets veranderen? Ontgrendel het eerst; wie het vergrendelde en ontgrendelde staat in de geschiedenis.",
         "Lock this client?": "Deze klant vergrendelen?",
         "Nobody can change this client while it is locked. Anyone who may edit it can unlock it again.": "Niemand kan deze klant wijzigen zolang hij vergrendeld is. Iedereen die de klant mag bewerken, kan hem weer ontgrendelen.",
         "Client locked.": "Klant vergrendeld.",
