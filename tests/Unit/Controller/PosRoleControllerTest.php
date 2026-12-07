@@ -234,9 +234,8 @@ class PosRoleControllerTest extends TestCase {
 		$this->service->method('getRole')->willThrowException(new OCSNotFoundException('Role not found'));
 		$this->service->expects(self::never())->method('saveRole');
 
-		$this->expectException(exception: OCSNotFoundException::class);
-
-		$this->controller->update(id: 'foreign');
+		// The refusal reaches the caller as a 404, not as an uncaught exception (a 500).
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $this->controller->update(id: 'foreign')->getStatus());
 	}//end testAForeignRoleIsNeverOverwritten()
 
 	/**
