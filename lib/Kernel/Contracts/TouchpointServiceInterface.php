@@ -43,7 +43,7 @@ interface TouchpointServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The saved row, or null when the write failed.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function append(array $touchpoint): ?array;
 
@@ -83,7 +83,7 @@ interface TouchpointServiceInterface {
 	 *
 	 * @return bool True when the interaction was already recorded.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function existsForNonce(string $nonce): bool;
 }//end interface

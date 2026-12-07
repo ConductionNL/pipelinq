@@ -26,7 +26,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 /**
  * TouchpointService: append and read the campaign touchpoint log.
  *
- * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 class TouchpointService implements TouchpointServiceInterface {
 
@@ -79,7 +79,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @param ListObjectStore $store Register-scoped object access.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private ListObjectStore $store,
@@ -91,7 +91,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function schemaSlug(): string {
 		return $this->store->schemaSlug(configKey: self::SCHEMA_CONFIG_KEY, default: self::SCHEMA_SLUG);
@@ -152,7 +152,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @return bool True when the interaction was already recorded.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function existsForNonce(string $nonce): bool {
 		if (trim($nonce) === '') {
@@ -170,7 +170,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The saved row, or null when the write failed.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function append(array $touchpoint): ?array {
 		$kind = (string)($touchpoint['kind'] ?? '');
@@ -304,7 +304,7 @@ class TouchpointService implements TouchpointServiceInterface {
 	 *
 	 * @return string The id, or an empty string.
 	 *
-	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-submission-becomes-a-contact-a-lead-and-a-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function idOf(?array $touchpoint): string {
 		return $this->store->idOf(payload: $touchpoint);

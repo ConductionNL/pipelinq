@@ -12,7 +12,7 @@
   - first signs in, so an account that never did is named here.
   -
   - @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-mirror-writes-as-the-background-service-account
-  - @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+  - @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
   -->
 <template>
 	<NcSettingsSection
@@ -88,7 +88,7 @@ export default {
 		 * @param {{userId: string, addressBook: (boolean|null|undefined)}} account What the endpoint answered.
 		 * @return {string} The warning, or '' when it owns one or that is unknown.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+		 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 		 */
 		addressBookWarning(account) {
 			if (account.addressBook !== false) {

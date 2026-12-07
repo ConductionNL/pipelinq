@@ -6,7 +6,7 @@
  * with its name, where its questions live, what a submit becomes, its key and
  * its status, under the settings next to Website submissions.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
  */
 
 import { readFileSync } from 'node:fs'

@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Reads webForm objects from the pipelinq register.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
  */
 class WebFormFinder implements WebFormFinderInterface {
 
@@ -84,7 +84,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function publishedByKey(string $key): ?array {
 		if ($key === '') {
@@ -104,7 +104,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
 	public function publishedByFormsFormId(int $formsFormId): ?array {
 		if ($formsFormId <= 0) {
@@ -124,7 +124,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function allPublishedByKey(string $key): array {
 		if ($key === '') {
@@ -142,7 +142,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function allPublished(): array {
 		return $this->published(filters: [], limit: self::LIST_LIMIT);
@@ -159,7 +159,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The writes: `{ as, register, schema, mapping }`.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function writesOf(array $form): array {
 		if (is_array($form['writes'] ?? null) === true && $form['writes'] !== []) {
@@ -215,7 +215,7 @@ class WebFormFinder implements WebFormFinderInterface {
 	 *
 	 * @return string The schema id.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function schemaId(): string {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, 'webForm_schema', '');
