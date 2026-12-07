@@ -106,4 +106,15 @@ describe('ClientDetail side column as the boards draw it', () => {
 			.toEqual(['Bereikbaar via', 'Identiteit', 'Woonadres', 'KVK en adres', 'Open tickets', 'Geschiedenis'])
 		expect(config.recordLastChange).toBe(true)
 	})
+
+	it('names every preferred channel the client schema allows, in words (Anna de Vries read "whatsapp")', () => {
+		const channelDetails = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib/Settings/register.d/16-contact-channel-details.json'), 'utf8'))
+		const allowed = JSON.stringify(channelDetails).match(/"preferredChannel":\{[^}]*"enum":(\[[^\]]*\])/)
+		const map = card('side-reach').content.fields.find((field) => field.key === 'preferred').map
+		for (const value of JSON.parse(allowed[1])) {
+			expect(map[value], value).toBeTruthy()
+			expect(nl[map[value]], value).toBeTruthy()
+		}
+		expect(nl[map.whatsapp]).toBe('WhatsApp')
+	})
 })
