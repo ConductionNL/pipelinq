@@ -130,6 +130,10 @@ function runColumns() {
 		{
 			key: 'lastRunStatus',
 			label: t('pipelinq', 'Last run'),
+			// Board PqBiExport draws Last run at 234px; live pads its cells 12px
+			// (the board 10), so 240px keeps the status line whole
+			// ("6 dec, 00:00 · verbinding geweigerd").
+			width: '240px',
 			widget: 'badge',
 			widgetProps: { colorMap: { succeeded: 'success', partial: 'warning', failed: 'error' } },
 			secondary: (row) => lastRunCell(row),
@@ -155,6 +159,9 @@ function enabledColumn(vm) {
 	return {
 		key: 'enabled',
 		label: t('pipelinq', 'Enabled'),
+		// Only a switch: its head ("Ingeschakeld" with sort and filter) fits in
+		// 130px, so the text columns keep the width.
+		width: '130px',
 		widget: 'switch',
 		widgetProps: {
 			checked: (row) => row.enabled === true,
