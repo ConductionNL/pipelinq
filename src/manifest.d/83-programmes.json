@@ -718,7 +718,16 @@
 						"title": "History",
 						"icon": "History",
 						"content": {
-							"limit": 4
+							"limit": 4,
+							"excludeActions": [
+								"read"
+							],
+							"layout": "stacked",
+							"density": "compact",
+							"actionLabels": {
+								"create": "Created by {actor}",
+								"update": "Updated"
+							}
 						}
 					}
 				],

@@ -8019,7 +8019,13 @@
 							"maxDisplay": 3,
 							"excludeActions": [
 								"read"
-							]
+							],
+							"layout": "stacked",
+							"density": "compact",
+							"actionLabels": {
+								"create": "Created by {actor}",
+								"update": "Updated"
+							}
 						}
 					}
 				],
@@ -8692,7 +8698,16 @@
 						"title": "History",
 						"icon": "History",
 						"content": {
-							"limit": 4
+							"limit": 4,
+							"excludeActions": [
+								"read"
+							],
+							"layout": "stacked",
+							"density": "compact",
+							"actionLabels": {
+								"create": "Created by {actor}",
+								"update": "Updated"
+							}
 						}
 					}
 				],
@@ -9974,6 +9989,24 @@
 							"maxDisplay": 3,
 							"excludeActions": [
 								"read"
+							],
+							"layout": "stacked",
+							"density": "compact",
+							"actionLabels": {
+								"create": "Created by {actor}",
+								"update": "Updated"
+							},
+							"changeLabels": [
+								{
+									"field": "bookkeepingStatus",
+									"to": "raised",
+									"label": "Passed on to shillinq"
+								},
+								{
+									"field": "bookkeepingStatus",
+									"to": "failed",
+									"label": "Passing on to shillinq failed"
+								}
 							]
 						}
 					}
