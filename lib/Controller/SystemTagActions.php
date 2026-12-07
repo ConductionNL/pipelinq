@@ -131,6 +131,9 @@ final class SystemTagActions {
 				tagId: (int)$id
 			);
 			return new JSONResponse(['success' => true]);
+		} catch (\OCP\SystemTag\TagNotFoundException $e) {
+			// An unknown tag id is the caller's mistake, not a server fault.
+			return new JSONResponse(['success' => false, 'message' => 'Not found'], 404);
 		} catch (\Exception $e) {
 			$logger->error($this->kind->logLabel . '::destroy failed', ['exception' => $e]);
 			return new JSONResponse(['success' => false, 'message' => 'An unexpected error occurred'], 500);

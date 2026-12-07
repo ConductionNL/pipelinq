@@ -155,12 +155,14 @@ class PosRoleController extends Controller {
 			return $forbidden;
 		}
 
-		// Per-object schema-scope check (ADR-005 Rule 3): the service throws
-		// 404 if $id is not a posRole in this app's register, preventing IDOR.
-		$this->service->getRole(id: $id);
-
 		return $this->run(
-			action: fn (): array => ['role' => $this->service->saveRole(data: $this->payload(), id: $id)],
+			action: function () use ($id): array {
+				// Per-object schema-scope check (ADR-005 Rule 3): the service throws
+				// 404 if $id is not a posRole in this app's register, preventing IDOR.
+				// Inside the action, so that 404 reaches the caller instead of a 500.
+				$this->service->getRole(id: $id);
+				return ['role' => $this->service->saveRole(data: $this->payload(), id: $id)];
+			},
 			label: 'update'
 		);
 	}//end update()

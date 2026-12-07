@@ -81,7 +81,7 @@ class ForecastAccess implements ForecastAccessInterface {
 			return true;
 		}
 
-		$this->logger->warning('Pipelinq: forecast read denied', ['uid' => $uid, 'level' => $level, 'ownerId' => $ownerId]);
+		$this->logger->warning('Pipelinq: forecast read denied', ['uid' => $uid, 'forecastLevel' => $level, 'ownerId' => $ownerId]);
 		return false;
 	}//end mayRead()
 
@@ -100,7 +100,8 @@ class ForecastAccess implements ForecastAccessInterface {
 			return true;
 		}
 
-		$this->logger->warning('Pipelinq: forecast override denied', ['uid' => $uid, 'level' => $level]);
+		// 'level' in a log context is Nextcloud's log level, not data: name it forecastLevel.
+		$this->logger->warning('Pipelinq: forecast override denied', ['uid' => $uid, 'forecastLevel' => $level]);
 		return false;
 	}//end mayOverride()
 

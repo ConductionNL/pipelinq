@@ -233,10 +233,26 @@ class PosStaffControllerTest extends TestCase {
 		$this->service->method('authorizeStaff')->willThrowException(new OCSNotFoundException('Staff not found'));
 		$this->service->expects(self::never())->method('saveStaff');
 
-		$this->expectException(exception: OCSNotFoundException::class);
+		$response = $this->controller->update(id: 'foreign');
 
-		$this->controller->update(id: 'foreign');
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testOutOfScopeUpdateNeverSaves()
+
+	/**
+	 * An unknown staff id answers 404, not an escaped OCS exception (a 500 from this non-OCS controller).
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStaffIdAnswers404(): void {
+		$this->signIn(uid: 'admin', admin: true);
+		$this->service->method('authorizeStaff')->willThrowException(new OCSNotFoundException('Medewerker niet gevonden.'));
+		$this->service->expects(self::never())->method('getStaff');
+
+		$response = $this->controller->show(id: '00000000-0000-4000-8000-000000000000');
+
+		self::assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		self::assertSame(expected: 'Medewerker niet gevonden.', actual: $response->getData()['error']);
+	}//end testAnUnknownStaffIdAnswers404()
 
 	/**
 	 * Service errors map to their status; an unexpected one is logged and hidden.

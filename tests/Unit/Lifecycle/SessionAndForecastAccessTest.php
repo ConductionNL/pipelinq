@@ -140,7 +140,7 @@ class SessionAndForecastAccessTest extends TestCase {
 		$this->policy->method('canRead')->with('ann', 'company', null)->willReturn(false);
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('Pipelinq: forecast read denied', ['uid' => 'ann', 'level' => 'company', 'ownerId' => null]);
+			->with('Pipelinq: forecast read denied', ['uid' => 'ann', 'forecastLevel' => 'company', 'ownerId' => null]);
 
 		$query = new ForecastSnapshotQuery(values: ['periodId' => 'p1', 'level' => 'company', 'ownerId' => null, 'format' => 'json', 'limit' => 50, 'offset' => 0]);
 		$this->assertFalse($this->forecast()->mayRead(uid: 'ann', query: $query));
@@ -155,7 +155,7 @@ class SessionAndForecastAccessTest extends TestCase {
 		$this->policy->method('canOverride')->willReturnMap([['ann', 'rep', true], ['ann', 'division', false]]);
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('Pipelinq: forecast override denied', ['uid' => 'ann', 'level' => 'division']);
+			->with('Pipelinq: forecast override denied', ['uid' => 'ann', 'forecastLevel' => 'division']);
 
 		$this->assertTrue($this->forecast()->mayOverride(uid: 'ann', level: 'rep'));
 		$this->assertFalse($this->forecast()->mayOverride(uid: 'ann', level: 'division'));
