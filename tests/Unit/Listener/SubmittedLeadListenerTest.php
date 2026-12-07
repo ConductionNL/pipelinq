@@ -123,28 +123,30 @@ class SubmittedLeadListenerTest extends TestCase {
 	/**
 	 * A stored lead of a campaign with an event registers its submitter once:
 	 * the redelivered create finds the nonce's touchpoint and registers nobody again.
+	 *
+	 * @return void
 	 */
 	public function testAStoredLeadRegistersForTheCampaignEventOnce(): void {
-		$signups = $this->createMock(SubmittedLeadEventSignup::class);
+		$signups = $this->createMock(originalClassName: SubmittedLeadEventSignup::class);
 		$signups->expects($this->once())->method('registerFor')
-			->with('lead-1', $this->callback(static fn (array $lead): bool => $lead['campaignId'] === 'camp-1'));
+			->with('lead-1', $this->callback(callback: static fn (array $lead): bool => $lead['campaignId'] === 'camp-1'));
 		$this->store = new InMemoryListObjectStore();
-		$config = $this->createMock(IAppConfig::class);
+		$config      = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'lead_schema') ? '30' : $default
+			static fn (string $app, string $key, string $default=''): string => (['lead_schema' => '30'][$key] ?? $default)
 		);
 		$listener = new SubmittedLeadListener(
-			$config,
-			new SubmittedLeadIntake($this->store, new TouchpointService($this->store)),
-			$this->createMock(LoggerInterface::class),
-			$signups
+			appConfig: $config,
+			intake: new SubmittedLeadIntake(store: $this->store, touchpoints: new TouchpointService(store: $this->store)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			signups: $signups
 		);
-		$lead = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
+		$lead     = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
 
-		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
-		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
+		$listener->handle(new ObjectCreatedEvent(self::entity(schema: '30', data: $lead)));
+		$listener->handle(new ObjectCreatedEvent(self::entity(schema: '30', data: $lead)));
 
-		$this->assertCount(1, $this->store->findAll(schemaSlug: 'touchpoint'));
+		$this->assertCount(expectedCount: 1, haystack: $this->store->findAll(schemaSlug: 'touchpoint'));
 	}//end testAStoredLeadRegistersForTheCampaignEventOnce()
 
 	/**
