@@ -51,7 +51,7 @@ class DashboardRegistrarTest extends TestCase {
 	public function testRegistersTheNineWidgetsInOrder(): void {
 		$registered = [];
 		$context    = $this->createMock(IRegistrationContext::class);
-		$context->expects($this->exactly(9))->method('registerDashboardWidget')->willReturnCallback(
+		$context->expects($this->exactly(count: 9))->method('registerDashboardWidget')->willReturnCallback(
 			function (string $widget) use (&$registered): void {
 				$registered[] = $widget;
 			}

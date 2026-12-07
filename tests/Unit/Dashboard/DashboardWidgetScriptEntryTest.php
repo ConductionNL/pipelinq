@@ -104,7 +104,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 		}
 
 		$this->assertSame($entries, array_values(array_unique($entries)));
-		$this->assertCount(8, $entries);
+		$this->assertCount(expectedCount: 8, haystack: $entries);
 	}//end testScriptEntriesAreDistinct()
 
 	/**

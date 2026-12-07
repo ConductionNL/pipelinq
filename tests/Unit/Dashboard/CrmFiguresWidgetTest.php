@@ -47,11 +47,11 @@ class CrmFiguresWidgetTest extends TestCase {
 	private function widget(?JSONResponse $refusal, ?IL10N $l10n=null): CrmFiguresWidget {
 		if ($l10n === null) {
 			$l10n = $this->createMock(originalClassName: IL10N::class);
-			$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
+			$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 		}
 
 		$privilege = $this->createMock(originalClassName: CrmPrivilegeCheck::class);
-		$privilege->method(constraint: 'refusal')->willReturn(value: $refusal);
+		$privilege->method('refusal')->willReturn(value: $refusal);
 
 		return new CrmFiguresWidget(l10n: $l10n, privilege: $privilege);
 	}//end widget()
@@ -63,7 +63,7 @@ class CrmFiguresWidgetTest extends TestCase {
 	 */
 	public function testMetadata(): void {
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->expects($this->once())->method(constraint: 't')->with('CRM figures')->willReturn(value: 'CRM-cijfers');
+		$l10n->expects($this->once())->method('t')->with('CRM figures')->willReturn(value: 'CRM-cijfers');
 
 		$widget = $this->widget(refusal: null, l10n: $l10n);
 
