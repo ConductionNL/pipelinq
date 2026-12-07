@@ -2600,7 +2600,14 @@
         "waiting": "en attente",
         "confirmed": "confirmé",
         "unsubscribed": "désabonné",
-        "undeliverable": "non distribuable"
+        "undeliverable": "non distribuable",
+        "Per channel, versus the period before": "Par canal, par rapport à la période précédente",
+        "Handling time": "Temps de traitement",
+        "Resolved first time": "Résolu du premier coup",
+        "SLA met": "SLA respecté",
+        "Share": "Part",
+        "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Chaque colonne se trie. Un canal dont la part a bougé de plus de 5 points de pourcentage est mis en évidence.",
+        "{share}%, was {previous}%": "{share} %, contre {previous} %"
     },
     "plurals": null
 }

@@ -19,11 +19,13 @@
 		<table v-else class="channel-comparison__table">
 			<thead>
 				<tr>
-					<th v-for="column in columns"
+					<th
+v-for="column in columns"
 						:key="column.key"
 						scope="col"
 						:aria-sort="ariaSort(column.key)">
-						<button type="button"
+						<button
+type="button"
 							class="channel-comparison__sort"
 							:data-testid="'channel-sort-' + column.key"
 							@click="sortOn(column.key)">
@@ -34,7 +36,8 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="row in sortedRows"
+				<tr
+v-for="row in sortedRows"
 					:key="row.channel"
 					:class="{ 'channel-comparison__row--shifted': row.shifted }"
 					:data-testid="'channel-row-' + row.channel">
@@ -72,8 +75,8 @@
 
 <script>
 import { NcLoadingIcon } from '@nextcloud/vue'
-import { channelColor, reportSectionMixin } from './reportSection.js'
 import { comparisonRows, sortRows } from './channelComparison.js'
+import { channelColor, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelComparisonSection',
@@ -125,7 +128,7 @@ export default {
 					label: (channel) => this.channelLabel(channel),
 					color: channelColor,
 					shareText: (share, previous) => previous === null
-						? t('pipelinq', '{share}%', { share })
+						? share + '%'
 						: t('pipelinq', '{share}%, was {previous}%', { share, previous }),
 				})
 			})

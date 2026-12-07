@@ -60,7 +60,7 @@ export function channelDeltas(row, previous) {
  * The table rows, busiest channel first.
  *
  * @param {object} perChannel The endpoint's perChannel map.
- * @param {{label: Function, color: Function, shareText: Function}} format How to name, colour and word a row.
+ * @param {{label: (channel: string) => string, color: (channel: string) => string, shareText: (share: number, previous: number|null) => string}} format How to name, colour and word a row.
  * @return {Array<object>} The rows.
  */
 export function comparisonRows(perChannel, format) {

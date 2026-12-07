@@ -11180,6 +11180,12 @@
         "Account pseudonymised": "Account pseudonymised",
         "started today at {time}": "started today at {time}",
         "started on {date} at {time}": "started on {date} at {time}",
-        "Data export requested": "Data export requested"
+        "Data export requested": "Data export requested",
+        "Per channel, versus the period before": "Per channel, versus the period before",
+        "Handling time": "Handling time",
+        "Resolved first time": "Resolved first time",
+        "SLA met": "SLA met",
+        "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.",
+        "{share}%, was {previous}%": "{share}%, was {previous}%"
     }
 }

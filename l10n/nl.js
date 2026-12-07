@@ -10962,7 +10962,13 @@ OC.L10N.register(
         "Account pseudonymised": "Account gepseudonimiseerd",
         "started today at {time}": "vandaag om {time} gestart",
         "started on {date} at {time}": "op {date} om {time} gestart",
-        "Data export requested": "Gegevensexport aangevraagd"
+        "Data export requested": "Gegevensexport aangevraagd",
+        "Per channel, versus the period before": "Per kanaal, tegenover de periode ervoor",
+        "Handling time": "Afhandeltijd",
+        "Resolved first time": "In één keer opgelost",
+        "SLA met": "SLA gehaald",
+        "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Elke kolom sorteert. Een kanaal waarvan het aandeel meer dan 5 procentpunt verschoof, is gemarkeerd.",
+        "{share}%, was {previous}%": "{share}%, was {previous}%"
     },
     "nplurals=2; plural=(n != 1);"
 )
