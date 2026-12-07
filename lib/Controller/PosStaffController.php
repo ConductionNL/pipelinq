@@ -242,7 +242,7 @@ class PosStaffController extends Controller {
 		}
 
 		$uid = $this->userSession->getUser()?->getUID() ?? '';
-		// authorizeStaff() throws the OCS 404/403 exceptions; mapped the same way as the actions so an unknown
+		// The authorizeStaff() call throws the OCS 404/403 exceptions; mapped the same way as the actions so an unknown
 		// staff id answers 404 instead of escaping this non-OCS controller as a 500.
 		$refusal = $this->posResponses()->run(
 			respond: function () use ($staffId, $uid): JSONResponse {
