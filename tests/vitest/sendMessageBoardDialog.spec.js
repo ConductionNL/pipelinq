@@ -14,6 +14,8 @@
  */
 
 import { mount } from '@vue/test-utils'
+import fs from 'fs'
+import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
@@ -134,6 +136,12 @@ describe('SendMessageModal as the board dialog', () => {
 		expect(state.classes()).toContain('send-message__consent-state--warn')
 		expect(state.classes()).not.toContain('send-message__consent-state--ok')
 		expect(wrapper.find('[data-testid="send-message-consent"]').exists()).toBe(false)
+	})
+
+	it('writes "sms" in the Dutch sentence, as the send-message spec and board PqSendMessageConsent', () => {
+		const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+		expect(nl['Consent for SMS: {state}']).toBe('Toestemming voor sms: {state}')
+		expect(nl['Consent for WhatsApp: {state}']).toBe('Toestemming voor WhatsApp: {state}')
 	})
 
 	it('asks for the legal basis and evidence while consent is unknown', async () => {
