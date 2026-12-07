@@ -1923,6 +1923,10 @@
 					}
 				},
 				"widgets": {
+					"_ticketContactmomentsNote": "The manifest's ticket-contactmoments (full page, #4792) gives way to the simple page's own, appended below: that one carries board PqTicketContactMoments' Log contact button and count line. Without this the two shared one id and the manifest's, without the button, was found first.",
+					"ticket-contactmoments": null,
+					"_ticketRelatedNote": "Board PqTicketRelated: the Related tab shows every linked item, grouped (ticket-related-all, as on the full page). The links card ticket-related is the full page's side card; the simple side column already has its own (side-related), so the simple page does not carry it.",
+					"ticket-related": null,
 					"ticket-decision-routes": {
 						"content": {
 							"title": "Decisions",
@@ -1974,7 +1978,7 @@
 									"showTitle": true
 								},
 								{
-									"widgetId": "ticket-related",
+									"widgetId": "ticket-related-all",
 									"label": "Related",
 									"countFrom": "widget"
 								},
@@ -2085,15 +2089,18 @@
 								},
 								{
 									"key": "channel",
-									"label": "Channel"
+									"label": "Channel",
+									"formatter": "enumLabel"
 								},
 								{
 									"key": "occurredAt",
-									"label": "When"
+									"label": "When",
+									"formatter": "shortDateTime"
 								},
 								{
 									"key": "status",
-									"label": "Status"
+									"label": "Status",
+									"formatter": "enumLabel"
 								}
 							],
 							"limit": 25,

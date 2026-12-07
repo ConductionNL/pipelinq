@@ -32,6 +32,7 @@ vi.mock('@nextcloud/router', () => ({
 }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
+	getLanguage: () => 'en',
 }))
 
 function slot(tag) {
