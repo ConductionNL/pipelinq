@@ -7271,7 +7271,7 @@
 					{
 						"id": "log-contact",
 						"type": "open-form",
-						"label": "Log contact moment",
+						"label": "Log contact",
 						"icon": "PhoneLogOutline",
 						"register": "pipelinq",
 						"schema": "ticket",
@@ -7488,11 +7488,11 @@
 						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead: Log contact moment, Send reminder and Record acceptance on the header (the last primary while the quote is out); Close as won / lost, Log a visit and the rest under More.",
+				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged.",
 				"quickActions": [
 					"log-contact",
-					"send-reminder",
-					"record-acceptance"
+					"close-won",
+					"close-lost"
 				],
 				"actionsMenu": {
 					"label": "More"
