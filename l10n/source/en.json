@@ -11164,6 +11164,19 @@
         "Per product a price, and from which quantity it applies": "Per product a price, and from which quantity it applies",
         "A product without a line on this list keeps its standard price.": "A product without a line on this list keeps its standard price.",
         "Priority, higher wins": "Priority, higher wins",
-        "List": "List"
+        "List": "List",
+        "Signed in": "Signed in",
+        "Signed out": "Signed out",
+        "Password reset": "Password reset",
+        "Profile changed": "Profile changed",
+        "Request submitted": "Request submitted",
+        "Replied to a request": "Replied to a request",
+        "Document downloaded": "Document downloaded",
+        "Deposit paid": "Deposit paid",
+        "Second factor turned on": "Second factor turned on",
+        "Second factor asked": "Second factor asked",
+        "Asked to set up a second factor": "Asked to set up a second factor",
+        "Account closed": "Account closed",
+        "Account pseudonymised": "Account pseudonymised"
     }
 }

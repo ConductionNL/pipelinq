@@ -256,7 +256,7 @@ describe('the portal admin tab off its happy path', () => {
 		expect(rows[0][0]).toMatch(/^today /)
 		expect(rows[0].slice(1)).toEqual(['Jan', 'Mijn Oost', 'login', ''])
 		expect(rows[1]).toEqual(['yesterday-ish', '', 'gone', 'login', 'obj-1'])
-		expect(rows[2]).toEqual(['', '', '', 'logout', ''])
+		expect(rows[2]).toEqual(['', '', '', 'Signed out', ''])
 	})
 
 	it('gives the service account picker texts that name the group and the user', async () => {

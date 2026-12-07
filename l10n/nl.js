@@ -10946,7 +10946,20 @@ OC.L10N.register(
         "Per product a price, and from which quantity it applies": "Per product een prijs, en vanaf welk aantal die geldt",
         "A product without a line on this list keeps its standard price.": "Een product zonder regel houdt zijn standaardprijs.",
         "Priority, higher wins": "Prioriteit, hoger wint",
-        "List": "Lijst"
+        "List": "Lijst",
+        "Signed in": "Ingelogd",
+        "Signed out": "Uitgelogd",
+        "Password reset": "Wachtwoord hersteld",
+        "Profile changed": "Profiel gewijzigd",
+        "Request submitted": "Vraag ingediend",
+        "Replied to a request": "Gereageerd op een vraag",
+        "Document downloaded": "Document gedownload",
+        "Deposit paid": "Aanbetaling betaald",
+        "Second factor turned on": "Tweede factor aangezet",
+        "Second factor asked": "Tweede factor gevraagd",
+        "Asked to set up a second factor": "Gevraagd een tweede factor in te stellen",
+        "Account closed": "Account opgeheven",
+        "Account pseudonymised": "Account gepseudonimiseerd"
     },
     "nplurals=2; plural=(n != 1);"
 )
