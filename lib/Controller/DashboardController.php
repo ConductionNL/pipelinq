@@ -24,6 +24,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -31,7 +32,10 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserSession;
+use OCP\Settings\IManager as ISettingsManager;
 
 /**
  * Controller for the Pipelinq dashboard.
@@ -65,6 +69,10 @@ class DashboardController extends Controller {
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 * @param SettingsController|null    $settings    Reads the settings answer the page carries.
+	 * @param SetupController|null       $setup       Reads the setup status the page carries.
+	 * @param IUserSession|null          $userSession The signed-in user, for the setup status posture.
+	 * @param IGroupManager|null         $groupManager Whether that user is an admin.
+	 * @param ISettingsManager|null      $settingsManager Whether that user holds the delegated admin setting.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,6 +83,10 @@ class DashboardController extends Controller {
 		private readonly SemanticHandoffServiceInterface $handoffService,
 		private readonly ?PreferencesController $preferences=null,
 		private readonly ?SettingsController $settings=null,
+		private readonly ?SetupController $setup=null,
+		private readonly ?IUserSession $userSession=null,
+		private readonly ?IGroupManager $groupManager=null,
+		private readonly ?ISettingsManager $settingsManager=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -104,6 +116,12 @@ class DashboardController extends Controller {
 	 * mounts only once the settings store holds it, so reading it from the
 	 * page instead of a round trip takes one request wave off every page's
 	 * boot (DONE-5 speed rule, 7 Dec 2026).
+	 *
+	 * The `GET /api/setup/status` answer travels lazily as `setup_status`,
+	 * which nextcloud-vue's useSetupStatus reads instead of its request; the
+	 * pages mount behind that gate, so their own reads start one wave sooner.
+	 * A user the endpoint would refuse gets `{forbidden: true}`, as the
+	 * library reads a 401/403.
 	 *
 	 * @return TemplateResponse The template response.
 	 *
@@ -143,6 +161,7 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
+		$this->initialState->provideLazyInitialState('setup_status', fn (): ?array => $this->setupStatus());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
@@ -230,6 +249,69 @@ class DashboardController extends Controller {
 
 		return $data;
 	}//end settingsAnswer()
+
+	/**
+	 * The answer `GET /api/setup/status` gives the signed-in user, `{forbidden: true}` when it would refuse them, or null.
+	 *
+	 * The endpoint is guarded by the delegated admin setting (AdminSettings):
+	 * an admin, or a user in a group the admin delegated that setting to,
+	 * reads it; everyone else is refused. Null means the library asks the
+	 * endpoint as before.
+	 *
+	 * @return array<string, mixed>|null The setup status, the refusal, or null.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function setupStatus(): ?array {
+		if ($this->setup === null || $this->userSession === null || $this->groupManager === null || $this->settingsManager === null) {
+			return null;
+		}
+
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		try {
+			if ($this->mayReadSetup(user: $user) === false) {
+				return ['forbidden' => true];
+			}
+
+			$response = $this->setup->status();
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end setupStatus()
+
+	/**
+	 * Whether the user passes the endpoint's AuthorizedAdminSetting(AdminSettings) guard.
+	 *
+	 * @param \OCP\IUser $user The signed-in user.
+	 *
+	 * @return bool True for an admin or a holder of the delegated setting.
+	 */
+	private function mayReadSetup(\OCP\IUser $user): bool {
+		if ($this->groupManager->isAdmin($user->getUID()) === true) {
+			return true;
+		}
+
+		foreach ($this->settingsManager->getAllowedAdminSettings(section: AppIdentity::APP_ID, user: $user) as $settings) {
+			foreach ($settings as $setting) {
+				if ($setting instanceof AdminSettings) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end mayReadSetup()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

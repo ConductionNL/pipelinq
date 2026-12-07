@@ -22,6 +22,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Controller\SetupController;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
@@ -31,9 +33,12 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\Settings\IManager as ISettingsManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -286,6 +291,106 @@ class DashboardControllerTest extends TestCase {
 
 		return $lazy['settings']();
 	}//end settingsStateFor()
+
+	/**
+	 * An admin's page carries the setup status exactly as `GET /api/setup/status` gives it.
+	 *
+	 * @return void
+	 */
+	public function testAdminPageCarriesTheSetupStatus(): void {
+		$status = ['version' => 3, 'completed' => true, 'steps' => ['currency' => ['done' => true]]];
+		$this->assertSame(expected: $status, actual: $this->setupStateFor(isAdmin: true, delegated: false, response: new DataResponse(data: $status)));
+	}//end testAdminPageCarriesTheSetupStatus()
+
+	/**
+	 * A user the admin delegated the pipelinq admin setting to reads the status, as the endpoint lets them.
+	 *
+	 * @return void
+	 */
+	public function testDelegatedUserPageCarriesTheSetupStatus(): void {
+		$status = ['version' => 3, 'completed' => false, 'steps' => []];
+		$this->assertSame(expected: $status, actual: $this->setupStateFor(isAdmin: false, delegated: true, response: new DataResponse(data: $status)));
+	}//end testDelegatedUserPageCarriesTheSetupStatus()
+
+	/**
+	 * Any other user carries the refusal the endpoint would give, so the library treats setup as not theirs.
+	 *
+	 * @return void
+	 */
+	public function testOtherUserPageCarriesTheRefusal(): void {
+		$state = $this->setupStateFor(isAdmin: false, delegated: false, response: new DataResponse(data: []));
+		$this->assertSame(expected: ['forbidden' => true], actual: $state);
+	}//end testOtherUserPageCarriesTheRefusal()
+
+	/**
+	 * Signed out, or when the status read fails, the page carries nothing and the library asks as before.
+	 *
+	 * @return void
+	 */
+	public function testNoUserOrFailingSetupCarriesNothing(): void {
+		$this->assertNull(actual: $this->setupStateFor(isAdmin: true, delegated: false, response: new DataResponse(data: []), signedIn: false));
+		$this->assertNull(actual: $this->setupStateFor(isAdmin: true, delegated: false, response: new \RuntimeException(message: 'down')));
+	}//end testNoUserOrFailingSetupCarriesNothing()
+
+	/**
+	 * The lazy `setup_status` initial state for a user and a setup endpoint answer.
+	 *
+	 * @param bool                     $isAdmin   Whether the user is an admin.
+	 * @param bool                     $delegated Whether the user holds the delegated pipelinq admin setting.
+	 * @param DataResponse|\Throwable  $response  What SetupController::status() answers or throws.
+	 * @param bool                     $signedIn  Whether anyone is signed in.
+	 *
+	 * @return mixed The state the page would carry.
+	 */
+	private function setupStateFor(bool $isAdmin, bool $delegated, DataResponse|\Throwable $response, bool $signedIn=true): mixed {
+		$lazy         = [];
+		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$signedInUser = null;
+		if ($signedIn === true) {
+			$signedInUser = $user;
+		}
+
+		$session->method('getUser')->willReturn($signedInUser);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($isAdmin);
+		$settingsManager = $this->createMock(originalClassName: ISettingsManager::class);
+		$allowed         = [];
+		if ($delegated === true) {
+			$allowed = [10 => [$this->createMock(originalClassName: AdminSettings::class)]];
+		}
+
+		$settingsManager->method('getAllowedAdminSettings')->willReturn($allowed);
+		$setup = $this->createMock(originalClassName: SetupController::class);
+		if ($response instanceof \Throwable) {
+			$setup->method('status')->willThrowException($response);
+		} else {
+			$setup->method('status')->willReturn($response);
+		}
+
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $initialState,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			menuStructure: new MenuStructure(),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			setup: $setup,
+			userSession: $session,
+			groupManager: $groups,
+			settingsManager: $settingsManager,
+		);
+		$controller->page();
+
+		return $lazy['setup_status']();
+	}//end setupStateFor()
 
 	/**
 	 * The `manifest_delta` initial state for a stored app setting.
