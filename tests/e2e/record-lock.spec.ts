@@ -321,7 +321,8 @@ test.describe('Lock and unlock a record', () => {
 			.locator('[data-cn-field="title"] input')
 			.fill(`${oldTitle} changed`)
 		// The dialog's footer sits outside the form body cn-form-dialog marks.
-		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: 'Save', exact: true }).click()
+		// The ticket's edit form names its button "Save changes" (the client's reads "Save").
+		await page.getByRole('dialog').filter({ has: form }).getByRole('button', { name: /^Save( changes)?$/ }).click()
 
 		// A refused save lands in CnFormDialog's result phase (setResult with
 		// the error), whose error note carries no test id; a validation refusal
