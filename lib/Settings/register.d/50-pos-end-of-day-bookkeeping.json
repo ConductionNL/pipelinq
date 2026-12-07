@@ -177,6 +177,11 @@
               "raised",
               "failed"
             ],
+            "x-enum-labels": {
+              "pending": "Waiting for shillinq",
+              "raised": "Passed on to shillinq",
+              "failed": "Failed"
+            },
             "default": "pending",
             "title": "Bookkeeping status",
             "facetable": true

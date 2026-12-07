@@ -9836,41 +9836,67 @@
 								"bookkeepingStatus"
 							],
 							"overrides": {
-							"reference": {
-								"label": "Identifier"
-							},
-							"reportDate": {
-								"label": "Date",
-								"formatter": "date"
-							},
-							"terminalId": {
-								"label": "Till"
-							},
+								"reference": {
+									"label": "Identifier",
+									"order": 1
+								},
+								"reportDate": {
+									"label": "Date",
+									"formatter": "date",
+									"order": 2
+								},
+								"terminalId": {
+									"label": "Till",
+									"order": 3
+								},
 								"status": {
-									"formatter": "enumLabel"
+									"formatter": "enumLabel",
+									"order": 4,
+									"pill": {
+										"variantMap": {
+											"draft": "default",
+											"ready": "info",
+											"submitted": "info",
+											"posted": "success",
+											"failed": "error",
+											"reconciled": "success"
+										}
+									}
 								},
 								"bookkeepingStatus": {
-									"formatter": "enumLabel"
+									"formatter": "enumLabel",
+									"order": 8,
+									"pill": {
+										"variantMap": {
+											"pending": "warning",
+											"raised": "success",
+											"failed": "error"
+										}
+									}
 								},
 								"subtotal": {
 									"formatter": "objectCurrency",
 									"formatterOptions": {
 										"decimals": 2
-									}
+									},
+									"order": 5
 								},
 								"discountTotal": {
 									"formatter": "objectCurrency",
 									"formatterOptions": {
 										"decimals": 2
-									}
+									},
+									"order": 6,
+									"label": "Discount"
 								},
 								"total": {
 									"formatter": "objectCurrency",
 									"formatterOptions": {
 										"decimals": 2
-									}
+									},
+									"order": 7
 								}
-							}
+}
 						}
 					},
 					{
