@@ -702,13 +702,25 @@ export async function openDetailTab(
 	await expect(tab.or(more).first(), `neither a "${name}" tab nor the tab strip's More`).toBeVisible({
 		timeout,
 	})
-	if (await tab.isVisible()) {
-		await tab.click()
-	} else {
-		await more.click()
-		await page.getByRole('menuitem', { name }).first().click()
-	}
-	await expect(scope.getByRole('tab', { name, selected: true }).first()).toBeVisible({ timeout })
+	const selected = scope.getByRole('tab', { name, selected: true }).first()
+	// The strip measures itself again while the page settles, so a tab can move
+	// under More (or back) and the More menu can re-render while it is clicked
+	// ("element was detached"). Try the open again until the tab is selected.
+	await expect(async () => {
+		if (await selected.isVisible()) {
+			return
+		}
+		const menuItem = page.getByRole('menuitem', { name }).first()
+		if (await tab.isVisible()) {
+			await tab.click({ timeout: 5_000 })
+		} else {
+			if (!(await menuItem.isVisible())) {
+				await more.click({ timeout: 5_000 })
+			}
+			await menuItem.click({ timeout: 5_000 })
+		}
+		await expect(selected).toBeVisible({ timeout: 5_000 })
+	}).toPass({ timeout })
 }
 
 /**
