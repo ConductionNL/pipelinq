@@ -11164,6 +11164,8 @@
         "Per product a price, and from which quantity it applies": "Per product a price, and from which quantity it applies",
         "A product without a line on this list keeps its standard price.": "A product without a line on this list keeps its standard price.",
         "Priority, higher wins": "Priority, higher wins",
-        "List": "List"
+        "List": "List",
+        "started today at {time}": "started today at {time}",
+        "started on {date} at {time}": "started on {date} at {time}"
     }
 }
