@@ -59,11 +59,9 @@ class QuoteNumberSequence extends InvoiceSequenceService implements QuoteNumberS
 	 * @return string The quote number in the admin's number format, e.g. "OFF-2026-0042".
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	protected function format(int $year, int $number): string {
-		$format = (new QuoteSettings(appConfig: $this->appConfig))->numberFormat();
-
-		return QuoteSettings::formatNumber(format: $format, year: $year, number: $number);
+		return (new QuoteSettings(appConfig: $this->appConfig))->numberFor(year: $year, number: $number);
 	}//end format()
 }//end class

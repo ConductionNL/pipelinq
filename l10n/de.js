@@ -2520,7 +2520,24 @@ OC.L10N.register(
         "The relationship types could not be saved.": "Die Beziehungstypen konnten nicht gespeichert werden.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" kann nicht entfernt werden: %n Beziehung verwendet ihn.","\"{name}\" kann nicht entfernt werden: %n Beziehungen verwenden ihn."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kann nicht entfernt werden: %n Beziehung verwendet ihn.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kann nicht entfernt werden: %n Beziehungen verwenden ihn."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kann nicht entfernt werden: %n Beziehungen verwenden ihn.",
+        "Quotes": "Angebote",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "Wie ein Angebot nummeriert wird, wie lange es gilt und wohin das PDF kommt.",
+        "Number format": "Nummernformat",
+        "Next: {number}": "Nächste: {number}",
+        "Valid (days)": "Gültig (Tage)",
+        "Default VAT rate": "Standard-MwSt.-Satz",
+        "PDF folder": "PDF-Ordner",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Angebote/{jaar}",
+        "Save quote settings": "Angebotseinstellungen speichern",
+        "Quote settings saved.": "Angebotseinstellungen gespeichert.",
+        "The quote settings could not be saved.": "Die Angebotseinstellungen konnten nicht gespeichert werden.",
+        "{rate}%": "{rate} %",
+        "{rate}%, exempt": "{rate} %, befreit",
+        "Enter a number format": "Geben Sie ein Nummernformat ein",
+        "The number format holds {jaar} and {volgnummer} once each": "Das Nummernformat enthält {jaar} und {volgnummer} je einmal",
+        "Enter a number of days from 1 to 365": "Geben Sie eine Anzahl Tage von 1 bis 365 ein",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "Der PDF-Ordner ist ein Ordner in Dateien, etwa /Pipelinq/Offertes/{jaar}"
     },
     "nplurals=2; plural=(n != 1);"
 )

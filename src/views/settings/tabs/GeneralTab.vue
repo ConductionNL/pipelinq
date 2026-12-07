@@ -108,6 +108,14 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Quotes: number format, validity, default VAT rate, PDF folder
+	     (board PqAdmin, Offertes, the last section before Support;
+	     quote-settings-admin). -->
+	<QuoteSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- The support lines, as the last card across the page. -->
 	<NcSettingsSection
 		class="cn-settings-section--wide"
@@ -139,6 +147,7 @@ import AccessibilitySettings from '../AccessibilitySettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
+import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import TagManager from '../TagManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
@@ -172,6 +181,7 @@ export default {
 		NcSettingsSection,
 		PipelineManager,
 		ProductCategoryManager,
+		QuoteSettings,
 		RelationshipTypeSettings,
 		SkillSettings,
 		TagManager,

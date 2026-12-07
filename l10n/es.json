@@ -180,7 +180,11 @@
         "confirmed": "confirmado",
         "unsubscribed": "dado de baja",
         "online": "en línea",
-        "Booking not found": "Reserva no encontrada"
+        "Booking not found": "Reserva no encontrada",
+        "Enter a number format": "Introduzca un formato de número",
+        "The number format holds {jaar} and {volgnummer} once each": "El formato del número contiene {jaar} y {volgnummer} una vez cada uno",
+        "Enter a number of days from 1 to 365": "Introduzca un número de días de 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La carpeta PDF es una carpeta en Archivos, como /Pipelinq/Offertes/{jaar}"
     },
     "plurals": null
 }

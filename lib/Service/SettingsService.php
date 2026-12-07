@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
@@ -470,7 +469,7 @@ class SettingsService implements SettingsServiceInterface {
 
 		// Read only: the counter the next quote gets, for the Offertes preview.
 		$quoteSettings = new QuoteSettings(appConfig: $this->appConfig);
-		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence(today: new DateTimeImmutable('today'));
+		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence();
 
 		return $config;
 	}//end getSettings()
@@ -632,7 +631,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When a quote setting cannot be stored.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
 	 */
 	private function refuseBrokenQuoteSettings(array $data): void {
 		$reason = QuoteSettings::refusal(data: $data);

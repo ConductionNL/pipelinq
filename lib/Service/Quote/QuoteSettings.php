@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IAppConfig;
  * year, so a format without the year would hand out the same number twice.
  * The PDF folder may hold {jaar}; it is a folder in the sender's Files.
  *
- * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
  */
 class QuoteSettings {
 
@@ -134,7 +134,7 @@ class QuoteSettings {
 	 *
 	 * @return string The format.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function numberFormat(): string {
 		$format = $this->stored(key: self::FORMAT_KEY);
@@ -150,7 +150,7 @@ class QuoteSettings {
 	 *
 	 * @return int The days, 1 to 365.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function validDays(): int {
 		$days = $this->stored(key: self::VALID_DAYS_KEY);
@@ -166,7 +166,7 @@ class QuoteSettings {
 	 *
 	 * @return string high, low or exempt.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function defaultVatClass(): string {
 		$class = $this->stored(key: self::VAT_CLASS_KEY);
@@ -185,7 +185,7 @@ class QuoteSettings {
 	 *
 	 * @return string|null The folder, or null.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function folderFor(int $year): ?string {
 		$folder = $this->stored(key: self::FOLDER_KEY);
@@ -200,20 +200,35 @@ class QuoteSettings {
 	 * The counter the next quote gets, for the admin page's preview: one past
 	 * the stored counter in the same year, else 1.
 	 *
-	 * @param DateTimeImmutable $today Today.
+	 * @param DateTimeImmutable|null $today Today; null = the server's today.
 	 *
 	 * @return int The next counter.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
-	public function nextSequence(DateTimeImmutable $today): int {
-		$year = $this->appConfig->getValueInt(AppIdentity::APP_ID, self::COUNTER_YEAR_KEY, 0);
+	public function nextSequence(?DateTimeImmutable $today=null): int {
+		$today ??= new DateTimeImmutable('today');
+		$year    = $this->appConfig->getValueInt(AppIdentity::APP_ID, self::COUNTER_YEAR_KEY, 0);
 		if ($year !== (int) $today->format('Y')) {
 			return 1;
 		}
 
 		return ($this->appConfig->getValueInt(AppIdentity::APP_ID, self::COUNTER_KEY, 0) + 1);
 	}//end nextSequence()
+
+	/**
+	 * Write a counter value in the admin's number format.
+	 *
+	 * @param int $year   The year.
+	 * @param int $number The counter value.
+	 *
+	 * @return string The quote number.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function numberFor(int $year, int $number): string {
+		return self::formatNumber(format: $this->numberFormat(), year: $year, number: $number);
+	}//end numberFor()
 
 	/**
 	 * Write a counter value in a number format.
@@ -224,7 +239,7 @@ class QuoteSettings {
 	 *
 	 * @return string The quote number, e.g. "OFF-2026-0042".
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public static function formatNumber(string $format, int $year, int $number): string {
 		$withYear = (string) preg_replace('/\{(?:jaar|year)\}/u', sprintf('%04d', $year), $format);
@@ -244,7 +259,7 @@ class QuoteSettings {
 	 *
 	 * @return string|null The reason, in English (the caller translates it).
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
 	 */
 	public static function refusal(array $data): ?string {
 		$checks = [

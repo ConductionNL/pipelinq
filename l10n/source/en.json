@@ -11267,6 +11267,22 @@
             "\"{name}\" cannot be removed: %n relationships use it."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" cannot be removed: %n relationship uses it.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it.",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "How a quote is numbered, how long it is valid and where the PDF goes.",
+        "Number format": "Number format",
+        "Next: {number}": "Next: {number}",
+        "Valid (days)": "Valid (days)",
+        "Default VAT rate": "Default VAT rate",
+        "PDF folder": "PDF folder",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Quotes/{jaar}",
+        "Save quote settings": "Save quote settings",
+        "Quote settings saved.": "Quote settings saved.",
+        "The quote settings could not be saved.": "The quote settings could not be saved.",
+        "{rate}%": "{rate}%",
+        "{rate}%, exempt": "{rate}%, exempt",
+        "Enter a number format": "Enter a number format",
+        "The number format holds {jaar} and {volgnummer} once each": "The number format holds {jaar} and {volgnummer} once each",
+        "Enter a number of days from 1 to 365": "Enter a number of days from 1 to 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}"
     }
 }

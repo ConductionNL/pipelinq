@@ -2520,7 +2520,24 @@ OC.L10N.register(
         "The relationship types could not be saved.": "Les types de relation n’ont pas pu être enregistrés.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" ne peut pas être supprimé : %n relation l’utilise.","\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" ne peut pas être supprimé : %n relation l’utilise.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" ne peut pas être supprimé : %n relations l’utilisent.",
+        "Quotes": "Devis",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "Comment un devis est numéroté, combien de temps il est valable et où va le PDF.",
+        "Number format": "Format du numéro",
+        "Next: {number}": "Suivant : {number}",
+        "Valid (days)": "Valable (jours)",
+        "Default VAT rate": "Taux de TVA par défaut",
+        "PDF folder": "Dossier PDF",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Devis/{jaar}",
+        "Save quote settings": "Enregistrer les paramètres des devis",
+        "Quote settings saved.": "Paramètres des devis enregistrés.",
+        "The quote settings could not be saved.": "Les paramètres des devis n'ont pas pu être enregistrés.",
+        "{rate}%": "{rate} %",
+        "{rate}%, exempt": "{rate} %, exonéré",
+        "Enter a number format": "Saisissez un format de numéro",
+        "The number format holds {jaar} and {volgnummer} once each": "Le format du numéro contient {jaar} et {volgnummer} une fois chacun",
+        "Enter a number of days from 1 to 365": "Saisissez un nombre de jours de 1 à 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "Le dossier PDF est un dossier dans Fichiers, par exemple /Pipelinq/Offertes/{jaar}"
     },
     "nplurals=2; plural=(n != 1);"
 )

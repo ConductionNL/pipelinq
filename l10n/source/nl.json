@@ -11273,6 +11273,22 @@
             "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kan niet worden verwijderd: %n relatie gebruikt het.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het.",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "Hoe een offerte genummerd wordt, hoe lang hij geldig is en waar de PDF komt.",
+        "Number format": "Nummerformaat",
+        "Next: {number}": "Volgende: {number}",
+        "Valid (days)": "Geldig (dagen)",
+        "Default VAT rate": "Standaard btw-tarief",
+        "PDF folder": "PDF-map",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Offertes/{jaar}",
+        "Save quote settings": "Offerte-instellingen opslaan",
+        "Quote settings saved.": "Offerte-instellingen opgeslagen.",
+        "The quote settings could not be saved.": "De offerte-instellingen konden niet worden opgeslagen.",
+        "{rate}%": "{rate}%",
+        "{rate}%, exempt": "{rate}%, vrijgesteld",
+        "Enter a number format": "Vul een nummerformaat in",
+        "The number format holds {jaar} and {volgnummer} once each": "Het nummerformaat bevat {jaar} en {volgnummer} elk één keer",
+        "Enter a number of days from 1 to 365": "Vul een aantal dagen van 1 tot en met 365 in",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "De PDF-map is een map in Bestanden, zoals /Pipelinq/Offertes/{jaar}"
     }
 }

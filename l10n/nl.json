@@ -632,6 +632,10 @@
         "waiting": "wacht",
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
-        "Booking not found": "Boeking niet gevonden"
+        "Booking not found": "Boeking niet gevonden",
+        "Enter a number format": "Vul een nummerformaat in",
+        "The number format holds {jaar} and {volgnummer} once each": "Het nummerformaat bevat {jaar} en {volgnummer} elk één keer",
+        "Enter a number of days from 1 to 365": "Vul een aantal dagen van 1 tot en met 365 in",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "De PDF-map is een map in Bestanden, zoals /Pipelinq/Offertes/{jaar}"
     }
 }

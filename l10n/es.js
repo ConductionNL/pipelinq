@@ -2520,7 +2520,24 @@ OC.L10N.register(
         "The relationship types could not be saved.": "No se pudieron guardar los tipos de relación.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" no se puede eliminar: %n relación lo usa.","\"{name}\" no se puede eliminar: %n relaciones lo usan."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" no se puede eliminar: %n relación lo usa.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" no se puede eliminar: %n relaciones lo usan."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" no se puede eliminar: %n relaciones lo usan.",
+        "Quotes": "Presupuestos",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "Cómo se numera un presupuesto, cuánto tiempo es válido y dónde va el PDF.",
+        "Number format": "Formato del número",
+        "Next: {number}": "Siguiente: {number}",
+        "Valid (days)": "Válido (días)",
+        "Default VAT rate": "Tipo de IVA por defecto",
+        "PDF folder": "Carpeta PDF",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Presupuestos/{jaar}",
+        "Save quote settings": "Guardar ajustes de presupuestos",
+        "Quote settings saved.": "Ajustes de presupuestos guardados.",
+        "The quote settings could not be saved.": "No se pudieron guardar los ajustes de presupuestos.",
+        "{rate}%": "{rate} %",
+        "{rate}%, exempt": "{rate} %, exento",
+        "Enter a number format": "Introduzca un formato de número",
+        "The number format holds {jaar} and {volgnummer} once each": "El formato del número contiene {jaar} y {volgnummer} una vez cada uno",
+        "Enter a number of days from 1 to 365": "Introduzca un número de días de 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La carpeta PDF es una carpeta en Archivos, como /Pipelinq/Offertes/{jaar}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -312,7 +312,7 @@ class QuoteController extends Controller {
 	 * @return string|null The date as Y-m-d, or null when it is not a date or lies in the past.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public static function validUntil(string $value, DateTimeImmutable $today, int $days=self::DEFAULT_VALID_DAYS): ?string {
 		$value = trim($value);

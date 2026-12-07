@@ -2645,7 +2645,24 @@
             "\"{name}\" non può essere rimosso: %n relazioni lo usano."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" non può essere rimosso: %n relazione lo usa.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano.",
+        "Quotes": "Preventivi",
+        "How a quote is numbered, how long it is valid and where the PDF goes.": "Come viene numerato un preventivo, per quanto tempo è valido e dove va il PDF.",
+        "Number format": "Formato del numero",
+        "Next: {number}": "Successivo: {number}",
+        "Valid (days)": "Valido (giorni)",
+        "Default VAT rate": "Aliquota IVA predefinita",
+        "PDF folder": "Cartella PDF",
+        "/Pipelinq/Quotes/{jaar}": "/Pipelinq/Preventivi/{jaar}",
+        "Save quote settings": "Salva impostazioni preventivi",
+        "Quote settings saved.": "Impostazioni preventivi salvate.",
+        "The quote settings could not be saved.": "Non è stato possibile salvare le impostazioni dei preventivi.",
+        "{rate}%": "{rate}%",
+        "{rate}%, exempt": "{rate}%, esente",
+        "Enter a number format": "Inserisci un formato del numero",
+        "The number format holds {jaar} and {volgnummer} once each": "Il formato del numero contiene {jaar} e {volgnummer} una volta ciascuno",
+        "Enter a number of days from 1 to 365": "Inserisci un numero di giorni da 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La cartella PDF è una cartella in File, come /Pipelinq/Offertes/{jaar}"
     },
     "plurals": null
 }

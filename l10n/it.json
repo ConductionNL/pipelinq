@@ -181,7 +181,11 @@
         "waiting": "in attesa",
         "confirmed": "confermato",
         "unsubscribed": "disiscritto",
-        "Booking not found": "Prenotazione non trovata"
+        "Booking not found": "Prenotazione non trovata",
+        "Enter a number format": "Inserisci un formato del numero",
+        "The number format holds {jaar} and {volgnummer} once each": "Il formato del numero contiene {jaar} e {volgnummer} una volta ciascuno",
+        "Enter a number of days from 1 to 365": "Inserisci un numero di giorni da 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La cartella PDF è una cartella in File, come /Pipelinq/Offertes/{jaar}"
     },
     "plurals": null
 }

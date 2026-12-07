@@ -388,7 +388,7 @@ class QuoteSender {
 	 *
 	 * @throws QuoteRefusedException When filinq cannot render it.
 	 *
-	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	private function render(string $templateId, array $dataRefs, array $adHocData, string $filename): SentQuote {
 		try {
