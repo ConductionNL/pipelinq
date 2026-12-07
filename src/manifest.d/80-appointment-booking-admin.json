@@ -74,6 +74,7 @@
 					},
 					{
 						"key": "durationMinutes",
+						"width": "110px",
 						"label": "Duration",
 						"format": {
 							"style": "number",
@@ -82,6 +83,7 @@
 					},
 					{
 						"key": "bufferBeforeMinutes",
+						"width": "110px",
 						"label": "Buffer before / after",
 						"format": {
 							"style": "number",
@@ -90,6 +92,7 @@
 					},
 					{
 						"key": "price",
+						"width": "110px",
 						"label": "Price",
 						"formatter": "objectCurrency",
 						"formatterOptions": {
@@ -98,25 +101,24 @@
 					},
 					{
 						"key": "bookableOnline",
+						"width": "110px",
 						"label": "Online",
 						"type": "boolean",
 						"formatter": "yesNo"
 					},
 					{
 						"key": "requiredResourceTypes",
+						"width": "230px",
 						"label": "Booked on",
+						"_note": "Board PqServices draws one 'Geboekt op' column: the resource-type pills over the matching-resources line (nextcloud-vue secondaryFormatter).",
 						"sortable": false,
 						"widget": "badge",
-						"formatter": "enumLabel"
-					},
-					{
-						"key": "requiredSkills",
-						"label": "Matching resources",
-						"sortable": false,
-						"formatter": "serviceMatchLine"
+						"formatter": "enumLabel",
+						"secondaryFormatter": "serviceMatchLine"
 					},
 					{
 						"key": "status",
+						"width": "110px",
 						"label": "Status",
 						"formatter": "enumLabel",
 						"widget": "badge",
