@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Service\Social\AbstractSocialAdapter
  * @uses   \OCA\Pipelinq\Service\Social\SocialAdapterCall
  * @uses   \OCA\Pipelinq\Service\Social\SocialGatewayResult
- * @uses   \OCA\Pipelinq\Service\ListObjectStore
+ * @uses   \OCA\Pipelinq\Service\Marketing\ListObjectStore
  */
 final class SocialInboxServiceTest extends TestCase {
 
@@ -320,5 +320,32 @@ final class SocialInboxServiceTest extends TestCase {
 		$this->gateway->expects($this->never())->method('request');
 
 		$this->assertSame(expected: ['accounts' => 0, 'messages' => 0, 'tickets' => 0, 'refused' => 0], actual: $this->service->run());
+	}
+
+	/**
+	 * An account without a page id is counted but not read.
+	 *
+	 * @return void
+	 */
+	public function testAnAccountWithoutAPageIdIsNotRead(): void {
+		$this->account(id: 'acc-6', overrides: ['externalAccountId' => '']);
+		$this->gateway->expects($this->never())->method('request');
+
+		$this->assertSame(expected: ['accounts' => 1, 'messages' => 0, 'tickets' => 0, 'refused' => 0], actual: $this->service->run());
+		$this->assertArrayNotHasKey(key: 'messagingStatus', array: $this->store->find('socialAccount', 'acc-6'));
+	}
+
+	/**
+	 * An account without an owner is read without an acting user.
+	 *
+	 * @return void
+	 */
+	public function testAnAccountWithoutAnOwnerIsReadWithoutAnActingUser(): void {
+		$this->account(id: 'acc-7', overrides: ['ownerUserId' => '  ']);
+		$this->answer(result: self::conversations(messages: []));
+
+		$this->service->run();
+
+		$this->assertNull(actual: $this->calls[0]['actingUserId']);
 	}
 }
