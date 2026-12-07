@@ -77,23 +77,51 @@
 			"config": {
 				"register": "pipelinq",
 				"schema": "priceList",
+				"documentationUrl": "https://pipelinq.conduction.nl",
+				"_note": "Price list page as board PqPriceList draws it: the status pill, the breadcrumb back to Price lists, the description under the name, the prices as a table with the amounts as money, and the list's terms (who it applies to, currency, validity, priority) in the side column.",
+				"titleField": "title",
+				"follow": false,
+				"showTypeEyebrow": false,
+				"breadcrumb": {
+					"label": "Price lists",
+					"route": "PriceLists",
+					"separator": "/"
+				},
+				"statusPill": {
+					"field": "isActive",
+					"labels": {
+						"true": "Active",
+						"false": "Inactive"
+					},
+					"colorMap": {
+						"true": "success",
+						"false": "default"
+					}
+				},
+				"headerLine": "{description}",
 				"widgets": [
 					{
-						"id": "price-list-terms",
-						"type": "data",
+						"id": "price-list-panels",
+						"type": "tabs",
 						"title": "Price list",
-						"icon": "TagOutline",
 						"content": {
-							"columns": 2,
-							"exclude": [
-								"entries"
+							"ariaLabel": "Price list",
+							"tabs": [
+								{
+									"widgetId": "price-list-entries",
+									"label": "Overview"
+								},
+								{
+									"widgetId": "price-list-history",
+									"label": "History"
+								}
 							]
 						}
 					},
 					{
 						"id": "price-list-entries",
 						"type": "field-list",
-						"title": "Prices",
+						"title": "Prices on this list",
 						"icon": "CurrencyEur",
 						"content": {
 							"field": "entries",
@@ -123,56 +151,92 @@
 									"strong": true
 								},
 								{
-									"header": "Variant",
-									"path": "variantSku"
+									"header": "Price",
+									"path": "unitPrice",
+									"format": "currency",
+									"currencyField": "currency"
 								},
 								{
 									"header": "From quantity",
 									"path": "minQuantity"
 								},
 								{
-									"header": "Unit price",
-									"path": "unitPrice"
+									"header": "Variant",
+									"path": "variantSku"
 								}
-							]
+							],
+							"lead": "A product without a line on this list keeps its standard price."
+						},
+						"subtitle": "Per product a price, and from which quantity it applies"
+					},
+					{
+						"id": "price-list-history",
+						"type": "audit-trail",
+						"title": "History",
+						"content": {
+							"excludeActions": [
+								"read"
+							],
+							"actionLabels": {
+								"create": "Created",
+								"update": "Updated"
+							}
+						}
+					},
+					{
+						"id": "price-list-terms",
+						"type": "data",
+						"title": "List",
+						"icon": "TagOutline",
+						"content": {
+							"title": "List",
+							"columns": 1,
+							"include": [
+								"segments",
+								"countries",
+								"currency",
+								"validFrom",
+								"validUntil",
+								"priority"
+							],
+							"hideEmpty": true,
+							"overrides": {
+								"segments": {
+									"label": "Applies to"
+								},
+								"validFrom": {
+									"format": "date-long"
+								},
+								"validUntil": {
+									"format": "date-long"
+								},
+								"priority": {
+									"label": "Priority, higher wins"
+								}
+							}
 						}
 					}
 				],
 				"layout": [
 					{
 						"id": "1",
-						"widgetId": "price-list-terms",
+						"widgetId": "price-list-panels",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 5,
-						"showTitle": true
-					},
-					{
-						"id": "2",
-						"widgetId": "price-list-entries",
-						"gridX": 0,
-						"gridY": 5,
-						"gridWidth": 12,
-						"gridHeight": 6,
-						"showTitle": true
+						"gridHeight": 8,
+						"showTitle": false,
+						"sizeToContent": true
 					}
 				],
+				"sideColumn": [
+					"price-list-terms"
+				],
 				"sidebar": {
-					"enabled": true,
-					"showMetadata": true,
-					"tabs": [
-						{
-							"id": "audit",
-							"label": "History",
-							"icon": "History",
-							"widgets": [
-								{
-									"type": "audit"
-								}
-							]
-						}
-					]
+					"enabled": false
+				},
+				"actionsMenu": {
+					"label": "More"
 				}
 			}
 		}

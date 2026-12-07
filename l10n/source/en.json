@@ -11159,6 +11159,11 @@
         "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in": "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in",
         "Not cancelled": "Not cancelled",
         "Not charged": "Not charged",
-        "Not yet": "Not yet"
+        "Not yet": "Not yet",
+        "Prices on this list": "Prices on this list",
+        "Per product a price, and from which quantity it applies": "Per product a price, and from which quantity it applies",
+        "A product without a line on this list keeps its standard price.": "A product without a line on this list keeps its standard price.",
+        "Priority, higher wins": "Priority, higher wins",
+        "List": "List"
     }
 }
