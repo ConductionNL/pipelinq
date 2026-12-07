@@ -22,8 +22,8 @@
 					</router-link>
 					<span aria-hidden="true">/</span>
 					<span>{{ t('pipelinq', 'Live sending') }}</span>
-					<span v-if="audienceTotal" class="blast-monitor__meta-line">
-						· {{ n('pipelinq', '{count} recipient', '{count} recipients', audienceTotal, { count: audienceTotal.toLocaleString() }) }}
+					<span v-if="metaLine" class="blast-monitor__meta-line">
+						· {{ metaLine }}
 					</span>
 				</div>
 			</div>
@@ -150,6 +150,7 @@
 <script>
 import { CnBuildiqEditButton, CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
@@ -157,16 +158,6 @@ import Cancel from 'vue-material-design-icons/Cancel.vue'
 
 const POLL_INTERVAL_MS = 2000
 const TIMELINE_MAX = 50
-const TOTALS_KEYS = [
-	'queued',
-	'sent',
-	'delivered',
-	'bounced',
-	'opened',
-	'clicked',
-	'unsubscribed',
-	'complained',
-]
 // The tiles in the order the send monitor board draws them.
 const TILE_ORDER = ['queued', 'sent', 'delivered', 'opened', 'clicked', 'bounced', 'unsubscribed', 'complained']
 const TERMINAL_STATUSES = ['sent', 'failed', 'cancelled']
@@ -198,6 +189,8 @@ export default {
 			cancelError: '',
 			pollHandle: null,
 			startedAt: null,
+			listName: '',
+			listNameFor: null,
 		}
 	},
 
@@ -230,15 +223,58 @@ export default {
 		},
 
 		/**
-		 * Sum of all non-queued totals — used for progress %.
+		 * Messages handed to the provider: the `sent` count. Delivered, opened,
+		 * clicked and the rest are later stages of those same messages, so
+		 * adding them counted one mail up to five times (board PqDeliveryMonitor:
+		 * "640 van 1.040", live read "1.537 van 1.937"). Without a `sent` count,
+		 * every delivered or bounced mail was at least sent.
 		 *
 		 * @return {number}
 		 */
 		processed() {
-			return TOTALS_KEYS.filter((k) => k !== 'queued').reduce(
-				(sum, key) => sum + (this.totals[key] || 0),
-				0,
-			)
+			const sent = Number(this.totals.sent) || 0
+			const reached = (Number(this.totals.delivered) || 0) + (Number(this.totals.bounced) || 0)
+			return Math.max(sent, reached)
+		},
+
+		/**
+		 * The header line after "Live sending", as board PqDeliveryMonitor
+		 * writes it: "Mailinglijst: Buurtnieuws · 1.040 ontvangers · vandaag om
+		 * 10:00 gestart". A part without data is left out.
+		 *
+		 * @return {string}
+		 */
+		metaLine() {
+			const parts = []
+			if (this.listName) {
+				parts.push(this.t('pipelinq', 'Mailing list: {name}', { name: this.listName }))
+			}
+			if (this.audienceTotal) {
+				parts.push(this.n('pipelinq', '{count} recipient', '{count} recipients', this.audienceTotal, { count: this.audienceTotal.toLocaleString(getLanguage()) }))
+			}
+			const started = this.startedLabel
+			if (started) {
+				parts.push(started)
+			}
+			return parts.join(' · ')
+		},
+
+		/**
+		 * When the send started: "started today at 10:00", else with the date.
+		 *
+		 * @return {string}
+		 */
+		startedLabel() {
+			const value = this.blast?.scheduledFor
+			const at = value ? new Date(value) : null
+			if (!at || Number.isNaN(at.getTime()) || at.getTime() > Date.now() || !['sending', 'cancelling', 'sent', 'paused'].includes(this.blast?.status)) {
+				return ''
+			}
+			const time = at.toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' })
+			if (at.toDateString() === new Date().toDateString()) {
+				return this.t('pipelinq', 'started today at {time}', { time })
+			}
+			return this.t('pipelinq', 'started on {date} at {time}', { date: at.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'long' }), time })
 		},
 
 		/**
@@ -338,6 +374,23 @@ export default {
 		},
 
 		/**
+		 * Read the name of the blast's mailing list once, for the header line.
+		 */
+		async loadListName() {
+			const listId = this.blast?.listId
+			if (!listId || this.listNameFor === listId) {
+				return
+			}
+			this.listNameFor = listId
+			try {
+				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/pipelinq/mailingList/${listId}`))
+				this.listName = typeof data?.name === 'string' ? data.name : ''
+			} catch {
+				this.listName = ''
+			}
+		},
+
+		/**
 		 * Stop the polling loop and clear the handle.
 		 */
 		stopPolling() {
@@ -358,6 +411,7 @@ export default {
 					generateUrl(`/apps/pipelinq/api/blasts/${this.id}`),
 				)
 				this.blast = data?.data || data
+				this.loadListName()
 				const deliveries =
 					this.blast?.recentDeliveries
 					|| this.blast?.deliveries

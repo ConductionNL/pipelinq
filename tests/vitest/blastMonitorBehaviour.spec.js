@@ -283,3 +283,24 @@ describe('what the monitor shows', () => {
 		wrapper.unmount()
 	})
 })
+
+describe('progress counts a mail once', () => {
+	it('reads the board figures: 640 of 1.040 handed over, 62%', async () => {
+		serve({ id: 'b1', status: 'sending', totals: {} })
+		const wrapper = await mountMonitor()
+		wrapper.vm.blast = { status: 'sending', totals: { queued: 400, sent: 640, delivered: 628, bounced: 9, opened: 201, clicked: 58, unsubscribed: 1, complained: 0 } }
+		expect(wrapper.vm.processed).toBe(640)
+		expect(wrapper.vm.audienceTotal).toBe(1040)
+		expect(wrapper.vm.progressPercent).toBe(62)
+		wrapper.unmount()
+	})
+
+	it('falls back to delivered plus bounced without a sent count', async () => {
+		serve({ id: 'b1', status: 'sending', totals: {} })
+		const wrapper = await mountMonitor()
+		wrapper.vm.blast = { status: 'sending', totals: { queued: 10, delivered: 8, bounced: 2, opened: 5 } }
+		expect(wrapper.vm.processed).toBe(10)
+		expect(wrapper.vm.progressPercent).toBe(50)
+		wrapper.unmount()
+	})
+})

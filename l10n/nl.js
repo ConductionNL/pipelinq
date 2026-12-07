@@ -10946,7 +10946,9 @@ OC.L10N.register(
         "Per product a price, and from which quantity it applies": "Per product een prijs, en vanaf welk aantal die geldt",
         "A product without a line on this list keeps its standard price.": "Een product zonder regel houdt zijn standaardprijs.",
         "Priority, higher wins": "Prioriteit, hoger wint",
-        "List": "Lijst"
+        "List": "Lijst",
+        "started today at {time}": "vandaag om {time} gestart",
+        "started on {date} at {time}": "op {date} om {time} gestart"
     },
     "nplurals=2; plural=(n != 1);"
 )
