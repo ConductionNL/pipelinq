@@ -62,6 +62,19 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
 }
 
 /**
+ * A pipeline to put the test lead on: a lead requires one.
+ *
+ * @return The pipeline id.
+ */
+async function anyPipeline(): Promise<string> {
+	const response = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+	expect(response.ok(), `reading the pipelines: ${response.status()}`).toBeTruthy()
+	const pipeline = ((await response.json()).results ?? [])[0]
+	expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
+	return String(pipeline.id ?? pipeline['@self']?.id)
+}
+
+/**
  * Whether filinq is there with at least one quote template.
  *
  * @return True when a quote can be rendered.
@@ -111,16 +124,24 @@ test.describe('a quote sent from a lead', () => {
 		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
 
 		const clientId = await create('client', { name: `E2E Quote client ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-mail`, email: EMAIL })
-		const contactId = await create('contact', { name: `E2E Quote contact ${RUN}`, email: EMAIL, client: clientId })
-		const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor`, client: clientId, contact: contactId, status: 'open' })
+		const contactId = await create('contact', { name: `E2E Quote contact ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-quote-${RUN}-contact` })
+		const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor`, client: clientId, contact: contactId, status: 'open', pipeline: await anyPipeline() })
 		const adviceId = await create('product', { name: `E2E Advies ${RUN}`, type: 'service', status: 'active', unit: 'hour', unitPrice: 100 })
-		const deskId = await create('product', { name: `E2E Bureau ${RUN}`, type: 'goods', status: 'active', unit: 'piece', unitPrice: 500 })
+		const deskId = await create('product', { name: `E2E Bureau ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 500 })
 		await create('leadProduct', { lead: leadId, product: adviceId, name: `E2E Advies ${RUN}`, quantity: 10, unit: 'hour', unitPrice: 100 })
 		await create('leadProduct', { lead: leadId, product: deskId, name: `E2E Bureau ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 500 })
 
 		await openSendQuote(page, leadId)
 		await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
 		await expect(page.getByTestId('quote-template')).toBeVisible()
+		// The dialog picks the template itself only when there is one. With
+		// several (the Zuiddrecht set ships a quote and a letter template) the
+		// agent chooses: take the quote, else the first.
+		if (await page.getByTestId('quote-send').isDisabled()) {
+			await page.getByTestId('quote-template').locator('.vs__dropdown-toggle').click()
+			const quote = page.getByRole('option', { name: /offerte|quote/i }).first()
+			await (await quote.count() ? quote : page.getByRole('option').first()).click()
+		}
 		await page.getByTestId('quote-send').click()
 
 		const result = page.getByTestId('quote-result')
@@ -149,7 +170,7 @@ test.describe('a quote sent from a lead', () => {
 		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
 
 		const clientId = await create('client', { name: `E2E Quote no mail ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-nomail` })
-		const leadId = await create('lead', { title: `E2E-QTE-${RUN} no recipient`, client: clientId, status: 'open' })
+		const leadId = await create('lead', { title: `E2E-QTE-${RUN} no recipient`, client: clientId, status: 'open', pipeline: await anyPipeline() })
 
 		await openSendQuote(page, leadId)
 		await expect(page.getByTestId('quote-no-recipient')).toBeVisible()
