@@ -31,3 +31,16 @@ describe('objectName', () => {
 		expect(CELL_FORMATTERS.objectName).toBe(objectName)
 	})
 })
+
+describe('languageName', () => {
+	it('names a language tag in the reader\'s language, capitalised', async () => {
+		const { languageName } = await import('../../src/services/cellFormatters.js')
+		expect(languageName('nl')).toMatch(/^(Dutch|Nederlands)$/)
+		expect(languageName('')).toBe('')
+	})
+
+	it('keeps a tag it cannot name', async () => {
+		const { languageName } = await import('../../src/services/cellFormatters.js')
+		expect(languageName('zz-not-a-language-tag-x')).toBe('zz-not-a-language-tag-x')
+	})
+})

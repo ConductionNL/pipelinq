@@ -5799,6 +5799,11 @@
 								"doNotContact"
 							],
 							"hideEmpty": true,
+							"overrides": {
+								"correspondenceLanguage": {
+									"formatter": "languageName"
+								}
+							},
 							"collapsedFields": 11
 						}
 					},
