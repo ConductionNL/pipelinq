@@ -23,7 +23,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BackofficeSample, samplePages } from './helpers/backofficeSample.ts'
-import { clickHeaderAction, gotoAppRoute } from './helpers/pipelinq.ts'
+import { clickHeaderAction, gotoAppRoute, openIndexSearch } from './helpers/pipelinq.ts'
 
 const CONTENT_ROOT = '#content-vue'
 const RUN = Date.now().toString(36)
@@ -277,6 +277,10 @@ test.describe('back office keyboard walk', () => {
 		page,
 	}) => {
 		await gotoAppRoute(page, '/tickets')
+		// Find the ticket as an employee would, through the list's search: on an
+		// instance with more open tickets than one page holds (48 with an example
+		// set), the newest-first first page need not show it.
+		await (await openIndexSearch(page)).fill(ticketTitle)
 		const row = page.getByText(ticketTitle).first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
