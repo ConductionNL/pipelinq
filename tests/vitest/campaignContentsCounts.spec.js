@@ -30,6 +30,18 @@ describe('the campaign contents card', () => {
 		expect(article.visibleIf).toEqual({ 'object.articleBody': { truthy: true } })
 	})
 
+	it('links with router paths, which resolve with and without index.php', () => {
+		// An /index.php/apps/pipelinq/... url got the router base put in front of it
+		// again on a pretty-URL install (/apps/pipelinq/index.php/apps/pipelinq/blasts, a 404).
+		const urls = widget.content.items.filter((item) => item.url).map((item) => item.url)
+		expect(urls).toEqual(['/blasts', '/social-posts', '/leads'])
+	})
+
+	it('does not link the article, which has no page of its own', () => {
+		const article = widget.content.items.find((item) => item.label === '1 article, the content of the page')
+		expect(article.url).toBeUndefined()
+	})
+
 	it('reads as the board in Dutch', () => {
 		expect(nl.translations['{count} newsletters'].replace('{count}', 2)).toBe('2 nieuwsbrieven')
 		expect(nl.translations['1 article, the content of the page']).toBe('1 artikel, de inhoud van de pagina')
