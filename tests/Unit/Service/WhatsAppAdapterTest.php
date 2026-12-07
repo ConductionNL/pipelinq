@@ -53,6 +53,13 @@ class WhatsAppAdapterTest extends TestCase {
 	 * @var \OCA\Pipelinq\Service\InboundTicketService|null
 	 */
 	private ?\OCA\Pipelinq\Service\InboundTicketService $intake = null;
+
+	/**
+	 * How many more times the container hands out the ObjectService; null is unlimited.
+	 *
+	 * @var int|null
+	 */
+	private ?int $objectServiceLookupsLeft = null;
 	private ContainerInterface $container;
 	private IAppConfig $appConfig;
 	private ChannelProviderRepository $providerRepo;
@@ -112,6 +119,34 @@ class WhatsAppAdapterTest extends TestCase {
 			public array $contacts = [];
 
 			/**
+			 * When set, a call it answers true for throws: (call, id or filters or object).
+			 *
+			 * @var \Closure|null
+			 */
+			public ?\Closure $failWhen = null;
+
+			/**
+			 * The open conversations the conversation lookup answers.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $openConversations = [];
+
+			/**
+			 * Throw when failWhen says so.
+			 *
+			 * @param string $call The call.
+			 * @param mixed  $arg  Its argument.
+			 *
+			 * @return void
+			 */
+			private function maybeFail(string $call, mixed $arg): void {
+				if ($this->failWhen !== null && ($this->failWhen)($call, $arg) === true) {
+					throw new \RuntimeException($call . ' failed');
+				}
+			}
+
+			/**
 			 * Mock saveObject.
 			 *
 			 * @param array $object Payload.
@@ -126,6 +161,7 @@ class WhatsAppAdapterTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->access[] = ['call' => 'saveObject', '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'as' => $this->world?->actingUid()];
+				$this->maybeFail('saveObject', $object);
 				if ($uuid === null || $uuid === '') {
 					$uuid = (string)($object['uuid'] ?? '');
 				}
@@ -150,6 +186,7 @@ class WhatsAppAdapterTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->access[] = ['call' => 'find', '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'as' => $this->world?->actingUid()];
+				$this->maybeFail('find', $id);
 				return ($this->store[$id] ?? null);
 			}
 
@@ -167,6 +204,10 @@ class WhatsAppAdapterTest extends TestCase {
 			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->access[] = ['call' => 'findAll', '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'as' => $this->world?->actingUid()];
 				$filters = $config['filters'] ?? [];
+				$this->maybeFail('findAll', $filters);
+				if (($filters['status'] ?? '') === 'open') {
+					return $this->openConversations;
+				}
 				// The contact schema stores the number under `phone`.
 				$phone = (string)($filters['phone'] ?? '');
 				if ($phone !== '' && isset($this->contacts[$phone]) === true) {
@@ -183,6 +224,13 @@ class WhatsAppAdapterTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService' && $this->objectServiceLookupsLeft !== null) {
+					if ($this->objectServiceLookupsLeft <= 0) {
+						throw new \RuntimeException('OpenRegister is gone');
+					}
+
+					$this->objectServiceLookupsLeft--;
+				}
 				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
 					return $this->objectService;
 				}
@@ -997,4 +1045,267 @@ class WhatsAppAdapterTest extends TestCase {
 		$this->assertSame('received', $result['status']);
 		$this->assertSame('', $result['ticket']);
 	}//end testAFailedIntakeStillAnswersReceived()
-}//end class
+
+	/**
+	 * A contact without a phone number is not sent to.
+	 *
+	 * @return void
+	 */
+	public function testASendWithoutAPhoneNumberFails(): void {
+		$this->consentService->expects($this->never())->method('canSend');
+
+		$this->assertSame(
+			['status' => 'failed', 'error' => 'no recipient phone number'],
+			$this->adapter->send(['uuid' => 'contact-1'], 'Hi')
+		);
+	}//end testASendWithoutAPhoneNumberFails()
+
+	/**
+	 * An explicit inReplyTo is the reply target only while it is answerable.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitReplyTargetMustBeInTheWindow(): void {
+		$this->seedInbound(['m-1' => ['Vraag', 600], 'm-2' => ['Nog een', 60]]);
+		$asked = [];
+		$this->consentService->method('canSend')->willReturnCallback(
+			static function (string $contactId, string $channel, string $address = '', ?string $inReplyTo = null) use (&$asked): bool {
+				$asked[] = $inReplyTo;
+				return false;
+			}
+		);
+
+		$this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'A', context: ['inReplyTo' => 'm-1']);
+		$this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'B', context: ['inReplyTo' => 'm-elsewhere']);
+
+		$this->assertSame(['m-1', null], $asked);
+	}//end testAnExplicitReplyTargetMustBeInTheWindow()
+
+	/**
+	 * Without OpenRegister there is no reply target and no session window.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterThereIsNoSession(): void {
+		$this->objectServiceLookupsLeft = 0;
+		$asked = 'not asked';
+		$this->consentService->method('canSend')->willReturnCallback(
+			static function (string $contactId, string $channel, string $address = '', ?string $inReplyTo = null) use (&$asked): bool {
+				$asked = $inReplyTo;
+				return true;
+			}
+		);
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hi');
+
+		$this->assertNull($asked);
+		$this->assertSame('sessionWindowExpired', $result['status']);
+		$this->assertFalse($this->adapter->isWithinSessionWindow('contact-1'));
+		$this->assertFalse($this->adapter->isWithinSessionWindow(''));
+	}//end testWithoutOpenRegisterThereIsNoSession()
+
+	/**
+	 * A failing inbound lookup means no reply target and a closed window, logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingInboundLookupClosesTheWindow(): void {
+		$this->seedInbound(['m-1' => ['Vraag', 60]]);
+		$this->objectService->failWhen = static fn (string $call, mixed $arg): bool => $call === 'findAll';
+		$this->logger->expects($this->atLeastOnce())->method('warning')
+			->with($this->logicalOr('WhatsAppAdapter.isWithinSessionWindow: findAll failed', $this->anything()));
+
+		$this->assertNull($this->replyTargetOfAFreeFormSend());
+		$this->assertFalse($this->adapter->isWithinSessionWindow('contact-1'));
+	}//end testAFailingInboundLookupClosesTheWindow()
+
+	/**
+	 * No inbound rows, or only rows without a readable time, keep the window closed.
+	 *
+	 * @return void
+	 */
+	public function testTheWindowNeedsAReadableInboundTime(): void {
+		$this->assertFalse($this->adapter->isWithinSessionWindow('contact-1'));
+
+		$this->objectService->inboundMessages = [['uuid' => 'm-1', 'direction' => 'inbound', 'sentAt' => 'not a time']];
+		$this->assertFalse($this->adapter->isWithinSessionWindow('contact-1'));
+
+		$this->objectService->inboundMessages[] = ['uuid' => 'm-2', 'direction' => 'inbound', 'sentAt' => gmdate('Y-m-d\TH:i:s\Z', (time() - 60))];
+		$this->assertTrue($this->adapter->isWithinSessionWindow('contact-1'));
+	}//end testTheWindowNeedsAReadableInboundTime()
+
+	/**
+	 * A failing opt-out acknowledgement is logged and the STOP is still received.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOptOutAcknowledgementIsOnlyLogged(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(true);
+		$this->consentService->method('recordOptOut')->willReturn(['store' => 'integriq']);
+		$this->providerClient->method('sendFreeForm')->willThrowException(new \RuntimeException('meta down'));
+		$this->logger->expects($this->once())->method('info')
+			->with('WhatsAppAdapter.sendOptOutAcknowledgement: best-effort failed', ['exception' => 'meta down']);
+
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'STOP'), 'sha256=ok', 'prov-1');
+
+		$this->assertSame('received', $result['status']);
+	}//end testAFailingOptOutAcknowledgementIsOnlyLogged()
+
+	/**
+	 * An inbound message joins the open conversation and stamps its window.
+	 *
+	 * @return void
+	 */
+	public function testAnInboundMessageJoinsTheOpenConversation(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->objectService->openConversations = [['uuid' => 'conv-1']];
+		$this->objectService->store['conv-1'] = ['uuid' => 'conv-1', 'status' => 'open'];
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+
+		$this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'hallo'), 'sha256=ok', 'prov-1');
+
+		$conversation = $this->objectService->store['conv-1'];
+		$this->assertSame('open', $conversation['status']);
+		$this->assertArrayHasKey('lastInboundAt', $conversation);
+		$this->assertGreaterThan(time() + 86000, strtotime($conversation['windowExpiresAt']));
+		$message = array_values(array_filter($this->objectService->store, static fn (array $row): bool => ($row['direction'] ?? '') === 'inbound'));
+		$this->assertSame('conv-1', $message[0]['conversationId']);
+	}//end testAnInboundMessageJoinsTheOpenConversation()
+
+	/**
+	 * An open conversation that cannot be read, or not found, is not stamped.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableConversationIsNotStamped(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->objectService->openConversations = [['uuid' => 'conv-gone']];
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'hallo'), 'sha256=ok', 'prov-1');
+		$this->assertSame('received', $result['status']);
+		$this->assertArrayNotHasKey('conv-gone', $this->objectService->store);
+
+		$this->objectService->failWhen = static fn (string $call, mixed $arg): bool => $call === 'find' && $arg === 'conv-gone';
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'nog eens'), 'sha256=ok', 'prov-1');
+		$this->assertSame('received', $result['status']);
+		$this->assertArrayNotHasKey('conv-gone', $this->objectService->store);
+	}//end testAnUnreadableConversationIsNotStamped()
+
+	/**
+	 * A failing conversation lookup opens a new one; a failing stamp is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingConversationLookupOpensANewOne(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->objectService->failWhen = static fn (string $call, mixed $arg): bool => ($call === 'findAll' && ($arg['status'] ?? '') === 'open')
+			|| ($call === 'saveObject' && isset($arg['lastInboundAt']) === true);
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'hallo'), 'sha256=ok', 'prov-1');
+
+		$this->assertSame('received', $result['status']);
+		$opened = array_values(array_filter($this->objectService->store, static fn (array $row): bool => ($row['status'] ?? '') === 'open'));
+		$this->assertCount(1, $opened);
+		$this->assertSame('c-gert', $opened[0]['contactId']);
+		$this->assertContains('WhatsAppAdapter.touchConversationWindow: save failed', $warnings);
+	}//end testAFailingConversationLookupOpensANewOne()
+
+	/**
+	 * A conversation that cannot be opened leaves the message without one.
+	 *
+	 * @return void
+	 */
+	public function testAConversationThatCannotBeOpenedIsLeftOut(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->objectService->failWhen = static fn (string $call, mixed $arg): bool => $call === 'saveObject' && ($arg['status'] ?? '') === 'open';
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'hallo'), 'sha256=ok', 'prov-1');
+
+		$this->assertSame('received', $result['status']);
+		$this->assertContains('WhatsAppAdapter.findOrOpenConversation: open failed', $warnings);
+		$message = array_values(array_filter($this->objectService->store, static fn (array $row): bool => ($row['direction'] ?? '') === 'inbound'));
+		$this->assertSame('', $message[0]['conversationId']);
+	}//end testAConversationThatCannotBeOpenedIsLeftOut()
+
+	/**
+	 * A template that cannot be read is not found.
+	 *
+	 * @return void
+	 */
+	public function testATemplateThatCannotBeReadIsNotFound(): void {
+		$this->objectService->failWhen = static fn (string $call, mixed $arg): bool => $call === 'find' && $arg === 'tpl-broken';
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->consentService->method('canSendBusinessInitiated')->willReturn(true);
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], '', 'tpl-broken', []);
+
+		$this->assertSame('templateNotFound', $result['status']);
+
+		$this->objectServiceLookupsLeft = 0;
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], '', 'tpl-1', []);
+		$this->assertSame('templateNotFound', $result['status']);
+	}//end testATemplateThatCannotBeReadIsNotFound()
+
+	/**
+	 * Losing OpenRegister before the window stamp still answers received.
+	 *
+	 * @return void
+	 */
+	public function testLosingOpenRegisterBeforeTheWindowStampStillAnswersReceived(): void {
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+		$this->stubSignedProvider();
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+		$this->objectServiceLookupsLeft = 3;
+
+		$result = $this->adapter->handleInboundWebhook($this->metaMessage('31611119999', 'hallo'), 'sha256=ok', 'prov-1');
+
+		$this->assertSame('received', $result['status']);
+		$opened = array_values(array_filter($this->objectService->store, static fn (array $row): bool => ($row['status'] ?? '') === 'open'));
+		$this->assertArrayNotHasKey('lastInboundAt', $opened[0]);
+	}//end testLosingOpenRegisterBeforeTheWindowStampStillAnswersReceived()
+
+	/**
+	 * Without OpenRegister mid-send the sent message has no conversation.
+	 *
+	 * @return void
+	 */
+	public function testASendWhoseConversationLookupLosesOpenRegisterStillSends(): void {
+		$this->seedInbound(['m-1' => ['Vraag', 60]]);
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'whatsapp-cloud-api', 'vendor' => 'meta']]);
+		$this->providerClient->method('sendFreeForm')->willReturn(['externalMessageId' => 'wamid.9', 'vendor' => 'meta']);
+		$this->objectServiceLookupsLeft = 2;
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Antwoord');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertSame('wamid.9', $result['externalMessageId']);
+	}//end testASendWhoseConversationLookupLosesOpenRegisterStillSends()
+}
