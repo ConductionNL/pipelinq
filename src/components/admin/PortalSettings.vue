@@ -480,9 +480,9 @@ export default {
 		recentRows() {
 			return this.recent.map((event) => ({
 				when: this.formatWhen(event.occurredAt),
-				user: event.accountName || event.accountId || '',
+				user: event.accountName || this.accountName(event.accountId) || event.accountId || '',
 				portal: this.portalName(event.tenantId),
-				action: event.eventType || '',
+				action: this.eventLabel(event.eventType),
 				object: event.details?.object || event.objectId || '',
 			}))
 		},
@@ -499,6 +499,46 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * An audit event's action in words, as board PqAdminPortal writes it
+		 * ("Ingelogd"), where the log stores a code ("login-success"). An
+		 * unknown code is shown as stored.
+		 *
+		 * @param {string} type The event type.
+		 * @return {string}
+		 */
+		eventLabel(type) {
+			const labels = {
+				'login-success': t('pipelinq', 'Signed in'),
+				'login-failure': t('pipelinq', 'Sign-in failed'),
+				logout: t('pipelinq', 'Signed out'),
+				'password-reset': t('pipelinq', 'Password reset'),
+				'profile-update': t('pipelinq', 'Profile changed'),
+				'request-submit': t('pipelinq', 'Request submitted'),
+				'request-reply': t('pipelinq', 'Replied to a request'),
+				'document-download': t('pipelinq', 'Document downloaded'),
+				'appointment-deposit': t('pipelinq', 'Deposit paid'),
+				'mfa-enabled': t('pipelinq', 'Second factor turned on'),
+				'mfa-required': t('pipelinq', 'Second factor asked'),
+				'mfa-enrollment-required': t('pipelinq', 'Asked to set up a second factor'),
+				'account-closed': t('pipelinq', 'Account closed'),
+				'account-pseudonymised': t('pipelinq', 'Account pseudonymised'),
+			}
+			return labels[type] || type || ''
+		},
+
+		/**
+		 * The display name of a portal account, from the accounts this tab
+		 * has loaded; '' when it is not among them.
+		 *
+		 * @param {string} id The account id.
+		 * @return {string}
+		 */
+		accountName(id) {
+			const account = (this.accounts || []).find((entry) => entry && entry.id === id)
+			return account ? String(account.displayName || '') : ''
+		},
+
 		t,
 
 		/**
