@@ -11,6 +11,7 @@
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CALL_FIRST_SORT } from '../../src/services/leadScore.js'
 
 const openRowTarget = vi.hoisted(() => vi.fn())
 vi.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {}, openRowTarget }))
@@ -175,10 +176,11 @@ describe('computed config', () => {
 	it('builds the quick filters with the stale threshold in the out-of-date filter', () => {
 		const filters = list.computed.quickFilters.call({ staleThreshold: 21 })
 
-		expect(filters.map((f) => f.label)).toEqual(['Open (lead status)', 'Mine', 'Closes this month', 'Out of date', 'Won', 'Lost'])
+		expect(filters.map((f) => f.label)).toEqual(['Open (lead status)', 'Call first', 'Mine', 'Closes this month', 'Out of date', 'Won', 'Lost'])
 		expect(filters[0]).toEqual({ label: 'Open (lead status)', filter: { status: 'open' }, default: true, showCount: true })
-		expect(filters[1].filter).toEqual({ status: 'open', assignee: '@me' })
-		expect(filters[3].filter).toEqual({ status: 'open', '@self[updated][lt]': '@today-21d' })
+		expect(filters[1]).toEqual({ label: 'Call first', filter: { status: 'open' }, sort: CALL_FIRST_SORT, showCount: true })
+		expect(filters[2].filter).toEqual({ status: 'open', assignee: '@me' })
+		expect(filters[4].filter).toEqual({ status: 'open', '@self[updated][lt]': '@today-21d' })
 	})
 
 	it('reads the stale threshold from the settings config', () => {
