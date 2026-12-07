@@ -76,11 +76,16 @@ async function letterState(
 	}
 }
 
-/** Open the detail page's Actions menu. */
+/**
+ * Open the header's More menu, where the client page places Make a letter.
+ * The tab panel's own Actions menu holds only Refresh and the help links, so
+ * the absence check passed there by accident and the presence check failed
+ * once filinq was installed.
+ */
 async function openActions(page: Page) {
 	const button = page
-		.locator('#content-vue')
-		.getByRole('button', { name: 'Actions' })
+		.getByTestId('cn-detail-page-header')
+		.getByRole('button', { name: 'More' })
 		.first()
 	await expect(button).toBeVisible({ timeout: 20000 })
 	await button.click()
