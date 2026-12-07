@@ -2505,7 +2505,8 @@ OC.L10N.register(
         "Referred": "Orienté",
         "Transferred": "Transféré",
         "Escalated": "Escaladé",
-        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Le collègue responsable de ce client. Vous par défaut ; cela ne limite pas qui peut voir le client."
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Le collègue responsable de ce client. Vous par défaut ; cela ne limite pas qui peut voir le client.",
+        "Booking not found": "Réservation introuvable"
     },
     "nplurals=2; plural=(n != 1);"
 )

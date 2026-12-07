@@ -631,6 +631,7 @@
         "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld.",
         "waiting": "wacht",
         "confirmed": "bevestigd",
-        "unsubscribed": "afgemeld"
+        "unsubscribed": "afgemeld",
+        "Booking not found": "Boeking niet gevonden"
     }
 }
