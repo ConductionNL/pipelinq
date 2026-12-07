@@ -198,7 +198,7 @@ class LabelRenameServiceTest extends TestCase {
 	}//end service()
 
 	/**
-	 * Seed the store: five labels, five leads on "ondernemers", one client and one article.
+	 * Seed the store: five labels, five leads on "ondernemers" and one client (articles live in portaliq).
 	 *
 	 * @return void
 	 */
@@ -216,7 +216,6 @@ class LabelRenameServiceTest extends TestCase {
 
 		$this->store['lead']['lead6'] = ['id' => 'lead6', 'title' => 'Lead 6', 'labels' => ['afval']];
 		$this->store['client']['c1'] = ['id' => 'c1', 'name' => 'Bakkerij Smit', 'labels' => ['ondernemers']];
-		$this->store['article']['a1'] = ['id' => 'a1', 'title' => 'Ondernemersfonds', 'tags' => ['ondernemers', 'ondernemers centrum']];
 	}//end setUp()
 
 	/**
@@ -234,8 +233,7 @@ class LabelRenameServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['afval'], actual: $this->store['lead']['lead6']['labels']);
 		$this->assertSame(expected: ['ondernemers centrum'], actual: $this->store['client']['c1']['labels']);
-		$this->assertSame(expected: ['ondernemers centrum'], actual: $this->store['article']['a1']['tags'], message: 'an article on both names keeps one');
-		$this->assertSame(expected: ['id' => 'l3', 'name' => 'ondernemers centrum', 'rewritten' => 7, 'queued' => false], actual: $result);
+		$this->assertSame(expected: ['id' => 'l3', 'name' => 'ondernemers centrum', 'rewritten' => 6, 'queued' => false], actual: $result);
 	}//end testARenamedLabelFollowsItsItems()
 
 	/**
@@ -255,7 +253,7 @@ class LabelRenameServiceTest extends TestCase {
 		$this->assertSame(expected: ['ondernemers centrum', 'duurzaam'], actual: $this->store['lead']['lead1']['labels']);
 		$this->assertSame(expected: ['ondernemers centrum'], actual: $this->store['client']['c1']['labels']);
 		$this->assertSame(expected: [], actual: array_filter($this->writes, fn (array $w): bool => $w[1] === 'lead2'));
-		$this->assertSame(expected: 6, actual: $result['rewritten']);
+		$this->assertSame(expected: 5, actual: $result['rewritten']);
 	}//end testALockedItemKeepsTheOldLabel()
 
 	/**
@@ -425,7 +423,7 @@ class LabelRenameServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->writes);
 
 		$this->isAdmin = true;
-		$this->assertSame(expected: 261, actual: $this->service()->rewriteAll(from: 'ondernemers', to: 'ondernemers centrum', userId: 'admin'));
+		$this->assertSame(expected: 260, actual: $this->service()->rewriteAll(from: 'ondernemers', to: 'ondernemers centrum', userId: 'admin'));
 		$this->assertSame(expected: ['ondernemers centrum'], actual: $this->store['lead']['lead260']['labels']);
 	}//end testTheQueuedPassRewritesTheRestForAnAdministratorOnly()
 
@@ -462,7 +460,7 @@ class LabelRenameServiceTest extends TestCase {
 		$this->assertSame(expected: ['ondernemers', 'duurzaam'], actual: $this->store['lead']['lead2']['labels']);
 		$this->assertSame(expected: ['ondernemers centrum', 'duurzaam'], actual: $this->store['lead']['lead3']['labels']);
 		$this->assertSame(expected: ['ondernemers centrum'], actual: $this->store['client']['c1']['labels']);
-		$this->assertSame(expected: 6, actual: $result['rewritten']);
+		$this->assertSame(expected: 5, actual: $result['rewritten']);
 	}//end testAnItemThatFailsToSaveKeepsTheOldLabelAndTheRestFollow()
 
 	/**

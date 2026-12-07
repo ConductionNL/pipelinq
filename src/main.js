@@ -224,7 +224,7 @@ seedMenuRuntime(
  *
  * @param {object} to The route entered.
  * @return {string} Where pipelinq's own router goes meanwhile.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-an-old-article-link-opens-the-article-in-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-an-old-article-link-opens-the-article-in-portaliq
  */
 function redirectOldArticle(to) {
 	const target = oldArticleTarget(to, portaliqEnabled())

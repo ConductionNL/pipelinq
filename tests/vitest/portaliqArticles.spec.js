@@ -6,7 +6,7 @@
  * pipelinq's own endpoint, each article links into portaliq, and an old
  * pipelinq article address goes to portaliq only when portaliq is enabled.
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
