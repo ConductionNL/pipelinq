@@ -212,6 +212,13 @@ test.describe('Search intelligence pages', () => {
 	}) => {
 		await landOnApp(page)
 
+		// Whether the page has rows to show depends on the instance: a bare
+		// install holds none, an example set stores a few. Read it before the
+		// request count starts, so this read is not counted.
+		const stored = await api(page, 'GET', `${OR}/socialConnection?_limit=1`)
+		expect(stored.status, stored.text).toBe(200)
+		const total = Number(stored.json?.total ?? 0)
+
 		// The page is the board index over the stored socialConnection rows
 		// (board PqConnectionCheck, board-look spec): one read of that
 		// collection, never a network call per client. The object store reads
@@ -232,9 +239,16 @@ test.describe('Search intelligence pages', () => {
 		await gotoRoute(page, '/marketing/connection-audit')
 		await expect(page.getByTestId('cn-page-title')).toHaveText('Connection audit', { timeout: 15000 })
 
-		const empty = page.getByText('Nothing to compare yet', { exact: false })
-		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('Social accounts')
+		if (total === 0) {
+			const empty = page.getByText('Nothing to compare yet', { exact: false })
+			await expect(empty).toBeVisible({ timeout: 15000 })
+			await expect(empty).toContainText('Social accounts')
+		} else {
+			await expect(page.locator('table tbody tr').first()).toBeVisible({
+				timeout: 15000,
+			})
+			await expect(page.getByText('Nothing to compare yet', { exact: false })).toHaveCount(0)
+		}
 
 		expect(
 			requests.length,
