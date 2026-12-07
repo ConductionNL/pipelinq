@@ -75,33 +75,41 @@ On success the campaign MUST record the returned `pageId`, `route`, `publicUrl` 
 - **WHEN** the action runs on an instance without portaliq
 - **THEN** the response's `error` is `portaliq_missing` and the campaign is not modified
 
-### Requirement: A landing-page submission becomes a contact, a lead and a touchpoint
+### Requirement: A landing-page form submits into a lead, with its contact and touchpoint
 
-Pipelinq MUST declare `OCA\Pipelinq\Event\LandingPageFormSubmittedEvent` with the constructor portaliq's dispatch listener calls, and MUST register a listener for it.
+A campaign's landing-page form SHALL declare `lead` as its destination, checked by OpenRegister's validator when the page is provisioned. The landing-page request SHALL carry that declaration as `form.destination`: the register, the schema, which answer writes which lead property, and the values every submit writes (title, source, campaign). A submit SHALL create the lead in the request. The lead SHALL keep what the visitor typed (`submitterName`, `submitterEmail`, `submitterOrganisation`) and what the page knew (`nonce`, `submittedAt`, `pageId`, `referrer`), so it is answerable before anyone matched a contact. pipelinq's lead-create listener SHALL match a contact by email, case-insensitively, or create one, SHALL match or create a client only when the visitor named an organisation, and SHALL append a `submit` touchpoint with the campaign, channel, UTM block, submission moment and nonce. The listener SHALL be idempotent on the nonce, SHALL act on any lead that carries those properties whichever form made it, and SHALL never block the lead. A submit with no usable email SHALL be refused on the email field.
 
-The listener MUST be idempotent on the submission's `nonce`: when a `submit` touchpoint already carries that nonce it MUST return without writing anything. A redelivered submission therefore creates no second contact, no second lead and no second touchpoint.
-
-Otherwise the listener MUST match a contact by the submitted email address, case-insensitively, and create one when none matches, following the app's existing contact conventions. It MUST write a `lead` carrying the campaign, the contact, the submitted values, and `firstTouch` and `lastTouch` UTM blocks taken from `utmFirstTouch` and `utmLastTouch`. It MUST append a `touchpoint` of kind `submit` carrying the campaign, the contact, the lead, the channel resolved from `utmLastTouch.medium`, the UTM block, the submission moment and the nonce. It MUST then call `setLeadId()` with the lead's id and `setHandled(true)`.
-
-A submission that carries no usable email address MUST still write the touchpoint, so the campaign's submission count is right, and MUST NOT create a contact or a lead.
+A form made before forms named a destination SHALL get `lead` as its destination once, by a repair step that writes the same declaration a new form carries. The step SHALL leave a form that already names a destination alone, and SHALL touch only forms pipelinq asked for.
 
 #### Scenario: A first submission creates a contact, a lead and a touchpoint
-
-@e2e exclude portaliq is absent on the CI instance, so nothing dispatches this event; dispatching it from a browser is impossible and constructing it in a seed would test the constructor, not the listener. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testCreatesTheContactLeadAndTouchpoint, testWritesFirstAndLastTouchOnTheLead).
-- **WHEN** a submission arrives for an unknown email address
-- **THEN** a contact, a lead with `firstTouch` and `lastTouch`, and a `submit` touchpoint exist, and the event carries the lead's id and `handled`
+- **WHEN** a landing-page form is submitted for an unknown email address
+- **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
 #### Scenario: A redelivered submission creates nothing twice
-
-@e2e exclude same reason. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testARedeliveredSubmissionWritesNothing).
-- **WHEN** the same submission is dispatched a second time with the same `nonce`
-- **THEN** no object is written and the counts are unchanged
+- **WHEN** the same submit arrives a second time with the same nonce as idempotency key
+- **THEN** the response repeats the first lead's reference and no object is written
 
 #### Scenario: A known contact gets a lead, not a duplicate contact
-
-@e2e exclude same reason. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testMatchesAnExistingContactCaseInsensitively).
 - **WHEN** a submission arrives for `JANE.DOE@EXAMPLE.COM` and a contact exists for `jane.doe@example.com`
 - **THEN** that contact is reused and only a lead and a touchpoint are written
+
+#### Scenario: A new landing page names its destination
+- **WHEN** a campaign asks for its landing page
+- **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
+
+#### Scenario: An existing form gets its destination once
+- **GIVEN** a hosted form pipelinq asked for that names no destination, and one an administrator pointed at `ticket`
+- **WHEN** the repair step runs, and runs again
+- **THEN** the first form submits into `lead` with its campaign fixed, the second still submits into `ticket`, and the second run changes nothing
+
+#### Scenario: A visitor who names no organisation gets no client
+- **WHEN** a landing-page form is submitted without an organisation
+- **THEN** the lead has a contact and no client, and no client is created
+
+#### Scenario: An administrator is told when the account public forms write as has no addressbook
+- **GIVEN** the background service account an anonymous submit writes as is usable but has never signed in, so it owns no addressbook
+- **WHEN** an administrator opens the Pipelinq settings or the administration overview
+- **THEN** both name the account, say that public forms save leads without their contact, and say to sign in as it once; an account that owns an addressbook, or one whose addressbook cannot be read, shows no such warning
 
 ### Requirement: Attribution is computed at report time in three models
 

@@ -103,7 +103,7 @@ class TemplateController extends Controller {
 	 *
 	 * @return JSONResponse `{available, data[]}`.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
 	#[NoAdminRequired]
 	public function articles(): JSONResponse {

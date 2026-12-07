@@ -108,6 +108,21 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Warning thresholds (board PqAdmin, Waarschuwingsdrempels;
+	     pipeline-value-drop-alert). -->
+	<CnSettingsFieldsSection
+		v-if="isAdmin"
+		v-bind="sections.warningThresholds"
+		appId="pipelinq"
+		@saved="onSectionSaved" />
+
+	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
+	     Feestdagenkalender; holiday-calendar-admin). -->
+	<HolidayCalendarSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- The support lines, as the last card across the page. -->
 	<NcSettingsSection
 		class="cn-settings-section--wide"
@@ -136,6 +151,7 @@ import AgentProfileSettings from '../../../components/admin/AgentProfileSettings
 import ForecastSettings from '../../../components/admin/ForecastSettings.vue'
 import SkillSettings from '../../../components/admin/SkillSettings.vue'
 import AccessibilitySettings from '../AccessibilitySettings.vue'
+import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
@@ -167,6 +183,7 @@ export default {
 		CnRegisterMapping,
 		CnSettingsFieldsSection,
 		ForecastSettings,
+		HolidayCalendarSettings,
 		MenuStructureSettings,
 		NcNoteCard,
 		NcSettingsSection,

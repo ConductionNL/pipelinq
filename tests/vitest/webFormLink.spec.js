@@ -9,7 +9,7 @@
  * draft bound to it (into a ticket of the chosen type, channel website) and
  * opens its page. HTTP is mocked.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

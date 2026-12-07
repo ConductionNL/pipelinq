@@ -93,24 +93,6 @@
             }
           }
         }
-      },
-      "article": {
-        "slug": "article",
-        "properties": {
-          "tags": {
-            "title": "Tags",
-            "description": "Labels from the shared list.",
-            "items": {
-              "x-options-from": {
-                "register": "pipelinq",
-                "schema": "itemLabel",
-                "valueField": "name",
-                "labelField": "name",
-                "hideWhenEmpty": true
-              }
-            }
-          }
-        }
       }
     }
   }

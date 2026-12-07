@@ -49,6 +49,7 @@ vi.mock('../../src/views/settings/CtiEventLog.vue', async () => ({ default: name
 vi.mock('../../src/views/settings/BackgroundServiceAccountSettings.vue', async () => ({ default: named('BackgroundServiceAccountSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/TicketMailboxSettings.vue', async () => ({ default: named('TicketMailboxSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', async () => ({ default: named('RelationshipTypeSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', async () => ({ default: named('HolidayCalendarSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/RoutingRulesSettings.vue', async () => ({ default: named('RoutingRulesSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/CtiSettings.vue', async () => ({ default: named('CtiSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/DeliverabilitySettings.vue', async () => ({ default: named('DeliverabilitySettings', (await import('vue')).h) }))

@@ -5,7 +5,7 @@
 // a form's questions live, and what a submit becomes. The webForm schema is
 // lib/Settings/register.d/26-web-form.json.
 //
-// @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+// @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 
 import { translate as t } from '@nextcloud/l10n'
 import { webFormOverviewFor } from './webFormOverview.js'
@@ -31,7 +31,7 @@ const SCHEMAS = {
  * `POST /api/web-forms/{key}/submit` (pipelinq hosts no public form of its own: decision 179, and the
  * 29 Nov 2026 decision on 3.5, option b).
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
  * @param {unknown} value The form's `formsFormId`.
  * @return {string} The source.
  */
@@ -60,7 +60,7 @@ function destinationName(schema, fixed) {
  * What a submit becomes, as the board writes it: "Report, category Public space, channel website".
  * A form that writes several objects at once (`writes`, each with its own schema and mapping) names each.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
  * @param {unknown} value The form's `destination` ({register, schema}).
  * @param {object} row The form.
  * @return {string} The destination, or '' when the form names none.
@@ -95,7 +95,7 @@ const STATUSES = {
  * A form's status for its badge: "Published, needs a check" when publishing it now would be refused
  * (board PqIntakeForm, "Gekoppeld, controle nodig"). The badge keeps the colour of the stored status.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @param {unknown} value The form's `status`.
  * @param {object} row The form.
  * @return {string} The status label.
@@ -115,7 +115,7 @@ export function webFormStatus(value, row) {
  * A form's submits this month ("41 this month"); a form that is not published says so,
  * and a count still being read shows an ellipsis.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @param {unknown} _value The column's value (unused; the row's id and status decide).
  * @param {object} row The form.
  * @return {string} The submits this month.

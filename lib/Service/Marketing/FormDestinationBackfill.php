@@ -29,7 +29,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Sets `destination` on this app's hosted forms that lack one.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 class FormDestinationBackfill implements FormDestinationBackfillInterface {
 
@@ -88,7 +88,7 @@ class FormDestinationBackfill implements FormDestinationBackfillInterface {
 	 * @param CampaignFormDestination $destinations Declares a campaign form's destination.
 	 * @param LoggerInterface         $logger       PSR logger.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -104,7 +104,7 @@ class FormDestinationBackfill implements FormDestinationBackfillInterface {
 	 * @return array{status: string, named: int, skipped: int, failed: int} `status` is `done`,
 	 *         `no-openregister` or `read-failed`; the counts say what happened to each form.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function run(): array {
 		$result = ['status' => 'done', 'named' => 0, 'skipped' => 0, 'failed' => 0];

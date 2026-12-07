@@ -453,7 +453,7 @@
               	},
               	"articleId": {
               		"optionsFrom": {
-              			"register": "pipelinq",
+              			"register": "portaliq",
               			"schema": "article",
               			"labelField": "title"
               		},

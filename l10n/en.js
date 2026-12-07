@@ -388,7 +388,17 @@ OC.L10N.register(
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."],
         "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
         "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} resident, business or contact","{count} residents, businesses and contacts"],
-        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" cannot be removed: %n relationship uses it.","\"{name}\" cannot be removed: %n relationships use it."]
+        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" cannot be removed: %n relationship uses it.","\"{name}\" cannot be removed: %n relationships use it."],
+        "%n day overdue": ["%n day overdue","%n days overdue"],
+        "%n day left": ["%n day left","%n days left"],
+        "%n hour overdue": ["%n hour overdue","%n hours overdue"],
+        "%n new this week": ["%n new this week","%n new this week"],
+        "quarter, {points} point": ["quarter, {points} point","quarter, {points} points"],
+        "_%n day overdue_::_%n days overdue_": ["%n day overdue","%n days overdue"],
+        "_%n day left_::_%n days left_": ["%n day left","%n days left"],
+        "_%n hour overdue_::_%n hours overdue_": ["%n hour overdue","%n hours overdue"],
+        "_%n new this week_::_%n new this week_": ["%n new this week","%n new this week"],
+        "_quarter, {points} point_::_quarter, {points} points_": ["quarter, {points} point","quarter, {points} points"]
     },
     "nplurals=2; plural=(n != 1);"
 )

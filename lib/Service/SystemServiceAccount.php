@@ -103,7 +103,7 @@ class SystemServiceAccount {
 	 *
 	 * @return mixed What the operation returns.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-1.3
 	 */
 	public function runAsSystem(callable $operation): mixed {
 		$previous = $this->userSession->getUser();

@@ -29,6 +29,8 @@ use OCA\Pipelinq\Dashboard\CreateLeadWidget;
 use OCA\Pipelinq\Dashboard\DealsOverviewWidget;
 use OCA\Pipelinq\Dashboard\FindClientWidget;
 use OCA\Pipelinq\Dashboard\MyLeadsWidget;
+use OCA\Pipelinq\Dashboard\MyRequestsWidget;
+use OCA\Pipelinq\Dashboard\OpenTasksWidget;
 use OCA\Pipelinq\Dashboard\RecentActivitiesWidget;
 use OCA\Pipelinq\Dashboard\StartRequestWidget;
 use OCP\IL10N;
@@ -131,6 +133,8 @@ class DashboardWidgetLoadTest extends TestCase {
 			'deals overview'    => [DealsOverviewWidget::class, 'dealsOverviewWidget'],
 			'find client'       => [FindClientWidget::class, 'findClientWidget'],
 			'my leads'          => [MyLeadsWidget::class, 'myLeadsWidget'],
+			'my requests'       => [MyRequestsWidget::class, 'myRequestsWidget'],
+			'open tasks'        => [OpenTasksWidget::class, 'openTasksWidget'],
 			'recent activities' => [RecentActivitiesWidget::class, 'recentActivitiesWidget'],
 			'start request'     => [StartRequestWidget::class, 'startRequestWidget'],
 		];

@@ -27,7 +27,6 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\Pipelinq\BulkAction\FillFromKvkRegistrationListener;
-use OCA\Pipelinq\Event\LandingPageFormSubmittedEvent;
 use OCA\Pipelinq\Event\TimeEntryApprovedEvent;
 use OCA\Pipelinq\Kernel\Contracts\BrpMutationWebhookListenerInterface;
 use OCA\Pipelinq\Kernel\Contracts\NrcNotificationListenerInterface;
@@ -73,7 +72,6 @@ class ListenerRegistrar {
 		// landing-page-provisioning). The event is ours, so this is an
 		// ordinary same-app registration: nothing here needs portaliq to be
 		// installed, and with portaliq absent the listener simply never fires.
-		$context->registerEventListener(event: LandingPageFormSubmittedEvent::class, listener: LandingPageFormSubmittedListener::class);
 		$this->registerMergeListeners(context: $context);
 		$this->registerArticleUsageListener(context: $context);
 		$this->registerQuoteSigningListener(context: $context);

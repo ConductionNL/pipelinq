@@ -2520,7 +2520,26 @@ OC.L10N.register(
         "The relationship types could not be saved.": "Impossibile salvare i tipi di relazione.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" non può essere rimosso: %n relazione lo usa.","\"{name}\" non può essere rimosso: %n relazioni lo usano."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" non può essere rimosso: %n relazione lo usa.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano.",
+        "Deadlines skip these days, as they skip the weekend.": "Le scadenze saltano questi giorni, come il fine settimana.",
+        "Add closing day": "Aggiungi giorno di chiusura",
+        "National calendar": "Calendario nazionale",
+        "The Netherlands, official holidays": "Paesi Bassi, festività ufficiali",
+        "No holidays or closing days in the coming twelve months.": "Nessuna festività o giorno di chiusura nei prossimi dodici mesi.",
+        "own closing day": "giorno di chiusura proprio",
+        "national": "nazionale",
+        "Remove the closing day \"{name}\"?": "Rimuovere il giorno di chiusura \"{name}\"?",
+        "The holiday calendar could not be loaded.": "Impossibile caricare il calendario delle festività.",
+        "The holiday calendar could not be saved.": "Impossibile salvare il calendario delle festività.",
+        "Warning thresholds": "Soglie di avviso",
+        "When pipelinq warns administrators, based on the Prometheus metrics.": "Quando pipelinq avvisa gli amministratori, in base alle metriche Prometheus.",
+        "Save warning thresholds": "Salva soglie di avviso",
+        "Pipeline value drop day on day (%)": "Calo del valore della pipeline giorno su giorno (%)",
+        "Enter a number from 1 to 100, or leave it empty": "Inserisci un numero da 1 a 100 oppure lascialo vuoto",
+        "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Con un calo maggiore, gli amministratori ricevono una notifica con la percentuale. Lascia vuoto per nessuna notifica.",
+        "How the notification reads": "Ecco come si legge la notifica",
+        "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: il valore della pipeline è sceso del 23% rispetto a ieri (da 412.000 a 317.000 euro).",
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: il valore della pipeline è sceso del %1$s%% rispetto a ieri (da %2$s a %3$s euro)."
     },
     "nplurals=2; plural=(n != 1);"
 )

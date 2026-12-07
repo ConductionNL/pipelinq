@@ -212,6 +212,8 @@ const CampaignLandingPageSection = lazyComponent(() => import('./components/mark
 const JourneyRunsSection = lazyComponent(() => import('./components/marketing/JourneyRunsSection.vue'), 'JourneyRunsSection')
 const ListSignupFormSection = lazyComponent(() => import('./components/marketing/ListSignupFormSection.vue'), 'ListSignupFormSection')
 const ListSubscriberViewSection = lazyComponent(() => import('./components/marketing/ListSubscriberViewSection.vue'), 'ListSubscriberViewSection')
+const ListPublicPagesSection = lazyComponent(() => import('./components/marketing/ListPublicPagesSection.vue'), 'ListPublicPagesSection')
+const EventParticipantViewSection = lazyComponent(() => import('./components/marketing/EventParticipantViewSection.vue'), 'EventParticipantViewSection')
 const SocialPostHeaderActions = lazyComponent(() => import('./components/marketing/SocialPostHeaderActions.vue'), 'SocialPostHeaderActions')
 const SocialPostVariantsSection = lazyComponent(() => import('./components/marketing/SocialPostVariantsSection.vue'), 'SocialPostVariantsSection')
 const SocialPublicationsSection = lazyComponent(() => import('./components/marketing/SocialPublicationsSection.vue'), 'SocialPublicationsSection')
@@ -621,6 +623,18 @@ const registry = {
 		component: sectionWidget('ListSubscriberViewWidget', ListSubscriberViewSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
 		...PANEL_WIDGET_META,
 		_note: 'A still preview of the preference centre a subscriber reaches from every message, with the published lists. Side card on MailingListDetail (PqMailingList).',
+	},
+	EventParticipantViewWidget: {
+		kind: 'widget',
+		component: sectionWidget('EventParticipantViewWidget', EventParticipantViewSection, ({ objectData }) => ({ event: objectData }), { card: false }),
+		...PANEL_WIDGET_META,
+		_note: 'What an attendee of a campaign event gets: the confirmation mail, when the reminder follows and the page the cancel link opens. Full-width note above the figures on CampaignEventDetail (PqEvent).',
+	},
+	ListPublicPagesWidget: {
+		kind: 'widget',
+		component: sectionWidget('ListPublicPagesWidget', ListPublicPagesSection, ({ objectData }) => ({ listName: String(objectData?.name ?? '') }), { card: true }),
+		...PANEL_WIDGET_META,
+		_note: 'Still previews of the four public pages of a mailing list (check your mail, confirmed, unsubscribe, link expired), reached without signing in through the links in the mails. Side card on MailingListDetail (PqMailingList).',
 	},
 	JourneyRunsSection: {
 		kind: 'section',

@@ -45,7 +45,7 @@ interface SubmittedLeadIntakeInterface {
 	 *
 	 * @return array<string, string> The properties to set; empty when there is nothing to add.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function partiesFor(array $lead): array;
 
@@ -57,7 +57,7 @@ interface SubmittedLeadIntakeInterface {
 	 *
 	 * @return bool True when a touchpoint was written.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function recordTouchpoint(string $leadId, array $lead): bool;
 }//end interface
