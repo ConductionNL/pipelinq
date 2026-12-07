@@ -30,6 +30,7 @@ use DateTimeImmutable;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use Override;
 
 /**
  * Evaluates hourly; the alert itself acts once per calendar day.
@@ -62,7 +63,7 @@ class PipelineValueDropJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	#[\Override]
+	#[Override]
 	protected function run($argument): void {
 		$this->alert->check(today: (new DateTimeImmutable())->setTimestamp($this->time->getTime()));
 	}//end run()
