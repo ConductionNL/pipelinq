@@ -567,15 +567,16 @@ agent an incoming-call card on every pipelinq page. The card SHALL look the
 caller up with the screen pop by the number of the call. It SHALL open the
 matched record, the chooser for several matches, or the new-contact form. On an
 install without a telephony platform the card SHALL show nothing, ask nothing
-and report no error: the page SHALL say as it loads that no screen pop can be
-on (initial state `screen_pop`), so the card does not ask the server.
+and report no error: the settings answer the page carries SHALL say that no
+screen pop can be on (`screenPopPossible: false`), so the card does not ask the
+server.
 
 #### Scenario: An install without telephony shows no card
 
 - GIVEN no telephony platform is configured
 - WHEN an agent opens pipelinq
 - THEN no incoming-call card shows
-- AND the page carries `screen_pop: {possible: false}`
+- AND the settings answer the page carries says `screenPopPossible: false`
 - AND `GET /api/cti/incoming-call` is not asked
 - AND no error shows
 

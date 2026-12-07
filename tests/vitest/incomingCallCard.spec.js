@@ -171,7 +171,7 @@ describe('an install without telephony', () => {
 
 	it('asks nothing when the page says no screen pop can be on', async () => {
 		initialState.loadState.mockImplementation((app, key, fallback) =>
-			app === 'pipelinq' && key === 'screen_pop' ? { possible: false } : fallback,
+			app === 'pipelinq' && key === 'settings' ? { config: {}, screenPopPossible: false } : fallback,
 		)
 
 		const wrapper = await card()
@@ -184,7 +184,7 @@ describe('an install without telephony', () => {
 
 	it('still asks when the page says a screen pop can be on', async () => {
 		initialState.loadState.mockImplementation((app, key, fallback) =>
-			key === 'screen_pop' ? { possible: true } : fallback,
+			key === 'settings' ? { config: {}, screenPopPossible: true } : fallback,
 		)
 		api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: null })
 

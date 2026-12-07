@@ -38,12 +38,12 @@ test.describe('incoming-call card without telephony', () => {
 
 		// The page says as it loads whether a screen pop can be on. When it
 		// cannot, the card does not ask; when it can, it asks once.
-		const screenPop = await page.evaluate(() => {
-			const element = document.getElementById('initial-state-pipelinq-screen_pop')
+		const settings = await page.evaluate(() => {
+			const element = document.getElementById('initial-state-pipelinq-settings')
 			return element ? JSON.parse(atob(element.getAttribute('value') || '')) : null
 		})
-		expect(typeof screenPop?.possible).toBe('boolean')
-		if (screenPop.possible === false) {
+		expect(typeof settings?.screenPopPossible).toBe('boolean')
+		if (settings.screenPopPossible === false) {
 			await page.waitForTimeout(2_000)
 			expect(asked, 'the card asked although the page said no screen pop').toEqual([])
 		} else {

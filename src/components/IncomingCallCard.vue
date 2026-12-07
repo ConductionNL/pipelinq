@@ -203,16 +203,20 @@ import { readablePhone } from '../utils/readablePhone.js'
 export const POLL_MS = 15000
 
 /**
- * Whether the page said, as it loaded, that no screen pop can be on for
- * this install (no telephony platform and no call mirror, or the screen
- * pop switched off). The card then asks the server nothing.
+ * Whether the settings answer the page carried says that no screen pop can
+ * be on for this install (no telephony platform and no call mirror, or the
+ * screen pop switched off). The card then asks the server nothing.
  *
  * @return {boolean} True only when the page says so.
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
  */
 export function screenPopRuledOut() {
-	const state = loadState('pipelinq', 'screen_pop', null)
-	return state !== null && typeof state === 'object' && state.possible === false
+	try {
+		const settings = loadState('pipelinq', 'settings', null)
+		return settings !== null && typeof settings === 'object' && settings.screenPopPossible === false
+	} catch {
+		return false
+	}
 }
 
 /**

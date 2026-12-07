@@ -204,14 +204,15 @@ class IncomingCallFinderTest extends TestCase {
 		];
 		foreach ($cases as $name => [$config, $mirrored, $expected]) {
 			$this->mirrored = $mirrored;
-			$tickets = $this->createMock(TicketService::class);
+			$tickets = $this->createMock(originalClassName: TicketService::class);
 			$tickets->expects($this->never())->method('findByType');
-			$cti = $this->createMock(CtiService::class);
+			$cti = $this->createMock(originalClassName: CtiService::class);
 			$cti->method('loadConfig')->willReturn($config);
+			$finder = new IncomingCallFinder(ctiService: $cti, ticketService: $tickets, mirror: $this->mirror());
 
 			$this->assertSame(
 				expected: $expected,
-				actual: (new IncomingCallFinder($cti, $tickets, $this->mirror()))->isPossible(),
+				actual: $finder->isPossible(),
 				message: $name
 			);
 		}
