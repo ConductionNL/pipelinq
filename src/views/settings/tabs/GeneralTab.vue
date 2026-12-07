@@ -72,6 +72,9 @@
 
 	<!-- Agent Profile Management -->
 	<AgentProfileSettings v-if="isConfigured" />
+	<!-- Ticket mailboxes: board PqAdmin draws them in Algemeen, after the
+	     agent profiles; board PqAdminConnections does not draw them. -->
+	<TicketMailboxSettings v-if="isAdmin && isConfigured" />
 
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
@@ -129,6 +132,7 @@ import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
 import TagManager from '../TagManager.vue'
+import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
 import { leadSourceLabel } from '../../../services/leadSourceLabels.js'
 import { requestChannelLabel } from '../../../services/requestChannelLabels.js'
@@ -141,8 +145,8 @@ import adminTab from './adminTab.js'
 
 /**
  * The Algemeen tab of the admin page (board PqAdmin): the register
- * mapping, the lead sources and request channels, the declared sections and
- * the managers, in the board's order.
+ * mapping, the lead sources and request channels, the declared sections,
+ * the managers and the ticket mailboxes, in the board's order.
  *
  * @spec openspec/changes/archive/2026-11-29-admin-tab-components/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
@@ -161,6 +165,7 @@ export default {
 		ProductCategoryManager,
 		SkillSettings,
 		TagManager,
+		TicketMailboxSettings,
 	},
 
 	mixins: [adminTab],
