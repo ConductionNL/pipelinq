@@ -288,11 +288,18 @@ export default {
 	margin: 8px 0 0;
 }
 
-.email-calendar__facts dt {
-	color: var(--color-text-maxcontrast);
-}
-
+.email-calendar__facts dt,
 .email-calendar__facts dd {
 	margin: 0;
+	/* Nextcloud's server.css gives every dt and dd 12px padding, and dt a
+	   130px width aligned to the end; the board draws compact rows. */
+	width: auto;
+	padding: 0;
+	text-align: start;
+	white-space: normal;
+}
+
+.email-calendar__facts dt {
+	color: var(--color-text-maxcontrast);
 }
 </style>
