@@ -143,7 +143,39 @@
         "Pipelinq background service account": "Cuenta de servicio en segundo plano de Pipelinq",
         "Incoming calls are logged as %s.": "Las llamadas entrantes se registran como %s.",
         "Until you choose one in the Pipelinq settings, incoming calls are not logged.": "Hasta que elijas una en los ajustes de Pipelinq, las llamadas entrantes no se registran.",
-        "Last contact": "Último contacto"
+        "Last contact": "Último contacto",
+        "_%n open lead: %s, %s_::_%n open leads, the largest: %s, %s_": [
+            "%n oportunidad abierta: %s, %s",
+            "%n oportunidades abiertas, la mayor: %s, %s"
+        ],
+        "_%n project: %s, %s._::_%n projects, the first: %s, %s._": [
+            "%n proyecto: %s, %s.",
+            "%n proyectos, el primero: %s, %s."
+        ],
+        "_%n invoice, %s open._::_%n invoices, %s open._": [
+            "%n factura, %s abierta.",
+            "%n facturas, %s abiertas."
+        ],
+        "_%n earlier deal_::_%n earlier deals_": [
+            "%n negocio anterior",
+            "%n negocios anteriores"
+        ],
+        "_%n item is with you_::_%n items are with you_": [
+            "%n elemento está con usted",
+            "%n elementos están con usted"
+        ],
+        "_%n must be answered today_::_%n must be answered today_": [
+            "%n debe responderse hoy",
+            "%n deben responderse hoy"
+        ],
+        "_%n lead_::_%n leads_": [
+            "%n oportunidad",
+            "%n oportunidades"
+        ],
+        "_%n follow-up_::_%n follow-ups_": [
+            "%n seguimiento",
+            "%n seguimientos"
+        ]
     },
     "plurals": null
 }
