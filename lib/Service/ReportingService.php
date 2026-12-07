@@ -62,6 +62,24 @@ class ReportingService implements ReportingServiceInterface {
 	];
 
 	/**
+	 * Channel spellings that mean one of the SLA channels, so a report counts
+	 * `phone` and `telefoon` as one channel instead of two.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CHANNEL_ALIASES = [
+		'phone' => 'telefoon',
+		'telephone' => 'telefoon',
+		'tel' => 'telefoon',
+		'e-mail' => 'email',
+		'mail' => 'email',
+		'counter' => 'balie',
+		'desk' => 'balie',
+		'loket' => 'balie',
+		'webchat' => 'chat',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig $appConfig The app config.
@@ -194,6 +212,115 @@ class ReportingService implements ReportingServiceInterface {
 			return [];
 		}//end try
 	}//end getChannelDistribution()
+
+	/**
+	 * Per channel, the figures of the channel comparison: contacts, share of
+	 * all contacts, first-contact resolution, average handling time and the
+	 * SLA compliance measured against the channel's target. Busiest first.
+	 * Each row carries `previous`: the same figures for the equally long
+	 * window just before, or null when the channel had no contacts then or
+	 * the window is open-ended.
+	 *
+	 * @param string $from ISO 8601 start date.
+	 * @param string $to   ISO 8601 end date.
+	 *
+	 * @return array<string, array{total: int, share: float, fcrRate: float, avgHandlingTime: string, avgHandlingSeconds: int, slaCompliance: float, slaTarget: float, slaStatus: string, previous: array<string, mixed>|null}>
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function getChannelComparison(string $from, string $to): array {
+		try {
+			$rows = $this->channelComparison(moments: $this->fetchContactmomenten(from: $from, to: $to));
+			$window = self::previousWindow(from: $from, to: $to);
+			$before = [];
+			if ($window !== null) {
+				$before = $this->channelComparison(moments: $this->fetchContactmomenten(from: $window[0], to: $window[1]));
+			}
+
+			foreach (array_keys($rows) as $channel) {
+				$rows[$channel]['previous'] = ($before[$channel] ?? null);
+			}
+
+			return $rows;
+		} catch (\Throwable $e) {
+			$this->logger->error('ReportingService::getChannelComparison failed', ['exception' => $e]);
+			return [];
+		}
+	}//end getChannelComparison()
+
+	/**
+	 * The channel comparison of a set of contact moments.
+	 *
+	 * @param array<array<string, mixed>> $moments The contact moments.
+	 *
+	 * @return array<string, array{total: int, share: float, fcrRate: float, avgHandlingTime: string, avgHandlingSeconds: int, slaCompliance: float, slaTarget: float, slaStatus: string}>
+	 */
+	private function channelComparison(array $moments): array {
+		$all = count($moments);
+		$rows = [];
+		foreach (self::groupedBy(moments: $moments, field: 'channel') as $channel => $items) {
+			$channel = (string)$channel;
+			$sla = $this->calculateSlaCompliance(
+				channel: $channel,
+				totalContacts: count($items),
+				withinSla: $this->countWithinSla(channel: $channel, moments: $items),
+			);
+			$handling = $this->calculateAverageHandlingTime(durations: self::durationsOf(moments: $items));
+			$rows[$channel] = [
+				'total' => count($items),
+				'share' => self::percentOf(part: count($items), total: $all),
+				'fcrRate' => $this->calculateFcr(contactmomenten: $items),
+				'avgHandlingTime' => $handling,
+				'avgHandlingSeconds' => self::secondsOf(clock: $handling),
+				'slaCompliance' => $sla['compliance'],
+				'slaTarget' => $sla['target'],
+				'slaStatus' => $sla['status'],
+			];
+		}
+
+		uasort($rows, static fn (array $a, array $b): int => $b['total'] <=> $a['total']);
+		return $rows;
+	}//end channelComparison()
+
+	/**
+	 * The window of equal length that ends the day before `from`; null when
+	 * either bound is missing or unreadable.
+	 *
+	 * @param string $from Start date (inclusive), `YYYY-MM-DD`.
+	 * @param string $to   End date (inclusive), `YYYY-MM-DD`.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private static function previousWindow(string $from, string $to): ?array {
+		if ($from === '' || $to === '') {
+			return null;
+		}
+
+		try {
+			$start = new DateTimeImmutable(substr($from, 0, 10));
+			$end = new DateTimeImmutable(substr($to, 0, 10));
+		} catch (\Exception) {
+			return null;
+		}
+
+		$days = (int)$start->diff($end)->days + 1;
+		return [
+			$start->modify('-' . $days . ' days')->format('Y-m-d'),
+			$start->modify('-1 day')->format('Y-m-d'),
+		];
+	}//end previousWindow()
+
+	/**
+	 * Seconds in an `M:SS` clock as calculateAverageHandlingTime writes it.
+	 *
+	 * @param string $clock The clock.
+	 *
+	 * @return int
+	 */
+	private static function secondsOf(string $clock): int {
+		$parts = explode(':', $clock);
+		return ((int)($parts[0] ?? 0) * 60) + (int)($parts[1] ?? 0);
+	}//end secondsOf()
 
 	/**
 	 * Get channel trend data for the given date range.
@@ -697,12 +824,31 @@ class ReportingService implements ReportingServiceInterface {
 			'contactedAt' => $occurredAt,
 			'agent' => ($data['assignee'] ?? 'unknown'),
 			// Unchanged between contactmoment and ticket.
-			'channel' => ($data['channel'] ?? 'unknown'),
+			'channel' => self::channelCode(channel: ($data['channel'] ?? null)),
 			'outcome' => ($data['outcome'] ?? ''),
 			'duration' => ($data['duration'] ?? null),
 			'channelMetadata' => ($data['channelMetadata'] ?? []),
 		];
 	}//end momentOf()
+
+	/**
+	 * The one code a report uses for a channel: lower case, trimmed, with a
+	 * known alias mapped onto its SLA channel; 'unknown' when there is none.
+	 *
+	 * @param mixed $channel The ticket's channel value.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public static function channelCode(mixed $channel): string {
+		if (is_string($channel) === false || trim($channel) === '') {
+			return 'unknown';
+		}
+
+		$code = strtolower(trim($channel));
+		return (self::CHANNEL_ALIASES[$code] ?? $code);
+	}//end channelCode()
 
 	/**
 	 * Whether an occurrence timestamp falls inside an inclusive date window.

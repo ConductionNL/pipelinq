@@ -113,6 +113,7 @@ class ReportingController extends Controller {
 			report: fn (): array => [
 				'distribution' => $this->reportingService->getChannelDistribution($from, $to),
 				'trend' => $this->reportingService->getChannelTrend($from, $to, $granularity),
+				'perChannel' => $this->reportingService->getChannelComparison($from, $to),
 			]
 		);
 	}//end getChannels()
