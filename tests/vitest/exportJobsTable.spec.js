@@ -52,9 +52,9 @@ describe('ExportJobs.data', () => {
 				{ key: 'sourceSchemas', label: 'T:Dataset', widget: 'badge' },
 				{ key: 'destinationId', label: 'T:Destination', widget: 'fkResolve', widgetProps: { register: 'pipelinq', schema: 'exportDestination', labelField: 'name', secondaryTemplate: '{type}', secondaryLabels: { type: { s3: 'Amazon S3', azure_data_lake: 'Azure Data Lake', gcs: 'Google Cloud Storage', bigquery: 'BigQuery', snowflake: 'Snowflake', sftp: 'SFTP', postgres: 'PostgreSQL' } } } },
 				{ key: 'scheduleCron', label: 'T:Schedule', formatter: 'exportSchedule', secondary: 'fn' },
-				{ key: 'lastRunStatus', label: 'T:Last run', widget: 'badge', widgetProps: { colorMap: { succeeded: 'success', partial: 'warning', failed: 'error' } }, secondary: 'fn' },
+				{ key: 'lastRunStatus', label: 'T:Last run', width: '240px', widget: 'badge', widgetProps: { colorMap: { succeeded: 'success', partial: 'warning', failed: 'error' } }, secondary: 'fn' },
 				{ key: 'nextRunAt', hidden: true, label: 'T:Next run', formatter: 'exportMoment', emptyValue: 'T:Not scheduled' },
-				{ key: 'enabled', label: 'T:Enabled', widget: 'switch', widgetProps: { checked: 'fn', onToggle: 'fn', ariaLabel: 'fn' } },
+				{ key: 'enabled', label: 'T:Enabled', width: '130px', widget: 'switch', widgetProps: { checked: 'fn', onToggle: 'fn', ariaLabel: 'fn' } },
 			],
 			quickFilters: [
 				{ label: 'T:All', filter: {}, default: true, showCount: true },
