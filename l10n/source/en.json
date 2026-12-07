@@ -11141,6 +11141,12 @@
         "waiting": "waiting",
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
-        "undeliverable": "undeliverable"
+        "undeliverable": "undeliverable",
+        "flow not compiled yet": "flow not compiled yet",
+        "no flow engine": "no flow engine",
+        "flow refused by the flow engine": "flow refused by the flow engine",
+        "flow compiled · no contacts reached yet": "flow compiled · no contacts reached yet",
+        "flow compiled · 1 contact reached": "flow compiled · 1 contact reached",
+        "flow compiled · {count:runs} contacts reached": "flow compiled · {count:runs} contacts reached"
     }
 }
