@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -108,6 +109,40 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The settings say whether the screen pop can be on, so the incoming-call card can skip its first read.
+	 *
+	 * @return void
+	 */
+	public function testIndexCarriesWhetherTheScreenPopCanBeOn(): void {
+		foreach ([true, false] as $on) {
+			$finder = $this->createMock(originalClassName: IncomingCallFinder::class);
+			$finder->method('screenPopOn')->willReturn($on);
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container->method('get')->with(IncomingCallFinder::class)->willReturn($finder);
+			$settingsService = $this->createMock(originalClassName: SettingsService::class);
+			$settingsService->method('getSettings')->willReturn([]);
+			$userSession = $this->createMock(originalClassName: IUserSession::class);
+			$appManager = $this->createMock(originalClassName: IAppManager::class);
+			$appManager->method('getInstalledApps')->willReturn(['openregister']);
+			$controller = new SettingsController(
+				request: $this->createMock(originalClassName: IRequest::class),
+				container: $container,
+				appManager: $appManager,
+				groupManager: $this->createMock(originalClassName: IGroupManager::class),
+				settingsService: $settingsService,
+				userSession: $userSession,
+				l10n: $this->createMock(originalClassName: IL10N::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+			);
+			$this->assertSame($on, $controller->index()->getData()['screenPop']);
+		}
+
+		// A finder that cannot be built leaves it untold, so the card asks as before.
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$this->assertNull($this->controller->index()->getData()['screenPop']);
+	}//end testIndexCarriesWhetherTheScreenPopCanBeOn()
+
 	public function testGetUserSettingsReturnsSettings(): void {
 		$this->settingsService->method('getUserSettings')->willReturn(
 			[

@@ -188,6 +188,29 @@ class IncomingCallFinderTest extends TestCase {
 	}//end testScreenPopSwitchedOffReadsNothing()
 
 	/**
+	 * The instance-wide screen pop flag the settings carry follows the same rule as forAgent's `enabled`.
+	 *
+	 * @return void
+	 */
+	public function testScreenPopOnFollowsThePlatformTheMirrorAndTheSwitch(): void {
+		$cases = [
+			'no platform, no mirror'      => [[], false, false],
+			'a platform'                  => [['platform' => 'asterisk'], false, true],
+			'a platform, switched off'    => [['platform' => 'asterisk', 'screen_pop_enabled' => false], false, false],
+			'the mirror only'             => [[], null, true],
+			'the mirror only, switched off' => [['screen_pop_enabled' => false], null, false],
+		];
+		foreach ($cases as $name => [$config, $mirrored, $expected]) {
+			$this->mirrored = $mirrored;
+			$cti = $this->createMock(CtiService::class);
+			$cti->method('loadConfig')->willReturn($config);
+			$finder = new IncomingCallFinder($cti, $this->createMock(TicketService::class), $this->mirror());
+			$this->assertSame($expected, $finder->screenPopOn(), $name);
+			$this->assertSame($expected, $finder->forAgent(userId: 'agent-1', now: self::NOW)['enabled'], $name.' (forAgent)');
+		}
+	}//end testScreenPopOnFollowsThePlatformTheMirrorAndTheSwitch()
+
+	/**
 	 * A ringing call on the agent's line is returned with what the card shows.
 	 *
 	 * @return void

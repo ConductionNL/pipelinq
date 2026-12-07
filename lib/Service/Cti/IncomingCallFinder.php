@@ -69,6 +69,32 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 	}//end __construct()
 
 	/**
+	 * Whether the incoming-call card can show anything on this instance: a
+	 * telephony platform or the call mirror is there, and the screen pop is on.
+	 * When false, forAgent() answers `enabled: false` for every agent.
+	 *
+	 * @return bool Whether the screen pop can be on.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function screenPopOn(): bool {
+		return $this->screenPopOnFor(config: $this->ctiService->loadConfig(), mirrored: $this->mirror->isActive());
+	}//end screenPopOn()
+
+	/**
+	 * The instance-wide half of forAgent's `enabled`.
+	 *
+	 * @param array<string, mixed> $config   The CTI config.
+	 * @param bool                 $mirrored Whether the call mirror is active.
+	 *
+	 * @return bool Whether the screen pop can be on.
+	 */
+	private function screenPopOnFor(array $config, bool $mirrored): bool {
+		$platform = (string)($config['platform'] ?? '');
+		return ($platform !== '' || $mirrored === true) && ($config['screen_pop_enabled'] ?? true) !== false;
+	}//end screenPopOnFor()
+
+	/**
 	 * The open inbound call on an agent's line, if there is one.
 	 *
 	 * @param string $userId The agent's Nextcloud uid.
@@ -83,7 +109,7 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 		$config = $this->ctiService->loadConfig();
 		$platform = (string)($config['platform'] ?? '');
 		$mirrored = $this->mirror->isActive();
-		if ($userId === '' || ($platform === '' && $mirrored === false) || ($config['screen_pop_enabled'] ?? true) === false) {
+		if ($userId === '' || $this->screenPopOnFor(config: $config, mirrored: $mirrored) === false) {
 			return ['enabled' => false, 'delayMs' => 0, 'call' => null];
 		}
 

@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Service\Cti\IncomingCallFinder;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -37,6 +38,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 use UnexpectedValueException;
 
 /**
@@ -96,10 +98,29 @@ class SettingsController extends Controller {
 			// Surfaced as a top-level camelCase property so the Vue settings
 			// store can read it without parsing the raw config map (REQ-LM-002).
 			'leadStaleThresholdDays' => (int)($config['lead_stale_threshold_days'] ?? 14),
+			// Whether the incoming-call card can show anything here, so it skips
+			// its first /api/cti/incoming-call read on every page when not.
+			'screenPop' => $this->screenPopOn(),
 		];
 
 		return new JSONResponse(data: $response);
 	}//end index()
+
+	/**
+	 * Whether the screen pop can be on: true or false, or null when that cannot be told.
+	 *
+	 * @return bool|null Whether the incoming-call card can show anything.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	private function screenPopOn(): ?bool {
+		try {
+			return $this->container->get(IncomingCallFinder::class)->screenPopOn();
+		} catch (Throwable $e) {
+			$this->logger->debug('Screen pop state unknown: '.$e->getMessage(), ['exception' => $e]);
+			return null;
+		}
+	}//end screenPopOn()
 
 	/**
 	 * Update Pipelinq settings — the canonical instance-wide write.

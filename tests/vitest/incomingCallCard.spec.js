@@ -34,6 +34,8 @@ const dialogs = vi.hoisted(() => ({ showError: vi.fn() }))
 
 vi.mock('../../src/services/ctiApi.js', () => api)
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
+const settings = vi.hoisted(() => ({ value: null }))
+vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settings.value }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/vue', () => {
 	const shell = (name, tag) => ({
@@ -127,7 +129,9 @@ function part(wrapper, id) {
 	return wrapper.find(`[data-testid="${id}"]`)
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+	const { reactive } = await import('vue')
+	settings.value = reactive({ loading: false, screenPop: null })
 	vi.useFakeTimers()
 	vi.setSystemTime(new Date('2026-10-12T14:00:08Z'))
 	api.incomingCall.mockReset()
@@ -859,5 +863,34 @@ describe('the card when a step fails or is left', () => {
 
 		expect(store.unsubscribe).toHaveBeenCalledWith('late-handle')
 		expect(store.unsubscribe).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('the settings say whether to ask at all', () => {
+	it('does not ask on an instance whose screen pop cannot be on', async () => {
+		settings.value.screenPop = false
+		const wrapper = await card()
+		expect(api.incomingCall).not.toHaveBeenCalled()
+		expect(part(wrapper, 'incoming-call-card').exists()).toBe(false)
+		await vi.advanceTimersByTimeAsync(POLL_MS * 2)
+		expect(api.incomingCall).not.toHaveBeenCalled()
+	})
+
+	it('asks as before when the screen pop can be on', async () => {
+		settings.value.screenPop = true
+		api.incomingCall.mockResolvedValue({ enabled: false, delayMs: 0, call: null })
+		await card()
+		expect(api.incomingCall).toHaveBeenCalledTimes(1)
+	})
+
+	it('waits for settings still being read, then decides', async () => {
+		settings.value.loading = true
+		api.incomingCall.mockResolvedValue({ enabled: false, delayMs: 0, call: null })
+		await card()
+		expect(api.incomingCall).not.toHaveBeenCalled()
+		settings.value.screenPop = false
+		settings.value.loading = false
+		await flushPromises()
+		expect(api.incomingCall).not.toHaveBeenCalled()
 	})
 })

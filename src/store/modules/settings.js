@@ -29,6 +29,8 @@ export const useSettingsStore = defineStore('settings', {
 		config: null,
 		openRegisters: false,
 		isAdmin: false,
+		// Whether the incoming-call card can show anything (null: not told).
+		screenPop: null,
 		loading: false,
 		error: null,
 		initialized: false,
@@ -80,6 +82,7 @@ export const useSettingsStore = defineStore('settings', {
 				this.config = data.config || data
 				this.openRegisters = data.openRegisters ?? false
 				this.isAdmin = data.isAdmin ?? false
+				this.screenPop = typeof data.screenPop === 'boolean' ? data.screenPop : null
 				this.initialized = true
 
 				return data

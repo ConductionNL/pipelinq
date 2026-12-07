@@ -195,6 +195,7 @@ import NewContactIntakeModal from '../modals/NewContactIntakeModal.vue'
 import ScreenPopModal from '../modals/ScreenPopModal.vue'
 import { customerSummary, escalationQueues, incomingCall, screenPop, submitDisposition } from '../services/ctiApi.js'
 import { useObjectStore } from '../store/modules/object.js'
+import { useSettingsStore } from '../store/modules/settings.js'
 
 /** How often the card asks again when no live event arrives. */
 export const POLL_MS = 15000
@@ -505,7 +506,29 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	mounted() {
-		this.refresh()
+		// The settings (read first on every page) say whether the screen pop can
+		// be on; when it cannot, the card has nothing to ask on this instance.
+		const settings = useSettingsStore()
+		const decide = () => {
+			if (this.destroyed) {
+				return
+			}
+			if (settings.screenPop === false && this.previewCall() === null) {
+				this.stop()
+				return
+			}
+			this.refresh()
+		}
+		if (settings.loading !== true) {
+			decide()
+			return
+		}
+		const unwatch = this.$watch(() => settings.loading, (loading) => {
+			if (loading !== true) {
+				unwatch()
+				decide()
+			}
+		})
 	},
 
 	/**
