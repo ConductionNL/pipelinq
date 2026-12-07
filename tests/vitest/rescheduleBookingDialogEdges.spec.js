@@ -17,7 +17,7 @@ import { h } from 'vue'
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 })
-vi.mock('@nextcloud/l10n', () => ({ translate: (...args) => globalThis.t(...args) }))
+vi.mock('@nextcloud/l10n', () => ({ translate: (...args) => globalThis.t(...args), getLanguage: () => 'en' }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: { props: ['variant', 'disabled'], emits: ['click'], render() { return h('button', { 'data-variant': this.variant || 'default', disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
 }))

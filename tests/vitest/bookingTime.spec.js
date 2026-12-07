@@ -8,7 +8,12 @@
  * expected times hold in any time zone.
  */
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('@nextcloud/l10n', async (importOriginal) => ({
+	...(await importOriginal()),
+	getLanguage: () => 'nl',
+}))
+
 import { bookingWhen } from '../../src/services/cellFormatters.js'
 import { slotLabel, timeOfDay, timeRange } from '../../src/utils/bookingTime.js'
 
@@ -51,5 +56,9 @@ describe('slotLabel', () => {
 
 	it('is empty without a start', () => {
 		expect(slotLabel(null, end, 'nl-NL')).toBe('')
+	})
+
+	it('writes the day in the Nextcloud language when no locale is given, not the browser\'s', () => {
+		expect(slotLabel(start, end)).toBe('Donderdag 8 oktober, 14:00 to 15:00')
 	})
 })

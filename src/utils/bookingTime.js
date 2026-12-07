@@ -9,7 +9,7 @@
  * @spec openspec/changes/screens-appointments-board/specs/appointment-booking/spec.md
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { getLanguage, translate as t } from '@nextcloud/l10n'
 
 /**
  * Parse an ISO date-time.
@@ -64,7 +64,9 @@ export function timeRange(start, end) {
  *
  * @param {unknown} start The start.
  * @param {unknown} end The end.
- * @param {string} [locale] The locale; the browser's when omitted.
+ * @param {string} [locale] The locale; the Nextcloud language when omitted, so a
+ *   Dutch account reads Dutch days in any browser (the browser's own language
+ *   wrote "Tuesday, December 8" in the Dutch reschedule dialog).
  * @return {string} The slot, or '' without a start.
  * @spec openspec/changes/screens-appointments-board/specs/appointment-booking/spec.md
  */
@@ -73,6 +75,6 @@ export function slotLabel(start, end, locale) {
 	if (date === null) {
 		return ''
 	}
-	const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+	const day = new Intl.DateTimeFormat(locale || getLanguage(), { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
 	return day.charAt(0).toUpperCase() + day.slice(1) + ', ' + timeRange(start, end)
 }
