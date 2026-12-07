@@ -87,7 +87,7 @@
           },
           "cancellationPolicy": {
             "x-enum-labels": {
-              "free": "Free",
+              "free": "Free to cancel",
               "charge-deposit": "Charge deposit",
               "always-charge": "Always charge"
             }
