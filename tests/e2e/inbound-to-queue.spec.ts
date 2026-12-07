@@ -14,9 +14,15 @@
  */
 import type { Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request, test } from '@playwright/test'
 import { createHmac } from 'crypto'
+import { resolveBaseUrl } from './base-url.ts'
 import { gotoAppRoute, openApp } from './helpers/pipelinq.ts'
+
+const ADMIN = {
+	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+}
 
 const STAMP = Date.now()
 const OBJECTS = '/index.php/apps/openregister/api/objects/pipelinq'
@@ -114,32 +120,30 @@ async function ticketsOn(page: Page, threadKey: string): Promise<Array<Record<st
 }
 
 /**
- * Call an OCS provisioning route from inside the page as the signed-in admin.
+ * Call a provisioning (OCS) route as the admin, with the admin's credentials
+ * on every request rather than the suite's browser session. Creating users
+ * and groups needs a password confirmed in the last 30 minutes; mid-suite the
+ * session's confirmation is older and Nextcloud answers 403.
  *
- * @param page   The page to run in.
  * @param method The HTTP verb.
- * @param url    The OCS url.
- * @param form   The form fields.
+ * @param url    The url.
+ * @param form   The form fields to send.
  *
- * @return The status.
+ * @return The HTTP status.
  */
-async function ocs(page: Page, method: string, url: string, form: Record<string, string> = {}): Promise<number> {
-	return await page.evaluate(
-		async ({ method, url, form }) => {
-			const res = await fetch(url, {
-				method,
-				headers: {
-					'OCS-APIRequest': 'true',
-					'Content-Type': 'application/x-www-form-urlencoded',
-					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
-				},
-				body: method === 'GET' ? undefined : new URLSearchParams(form).toString(),
-			})
-			return res.status
-		},
-		{ method, url, form },
-	)
+async function ocs(method: string, url: string, form: Record<string, string> = {}): Promise<number> {
+	const admin = await request.newContext({
+		baseURL: resolveBaseUrl(),
+		storageState: { cookies: [], origins: [] },
+		httpCredentials: { ...ADMIN, send: 'always' },
+		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+	})
+	try {
+		const res = await admin.fetch(url, { method, form: method === 'GET' ? undefined : form })
+		return res.status()
+	} finally {
+		await admin.dispose()
+	}
 }
 
 /** The messaging service account the instance had before this spec, restored afterwards. */
@@ -163,10 +167,10 @@ async function useMessagingAccount(page: Page): Promise<void> {
 
 	const userId = 'e2e-messaging-service'
 	const group = String(current.body.group ?? 'pipelinq-messaging-service')
-	await ocs(page, 'POST', '/ocs/v2.php/cloud/groups', { groupid: group })
-	await ocs(page, 'POST', '/ocs/v2.php/cloud/users', { userid: userId, password: `E2e-${STAMP}-Messaging!` })
-	await ocs(page, 'PUT', `/ocs/v2.php/cloud/users/${userId}/enable`)
-	expect(await ocs(page, 'POST', `/ocs/v2.php/cloud/users/${userId}/groups`, { groupid: group })).toBeLessThan(400)
+	await ocs('POST', '/ocs/v2.php/cloud/groups', { groupid: group })
+	await ocs('POST', '/ocs/v2.php/cloud/users', { userid: userId, password: `E2e-${STAMP}-Messaging!` })
+	await ocs('PUT', `/ocs/v2.php/cloud/users/${userId}/enable`)
+	expect(await ocs('POST', `/ocs/v2.php/cloud/users/${userId}/groups`, { groupid: group })).toBeLessThan(400)
 	const saved = await api(page, 'PUT', '/index.php/apps/pipelinq/api/messaging/service-account', { userId })
 	expect(saved.status, JSON.stringify(saved.body).slice(0, 300)).toBeLessThan(400)
 	expect(saved.body.usable, 'the messaging service account is usable').toBe(true)
