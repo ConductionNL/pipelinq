@@ -11310,6 +11310,16 @@
         "%n complaints": "%n complaints",
         "%n reports": "%n reports",
         "%n requests": "%n requests",
-        "%n tickets": "%n tickets"
+        "%n tickets": "%n tickets",
+        "Deadlines skip these days, as they skip the weekend.": "Deadlines skip these days, as they skip the weekend.",
+        "Add closing day": "Add closing day",
+        "National calendar": "National calendar",
+        "The Netherlands, official holidays": "The Netherlands, official holidays",
+        "No holidays or closing days in the coming twelve months.": "No holidays or closing days in the coming twelve months.",
+        "own closing day": "own closing day",
+        "national": "national",
+        "Remove the closing day \"{name}\"?": "Remove the closing day \"{name}\"?",
+        "The holiday calendar could not be loaded.": "The holiday calendar could not be loaded.",
+        "The holiday calendar could not be saved.": "The holiday calendar could not be saved."
     }
 }

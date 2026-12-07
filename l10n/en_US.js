@@ -594,7 +594,18 @@ OC.L10N.register(
         "The relationship types could not be saved.": "The relationship types could not be saved.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" cannot be removed: %n relationship uses it.","\"{name}\" cannot be removed: %n relationships use it."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" cannot be removed: %n relationship uses it.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it.",
+        "Holiday calendar": "Holiday calendar",
+        "Deadlines skip these days, as they skip the weekend.": "Deadlines skip these days, as they skip the weekend.",
+        "Add closing day": "Add closing day",
+        "National calendar": "National calendar",
+        "The Netherlands, official holidays": "The Netherlands, official holidays",
+        "No holidays or closing days in the coming twelve months.": "No holidays or closing days in the coming twelve months.",
+        "own closing day": "own closing day",
+        "national": "national",
+        "Remove the closing day \"{name}\"?": "Remove the closing day \"{name}\"?",
+        "The holiday calendar could not be loaded.": "The holiday calendar could not be loaded.",
+        "The holiday calendar could not be saved.": "The holiday calendar could not be saved."
     },
     "nplurals=2; plural=(n != 1);"
 )

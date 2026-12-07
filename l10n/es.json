@@ -180,7 +180,8 @@
         "confirmed": "confirmado",
         "unsubscribed": "dado de baja",
         "online": "en línea",
-        "Booking not found": "Reserva no encontrada"
+        "Booking not found": "Reserva no encontrada",
+        "national": "nacional"
     },
     "plurals": null
 }

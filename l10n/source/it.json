@@ -2645,7 +2645,17 @@
             "\"{name}\" non può essere rimosso: %n relazioni lo usano."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" non può essere rimosso: %n relazione lo usa.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" non può essere rimosso: %n relazioni lo usano.",
+        "Deadlines skip these days, as they skip the weekend.": "Le scadenze saltano questi giorni, come il fine settimana.",
+        "Add closing day": "Aggiungi giorno di chiusura",
+        "National calendar": "Calendario nazionale",
+        "The Netherlands, official holidays": "Paesi Bassi, festività ufficiali",
+        "No holidays or closing days in the coming twelve months.": "Nessuna festività o giorno di chiusura nei prossimi dodici mesi.",
+        "own closing day": "giorno di chiusura proprio",
+        "national": "nazionale",
+        "Remove the closing day \"{name}\"?": "Rimuovere il giorno di chiusura \"{name}\"?",
+        "The holiday calendar could not be loaded.": "Impossibile caricare il calendario delle festività.",
+        "The holiday calendar could not be saved.": "Impossibile salvare il calendario delle festività."
     },
     "plurals": null
 }

@@ -635,6 +635,7 @@
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
         "Booking not found": "Boeking niet gevonden",
-        "CRM figures": "CRM-cijfers"
+        "CRM figures": "CRM-cijfers",
+        "national": "nationaal"
     }
 }

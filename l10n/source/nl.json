@@ -11315,6 +11315,16 @@
         "quarter, {points} points": "kwartaal, {points} punten",
         "%n complaints": "%n klachten",
         "%n reports": "%n meldingen",
-        "%n requests": "%n verzoeken"
+        "%n requests": "%n verzoeken",
+        "Deadlines skip these days, as they skip the weekend.": "Termijnen slaan deze dagen over, net als het weekend.",
+        "Add closing day": "Sluitingsdag toevoegen",
+        "National calendar": "Nationale kalender",
+        "The Netherlands, official holidays": "Nederland, officiële feestdagen",
+        "No holidays or closing days in the coming twelve months.": "Geen feestdagen of sluitingsdagen in de komende twaalf maanden.",
+        "own closing day": "eigen sluitingsdag",
+        "national": "nationaal",
+        "Remove the closing day \"{name}\"?": "Sluitingsdag \"{name}\" verwijderen?",
+        "The holiday calendar could not be loaded.": "De feestdagenkalender kon niet worden geladen.",
+        "The holiday calendar could not be saved.": "De feestdagenkalender kon niet worden opgeslagen."
     }
 }

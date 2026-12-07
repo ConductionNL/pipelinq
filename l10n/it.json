@@ -181,7 +181,8 @@
         "waiting": "in attesa",
         "confirmed": "confermato",
         "unsubscribed": "disiscritto",
-        "Booking not found": "Prenotazione non trovata"
+        "Booking not found": "Prenotazione non trovata",
+        "national": "nazionale"
     },
     "plurals": null
 }
