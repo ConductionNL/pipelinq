@@ -1802,7 +1802,9 @@
 											"resolved": "success",
 											"closed": "success"
 										}
-									}
+									},
+									"enum": ["open", "closed", "reconciled"],
+									"enumLabels": {"open": "Open", "closed": "Closed", "reconciled": "Reconciled"}
 								},
 								{
 									"key": "priority",
