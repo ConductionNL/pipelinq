@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\PosCartRepricerInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -83,6 +84,9 @@ class PosCartController extends Controller {
 			return new JSONResponse($this->repricer->reprice(transactionId: $id));
 		} catch (OCSNotFoundException | OCSForbiddenException | OCSBadRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], self::STATUS[$e::class]);
+		} catch (DoesNotExistException $e) {
+			// An unknown sale id is the caller's mistake, not a server fault.
+			return new JSONResponse(['error' => 'Sale not found.'], Http::STATUS_NOT_FOUND);
 		}
 	}//end recalculate()
 }//end class

@@ -285,7 +285,7 @@ class QuoteSigningRequester {
 		}
 
 		if ($requestId === '') {
-			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'level' => $level]);
+			$this->logger->warning('Pipelinq: filinq did not take the signing request for a quote', ['quote' => $quoteId, 'signingLevel' => $level]);
 			throw new QuoteRefusedException(
 				message: $this->l10n->t('filinq did not take the signing request.'),
 				status: Http::STATUS_BAD_GATEWAY

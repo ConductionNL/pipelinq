@@ -35,6 +35,7 @@ use OCA\Pipelinq\Kernel\Contracts\AppointmentEmailServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\BookingServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -347,7 +348,15 @@ class BookingAdminController extends Controller {
 			return new JSONResponse($handler());
 		} catch (InvalidArgumentException $e) {
 			return $this->error(message: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
+		} catch (DoesNotExistException $e) {
+			// An unknown booking id is the caller's mistake, not a server fault.
+			return $this->error(message: $this->l10n->t('Booking not found'), status: Http::STATUS_NOT_FOUND);
 		} catch (Throwable $e) {
+			if ($e->getPrevious() instanceof DoesNotExistException) {
+				// The booking service wraps the lookup's not-found in a RuntimeException.
+				return $this->error(message: $this->l10n->t('Booking not found'), status: Http::STATUS_NOT_FOUND);
+			}
+
 			$this->logger->error('BookingAdminController::' . $label . ' failed', ['exception' => $e->getMessage()]);
 			return $this->error(message: $this->l10n->t('An unexpected error occurred'), status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
