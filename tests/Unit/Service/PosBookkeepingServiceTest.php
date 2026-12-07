@@ -40,7 +40,9 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\IntegrationDetector;
 use OCA\Pipelinq\Service\PosBookkeepingService;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -63,6 +65,13 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  * class-load time, so drift is a fatal before test 1, not a test failure.
  */
 class BookkeepingFakeObjectService extends ObjectService {
+	/**
+	 * When true, findAll() throws as an unavailable OpenRegister would.
+	 *
+	 * @var bool
+	 */
+	public bool $failFindAll = false;
+
 
 	/**
 	 * @var array<string, array<string, array<string, mixed>>>
@@ -125,6 +134,10 @@ class BookkeepingFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parent signature.
 	 */
 	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+		if ($this->failFindAll === true) {
+			throw new \RuntimeException('OpenRegister unavailable');
+		}
+
 		$filters = ($config['filters'] ?? []);
 		$schema = (string)($filters['schema'] ?? '');
 		return array_values($this->store[$schema] ?? []);
@@ -287,6 +300,13 @@ class PosBookkeepingServiceTest extends TestCase {
 	private array $emailsSent = [];
 
 	/**
+	 * When true, the mailer fails to send.
+	 *
+	 * @var bool
+	 */
+	private bool $mailFails = false;
+
+	/**
 	 * Whether the detector reports Shillinq as installed.
 	 *
 	 * @var bool
@@ -361,6 +381,10 @@ class PosBookkeepingServiceTest extends TestCase {
 		$mailer->method('createMessage')->willReturn($message);
 		$mailer->method('send')->willReturnCallback(
 			function () use (&$captured): array {
+				if ($this->mailFails === true) {
+					throw new \RuntimeException('SMTP down');
+				}
+
 				$this->emailsSent[] = $captured;
 				return [];
 			}
@@ -679,4 +703,138 @@ class PosBookkeepingServiceTest extends TestCase {
 		$this->shillinqInstalled = false;
 		$this->assertFalse(condition: $this->service->shouldDispatch());
 	}//end testShouldDispatchFollowsTheDetectedShillinq()
+
+	/**
+	 * generateZReport refuses a date that is not YYYY-MM-DD or not a real date.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportRejectsABadDate(): void {
+		foreach (['20-05-2026', '2026-13-45'] as $bad) {
+			try {
+				$this->service->generateZReport(reportDate: $bad);
+				$this->fail('Expected a bad request for ' . $bad);
+			} catch (OCSBadRequestException $e) {
+				$this->assertStringContainsString('YYYY-MM-DD', $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->objects->store['posZReport_schema'] ?? []);
+	}//end testGenerateZReportRejectsABadDate()
+
+	/**
+	 * Only confirmed/settled transactions on the terminal and day with a readable stamp count.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportSkipsTransactionsOutsideItsScope(): void {
+		$this->seedTransactions();
+		$rows = [
+			'draft' => ['status' => 'draft', 'terminalId' => 'kassa-01', 'settledAt' => '2026-05-20T10:00:00+00:00'],
+			'other-till' => ['status' => 'confirmed', 'terminalId' => 'kassa-02', 'settledAt' => '2026-05-20T10:00:00+00:00'],
+			'no-stamp' => ['status' => 'confirmed', 'terminalId' => 'kassa-01'],
+			'bad-stamp' => ['status' => 'confirmed', 'terminalId' => 'kassa-01', 'confirmedAt' => 'not a date'],
+		];
+		foreach ($rows as $id => $row) {
+			$this->objects->store['posTransaction_schema'][$id] = array_merge(['id' => $id, 'total' => 1000.0], $row);
+		}
+
+		$report = $this->service->generateZReport(reportDate: '2026-05-20', terminalId: 'kassa-01');
+
+		$this->assertSame(2, $report['transactionCount']);
+		$this->assertSame(351.00, $report['total']);
+	}//end testGenerateZReportSkipsTransactionsOutsideItsScope()
+
+	/**
+	 * An unreadable transaction store makes an empty draft report.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportOnAnUnreadableStoreIsEmpty(): void {
+		$this->seedTransactions();
+		$this->objects->failFindAll = true;
+
+		$report = $this->service->generateZReport(reportDate: '2026-05-20');
+
+		$this->assertSame(0, $report['transactionCount']);
+		$this->assertSame('draft', $report['status']);
+	}//end testGenerateZReportOnAnUnreadableStoreIsEmpty()
+
+	/**
+	 * Without a configured register the Z-report store is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRegisterIsNotFound(): void {
+		$this->appConfigStore['register'] = '';
+
+		$this->expectException(OCSNotFoundException::class);
+		$this->expectExceptionMessage('niet geconfigureerd');
+		$this->service->generateZReport(reportDate: '2026-05-20');
+	}//end testAnUnconfiguredRegisterIsNotFound()
+
+	/**
+	 * A max-attempts setting that is not a positive number falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testMaxAttemptsFallsBackToTheDefault(): void {
+		$this->appConfigStore['pos_eod.max_retry_attempts'] = ' 7 ';
+		$this->assertSame(7, $this->service->maxAttempts());
+		foreach (['abc', '0', '-3'] as $raw) {
+			$this->appConfigStore['pos_eod.max_retry_attempts'] = $raw;
+			$this->assertSame(PosBookkeepingService::DEFAULT_MAX_ATTEMPTS, $this->service->maxAttempts());
+		}
+	}//end testMaxAttemptsFallsBackToTheDefault()
+
+	/**
+	 * The settled stamp of an aggregate is the latest one, ignoring empty stamps in any position.
+	 *
+	 * @return void
+	 */
+	public function testAggregateKeepsTheLatestSettledStamp(): void {
+		$late = ['id' => 'a', 'settledAt' => '2026-05-20T15:00:00+00:00'];
+		$early = ['id' => 'b', 'settledAt' => '2026-05-20T09:00:00+00:00'];
+		$none = ['id' => 'c'];
+
+		$this->assertSame('2026-05-20T15:00:00+00:00', $this->service->aggregateTransactions(transactions: [$late, $none, $early])['settledAt']);
+		$this->assertSame('2026-05-20T15:00:00+00:00', $this->service->aggregateTransactions(transactions: [$none, $early, $late])['settledAt']);
+		$this->assertNull($this->service->aggregateTransactions(transactions: [$none])['settledAt']);
+	}//end testAggregateKeepsTheLatestSettledStamp()
+
+	/**
+	 * Reaching max attempts without an alert address fails the report but sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testMaxAttemptsWithoutAnAlertAddressSendsNothing(): void {
+		$this->appConfigStore['pos_eod.alert_email'] = '  ';
+		$this->asAdmin();
+		$this->webhooks->fail = true;
+		$this->seedZReport();
+		$this->objects->store['posZReport_schema']['zr-1']['bookkeepingAttempts'] = 4;
+
+		$result = $this->service->raiseJournalEntry('zr-1', 'boss');
+
+		$this->assertSame('failed', $result['bookkeepingStatus']);
+		$this->assertSame([], $this->emailsSent);
+	}//end testMaxAttemptsWithoutAnAlertAddressSendsNothing()
+
+	/**
+	 * A failing alert email does not stop the report from failing over.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAlertEmailIsSwallowed(): void {
+		$this->mailFails = true;
+		$this->asAdmin();
+		$this->webhooks->fail = true;
+		$this->seedZReport();
+		$this->objects->store['posZReport_schema']['zr-1']['bookkeepingAttempts'] = 4;
+
+		$result = $this->service->raiseJournalEntry('zr-1', 'boss');
+
+		$this->assertSame('failed', $result['bookkeepingStatus']);
+		$this->assertSame([], $this->emailsSent);
+	}//end testAFailingAlertEmailIsSwallowed()
 }//end class
