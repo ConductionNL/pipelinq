@@ -4985,7 +4985,7 @@
 						"content": {
 							"variant": "info",
 							"icon": "LockOutline",
-							"text": "Locked by {subject.@self.frozen.by} on {subject.@self.frozen.at|date}. Unlock it to make a change.",
+							"text": "Locked by {subject.@self.frozen.by|user} on {subject.@self.frozen.at|longdate:year} at {subject.@self.frozen.at|time}. Nobody can change or delete this ticket. Does something need to change after all? Unlock it first; the history shows who locked and unlocked it.",
 							"visibleWhen": {
 								"field": "@self.frozen",
 								"op": "notEmpty"

@@ -62,9 +62,14 @@ describe.each(PAGES)('$page', ({ page, schema, open, finished }) => {
 	it('shows a banner naming who locked the record, only while it is locked', () => {
 		const banner = config(page).widgets.find((w) => w.id === `${schema}-locked`)
 		expect(banner.type).toBe('banner')
-		expect(banner.content.text).toContain('{subject.@self.frozen.by}')
-		expect(banner.content.text).toContain('{subject.@self.frozen.at|date}')
-		expect(nl[banner.content.text]).toContain('Vergrendeld door {subject.@self.frozen.by}')
+		// The ticket banner follows board PqTicketLocked: the locker's display name, date and time.
+		expect(banner.content.text).toMatch(/\{subject\.@self\.frozen\.by(\|user)?\}/)
+		expect(banner.content.text).toMatch(/\{subject\.@self\.frozen\.at\|(date|longdate:year)\}/)
+		expect(nl[banner.content.text]).toMatch(/^Vergrendeld door \{subject\.@self\.frozen\.by(\|user)?\}/)
+		if (schema === 'ticket') {
+			expect(banner.content.text).toContain('{subject.@self.frozen.by|user}')
+			expect(nl[banner.content.text]).toContain('Niemand kan dit ticket wijzigen of verwijderen.')
+		}
 		expect(visible(banner.visibleWhen, { '@self': { frozen } })).toBe(true)
 		expect(visible(banner.visibleWhen, { '@self': {} })).toBe(false)
 
