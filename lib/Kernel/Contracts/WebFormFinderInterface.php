@@ -46,7 +46,7 @@ interface WebFormFinderInterface {
 	 *
 	 * @throws RuntimeException When the register or webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
 	public function publishedByFormsFormId(int $formsFormId): ?array;
 
@@ -55,7 +55,7 @@ interface WebFormFinderInterface {
 	 *
 	 * @return string The schema id.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function schemaId(): string;
 }//end interface

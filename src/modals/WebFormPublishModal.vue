@@ -8,7 +8,7 @@
   - there is a finding; saving runs the same check on the server again. The
   - logic lives in utils/webFormPublish.js.
   -
-  - @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+  - @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
   -->
 <template>
 	<CnDialog
@@ -78,17 +78,17 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		formTitle() {
 			return String(this.form?.title || '')
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		facts() {
 			return publishFacts(this.form)
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		canPublish() {
 			return this.form !== null && this.checked && this.findings.length === 0 && !this.publishing
 		},
@@ -102,7 +102,7 @@ export default {
 		/**
 		 * Read the form and run the check.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -123,7 +123,7 @@ export default {
 		/**
 		 * Save the form as published, then reload the page.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
 		 * @return {Promise<void>}
 		 */
 		async publish() {

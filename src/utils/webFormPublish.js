@@ -8,7 +8,7 @@
 // runs the same check on the server again (WebFormBindingListener), so a form
 // that changed in between is still refused.
 //
-// @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+// @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
 
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -18,7 +18,7 @@ import { webFormDestination, webFormSource } from '../services/webFormFormatters
 /**
  * The fields a form takes, as the panel lists them: "Name, E-mail, Your question (required)".
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {object} form The webForm.
  * @return {string} The fields, or '' when it maps none.
  */
@@ -51,7 +51,7 @@ function mappedFields(form) {
 /**
  * What the panel shows of the form, in the board's order: source, destination, fields, key.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {object} form The webForm.
  * @return {Array<{label: string, value: string}>} The facts that have a value.
  */
@@ -67,7 +67,7 @@ export function publishFacts(form) {
 /**
  * The findings as the panel lists them, one line each, the property first when there is one.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {Array<object>} findings The check's findings: `{ property, code, message }`.
  * @return {Array<{key: string, text: string}>} The lines.
  */
@@ -81,7 +81,7 @@ export function findingLines(findings) {
 /**
  * Ask the server what publishing the form would be refused for; nothing is saved.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {object} form The webForm, with its `id`.
  * @param {{post: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [url] Builds an app URL.
@@ -98,7 +98,7 @@ export async function checkForm(form, http = axios, url = generateUrl) {
 /**
  * Save the form as published; the server checks it again and refuses it on any finding.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {string} formId The webForm's id.
  * @param {{patch: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [url] Builds an app URL.
@@ -115,7 +115,7 @@ export async function publishForm(formId, http = axios, url = generateUrl) {
 /**
  * Read one website form; null when it cannot be read.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {string} formId The webForm's id.
  * @param {{get: (url: string) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [url] Builds an app URL.
@@ -133,7 +133,7 @@ export async function readWebForm(formId, http = axios, url = generateUrl) {
 /**
  * Why a publish was refused, as the server said it, or a general line.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  * @param {unknown} error The failed request.
  * @return {string} The reason.
  */

@@ -363,7 +363,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @return bool The `_rbac` flag every call passes.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
 	protected function rbac(): bool {
 		return false;
@@ -377,7 +377,7 @@ class ListObjectStore implements ConfiguredListObjectStoreInterface {
 	 *
 	 * @return mixed What the call returns.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
 	protected function guarded(callable $call): mixed {
 		return $call();
