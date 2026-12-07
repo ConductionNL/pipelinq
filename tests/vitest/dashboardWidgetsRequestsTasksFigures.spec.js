@@ -1,3 +1,4 @@
+import { flushPromises, mount } from '@vue/test-utils'
 // @vitest-environment jsdom
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,7 +14,6 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const stores = vi.hoisted(() => ({ registry: {} }))

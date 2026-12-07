@@ -46,7 +46,7 @@ export async function readWorklist(lens) {
 }
 
 /**
- * @param {*} value A stored date or date-time.
+ * @param {(string|null|undefined)} value A stored date or date-time.
  * @return {(Date|null)} The date, or null when there is none or it does not parse.
  */
 function readDate(value) {

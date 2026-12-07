@@ -6,7 +6,8 @@
 			{{ t('pipelinq', 'Loading…') }}
 		</p>
 		<dl v-else class="crm-figures__grid">
-			<div v-for="figure in figures"
+			<div
+				v-for="figure in figures"
 				:key="figure.id"
 				class="crm-figures__tile"
 				:data-testid="'crm-figure-' + figure.id">
@@ -33,6 +34,7 @@ import { getAnalyticsOverview, getCommercialOverview } from '../../services/dash
 import { formatMoney, formatNumber } from '../../services/localeUtils.js'
 import { objectsUrl } from '../../services/objectFetch.js'
 import { initializeStores } from '../../store/store.js'
+import listWidgetMixin from './listWidgetMixin.js'
 
 /** The period of the conversion figure and its comparison, as the board says ("kwartaal"). */
 const PERIOD = 'quarter'
@@ -103,19 +105,10 @@ async function countObjects(registry, type, params = {}) {
 export default {
 	name: 'CrmFiguresWidget',
 
-	props: {
-		/**
-		 * Widget heading, supplied by the mount; the widget chrome draws it.
-		 */
-		title: {
-			type: String,
-			default: '',
-		},
-	},
+	mixins: [listWidgetMixin],
 
 	data() {
 		return {
-			loading: false,
 			clients: null,
 			newClients: null,
 			newLeads: null,
@@ -166,13 +159,9 @@ export default {
 		},
 	},
 
-	async mounted() {
-		await this.fetchData()
-	},
-
 	methods: {
 		/**
-		 * @param {*} value A figure.
+		 * @param {(number|string|null|undefined)} value A figure.
 		 * @return {boolean} True when it is a finite number.
 		 */
 		isNumber(value) {
@@ -180,7 +169,7 @@ export default {
 		},
 
 		/**
-		 * @param {*} value A count.
+		 * @param {(number|string|null|undefined)} value A count.
 		 * @return {string} The count in the reader's notation, or a dash.
 		 */
 		count(value) {
@@ -188,7 +177,7 @@ export default {
 		},
 
 		/**
-		 * @param {*} value An amount.
+		 * @param {(number|string|null|undefined)} value An amount.
 		 * @return {string} The amount in the reporting currency, or a dash.
 		 */
 		money(value) {
