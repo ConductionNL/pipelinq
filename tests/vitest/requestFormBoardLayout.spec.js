@@ -180,7 +180,13 @@ describe('RequestForm board layout', () => {
 	it('names the priority and the status, not their stored values', async () => {
 		const wrapper = await mountForm({ boardLayout: true })
 		const priority = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('ariaLabelCombobox') === 'Priority')
-		expect(priority.props('getOptionLabel')('normal')).toBe('Normal')
+		// NcSelect draws an option's `label`, so the options carry it and
+		// `reduce` keeps the stored code in the form (see readableValues.spec.js).
+		expect(priority.props('options')).toContainEqual({ value: 'normal', label: 'Normal' })
+		const status = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('ariaLabelCombobox') === 'Status')
+		if (status) {
+			expect(status.props('options').every((o) => typeof o.label === 'string' && o.label !== o.value)).toBe(true)
+		}
 	})
 
 	it('does not call the subject missing before anyone typed in it', async () => {

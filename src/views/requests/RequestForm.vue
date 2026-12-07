@@ -64,8 +64,8 @@
 				<label>{{ t('pipelinq', 'Status') }}</label>
 				<NcSelect
 					v-model="form.status"
-					:options="availableStatuses"
-					:getOptionLabel="getStatusLabel"
+					:options="statusOptions"
+					:reduce="(o) => o.value"
 					:aria-label-combobox="t('pipelinq', 'Status')"
 					labelOutside
 					:clearable="false"
@@ -76,7 +76,7 @@
 				<NcSelect
 					v-model="form.priority"
 					:options="priorityOptions"
-					:getOptionLabel="getPriorityLabel"
+					:reduce="(o) => o.value"
 					:aria-label-combobox="t('pipelinq', 'Priority')"
 					labelOutside
 					:clearable="false"
@@ -474,7 +474,9 @@ export default {
 			 */
 			fieldIdBase: `request-form-${Math.random().toString(36).slice(2, 8)}`,
 
-			priorityOptions: ['low', 'normal', 'high', 'urgent'],
+			// Value and label pairs: NcSelect draws an option's `label`, and a
+			// bare code would read as the code ("normal").
+			priorityOptions: ['low', 'normal', 'high', 'urgent'].map((value) => ({ value, label: getPriorityLabel(value) })),
 
 			// Inline-create plumbing. `resolveCreate` is the promise resolver
 			// CnResourceSelect is awaiting: the picker hands control to a full
@@ -619,6 +621,16 @@ export default {
 			if (!this.isEdit) return ['new']
 			const current = this.request.status || 'new'
 			return [current, ...getAllowedTransitions(current)]
+		},
+
+		/**
+		 * The statuses as value and label pairs for the Status select.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/specs/request-management/spec.md
+		 */
+		statusOptions() {
+			return this.availableStatuses.map((value) => ({ value, label: getStatusLabel(value) }))
 		},
 
 		/**
@@ -923,12 +935,6 @@ export default {
 				this.placeOnFirstOpenStage(defaultPipeline)
 			}
 		},
-
-		/**
-		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-46
-		 */
-		getPriorityLabel,
-		getStatusLabel,
 
 		/**
 		 * @param {string} value The typed subject.
