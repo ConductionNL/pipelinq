@@ -11315,6 +11315,26 @@
         "quarter, {points} points": "kwartaal, {points} punten",
         "%n complaints": "%n klachten",
         "%n reports": "%n meldingen",
-        "%n requests": "%n verzoeken"
+        "%n requests": "%n verzoeken",
+        "_%n day overdue_::_%n days overdue_": [
+            "%n dag te laat",
+            "%n dagen te laat"
+        ],
+        "_%n day left_::_%n days left_": [
+            "nog %n dag",
+            "nog %n dagen"
+        ],
+        "_%n hour overdue_::_%n hours overdue_": [
+            "%n uur te laat",
+            "%n uur te laat"
+        ],
+        "_%n new this week_::_%n new this week_": [
+            "%n nieuw deze week",
+            "%n nieuw deze week"
+        ],
+        "_quarter, {points} point_::_quarter, {points} points_": [
+            "kwartaal, {points} punt",
+            "kwartaal, {points} punten"
+        ]
     }
 }
