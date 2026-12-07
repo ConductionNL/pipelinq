@@ -11189,6 +11189,7 @@
         "{share}%, was {previous}%": "{share}%, was {previous}%",
         "Contacts per channel": "Contacts per channel",
         "Every channel keeps its colour in every chart": "Every channel keeps its colour in every chart",
-        "yesterday {time}": "yesterday {time}"
+        "yesterday {time}": "yesterday {time}",
+        "No contact moments with this ticket yet.": "No contact moments with this ticket yet."
     }
 }
