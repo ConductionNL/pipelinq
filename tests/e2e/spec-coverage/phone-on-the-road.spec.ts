@@ -200,8 +200,8 @@ test('lead detail and the board do not scroll sideways at phone width', async ({
 	)
 	if (lead) {
 		await gotoAppRoute(page, `/leads/${lead}`)
-		// Board PqLead keeps Log contact moment, Send reminder and Record
-		// acceptance on the header and puts Log a visit under its More menu.
+		// Board PqLead keeps Log contact, Close as won and Close as lost on
+		// the header and puts Log a visit under its More menu.
 		await openActionsOverflow(page)
 		await expect(page.getByRole('menuitem', { name: 'Log a visit' })).toBeVisible({
 			timeout: 20000,
