@@ -4797,9 +4797,9 @@
 					}
 				],
 				"columns": [
-					"ticketType",
+					{ "key": "ticketType", "label": "Type", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "request": "primary", "complaint": "primary", "melding": "primary", "interaction": "primary" } } },
 					"title",
-					"status",
+					{ "key": "status", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "new": "primary", "in_progress": "purple", "awaiting_customer": "warning", "resolved": "success", "completed": "success", "rejected": "error", "converted": "teal", "closed": "default" } } },
 					"priority",
 					"channel",
 					"direction",
