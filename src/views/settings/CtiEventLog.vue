@@ -8,14 +8,20 @@
   - @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-5.6
   -->
 <template>
-	<NcSettingsSection
-		:name="t('pipelinq', 'CTI webhook event log')"
-		:description="
-			t(
-				'pipelinq',
-				'Last 30 days of inbound webhook events grouped by platform.',
-			)
-		">
+	<!-- Board PqAdminConnections draws the webhook log inside the CTI card:
+	     embedded, it is a sub-part with its own heading, not a section. -->
+	<component
+		:is="rootComponent"
+		v-bind="rootProps"
+		data-testid="cti-event-log">
+		<template v-if="embedded">
+			<h3 id="cti-event-log-heading" class="cti-event-log__heading">
+				{{ heading }}
+			</h3>
+			<p class="cti-event-log__description">
+				{{ description }}
+			</p>
+		</template>
 		<div class="cti-event-log__filters">
 			<NcSelect
 				v-model="filters.platform"
@@ -89,7 +95,7 @@
 		<p class="cti-event-log__note">
 			{{ t('pipelinq', 'Showing events from the last 30 days.') }}
 		</p>
-	</NcSettingsSection>
+	</component>
 </template>
 
 <script>
@@ -116,6 +122,17 @@ export default {
 		NcSettingsSection,
 	},
 
+	props: {
+		/**
+		 * Render inside the CTI integration card (board PqAdminConnections)
+		 * instead of as a settings section of its own.
+		 */
+		embedded: {
+			type: Boolean,
+			default: false,
+		},
+	},
+
 	data() {
 		return {
 			events: [],
@@ -129,6 +146,42 @@ export default {
 	},
 
 	computed: {
+		heading() {
+			return t('pipelinq', 'CTI webhook event log')
+		},
+
+		description() {
+			return t(
+				'pipelinq',
+				'Last 30 days of inbound webhook events grouped by platform.',
+			)
+		},
+
+		/**
+		 * The root's attributes: a labelled sub-part inside the CTI card when
+		 * embedded, otherwise the settings section's name and description.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {object} Props or attributes for the root element.
+		 */
+		rootComponent() {
+			return this.embedded ? 'section' : NcSettingsSection
+		},
+
+		rootProps() {
+			if (this.embedded) {
+				return {
+					class: 'cti-event-log cti-event-log--embedded',
+					'aria-labelledby': 'cti-event-log-heading',
+				}
+			}
+			return {
+				class: 'cti-event-log',
+				name: this.heading,
+				description: this.description,
+			}
+		},
+
 		platformOptions() {
 			return ['callvoip', 'ringcentral', 'asterisk'].map((value) => ({
 				value,
@@ -198,6 +251,23 @@ export default {
 </script>
 
 <style scoped>
+.cti-event-log--embedded {
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-border);
+}
+
+.cti-event-log__heading {
+	margin: 0 0 4px;
+	font-size: 16px;
+	font-weight: bold;
+}
+
+.cti-event-log__description {
+	margin: 0 0 12px;
+	color: var(--color-text-maxcontrast);
+}
+
 .cti-event-log__filters {
 	display: flex;
 	flex-wrap: wrap;

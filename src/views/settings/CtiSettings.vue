@@ -86,6 +86,9 @@
 				{{ status }}
 			</p>
 		</form>
+		<!-- The card's foot: board PqAdminConnections draws the webhook log
+		     here, inside the CTI card. -->
+		<slot />
 	</NcSettingsSection>
 </template>
 
