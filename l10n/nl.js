@@ -10996,7 +10996,8 @@ OC.L10N.register(
         "via the website": "via de website",
         "online": "online",
         "at the counter": "aan de balie",
-        "by letter": "per brief"
+        "by letter": "per brief",
+        "Medium (risk level)": "Midden"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2495,7 +2495,8 @@ OC.L10N.register(
         "via the website": "a través del sitio web",
         "online": "en línea",
         "at the counter": "en el mostrador",
-        "by letter": "por carta"
+        "by letter": "por carta",
+        "Medium (risk level)": "Medio"
     },
     "nplurals=2; plural=(n != 1);"
 )

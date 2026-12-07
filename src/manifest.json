@@ -2205,7 +2205,7 @@
 						"widget": "badge",
 						"widgetProps": { "colorMap": { "high": "error", "medium": "warning", "low": "success" } },
 						"enum": ["low", "medium", "high"],
-						"enumLabels": { "low": "Low", "medium": "Medium", "high": "High" }
+						"enumLabels": { "low": "Low", "medium": "Medium (risk level)", "high": "High" }
 					}
 				],
 				"sidebar": {

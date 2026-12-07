@@ -383,7 +383,8 @@ OC.L10N.register(
         "_{points} point is {amount}_::_{points} points is {amount}_": ["{points} point is {amount}","{points} points is {amount}"],
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."],
         "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
-        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} resident, business or contact","{count} residents, businesses and contacts"]
+        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} resident, business or contact","{count} residents, businesses and contacts"],
+        "Medium (risk level)": "Medium"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -579,7 +579,8 @@ OC.L10N.register(
         "waiting": "waiting",
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
-        "undeliverable": "undeliverable"
+        "undeliverable": "undeliverable",
+        "Medium (risk level)": "Medium"
     },
     "nplurals=2; plural=(n != 1);"
 )
