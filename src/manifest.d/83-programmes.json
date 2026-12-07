@@ -52,7 +52,9 @@
 								"onHold": "warning",
 								"closed": "default"
 							}
-						}
+						},
+						"enum": ["planned", "active", "onHold", "closed"],
+						"enumLabels": {"planned": "Planned", "active": "Active", "onHold": "On hold", "closed": "Closed"}
 					}
 				],
 				"quickFilters": [

@@ -2478,7 +2478,16 @@ OC.L10N.register(
         "waiting": "en espera",
         "confirmed": "confirmado",
         "unsubscribed": "dado de baja",
-        "undeliverable": "no entregable"
+        "undeliverable": "no entregable",
+        "Per channel, versus the period before": "Por canal, frente al periodo anterior",
+        "Handling time": "Tiempo de gestión",
+        "Resolved first time": "Resuelto a la primera",
+        "SLA met": "SLA cumplido",
+        "Share": "Proporción",
+        "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Cada columna se puede ordenar. Un canal cuya proporción cambió más de 5 puntos porcentuales aparece resaltado.",
+        "{share}%, was {previous}%": "{share} %, antes {previous} %",
+        "Contacts per channel": "Contactos por canal",
+        "Every channel keeps its colour in every chart": "Cada canal mantiene su color en todos los gráficos"
     },
     "nplurals=2; plural=(n != 1);"
 )

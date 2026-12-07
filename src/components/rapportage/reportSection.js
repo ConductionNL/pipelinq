@@ -64,13 +64,14 @@ export const reportSectionMixin = {
 		 * Read one rapportage endpoint for the section's period.
 		 *
 		 * @param {string} path The endpoint under `/api/rapportage/`, such as `channels`.
+		 * @param {object} params Parameters beside the period, such as a granularity.
 		 * @return {Promise<object>} The response body.
 		 */
-		async reportData(path) {
+		async reportData(path, params = {}) {
 			const { data } = await axios.get(
 				generateUrl('/apps/pipelinq/api/rapportage/' + path),
 				{
-					params: { period: this.effectivePeriod },
+					params: { period: this.effectivePeriod, ...params },
 				},
 			)
 			return data
@@ -81,15 +82,16 @@ export const reportSectionMixin = {
 		 * spinner meanwhile; a failure leaves the property an empty list.
 		 *
 		 * @param {string} key The data property to fill.
-		 * @param {function(): Promise<Array<object>>} read Resolves to the new value.
+		 * @param {function(): Promise<Array<object>|object>} read Resolves to the new value.
+		 * @param {Array<object>|object} onFailure What the property holds when the read fails.
 		 * @return {Promise<void>}
 		 */
-		async loadInto(key, read) {
+		async loadInto(key, read, onFailure = []) {
 			this.loading = true
 			try {
 				this[key] = await read()
 			} catch {
-				this[key] = []
+				this[key] = onFailure
 			} finally {
 				this.loading = false
 			}
