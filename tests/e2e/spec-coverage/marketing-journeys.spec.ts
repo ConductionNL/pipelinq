@@ -64,6 +64,19 @@ const AUDIENCE_SLUGS = [
 ]
 
 /** The eight derived fields the signal catalogue publishes. */
+// The sources WeeklyReviewService::SOURCES reads, in its order.
+const REVIEW_SOURCES = [
+	'blast',
+	'touchpoint',
+	'socialPublication',
+	'searchQueryDaily',
+	'watchEvent',
+]
+
+// A Monday no example set stores a review for, so composing it adds one
+// object this spec removes again and never replaces a set's own review.
+const COMPOSED_WEEK = '2001-01-01'
+
 const SIGNAL_FIELDS = [
 	'shillinqRecognisedRevenue',
 	'shillinqValueTier',
@@ -279,14 +292,21 @@ test.describe('Weekly review', () => {
 				.or(page.getByTestId('weekly-review-empty')),
 		).toBeVisible({ timeout: 15000 })
 
-		// This instance holds no watch events and no Search Console rows, so
-		// the review names them. It never reports them as zero: an empty week
-		// and an unconnected source render as the same missing line, and only
-		// one of the two is a result.
-		await expect(page.getByTestId('weekly-review-degraded')).toContainText(
-			'watchEvent',
-			{ timeout: 15000 },
-		)
+		// The page names exactly what the review it shows calls degraded. Which
+		// sources that is depends on the instance: a bare install holds no
+		// watch events, an example-set install holds a stored review that names
+		// its own gap. Either way the page never turns a named gap into a zero.
+		const shown = await api(page, 'GET', `${APP}/api/weekly-review`)
+		expect(shown.status, shown.text).toBe(200)
+		const degraded: string[] = shown.json?.degraded ?? []
+		const notice = page.getByTestId('weekly-review-degraded')
+		if (degraded.length === 0) {
+			await expect(notice).toHaveCount(0)
+		} else {
+			for (const name of degraded) {
+				await expect(notice).toContainText(name, { timeout: 15000 })
+			}
+		}
 		await assertNoHardError(page)
 	})
 
@@ -316,8 +336,32 @@ test.describe('Weekly review', () => {
 
 		// A source this instance holds nothing for is NAMED. It is never
 		// reported as a zero: "0 competitor moves" on an instance with no
-		// watches configured is a number a reader believes.
-		expect(res.json?.degraded).toContain('watchEvent')
-		expect(res.json?.sources).toContain('watchEvent')
+		// watches configured is a number a reader believes. The shown review
+		// may be one an example set stored, so compose one here (a week no set
+		// stores) and hold its `degraded` against what the register holds.
+		const composed = await api(
+			page,
+			'POST',
+			`${APP}/api/weekly-review/generate`,
+			{ weekStarting: COMPOSED_WEEK },
+		)
+		expect(composed.status, composed.text).toBe(200)
+		try {
+			expect(composed.json?.sources).toEqual(REVIEW_SOURCES)
+			for (const source of REVIEW_SOURCES) {
+				const held = await api(page, 'GET', `${OR}/${source}?_limit=1`)
+				expect(held.status, held.text).toBe(200)
+				const empty = Number(held.json?.total ?? 0) === 0
+				expect(
+					composed.json?.degraded?.includes(source),
+					`${source}: ${empty ? 'holds nothing, so it must be named' : 'holds data, so it must not be named'}`,
+				).toBe(empty)
+			}
+		} finally {
+			const id = idOf(composed.json)
+			if (id !== '') {
+				await api(page, 'DELETE', `${OR}/weeklyReview/${id}`)
+			}
+		}
 	})
 })
