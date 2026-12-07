@@ -7,6 +7,9 @@
                 "version": "1.15.0",
                 "properties": {
                     "outcome": {
+                        "type": "string",
+                        "title": "Outcome",
+                        "description": "Disposition of a contactmoment interaction.",
                         "enum": ["handled", "transferred", "callbackRequest", "followUpAction", "resolved", "referred", "escalated"],
                         "x-enum-labels": {
                             "handled": "Handled",
