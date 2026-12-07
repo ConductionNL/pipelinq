@@ -165,7 +165,7 @@ class ListPublicController extends Controller {
 		}
 
 		return new JSONResponse(
-			['message' => $this->l10n->t('Check your inbox. We sent you a link to confirm.')],
+			['message' => $this->l10n->t('We have sent a confirmation mail to the address you entered. Click the link in it to complete your sign-up.')],
 			Http::STATUS_ACCEPTED
 		);
 	}//end subscribeAnswer()
@@ -203,9 +203,9 @@ class ListPublicController extends Controller {
 		$listName = (string)(($result['list']['name'] ?? ''));
 		return $this->page(
 			text: new ListPageText(
-				title: $this->l10n->t('You are subscribed'),
-				heading: $this->l10n->t('You are subscribed'),
-				body: $this->l10n->t('You will receive %s from now on. Every message carries a link to stop.', [$listName]),
+				title: $this->l10n->t('Your sign-up is confirmed'),
+				heading: $this->l10n->t('Your sign-up is confirmed'),
+				body: $this->l10n->t('From now on you receive %s. You can unsubscribe through the link at the bottom of every message.', [$listName]),
 				form: '',
 			)
 		);
@@ -245,7 +245,7 @@ class ListPublicController extends Controller {
 		$action = $this->escape(value: $this->request->getRequestUri());
 		$form = '<form method="post" action="' . $action . '">'
 			. '<button type="submit" name="confirmed" value="1">'
-			. $this->escape(value: $this->l10n->t('Unsubscribe me'))
+			. $this->escape(value: $this->l10n->t('Yes, unsubscribe me'))
 			. '</button>'
 			. '<label><input type="checkbox" name="global" value="1"> '
 			. $this->escape(value: $this->l10n->t('Also stop every other list from this sender'))
@@ -256,7 +256,7 @@ class ListPublicController extends Controller {
 			text: new ListPageText(
 				title: $this->l10n->t('Unsubscribe'),
 				heading: $this->l10n->t('Unsubscribe from %s', [$listName]),
-				body: $this->l10n->t('You are about to stop receiving this list. Nothing has changed yet.'),
+				body: $this->l10n->t('Do you no longer want to receive messages from this list?'),
 				form: $form,
 			)
 		);
@@ -394,7 +394,9 @@ class ListPublicController extends Controller {
 			text: new ListPageText(
 				title: $this->l10n->t('Link expired'),
 				heading: $this->l10n->t('This link no longer works'),
-				body: $this->l10n->t('It may have been used already, or it may be too old. Ask for a new one from any message you received.'),
+				body: $this->l10n->t(
+					'The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.'
+				),
 				form: '',
 			),
 			status: Http::STATUS_GONE,
