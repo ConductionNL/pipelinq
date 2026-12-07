@@ -12422,9 +12422,11 @@
 						"content": {
 							"register": "pipelinq",
 							"schema": "lead",
+							"_pipelineNote": "REQ-MW-200: the page's Pipeline filter narrows My leads too; unset, the optional token drops the key and every pipeline shows.",
 							"filter": {
 								"assignee": "@me",
-								"status": "open"
+								"status": "open",
+								"pipeline": "@workspace.pipeline?"
 							},
 							"sort": {
 								"field": "expectedCloseDate",

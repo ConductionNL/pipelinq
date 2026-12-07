@@ -290,7 +290,8 @@ test('type, priority and pipeline read Filters (3), and Clear filters lists ever
 	await closeFilters(page)
 
 	await expect(filtersButton(page)).toHaveText('Filters (3)')
-	await expect(listed(page, TITLE.salesLead)).toHaveCount(1)
+	// On the Leads lens a lead stands in its group and in My leads.
+	await expect(listed(page, TITLE.salesLead).first()).toBeVisible()
 	await expect(listed(page, TITLE.otherLead)).toHaveCount(0)
 	await expect(listed(page, TITLE.urgent)).toHaveCount(0)
 
@@ -303,4 +304,223 @@ test('type, priority and pipeline read Filters (3), and Clear filters lists ever
 	for (const title of Object.values(TITLE)) {
 		await expect(listed(page, title), title).toHaveCount(1)
 	}
+})
+
+/**
+ * The Saved views panel on the side.
+ *
+ * @param page The page.
+ */
+function savedViews(page: Page): Locator {
+	return widget(page, 'my-saved-views')
+}
+
+/**
+ * Store the current filters under a name through Save view.
+ *
+ * @param page The page.
+ * @param name The view's name.
+ */
+async function saveView(page: Page, name: string): Promise<void> {
+	const panel = savedViews(page)
+	await panel.getByTestId('cn-saved-views-save').click()
+	await panel.getByRole('textbox').fill(name)
+	await panel.getByRole('button', { name: 'Save', exact: true }).click()
+	await expect(panel.getByTestId('cn-saved-views-apply').filter({ hasText: name })).toBeVisible()
+}
+
+/**
+ * @e2e my-work::save-the-current-filters
+ */
+test('urgent tickets saved as a view stand in Saved views with their count', async ({ page }) => {
+	await openMyWork(page)
+	await expect(savedViews(page).getByTestId('cn-saved-views-empty')).toBeVisible()
+	await page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: /^Tickets/ }).click()
+	await pick(page, 'Priority', 'Urgent')
+	await closeFilters(page)
+	await expect(listed(page, TITLE.high)).toHaveCount(0)
+
+	await saveView(page, 'Urgent tickets')
+	// One urgent ticket is Nell's: the view counts it.
+	await expect(savedViews(page).getByTestId('cn-saved-views-apply').filter({ hasText: 'Urgent tickets' })).toHaveText('Urgent tickets (1)')
+	await expect(savedViews(page).getByTestId('cn-saved-views-empty')).toHaveCount(0)
+})
+
+/**
+ * @e2e my-work::apply-a-saved-view
+ */
+test('clicking a saved view applies every filter it stored', async ({ page }) => {
+	await openMyWork(page)
+	// A fresh page shows everything.
+	await expect(listed(page, TITLE.high)).toHaveCount(1)
+	await expect(listed(page, TITLE.salesLead)).toHaveCount(1)
+
+	await savedViews(page).getByTestId('cn-saved-views-apply').filter({ hasText: 'Urgent tickets' }).click()
+
+	await expect(page.getByRole('radiogroup', { name: 'Show' }).getByRole('radio', { name: /^Tickets/ })).toHaveAttribute('aria-checked', 'true')
+	await expect(filtersButton(page)).toHaveText(/Filters \(\d\)/)
+	await expect(listed(page, TITLE.urgent)).toHaveCount(1)
+	for (const title of [TITLE.high, TITLE.normal, TITLE.low, TITLE.salesLead, TITLE.otherLead, TITLE.followUp]) {
+		await expect(listed(page, title), title).toHaveCount(0)
+	}
+})
+
+/**
+ * @e2e my-work::saved-views-survive-a-new-session
+ */
+test('two saved views are still listed after signing out and in again', async ({ page, browser }) => {
+	await openMyWork(page)
+	await pick(page, 'Pipeline', PIPELINE.sales)
+	await closeFilters(page)
+	await saveView(page, 'Sales leads')
+
+	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const again = await context.newPage()
+	await openMyWork(again)
+	const names = savedViews(again).getByTestId('cn-saved-views-apply')
+	await expect(names.filter({ hasText: 'Urgent tickets' })).toHaveCount(1)
+	await expect(names.filter({ hasText: 'Sales leads' })).toHaveCount(1)
+	await context.close()
+})
+
+/**
+ * @e2e my-work::delete-a-saved-view
+ */
+test('a saved view deleted and confirmed is gone from Saved views', async ({ page }) => {
+	await openMyWork(page)
+	const panel = savedViews(page)
+	await expect(panel.getByTestId('cn-saved-views-apply').filter({ hasText: 'Sales leads' })).toHaveCount(1)
+
+	await panel.getByRole('button', { name: 'Delete Sales leads' }).click()
+	// The panel asks in place before it deletes.
+	await expect(panel).toContainText('Delete "Sales leads"?')
+	await expect(panel.getByTestId('cn-saved-views-apply').filter({ hasText: 'Sales leads' })).toHaveCount(0)
+	await panel.getByRole('button', { name: 'Delete', exact: true }).click()
+
+	await expect(panel.getByTestId('cn-saved-views-apply').filter({ hasText: 'Sales leads' })).toHaveCount(0)
+	await expect(panel.getByTestId('cn-saved-views-apply').filter({ hasText: 'Urgent tickets' })).toHaveCount(1)
+	await page.reload()
+	await expect(savedViews(page).getByTestId('cn-saved-views-apply').filter({ hasText: 'Urgent tickets' })).toHaveCount(1)
+	await expect(savedViews(page).getByTestId('cn-saved-views-apply').filter({ hasText: 'Sales leads' })).toHaveCount(0)
+})
+
+/**
+ * Open Arrange page from the Actions menu.
+ *
+ * @param page The page.
+ */
+async function openArrange(page: Page): Promise<Locator> {
+	await page.getByRole('button', { name: 'Actions' }).first().click()
+	await page.getByRole('menuitem', { name: 'Arrange page' }).click()
+	const panel = page.getByTestId('cn-dashboard-layout-panel')
+	await expect(panel.getByRole('heading', { name: 'Arrange this page' })).toBeVisible()
+	return panel
+}
+
+/**
+ * The widget ids of My work in the order the page draws them, top to bottom.
+ *
+ * @param page The page.
+ */
+async function drawnOrder(page: Page): Promise<string[]> {
+	return page.locator('[data-cn-widget-id]').evaluateAll(els => els
+		.filter(el => (el as HTMLElement).offsetParent !== null)
+		.map(el => ({ id: el.getAttribute('data-cn-widget-id') ?? '', top: el.getBoundingClientRect().top }))
+		.sort((a, b) => a.top - b.top)
+		.map(entry => entry.id))
+}
+
+/**
+ * @e2e my-work::hide-a-section
+ */
+test('Recent activity switched off in Arrange page is gone, also after a reload', async ({ page }) => {
+	await openMyWork(page)
+	await expect(widget(page, 'my-activity')).toBeVisible()
+
+	const panel = await openArrange(page)
+	await panel.getByTestId('cn-dashboard-layout-panel-check-my-activity').uncheck()
+	await expect(panel.getByTestId('cn-dashboard-layout-panel-item-my-activity')).toContainText('Hidden')
+	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+
+	await expect(widget(page, 'my-activity')).toHaveCount(0)
+	await page.reload()
+	await expect(widget(page, 'my-answer-today')).toBeVisible({ timeout: 30_000 })
+	await expect(widget(page, 'my-activity')).toHaveCount(0)
+})
+
+/**
+ * @e2e my-work::move-a-section-up
+ */
+test('Upcoming meetings moved to the top stands above the work list, also after a reload', async ({ page }) => {
+	await openMyWork(page)
+	await expect(widget(page, 'my-meetings')).toBeVisible()
+	const before = await drawnOrder(page)
+	expect(before.indexOf('my-meetings')).toBeGreaterThan(before.indexOf('my-answer-today'))
+
+	const panel = await openArrange(page)
+	const handle = panel.getByTestId('cn-dashboard-layout-panel-handle-my-meetings')
+	await handle.focus()
+	for (let step = 0; step < 20; step++) {
+		await handle.press('ArrowUp')
+	}
+	await expect(panel.getByTestId('cn-dashboard-layout-panel-live')).toContainText('position 1 of')
+	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+
+	await expect.poll(async () => {
+		const order = await drawnOrder(page)
+		return order.indexOf('my-meetings') < order.indexOf('my-answer-today')
+	}).toBe(true)
+	await page.reload()
+	await expect(widget(page, 'my-answer-today')).toBeVisible({ timeout: 30_000 })
+	await expect.poll(async () => {
+		const order = await drawnOrder(page)
+		return order.indexOf('my-meetings') < order.indexOf('my-answer-today')
+	}).toBe(true)
+})
+
+/**
+ * @e2e my-work::back-to-the-default
+ */
+test('Back to default shows every section again in the board order', async ({ page }) => {
+	await openMyWork(page)
+	await expect(widget(page, 'my-activity')).toHaveCount(0)
+
+	const panel = await openArrange(page)
+	await panel.getByTestId('cn-dashboard-layout-panel-reset').click()
+	await expect(panel.getByTestId('cn-dashboard-layout-panel-item-my-activity')).toContainText('Shown')
+	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+
+	await expect(widget(page, 'my-activity')).toBeVisible()
+	await page.reload()
+	await expect(widget(page, 'my-activity')).toBeVisible({ timeout: 30_000 })
+	const order = await drawnOrder(page)
+	expect(order.indexOf('my-answer-today')).toBeLessThan(order.indexOf('my-meetings'))
+})
+
+/**
+ * @e2e my-work::refresh-now
+ */
+test('the refresh button fetches at once: it spins, then a ticket assigned meanwhile is listed', async ({ page }) => {
+	await openMyWork(page)
+	const fresh = `Nieuwe melding tijdens het werk ${RUN}`
+	await expect(listed(page, fresh)).toHaveCount(0)
+	await make('fresh', 'ticket', { ticketType: 'request', title: fresh, status: 'new', priority: 'normal', assignee: NELL.id, slaDeadline: at(2) })
+
+	// Hold the lists' reads back a moment so the spinning button can be seen.
+	let release: () => void = () => undefined
+	const held = new Promise<void>(resolve => { release = resolve })
+	await page.route('**/api/objects/**', async route => {
+		await held
+		await route.continue()
+	})
+	const button = page.getByTestId('cn-dashboard-page-refresh')
+	await expect(button).toHaveAttribute('aria-busy', 'false')
+	await button.click()
+	await expect(button).toHaveAttribute('aria-busy', 'true')
+	await expect(listed(page, fresh)).toHaveCount(0)
+	release()
+	await page.unroute('**/api/objects/**')
+
+	await expect(listed(page, fresh)).toHaveCount(1)
+	await expect(button).toHaveAttribute('aria-busy', 'false')
 })
