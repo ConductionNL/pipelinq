@@ -51,6 +51,8 @@ interface AppointmentEmailServiceInterface {
 	 *
 	 * @return bool True when the reminder was accepted for delivery.
 	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the register holds no booking with this id.
+	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function sendReminder(string $bookingId): bool;

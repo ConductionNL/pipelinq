@@ -11096,7 +11096,13 @@ OC.L10N.register(
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Bij een grotere daling krijgen beheerders een melding met het percentage. Laat leeg voor geen melding.",
         "How the notification reads": "Zo leest de melding",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro).",
+        "What an attendee gets": "Wat een deelnemer krijgt",
+        "Your registration for {title} is cancelled. Thank you for letting us know.": "Je aanmelding voor {title} is geannuleerd. Bedankt dat je het laat weten.",
+        "The first on the waiting list then gets the place and a mail.": "De eerste op de wachtlijst krijgt dan de plek en een mail.",
+        "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.": "Bevestiging: Je bent aangemeld voor {title}, {when}. Bijlage: event.ics. Kun je niet komen? Meld je af via de link in deze mail.",
+        "A reminder with the same link follows on {when}.": "Op {when} volgt een herinnering met dezelfde link.",
+        "A reminder with the same link follows 24 hours before the start.": "24 uur voor de start volgt een herinnering met dezelfde link."
     },
     "nplurals=2; plural=(n != 1);"
 )

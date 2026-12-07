@@ -29636,14 +29636,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/bookings/{id}/send-reminder as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"POST /api/bookings/{id}/send-reminder as admin on a booking that does not exist answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test('the not-found answer says the booking does not exist and sends nothing', function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"sent\");",
+									"    pm.expect(b.error).to.equal('Booking not found');",
+									"    pm.expect(b).to.not.have.property('sent');",
 									"});"
 								]
 							}
@@ -43857,20 +43857,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/blasts/{id}/send as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"POST /api/blasts/{id}/send as admin on a blast that does not exist answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test('the not-found summary queued nothing', function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"queued\");",
-									"    pm.expect(b).to.have.property(\"skippedNoConsent\");",
-									"    pm.expect(b).to.have.property(\"skippedSuppressed\");",
-									"    pm.expect(b).to.have.property(\"status\");",
-									"    pm.expect(b).to.have.property(\"variantA\");",
-									"    pm.expect(b).to.have.property(\"variantB\");",
-									"    pm.expect(b).to.have.property(\"variantBlastId\");",
+									"    pm.expect(b.status).to.equal('not-found');",
+									"    pm.expect(b.queued).to.equal(0);",
+									"    pm.expect(b.variantBlastId).to.equal(null);",
 									"});"
 								]
 							}
@@ -44077,15 +44071,12 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/blasts/{id}/cancel as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"POST /api/blasts/{id}/cancel as admin on a blast that does not exist answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test('the not-found summary cancelled nothing', function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"cancelledDeliveries\");",
-									"    pm.expect(b).to.have.property(\"status\");",
+									"    pm.expect(b).to.deep.equal({ status: 'not-found', cancelledDeliveries: 0 });",
 									"});"
 								]
 							}

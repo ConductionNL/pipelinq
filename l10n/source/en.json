@@ -11345,6 +11345,12 @@
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.",
         "How the notification reads": "How the notification reads",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).",
+        "What an attendee gets": "What an attendee gets",
+        "Your registration for {title} is cancelled. Thank you for letting us know.": "Your registration for {title} is cancelled. Thank you for letting us know.",
+        "The first on the waiting list then gets the place and a mail.": "The first on the waiting list then gets the place and a mail.",
+        "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.": "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.",
+        "A reminder with the same link follows on {when}.": "A reminder with the same link follows on {when}.",
+        "A reminder with the same link follows 24 hours before the start.": "A reminder with the same link follows 24 hours before the start."
     }
 }

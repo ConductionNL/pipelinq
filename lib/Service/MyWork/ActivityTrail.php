@@ -192,6 +192,10 @@ class ActivityTrail {
 	 * The fields an audit-trail row names as changed, as one line ("status, priority").
 	 *
 	 * Keys starting with `@` or `_` are bookkeeping, not fields the user set.
+	 * An entry whose old and new value are the same changed nothing: an update
+	 * row can carry every field of the schema (a ticket closed through the API
+	 * listed some 70 fields, null to null, beside `status`), and My work showed
+	 * all of them.
 	 *
 	 * @param mixed $changed The row's `changed` map.
 	 *
@@ -204,13 +208,45 @@ class ActivityTrail {
 			return '';
 		}
 
-		$fields = array_filter(
-			array_map('strval', array_keys($changed)),
-			static fn (string $field): bool => $field !== '' && in_array($field[0], ['@', '_'], true) === false
-		);
+		$fields = [];
+		foreach ($changed as $field => $change) {
+			$field = (string) $field;
+			if ($field === '' || in_array($field[0], ['@', '_'], true) === true) {
+				continue;
+			}
+
+			if ($this->isUnchanged(change: $change) === true) {
+				continue;
+			}
+
+			$fields[] = $field;
+		}
 
 		return implode(', ', $fields);
 	}//end changedFields()
+
+	/**
+	 * Whether one entry of a `changed` map names a value that stayed the same.
+	 *
+	 * Only an entry with both `old` and `new` can say so; any other shape
+	 * (only `new`, a scalar) counts as a change, as before.
+	 *
+	 * @param mixed $change The entry: `{ old, new }` or anything else.
+	 *
+	 * @return bool True when old and new are the same value.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	private function isUnchanged(mixed $change): bool {
+		if (is_array($change) === false
+			|| array_key_exists('old', $change) === false
+			|| array_key_exists('new', $change) === false
+		) {
+			return false;
+		}
+
+		return $change['old'] === $change['new'];
+	}//end isUnchanged()
 
 	/**
 	 * A moment as a Unix timestamp; 0 when it cannot be read.
