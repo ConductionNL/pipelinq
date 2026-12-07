@@ -11230,6 +11230,7 @@
         "Only for Phone": "Only for Phone",
         "Explanation": "Explanation",
         "Escalation": "Escalation",
-        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself."
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.",
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "The colleague responsible for this client. Set to you by default; it does not limit who may see the client."
     }
 }

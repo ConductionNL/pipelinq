@@ -2504,7 +2504,8 @@ OC.L10N.register(
         "Handled": "Erledigt",
         "Referred": "Weitergeleitet",
         "Transferred": "Durchgestellt",
-        "Escalated": "Eskaliert"
+        "Escalated": "Eskaliert",
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Die Kollegin oder der Kollege, die für diesen Kunden verantwortlich ist. Standardmäßig Sie; schränkt nicht ein, wer den Kunden sehen darf."
     },
     "nplurals=2; plural=(n != 1);"
 )
