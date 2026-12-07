@@ -173,7 +173,8 @@
         "confirmed": "confirmé",
         "unsubscribed": "désabonné",
         "online": "en ligne",
-        "Booking not found": "Réservation introuvable"
+        "Booking not found": "Réservation introuvable",
+        "The set could not be saved.": "L'ensemble n'a pas pu être enregistré."
     },
     "plurals": null
 }

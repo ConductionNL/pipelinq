@@ -182,7 +182,8 @@
         "confirmed": "confermato",
         "unsubscribed": "disiscritto",
         "Booking not found": "Prenotazione non trovata",
-        "national": "nazionale"
+        "national": "nazionale",
+        "The set could not be saved.": "Impossibile salvare il set."
     },
     "plurals": null
 }

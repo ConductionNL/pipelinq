@@ -181,7 +181,8 @@
         "unsubscribed": "dado de baja",
         "online": "en línea",
         "Booking not found": "Reserva no encontrada",
-        "national": "nacional"
+        "national": "nacional",
+        "The set could not be saved.": "No se pudo guardar el conjunto."
     },
     "plurals": null
 }

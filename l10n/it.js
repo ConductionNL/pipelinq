@@ -2530,7 +2530,24 @@ OC.L10N.register(
         "national": "nazionale",
         "Remove the closing day \"{name}\"?": "Rimuovere il giorno di chiusura \"{name}\"?",
         "The holiday calendar could not be loaded.": "Impossibile caricare il calendario delle festività.",
-        "The holiday calendar could not be saved.": "Impossibile salvare il calendario delle festività."
+        "The holiday calendar could not be saved.": "Impossibile salvare il calendario delle festività.",
+        "Estimation scales": "Scale di stima",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Con cosa si stima un progetto o un compito. Per ambito è attivo esattamente un set.",
+        "Add set": "Aggiungi set",
+        "Scope": "Ambito",
+        "Set": "Set",
+        "Values": "Valori",
+        "Values, separated by commas": "Valori, separati da virgole",
+        "Not active": "Non attivo",
+        "Activate": "Attiva",
+        "Turn off": "Disattiva",
+        "No estimation scales yet.": "Ancora nessuna scala di stima.",
+        "Whole instance": "Intera istanza",
+        "{first} to {last}": "da {first} a {last}",
+        "The estimation scales could not be loaded.": "Impossibile caricare le scale di stima.",
+        "The set could not be saved.": "Impossibile salvare il set.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Per ambito è attivo un solo set. Disattiva prima {active} per attivare {set} per {scope}.",
+        "the active set": "il set attivo"
     },
     "nplurals=2; plural=(n != 1);"
 )

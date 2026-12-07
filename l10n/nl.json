@@ -636,6 +636,7 @@
         "Do you no longer want to receive messages from this list?": "Wil je geen berichten van deze lijst meer ontvangen?",
         "Yes, unsubscribe me": "Ja, meld me af",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "De link is verlopen of ongeldig. Vraag een nieuwe aan via het aanmeldformulier, of gebruik de link uit een recenter bericht.",
-        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht."
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht.",
+        "The set could not be saved.": "De set kon niet worden opgeslagen."
     }
 }

@@ -605,7 +605,25 @@ OC.L10N.register(
         "national": "national",
         "Remove the closing day \"{name}\"?": "Remove the closing day \"{name}\"?",
         "The holiday calendar could not be loaded.": "The holiday calendar could not be loaded.",
-        "The holiday calendar could not be saved.": "The holiday calendar could not be saved."
+        "The holiday calendar could not be saved.": "The holiday calendar could not be saved.",
+        "Estimation scales": "Estimation scales",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "What a project or task is estimated with. Exactly one set is active per scope.",
+        "Add set": "Add set",
+        "Set": "Set",
+        "Values": "Values",
+        "Values, separated by commas": "Values, separated by commas",
+        "Actions": "Actions",
+        "Active": "Active",
+        "Not active": "Not active",
+        "Activate": "Activate",
+        "Turn off": "Turn off",
+        "No estimation scales yet.": "No estimation scales yet.",
+        "Whole instance": "Whole instance",
+        "{first} to {last}": "{first} to {last}",
+        "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
+        "The set could not be saved.": "The set could not be saved.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
+        "the active set": "the active set"
     },
     "nplurals=2; plural=(n != 1);"
 )

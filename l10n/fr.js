@@ -2530,7 +2530,24 @@ OC.L10N.register(
         "national": "national",
         "Remove the closing day \"{name}\"?": "Supprimer le jour de fermeture \"{name}\" ?",
         "The holiday calendar could not be loaded.": "Le calendrier des jours fériés n’a pas pu être chargé.",
-        "The holiday calendar could not be saved.": "Le calendrier des jours fériés n’a pas pu être enregistré."
+        "The holiday calendar could not be saved.": "Le calendrier des jours fériés n’a pas pu être enregistré.",
+        "Estimation scales": "Échelles d'estimation",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Ce avec quoi un projet ou une tâche est estimé. Par portée, exactement un ensemble est actif.",
+        "Add set": "Ajouter un ensemble",
+        "Scope": "Portée",
+        "Set": "Ensemble",
+        "Values": "Valeurs",
+        "Values, separated by commas": "Valeurs, séparées par des virgules",
+        "Not active": "Non actif",
+        "Activate": "Activer",
+        "Turn off": "Désactiver",
+        "No estimation scales yet.": "Pas encore d'échelles d'estimation.",
+        "Whole instance": "Toute l'instance",
+        "{first} to {last}": "{first} à {last}",
+        "The estimation scales could not be loaded.": "Les échelles d'estimation n'ont pas pu être chargées.",
+        "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Un seul ensemble est actif par portée. Désactivez d’abord {active} pour activer {set} pour {scope}.",
+        "the active set": "l'ensemble actif"
     },
     "nplurals=2; plural=(n != 1);"
 )

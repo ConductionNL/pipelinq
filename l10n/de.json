@@ -178,7 +178,8 @@
         "waiting": "wartet",
         "confirmed": "bestätigt",
         "unsubscribed": "abgemeldet",
-        "Booking not found": "Buchung nicht gefunden"
+        "Booking not found": "Buchung nicht gefunden",
+        "The set could not be saved.": "Der Satz konnte nicht gespeichert werden."
     },
     "plurals": null
 }
