@@ -256,7 +256,7 @@ OC.L10N.register(
         "Add action": "Actie toevoegen",
         "Add as client": "Toevoegen als klant",
         "Add budget": "Budget toevoegen",
-        "Add campaign parameters to blast links": "Campagneparameters toevoegen aan links in blasts",
+        "Add campaign parameters to blast links": "Campagneparameters toevoegen aan links in verzendingen",
         "Add client": "Klant toevoegen",
         "Add complaint": "Klacht toevoegen",
         "Add condition": "Voorwaarde toevoegen",
@@ -668,7 +668,7 @@ OC.L10N.register(
         "Camera not available": "Camera niet beschikbaar",
         "Campaign": "Campagne",
         "Campaign details": "Campagnegegevens",
-        "Campaign parameters on blast links, the Portaliq portal that mail events and site visits are attributed to, and the Search Console import.": "Campagneparameters op links in blasts, het Portaliq-portaal waaraan mailgebeurtenissen en sitebezoeken worden toegeschreven, en de Search Console-import.",
+        "Campaign parameters on blast links, the Portaliq portal that mail events and site visits are attributed to, and the Search Console import.": "Campagneparameters op links in verzendingen, het portaal waaraan geopende mails, klikken en sitebezoeken worden gemeld, en de import uit Search Console.",
         "Campaign report": "Campagnerapport",
         "Campaign templates": "Campagnesjablonen",
         "Campaign value": "Campagnewaarde",
@@ -1552,7 +1552,7 @@ OC.L10N.register(
         "Events will be created in a dedicated \"Pipelinq\" calendar in your Nextcloud Calendar.": "Gebeurtenissen worden aangemaakt in een speciale \"Pipelinq\" agenda in uw Nextcloud Agenda.",
         "Every day": "Elke dag",
         "Every hour": "Elk uur",
-        "Every link in a blast gets utm_source, utm_medium, utm_campaign and utm_content when it does not carry them yet. Parameters you wrote yourself are kept.": "Elke link in een blast krijgt utm_source, utm_medium, utm_campaign en utm_content als die er nog niet op staan. Parameters die u zelf schreef blijven staan.",
+        "Every link in a blast gets utm_source, utm_medium, utm_campaign and utm_content when it does not carry them yet. Parameters you wrote yourself are kept.": "Elke link in een verzending krijgt utm_source, utm_medium, utm_campaign en utm_content als die er nog niet aan hangen. Parameters die u zelf schreef blijven staan.",
         "Every performance request failed. Reload the page, and check the server log if it keeps happening.": "Elk prestatieverzoek is mislukt. Herlaad de pagina, en kijk in het serverlog als het blijft gebeuren.",
         "Every report Pipelinq offers, in one place. Pick a report to open it.": "Elke rapportage die Pipelinq biedt, op één plek. Kies een rapportage om die te openen.",
         "Every week": "Elke week",
@@ -2309,7 +2309,7 @@ OC.L10N.register(
         "Mail Transport": "Mailtransport",
         "Mail accounts to sync": "E-mailaccounts synchroniseren",
         "Mail delivery failed (no SMTP relay configured).": "E-mailbezorging mislukt (geen SMTP-relay geconfigureerd).",
-        "Mail opens and clicks are reported to this portal, and the blast performance page reads the site sessions of each campaign from it. Leave empty to keep everything inside Pipelinq.": "Mailopens en -klikken worden aan dit portaal gemeld, en de pagina Blast-prestaties leest er de sitesessies per campagne uit. Laat leeg om alles binnen Pipelinq te houden.",
+        "Mail opens and clicks are reported to this portal, and the blast performance page reads the site sessions of each campaign from it. Leave empty to keep everything inside Pipelinq.": "Geopende mails en klikken worden aan dit portaal gemeld, en de pagina Prestaties van verzendingen leest er de sitesessies per campagne uit. Laat leeg om alles binnen Pipelinq te houden.",
         "Mail transports": "Verzendroutes voor mail",
         "Mailing List": "Mailinglijst",
         "Mailing list": "Mailinglijst",
@@ -10970,7 +10970,8 @@ OC.L10N.register(
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Elke kolom sorteert. Een kanaal waarvan het aandeel meer dan 5 procentpunt verschoof, is gemarkeerd.",
         "{share}%, was {previous}%": "{share}%, was {previous}%",
         "Contacts per channel": "Contacten per kanaal",
-        "Every channel keeps its colour in every chart": "Elk kanaal houdt zijn kleur in elke grafiek"
+        "Every channel keeps its colour in every chart": "Elk kanaal houdt zijn kleur in elke grafiek",
+        "yesterday {time}": "gisteren {time}"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -142,7 +142,7 @@ describe('SearchQueries rendered', () => {
 		const wrapper = await render()
 
 		expect(wrapper.classes()).toContain('look-board')
-		expect(wrapper.find('.search-queries__meta').text().replace(/\s+/g, ' ')).toBe('2 queries between 2026-10-13 and 2026-11-10 · Last import: 2026-11-11 06:00')
+		expect(wrapper.find('.search-queries__meta').text().replace(/\s+/g, ' ')).toMatch(/^2 queries between 2026-10-13 and 2026-11-10 · Last import: (?!2026-11-11 06:00).*2026/)
 		const crm = wrapper.find('[data-testid="search-queries-table"] [data-row="crm"]')
 		expect(crm.find('[data-column="ctr"]').text()).toBe('4.0%')
 		expect(crm.find('[data-column="clicks"]').text()).toBe('4')

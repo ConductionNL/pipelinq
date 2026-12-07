@@ -78,7 +78,7 @@
 			}}
 		</NcNoteCard>
 		<p v-if="lastImportAt" class="marketing-traffic__hint">
-			{{ t('pipelinq', 'Last import: {when}', { when: lastImportAt }) }}
+			{{ t('pipelinq', 'Last import: {when}', { when: relativeMoment(lastImportAt) }) }}
 		</p>
 
 		<div class="marketing-traffic__actions">
@@ -120,6 +120,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { useSettingsStore } from '../../store/modules/settings.js'
+import { relativeMoment } from '../../utils/relativeMoment.js'
 
 const UTM_KEY = 'blast.utm_auto'
 const PORTAL_KEY = 'blast.traffic_portal'
@@ -215,6 +216,7 @@ export default {
 	},
 
 	methods: {
+		relativeMoment,
 		/**
 		 * Copy the stored values into the form.
 		 *

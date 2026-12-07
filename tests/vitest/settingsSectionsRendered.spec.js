@@ -107,7 +107,7 @@ describe('MarketingTrafficSettings, rendered', () => {
 		await flushPromises()
 
 		expect(w.text()).toContain('Add sa@proj.iam.gserviceaccount.com as a user with full permission on each property in Search Console, or the import is refused.')
-		expect(w.text()).toContain('Last import: 2026-11-01 06:00')
+		expect(w.text()).toMatch(/Last import: (?!2026-11-01 06:00)[^S]*2026/)
 		await w.find('[data-testid="marketing-gsc-key-clear"]').trigger('click')
 		await flushPromises()
 
