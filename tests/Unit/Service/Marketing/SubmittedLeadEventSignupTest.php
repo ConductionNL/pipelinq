@@ -78,21 +78,27 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 */
 	private function build(array $event = [], ?EventRegistrationService $registrations = null, bool $withMails = true): SubmittedLeadEventSignup {
 		$this->store = new InMemoryListObjectStore(
-			[
+			seed: [
 				'campaign' => [['uuid' => 'camp-1', 'name' => 'Webinar AI voor gemeenten']],
 				'campaignEvent' => [array_merge(['uuid' => 'ev-1', 'campaign' => 'camp-1', 'signupStatus' => 'open', 'capacity' => 100], $event)],
 			]
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1793527200);
-		$this->mails = $this->createMock(EventEmailService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->mails = $this->createMock(originalClassName: EventEmailService::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$mails = null;
+		if ($withMails === true) {
+			$mails = $this->mails;
+		}
 
-		return new SubmittedLeadEventSignup(
-			($registrations ?? new EventRegistrationService($this->store, new TouchpointService($this->store), $time)),
-			$this->logger,
-			($withMails === true) ? $this->mails : null
+		$registrations ??= new EventRegistrationService(
+			store: $this->store,
+			touchpoints: new TouchpointService(store: $this->store),
+			time: $time
 		);
+
+		return new SubmittedLeadEventSignup(registrations: $registrations, logger: $this->logger, mails: $mails);
 	}//end build()
 
 	/**
@@ -123,22 +129,24 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 */
 	public function testASignUpRegistersForTheEventAndIsConfirmed(): void {
 		$signup = $this->build();
+		$isTheEvent = static fn (array $e): bool => $e['uuid'] === 'ev-1';
+		$isConfirmed = static fn (array $r): bool => $r['status'] === 'confirmed';
 		$this->mails->expects($this->once())->method('sendConfirmation')
-			->with($this->callback(static fn (array $e): bool => $e['uuid'] === 'ev-1'), $this->callback(static fn (array $r): bool => $r['status'] === 'confirmed'))
+			->with($this->callback(callback: $isTheEvent), $this->callback(callback: $isConfirmed))
 			->willReturn(true);
 
 		$status = $signup->register(leadId: 'lead-1', lead: self::lead());
 
-		$this->assertSame(EventRegistrationOutcome::REGISTERED, $status);
+		$this->assertSame(expected: EventRegistrationOutcome::REGISTERED, actual: $status);
 		$registration = array_values($this->store->rows['eventRegistration'])[0];
-		$this->assertSame('ev-1', $registration['event']);
-		$this->assertSame('jane.doe@example.com', $registration['email']);
-		$this->assertSame('J. de Vries', $registration['name']);
-		$this->assertSame('confirmed', $registration['status']);
-		$this->assertSame('web-form', $registration['source']);
-		$this->assertSame('lead-1', $registration['lead']);
-		$this->assertSame('contact-1', $registration['contact']);
-		$this->assertSame('2026-11-01T10:00:00+00:00', $registration['confirmationSentAt']);
+		$this->assertSame(expected: 'ev-1', actual: $registration['event']);
+		$this->assertSame(expected: 'jane.doe@example.com', actual: $registration['email']);
+		$this->assertSame(expected: 'J. de Vries', actual: $registration['name']);
+		$this->assertSame(expected: 'confirmed', actual: $registration['status']);
+		$this->assertSame(expected: 'web-form', actual: $registration['source']);
+		$this->assertSame(expected: 'lead-1', actual: $registration['lead']);
+		$this->assertSame(expected: 'contact-1', actual: $registration['contact']);
+		$this->assertSame(expected: '2026-11-01T10:00:00+00:00', actual: $registration['confirmationSentAt']);
 	}//end testASignUpRegistersForTheEventAndIsConfirmed()
 
 	/**
@@ -151,10 +159,10 @@ class SubmittedLeadEventSignupTest extends TestCase {
 		$this->mails->expects($this->once())->method('sendConfirmation')->willReturn(true);
 
 		$signup->register(leadId: 'lead-1', lead: self::lead());
-		$status = $signup->register(leadId: 'lead-2', lead: self::lead(['submitterEmail' => 'jane.doe@example.com', 'nonce' => 'nonce-2']));
+		$status = $signup->register(leadId: 'lead-2', lead: self::lead(over: ['submitterEmail' => 'jane.doe@example.com', 'nonce' => 'nonce-2']));
 
-		$this->assertSame(EventRegistrationOutcome::DUPLICATE, $status);
-		$this->assertCount(1, $this->store->rows['eventRegistration']);
+		$this->assertSame(expected: EventRegistrationOutcome::DUPLICATE, actual: $status);
+		$this->assertCount(expectedCount: 1, haystack: $this->store->rows['eventRegistration']);
 	}//end testTheSameAddressTakesNoSecondSeat()
 
 	/**
@@ -164,12 +172,12 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 */
 	public function testASignUpAfterTheLastSeatIsWaitlisted(): void {
 		$signup = $this->build(event: ['capacity' => 1]);
-		$this->mails->expects($this->exactly(2))->method('sendConfirmation')->willReturn(true);
+		$this->mails->expects($this->exactly(count: 2))->method('sendConfirmation')->willReturn(true);
 
 		$signup->register(leadId: 'lead-1', lead: self::lead());
-		$status = $signup->register(leadId: 'lead-2', lead: self::lead(['submitterEmail' => 'a.jansen@example.com', 'nonce' => 'nonce-2']));
+		$status = $signup->register(leadId: 'lead-2', lead: self::lead(over: ['submitterEmail' => 'a.jansen@example.com', 'nonce' => 'nonce-2']));
 
-		$this->assertSame(EventRegistrationOutcome::WAITLISTED, $status);
+		$this->assertSame(expected: EventRegistrationOutcome::WAITLISTED, actual: $status);
 	}//end testASignUpAfterTheLastSeatIsWaitlisted()
 
 	/**
@@ -180,13 +188,14 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	public function testAClosedEventSendsTheClosedNotice(): void {
 		$signup = $this->build(event: ['signupStatus' => 'closed']);
 		$this->mails->expects($this->never())->method('sendConfirmation');
+		$isThePerson = static fn (array $p): bool => $p['email'] === 'jane.doe@example.com' && $p['lead'] === 'lead-1';
 		$this->mails->expects($this->once())->method('sendClosed')
-			->with($this->anything(), $this->callback(static fn (array $p): bool => $p['email'] === 'jane.doe@example.com' && $p['lead'] === 'lead-1'));
+			->with($this->anything(), $this->callback(callback: $isThePerson));
 
 		$status = $signup->register(leadId: 'lead-1', lead: self::lead());
 
-		$this->assertSame(EventRegistrationOutcome::CLOSED, $status);
-		$this->assertArrayNotHasKey('eventRegistration', $this->store->rows);
+		$this->assertSame(expected: EventRegistrationOutcome::CLOSED, actual: $status);
+		$this->assertArrayNotHasKey(key: 'eventRegistration', array: $this->store->rows);
 	}//end testAClosedEventSendsTheClosedNotice()
 
 	/**
@@ -195,13 +204,13 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingToRegisterWithoutAnAddressACampaignOrALead(): void {
-		$registrations = $this->createMock(EventRegistrationService::class);
+		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
 		$registrations->expects($this->never())->method($this->anything());
 		$signup = $this->build(registrations: $registrations);
 
-		$this->assertNull($signup->register(leadId: 'lead-1', lead: self::lead(['submitterEmail' => ' '])));
-		$this->assertNull($signup->register(leadId: 'lead-1', lead: self::lead(['campaignId' => ''])));
-		$this->assertNull($signup->register(leadId: '', lead: self::lead()));
+		$this->assertNull(actual: $signup->register(leadId: 'lead-1', lead: self::lead(over: ['submitterEmail' => ' '])));
+		$this->assertNull(actual: $signup->register(leadId: 'lead-1', lead: self::lead(over: ['campaignId' => ''])));
+		$this->assertNull(actual: $signup->register(leadId: '', lead: self::lead()));
 	}//end testNothingToRegisterWithoutAnAddressACampaignOrALead()
 
 	/**
@@ -210,13 +219,13 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testACampaignWithoutAnEventRegistersNobody(): void {
-		$registrations = $this->createMock(EventRegistrationService::class);
+		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
 		$registrations->expects($this->once())->method('eventForCampaign')->with('camp-1')->willReturn(null);
 		$registrations->expects($this->never())->method('register');
 		$signup = $this->build(registrations: $registrations);
 		$this->mails->expects($this->never())->method($this->anything());
 
-		$this->assertNull($signup->register(leadId: 'lead-1', lead: self::lead()));
+		$this->assertNull(actual: $signup->register(leadId: 'lead-1', lead: self::lead()));
 	}//end testACampaignWithoutAnEventRegistersNobody()
 
 	/**
@@ -230,8 +239,8 @@ class SubmittedLeadEventSignupTest extends TestCase {
 		$signup->register(leadId: 'lead-1', lead: self::lead());
 
 		$registration = array_values($this->store->rows['eventRegistration'])[0];
-		$this->assertSame('confirmed', $registration['status']);
-		$this->assertArrayNotHasKey('confirmationSentAt', $registration);
+		$this->assertSame(expected: 'confirmed', actual: $registration['status']);
+		$this->assertArrayNotHasKey(key: 'confirmationSentAt', array: $registration);
 	}//end testWithoutAMailerTheSignUpIsRegisteredButNotConfirmed()
 
 	/**
@@ -240,7 +249,7 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegistrationlessOutcomeIsNotMailed(): void {
-		$registrations = $this->createMock(EventRegistrationService::class);
+		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
 		$registrations->method('eventForCampaign')->willReturn(['uuid' => 'ev-1']);
 		$registrations->method('register')->willReturn(new EventRegistrationOutcome(status: EventRegistrationOutcome::REGISTERED, registration: null));
 		$registrations->expects($this->never())->method('stamp');
@@ -256,14 +265,14 @@ class SubmittedLeadEventSignupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRegistrationIsLoggedAndNeverThrown(): void {
-		$registrations = $this->createMock(EventRegistrationService::class);
-		$registrations->method('eventForCampaign')->willThrowException(new RuntimeException('store down'));
+		$registrations = $this->createMock(originalClassName: EventRegistrationService::class);
+		$registrations->method('eventForCampaign')->willThrowException(new RuntimeException(message: 'store down'));
 		$signup = $this->build(registrations: $registrations);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'Pipelinq: a submitted lead could not be registered for its event',
 			['lead' => 'lead-1', 'reason' => 'store down']
 		);
 
-		$this->assertNull($signup->register(leadId: 'lead-1', lead: self::lead()));
+		$this->assertNull(actual: $signup->register(leadId: 'lead-1', lead: self::lead()));
 	}//end testAFailingRegistrationIsLoggedAndNeverThrown()
 }//end class
