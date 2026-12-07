@@ -29,6 +29,8 @@ use OCA\Pipelinq\Dashboard\CreateLeadWidget;
 use OCA\Pipelinq\Dashboard\DealsOverviewWidget;
 use OCA\Pipelinq\Dashboard\FindClientWidget;
 use OCA\Pipelinq\Dashboard\MyLeadsWidget;
+use OCA\Pipelinq\Dashboard\MyRequestsWidget;
+use OCA\Pipelinq\Dashboard\OpenTasksWidget;
 use OCA\Pipelinq\Dashboard\RecentActivitiesWidget;
 use OCA\Pipelinq\Dashboard\StartRequestWidget;
 use OCP\IL10N;
@@ -59,6 +61,8 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 			'deals overview'    => [DealsOverviewWidget::class, 'dealsOverviewWidget'],
 			'find client'       => [FindClientWidget::class, 'findClientWidget'],
 			'my leads'          => [MyLeadsWidget::class, 'myLeadsWidget'],
+			'my requests'       => [MyRequestsWidget::class, 'myRequestsWidget'],
+			'open tasks'        => [OpenTasksWidget::class, 'openTasksWidget'],
 			'recent activities' => [RecentActivitiesWidget::class, 'recentActivitiesWidget'],
 			'start request'     => [StartRequestWidget::class, 'startRequestWidget'],
 		];
@@ -100,7 +104,7 @@ class DashboardWidgetScriptEntryTest extends TestCase {
 		}
 
 		$this->assertSame($entries, array_values(array_unique($entries)));
-		$this->assertCount(6, $entries);
+		$this->assertCount(8, $entries);
 	}//end testScriptEntriesAreDistinct()
 
 	/**

@@ -49,5 +49,8 @@ class DashboardRegistrar {
 		$context->registerDashboardWidget(FindClientWidget::class);
 		$context->registerDashboardWidget(StartRequestWidget::class);
 		$context->registerDashboardWidget(CreateLeadWidget::class);
+		$context->registerDashboardWidget(MyRequestsWidget::class);
+		$context->registerDashboardWidget(OpenTasksWidget::class);
+		$context->registerDashboardWidget(CrmFiguresWidget::class);
 	}//end register()
 }//end class

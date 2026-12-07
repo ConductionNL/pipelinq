@@ -23,10 +23,13 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Dashboard;
 
 use OCA\Pipelinq\Dashboard\CreateLeadWidget;
+use OCA\Pipelinq\Dashboard\CrmFiguresWidget;
 use OCA\Pipelinq\Dashboard\DashboardRegistrar;
 use OCA\Pipelinq\Dashboard\DealsOverviewWidget;
 use OCA\Pipelinq\Dashboard\FindClientWidget;
 use OCA\Pipelinq\Dashboard\MyLeadsWidget;
+use OCA\Pipelinq\Dashboard\MyRequestsWidget;
+use OCA\Pipelinq\Dashboard\OpenTasksWidget;
 use OCA\Pipelinq\Dashboard\RecentActivitiesWidget;
 use OCA\Pipelinq\Dashboard\StartRequestWidget;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -40,15 +43,15 @@ use PHPUnit\Framework\TestCase;
 class DashboardRegistrarTest extends TestCase {
 
 	/**
-	 * All six widgets are registered, each exactly once, in the declared order,
+	 * All nine widgets are registered, each exactly once, in the declared order,
 	 * and nothing else is registered on the context.
 	 *
 	 * @return void
 	 */
-	public function testRegistersTheSixWidgetsInOrder(): void {
+	public function testRegistersTheNineWidgetsInOrder(): void {
 		$registered = [];
 		$context    = $this->createMock(IRegistrationContext::class);
-		$context->expects($this->exactly(6))->method('registerDashboardWidget')->willReturnCallback(
+		$context->expects($this->exactly(9))->method('registerDashboardWidget')->willReturnCallback(
 			function (string $widget) use (&$registered): void {
 				$registered[] = $widget;
 			}
@@ -67,10 +70,13 @@ class DashboardRegistrarTest extends TestCase {
 				FindClientWidget::class,
 				StartRequestWidget::class,
 				CreateLeadWidget::class,
+				MyRequestsWidget::class,
+				OpenTasksWidget::class,
+				CrmFiguresWidget::class,
 			],
 			$registered
 		);
-	}//end testRegistersTheSixWidgetsInOrder()
+	}//end testRegistersTheNineWidgetsInOrder()
 
 	/**
 	 * Every registered widget class exists and is unique, so the dashboard never

@@ -111,6 +111,7 @@
         "Missing objectType or objectId": "Ontbrekend objectType of objectId",
         "Missing uid parameter": "Ontbrekende uid parameter",
         "My Leads": "Mijn leads",
+        "My requests": "Mijn verzoeken",
         "Name": "Naam",
         "Name is required": "Naam is verplicht",
         "New": "Nieuw",
@@ -247,6 +248,7 @@
         "channel": "kanaal",
         "handler": "behandelaar",
         "started": "gestart",
+        "Open tasks": "Open taken",
         "paid": "betaald",
         "Enter the counted amount.": "Vul het getelde bedrag in.",
         "Invalid account": "Ongeldig account",
@@ -631,6 +633,7 @@
         "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld.",
         "waiting": "wacht",
         "confirmed": "bevestigd",
-        "unsubscribed": "afgemeld"
+        "unsubscribed": "afgemeld",
+        "CRM figures": "CRM-cijfers"
     }
 }

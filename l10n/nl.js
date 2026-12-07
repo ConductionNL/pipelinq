@@ -11019,7 +11019,27 @@ OC.L10N.register(
         "Explanation": "Toelichting",
         "Escalation": "Escalatie",
         "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Loopt vanzelf zodra het formulier opent met kanaal Telefoon, ook als je even een klant opzoekt. Stop vult de duur in; je kunt hem zelf aanpassen.",
-        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "De collega die verantwoordelijk is voor deze klant. Staat standaard op jou en beperkt niet wie de klant mag zien."
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "De collega die verantwoordelijk is voor deze klant. Staat standaard op jou en beperkt niet wie de klant mag zien.",
+        "No open requests in your name": "Geen open verzoeken op uw naam",
+        "All requests in my name": "Alle verzoeken op mijn naam",
+        "converted to a case": "omgezet naar een zaak",
+        "in dossiq": "bij dossiq",
+        "Untitled request": "Verzoek zonder titel",
+        "No open tasks with a deadline": "Geen open taken met een deadline",
+        "All my tasks": "Al mijn taken",
+        "Untitled task": "Taak zonder titel",
+        "%n day overdue": ["%n dag te laat","%n dagen te laat"],
+        "due today": "termijn vandaag",
+        "%n day left": ["nog %n dag","nog %n dagen"],
+        "%n hour overdue": ["%n uur te laat","%n uur te laat"],
+        "Open the pipelinq dashboard": "Open het dashboard van pipelinq",
+        "Conversion": "Conversie",
+        "+{count} this month": "+{count} deze maand",
+        "%n new this week": ["%n nieuw deze week","%n nieuw deze week"],
+        "weighted {value}": "gewogen {value}",
+        "this quarter": "dit kwartaal",
+        "quarter, {points} point": ["kwartaal, {points} punt","kwartaal, {points} punten"],
+        "CRM figures": "CRM-cijfers"
     },
     "nplurals=2; plural=(n != 1);"
 )
