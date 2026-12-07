@@ -258,7 +258,7 @@
 							"items": [
 								{
 									"label": "Newsletters",
-									"url": "/index.php/apps/pipelinq/blasts",
+									"url": "/blasts",
 									"countFrom": {
 										"register": "pipelinq",
 										"schema": "blast",
@@ -273,7 +273,7 @@
 								},
 								{
 									"label": "Social posts",
-									"url": "/index.php/apps/pipelinq/social-posts",
+									"url": "/social-posts",
 									"countFrom": {
 										"register": "pipelinq",
 										"schema": "socialPost",
@@ -288,7 +288,6 @@
 								},
 								{
 									"label": "1 article, the content of the page",
-									"url": "/index.php/apps/pipelinq/articles",
 									"visibleIf": {
 										"object.articleBody": {
 											"truthy": true
@@ -297,7 +296,7 @@
 								},
 								{
 									"label": "Leads",
-									"url": "/index.php/apps/pipelinq/leads",
+									"url": "/leads",
 									"countFrom": {
 										"register": "pipelinq",
 										"schema": "lead",
@@ -312,7 +311,7 @@
 								}
 							]
 						},
-						"_note": "PqCampaign \"In deze campagne\": each line names how many the campaign holds, counted per campaign (countFrom with @objectId, countLabel)."
+						"_note": "PqCampaign \"In deze campagne\": each line names how many the campaign holds, counted per campaign (countFrom with @objectId, countLabel). Links are router paths (/blasts), so they resolve under /apps/pipelinq and /index.php/apps/pipelinq alike; an /index.php/... url got the router base put in front of it again. The article is the campaign page's own content and has no page of its own, so it is not a link."
 					},
 					{
 						"id": "campaign-side-history",
