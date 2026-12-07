@@ -198,6 +198,10 @@ describe('the hand-written forms and the service page use the same labels', () =
 		expect(read('src', 'views', 'leads', 'LeadForm.vue')).not.toContain(
 			"priorityOptions: ['low', 'normal', 'high', 'urgent']",
 		)
+		// NcSelect draws an option's `label`; getOptionLabel on bare codes showed "normal".
+		const requestForm = read('src', 'views', 'requests', 'RequestForm.vue')
+		expect(requestForm).not.toContain(':getOptionLabel=')
+		expect(requestForm).not.toContain("priorityOptions: ['low', 'normal', 'high', 'urgent'],")
 	})
 })
 
