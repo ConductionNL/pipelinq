@@ -74,7 +74,7 @@
 					},
 					{
 						"key": "durationMinutes",
-						"width": "110px",
+						"width": "105px",
 						"label": "Duration",
 						"format": {
 							"style": "number",
@@ -101,7 +101,7 @@
 					},
 					{
 						"key": "bookableOnline",
-						"width": "110px",
+						"width": "115px",
 						"label": "Online",
 						"type": "boolean",
 						"formatter": "yesNo"
