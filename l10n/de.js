@@ -2467,7 +2467,9 @@ OC.L10N.register(
         "Partner": "Partner",
         "Trade fair or event": "Messe oder Veranstaltung",
         "Public tender": "Ausschreibung",
-        "Existing contract": "Bestehender Vertrag"
+        "Existing contract": "Bestehender Vertrag",
+        "Callback number": "Rückrufnummer",
+        "Preferred time": "Bevorzugte Zeit"
     },
     "nplurals=2; plural=(n != 1);"
 )
