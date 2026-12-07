@@ -2595,7 +2595,8 @@
         "Total excl. VAT": "Total sin IVA",
         "Deal movements, week on week": "Movimientos de operaciones, semana a semana",
         "Commit week 1": "Compromiso semana 1",
-        "Actually won": "Realmente ganado"
+        "Actually won": "Realmente ganado",
+        "Passing on to shillinq failed": "Error al pasar a shillinq"
     },
     "plurals": null
 }

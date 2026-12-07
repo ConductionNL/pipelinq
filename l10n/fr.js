@@ -2473,7 +2473,8 @@ OC.L10N.register(
         "Total excl. VAT": "Total HT",
         "Deal movements, week on week": "Mouvements des affaires, semaine après semaine",
         "Commit week 1": "Engagement semaine 1",
-        "Actually won": "Réellement gagné"
+        "Actually won": "Réellement gagné",
+        "Passing on to shillinq failed": "Échec de la transmission à shillinq"
     },
     "nplurals=2; plural=(n != 1);"
 )

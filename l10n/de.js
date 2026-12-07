@@ -2473,7 +2473,8 @@ OC.L10N.register(
         "Total excl. VAT": "Gesamt ohne MwSt.",
         "Deal movements, week on week": "Dealbewegungen, Woche für Woche",
         "Commit week 1": "Zusage Woche 1",
-        "Actually won": "Tatsächlich gewonnen"
+        "Actually won": "Tatsächlich gewonnen",
+        "Passing on to shillinq failed": "Weitergabe an shillinq fehlgeschlagen"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -574,7 +574,8 @@ OC.L10N.register(
         "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
         "Callback number": "Callback number",
         "Preferred time": "Preferred time",
-        "Total excl. VAT": "Total excl. VAT"
+        "Total excl. VAT": "Total excl. VAT",
+        "Passing on to shillinq failed": "Passing on to shillinq failed"
     },
     "nplurals=2; plural=(n != 1);"
 )
