@@ -33,6 +33,7 @@ Spec only in this PR. Build after portaliq ships `marketing-articles-from-pipeli
   - acceptance: `tests/vitest/modulesPage.spec.js` counts one card fewer; `git grep -n "ArticleEditModal\|articlesApi" src/` is empty
 - [ ] 4.2 Remove `ArticleController` and the `/api/articles` routes; drop the `article` schema fragment only after the repair step reported zero failures on the release instances.
   - Built: `ArticleController`, its test and the eight `/api/articles` routes are gone (and from `openapi.json`). Left: dropping the `article` schema fragment waits for the repair step to report zero failures on the release instances, which needs a live run; until then the schema stays, with `migratedTo` (1.1.0) for the move.
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): NOT zero: the repair step reports 'Article move failures: 0 moved, 0 already moved, 1 failed'. Reason in nextcloud.log: 'A new object starts in "draft"; "published" cannot be set when it is created.' (example-set article 'Zo scheidt u uw afval'): the move creates the portaliq article with its published status, which portaliq's lifecycle refuses on create. The schema fragment stays until the move creates the article as a draft and then moves it to its status.
 
 ## 5. Verify
 
