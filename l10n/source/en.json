@@ -11127,6 +11127,9 @@
         "via the website · received {occurredAt|date}": "via the website · received {occurredAt|date}",
         "online · received {occurredAt|date}": "online · received {occurredAt|date}",
         "at the counter · received {occurredAt|date}": "at the counter · received {occurredAt|date}",
-        "by letter · received {occurredAt|date}": "by letter · received {occurredAt|date}"
+        "by letter · received {occurredAt|date}": "by letter · received {occurredAt|date}",
+        "Front desk": "Front desk",
+        "Trade fair or event": "Trade fair or event",
+        "Existing contract": "Existing contract"
     }
 }

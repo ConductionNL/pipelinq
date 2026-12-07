@@ -2583,7 +2583,13 @@
         "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": [
             "{count} residente, impresa o contatto",
             "{count} residenti, imprese e contatti"
-        ]
+        ],
+        "Web form": "Modulo web",
+        "Front desk": "Sportello",
+        "Partner": "Partner",
+        "Trade fair or event": "Fiera o evento",
+        "Public tender": "Gara d'appalto",
+        "Existing contract": "Contratto esistente"
     },
     "plurals": null
 }
