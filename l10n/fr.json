@@ -172,7 +172,8 @@
         "waiting": "en attente",
         "confirmed": "confirmé",
         "unsubscribed": "désabonné",
-        "online": "en ligne"
+        "online": "en ligne",
+        "Booking not found": "Réservation introuvable"
     },
     "plurals": null
 }

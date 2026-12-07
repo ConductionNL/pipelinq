@@ -940,7 +940,8 @@ test('Channel analytics: a body-hosted comparison table driven by BOTH pageFilte
 	await expect(
 		page.locator('[data-testid^="cn-body-section-error-"]'),
 	).toHaveCount(0)
-	await expect(content.getByText('Channel Comparison').first()).toBeVisible({
+	// The section's heading as board PqChannelAnalysis words it (#4784).
+	await expect(content.getByText('Per channel, versus the period before').first()).toBeVisible({
 		timeout: 15000,
 	})
 

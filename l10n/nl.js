@@ -11020,6 +11020,7 @@ OC.L10N.register(
         "Escalation": "Escalatie",
         "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Loopt vanzelf zodra het formulier opent met kanaal Telefoon, ook als je even een klant opzoekt. Stop vult de duur in; je kunt hem zelf aanpassen.",
         "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "De collega die verantwoordelijk is voor deze klant. Staat standaard op jou en beperkt niet wie de klant mag zien.",
+        "Booking not found": "Boeking niet gevonden",
         "No open requests in your name": "Geen open verzoeken op uw naam",
         "All requests in my name": "Alle verzoeken op mijn naam",
         "converted to a case": "omgezet naar een zaak",

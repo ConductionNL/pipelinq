@@ -228,3 +228,61 @@ describe('CTI settings', () => {
 		expect(auth.props('options').map((option) => option.value)).toEqual(['basic', 'oauth', 'api_key', 'webhook-secret'])
 	})
 })
+
+/**
+ * Board PqAdminConnections draws the webhook log inside the CTI card: the
+ * card has a foot, the log renders there under its own heading, and the
+ * Koppelingen tab no longer shows it as a separate section at the foot.
+ *
+ * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+ */
+describe('CTI webhook log inside the CTI card', () => {
+	it('renders embedded as a labelled part with its own heading, not a settings section', async () => {
+		ctiMock.getEventLog.mockResolvedValue({ events: [] })
+		const wrapper = mount(CtiEventLog, { ...mountOptions, props: { embedded: true } })
+		await flushPromises()
+		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(false)
+		const root = wrapper.find('[data-testid="cti-event-log"]')
+		expect(root.element.tagName).toBe('SECTION')
+		expect(root.classes()).toContain('cti-event-log--embedded')
+		expect(root.attributes('aria-labelledby')).toBe('cti-event-log-heading')
+		expect(wrapper.find('h3#cti-event-log-heading').text()).toBe('CTI webhook event log')
+		expect(wrapper.text()).toContain('Last 30 days of inbound webhook events grouped by platform.')
+		expect(wrapper.find('[data-testid="cti-event-log-table"]').exists()).toBe(true)
+	})
+
+	it('stays a settings section of its own when not embedded', async () => {
+		ctiMock.getEventLog.mockResolvedValue({ events: [] })
+		const wrapper = mount(CtiEventLog, mountOptions)
+		await flushPromises()
+		expect(wrapper.findComponent({ name: 'NcSettingsSection' }).exists()).toBe(true)
+		expect(wrapper.find('h3').exists()).toBe(false)
+	})
+
+	it('gives the CTI card a foot below its form', async () => {
+		ctiMock.getConfig.mockResolvedValue({})
+		const wrapper = mount(CtiSettings, {
+			...mountOptions,
+			slots: { default: () => h('div', { 'data-testid': 'card-foot' }) },
+		})
+		await flushPromises()
+		const html = wrapper.html()
+		expect(html.indexOf('data-testid="cti-settings"')).toBeGreaterThan(-1)
+		expect(html.indexOf('data-testid="card-foot"')).toBeGreaterThan(html.indexOf('data-testid="cti-settings"'))
+	})
+
+	it('places the log inside the CTI card on the Koppelingen tab, not at the tab foot', async () => {
+		const { readFileSync } = await import('node:fs')
+		const { resolve } = await import('node:path')
+		const source = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/ConnectionsTab.vue'), 'utf8')
+		const template = source.slice(0, source.indexOf('<script>'))
+		const open = template.indexOf('<CtiSettings')
+		const close = template.indexOf('</CtiSettings>')
+		const log = template.indexOf('<CtiEventLog')
+		expect(open).toBeGreaterThan(-1)
+		expect(log).toBeGreaterThan(open)
+		expect(log).toBeLessThan(close)
+		expect(template.match(/<CtiEventLog/g)).toHaveLength(1)
+		expect(template.slice(log, template.indexOf('/>', log))).toContain('embedded')
+	})
+})

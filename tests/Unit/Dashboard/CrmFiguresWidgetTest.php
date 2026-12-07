@@ -46,14 +46,14 @@ class CrmFiguresWidgetTest extends TestCase {
 	 */
 	private function widget(?JSONResponse $refusal, ?IL10N $l10n=null): CrmFiguresWidget {
 		if ($l10n === null) {
-			$l10n = $this->createMock(IL10N::class);
-			$l10n->method('t')->willReturnArgument(0);
+			$l10n = $this->createMock(originalClassName: IL10N::class);
+			$l10n->method(constraint: 't')->willReturnArgument(argumentIndex: 0);
 		}
 
-		$privilege = $this->createMock(CrmPrivilegeCheck::class);
-		$privilege->method('refusal')->willReturn($refusal);
+		$privilege = $this->createMock(originalClassName: CrmPrivilegeCheck::class);
+		$privilege->method(constraint: 'refusal')->willReturn(value: $refusal);
 
-		return new CrmFiguresWidget($l10n, $privilege);
+		return new CrmFiguresWidget(l10n: $l10n, privilege: $privilege);
 	}//end widget()
 
 	/**
@@ -62,16 +62,16 @@ class CrmFiguresWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetadata(): void {
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->expects($this->once())->method('t')->with('CRM figures')->willReturn('CRM-cijfers');
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->expects($this->once())->method(constraint: 't')->with('CRM figures')->willReturn(value: 'CRM-cijfers');
 
-		$widget = $this->widget(null, $l10n);
+		$widget = $this->widget(refusal: null, l10n: $l10n);
 
-		$this->assertInstanceOf(AbstractPipelinqWidget::class, $widget);
-		$this->assertSame('pipelinq_crm_figures_widget', $widget->getId());
-		$this->assertSame('CRM-cijfers', $widget->getTitle());
-		$this->assertSame(18, $widget->getOrder());
-		$this->assertSame('icon-pipelinq-widget', $widget->getIconClass());
+		$this->assertInstanceOf(expected: AbstractPipelinqWidget::class, actual: $widget);
+		$this->assertSame(expected: 'pipelinq_crm_figures_widget', actual: $widget->getId());
+		$this->assertSame(expected: 'CRM-cijfers', actual: $widget->getTitle());
+		$this->assertSame(expected: 18, actual: $widget->getOrder());
+		$this->assertSame(expected: 'icon-pipelinq-widget', actual: $widget->getIconClass());
 	}//end testMetadata()
 
 	/**
@@ -80,10 +80,10 @@ class CrmFiguresWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPrivilegedUserIsOfferedTheWidget(): void {
-		$widget = $this->widget(null);
+		$widget = $this->widget(refusal: null);
 
-		$this->assertInstanceOf(IConditionalWidget::class, $widget);
-		$this->assertTrue($widget->isEnabled());
+		$this->assertInstanceOf(expected: IConditionalWidget::class, actual: $widget);
+		$this->assertTrue(condition: $widget->isEnabled());
 	}//end testAPrivilegedUserIsOfferedTheWidget()
 
 	/**
@@ -92,8 +92,11 @@ class CrmFiguresWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUserWithoutPrivilegeIsNotOfferedTheWidget(): void {
-		$this->assertFalse($this->widget(new JSONResponse(['error' => 'Forbidden'], 403))->isEnabled());
-		$this->assertFalse($this->widget(new JSONResponse(['error' => 'Authentication required'], 401))->isEnabled());
+		$forbidden       = new JSONResponse(data: ['error' => 'Forbidden'], statusCode: 403);
+		$unauthenticated = new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
+
+		$this->assertFalse(condition: $this->widget(refusal: $forbidden)->isEnabled());
+		$this->assertFalse(condition: $this->widget(refusal: $unauthenticated)->isEnabled());
 	}//end testAUserWithoutPrivilegeIsNotOfferedTheWidget()
 
 	/**
@@ -102,16 +105,16 @@ class CrmFiguresWidgetTest extends TestCase {
 	 * @return void
 	 */
 	public function testScriptEntryIsABuiltBundle(): void {
-		$widget = $this->widget(null);
-		$entry  = (new ReflectionMethod($widget, 'scriptEntry'))->invoke($widget);
+		$widget = $this->widget(refusal: null);
+		$entry  = (new ReflectionMethod(objectOrMethod: $widget, method: 'scriptEntry'))->invoke(object: $widget);
 
-		$this->assertSame('crmFiguresWidget', $entry);
+		$this->assertSame(expected: 'crmFiguresWidget', actual: $entry);
 
-		$root = dirname(__DIR__, 3);
-		$this->assertFileExists($root . '/src/' . $entry . '.js');
+		$root = dirname(path: __DIR__, levels: 3);
+		$this->assertFileExists(filename: $root . '/src/' . $entry . '.js');
 		$this->assertStringContainsString(
-			"filename: appId + '-" . $entry . AbstractPipelinqWidget::SCRIPT_SUFFIX . ".js'",
-			(string)file_get_contents($root . '/webpack.config.js')
+			needle: "filename: appId + '-" . $entry . AbstractPipelinqWidget::SCRIPT_SUFFIX . ".js'",
+			haystack: (string)file_get_contents(filename: $root . '/webpack.config.js')
 		);
 	}//end testScriptEntryIsABuiltBundle()
 }//end class

@@ -579,7 +579,8 @@ OC.L10N.register(
         "waiting": "waiting",
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
-        "undeliverable": "undeliverable"
+        "undeliverable": "undeliverable",
+        "Booking not found": "Booking not found"
     },
     "nplurals=2; plural=(n != 1);"
 )

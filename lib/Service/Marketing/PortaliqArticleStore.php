@@ -70,6 +70,13 @@ class PortaliqArticleStore {
 	public const SCHEMA = 'article';
 
 	/**
+	 * The status every portaliq article is created in: its lifecycle's `initial`.
+	 *
+	 * @var string
+	 */
+	public const INITIAL_STATUS = 'draft';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container  For OpenRegister's ObjectService, resolved on use.
@@ -255,25 +262,99 @@ class PortaliqArticleStore {
 	}//end published()
 
 	/**
-	 * Create an article in portaliq.
+	 * Create an article in portaliq in its own status.
+	 *
+	 * The lifecycle of portaliq's article starts every article as a draft, so an
+	 * article in another status is created as a draft and then moved to it.
 	 *
 	 * @param array<string, mixed> $payload The article.
 	 *
-	 * @return array<string, mixed>|null The saved article, or null on failure.
+	 * @return array<string, mixed>|null The saved article, or null when the create or the move failed.
 	 *
 	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function create(array $payload): ?array {
+		$status = $this->statusOf(article: $payload);
+		if ($status === '' || $status === self::INITIAL_STATUS) {
+			return $this->write(payload: $payload, uuid: null);
+		}
+
+		$draft           = $payload;
+		$draft['status'] = self::INITIAL_STATUS;
+		$draft           = $this->write(payload: $draft, uuid: null);
+		if ($draft === null) {
+			return null;
+		}
+
+		return $this->moveTo(article: $draft, status: $status);
+	}//end create()
+
+	/**
+	 * Move an article to a status in one save, keeping every other field as it is.
+	 *
+	 * A changed `status` takes the lifecycle transition between the two states.
+	 *
+	 * @param array<string, mixed> $article The article as portaliq holds it.
+	 * @param string               $status  The status it moves to.
+	 *
+	 * @return array<string, mixed>|null The moved article, or null when it has no id or the move was refused.
+	 *
+	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 */
+	public function moveTo(array $article, string $status): ?array {
+		$id = $this->idOf(payload: $article);
+		if ($id === '') {
+			return null;
+		}
+
+		$payload = $article;
+		unset($payload['@self']);
+		$payload['status'] = $status;
+
+		return $this->write(payload: $payload, uuid: $id);
+	}//end moveTo()
+
+	/**
+	 * An article's status, or '' when it has none.
+	 *
+	 * @param array<string, mixed> $article The article.
+	 *
+	 * @return string The status.
+	 *
+	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 */
+	public function statusOf(array $article): string {
+		$status = ($article['status'] ?? '');
+		if (is_string($status) === false) {
+			return '';
+		}
+
+		return $status;
+	}//end statusOf()
+
+	/**
+	 * Save an article in portaliq, logging and swallowing a refusal.
+	 *
+	 * @param array<string, mixed> $payload The article.
+	 * @param string|null          $uuid    The id to update, or null to create.
+	 *
+	 * @return array<string, mixed>|null The saved article, or null on failure.
+	 */
+	private function write(array $payload, ?string $uuid): ?array {
 		$service = $this->objectService();
 		if ($service === null) {
 			return null;
 		}
 
-		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
+		$target  = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);
+		$options = new ObjectSaveOptions(target: $target, uuid: $uuid);
 		try {
-			$saved = $service->saveObject(object: $payload, options: new ObjectSaveOptions(target: $target), _rbac: false, _multitenancy: false);
+			$saved = $service->saveObject(object: $payload, options: $options, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
-			$this->logger->warning('Pipelinq: an article could not be written to portaliq', ['reason' => $e->getMessage()]);
+			$this->logger->warning(
+				'Pipelinq: an article could not be written to portaliq',
+				['uuid' => $uuid, 'legacyRef' => ($payload['legacyRef'] ?? null), 'reason' => $e->getMessage()]
+			);
 			return null;
 		}
 
@@ -283,7 +364,7 @@ class PortaliqArticleStore {
 		}
 
 		return $out;
-	}//end create()
+	}//end write()
 
 	/**
 	 * An article's id: its uuid or id, at the top level or under `@self`.
