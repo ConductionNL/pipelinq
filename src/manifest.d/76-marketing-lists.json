@@ -258,6 +258,15 @@
 						"content": {
 							"title": "What a subscriber sees"
 						}
+					},
+					{
+						"id": "list-public-pages",
+						"type": "ListPublicPagesWidget",
+						"title": "Public pages of this list",
+						"content": {
+							"title": "Public pages of this list",
+							"subtitle": "Reachable without signing in, through the links in the mails"
+						}
 					}
 				],
 				"layout": [
@@ -331,7 +340,8 @@
 				"sideColumn": [
 					"list-side-history",
 					"list-signup-form",
-					"list-subscriber-view"
+					"list-subscriber-view",
+					"list-public-pages"
 				],
 				"sideColumnOrder": "declared",
 				"headerMetaCounts": {
