@@ -10903,7 +10903,13 @@ OC.L10N.register(
         "What a portal message is about in the client's words, such as 'Mijn project' or 'Factuur 2026-0944'.": "Waar een portaalbericht over gaat in de woorden van de klant, zoals 'Mijn project' of 'Factuur 2026-0944'.",
         "When the client first opened the message in the portal. Empty while they have not: the message counts as new.": "Wanneer de klant het bericht voor het eerst in het portaal opende. Leeg zolang dat niet is gebeurd: het bericht telt dan als nieuw.",
         "Who the client reads as the writer of a portal message, such as 'Kees Rozendaal, monteur'. Empty shows the app's name.": "Wie de klant als schrijver van een portaalbericht ziet, zoals 'Kees Rozendaal, monteur'. Leeg toont de naam van de app.",
-        "Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Score is de opgeslagen kwalificatiescore met de band Hoog, Gemiddeld of Laag; Eerst bellen zet open leads op score, hoogste eerst. Een lead van voor de score toont een streepje."
+        "Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Score is de opgeslagen kwalificatiescore met de band Hoog, Gemiddeld of Laag; Eerst bellen zet open leads op score, hoogste eerst. Een lead van voor de score toont een streepje.",
+        "by phone · received {occurredAt|date}": "telefonisch · ontvangen {occurredAt|date}",
+        "by e-mail · received {occurredAt|date}": "per e-mail · ontvangen {occurredAt|date}",
+        "via the website · received {occurredAt|date}": "via de website · ontvangen {occurredAt|date}",
+        "online · received {occurredAt|date}": "online · ontvangen {occurredAt|date}",
+        "at the counter · received {occurredAt|date}": "aan de balie · ontvangen {occurredAt|date}",
+        "by letter · received {occurredAt|date}": "per brief · ontvangen {occurredAt|date}"
     },
     "nplurals=2; plural=(n != 1);"
 )

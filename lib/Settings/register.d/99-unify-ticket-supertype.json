@@ -451,7 +451,7 @@
             "x-enum-labels": {
               "handled": "Handled",
               "transferred": "Transferred",
-              "callbackRequest": "Callback request",
+              "callbackRequest": "Callback arranged",
               "followUpAction": "Follow-up action",
               "resolved": "Resolved",
               "referred": "Referred"

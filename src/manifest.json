@@ -4614,15 +4614,39 @@
 					"label": "Residents and businesses",
 					"route": "Clients"
 				},
+				"_typePillNote": "Board PqOrganisation draws an organisation's legal form as its pill (Vereniging), PqCustomer a resident's type (Inwoner): the legal form when set, else the type. Labels are the client schema's x-enum-labels.",
 				"typePill": {
-					"field": "type",
+					"field": "legalForm",
+					"fallbackField": "type",
 					"labels": {
 						"person": "Resident",
-						"organization": "Organisation"
+						"organization": "Organisation",
+						"eenmanszaak": "Sole proprietorship",
+						"vof": "General partnership",
+						"maatschap": "Professional partnership",
+						"cv": "Limited partnership",
+						"bv": "Private limited company",
+						"nv": "Public limited company",
+						"cooperatie": "Cooperative",
+						"vereniging": "Association",
+						"stichting": "Foundation",
+						"overheid": "Public body",
+						"overig": "Other legal form"
 					},
 					"colorMap": {
 						"person": "teal",
-						"organization": "teal"
+						"organization": "teal",
+						"eenmanszaak": "teal",
+						"vof": "teal",
+						"maatschap": "teal",
+						"cv": "teal",
+						"bv": "teal",
+						"nv": "teal",
+						"cooperatie": "teal",
+						"vereniging": "teal",
+						"stichting": "teal",
+						"overheid": "teal",
+						"overig": "teal"
 					}
 				},
 				"statusPill": {
@@ -7247,7 +7271,7 @@
 					{
 						"id": "log-contact",
 						"type": "open-form",
-						"label": "Log contact moment",
+						"label": "Log contact",
 						"icon": "PhoneLogOutline",
 						"register": "pipelinq",
 						"schema": "ticket",
@@ -7464,11 +7488,11 @@
 						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead: Log contact moment, Send reminder and Record acceptance on the header (the last primary while the quote is out); Close as won / lost, Log a visit and the rest under More.",
+				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged.",
 				"quickActions": [
 					"log-contact",
-					"send-reminder",
-					"record-acceptance"
+					"close-won",
+					"close-lost"
 				],
 				"actionsMenu": {
 					"label": "More"
