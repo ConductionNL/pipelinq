@@ -142,11 +142,17 @@ async function openMyWork(page: Page, handler: Handler, width = 1440): Promise<v
 	await page.goto('/index.php/apps/pipelinq/my-work')
 	await expect(page.getByRole('heading', { name: 'My work', level: 1 }).or(page.locator('h1').filter({ hasText: 'My work' })).first())
 		.toBeVisible({ timeout: 30_000 })
-	// A new account gets the support dialog and the tour once; both cover the page.
-	await page.locator('.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough').first()
-		.waitFor({ timeout: 5_000 }).catch(() => undefined)
-	await dismissSupportDialog(page)
-	await dismissWalkthrough(page)
+	// A new account gets the support dialog and then the tour, one after the
+	// other; each covers the page until it is closed.
+	for (let round = 0; round < 3; round++) {
+		const overlay = page.locator('.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough').first()
+		const shown = await overlay.waitFor({ timeout: 5_000 }).then(() => true).catch(() => false)
+		if (!shown) {
+			break
+		}
+		await dismissSupportDialog(page)
+		await dismissWalkthrough(page)
+	}
 }
 
 /**
