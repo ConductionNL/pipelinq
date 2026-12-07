@@ -10998,7 +10998,17 @@ OC.L10N.register(
         "online": "online",
         "at the counter": "aan de balie",
         "by letter": "per brief",
-        "Moderate": "Midden"
+        "Moderate": "Midden",
+        "Signed in as {name}": "aangemeld als {name}",
+        "Not signed in": "niet aangemeld",
+        "Sign in with Nextcloud": "Aanmelden met Nextcloud",
+        "Sign in to Nextcloud to look up the sender and log mails.": "Meld je aan bij Nextcloud om de afzender op te zoeken en mails vast te leggen.",
+        "You are sent to Nextcloud once. The add-in remembers the sign-in on this device.": "Je wordt eenmalig doorgestuurd naar Nextcloud. De add-in onthoudt de aanmelding op dit apparaat.",
+        "Log as contact moment": "Vastleggen als contactmoment",
+        "{email} · found on the email address": "{email} · gevonden op het e-mailadres",
+        "from the sender line of the mail": "uit de afzenderregel van de mail",
+        "Afterwards you can log this mail as a contact moment straight away.": "Daarna kun je deze mail meteen vastleggen als contactmoment.",
+        "Unknown sender": "Onbekende afzender"
     },
     "nplurals=2; plural=(n != 1);"
 )
