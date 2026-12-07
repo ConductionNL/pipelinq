@@ -6637,7 +6637,8 @@
 									"order": 4
 								},
 								"source": {
-									"order": 5
+									"order": 5,
+									"formatter": "leadSource"
 								},
 								"category": {
 									"order": 6

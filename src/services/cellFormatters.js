@@ -452,6 +452,76 @@ export function timeOfDay(value, _row, _property, options) {
 }
 
 /** The registry handed to CnAppRoot. */
+/**
+ * The words for a lead's source. `lead.source` is free text, and the data
+ * holds the same origins in Dutch and English codes (telefoon and phone,
+ * doorverwijzing and referral, webformulier, cold-call ...). A known code reads
+ * as one translated word; anything else shows as typed. Display only: the
+ * stored text and inline editing stay as they are.
+ *
+ * @type {Record<string, string>}
+ */
+const LEAD_SOURCE_WORDS = {
+	phone: 'Phone',
+	telephone: 'Phone',
+	telefoon: 'Phone',
+	email: 'Email',
+	'e-mail': 'Email',
+	mail: 'Email',
+	webformulier: 'Web form',
+	'web-form': 'Web form',
+	webform: 'Web form',
+	website: 'Website',
+	'landing-page': 'Landing page',
+	landingspagina: 'Landing page',
+	balie: 'Front desk',
+	desk: 'Front desk',
+	'walk-in': 'Front desk',
+	referral: 'Referral',
+	doorverwijzing: 'Referral',
+	'cold-call': 'Cold call',
+	partner: 'Partner',
+	beurs: 'Trade fair or event',
+	event: 'Trade fair or event',
+	evenement: 'Trade fair or event',
+	tender: 'Public tender',
+	aanbesteding: 'Public tender',
+	contract: 'Existing contract',
+}
+
+/**
+ * A lead's source in words ("Web form" for webformulier, "Referral" for
+ * Doorverwijzing); free text that is no known code shows as typed.
+ *
+ * @param {unknown} value The stored source.
+ * @return {string} The source in words, or the text as typed; '' when empty.
+ * @spec openspec/specs/lead-management/spec.md
+ */
+export function leadSource(value) {
+	if (value === null || value === undefined || value === '') {
+		return ''
+	}
+	const text = String(value).trim()
+	const word = LEAD_SOURCE_WORDS[text.toLowerCase().replace(/[\s_]+/g, '-')]
+	if (word === undefined) {
+		return text
+	}
+	return {
+		Phone: t('pipelinq', 'Phone'),
+		Email: t('pipelinq', 'Email'),
+		'Web form': t('pipelinq', 'Web form'),
+		Website: t('pipelinq', 'Website'),
+		'Landing page': t('pipelinq', 'Landing page'),
+		'Front desk': t('pipelinq', 'Front desk'),
+		Referral: t('pipelinq', 'Referral'),
+		'Cold call': t('pipelinq', 'Cold call'),
+		Partner: t('pipelinq', 'Partner'),
+		'Trade fair or event': t('pipelinq', 'Trade fair or event'),
+		'Public tender': t('pipelinq', 'Public tender'),
+		'Existing contract': t('pipelinq', 'Existing contract'),
+	}[word]
+}
+
 export const CELL_FORMATTERS = {
 	objectCurrency,
 	wholeCurrency,
@@ -472,6 +542,7 @@ export const CELL_FORMATTERS = {
 	timeOfDay,
 	exportMoment: (value) => exportMoment(value),
 	exportSchedule: (value) => exportSchedule(value),
+	leadSource,
 	...WEB_FORM_FORMATTERS,
 }
 

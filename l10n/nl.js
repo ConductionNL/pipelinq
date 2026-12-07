@@ -10909,7 +10909,10 @@ OC.L10N.register(
         "via the website · received {occurredAt|date}": "via de website · ontvangen {occurredAt|date}",
         "online · received {occurredAt|date}": "online · ontvangen {occurredAt|date}",
         "at the counter · received {occurredAt|date}": "aan de balie · ontvangen {occurredAt|date}",
-        "by letter · received {occurredAt|date}": "per brief · ontvangen {occurredAt|date}"
+        "by letter · received {occurredAt|date}": "per brief · ontvangen {occurredAt|date}",
+        "Front desk": "Balie",
+        "Trade fair or event": "Beurs of evenement",
+        "Existing contract": "Bestaand contract"
     },
     "nplurals=2; plural=(n != 1);"
 )

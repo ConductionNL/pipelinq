@@ -2461,7 +2461,13 @@ OC.L10N.register(
         "_{name} has {points} point_::_{name} has {points} points_": ["{name} hat {points} Punkt","{name} hat {points} Punkte"],
         "_{points} point is {amount}_::_{points} points is {amount}_": ["{points} Punkt entspricht {amount}","{points} Punkte entsprechen {amount}"],
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} Abonnement beendet. Der Widerruf ist erfasst.","{count} Abonnements beendet. Der Widerruf ist erfasst."],
-        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} Einwohner, Unternehmen oder Kontakt","{count} Einwohner, Unternehmen und Kontakte"]
+        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} Einwohner, Unternehmen oder Kontakt","{count} Einwohner, Unternehmen und Kontakte"],
+        "Web form": "Webformular",
+        "Front desk": "Schalter",
+        "Partner": "Partner",
+        "Trade fair or event": "Messe oder Veranstaltung",
+        "Public tender": "Ausschreibung",
+        "Existing contract": "Bestehender Vertrag"
     },
     "nplurals=2; plural=(n != 1);"
 )
