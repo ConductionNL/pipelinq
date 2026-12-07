@@ -7,7 +7,7 @@
  * underline tab strip, mounts only the open tab, and every section sits on
  * the tab its board draws it on.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+ * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
