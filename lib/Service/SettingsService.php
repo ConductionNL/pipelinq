@@ -30,8 +30,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
-use OCA\Pipelinq\Service\Export\ExportJobService;
-use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
@@ -44,10 +42,11 @@ use UnexpectedValueException;
  *
  * @spec openspec/changes/archive/2026-06-14-migrate-kennisbank-to-xwiki-leaf/tasks.md#task-1.2
  *
- * @SuppressWarnings(PHPMD.StaticAccess) `MatomoReportService::looksLikeAToken()`
- *  is a pure predicate over a string shape. It is a static on that class
- *  rather than a constant here so the rule and the service that depends on
- *  it cannot drift, and there is no state an injected instance could hold.
+ * @SuppressWarnings(PHPMD.StaticAccess) `RelationshipTypes::isStorable()`,
+ *  `QuoteSettings::refusal()` and `PipelineValueDropAlert::isValidThreshold()`
+ *  are pure predicates over the written data. They are statics on those
+ *  classes so the rule and the service that depends on it cannot drift, and
+ *  there is no state an injected instance could hold.
  */
 class SettingsService implements SettingsServiceInterface {
 	private const CONFIG_KEYS = [
@@ -491,8 +490,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
 	public function updateSettings(array $data): array {
-		$this->refuseAMatomoToken(data: $data);
-		$this->refuseAnExportThresholdOutOfRange(data: $data);
+		(new SettingsValueGuard())->refuse(data: $data);
 		$this->refuseMalformedRelationshipTypes(data: $data);
 		$this->refuseBrokenQuoteSettings(data: $data);
 		$this->refuseADropThresholdOutOfRange(data: $data);
@@ -543,63 +541,6 @@ class SettingsService implements SettingsServiceInterface {
 			}
 		}
 	}//end writeSecretKeys()
-
-	/**
-	 * Refuse a raw Matomo token written into the credential REFERENCE field.
-	 *
-	 * Rule 2 of the marketing architecture and ADR-064 say a token lives in
-	 * the credential broker and never in a setting. `matomo.credential_ref`
-	 * holds a credential UUID, and the single most likely way that rule gets
-	 * broken is somebody pasting the `token_auth` from Matomo's own settings
-	 * page into a field that accepts any string. Matomo's token is 32
-	 * hexadecimal characters, which is recognisable, so it is recognised and
-	 * refused rather than stored and quietly logged.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the reference field carries a token.
-	 *
-	 * @spec openspec/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
-	 */
-	private function refuseAMatomoToken(array $data): void {
-		$value = trim((string)($data[MatomoReportService::CREDENTIAL_KEY] ?? ''));
-		if ($value === '' || MatomoReportService::looksLikeAToken(value: $value) === false) {
-			return;
-		}
-
-		throw new UnexpectedValueException(
-			'That looks like a Matomo token rather than a credential reference. '
-			. 'Store the token in the credential broker and put the credential\'s id here, '
-			. 'so Pipelinq never holds the secret.'
-		);
-	}//end refuseAMatomoToken()
-
-	/**
-	 * Refuse an export failure threshold that is not a whole number from 1 to 10,
-	 * so the stored threshold stays as it was.
-	 *
-	 * @param array $data The settings data being written.
-	 *
-	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the threshold is out of range.
-	 *
-	 * @spec openspec/changes/exports-switch-off-after-repeated-failure/specs/export-failure-switch-off/spec.md#requirement-an-administrator-sets-the-threshold-req-efs-004
-	 */
-	private function refuseAnExportThresholdOutOfRange(array $data): void {
-		if (isset($data[ExportJobService::FAILURE_THRESHOLD_KEY]) === false) {
-			return;
-		}
-
-		$value = trim((string)$data[ExportJobService::FAILURE_THRESHOLD_KEY]);
-		if (ExportJobService::isValidThreshold(value: $value) === true) {
-			return;
-		}
-
-		throw new UnexpectedValueException('Enter a number from 1 to 10');
-	}//end refuseAnExportThresholdOutOfRange()
 
 	/**
 	 * Refuse a relationship-type list that is not a JSON list of types with a
