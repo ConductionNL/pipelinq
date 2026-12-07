@@ -41,7 +41,7 @@ interface ArticleMoveServiceInterface {
 	 * @return array{status: string, moved: int, alreadyMoved: int, failed: int, references: int, renamedSlugs: array<int, string>}
 	 *   `status` is `portaliq-missing`, `done` or `failures`.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function run(): array;
 }//end interface

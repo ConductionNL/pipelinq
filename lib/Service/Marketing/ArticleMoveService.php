@@ -26,7 +26,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Copies pipelinq articles into portaliq and rewrites the references to them.
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
  */
 class ArticleMoveService implements ArticleMoveServiceInterface {
 
@@ -86,7 +86,7 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	 * @param PortaliqArticleStore $portaliq portaliq's articles.
 	 * @param LoggerInterface      $logger   The logger.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function __construct(
 		private ListObjectStore $store,
@@ -101,7 +101,7 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 	 * @return array{status: string, moved: int, alreadyMoved: int, failed: int, references: int, renamedSlugs: array<int, string>}
 	 *   `status` is `portaliq-missing`, `done` or `failures`.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function run(): array {
 		$result = ['status' => 'portaliq-missing', 'moved' => 0, 'alreadyMoved' => 0, 'failed' => 0, 'references' => 0, 'renamedSlugs' => []];

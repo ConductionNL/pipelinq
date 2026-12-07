@@ -140,8 +140,9 @@
 		},
 		{
 			"key": "artikel-afval-scheiden",
-			"register": "pipelinq",
+			"register": "portaliq",
 			"schema": "article",
+			"optional": true,
 			"data": {
 				"title": "Zo scheidt u uw afval",
 				"slug": "zo-scheidt-u-uw-afval",

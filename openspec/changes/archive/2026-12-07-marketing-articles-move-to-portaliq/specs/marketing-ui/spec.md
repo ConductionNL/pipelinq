@@ -2,7 +2,7 @@
 
 ### Requirement: The Templates Form Lets a Marketer Pick Articles
 
-The campaign template form SHALL let a marketer choose published articles from portaliq and order them, and SHALL say where in the body they will appear. The form SHALL make the `{{articles}}` marker easy to place rather than expecting the marketer to remember it. Picking articles for a template whose body carries no marker SHALL warn the marketer that the articles will not be rendered, and SHALL still save. Each picked article SHALL link to the article in portaliq. When portaliq is not installed, the picker SHALL say that articles are written in portaliq and SHALL offer no choices.
+The campaign template form SHALL let a marketer choose and order published portaliq articles, each linking to the article in portaliq, and SHALL make the `{{articles}}` marker easy to place. Picking articles for a body without the marker SHALL warn and still save. Without portaliq the picker SHALL say articles are written there and offer no choices.
 
 #### Scenario: A marketer picks two articles for a template
 
