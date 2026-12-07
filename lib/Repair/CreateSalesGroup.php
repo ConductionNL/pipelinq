@@ -4,7 +4,7 @@
  * Pipelinq CreateSalesGroup repair step.
  *
  * Creates the Nextcloud group `sales` that five notification rules address
- * (newContact, newLead, leadWon, newEnquiry, newTicket). Without it those
+ * (newContact, newLead, leadWon, newTicket). Without it those
  * rules resolved no recipient for the group. The step only creates a missing
  * group: an existing one, its name and its members stay as they are, and it
  * never adds or removes a member.

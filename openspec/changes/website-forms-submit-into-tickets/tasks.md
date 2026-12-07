@@ -65,8 +65,9 @@
   - Files: lib/Service/WebForm/HeldObjectDrain.php, lib/Command/EnquiryDrainCommand.php, appinfo/register_command.php
   - Test: HeldObjectDrainTest, tests/Unit/Command/EnquiryDrainCommandTest.php
 - [x] 4.2a Close `enquiry` to new writes and mark it `staging`; remove the "Enquiry to lead" flow (27-default-sales-pipeline.json keeps the pipeline seed) and the old controller and service
-- [ ] 4.2b Run the drain on each instance and remove `enquiry` (26-website-enquiry.json and its `SCHEMA_SLUGS` entry) at zero pending (live pass, decision 139)
+- [x] 4.2b Run the drain on each instance and remove `enquiry` (26-website-enquiry.json and its `SCHEMA_SLUGS` entry) at zero pending (live pass, decision 139)
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): `occ pipelinq:enquiry:drain` (pipelinq development 108025c0) reports enquiry 0 would be delivered, 0 refused, 0 unmapped, pending 0; `enquiry` holds 0 rows. The schema removal is handed back to a cloud lane. (With `--include-intake-submissions` the command exits 1 'pending 1' because `intakeSubmission` is no longer carried by the register: that count is the unreadable schema, not a waiting row.)
+  - Removed 7 Dec 2026 (cloud b-pipelinq): `lib/Settings/register.d/26-website-enquiry.json` and its `SCHEMA_SLUGS` entry are gone, with the `enquiry` overlays in 99-zz-notification-open-action.json and 99-zzz-register-access.json (an overlay alone would compose a stub schema), its three mock-register objects, its merge references (`PartyReferences`), its MCP surface entry and the `newEnquiry` notification label. `occ pipelinq:enquiry:drain` stays: an instance installed before keeps `enquiry_schema` (named in `SchemaConfigKeysAreWrittenTest::READ_WITHOUT_WRITE`) and the drain still reports anything held there. Test: `WebsiteEnquiryFragmentTest` removed with the fragment; `SchemaConfigKeysAreWrittenTest`, `CreateSalesGroupTest`, `McpSurfaceConformanceTest`, `tests/vitest/notificationLabels.spec.js` follow.
 
 ## 5. Verification
 

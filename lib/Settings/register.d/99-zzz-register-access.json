@@ -75,28 +75,6 @@
           ]
         }
       },
-      "enquiry": {
-        "slug": "enquiry",
-        "authorization": {
-          "create": [],
-          "read": [
-            "sales",
-            "user:pipelinq-system"
-          ],
-          "update": [
-            "sales",
-            "user:pipelinq-system"
-          ],
-          "delete": [
-            "sales",
-            "user:pipelinq-system"
-          ],
-          "export": [
-            "sales",
-            "user:pipelinq-system"
-          ]
-        }
-      },
       "messagingConsentRecord": {
         "slug": "messagingConsentRecord",
         "authorization": {

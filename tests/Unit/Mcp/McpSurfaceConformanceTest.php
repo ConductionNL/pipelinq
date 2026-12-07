@@ -49,14 +49,12 @@ class McpSurfaceConformanceTest extends TestCase {
 	/**
 	 * The schemas that may carry an `x-openregister-mcp` block.
 	 *
-	 * The spec's `task` is the `crmTask` schema. `enquiry` joined with
-	 * website-enquiry (register.d/26-website-enquiry.json) as a read-only
-	 * surface after this list was written; it stays here by name so widening
-	 * the surface is always a reviewed edit of this list.
+	 * The spec's `task` is the `crmTask` schema. Widening the surface is
+	 * always a reviewed edit of this list.
 	 *
 	 * @var list<string>
 	 */
-	private const ALLOWED_SCHEMAS = ['client', 'contact', 'lead', 'ticket', 'crmTask', 'product', 'leadProduct', 'enquiry'];
+	private const ALLOWED_SCHEMAS = ['client', 'contact', 'lead', 'ticket', 'crmTask', 'product', 'leadProduct'];
 
 	/**
 	 * The derived verbs each schema declares.
@@ -71,7 +69,6 @@ class McpSurfaceConformanceTest extends TestCase {
 		'ticket' => ['search', 'get'],
 		'product' => ['search', 'get'],
 		'leadProduct' => ['search', 'get', 'create', 'update', 'delete'],
-		'enquiry' => ['search', 'get'],
 	];
 
 	/**
