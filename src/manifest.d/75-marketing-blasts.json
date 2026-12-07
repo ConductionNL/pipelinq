@@ -188,6 +188,14 @@
 								"contact": "info",
 								"customer": "teal"
 							}
+						},
+						"enum": [
+							"contact",
+							"customer"
+						],
+						"enumLabels": {
+							"contact": "Contacts",
+							"customer": "Customers"
 						}
 					},
 					{
