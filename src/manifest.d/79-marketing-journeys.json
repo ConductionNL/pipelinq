@@ -193,23 +193,45 @@
 										"draft": "Draft",
 										"active": "Active",
 										"paused": "Paused"
+									},
+									"pill": {
+										"variantMap": {
+											"draft": "default",
+											"active": "success",
+											"paused": "warning"
+										}
 									}
 								},
 								"audienceSegment": {
 									"order": 2,
-									"editable": false
+									"editable": false,
+									"optionsFrom": {
+										"register": "pipelinq",
+										"schema": "segment",
+										"labelField": "name"
+									}
 								},
 								"waitFor": {
 									"order": 3,
-									"editable": false
+									"editable": false,
+									"formatter": "isoDuration"
 								},
 								"flowStatus": {
 									"order": 4,
-									"editable": false
+									"editable": false,
+									"pill": {
+										"variantMap": {
+											"not_compiled": "default",
+											"compiled": "success",
+											"engine_missing": "warning",
+											"refused": "error"
+										}
+									}
 								},
 								"flowError": {
 									"order": 5,
-									"editable": false
+									"editable": false,
+									"emptyValue": "None"
 								}
 							}
 						}
