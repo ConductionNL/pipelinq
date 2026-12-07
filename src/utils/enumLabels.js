@@ -28,7 +28,7 @@ export const LEAD_PRIORITY_LABELS = {
 
 /** Service cancellation policy (appointmentService.cancellationPolicy). */
 export const CANCELLATION_POLICY_LABELS = {
-	free: 'Free',
+	free: 'Free to cancel',
 	'charge-deposit': 'Charge deposit',
 	'always-charge': 'Always charge',
 }

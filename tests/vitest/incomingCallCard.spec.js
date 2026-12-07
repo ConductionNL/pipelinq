@@ -16,6 +16,7 @@
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md
  */
 
+import { getLanguage } from '@nextcloud/l10n'
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -386,7 +387,9 @@ describe('the three facts under one match (task 2.3)', () => {
 		expect(api.customerSummary).toHaveBeenCalledTimes(1)
 		expect(api.customerSummary).toHaveBeenCalledWith('client-sanne')
 		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe('3')
-		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(new Date('2026-10-01T09:30:00Z').toLocaleDateString())
+		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
+			new Date('2026-10-01T09:30:00Z').toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' }),
+		)
 		expect(part(wrapper, 'incoming-call-fact-waiting').text()).toBe('1')
 		expect(part(wrapper, 'incoming-call-facts').text()).toContain('Last contact')
 	})
@@ -454,6 +457,33 @@ describe('the three facts under one match (task 2.3)', () => {
 		expect(factsFrom(null)).toBe(null)
 		expect(factsFrom({})).toEqual({ open: 0, lastContactAt: '', waiting: 0 })
 	})
+
+	it('writes the number grouped and the initials from letters, as board PqIncomingCall', async () => {
+		callMatching([{ id: 'client-anna', name: '[Demo] Anna Jansen', _matchType: 'client' }])
+		api.screenPop.mockResolvedValue({
+			action: 'navigate',
+			matches: [{ id: 'client-anna', name: '[Demo] Anna Jansen', _matchType: 'client' }],
+			e164: '+31612345678',
+			rawNumber: '0612345678',
+		})
+
+		const wrapper = await card()
+
+		expect(part(wrapper, 'incoming-call-line').text()).toMatch(/^06 12 34 56 78 · /)
+		expect(wrapper.find('.incoming-call__initials').text()).toBe('AJ')
+	})
+
+	it('names the year of a last contact only when it is not this year', async () => {
+		callMatching([SANNE])
+		api.customerSummary.mockResolvedValue({ ...SUMMARY, lastActivityAt: '2025-03-04T10:00:00Z' })
+
+		const wrapper = await card()
+
+		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
+			new Date('2025-03-04T10:00:00Z').toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short', year: 'numeric' }),
+		)
+	})
+
 })
 
 describe('a call with several matches', () => {
@@ -586,7 +616,7 @@ describe('a call from an unknown number', () => {
 		const wrapper = await card()
 
 		expect(part(wrapper, 'incoming-call-none').exists()).toBe(true)
-		expect(part(wrapper, 'incoming-call-line').text()).toContain('+31612345678')
+		expect(part(wrapper, 'incoming-call-line').text()).toContain('06 12 34 56 78')
 	})
 })
 
