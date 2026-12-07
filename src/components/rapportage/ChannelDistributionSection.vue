@@ -29,7 +29,7 @@
 		<div v-else class="channel-distribution__bars">
 			<div
 				v-for="channel in channelData"
-				:key="channel.name"
+				:key="channel.channel"
 				class="channel-distribution__bar">
 				<div class="channel-distribution__label">
 					{{ channel.name }}
@@ -56,7 +56,7 @@ import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { downloadBlob } from '../../services/csvExport.js'
-import { channelColor, reportSectionMixin } from './reportSection.js'
+import { channelColor, channelLabel, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelDistributionSection',
@@ -88,11 +88,12 @@ export default {
 				const dist = data.distribution ?? {}
 				const totalContacts =
 					Object.values(dist).reduce((s, c) => s + c, 0) || 1
-				return Object.entries(dist).map(([name, count]) => ({
-					name,
+				return Object.entries(dist).map(([channel, count]) => ({
+					channel,
+					name: channelLabel(channel),
 					count,
 					percentage: Math.round((count / totalContacts) * 100),
-					color: channelColor(name),
+					color: channelColor(channel),
 				}))
 			})
 		},

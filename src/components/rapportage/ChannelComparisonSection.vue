@@ -76,7 +76,7 @@ v-for="row in sortedRows"
 <script>
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { comparisonRows, sortRows } from './channelComparison.js'
-import { channelColor, reportSectionMixin } from './reportSection.js'
+import { channelColor, channelLabel, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelComparisonSection',
@@ -86,8 +86,6 @@ export default {
 	props: {
 		/** Relative period token (today / week / month), from `@workspace`.period. */
 		period: { type: String, default: 'month' },
-		/** Trend granularity (daily / weekly), from `@workspace`.granularity. */
-		granularity: { type: String, default: 'daily' },
 	},
 
 	data() {
@@ -125,28 +123,13 @@ export default {
 			return this.loadInto('channelRows', async () => {
 				const data = await this.reportData('channels')
 				return comparisonRows(data.perChannel ?? {}, {
-					label: (channel) => this.channelLabel(channel),
+					label: channelLabel,
 					color: channelColor,
 					shareText: (share, previous) => previous === null
 						? share + '%'
 						: t('pipelinq', '{share}%, was {previous}%', { share, previous }),
 				})
 			})
-		},
-
-		/**
-		 * @param {string} channel The channel code.
-		 * @return {string} Its name in the user's language.
-		 */
-		channelLabel(channel) {
-			const labels = {
-				telefoon: t('pipelinq', 'Phone'),
-				email: t('pipelinq', 'Email'),
-				balie: t('pipelinq', 'Front desk'),
-				chat: t('pipelinq', 'Chat'),
-				unknown: t('pipelinq', 'Unknown'),
-			}
-			return labels[channel] ?? channel
 		},
 
 		/**

@@ -147,7 +147,7 @@ describe('ChannelDistributionSection', () => {
 
 		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'week' } })
 		const bars = wrapper.findAll('.channel-distribution__bar')
-		expect(bars.map((b) => b.find('.channel-distribution__label').text())).toEqual(['telefoon', 'email'])
+		expect(bars.map((b) => b.find('.channel-distribution__label').text())).toEqual(['Phone', 'Email'])
 		expect(bars.map((b) => b.find('.channel-distribution__count').text())).toEqual(['2 (67%)', '1 (33%)'])
 		expect(bars[0].find('.channel-distribution__fill').attributes('style')).toContain('width: 67%')
 	})

@@ -30,6 +30,26 @@ export function channelColor(channel) {
 }
 
 /**
+ * A channel's name in the reader's language; a channel the app does not know
+ * keeps its own code, so a report never hides one.
+ *
+ * @param {string} channel The channel code the report answered.
+ * @return {string} Its name.
+ */
+export function channelLabel(channel) {
+	const labels = {
+		telefoon: t('pipelinq', 'Phone'),
+		email: t('pipelinq', 'Email'),
+		balie: t('pipelinq', 'Front desk'),
+		chat: t('pipelinq', 'Chat'),
+		social: t('pipelinq', 'Social media'),
+		brief: t('pipelinq', 'Letter'),
+		unknown: t('pipelinq', 'Unknown'),
+	}
+	return labels[channel] ?? channel
+}
+
+/**
  * The host defines `effectivePeriod` and `fetchData()`.
  */
 export const reportSectionMixin = {
