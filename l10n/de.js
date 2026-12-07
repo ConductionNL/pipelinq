@@ -2467,7 +2467,10 @@ OC.L10N.register(
         "Partner": "Partner",
         "Trade fair or event": "Messe oder Veranstaltung",
         "Public tender": "Ausschreibung",
-        "Existing contract": "Bestehender Vertrag"
+        "Existing contract": "Bestehender Vertrag",
+        "Deal movements, week on week": "Dealbewegungen, Woche für Woche",
+        "Commit week 1": "Zusage Woche 1",
+        "Actually won": "Tatsächlich gewonnen"
     },
     "nplurals=2; plural=(n != 1);"
 )

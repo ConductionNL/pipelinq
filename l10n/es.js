@@ -2467,7 +2467,10 @@ OC.L10N.register(
         "Partner": "Socio",
         "Trade fair or event": "Feria o evento",
         "Public tender": "Licitación",
-        "Existing contract": "Contrato existente"
+        "Existing contract": "Contrato existente",
+        "Deal movements, week on week": "Movimientos de operaciones, semana a semana",
+        "Commit week 1": "Compromiso semana 1",
+        "Actually won": "Realmente ganado"
     },
     "nplurals=2; plural=(n != 1);"
 )

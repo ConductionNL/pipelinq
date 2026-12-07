@@ -11130,6 +11130,9 @@
         "by letter · received {occurredAt|date}": "by letter · received {occurredAt|date}",
         "Front desk": "Front desk",
         "Trade fair or event": "Trade fair or event",
-        "Existing contract": "Existing contract"
+        "Existing contract": "Existing contract",
+        "Deal movements, week on week": "Deal movements, week on week",
+        "Commit week 1": "Commit week 1",
+        "Actually won": "Actually won"
     }
 }
