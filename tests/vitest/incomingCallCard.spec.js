@@ -386,11 +386,11 @@ describe('the three facts under one match (task 2.3)', () => {
 
 		expect(api.customerSummary).toHaveBeenCalledTimes(1)
 		expect(api.customerSummary).toHaveBeenCalledWith('client-sanne')
-		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe('3')
+		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe('2 requests, 1 complaint')
 		expect(part(wrapper, 'incoming-call-fact-last').text()).toBe(
 			new Date('2026-10-01T09:30:00Z').toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' }),
 		)
-		expect(part(wrapper, 'incoming-call-fact-waiting').text()).toBe('1')
+		expect(part(wrapper, 'incoming-call-fact-waiting').text()).toBe('1 ticket')
 		expect(part(wrapper, 'incoming-call-facts').text()).toContain('Last contact')
 	})
 
@@ -453,9 +453,9 @@ describe('the three facts under one match (task 2.3)', () => {
 	})
 
 	it('counts no contact moments as open work and reads missing counts as zero', () => {
-		expect(factsFrom({ openTicketsByType: { interaction: 4, request: '2' } })).toEqual({ open: 2, lastContactAt: '', waiting: 0 })
+		expect(factsFrom({ openTicketsByType: { interaction: 4, request: '2' } })).toEqual({ open: 2, byType: { request: 2, complaint: 0, melding: 0 }, lastContactAt: '', waiting: 0 })
 		expect(factsFrom(null)).toBe(null)
-		expect(factsFrom({})).toEqual({ open: 0, lastContactAt: '', waiting: 0 })
+		expect(factsFrom({})).toEqual({ open: 0, byType: { request: 0, complaint: 0, melding: 0 }, lastContactAt: '', waiting: 0 })
 	})
 
 	it('writes the number grouped and the initials from letters, as board PqIncomingCall', async () => {
@@ -471,6 +471,16 @@ describe('the three facts under one match (task 2.3)', () => {
 
 		expect(part(wrapper, 'incoming-call-line').text()).toMatch(/^06 12 34 56 78 · /)
 		expect(wrapper.find('.incoming-call__initials').text()).toBe('AJ')
+	})
+
+	it('says nothing is open and nothing waits in words, not as zeros', async () => {
+		callMatching([SANNE])
+		api.customerSummary.mockResolvedValue({ ...SUMMARY, openTicketsByType: { request: 0, complaint: 0, melding: 0, interaction: 3 }, awaitingCustomerCount: 0 })
+
+		const wrapper = await card()
+
+		expect(part(wrapper, 'incoming-call-fact-open').text()).toBe('Nothing open')
+		expect(part(wrapper, 'incoming-call-fact-waiting').text()).toBe('Nothing')
 	})
 
 	it('names the year of a last contact only when it is not this year', async () => {

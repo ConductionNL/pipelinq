@@ -1,5 +1,23 @@
 {
     "translations": {
+        "%n request": [
+            "%n request",
+            "%n requests"
+        ],
+        "%n complaint": [
+            "%n complaint",
+            "%n complaints"
+        ],
+        "%n report": [
+            "%n report",
+            "%n reports"
+        ],
+        "%n ticket": [
+            "%n ticket",
+            "%n tickets"
+        ],
+        "Nothing open": "Nothing open",
+        "Nothing": "Nothing",
         "Accessibility": "Accessibility",
         "What the back office meets under WCAG 2.1 AA, and a draft accessibility statement your organisation completes and publishes.": "What the back office meets under WCAG 2.1 AA, and a draft accessibility statement your organisation completes and publishes.",
         "Last manual audit: {date}": "Last manual audit: {date}",

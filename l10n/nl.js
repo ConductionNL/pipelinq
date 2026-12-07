@@ -1,6 +1,12 @@
 OC.L10N.register(
     "pipelinq",
     {
+        "%n request": ["%n verzoek","%n verzoeken"],
+        "%n complaint": ["%n klacht","%n klachten"],
+        "%n report": ["%n melding","%n meldingen"],
+        "%n ticket": ["%n ticket","%n tickets"],
+        "Nothing open": "Niets open",
+        "Nothing": "Niets",
         "Accessibility": "Toegankelijkheid",
         "What the back office meets under WCAG 2.1 AA, and a draft accessibility statement your organisation completes and publishes.": "Wat de backoffice haalt onder WCAG 2.1 AA, en een concept-toegankelijkheidsverklaring die uw organisatie aanvult en publiceert.",
         "Last manual audit: {date}": "Laatste handmatige audit: {date}",

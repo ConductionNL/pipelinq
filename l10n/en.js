@@ -1,6 +1,10 @@
 OC.L10N.register(
     "pipelinq",
     {
+        "%n request": ["%n request","%n requests"],
+        "%n complaint": ["%n complaint","%n complaints"],
+        "%n report": ["%n report","%n reports"],
+        "%n ticket": ["%n ticket","%n tickets"],
         "\"Vanaf\" datum moet voor of gelijk zijn aan \"tot en met\" datum.": "\"From\" date must be before or equal to \"up to and including\" date.",
         "%n contact in this segment is missing {channel} consent. Choose how to proceed.": ["%n contact in this segment is missing {channel} consent. Choose how to proceed.","%n contacts in this segment are missing {channel} consent. Choose how to proceed."],
         "%n hour ago": ["%n hour ago","%n hours ago"],

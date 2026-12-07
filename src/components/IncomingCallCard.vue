@@ -80,7 +80,7 @@
 						data-testid="incoming-call-facts">
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Open') }}</dt>
-							<dd data-testid="incoming-call-fact-open">{{ facts.open }}</dd>
+							<dd data-testid="incoming-call-fact-open">{{ openLabel }}</dd>
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Last contact') }}</dt>
@@ -88,7 +88,7 @@
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Waiting') }}</dt>
-							<dd data-testid="incoming-call-fact-waiting">{{ facts.waiting }}</dd>
+							<dd data-testid="incoming-call-fact-waiting">{{ waitingLabel }}</dd>
 						</div>
 					</dl>
 				</template>
@@ -186,7 +186,7 @@
 
 <script>
 import { showError } from '@nextcloud/dialogs'
-import { getLanguage } from '@nextcloud/l10n'
+import { getLanguage, translatePlural as n } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -226,7 +226,7 @@ function popFrom(result) {
  * many of its tickets wait for the client.
  *
  * @param {object|null} summary The answer of `GET /api/customer-360/summary`.
- * @return {{open: number, lastContactAt: string, waiting: number}|null} The facts, or null without a summary.
+ * @return {{open: number, byType: {request: number, complaint: number, melding: number}, lastContactAt: string, waiting: number}|null} The facts, or null without a summary.
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export function factsFrom(summary) {
@@ -239,6 +239,11 @@ export function factsFrom(summary) {
 		.reduce((total, [, count]) => total + (Number(count) || 0), 0)
 	return {
 		open,
+		byType: {
+			request: Number(byType.request) || 0,
+			complaint: Number(byType.complaint) || 0,
+			melding: Number(byType.melding) || 0,
+		},
 		lastContactAt: typeof summary.lastActivityAt === 'string' ? summary.lastActivityAt : '',
 		waiting: Number(summary.awaitingCustomerCount) || 0,
 	}
@@ -450,6 +455,40 @@ export default {
 				? 0
 				: Math.max(0, Math.floor((this.now - started) / 1000))
 			return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+		},
+
+		/**
+		 * The client's open work in words, as board PqIncomingCall writes it
+		 * ("1 verzoek, 1 klacht"), or that nothing is open.
+		 *
+		 * @return {string} The open work.
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
+		 */
+		openLabel() {
+			const byType = this.facts.byType || {}
+			const parts = [
+				byType.request ? n('pipelinq', '%n request', '%n requests', byType.request) : '',
+				byType.complaint ? n('pipelinq', '%n complaint', '%n complaints', byType.complaint) : '',
+				byType.melding ? n('pipelinq', '%n report', '%n reports', byType.melding) : '',
+			].filter(Boolean)
+			if (parts.length > 0) {
+				return parts.join(', ')
+			}
+			return this.facts.open > 0
+				? n('pipelinq', '%n ticket', '%n tickets', this.facts.open)
+				: this.t('pipelinq', 'Nothing open')
+		},
+
+		/**
+		 * How many of the client's tickets wait for them, in words.
+		 *
+		 * @return {string} "1 ticket", or "Nothing" when none waits.
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
+		 */
+		waitingLabel() {
+			return this.facts.waiting > 0
+				? n('pipelinq', '%n ticket', '%n tickets', this.facts.waiting)
+				: this.t('pipelinq', 'Nothing')
 		},
 
 		/**
@@ -1075,16 +1114,17 @@ export default {
 }
 
 .incoming-call__facts {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 	margin: 0;
 }
 
+/* Label and value side by side, as board PqIncomingCall draws the facts. */
 .incoming-call__fact {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	display: grid;
+	grid-template-columns: 8em minmax(0, 1fr);
+	gap: 8px;
 	min-width: 0;
 }
 
@@ -1106,7 +1146,6 @@ export default {
 
 .incoming-call__fact dd {
 	margin: 0;
-	font-weight: bold;
 	overflow-wrap: anywhere;
 }
 
