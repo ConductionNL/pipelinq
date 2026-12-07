@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Marketing\ArticleMoveService;
 use OCA\Pipelinq\Service\Marketing\PortaliqArticleStore;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
@@ -30,6 +31,7 @@ use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * The move copies every article once, rewrites the references and reports.
@@ -219,6 +221,120 @@ class ArticleMoveServiceTest extends TestCase {
 		$this->assertSame(['done', 3, 1], [$result['status'], $result['moved'], $result['references']]);
 		$this->assertSame(['lente', 'unknown'], $this->pipelinq->find(schemaSlug: 'campaignTemplate', id: 't1')['articleIds']);
 	}//end testARefusedReferenceRewriteIsNotCounted()
+
+	/**
+	 * A published article is created as a draft and then moved to published in
+	 * one more save, keeping publishedAt; a draft is created in one save.
+	 *
+	 * @return void
+	 */
+	public function testAPublishedArticleIsCreatedAsDraftThenMovedAndADraftIsOneSave(): void {
+		$this->portaliq = $this->lifecycleRegisters();
+
+		$result = $this->move(installed: true)->run();
+
+		$this->assertSame(['done', 3, 0], [$result['status'], $result['moved'], $result['failed']]);
+		$this->assertSame(
+			[
+				['pipelinq:old-1', 'draft', false],
+				['pipelinq:old-1', 'published', true],
+				['pipelinq:old-2', 'draft', false],
+				['pipelinq:old-3', 'draft', false],
+				['pipelinq:old-3', 'archived', true],
+			],
+			$this->portaliq->written
+		);
+
+		$byLegacy = array_column($this->portaliq->rowsOf(register: 'portaliq', schema: 'article'), null, 'legacyRef');
+		$this->assertCount(3, $byLegacy);
+		$this->assertSame(['published', '2026-03-01T09:00:00+00:00', 'lente'], [$byLegacy['pipelinq:old-1']['status'], $byLegacy['pipelinq:old-1']['publishedAt'], $byLegacy['pipelinq:old-1']['slug']]);
+		$this->assertSame('draft', $byLegacy['pipelinq:old-2']['status']);
+		$this->assertSame('archived', $byLegacy['pipelinq:old-3']['status']);
+	}//end testAPublishedArticleIsCreatedAsDraftThenMovedAndADraftIsOneSave()
+
+	/**
+	 * A refused move to the status counts as failed and leaves the article
+	 * unmarked; the next run moves the draft copy on instead of skipping it.
+	 *
+	 * @return void
+	 */
+	public function testARefusedMoveCountsAsFailedAndARerunFinishesIt(): void {
+		$this->portaliq = $this->lifecycleRegisters();
+		$this->portaliq->refuseMoves = true;
+
+		$first = $this->move(installed: true)->run();
+
+		$this->assertSame(['failures', 1, 2], [$first['status'], $first['moved'], $first['failed']]);
+		$this->assertArrayNotHasKey('migratedTo', $this->pipelinq->find(schemaSlug: 'article', id: 'old-1'));
+		$this->assertSame(['lente', 'unknown'], $this->pipelinq->find(schemaSlug: 'campaignTemplate', id: 't1')['articleIds']);
+
+		$this->portaliq->refuseMoves = false;
+		$second = $this->move(installed: true)->run();
+
+		$this->assertSame(['done', 2, 1, 0], [$second['status'], $second['moved'], $second['alreadyMoved'], $second['failed']]);
+		$byLegacy = array_column($this->portaliq->rowsOf(register: 'portaliq', schema: 'article'), null, 'legacyRef');
+		$this->assertCount(3, $byLegacy);
+		$this->assertSame(['published', 'draft', 'archived'], array_column($byLegacy, 'status'));
+		$this->assertSame($byLegacy['pipelinq:old-1']['uuid'], $this->pipelinq->find(schemaSlug: 'article', id: 'old-1')['migratedTo']);
+		$this->assertSame([$byLegacy['pipelinq:old-1']['uuid'], 'unknown'], $this->pipelinq->find(schemaSlug: 'campaignTemplate', id: 't1')['articleIds']);
+
+		$third = $this->move(installed: true)->run();
+		$this->assertSame([0, 3, 0], [$third['moved'], $third['alreadyMoved'], $third['failed']]);
+	}//end testARefusedMoveCountsAsFailedAndARerunFinishesIt()
+
+	/**
+	 * portaliq's register with the article lifecycle's create rule: a new
+	 * article starts as a draft, and a move to another status can be refused.
+	 *
+	 * @return InMemoryRegisters
+	 */
+	private function lifecycleRegisters(): InMemoryRegisters {
+		return new class extends InMemoryRegisters {
+			/**
+			 * Every article write: legacyRef, status, and whether it was an update.
+			 *
+			 * @var array<int, array{0: string, 1: string, 2: bool}>
+			 */
+			public array $written = [];
+
+			/**
+			 * Whether an update that changes the status is refused.
+			 *
+			 * @var bool
+			 */
+			public bool $refuseMoves = false;
+
+			/**
+			 * Refuse a create outside `draft` and, when asked, every move.
+			 *
+			 * @param array<string, mixed> $object        The object.
+			 * @param ObjectSaveOptions    $options       The target register, schema and uuid.
+			 * @param bool                 $_rbac         Ignored.
+			 * @param bool                 $_multitenancy Ignored.
+			 *
+			 * @return array<string, mixed> The stored row.
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true,
+			): array {
+				$update = ($options->uuid !== null);
+				$status = (string)($object['status'] ?? '');
+				if ($update === false && $status !== '' && $status !== 'draft') {
+					throw new RuntimeException('A new object starts in "draft"; "'.$status.'" cannot be set when it is created.');
+				}
+
+				if ($update === true && $this->refuseMoves === true) {
+					throw new RuntimeException('move refused');
+				}
+
+				$this->written[] = [(string)($object['legacyRef'] ?? ''), $status, $update];
+				return parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}//end saveObject()
+		};
+	}//end lifecycleRegisters()
 
 	/**
 	 * The move over the two registers.

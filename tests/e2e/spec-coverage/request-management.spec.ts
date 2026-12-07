@@ -135,10 +135,11 @@ test('request create form offers the required ticketType discriminator', async (
 // @e2e openspec/specs/request-management/spec.md#set-channel-during-creation
 test('request list surfaces the channel column', async ({ page }) => {
 	await openRequests(page)
-	// `channel` is a declared column on the Tickets index and the seeded
-	// requests carry web / telefoon / email values.
+	// `channel` is a declared column on the Tickets index. It shows the
+	// channel in words in the reader's language (enumLabel over the readable
+	// values), so match the words, not only the seeded codes.
 	await expect(page.locator('#content-vue table tbody')).toContainText(
-		/web|telefoon|email|balie/i,
+		/web|phone|telefoon|e-?mail|balie|counter|desk|letter|brief|chat/i,
 		{ timeout: 15000 },
 	)
 })

@@ -145,6 +145,40 @@ class PortaliqArticleStoreTest extends TestCase {
 	}//end testCreateWritesToPortaliqAndAnswersNullOnARefusal()
 
 	/**
+	 * create() writes an article in another status as a draft and then moves it
+	 * under its id; a refused move answers null and leaves the draft.
+	 *
+	 * @return void
+	 */
+	public function testCreateInAnotherStatusIsADraftMovedUnderItsId(): void {
+		$store = $this->store(installed: true);
+
+		$saved = $store->create(payload: ['title' => 'Lente', 'status' => 'published', 'publishedAt' => '2026-03-01']);
+		$this->assertSame(['published', '2026-03-01'], [$saved['status'], $saved['publishedAt']]);
+		$this->assertSame([null, $saved['uuid']], array_column($this->objects->saves, 'uuid'));
+
+		$this->objects->saves = [];
+		$store->create(payload: ['title' => 'Zomer', 'status' => 'draft']);
+		$this->assertSame([null], array_column($this->objects->saves, 'uuid'));
+
+		$this->assertNull($store->moveTo(article: ['title' => 'Zonder id'], status: 'published'));
+		$this->objects->failingSaves = ['portaliq'];
+		$this->assertNull($store->moveTo(article: $saved, status: 'archived'));
+		$this->assertSame('published', $this->objects->rowsOf(register: 'portaliq', schema: 'article')[0]['status']);
+	}//end testCreateInAnotherStatusIsADraftMovedUnderItsId()
+
+	/**
+	 * statusOf() reads a text status and answers '' for anything else.
+	 *
+	 * @return void
+	 */
+	public function testStatusOfReadsOnlyATextStatus(): void {
+		$store = $this->store(installed: true);
+
+		$this->assertSame(['review', '', ''], [$store->statusOf(article: ['status' => 'review']), $store->statusOf(article: []), $store->statusOf(article: ['status' => ['x']])]);
+	}//end testStatusOfReadsOnlyATextStatus()
+
+	/**
 	 * An app manager that throws reads as portaliq not being installed.
 	 *
 	 * @return void

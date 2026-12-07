@@ -2496,6 +2496,16 @@ OC.L10N.register(
         "online": "en ligne",
         "at the counter": "au guichet",
         "by letter": "par courrier",
+        "Moderate": "Moyen",
+        "Only for Phone": "Uniquement par téléphone",
+        "Explanation": "Explication",
+        "Escalation": "Escalade",
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Démarre tout seul dès que le formulaire s'ouvre avec le canal Téléphone, même pendant que vous cherchez un client. Arrêter remplit la durée ; vous pouvez la modifier vous-même.",
+        "Handled": "Traité",
+        "Referred": "Orienté",
+        "Transferred": "Transféré",
+        "Escalated": "Escaladé",
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Le collègue responsable de ce client. Vous par défaut ; cela ne limite pas qui peut voir le client.",
         "Booking not found": "Réservation introuvable"
     },
     "nplurals=2; plural=(n != 1);"

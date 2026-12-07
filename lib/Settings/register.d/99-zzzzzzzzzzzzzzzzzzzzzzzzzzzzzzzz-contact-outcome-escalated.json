@@ -1,0 +1,28 @@
+{
+    "$comment": "contact-log-result-and-transfer: board PqTicketLogContact offers Resultaat Afgehandeld / Doorverwezen / Terugbelverzoek / Escalatie on a contact moment. The first three are outcome values already (handled, referred, callbackRequest); escalated is added. The list replaces the base enum (fragment lists replace), so every earlier value is repeated. ticket 1.14.0 -> 1.15.0.",
+    "components": {
+        "schemas": {
+            "ticket": {
+                "slug": "ticket",
+                "version": "1.15.0",
+                "properties": {
+                    "outcome": {
+                        "type": "string",
+                        "title": "Outcome",
+                        "description": "Disposition of a contactmoment interaction.",
+                        "enum": ["handled", "transferred", "callbackRequest", "followUpAction", "resolved", "referred", "escalated"],
+                        "x-enum-labels": {
+                            "handled": "Handled",
+                            "transferred": "Transferred",
+                            "callbackRequest": "Callback arranged",
+                            "followUpAction": "Follow-up action",
+                            "resolved": "Resolved",
+                            "referred": "Referred",
+                            "escalated": "Escalated"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,5 +1,9 @@
 {
     "translations": {
+        "%n ticket": [
+            "%n ticket",
+            "%n tickets"
+        ],
         "Afspraak annuleren: %s": "Cancel appointment: %s",
         "Afspraak verplaatsen: %s": "Reschedule appointment: %s",
         "Audit entry niet gevonden.": "Audit entry not found.",

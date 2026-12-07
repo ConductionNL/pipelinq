@@ -2496,6 +2496,16 @@ OC.L10N.register(
         "online": "online",
         "at the counter": "allo sportello",
         "by letter": "per lettera",
+        "Moderate": "Medio",
+        "Only for Phone": "Solo per telefono",
+        "Explanation": "Spiegazione",
+        "Escalation": "Escalation",
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Parte da solo appena il modulo si apre con il canale Telefono, anche mentre cerchi un cliente. Stop compila la durata; puoi modificarla tu stesso.",
+        "Handled": "Gestito",
+        "Referred": "Inoltrato",
+        "Transferred": "Trasferito",
+        "Escalated": "Escalato",
+        "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Il collega responsabile di questo cliente. Per impostazione predefinita sei tu; non limita chi può vedere il cliente.",
         "Booking not found": "Prenotazione non trovata"
     },
     "nplurals=2; plural=(n != 1);"

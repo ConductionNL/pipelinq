@@ -22,6 +22,7 @@
   - Files: lib/Service/Marketing/SubmittedLeadIntake.php, lib/Listener/SubmittedLeadListener.php (registered for ObjectCreatingEvent and ObjectCreatedEvent)
   - Test: tests/Unit/Service/Marketing/SubmittedLeadIntakeTest.php, tests/Unit/Listener/SubmittedLeadListenerTest.php
 - [ ] 2.3 Remove `LandingPageFormSubmittedEvent` and its listener once portaliq stops relaying (after portaliq#1497 lands and its landing drain reports zero)
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): portaliq's landing drain reports 'Landing-page submissions waiting: 0' (`occ portaliq:intake:drain --dry-run`). The removal is handed back to a cloud lane.
 - [x] 2.4 Existing forms get their destination once, by a repair step
   - Files: lib/Service/Marketing/FormDestinationBackfill.php, lib/Repair/NameFormDestinations.php, appinfo/info.xml (post-migration, version bump)
   - Test: tests/Unit/Service/Marketing/FormDestinationBackfillTest.php, tests/Unit/Repair/NameFormDestinationsTest.php
@@ -62,6 +63,7 @@
   - Test: HeldObjectDrainTest, tests/Unit/Command/EnquiryDrainCommandTest.php
 - [x] 4.2a Close `enquiry` to new writes and mark it `staging`; remove the "Enquiry to lead" flow (27-default-sales-pipeline.json keeps the pipeline seed) and the old controller and service
 - [ ] 4.2b Run the drain on each instance and remove `enquiry` (26-website-enquiry.json and its `SCHEMA_SLUGS` entry) at zero pending (live pass, decision 139)
+  - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): `occ pipelinq:enquiry:drain` (pipelinq development 108025c0) reports enquiry 0 would be delivered, 0 refused, 0 unmapped, pending 0; `enquiry` holds 0 rows. The schema removal is handed back to a cloud lane. (With `--include-intake-submissions` the command exits 1 'pending 1' because `intakeSubmission` is no longer carried by the register: that count is the unreadable schema, not a waiting row.)
 
 ## 5. Verification
 

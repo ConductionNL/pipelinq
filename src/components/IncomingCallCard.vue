@@ -80,7 +80,7 @@
 						data-testid="incoming-call-facts">
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Open') }}</dt>
-							<dd data-testid="incoming-call-fact-open">{{ facts.open }}</dd>
+							<dd data-testid="incoming-call-fact-open">{{ openLabel }}</dd>
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Last contact') }}</dt>
@@ -88,7 +88,7 @@
 						</div>
 						<div class="incoming-call__fact">
 							<dt>{{ t('pipelinq', 'Waiting') }}</dt>
-							<dd data-testid="incoming-call-fact-waiting">{{ facts.waiting }}</dd>
+							<dd data-testid="incoming-call-fact-waiting">{{ waitingLabel }}</dd>
 						</div>
 					</dl>
 				</template>
@@ -186,6 +186,7 @@
 
 <script>
 import { showError } from '@nextcloud/dialogs'
+import { getLanguage, translatePlural as n } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -195,6 +196,7 @@ import NewContactIntakeModal from '../modals/NewContactIntakeModal.vue'
 import ScreenPopModal from '../modals/ScreenPopModal.vue'
 import { customerSummary, escalationQueues, incomingCall, screenPop, submitDisposition } from '../services/ctiApi.js'
 import { useObjectStore } from '../store/modules/object.js'
+import { readablePhone } from '../utils/readablePhone.js'
 
 /** How often the card asks again when no live event arrives. */
 export const POLL_MS = 15000
@@ -224,7 +226,7 @@ function popFrom(result) {
  * many of its tickets wait for the client.
  *
  * @param {object|null} summary The answer of `GET /api/customer-360/summary`.
- * @return {{open: number, lastContactAt: string, waiting: number}|null} The facts, or null without a summary.
+ * @return {{open: number, byType: {request: number, complaint: number, melding: number}, lastContactAt: string, waiting: number}|null} The facts, or null without a summary.
  * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
  */
 export function factsFrom(summary) {
@@ -237,6 +239,11 @@ export function factsFrom(summary) {
 		.reduce((total, [, count]) => total + (Number(count) || 0), 0)
 	return {
 		open,
+		byType: {
+			request: Number(byType.request) || 0,
+			complaint: Number(byType.complaint) || 0,
+			melding: Number(byType.melding) || 0,
+		},
 		lastContactAt: typeof summary.lastActivityAt === 'string' ? summary.lastActivityAt : '',
 		waiting: Number(summary.awaitingCustomerCount) || 0,
 	}
@@ -422,7 +429,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		lineSummary() {
-			const parts = [(this.pop && this.pop.rawNumber) || this.call.fromNumber]
+			const parts = [readablePhone((this.pop && this.pop.rawNumber) || this.call.fromNumber)]
 			if (this.call.queueName) {
 				parts.push(
 					this.t('pipelinq', 'queue {queue}', {
@@ -451,6 +458,44 @@ export default {
 		},
 
 		/**
+		 * The client's open work in words, as board PqIncomingCall writes it
+		 * ("1 verzoek, 1 klacht"), or that nothing is open.
+		 *
+		 * @return {string} The open work.
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
+		 */
+		openLabel() {
+			const byType = this.facts.byType || {}
+			const parts = [
+				byType.request ? n('pipelinq', '%n request', '%n requests', byType.request) : '',
+				byType.complaint ? n('pipelinq', '%n complaint', '%n complaints', byType.complaint) : '',
+				byType.melding ? n('pipelinq', '%n report', '%n reports', byType.melding) : '',
+			].filter(Boolean)
+			if (parts.length > 0) {
+				return parts.join(', ')
+			}
+			return this.facts.open > 0
+				? n('pipelinq', '%n ticket', '%n tickets', this.facts.open)
+				: this.t('pipelinq', 'Nothing open')
+		},
+
+		/**
+		 * How many of the client's tickets wait for them, in words.
+		 *
+		 * @return {string} "1 ticket", or "Nothing" when none waits.
+		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
+		 */
+		waitingLabel() {
+			return this.facts.waiting > 0
+				? n('pipelinq', '%n ticket', '%n tickets', this.facts.waiting)
+				: this.t('pipelinq', 'Nothing')
+		},
+
+		/**
+		 * The day of the match's last contact as board PqIncomingCall writes
+		 * it ("4 okt"), in the Nextcloud language rather than the browser's,
+		 * with the year only when it is not this year.
+		 *
 		 * @return {string} The day of the match's last contact, or that there was none.
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 		 */
@@ -459,7 +504,11 @@ export default {
 			if (this.facts.lastContactAt === '' || Number.isNaN(date.getTime())) {
 				return this.t('pipelinq', 'No contact yet')
 			}
-			return date.toLocaleDateString()
+			const options = { day: 'numeric', month: 'short' }
+			if (date.getFullYear() !== new Date(this.now).getFullYear()) {
+				options.year = 'numeric'
+			}
+			return date.toLocaleDateString(getLanguage(), options)
 		},
 
 		/**
@@ -942,6 +991,9 @@ export default {
 		},
 
 		/**
+		 * Only words that start with a letter count, so "[Demo] Anna Jansen"
+		 * reads "AJ", not "[J".
+		 *
 		 * @param {object} match A matched client or contact.
 		 * @return {string} Up to two initials for the avatar.
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
@@ -949,7 +1001,7 @@ export default {
 		initials(match) {
 			return this.displayName(match)
 				.split(/\s+/)
-				.filter(Boolean)
+				.filter((word) => /^\p{L}/u.test(word))
 				.map((word) => word[0].toUpperCase())
 				.filter(
 					(letter, index, all) => index === 0 || index === all.length - 1,
@@ -1062,16 +1114,17 @@ export default {
 }
 
 .incoming-call__facts {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 	margin: 0;
 }
 
+/* Label and value side by side, as board PqIncomingCall draws the facts. */
 .incoming-call__fact {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+	display: grid;
+	grid-template-columns: 8em minmax(0, 1fr);
+	gap: 8px;
 	min-width: 0;
 }
 
@@ -1093,7 +1146,6 @@ export default {
 
 .incoming-call__fact dd {
 	margin: 0;
-	font-weight: bold;
 	overflow-wrap: anywhere;
 }
 
