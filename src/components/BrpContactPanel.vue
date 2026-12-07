@@ -336,7 +336,18 @@ export default {
 	margin: 8px 0;
 }
 
+.brp-panel__persoon-fields dt,
+.brp-panel__persoon-fields dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .brp-panel__persoon-fields dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast, #767676);
 }
 

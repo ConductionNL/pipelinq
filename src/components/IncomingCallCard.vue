@@ -1075,7 +1075,18 @@ export default {
 	min-width: 0;
 }
 
+.incoming-call__fact dt,
+.incoming-call__fact dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .incoming-call__fact dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast);
 	font-size: var(--font-size-small, 13px);
 }
