@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Listener\SubmittedLeadListener;
+use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\TouchpointService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
@@ -48,7 +49,7 @@ class SubmittedLeadListenerTest extends TestCase {
 	/**
 	 * The listener over the real intake and an in-memory store; the lead schema id is 30.
 	 */
-	private function listener(?SubmittedLeadIntake $intake = null, ?LoggerInterface $logger = null): SubmittedLeadListener {
+	private function listener(?SubmittedLeadIntake $intake = null, ?LoggerInterface $logger = null, ?SubmittedLeadEventSignup $signup = null): SubmittedLeadListener {
 		$this->store = new InMemoryListObjectStore();
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
@@ -58,7 +59,8 @@ class SubmittedLeadListenerTest extends TestCase {
 		return new SubmittedLeadListener(
 			$config,
 			($intake ?? new SubmittedLeadIntake($this->store, new TouchpointService($this->store))),
-			($logger ?? $this->createMock(LoggerInterface::class))
+			($logger ?? $this->createMock(LoggerInterface::class)),
+			$signup
 		);
 	}//end listener()
 
@@ -156,6 +158,35 @@ class SubmittedLeadListenerTest extends TestCase {
 		$this->assertSame([], $creating->getModifiedData());
 		$this->assertSame([], $creating->getErrors());
 	}//end testAFailureNeverBlocksTheLead()
+
+	/**
+	 * A stored lead's first delivery signs its submitter up for the campaign's event, once.
+	 *
+	 * @spec openspec/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
+	 */
+	public function testAFirstDeliverySignsUpForTheEventOnce(): void {
+		$lead = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
+		$signup = $this->createMock(SubmittedLeadEventSignup::class);
+		$signup->expects($this->once())->method('register')->with('lead-1', $this->callback(static fn (array $l): bool => $l['campaignId'] === 'camp-1' && $l['submitterEmail'] === 'jane@example.com'))->willReturn('registered');
+		$listener = $this->listener(signup: $signup);
+
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
+
+		$this->assertSame(1, $this->store->countOf(schemaSlug: 'touchpoint'));
+	}//end testAFirstDeliverySignsUpForTheEventOnce()
+
+	/**
+	 * A lead being created is not signed up yet: the registration needs the stored lead's id.
+	 */
+	public function testALeadBeingCreatedIsNotSignedUpYet(): void {
+		$signup = $this->createMock(SubmittedLeadEventSignup::class);
+		$signup->expects($this->never())->method('register');
+
+		$this->listener(signup: $signup)->handle(
+			new ObjectCreatingEvent(self::entity('30', ['campaignId' => 'camp-1', 'submitterEmail' => 'jane@example.com', 'submitterName' => 'Jane']))
+		);
+	}//end testALeadBeingCreatedIsNotSignedUpYet()
 
 	/**
 	 * The listener is wired to both events; a listener nothing registers never runs.

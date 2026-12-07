@@ -21,8 +21,11 @@
 - [x] 2.2 Contact and client matching and the touchpoint run on the lead's own create events, keyed on the nonce
   - Files: lib/Service/Marketing/SubmittedLeadIntake.php, lib/Listener/SubmittedLeadListener.php (registered for ObjectCreatingEvent and ObjectCreatedEvent)
   - Test: tests/Unit/Service/Marketing/SubmittedLeadIntakeTest.php, tests/Unit/Listener/SubmittedLeadListenerTest.php
-- [ ] 2.3 Remove `LandingPageFormSubmittedEvent` and its listener once portaliq stops relaying (after portaliq#1497 lands and its landing drain reports zero)
+- [x] 2.3 Remove `LandingPageFormSubmittedEvent` and its listener once portaliq stops relaying (after portaliq#1497 lands and its landing drain reports zero)
   - Laptop demo host, 7 Dec 2026 (localhost-1; Ruben's 7 Dec decision: the laptop counts as the demo host; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): portaliq's landing drain reports 'Landing-page submissions waiting: 0' (`occ portaliq:intake:drain --dry-run`). The removal is handed back to a cloud lane.
+  - Removed 7 Dec 2026 (cloud help-pipelinq-3): `LandingPageFormSubmittedEvent`, `LandingPageFormSubmittedListener` and its helpers (`LandingSubmission`, `SubmissionCampaign`, `SubmissionRecords`), their registration and their tests. portaliq resolves the event class with `class_exists()`, so a portaliq that still relays dispatches nothing. The listener's one leg the lead path did not have yet, the sign-up for the campaign's event (marketing-events-and-attendees REQ-MEV-002/003), moved onto the lead: `SubmittedLeadListener` calls `SubmittedLeadEventSignup` once the first delivery's touchpoint is written (registered, waitlisted, or the closed notice; confirmation mail as before; a duplicate address takes no second seat).
+  - Files: lib/Service/Marketing/SubmittedLeadEventSignup.php, lib/Listener/SubmittedLeadListener.php, lib/Listener/ListenerRegistrar.php, psalm-baseline.xml, tests/e2e/marketing-events.spec.ts (comment)
+  - Test: tests/Unit/Service/Marketing/SubmittedLeadEventSignupTest.php (9), SubmittedLeadListenerTest::testAFirstDeliverySignsUpForTheEventOnce, ::testALeadBeingCreatedIsNotSignedUpYet
 - [x] 2.4 Existing forms get their destination once, by a repair step
   - Files: lib/Service/Marketing/FormDestinationBackfill.php, lib/Repair/NameFormDestinations.php, appinfo/info.xml (post-migration, version bump)
   - Test: tests/Unit/Service/Marketing/FormDestinationBackfillTest.php, tests/Unit/Repair/NameFormDestinationsTest.php
