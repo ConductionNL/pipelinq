@@ -9,7 +9,7 @@
  * @spec openspec/specs/commercial-dashboard/spec.md
  */
 
-import { translate as t } from '@nextcloud/l10n'
+import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { timeRange } from '../utils/bookingTime.js'
 import { exportMoment, exportSchedule } from '../views/export/exportRunText.js'
 import { createNameFormatter } from './nameFormatters.js'
@@ -544,6 +544,29 @@ export function objectName(value) {
 	return typeof name === 'string' ? name : ''
 }
 
+/**
+ * A BCP 47 language tag as the language's name in the reader's language:
+ * "nl" reads "Nederlands" for a Dutch reader (board PqContactPerson,
+ * Correspondentietaal). An unknown tag, or a browser without
+ * Intl.DisplayNames, keeps the tag.
+ *
+ * @param {unknown} value The tag.
+ * @return {string} The name, the tag, or ''.
+ * @spec openspec/specs/contacts/spec.md
+ */
+export function languageName(value) {
+	if (value === null || value === undefined || value === '') {
+		return ''
+	}
+	const tag = String(value)
+	try {
+		const name = new Intl.DisplayNames([getLanguage() || 'en'], { type: 'language', fallback: 'none' }).of(tag)
+		return name ? name.charAt(0).toUpperCase() + name.slice(1) : tag
+	} catch (e) {
+		return tag
+	}
+}
+
 export const CELL_FORMATTERS = {
 	objectCurrency,
 	wholeCurrency,
@@ -566,6 +589,7 @@ export const CELL_FORMATTERS = {
 	exportSchedule: (value) => exportSchedule(value),
 	leadSource,
 	objectName,
+	languageName,
 	...WEB_FORM_FORMATTERS,
 }
 
