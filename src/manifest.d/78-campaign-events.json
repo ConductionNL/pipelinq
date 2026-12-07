@@ -157,7 +157,8 @@
 						"title": "Event details",
 						"content": {
 							"columns": 2,
-							"include": ["title", "reference", "campaign", "startAt", "endAt", "venue", "room", "capacity", "signupStatus", "description"]
+							"include": ["title", "reference", "campaign", "startAt", "endAt", "venue", "room", "capacity", "signupStatus", "description"],
+							"overrides": { "startAt": { "formatter": "datetime" }, "endAt": { "formatter": "datetime" } }
 						}
 					},
 					{
@@ -176,7 +177,7 @@
 								{ "key": "address", "label": "Address" },
 								{ "key": "source", "label": "Registered via" },
 								{ "key": "registeredAt", "label": "Registered on", "formatter": "date" },
-								{ "key": "status", "label": "Status", "widget": "badge", "widgetProps": { "colorMap": { "confirmed": "success", "waitlist": "warning", "cancelled": "default" } } }
+								{ "key": "status", "label": "Status", "widget": "badge", "enum": ["confirmed", "waitlist", "cancelled"], "enumLabels": { "confirmed": "Confirmed", "waitlist": "Waiting list", "cancelled": "Cancelled" }, "widgetProps": { "colorMap": { "confirmed": "success", "waitlist": "warning", "cancelled": "default" } } }
 							]
 						}
 					},
@@ -186,6 +187,7 @@
 						"title": "Registrations",
 						"_note": "PqEvent's Aanmeldingen tab: the registrations list with its own toolbar (status lenses with counts, Filter, the view switch, a search on name or street, the pager), as the Registrations list page has it, narrowed to this event. The party size and the waiting list position stay on the cards and the list page.",
 						"content": {
+							"title": "Registrations",
 							"register": "pipelinq",
 							"schema": "eventRegistration",
 							"filter": { "event": "@objectId" },
@@ -208,7 +210,7 @@
 								"address",
 								"source",
 								"registeredAt",
-								{ "key": "status", "label": "Status", "widget": "badge", "widgetProps": { "colorMap": { "confirmed": "success", "waitlist": "warning", "cancelled": "default" } } },
+								{ "key": "status", "label": "Status", "widget": "badge", "enum": ["confirmed", "waitlist", "cancelled"], "enumLabels": { "confirmed": "Confirmed", "waitlist": "Waiting list", "cancelled": "Cancelled" }, "widgetProps": { "colorMap": { "confirmed": "success", "waitlist": "warning", "cancelled": "default" } } },
 								{ "key": "attendance", "label": "Attendance", "widget": "badge", "widgetProps": { "colorMap": { "attended": "success", "no-show": "default" } } }
 							],
 							"_actionsNote": "marketing-events REQ-MEV-004: a team member marks each person with a place attended or no-show. Through pipelinq's attendance endpoint, not a plain patch, so marking attended also adds the campaign's attend touchpoint.",
@@ -317,7 +319,7 @@
 						"content": {
 							"columns": 1,
 							"include": ["room", "capacity", "hosts", "reminderAt"],
-							"overrides": { "hosts": { "formatter": "userDisplayName" } }
+							"overrides": { "hosts": { "formatter": "userDisplayName" }, "reminderAt": { "formatter": "datetime" } }
 						}
 					},
 					{
