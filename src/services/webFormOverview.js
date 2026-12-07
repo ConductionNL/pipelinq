@@ -8,7 +8,7 @@
 // reactive state, so they fill in when it arrives. The read is repeated when
 // the list is drawn again after a minute.
 //
-// @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+// @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 
 import { reactive } from 'vue'
 
@@ -44,7 +44,7 @@ async function fetchOverview() {
 /**
  * Read the overview into the state; a failed read leaves the state as it was and marks it failed.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @param {() => Promise<object>} [fetcher] Reads the forms by id (the server by default).
  * @param {number} [now] The time of the read, in milliseconds.
  * @return {Promise<void>}
@@ -76,7 +76,7 @@ export function loadWebFormOverview(fetcher = fetchOverview, now = Date.now()) {
  * The read starts outside the cell's render, so drawing a cell never changes
  * the state it is drawn from.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @param {string} id The webForm's id.
  * @param {number} [now] The current time, in milliseconds.
  * @return {{submissionsThisMonth: number, needsCheck: boolean}|null}
@@ -93,7 +93,7 @@ export function webFormOverviewFor(id, now = Date.now()) {
 /**
  * Forget the read, so the next cell asks again (tests, and a list that must be fresh).
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  * @return {void}
  */
 export function resetWebFormOverview() {

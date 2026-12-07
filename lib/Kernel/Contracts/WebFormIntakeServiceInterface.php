@@ -55,7 +55,7 @@ interface WebFormIntakeServiceInterface {
 	 *
 	 * @throws WebFormSubmitException 400 refused, 422 payload refused, 503 try again later.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function submit(array $form, array $payload, ?string $idempotencyKey = null): array;
 
@@ -70,7 +70,7 @@ interface WebFormIntakeServiceInterface {
 	 *
 	 * @throws WebFormSubmitException 400 refused, 422 payload refused, 503 try again later.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	public function submitByKey(string $key, array $payload, ?string $idempotencyKey = null): array;
 }//end interface

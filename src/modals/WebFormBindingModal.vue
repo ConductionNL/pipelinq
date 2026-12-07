@@ -9,7 +9,7 @@
   - Saving writes the form's mapping; the server checks the binding again.
   - The logic lives in utils/webFormBinding.js.
   -
-  - @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+  - @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
   -->
 <template>
 	<CnDialog
@@ -111,24 +111,24 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		formTitle() {
 			return String(this.form?.title || '')
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		unreadText() {
 			return this.form
 				? t('pipelinq', 'Nextcloud Forms is not installed, so this form\'s questions cannot be read.')
 				: t('pipelinq', 'This form could not be read.')
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		hasUnknown() {
 			return this.rows.some((row) => row.unknown)
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination */
 		canSave() {
 			return this.form !== null && this.formsAvailable && !this.saving
 		},
@@ -142,7 +142,7 @@ export default {
 		/**
 		 * Read the form, its questions and its destination's fields.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -165,7 +165,7 @@ export default {
 		/**
 		 * The option a row shows: its linked field, or "Not linked".
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 		 * @param {{property: string}} row The row.
 		 * @return {{id: string, label: string}} The option.
 		 */
@@ -177,7 +177,7 @@ export default {
 		/**
 		 * Link a row's question to a field.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 		 * @param {{property: string}} row The row.
 		 * @param {{id: string}|null} option The picked option.
 		 * @return {void}
@@ -189,7 +189,7 @@ export default {
 		/**
 		 * Take an unknown question's line out of the binding.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 		 * @param {{questionId: string}} row The row.
 		 * @return {void}
 		 */
@@ -200,7 +200,7 @@ export default {
 		/**
 		 * Save the binding, then reload the page.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 		 * @return {Promise<void>}
 		 */
 		async save() {

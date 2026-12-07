@@ -5,163 +5,117 @@ Gives an anonymous website visitor a way to reach the CRM that cannot be used to
 
 ## Requirements
 
-### Requirement: The enquiry schema holds intake data, not deal data
-
-The `enquiry` schema SHALL declare `title`, `contactName`, `contactEmail`, `contactPhone`, `organisation`, `message`, `source`, `pageUrl`, `locale`, `receivedAt`, `status`, `client`, `contact`, `lead`, `handledBy` and `handledAt`. Only `title` SHALL be required. `status` SHALL be constrained to `new`, `converted`, `spam` and `closed`, and default to `new`. The schema SHALL declare `authorization.create` as `["public", "authenticated"]` and read, update and delete as `["authenticated"]`.
-
-#### Scenario: An enquiry needs no client and no pipeline
-
-- **GIVEN** the `enquiry` schema
-- **WHEN** its `required` list is read
-- **THEN** it SHALL contain `title` and SHALL NOT contain `client` or `pipeline`
-
-#### Scenario: The four fields the website posts exist on the schema
-
-- **GIVEN** the `enquiry` schema
-- **WHEN** its properties are read
-- **THEN** `contactName`, `contactEmail`, `contactPhone` and `organisation` SHALL each be declared
-
-@e2e exclude schema shape is asserted by PHPUnit against the register fragment file (WebsiteEnquiryFragmentTest); it has no UI surface of its own
-
 ### Requirement: The enquiry schema is wired into the settings import
 
-`enquiry` SHALL appear in `SettingsLoadService::SCHEMA_SLUGS`, so the import writes its schema id to the `enquiry_schema` app-config key.
+`webForm` SHALL appear in `SettingsLoadService::SCHEMA_SLUGS`, so the import writes its schema id to the `webForm_schema` app-config key. `enquiry` SHALL stay in the list until the drain reports zero pending, because the drain reads `enquiry_schema` to find what is still held.
 
-#### Scenario: The schema id reaches app config
-
+#### Scenario: The schema ids reach app config
 - **GIVEN** `SettingsLoadService::SCHEMA_SLUGS`
 - **WHEN** it is read
-- **THEN** it SHALL contain `enquiry`
+- **THEN** it SHALL contain `webForm` and `enquiry`
+
+#### Scenario: The schema id reaches app config
+- **GIVEN** `SettingsLoadService::SCHEMA_SLUGS`
+- **WHEN** it is read
+- **THEN** it SHALL contain `webForm`, whose id the import writes to `webForm_schema`
 
 @e2e exclude a missing slug fails silently at import time, not in the browser; asserted by PHPUnit via reflection (WebsiteEnquiryFragmentTest)
 
 ### Requirement: The intake endpoint accepts an anonymous submission
 
-`POST /api/enquiry` SHALL be reachable without authentication, without a CSRF token, and SHALL be rate-limited per anonymous caller. It SHALL accept `application/x-www-form-urlencoded` so a cross-origin browser POST is a CORS simple request and needs no preflight, and SHALL reflect the request Origin on the response so the submitting page can read the result.
+`POST /api/enquiry` (the address conduction-website posts to, its `source` being the form's key) and `POST /api/web-forms/{key}/submit` SHALL be reachable without authentication, without a CSRF token, and SHALL be rate-limited per anonymous caller. They SHALL accept `application/x-www-form-urlencoded` so a cross-origin browser POST is a CORS simple request and needs no preflight, and SHALL reflect the request Origin on the response so the submitting page can read the result. An `Idempotency-Key` header SHALL make a repeated submit answer the first one.
 
 #### Scenario: An anonymous visitor can submit an enquiry
-
 - **GIVEN** no authenticated session
-- **WHEN** `POST /api/enquiry` is called with `title` and `source: "website-support"`
-- **THEN** the response SHALL be HTTP 201 and an `enquiry` object SHALL exist with that title
+- **WHEN** `POST /api/enquiry` is called with a `message` and `source: "website-support"`
+- **THEN** the response SHALL be HTTP 201 with the destination's `id`, `reference` and `receivedAt`
+- **AND** no `enquiry` object SHALL be created
 
 #### Scenario: The submitted contact details are readable afterwards
+- **GIVEN** a support form submit with `contactName`, `contactEmail` and `organisation`
+- **WHEN** the created ticket is read back
+- **THEN** `reporterName`, `reporterEmail` and `reporterOrganisation` SHALL hold those three values, unchanged
 
-- **GIVEN** an enquiry submitted with `contactName`, `contactEmail` and `organisation`
-- **WHEN** the stored object is read back
-- **THEN** each of those three values SHALL be present, unchanged
-
-@e2e exclude the endpoint is an HTTP contract with no Pipelinq UI surface: the only browser that posts to it is the conduction-website support form, whose Playwright suite lives in the conduction-website repo and is invisible to this gate. Asserted here by PHPUnit (EnquiryControllerTest)
+@e2e exclude the endpoint is an HTTP contract with no pipelinq screen. Asserted by PHPUnit (WebFormControllerTest)
 
 ### Requirement: The endpoint decides state, the submitter does not
 
-The intake endpoint SHALL accept only `title`, `contactName`, `contactEmail`, `contactPhone`, `organisation`, `message`, `source`, `pageUrl` and `locale` from the caller. It SHALL set `status` to `new` and `receivedAt` to the server clock on every submission, and SHALL discard any `status`, `client`, `contact`, `lead`, `handledBy` or `handledAt` the caller supplied.
+Only the fields the form maps SHALL reach the destination object, and the form's fixed values (for example `channel`, `status`, `ticketType`) SHALL be set whatever the submitter sent. A field sent as a nested shape SHALL be treated as absent; a list of plain values (a multiple-choice answer) SHALL be kept. A blank field the form lists in `fieldFallbacks` SHALL be filled from the first filled field it names.
 
 #### Scenario: A submitted status is discarded
-
-- **GIVEN** a submission carrying `status: "converted"`
+- **GIVEN** a submit carrying `status: "converted"` on a form that does not map `status`
 - **WHEN** it is accepted
-- **THEN** the stored object's `status` SHALL be `new`
+- **THEN** the created object's `status` SHALL be the form's fixed value
 
 #### Scenario: A submitted conversion link is discarded
-
-- **GIVEN** a submission carrying `lead` set to an existing lead's uuid
+- **GIVEN** a submit carrying `lead` set to an existing lead's uuid, on a form that does not map `lead`
 - **WHEN** it is accepted
-- **THEN** the stored object SHALL have no `lead` set
+- **THEN** the created object SHALL have no `lead` set
 
 #### Scenario: A submitted handler is discarded
-
-- **GIVEN** a submission carrying `handledBy: "admin"`
+- **GIVEN** a submit carrying `assignee: "admin"`, on a form that does not map `assignee`
 - **WHEN** it is accepted
-- **THEN** the stored object SHALL have no `handledBy` set
+- **THEN** the created object SHALL have no `assignee` set
 
 #### Scenario: A field sent as an array is treated as absent
-
-- **GIVEN** a submission carrying `title` as `["a", "b"]`
+- **GIVEN** a submit carrying `contactPhone` as a nested shape
 - **WHEN** it is accepted
-- **THEN** the stored object's `title` SHALL come from the fallback, and the request SHALL NOT error
+- **THEN** the created object SHALL have no phone set, and the request SHALL NOT error
 
 #### Scenario: Framework route parameters are not stored
-
-- **GIVEN** a submission whose request params include Nextcloud's own `_route`
+- **GIVEN** a submit whose request params include Nextcloud's own `_route`
 - **WHEN** it is accepted
-- **THEN** the stored object SHALL have no `_route`
+- **THEN** the created object SHALL have no `_route`, because no form maps it
 
-@e2e exclude a discarded field is not observable in any Pipelinq screen, only in the stored object. Asserted by PHPUnit (EnquiryIntakeServiceTest), which is also the only place a hostile payload can be sent deliberately
+#### Scenario: A blank title is filled from the organisation
+- **GIVEN** a submit without a title, with `organisation: "Acme BV"`, on a form whose `fieldFallbacks.title` lists `organisation`
+- **WHEN** it is accepted
+- **THEN** the submitted title SHALL be `Acme BV`
+
+@e2e exclude a discarded field is not observable in any screen. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: The source is refused unless it is on the allowlist
 
-The endpoint SHALL refuse a submission whose `source` is not one it recognises, with HTTP 400 and no object written. A submission with no `source` SHALL be refused the same way.
+The endpoint SHALL refuse a submit whose key names no published form, with HTTP 400 and nothing stored. A draft or unpublished form SHALL NOT take submits. Adding a form is an admin publishing a `webForm`, checked against its destination, not a code change.
 
 #### Scenario: An unknown source is refused
-
-- **GIVEN** a submission with `source: "not-a-real-form"`
+- **GIVEN** a submit with `source: "not-a-real-form"`
 - **WHEN** it is posted
-- **THEN** the response SHALL be HTTP 400 and no `enquiry` object SHALL be created
+- **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
 #### Scenario: A known source is accepted
-
-- **GIVEN** a submission with `source: "website-partner"`
+- **GIVEN** a submit with `source: "website-partner"`, a published form
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 201
 
-@e2e exclude a refusal on an unknown source cannot be produced from a real form, which always sends a known one. Asserted by PHPUnit (EnquiryIntakeServiceTest)
+@e2e exclude a real form always sends a known key. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: An empty submission is refused
 
-The endpoint SHALL refuse a submission that carries neither a `message` nor a `contactEmail`, with HTTP 400 and no object written. A row with a title and no way to answer it is not an enquiry.
+The endpoint SHALL refuse a submit that fills none of the fields its form lists in `requireAnyOf` (the seeded website forms: `message` or `contactEmail`), or, without that list, none of its mapped fields, with HTTP 400 and nothing stored. An answer longer than 20,000 characters SHALL be refused whole, never cut.
 
 #### Scenario: A submission with nothing to act on is refused
-
-- **GIVEN** a submission with only `title` and `source`
+- **GIVEN** a submit with only `contactName` and `source`
 - **WHEN** it is posted
-- **THEN** the response SHALL be HTTP 400 and no `enquiry` object SHALL be created
+- **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
-@e2e exclude the browser form marks its fields required, so this refusal is only reachable by a direct POST. Asserted by PHPUnit (EnquiryIntakeServiceTest)
+@e2e exclude the browser form marks its fields required, so this refusal is only reachable by a direct POST. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: A filled honeypot is refused
 
-The endpoint SHALL accept an optional field that a human never fills. When it arrives non-empty the submission SHALL be refused with HTTP 400 and no object written.
+The endpoint SHALL accept optional fields a human never fills (`website`, and OpenRegister's `_hp`). When one arrives non-empty, or as a list, the submit SHALL be refused with HTTP 400 and nothing stored.
 
 #### Scenario: A bot that fills every field is refused
-
-- **GIVEN** a submission with the honeypot field set to any non-empty value
+- **GIVEN** a submit with the honeypot field set to any non-empty value
 - **WHEN** it is posted
-- **THEN** the response SHALL be HTTP 400 and no `enquiry` object SHALL be created
+- **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
 #### Scenario: A honeypot sent as an array is refused, not read as empty
-
-- **GIVEN** a submission with the honeypot field sent as `["x"]`
+- **GIVEN** a submit with the honeypot field sent as `["x"]`
 - **WHEN** it is posted
-- **THEN** the response SHALL be HTTP 400 and no `enquiry` object SHALL be created
+- **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
-@e2e exclude the honeypot is hidden from humans by design, so a browser driver filling it would not reproduce a real bot. Asserted by PHPUnit (EnquiryIntakeServiceTest)
-
-### Requirement: A converted enquiry becomes a client, a contact and a lead
-
-Marking an enquiry `converted` SHALL create the client, the contact and the lead it implies, and SHALL write all three back onto the enquiry. The conversion SHALL be a declared OpenRegister flow rather than a service method, so the step that performs it has a call site that is visible and switchable rather than a button somebody has to remember to wire up.
-
-The flow SHALL ship as an `x-openregister-flows` declaration on the `enquiry` schema, which materialises it into the flow table `enabled = false` and ownerless. Adopting and enabling it SHALL remain two separate decisions a person makes.
-
-#### Scenario: One status change produces three objects
-
-- **GIVEN** an enquiry carrying an organisation, a contact name and an email
-- **WHEN** its `status` is set to `converted`
-- **THEN** a `client`, a `contact` and a `lead` SHALL be created, and the enquiry SHALL carry all three uuids
-
-#### Scenario: An unconverted enquiry produces nothing
-
-- **GIVEN** an enquiry whose status is not `converted`
-- **WHEN** it is updated
-- **THEN** no client, contact or lead SHALL be created
-
-#### Scenario: Converting twice does not convert twice
-
-- **GIVEN** an enquiry that already carries a `lead`
-- **WHEN** it is updated again
-- **THEN** the flow SHALL do nothing
-
-@e2e exclude the conversion runs in OpenRegister's flow engine on a background worker, so no browser drives it. Verified against a live instance instead: run 68 completed, counts moved 28 to 29 client, 6 to 7 contact, 22 to 23 lead, and the enquiry carried all three uuids
+@e2e exclude the honeypot is hidden from humans by design. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: The addressbook identity is resolved, never minted
 
@@ -182,3 +136,58 @@ The node SHALL refuse, rather than continue, when an identity cannot be provisio
 - **THEN** it SHALL throw, and no object SHALL be written with a locally minted uid
 
 @e2e exclude both are properties of a PHP flow node with no UI surface; asserted by PHPUnit (ProvisionContactIdentityNodeTest), including the conflation regression found on a live rig where both uids came back identical
+
+### Requirement: A website form submits into the destination it names
+
+Each published website form SHALL name its destination: a `ticket`, a `lead`, a `contact` or another pipelinq object (decision 181). There SHALL be no fixed default. A form is a `webForm` object in the pipelinq register: a `key` the website sends, a `status`, a `destination` (register and schema) with a `mapping` of fields onto that schema's properties, or several `writes` that are created all or none. The website endpoint SHALL submit into that destination through OpenRegister's submit service, and SHALL answer with its reference and `receivedAt`. The honeypot, rate limit, `source` allowlist and empty-message checks SHALL run before the submit. A form without a destination SHALL NOT be published. The write SHALL run as pipelinq's disabled system account, so a destination that grants create only to signed-in users is not opened to anonymous creates; the form's mapping is the list of what a visitor may set.
+
+The three forms conduction-website ships (`website-support`, `website-partner`, `website-contact`) SHALL be seeded as published forms into `ticket`, with `ticketType: request`, `channel: website`, `status: new` and the form's key as `source`. An admin MAY point each one at another destination; a re-import does not overwrite that choice.
+
+#### Scenario: The support form creates a ticket
+- **GIVEN** the support form on the website, whose destination is `ticket`
+- **WHEN** a visitor submits a message with an email address
+- **THEN** a ticket with channel `website` exists before the response returns
+- **AND** the response carries its reference
+- **AND** no `enquiry` object is written
+
+#### Scenario: The partner form creates a lead
+- **GIVEN** a website form whose destination is `lead`
+- **WHEN** a visitor submits it
+- **THEN** a lead exists before the response returns and no ticket or enquiry is written
+
+#### Scenario: A filled honeypot stores nothing
+- **GIVEN** a submit with the honeypot field filled
+- **WHEN** it arrives
+- **THEN** no object exists and the answer carries no reference
+
+#### Scenario: A refused payload names each property
+- **GIVEN** a submit whose email address the destination's `format: email` refuses
+- **WHEN** it arrives
+- **THEN** the response is HTTP 422 with OpenRegister's findings, and nothing is stored
+
+#### Scenario: A destination that is down answers try again later
+- **GIVEN** the destination cannot be written
+- **WHEN** a submit arrives
+- **THEN** the response is HTTP 503 "try again later", nothing is stored, and no queue holds the submit
+
+@e2e exclude an HTTP contract with no pipelinq screen: the only browser that posts to it is the conduction-website form. Asserted by PHPUnit (WebFormIntakeServiceTest, WebFormControllerTest); the live submit is owed in the live pass (decision 139)
+
+### Requirement: Held website messages are drained into the destination their form names
+
+`occ pipelinq:enquiry:drain` SHALL submit every open `enquiry` (status `new`) into the destination of the published website form whose key equals the enquiry's `source`, through the same intake a visitor's submit uses, and SHALL report each one as delivered (with the destination's reference), refused (with the finding codes) or unmapped (no published form for its source). An unmapped enquiry SHALL NOT be guessed into a destination. Without `--apply` the command SHALL write nothing. With `--apply` a delivered enquiry SHALL be deleted once its destination exists. The command SHALL exit 0 only when nothing is pending. `--include-intake-submissions` SHALL drain legacy `intakeSubmission` objects the same way, by their `source`.
+
+#### Scenario: An enquiry from the support form becomes a ticket
+- **GIVEN** an open enquiry with `source: website-support`
+- **WHEN** `occ pipelinq:enquiry:drain --apply` runs
+- **THEN** a ticket with channel `website` exists, the enquiry is deleted, and the report names the ticket's reference
+
+#### Scenario: An enquiry whose source has no form is reported, not guessed
+- **GIVEN** an open enquiry with `source: website-careers` and no published form with that key
+- **WHEN** the drain runs
+- **THEN** it is reported unmapped, stays held, and the command exits 1
+
+#### Scenario: The default run changes nothing
+- **WHEN** `occ pipelinq:enquiry:drain` runs without `--apply`
+- **THEN** no object is written or deleted, and the report says where each open enquiry would go
+
+@e2e exclude an occ command with no screen. Asserted by PHPUnit (HeldObjectDrainTest, EnquiryDrainCommandTest); the drain on a real instance is owed in the live pass (decision 139)

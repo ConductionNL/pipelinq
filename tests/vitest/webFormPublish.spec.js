@@ -9,7 +9,7 @@
  * publishing saves status published (the server checks again). HTTP and the
  * toasts are mocked.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
