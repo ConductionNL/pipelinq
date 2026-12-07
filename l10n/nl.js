@@ -10971,7 +10971,8 @@ OC.L10N.register(
         "{share}%, was {previous}%": "{share}%, was {previous}%",
         "Contacts per channel": "Contacten per kanaal",
         "Every channel keeps its colour in every chart": "Elk kanaal houdt zijn kleur in elke grafiek",
-        "yesterday {time}": "gisteren {time}"
+        "yesterday {time}": "gisteren {time}",
+        "No contact moments with this ticket yet.": "Nog geen contactmomenten bij dit ticket."
     },
     "nplurals=2; plural=(n != 1);"
 )
