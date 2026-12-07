@@ -141,13 +141,14 @@ test.describe('Social accounts page', () => {
 	}) => {
 		await gotoAppRoute(page, `${APP}/social-accounts`)
 
-		const instagram = page.getByTestId('social-account-instagram')
+		// The seeded account, found by its reason (verbatim from the register
+		// fragment): an example set can hold an Instagram account of its own.
+		const instagram = page
+			.getByTestId('social-account-instagram')
+			.filter({
+				hasText: 'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
+			})
 		await expect(instagram).toBeVisible({ timeout: 15000 })
-
-		// The seeded reason, verbatim from the register fragment.
-		await expect(instagram).toContainText(
-			'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
-		)
 		await expect(
 			instagram.getByRole('button', { name: /Connect|Verbinden/ }),
 		).toHaveCount(0)

@@ -48,6 +48,7 @@ import {
 	dismissWalkthrough,
 	navClick,
 	openApp,
+	openIndexSearch,
 	openReportCard,
 	revealNavEntry,
 } from '../helpers/pipelinq.ts'
@@ -133,6 +134,9 @@ test.describe('Campaigns page', () => {
 		await openApp(page)
 		await revealNavEntry(page, 'Campaigns')
 		await navClick(page, 'Campaigns', /\/campaigns(\?|$)/)
+		// Through the list search: with an example set's campaigns the seeded
+		// one, newest first, is on a later page.
+		await (await openIndexSearch(page)).fill(SEEDED_NAME)
 
 		await expect(
 			page.getByText(SEEDED_NAME, { exact: false }).first(),
