@@ -51,8 +51,11 @@ opens on the same ticket.
 			</p>
 			<p v-if="ticket" class="contact-log__parent contact-log__parent--block" data-testid="contact-log-parent">
 				<LinkVariant class="contact-log__parent-icon" :size="16" />
-				{{ t('pipelinq', 'Belongs to ticket') }}
-				<strong>{{ ticket.reference || '' }}</strong><template v-if="ticket.title">, {{ ticket.title }}</template>
+				<!-- One span: the line is a flex row, and its gap would stand between the reference and the comma. -->
+				<span>
+					{{ t('pipelinq', 'Belongs to ticket') }}
+					<strong>{{ ticket.reference || '' }}</strong><template v-if="ticket.title">, {{ ticket.title }}</template>
+				</span>
 			</p>
 			<div class="contact-log__row">
 				<label class="contact-log__field">
@@ -620,8 +623,16 @@ export default {
 	min-height: 118px;
 }
 
-.contact-log__when input[type="time"] {
-	width: 84px;
+/* As specific as the field rule above that sets every input to width 100%,
+   and later, so the time input keeps its own width and the row fits. */
+.contact-log__field .contact-log__when input[type="date"] {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.contact-log__field .contact-log__when input[type="time"] {
+	/* Its own width: "09:41" in one locale, "09:41 AM" in another. */
+	width: auto;
 	flex: none;
 }
 
