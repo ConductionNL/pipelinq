@@ -10,7 +10,10 @@
 	     (nav-ia-cleanup). -->
 	<CtiSettings
 		v-if="isAdmin && isConfigured"
-		class="cn-settings-section--wide" />
+		class="cn-settings-section--wide">
+		<!-- Board PqAdminConnections draws the webhook log inside the CTI card. -->
+		<CtiEventLog embedded />
+	</CtiSettings>
 
 	<MessagingSettings v-if="isAdmin && isConfigured" />
 	<BackgroundServiceAccountSettings v-if="isAdmin && isConfigured" />
@@ -126,9 +129,6 @@
 		appId="pipelinq"
 		@saved="onSectionSaved" />
 	<ScorecardManager v-if="isAdmin && isConfigured" />
-
-	<!-- The CTI webhook log: not on the board, kept after its sections. -->
-	<CtiEventLog v-if="isAdmin && isConfigured" />
 </template>
 
 <script>
