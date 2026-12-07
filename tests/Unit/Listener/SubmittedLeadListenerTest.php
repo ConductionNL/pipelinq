@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Listener\SubmittedLeadListener;
+use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\TouchpointService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
@@ -118,6 +119,33 @@ class SubmittedLeadListenerTest extends TestCase {
 		$this->assertSame('lead-1', $rows[0]['leadId']);
 		$this->assertSame('submit', $rows[0]['kind']);
 	}//end testAStoredLeadGetsItsTouchpoint()
+
+	/**
+	 * A stored lead of a campaign with an event registers its submitter once:
+	 * the redelivered create finds the nonce's touchpoint and registers nobody again.
+	 */
+	public function testAStoredLeadRegistersForTheCampaignEventOnce(): void {
+		$signups = $this->createMock(SubmittedLeadEventSignup::class);
+		$signups->expects($this->once())->method('registerFor')
+			->with('lead-1', $this->callback(static fn (array $lead): bool => $lead['campaignId'] === 'camp-1'));
+		$this->store = new InMemoryListObjectStore();
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'lead_schema') ? '30' : $default
+		);
+		$listener = new SubmittedLeadListener(
+			$config,
+			new SubmittedLeadIntake($this->store, new TouchpointService($this->store)),
+			$this->createMock(LoggerInterface::class),
+			$signups
+		);
+		$lead = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
+
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
+		$listener->handle(new ObjectCreatedEvent(self::entity('30', $lead)));
+
+		$this->assertCount(1, $this->store->findAll(schemaSlug: 'touchpoint'));
+	}//end testAStoredLeadRegistersForTheCampaignEventOnce()
 
 	/**
 	 * Other schemas, other events and an unconfigured lead schema are not touched.
