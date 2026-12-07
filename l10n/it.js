@@ -2495,7 +2495,8 @@ OC.L10N.register(
         "via the website": "tramite il sito web",
         "online": "online",
         "at the counter": "allo sportello",
-        "by letter": "per lettera"
+        "by letter": "per lettera",
+        "Booking not found": "Prenotazione non trovata"
     },
     "nplurals=2; plural=(n != 1);"
 )

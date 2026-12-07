@@ -590,6 +590,7 @@
         "waiting": "waiting",
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
-        "undeliverable": "undeliverable"
+        "undeliverable": "undeliverable",
+        "Booking not found": "Booking not found"
     }
 }

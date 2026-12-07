@@ -2617,7 +2617,8 @@
         "via the website": "tramite il sito web",
         "online": "online",
         "at the counter": "allo sportello",
-        "by letter": "per lettera"
+        "by letter": "per lettera",
+        "Booking not found": "Prenotazione non trovata"
     },
     "plurals": null
 }

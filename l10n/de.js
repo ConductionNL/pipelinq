@@ -2495,7 +2495,8 @@ OC.L10N.register(
         "via the website": "über die Website",
         "online": "online",
         "at the counter": "am Schalter",
-        "by letter": "per Brief"
+        "by letter": "per Brief",
+        "Booking not found": "Buchung nicht gefunden"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -177,7 +177,8 @@
         ],
         "waiting": "wartet",
         "confirmed": "bestätigt",
-        "unsubscribed": "abgemeldet"
+        "unsubscribed": "abgemeldet",
+        "Booking not found": "Buchung nicht gefunden"
     },
     "plurals": null
 }
