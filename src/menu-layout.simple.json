@@ -4170,6 +4170,7 @@
 					},
 					{
 						"key": "status",
+						"width": "167px",
 						"label": "Status",
 						"widget": "badge",
 						"widgetProps": {
@@ -4205,7 +4206,8 @@
 					{
 						"key": "sentAt",
 						"label": "Sent or scheduled",
-						"formatter": "datetime"
+						"formatter": "exportMoment",
+						"width": "140px"
 					},
 					{
 						"key": "totals.opened",
@@ -4234,6 +4236,7 @@
 					},
 					{
 						"key": "skippedNoConsent",
+						"width": "147px",
 						"label": "Note",
 						"sortable": false,
 						"filterable": false,
