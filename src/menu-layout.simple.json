@@ -1947,6 +1947,10 @@
 					}
 				},
 				"widgets": {
+					"_ticketContactmomentsNote": "The manifest's ticket-contactmoments (full page, #4792) gives way to the simple page's own, appended below: that one carries board PqTicketContactMoments' Log contact button and count line. Without this the two shared one id and the manifest's, without the button, was found first.",
+					"ticket-contactmoments": null,
+					"_ticketRelatedNote": "Board PqTicketRelated: the Related tab shows every linked item, grouped (ticket-related-all, as on the full page). The links card ticket-related is the full page's side card; the simple side column already has its own (side-related), so the simple page does not carry it.",
+					"ticket-related": null,
 					"ticket-decision-routes": {
 						"content": {
 							"title": "Decisions",
@@ -2109,15 +2113,18 @@
 								},
 								{
 									"key": "channel",
-									"label": "Channel"
+									"label": "Channel",
+									"formatter": "enumLabel"
 								},
 								{
 									"key": "occurredAt",
-									"label": "When"
+									"label": "When",
+									"formatter": "shortDateTime"
 								},
 								{
 									"key": "status",
-									"label": "Status"
+									"label": "Status",
+									"formatter": "enumLabel"
 								}
 							],
 							"limit": 25,
@@ -4948,6 +4955,7 @@
 			"id": "Clients",
 			"_note": "The Organisations entry opens this list with ?type=organization; the preset gives that view the columns, lenses and copy of board PqOrganisations. Open cases counts the client's requests that became a case (status converted); open tickets counts its requests and complaints that are new, in progress or waiting on the customer; last contact is its newest contact moment. The board's With open case chip is not drawn: a lens filters clients by their own fields and cannot ask about their tickets. Each column carries the width its values need (board PqOrganisations: 217/130/152/116/114/120/143); the fitted board table otherwise gave every column 122px and cut the legal form ('Besloten vennootschap') and the last contact (live-pipelinq-2, 6 Dec 2026).",
 			"config": {
+				"addLabel": "New client",
 				"queryPresets": [
 					{
 						"id": "organisations",

@@ -461,18 +461,18 @@ describe('the body', () => {
 			...simple.layout.map((cell) => cell.widgetId),
 			...simple.sideColumn.map((card) => (typeof card === 'string' ? card : card.id)),
 		]
-		// The full page's short Related card is drawn in the simple side
-		// column by its own side-related card; the Related tab holds the whole
-		// list (ticket-related-all, board PqTicketRelated).
-		const standIns = { 'ticket-related': 'side-related' }
+		// The full page's links side card (ticket-related) is not carried: the
+		// simple side column has its own Related card (side-related), and the
+		// Related tab shows ticket-related-all (board PqTicketRelated).
+		const dropped = ['ticket-related']
 		const children = full.config.widgets.filter(
 			(widget) => widget.id !== 'ticket-panels'
 				&& !placed.includes(widget.id)
-				&& !placed.includes(standIns[widget.id]),
+				&& !dropped.includes(widget.id),
 		)
 		for (const widget of children) {
 			expect(tabbed, widget.id).toContain(widget.id)
-			if (['ticket-decision-routes', 'ticket-data'].includes(widget.id)) {
+			if (['ticket-decision-routes', 'ticket-data', 'ticket-contactmoments'].includes(widget.id)) {
 				// The widgets the simple page changes: see the tests below.
 				continue
 			}
@@ -501,6 +501,28 @@ describe('the body', () => {
 		expect(head(full.config).content.convert).toBeUndefined()
 		// The widget reads the switch from its content; the action shows by default.
 		expect(registrySource).toContain('hideConvert: content.convert === false')
+	})
+
+	it('carries one Contact moments list, the one with Log contact, and the grouped Related tab', () => {
+		// The manifest declares ticket-contactmoments too (#4792); the simple
+		// page's own must not share its id with it, or the first one found,
+		// without the board's Log contact button, is the one drawn.
+		const lists = simple.widgets.filter(
+			(widget) => widget.id === 'ticket-contactmoments',
+		)
+		expect(lists).toHaveLength(1)
+		expect(lists[0].content).toMatchObject({
+			allowCreate: true,
+			addLabel: 'Log contact',
+			addPlacement: 'header',
+		})
+		expect(simple.widgets.find((widget) => widget.id === 'ticket-related')).toBeUndefined()
+		const panels = simple.widgets.find((widget) => widget.id === 'ticket-panels')
+		const related = panels.content.tabs.find((tab) => tab.label === 'Related')
+		expect(related.widgetId).toBe('ticket-related-all')
+		expect(simple.widgets.find((widget) => widget.id === 'ticket-related-all')).toEqual(
+			full.config.widgets.find((widget) => widget.id === 'ticket-related-all'),
+		)
 	})
 
 	it('lists the contact moments logged on this ticket, which is what Log contact writes', () => {

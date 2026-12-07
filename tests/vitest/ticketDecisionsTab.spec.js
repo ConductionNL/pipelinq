@@ -53,8 +53,12 @@ describe('the ticket page declares a Decisions tab', () => {
 		// History (ticket-handover-history) follows the Decisions tab, after the
 		// Call tab of a recorded call (contact-moments-call-review) and the
 		// Website chat tab of a chat ticket (requests-web-chat-and-bot).
+		// Contact moments and Related sit between Overview and Decisions, as
+		// boards PqTicketContactMoments and PqTicketRelated draw them (#4792).
 		expect(panels.content.tabs.map((tab) => tab.label)).toEqual([
 			'Overview',
+			'Contact moments',
+			'Related',
 			'Decisions',
 			'Call',
 			'Website chat',
