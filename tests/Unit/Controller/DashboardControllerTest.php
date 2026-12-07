@@ -21,9 +21,12 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
+use OCA\Pipelinq\Controller\SettingsController;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
@@ -227,6 +230,62 @@ class DashboardControllerTest extends TestCase {
 
 		$this->assertNull($lazy['walkthrough_preferences']());
 	}//end testNoUserCarriesNoWalkthroughPreferences()
+
+	/**
+	 * The page carries the settings answer lazily, exactly as `GET /api/settings` gives it.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheSettingsAnswer(): void {
+		$answer = ['success' => true, 'openRegisters' => true, 'isAdmin' => false, 'config' => ['register' => '7'], 'leadStaleThresholdDays' => 14];
+		$this->assertSame(expected: $answer, actual: $this->settingsStateFor(response: new JSONResponse(data: $answer)));
+	}//end testPageCarriesTheSettingsAnswer()
+
+	/**
+	 * A refused or failing settings read leaves the state empty, so the store asks the endpoint.
+	 *
+	 * @return void
+	 */
+	public function testRefusedSettingsCarryNothing(): void {
+		$this->assertNull(actual: $this->settingsStateFor(response: new JSONResponse(data: ['error' => 'x'], statusCode: Http::STATUS_FORBIDDEN)));
+		$this->assertNull(actual: $this->settingsStateFor(response: new \RuntimeException(message: 'register missing')));
+	}//end testRefusedSettingsCarryNothing()
+
+	/**
+	 * The lazy `settings` initial state for a given settings endpoint answer.
+	 *
+	 * @param JSONResponse|\Throwable $response What SettingsController::index() answers or throws.
+	 *
+	 * @return mixed The state the page would carry.
+	 */
+	private function settingsStateFor(JSONResponse|\Throwable $response): mixed {
+		$lazy         = [];
+		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$settings = $this->createMock(originalClassName: SettingsController::class);
+		if ($response instanceof \Throwable) {
+			$settings->method('index')->willThrowException($response);
+		} else {
+			$settings->method('index')->willReturn($response);
+		}
+
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $initialState,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			menuStructure: new MenuStructure(),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			settings: $settings,
+		);
+		$controller->page();
+
+		return $lazy['settings']();
+	}//end settingsStateFor()
 
 	/**
 	 * The `manifest_delta` initial state for a stored app setting.
