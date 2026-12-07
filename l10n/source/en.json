@@ -11109,6 +11109,7 @@
             "{count} resident, business or contact",
             "{count} residents, businesses and contacts"
         ],
-        "{count} resident, business or contact": "{count} resident, business or contact"
+        "{count} resident, business or contact": "{count} resident, business or contact",
+        "Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash."
     }
 }

@@ -21,7 +21,7 @@
 		:rowClass="rowClassFor"
 		:sidebar="sidebarConfig"
 		:quickFilters="quickFilters"
-		:quickFilterMaxVisible="6"
+		:quickFilterMaxVisible="7"
 		:showTitle="true"
 		:showTitleIcon="false"
 		:viewSwitch="viewSwitch"
@@ -45,6 +45,11 @@
 				'Win chance is the chance of the stage, lower when a lead stands still. A lead without a step in {days} days is called stale.',
 				{ days: staleThreshold },
 			)
+				+ ' '
+				+ t(
+					'pipelinq',
+					'Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.',
+				)
 		"
 		createModal="LeadCreateDialog"
 		rowClickToView
@@ -207,7 +212,8 @@ export default {
 		},
 
 		/**
-		 * The board's chips: Open (the default), Mine, Stale, Won and Lost, each
+		 * The board's chips: Open (the default), Call first, Mine, Closes this
+		 * month, Out of date, Won and Lost, each
 		 * with its count. Stale means not modified within the threshold,
 		 * matching `isStale`.
 		 *
@@ -223,6 +229,14 @@ export default {
 					label: 'Open (lead status)',
 					filter: { status: 'open' },
 					default: true,
+					showCount: true,
+				},
+				{
+					// REQ-LSCORE-001 and board PqLeads: "Eerst bellen" puts the
+					// open leads on score, highest first.
+					label: t('pipelinq', 'Call first'),
+					filter: { status: 'open' },
+					sort: CALL_FIRST_SORT,
 					showCount: true,
 				},
 				{

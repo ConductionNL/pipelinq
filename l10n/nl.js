@@ -10891,7 +10891,8 @@ OC.L10N.register(
         "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
         "max {n} item": "max {n} item",
         "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} inwoner, bedrijf of contact","{count} inwoners, bedrijven en contacten"],
-        "{count} resident, business or contact": "{count} inwoner, bedrijf of contact"
+        "{count} resident, business or contact": "{count} inwoner, bedrijf of contact",
+        "Score is the stored qualification score with the band High, Medium or Low; Call first puts open leads on score, highest first. A lead from before the score shows a dash.": "Score is de opgeslagen kwalificatiescore met de band Hoog, Gemiddeld of Laag; Eerst bellen zet open leads op score, hoogste eerst. Een lead van voor de score toont een streepje."
     },
     "nplurals=2; plural=(n != 1);"
 )

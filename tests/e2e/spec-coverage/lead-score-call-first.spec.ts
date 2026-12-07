@@ -122,7 +122,9 @@ test('the lead list opens Call first: highest score first with their band', asyn
 }) => {
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
-	await gotoAppRoute(page, '/leads')
+	// The list opens on one pipeline; with several (a demo-seeded instance)
+	// that need not be the one the leads were made in, so name it.
+	await gotoAppRoute(page, `/leads?pipeline=${leadPipeline}`)
 
 	const rows = page.locator('tr', { hasText: RUN })
 	await expect(rows).toHaveCount(3, { timeout: 20000 })
@@ -139,6 +141,16 @@ test('the lead list opens Call first: highest score first with their band', asyn
 	await expect(rows.nth(0).locator('.lead-score-badge__band')).toHaveText('High')
 	await expect(rows.nth(1).locator('.lead-score-badge__band')).toHaveText('Medium')
 	await expect(rows.nth(2).locator('.lead-score-badge__band')).toHaveText('Low')
+
+	// The board's "Call first" chip (PqLeads, after Open) puts the open leads
+	// on score again after another sort.
+	await page.getByRole('columnheader', { name: /Expected close/ }).click()
+	const chip = page.locator('.cn-quick-filter-bar__tabs button', { hasText: 'Call first' })
+	await chip.click()
+	await expect(chip).toHaveAttribute('aria-pressed', 'true')
+	await expect(rows.nth(0)).toContainText(`${RUN} high`, { timeout: 20000 })
+	await expect(rows.nth(1)).toContainText(`${RUN} medium`)
+	await expect(rows.nth(2)).toContainText(`${RUN} low`)
 })
 
 // @e2e lead-management::card-badge
@@ -164,7 +176,9 @@ test('the board card carries the score with its band as its accessible name', as
 test('the explanation lists what added points and the total', async ({ page }) => {
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
-	await gotoAppRoute(page, '/leads')
+	// The list opens on one pipeline; with several (a demo-seeded instance)
+	// that need not be the one the leads were made in, so name it.
+	await gotoAppRoute(page, `/leads?pipeline=${leadPipeline}`)
 
 	const row = page.locator('tr', { hasText: `${RUN} medium` })
 	await expect(row).toBeVisible({ timeout: 20000 })
