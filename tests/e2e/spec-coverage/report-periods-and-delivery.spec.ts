@@ -16,8 +16,14 @@
  */
 import type { Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request, test } from '@playwright/test'
+import { resolveBaseUrl } from '../base-url.ts'
 import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from '../helpers/pipelinq.ts'
+
+const ADMIN = {
+	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+}
 
 /** Distinctive enough that finding the job proves this run made it. */
 const STAMP = Date.now()
@@ -76,8 +82,20 @@ test.describe('report-periods-and-delivery', () => {
 		await dismissSupportDialog(page)
 
 		// The group the report goes to; creating it again answers "exists", which is fine.
-		const group = await call(page, 'POST', '/ocs/v2.php/cloud/groups?groupid=Team%20leads')
-		expect([200, 102, 400], group.text.slice(0, 200)).toContain(group.status)
+		// Made with the admin's credentials on every request, not the suite's
+		// browser session: creating a group needs a password confirmed in the
+		// last 30 minutes, and mid-suite that session's confirmation is older,
+		// so Nextcloud answered 403 (it passed when run alone).
+		const admin = await request.newContext({
+			baseURL: resolveBaseUrl(),
+			storageState: { cookies: [], origins: [] },
+			httpCredentials: { ...ADMIN, send: 'always' },
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
+		const group = await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: 'Team leads' } })
+		const groupText = await group.text()
+		await admin.dispose()
+		expect([200, 102, 400], groupText.slice(0, 200)).toContain(group.status())
 
 		const name = `E2E Open tickets ${STAMP}`
 		await page.getByLabel('Name', { exact: true }).fill(name)
