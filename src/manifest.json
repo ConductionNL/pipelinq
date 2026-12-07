@@ -4136,7 +4136,7 @@
 							"op": "eq",
 							"value": "person"
 						},
-						"_note": "PqCustomer Bereikbaar via, as dossiq's DqContact card: the preferred channel first, then the e-mail and phone on file, and Log contact.",
+						"_note": "PqCustomer Bereikbaar via, as dossiq's DqContact card: the preferred channel first, then the e-mail and phone on file, and Log contact. The map names every preferredChannel enum value (16-contact-channel-details); an unmapped one printed its code ('whatsapp').",
 						"content": {
 							"fields": [
 								{
@@ -4148,7 +4148,13 @@
 										"phone": "Phone",
 										"portal": "Mijn Zuiddrecht, message box",
 										"post": "Post",
-										"balie": "Desk"
+										"balie": "Desk",
+										"whatsapp": "WhatsApp",
+										"linkedin": "LinkedIn",
+										"x": "X",
+										"mastodon": "Mastodon",
+										"bluesky": "Bluesky",
+										"other": "Other"
 									}
 								},
 								{
