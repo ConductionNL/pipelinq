@@ -186,6 +186,7 @@
 
 <script>
 import { showError } from '@nextcloud/dialogs'
+import { getLanguage } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
@@ -195,6 +196,7 @@ import NewContactIntakeModal from '../modals/NewContactIntakeModal.vue'
 import ScreenPopModal from '../modals/ScreenPopModal.vue'
 import { customerSummary, escalationQueues, incomingCall, screenPop, submitDisposition } from '../services/ctiApi.js'
 import { useObjectStore } from '../store/modules/object.js'
+import { readablePhone } from '../utils/readablePhone.js'
 
 /** How often the card asks again when no live event arrives. */
 export const POLL_MS = 15000
@@ -422,7 +424,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 		 */
 		lineSummary() {
-			const parts = [(this.pop && this.pop.rawNumber) || this.call.fromNumber]
+			const parts = [readablePhone((this.pop && this.pop.rawNumber) || this.call.fromNumber)]
 			if (this.call.queueName) {
 				parts.push(
 					this.t('pipelinq', 'queue {queue}', {
@@ -451,6 +453,10 @@ export default {
 		},
 
 		/**
+		 * The day of the match's last contact as board PqIncomingCall writes
+		 * it ("4 okt"), in the Nextcloud language rather than the browser's,
+		 * with the year only when it is not this year.
+		 *
 		 * @return {string} The day of the match's last contact, or that there was none.
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-2.3
 		 */
@@ -459,7 +465,11 @@ export default {
 			if (this.facts.lastContactAt === '' || Number.isNaN(date.getTime())) {
 				return this.t('pipelinq', 'No contact yet')
 			}
-			return date.toLocaleDateString()
+			const options = { day: 'numeric', month: 'short' }
+			if (date.getFullYear() !== new Date(this.now).getFullYear()) {
+				options.year = 'numeric'
+			}
+			return date.toLocaleDateString(getLanguage(), options)
 		},
 
 		/**
@@ -942,6 +952,9 @@ export default {
 		},
 
 		/**
+		 * Only words that start with a letter count, so "[Demo] Anna Jansen"
+		 * reads "AJ", not "[J".
+		 *
 		 * @param {object} match A matched client or contact.
 		 * @return {string} Up to two initials for the avatar.
 		 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
@@ -949,7 +962,7 @@ export default {
 		initials(match) {
 			return this.displayName(match)
 				.split(/\s+/)
-				.filter(Boolean)
+				.filter((word) => /^\p{L}/u.test(word))
 				.map((word) => word[0].toUpperCase())
 				.filter(
 					(letter, index, all) => index === 0 || index === all.length - 1,
