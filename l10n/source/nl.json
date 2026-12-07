@@ -11340,6 +11340,12 @@
         "No, stay subscribed": "Nee, blijf aangemeld",
         "One click; no signing in.": "Eén klik; geen inloggen.",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "De link is verlopen of ongeldig. Vraag een nieuwe aan via het aanmeldformulier, of gebruik de link uit een recenter bericht.",
-        "Names no list and no address; the public pages give nothing away.": "Noemt geen lijst en geen adres; de openbare pagina's verraden niets."
+        "Names no list and no address; the public pages give nothing away.": "Noemt geen lijst en geen adres; de openbare pagina's verraden niets.",
+        "What an attendee gets": "Wat een deelnemer krijgt",
+        "Your registration for {title} is cancelled. Thank you for letting us know.": "Je aanmelding voor {title} is geannuleerd. Bedankt dat je het laat weten.",
+        "The first on the waiting list then gets the place and a mail.": "De eerste op de wachtlijst krijgt dan de plek en een mail.",
+        "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.": "Bevestiging: Je bent aangemeld voor {title}, {when}. Bijlage: event.ics. Kun je niet komen? Meld je af via de link in deze mail.",
+        "A reminder with the same link follows on {when}.": "Op {when} volgt een herinnering met dezelfde link.",
+        "A reminder with the same link follows 24 hours before the start.": "24 uur voor de start volgt een herinnering met dezelfde link."
     }
 }
