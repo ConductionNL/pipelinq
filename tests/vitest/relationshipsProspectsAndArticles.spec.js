@@ -47,6 +47,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('../../src/dialogs/RemoveRelationshipDialog.vue', () => ({ default: stub('RemoveRelationshipDialog') }))
 const objectStore = { fetchCollection: vi.fn(), fetchObject: vi.fn(), saveObject: vi.fn(), deleteObject: vi.fn() }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => objectStore }))
+// No relationship types configured: the shipped ones (relationship-types-admin).
+vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: null }) }))
 const prospectStore = { prospects: [], icp: null, error: '', cachedAt: null, fetchProspects: vi.fn(), removeProspect: vi.fn() }
 vi.mock('../../src/store/modules/prospect.js', () => ({ useProspectStore: () => prospectStore }))
 vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))

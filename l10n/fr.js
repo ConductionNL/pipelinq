@@ -2506,7 +2506,21 @@ OC.L10N.register(
         "Transferred": "Transféré",
         "Escalated": "Escaladé",
         "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Le collègue responsable de ce client. Vous par défaut ; cela ne limite pas qui peut voir le client.",
-        "Booking not found": "Réservation introuvable"
+        "Booking not found": "Réservation introuvable",
+        "Relationship types": "Types de relation",
+        "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "Comment les contacts et les organisations peuvent être liés. Chaque type a un côté inverse, affiché sur l’autre fiche.",
+        "Inverse": "Inverse",
+        "Between": "Entre",
+        "Person and person": "Personne et personne",
+        "Person and organisation": "Personne et organisation",
+        "Organisation and organisation": "Organisation et organisation",
+        "Remove the relationship type \"{name}\"?": "Supprimer le type de relation \"{name}\" ?",
+        "A relationship type with that name already exists.": "Un type de relation portant ce nom existe déjà.",
+        "Choose what the type connects.": "Choisissez ce que le type relie.",
+        "The relationship types could not be saved.": "Les types de relation n’ont pas pu être enregistrés.",
+        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" ne peut pas être supprimé : %n relation l’utilise.","\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."],
+        "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" ne peut pas être supprimé : %n relation l’utilise.",
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -75,7 +75,7 @@ The system MUST provide a Relationship entity stored as an OpenRegister object i
 ---
 
 ### Requirement: Relationship types [V1]
-The system MUST provide configurable relationship types with defined inverse labels, organized by category.
+The system MUST provide configurable relationship types with defined inverse labels, organized by category. The types SHALL be stored as one app-config value `relationship_types` (a JSON list; each type has `value`, `label`, `inverse`, `category`, `symmetric` and the party kind it accepts at each end, `from` and `to`, `naturalPerson` or `organization`). An empty value SHALL mean the shipped defaults. The contact and client relationship picker and the server's end-kind check SHALL read the same list.
 
 #### Scenario: Default relationship types
 - GIVEN the system is freshly installed
@@ -99,26 +99,26 @@ The system MUST provide configurable relationship types with defined inverse lab
 | mentor | mentee | Professioneel | no |
 
 #### Scenario: Custom relationship types
-- GIVEN a Pipelinq admin
-- WHEN they navigate to Settings > Relationship Types
-- THEN they MUST be able to create a new relationship type with:
-  - Type label (e.g., "adviseur")
-  - Inverse label (e.g., "klant")
-  - Category (selected from existing or new)
-  - Whether it is symmetric (same type in both directions)
-- AND both the type and its inverse MUST appear in the type picker
+- GIVEN a Pipelinq admin on the Algemeen tab, section Relatietypen
+- WHEN they enter a type "adviseur van", an inverse "klant van" and Tussen "Persoon en organisatie" and press Toevoegen
+- THEN both the type and its inverse MUST appear in the relationship picker
+- AND a relationship of that type from an organisation to a person MUST be refused by the end-kind check
 
 #### Scenario: Edit relationship type
 - GIVEN an existing relationship type "mentor/mentee"
-- WHEN the admin edits the label to "coach/coachee"
+- WHEN the admin edits the labels to "coach/coachee"
 - THEN all existing relationships of this type MUST display the updated labels
 - AND the type identifier in the data MUST remain unchanged (label is display-only)
 
 #### Scenario: Delete relationship type
 - GIVEN a relationship type with 0 existing relationships
 - WHEN the admin deletes the type
-- THEN the type MUST be removed from the available types
-- AND types with existing relationships MUST NOT be deletable (show warning: "X relationships use this type")
+- THEN the type and its inverse MUST be removed from the available types
+- AND a type with existing relationships MUST NOT be deletable (the section says how many relationships use it)
+
+#### Scenario: A malformed list is refused
+- WHEN an admin saves a `relationship_types` value that is not a JSON list of types with a `value`
+- THEN the save MUST be refused with HTTP 400 and the stored list stays as it was
 
 ---
 
@@ -420,7 +420,7 @@ The system MUST enforce appropriate access controls for relationship data, espec
 - No relationship section on `ContactDetail.vue` or `ClientDetail.vue`.
 - The existing contact-to-client link (`contact.client` UUID reference) represents a simple parent link (contact works for client), not a typed bidirectional relationship system.
 - No inverse relationship auto-creation logic.
-- No configurable relationship types or admin UI for managing them.
+- Configurable relationship types and the Relatietypen admin section: built by change relationship-types-admin (2026-12-07).
 - No contact roles on leads (the `contact` field on leads is a single UUID, not a roles array).
 - No organizational hierarchy visualization.
 - No relationship strength tracking.

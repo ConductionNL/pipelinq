@@ -63,10 +63,6 @@ class SettingsLoadService {
 		// published webForm names the object a submit creates. WebFormFinder
 		// reads `webForm_schema`; without this slug it is never written.
 		'webForm',
-		// Retired holding schema (decision 179). Kept until
-		// `occ pipelinq:enquiry:drain` reports zero pending: the drain reads
-		// `enquiry_schema` to find what is still held.
-		'enquiry',
 		// Unified inbound-matter supertype (unify-ticket-supertype). It replaced
 		// the retired `request`, `complaint` and `contactmoment` schemas; a
 		// subtype is selected with the `ticketType` discriminator.

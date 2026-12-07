@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
@@ -327,6 +328,9 @@ class SettingsService implements SettingsServiceInterface {
 		// right. RegisterAccessSync grants it read and export on exactly
 		// those schemas (close-pipelinq-register-to-staff). Empty = nobody.
 		'crm_read_group' => '',
+		// The relationship types an admin configured on Algemeen > Relatietypen,
+		// as a JSON list; empty = the shipped types (relationship-types-admin).
+		RelationshipTypes::CONFIG_KEY => '',
 		// First-party marketing-email open/click tracking
 		// (marketing-email-open-click-tracking) — off by default so today's
 		// provider-webhook-only render path is unchanged until an admin
@@ -473,6 +477,7 @@ class SettingsService implements SettingsServiceInterface {
 	public function updateSettings(array $data): array {
 		$this->refuseAMatomoToken(data: $data);
 		$this->refuseAnExportThresholdOutOfRange(data: $data);
+		$this->refuseMalformedRelationshipTypes(data: $data);
 
 		$this->writePlainKeys(data: $data, keys: self::CONFIG_KEYS);
 		$this->writePlainKeys(data: $data, keys: array_keys(array: self::TUNABLE_DEFAULTS));
@@ -577,6 +582,30 @@ class SettingsService implements SettingsServiceInterface {
 
 		throw new UnexpectedValueException('Enter a number from 1 to 10');
 	}//end refuseAnExportThresholdOutOfRange()
+
+	/**
+	 * Refuse a relationship-type list that is not a JSON list of types with a
+	 * value, so the stored list stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the list is malformed.
+	 *
+	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+	 */
+	private function refuseMalformedRelationshipTypes(array $data): void {
+		if (isset($data[RelationshipTypes::CONFIG_KEY]) === false) {
+			return;
+		}
+
+		if (RelationshipTypes::isStorable(raw: (string) $data[RelationshipTypes::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
+	}//end refuseMalformedRelationshipTypes()
 
 	/**
 	 * Load settings by importing the register JSON via ConfigurationService.

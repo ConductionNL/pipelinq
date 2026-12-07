@@ -64,6 +64,7 @@ class DashboardController extends Controller {
 	 * @param IAppManager $appManager Reads the installed app version.
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
+	 * @param SettingsController|null    $settings    Reads the settings answer the page carries.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -73,6 +74,7 @@ class DashboardController extends Controller {
 		private readonly IAppManager $appManager,
 		private readonly SemanticHandoffServiceInterface $handoffService,
 		private readonly ?PreferencesController $preferences=null,
+		private readonly ?SettingsController $settings=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -97,6 +99,11 @@ class DashboardController extends Controller {
 	 * The two walkthrough preferences the shell reads on every page travel
 	 * lazily as `walkthrough_preferences`, so that boot burst loses two
 	 * requests (filinq#2644, learniq#3047).
+	 *
+	 * The `GET /api/settings` answer travels lazily as `settings`: the shell
+	 * mounts only once the settings store holds it, so reading it from the
+	 * page instead of a round trip takes one request wave off every page's
+	 * boot (DONE-5 speed rule, 7 Dec 2026).
 	 *
 	 * @return TemplateResponse The template response.
 	 *
@@ -135,6 +142,7 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState('case_target', $caseTarget);
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
+		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
@@ -192,6 +200,36 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
+
+	/**
+	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.
+	 *
+	 * The endpoint's own read, so the config map, `openRegisters` and
+	 * `isAdmin` are exactly what the settings store would have fetched.
+	 * Null means the store asks the endpoint as before.
+	 *
+	 * @return array<string, mixed>|null The settings answer, or null.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md
+	 */
+	private function settingsAnswer(): ?array {
+		if ($this->settings === null) {
+			return null;
+		}
+
+		try {
+			$response = $this->settings->index();
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		$data = $response->getData();
+		if ($response->getStatus() !== Http::STATUS_OK || is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end settingsAnswer()
 
 	/**
 	 * The stored value a `GET /api/preferences/{key}` answer carries, or false when it is not a plain answer.

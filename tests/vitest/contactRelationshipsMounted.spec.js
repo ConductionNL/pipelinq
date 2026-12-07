@@ -19,6 +19,8 @@ const navigation = vi.hoisted(() => ({ openRowTarget: vi.fn() }))
 vi.mock('@conduction/nextcloud-vue', () => navigation)
 const holder = vi.hoisted(() => ({ store: null }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => holder.store }))
+// No relationship types configured: the shipped ones (relationship-types-admin).
+vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: null }) }))
 vi.mock('../../src/dialogs/RemoveRelationshipDialog.vue', () => ({
 	default: { name: 'RemoveRelationshipDialog', emits: ['close', 'confirm'], render: () => null },
 }))

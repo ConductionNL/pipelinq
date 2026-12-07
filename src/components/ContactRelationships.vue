@@ -224,101 +224,10 @@ import { NcButton, NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vu
 import Plus from 'vue-material-design-icons/Plus.vue'
 import RemoveRelationshipDialog from '../dialogs/RemoveRelationshipDialog.vue'
 import { editedRelationshipPair, linkedEntityName, newRelationshipPair, relationshipKind } from '../services/relationshipPayloads.js'
+import { parseRelationshipTypes } from '../services/relationshipTypes.js'
 import { useObjectStore } from '../store/modules/object.js'
+import { useSettingsStore } from '../store/modules/settings.js'
 
-const DEFAULT_RELATIONSHIP_TYPES = [
-	{
-		value: 'partner',
-		inverse: 'partner',
-		category: 'Familie',
-		label: 'Partner',
-		symmetric: true,
-	},
-	{
-		value: 'ouder',
-		inverse: 'kind',
-		category: 'Familie',
-		label: 'Ouder',
-		symmetric: false,
-	},
-	{
-		value: 'kind',
-		inverse: 'ouder',
-		category: 'Familie',
-		label: 'Kind',
-		symmetric: false,
-	},
-	{
-		value: 'broer/zus',
-		inverse: 'broer/zus',
-		category: 'Familie',
-		label: 'Broer/Zus',
-		symmetric: true,
-	},
-	{
-		value: 'werkgever',
-		inverse: 'werknemer',
-		category: 'Professioneel',
-		label: 'Werkgever',
-		symmetric: false,
-	},
-	{
-		value: 'werknemer',
-		inverse: 'werkgever',
-		category: 'Professioneel',
-		label: 'Werknemer',
-		symmetric: false,
-	},
-	{
-		value: 'collega',
-		inverse: 'collega',
-		category: 'Professioneel',
-		label: 'Collega',
-		symmetric: true,
-	},
-	{
-		value: 'contactpersoon',
-		inverse: 'organisatie',
-		category: 'Professioneel',
-		label: 'Contactpersoon',
-		symmetric: false,
-	},
-	{
-		value: 'organisatie',
-		inverse: 'contactpersoon',
-		category: 'Professioneel',
-		label: 'Organisatie',
-		symmetric: false,
-	},
-	{
-		value: 'moederorganisatie',
-		inverse: 'dochterorganisatie',
-		category: 'Organisatie',
-		label: 'Moederorganisatie',
-		symmetric: false,
-	},
-	{
-		value: 'dochterorganisatie',
-		inverse: 'moederorganisatie',
-		category: 'Organisatie',
-		label: 'Dochterorganisatie',
-		symmetric: false,
-	},
-	{
-		value: 'mentor',
-		inverse: 'mentee',
-		category: 'Professioneel',
-		label: 'Mentor',
-		symmetric: false,
-	},
-	{
-		value: 'mentee',
-		inverse: 'mentor',
-		category: 'Professioneel',
-		label: 'Mentee',
-		symmetric: false,
-	},
-]
 
 export default {
 	name: 'ContactRelationships',
@@ -390,12 +299,23 @@ export default {
 		},
 
 		/**
+		 * The relationship types in force: the list an admin configured on
+		 * Algemeen > Relatietypen, else the shipped ones.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+		 */
+		relationshipTypes() {
+			return parseRelationshipTypes(useSettingsStore().config?.relationship_types)
+		},
+
+		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-contacts-ui/tasks.md#task-18
 		 */
 		typeOptions() {
-			return DEFAULT_RELATIONSHIP_TYPES.map((t) => ({
+			return this.relationshipTypes.map((t) => ({
 				value: t.value,
-				label: `${t.label} (${t.category})`,
+				label: t.category ? `${t.label} (${t.category})` : t.label,
 				inverse: t.inverse,
 				category: t.category,
 				symmetric: t.symmetric,
@@ -519,7 +439,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-contacts-ui/tasks.md#task-13
 		 */
 		onTypeSelect(typeValue) {
-			const typeObj = DEFAULT_RELATIONSHIP_TYPES.find(
+			const typeObj = this.relationshipTypes.find(
 				(t) => t.value === typeValue,
 			)
 			if (typeObj) {
@@ -622,7 +542,7 @@ export default {
 		relationshipPayloads() {
 			const draft = {
 				form: this.addForm,
-				kind: relationshipKind(DEFAULT_RELATIONSHIP_TYPES, this.addForm.type),
+				kind: relationshipKind(this.relationshipTypes, this.addForm.type),
 			}
 			if (this.editingRelationship) {
 				return editedRelationshipPair(this.editingRelationship, draft)

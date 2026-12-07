@@ -76,6 +76,14 @@
 	     agent profiles; board PqAdminConnections does not draw them. -->
 	<TicketMailboxSettings v-if="isAdmin && isConfigured" />
 
+	<!-- Relationship types (board PqAdmin, Relatietypen;
+	     relationship-types-admin). -->
+	<RelationshipTypeSettings
+		v-if="isAdmin"
+		:config="config"
+		:usageCheck="checkRelationshipTypeUsage"
+		@saved="onSectionSaved" />
+
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
 
@@ -131,6 +139,7 @@ import AccessibilitySettings from '../AccessibilitySettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
+import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import TagManager from '../TagManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
@@ -163,6 +172,7 @@ export default {
 		NcSettingsSection,
 		PipelineManager,
 		ProductCategoryManager,
+		RelationshipTypeSettings,
 		SkillSettings,
 		TagManager,
 		TicketMailboxSettings,
@@ -386,6 +396,15 @@ export default {
 			return this.countObjectsWithField('ticket', 'channel', channelName, {
 				ticketType: 'request',
 			})
+		},
+
+		/**
+		 * @param {string} type The relationship type identifier to count.
+		 * @return {Promise<number>} How many relationships carry it.
+		 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+		 */
+		async checkRelationshipTypeUsage(type) {
+			return this.countObjectsWithField('relationship', 'type', type)
 		},
 
 		/**
