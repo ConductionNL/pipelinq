@@ -109,7 +109,7 @@
 			</thead>
 			<tbody>
 				<tr v-for="row in paymentBreakdown" :key="row.method">
-					<td>{{ row.method }}</td>
+					<td>{{ methodLabel(row.method) }}</td>
 					<td class="z-bookkeeping__amount">
 						{{ formatEur(row.amount) }}
 					</td>
@@ -147,6 +147,17 @@ const BOOKKEEPING_STATUS_LABELS = {
 	pending: 'Waiting for shillinq',
 	raised: 'Passed on to shillinq',
 	failed: 'Failed',
+}
+
+/** A payment method as the till stores it, in words (board PqZReport: "Pin", "Contant"). */
+const PAYMENT_METHOD_LABELS = {
+	cash: 'Cash',
+	card: 'Card',
+	pin: 'Card',
+	gift_card: 'Gift card',
+	giftcard: 'Gift card',
+	ideal: 'iDEAL',
+	other: 'Other',
 }
 
 const FAILURE_REASON_LABELS = {
@@ -260,6 +271,18 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * A payment method in words; an unknown method reads as stored.
+		 *
+		 * @param {string} method The stored method.
+		 * @return {string} The label.
+		 * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-002
+		 */
+		methodLabel(method) {
+			const label = PAYMENT_METHOD_LABELS[String(method || '').toLowerCase()]
+			return label ? t('pipelinq', label) : method
+		},
+
 		formatEur,
 
 		/**

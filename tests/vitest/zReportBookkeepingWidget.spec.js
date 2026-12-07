@@ -87,6 +87,12 @@ describe('the Z report bookkeeping card', () => {
 		expect(wrapper.findAll('[data-testid="z-report-payment-table"] td.z-bookkeeping__amount')).toHaveLength(1)
 	})
 
+	it('names the payment methods in words, and keeps one it does not know as stored', () => {
+		const cells = mountCard({ ...report, paymentMethodBreakdown: [{ method: 'cash', amount: 300 }, { method: 'card', amount: 235.35 }, { method: 'Pin', amount: 1 }] })
+			.findAll('[data-testid="z-report-payment-table"] tbody tr td:first-child').map((cell) => cell.text())
+		expect(cells).toEqual(['Cash', 'Card', 'Card'])
+	})
+
 	it('shows no button on a day that is passed on', () => {
 		expect(mountCard({ ...report, bookkeepingStatus: 'raised', shillinqJournalEntryId: 'JE-1' }).find('[data-testid="pos-eod-retry"]').exists()).toBe(false)
 	})
