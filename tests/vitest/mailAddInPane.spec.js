@@ -267,7 +267,7 @@ describe('the pane', () => {
 		expect(open.href).toBe('https://cloud.example.nl/apps/pipelinq/contacts/anna-1')
 		expect(open.rel).toContain('noopener')
 
-		button(root, 'Log this mail').click()
+		button(root, 'Log as contact moment').click()
 		await settle()
 
 		expect(JSON.parse(logged.mock.calls[0][0].body)).toEqual({
@@ -278,6 +278,37 @@ describe('the pane', () => {
 			preview: 'Hallo, wij willen graag',
 		})
 		expect(root.textContent).toContain('Logged as a contact moment.')
+	})
+
+	it('draws the header band, the avatar and the found-on line of board PqMailPanel, and never prints "null"', async () => {
+		const { office } = fakeOffice({ item: mailItem({ from: { displayName: 'Anna de Vries', emailAddress: 'anna@korenschoof.nl' } }) })
+		const fetch = routedFetch({
+			[URLS.lookupUrl]: () => answer(200, {
+				matches: [{ entityType: 'contact', entityId: 'anna-1', name: '[Demo] Anna de Vries', email: 'anna@korenschoof.nl', clientName: 'Bakkerij de Korenschoof' }],
+				organisation: null,
+			}),
+		})
+
+		const root = await mount(office, fetch)
+
+		expect(root.textContent).not.toContain('null')
+		expect(root.querySelector('.pq-mail-pane__bar').textContent).toContain('Signed in as')
+		expect(root.querySelector('.pq-mail-pane__avatar').textContent).toBe('AV')
+		expect(root.textContent).toContain('anna@korenschoof.nl · found on the email address')
+		const actions = [...root.querySelector('.pq-mail-pane__actions').children].map((node) => node.textContent)
+		expect(actions).toEqual(['Log as contact moment', 'Open in pipelinq'])
+	})
+
+	it('names an unknown sender and says what comes after adding them', async () => {
+		const { office } = fakeOffice()
+		const fetch = routedFetch({ [URLS.lookupUrl]: () => answer(200, { matches: [], organisation: null }) })
+
+		const root = await mount(office, fetch)
+
+		expect(root.textContent).not.toContain('null')
+		expect(root.querySelector('.pq-mail-pane__names strong').textContent).toBe('Unknown sender')
+		expect(root.textContent).toContain('from the sender line of the mail')
+		expect(root.textContent).toContain('Afterwards you can log this mail as a contact moment straight away.')
 	})
 
 	it('offers an unknown sender as a contact, prefilled and linked to the organisation of their domain', async () => {
@@ -302,7 +333,7 @@ describe('the pane', () => {
 		expect(JSON.parse(added.mock.calls[0][0].body)).toEqual({ name: 'Piet Jansen', email: 'piet@bakkerij-korenschoof.nl', client: 'bk' })
 		expect(root.textContent).toContain('Added as a contact.')
 		expect(root.querySelector('[data-entity-id="piet-1"]')).not.toBeNull()
-		expect(button(root, 'Log this mail')).toBeTruthy()
+		expect(button(root, 'Log as contact moment')).toBeTruthy()
 	})
 
 	it('adds a contact without an organisation when the colleague unticks it', async () => {
@@ -335,7 +366,7 @@ describe('the pane', () => {
 		const root = await mount(office, fetch)
 		expect(fetch).not.toHaveBeenCalled()
 
-		button(root, 'Sign in').click()
+		button(root, 'Sign in with Nextcloud').click()
 		await settle()
 
 		expect(dialogs[0].url).toBe('https://cloud.example.nl/login/v2/flow/x')
@@ -353,7 +384,7 @@ describe('the pane', () => {
 
 		expect(store.has(SETTINGS_KEY)).toBe(false)
 		expect(root.querySelector('[role="alert"]').textContent).toBe('Your sign-in has ended. Sign in again.')
-		expect(button(root, 'Sign in')).toBeTruthy()
+		expect(button(root, 'Sign in with Nextcloud')).toBeTruthy()
 	})
 
 	it('signs out on request', async () => {
@@ -365,7 +396,7 @@ describe('the pane', () => {
 		await settle()
 
 		expect(store.has(SETTINGS_KEY)).toBe(false)
-		expect(button(root, 'Sign in')).toBeTruthy()
+		expect(button(root, 'Sign in with Nextcloud')).toBeTruthy()
 	})
 
 	it('shows a refusal as an alert', async () => {

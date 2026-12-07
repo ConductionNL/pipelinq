@@ -11216,6 +11216,16 @@
         "online": "online",
         "at the counter": "at the counter",
         "by letter": "by letter",
-        "Moderate": "Moderate"
+        "Moderate": "Moderate",
+        "Signed in as {name}": "Signed in as {name}",
+        "Not signed in": "Not signed in",
+        "Sign in with Nextcloud": "Sign in with Nextcloud",
+        "Sign in to Nextcloud to look up the sender and log mails.": "Sign in to Nextcloud to look up the sender and log mails.",
+        "You are sent to Nextcloud once. The add-in remembers the sign-in on this device.": "You are sent to Nextcloud once. The add-in remembers the sign-in on this device.",
+        "Log as contact moment": "Log as contact moment",
+        "{email} · found on the email address": "{email} · found on the email address",
+        "from the sender line of the mail": "from the sender line of the mail",
+        "Afterwards you can log this mail as a contact moment straight away.": "Afterwards you can log this mail as a contact moment straight away.",
+        "Unknown sender": "Unknown sender"
     }
 }

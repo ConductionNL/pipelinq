@@ -13,9 +13,73 @@
 	line-height: 1.5;
 }
 
+.pq-mail-pane__bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: -12px -12px 14px;
+	padding: 10px 12px;
+	background: var(--color-main-text, #222);
+	color: var(--color-main-background, #fff);
+}
+
+.pq-mail-pane__logo {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 4px;
+	background: var(--color-primary-element, #00679e);
+	color: var(--color-primary-element-text, #fff);
+	font-size: 0.75em;
+	font-weight: 700;
+}
+
 .pq-mail-pane__title {
-	font-size: 1.2em;
-	margin: 0 0 8px;
+	font-size: 1em;
+	font-weight: 700;
+	margin: 0;
+	color: inherit;
+}
+
+.pq-mail-pane__state {
+	margin-inline-start: auto;
+	font-size: 0.85em;
+	opacity: 0.85;
+}
+
+.pq-mail-pane__hint {
+	margin: 0 0 6px;
+	font-size: 0.85em;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+
+.pq-mail-pane__who {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.pq-mail-pane__avatar {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--color-primary-element-light, #e6f0f5);
+	color: var(--color-primary-element-light-text, #00679e);
+	font-weight: 700;
+}
+
+.pq-mail-pane__names {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .pq-mail-pane__note--alert {
@@ -53,6 +117,16 @@
 	gap: 4px;
 }
 
+.pq-mail-pane__form label {
+	font-weight: 600;
+}
+
+.pq-mail-pane input[type='text'],
+.pq-mail-pane input[type='email'] {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 .pq-mail-pane__check {
 	display: flex;
 	align-items: center;
@@ -72,13 +146,28 @@
 	cursor: pointer;
 }
 
-.pq-mail-pane__primary {
+.pq-mail-pane button.pq-mail-pane__primary {
 	background: var(--color-primary-element, #00679e);
 	color: var(--color-primary-element-text, #fff);
 	border-color: var(--color-primary-element, #00679e);
 }
 
-.pq-mail-pane__secondary {
+.pq-mail-pane button.pq-mail-pane__wide {
+	width: 100%;
+}
+
+.pq-mail-pane a.pq-mail-pane__button-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 34px;
+	padding: 4px 14px;
+	border-radius: var(--border-radius-element, 8px);
+	border: 1px solid var(--color-border-dark, #949494);
+	color: var(--color-main-text, #222);
+	text-decoration: none;
+}
+
+.pq-mail-pane button.pq-mail-pane__secondary {
 	background: var(--color-main-background, #fff);
 	color: var(--color-main-text, #222);
 }
