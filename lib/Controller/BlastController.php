@@ -178,7 +178,7 @@ class BlastController extends Controller {
 	 *
 	 * @param string $id Blast UUID or slug.
 	 *
-	 * @return JSONResponse 200 with the send-summary envelope.
+	 * @return JSONResponse 200 with the send-summary envelope, 404 for an unknown blast.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
 	 */
@@ -193,7 +193,7 @@ class BlastController extends Controller {
 		}
 
 		$summary = $this->blastService->sendBlast(blastId: $id);
-		return new JSONResponse($summary);
+		return $this->summaryResponse(summary: $summary);
 	}//end send()
 
 	/**
@@ -201,7 +201,7 @@ class BlastController extends Controller {
 	 *
 	 * @param string $id Blast UUID or slug.
 	 *
-	 * @return JSONResponse 200 with the cancel summary.
+	 * @return JSONResponse 200 with the cancel summary, 404 for an unknown blast.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
 	 */
@@ -216,8 +216,23 @@ class BlastController extends Controller {
 		}
 
 		$summary = $this->blastService->cancelBlast(blastId: $id);
-		return new JSONResponse($summary);
+		return $this->summaryResponse(summary: $summary);
 	}//end cancel()
+
+	/**
+	 * A send or cancel summary as a response: 404 when the blast does not exist, 200 otherwise.
+	 *
+	 * @param array<string, mixed> $summary The summary from BlastService.
+	 *
+	 * @return JSONResponse
+	 */
+	private function summaryResponse(array $summary): JSONResponse {
+		if (($summary['status'] ?? null) === 'not-found') {
+			return new JSONResponse($summary, Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($summary);
+	}//end summaryResponse()
 
 	/**
 	 * GET /api/blasts/:id/deliveries — paginated BlastDelivery rows.
