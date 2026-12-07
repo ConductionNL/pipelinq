@@ -68,7 +68,7 @@
 							data-testid="letter-about" />
 					</div>
 					<div v-if="contactOptions.length > 0" class="letter-modal__field">
-						<label for="letter-modal-contact" class="letter-modal__label">{{ t('pipelinq', 'Contact person') }}<span class="letter-modal__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+						<label for="letter-modal-contact" class="letter-modal__label">{{ t('pipelinq', 'Contact person') }}<span class="letter-modal__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 						<NcSelect
 							v-model="contactId"
 							inputId="letter-modal-contact"
@@ -714,7 +714,18 @@ export default {
 	font-size: 14px;
 }
 
+.letter-modal__filled-list dt,
+.letter-modal__filled-list dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .letter-modal__filled-list dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast);
 }
 

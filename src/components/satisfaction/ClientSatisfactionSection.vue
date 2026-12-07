@@ -196,7 +196,18 @@ export default {
 	margin: 0 0 12px;
 }
 
+.client-satisfaction__figures dt,
+.client-satisfaction__figures dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .client-satisfaction__figures dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast);
 }
 

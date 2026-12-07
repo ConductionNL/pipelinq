@@ -52,10 +52,14 @@
 							:clearable="false"
 							@update:modelValue="onReasonSelect" />
 					</div>
+					<!-- The label above the field, as the selects beside it draw theirs (board PqPointOfSaleReturn). -->
+					<label for="pos-refund-notes" class="pos-refund-form__label">{{ t('pipelinq', 'Notes (optional)') }}</label>
 					<NcTextArea
+						id="pos-refund-notes"
 						v-model="refund.notes"
 						class="pos-refund-form__notes"
 						:label="t('pipelinq', 'Notes (optional)')"
+						labelOutside
 						resize="vertical"
 						rows="2" />
 				</CnDetailCard>
@@ -879,5 +883,11 @@ export default {
 	.pos-refund-form__layout {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+.pos-refund-form__label {
+	display: block;
+	margin-top: 12px;
+	font-weight: 600;
 }
 </style>

@@ -20,7 +20,7 @@
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
-import { formatCurrency } from '../../services/localeUtils.js'
+import { formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
 import { navigateTo } from './listTable.js'
@@ -64,7 +64,7 @@ export default {
 				const clientName = client
 					? toText(client.name) || toText(client.title)
 					: ''
-				const value = lead.value ? formatCurrency(lead.value) : ''
+				const value = lead.value ? formatMoney(lead.value, lead.currency || undefined) : ''
 				const subParts = [clientName, value, toText(lead.stage)].filter(
 					Boolean,
 				)

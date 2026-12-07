@@ -135,7 +135,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
 
         $templates = [];
         foreach ($rows as $row) {
-            $template = $this->summarise(row: (array) $row);
+            $template = $this->summarise(row: self::rowOf(row: $row));
             if ($template !== null) {
                 $templates[] = $template;
             }
@@ -167,7 +167,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         $service = $this->requireService(service: $this->templateService());
 
         try {
-            $row = (array) $service->getTemplate($templateId);
+            $row = self::rowOf(row: $service->getTemplate($templateId));
         } catch (Throwable $e) {
             // A configured template may name its stable slug ("offerte") rather
             // than this install's id; filinq resolves it in pipelinq's namespace.
@@ -425,6 +425,33 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
     }//end preview()
 
     /**
+     * A template row as an array.
+     *
+     * Filinq answers OpenRegister ObjectEntity objects for a namespace listing.
+     * Cast with (array), such an entity shows its protected properties under
+     * mangled keys, so `id` and `name` read empty and every template was
+     * dropped: the letter dialog said there were no templates while filinq
+     * held two (Zuiddrecht set, board PqComposeLetter). A serialisable row is
+     * read through jsonSerialize().
+     *
+     * @param mixed $row The row filinq answered.
+     *
+     * @return array<string, mixed> The row.
+     *
+     * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     */
+    private static function rowOf(mixed $row): array
+    {
+        if ($row instanceof \JsonSerializable) {
+            return (array) $row->jsonSerialize();
+        }
+
+        return (array) $row;
+
+    }//end rowOf()
+
+
+    /**
      * Reduce a filinq template object to what the dialog shows.
      *
      * @param array<string, mixed> $row The template object.
@@ -506,7 +533,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         }
 
         try {
-            $row = (array) $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug);
+            $row = self::rowOf(row: $resolver->resolve(self::TEMPLATE_NAMESPACE, $slug));
         } catch (Throwable $e) {
             return null;
         }
