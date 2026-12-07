@@ -304,4 +304,65 @@ class ClientHistorySummaryServiceTest extends TestCase {
 		$this->assertSame(1, $result['recordsRead']);
 		$this->assertSame('They called twice about an invoice.', $result['summary']);
 	}//end testAFailedReadCountsAsNothing()
+	/**
+	 * A record's date falls back to its @self dates when its own field is
+	 * unreadable, a record without any date is dropped, a non-string title
+	 * reads as empty, and the description is flattened onto the line.
+	 *
+	 * @return void
+	 */
+	public function testRecordDatesFallBackAndUndatedRecordsAreDropped(): void {
+		$this->rows['ticket'] = [
+			['client' => 'client-1', 'title' => 42, 'ticketType' => 'request', 'occurredAt' => 'not a date', '@self' => ['created' => '2026-11-10T09:00:00+00:00'], 'description' => "<b>Asked</b>  about\n the invoice"],
+			['client' => 'client-1', 'title' => 'Undated', 'ticketType' => 'interaction'],
+		];
+
+		$records = $this->service()->records('client-1', new DateTimeImmutable(self::NOW));
+
+		$this->assertCount(1, $records);
+		$this->assertSame('2026-11-10', $records[0]['date']->format('Y-m-d'));
+		$this->assertSame('Request: ; Asked about the invoice', $records[0]['line']);
+	}//end testRecordDatesFallBackAndUndatedRecordsAreDropped()
+
+	/**
+	 * Unconfigured schemas are not read, and notes that cannot be read
+	 * count as none; both are logged or skipped without failing.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredSchemasAndUnreadableNotesCountAsNothing(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+		$notes = $this->createMock(NotesServiceInterface::class);
+		$notes->method('getNotes')->willThrowException(new RuntimeException('notes down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('ClientHistorySummaryService: notes could not be read', ['exception' => 'notes down']);
+
+		$service = new ClientHistorySummaryService($objects, $notes, $appConfig, $this->createMock(ContainerInterface::class), $logger);
+
+		$this->assertSame([], $service->records('client-1', new DateTimeImmutable(self::NOW)));
+	}//end testUnconfiguredSchemasAndUnreadableNotesCountAsNothing()
+
+	/**
+	 * A provider class that cannot generate text is no provider.
+	 *
+	 * @return void
+	 */
+	public function testAProviderWithoutGenerateTextIsNotAvailable(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new \stdClass());
+
+		$service = new ClientHistorySummaryService(
+			$this->createMock(ObjectServiceInterface::class),
+			$this->createMock(NotesServiceInterface::class),
+			$this->createMock(IAppConfig::class),
+			$container,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertFalse($service->available());
+	}//end testAProviderWithoutGenerateTextIsNotAvailable()
 }//end class
