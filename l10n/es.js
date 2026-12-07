@@ -2425,7 +2425,8 @@ OC.L10N.register(
         "New lead from this mail": "Nuevo cliente potencial a partir de este correo",
         "Ticket created from the mail.": "Ticket creado a partir del correo.",
         "Lead created from the mail.": "Cliente potencial creado a partir del correo.",
-        "_{count} lead_::_{count} leads_": ["{count} cliente potencial","{count} clientes potenciales"]
+        "_{count} lead_::_{count} leads_": ["{count} cliente potencial","{count} clientes potenciales"],
+        "_max {n} item_::_max {n} items_": ["máx. {n} artículo","máx. {n} artículos"]
     },
     "nplurals=2; plural=(n != 1);"
 )

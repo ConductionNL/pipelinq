@@ -24,7 +24,7 @@
 				<dt>{{ t('pipelinq', 'Status') }}</dt>
 				<dd>{{ status.lastRun ? t('pipelinq', 'Synced') : t('pipelinq', 'Not synced yet') }}</dd>
 				<dt>{{ t('pipelinq', 'Linked') }}</dt>
-				<dd>{{ t('pipelinq', '{count} residents, businesses and contacts', { count: status.linked }) }}</dd>
+				<dd>{{ n('pipelinq', '{count} resident, business or contact', '{count} residents, businesses and contacts', status.linked || 0, { count: status.linked }) }}</dd>
 				<dt>{{ t('pipelinq', 'Last time') }}</dt>
 				<dd>{{ lastRunText }}</dd>
 				<dt>{{ t('pipelinq', 'Addressbook') }}</dt>

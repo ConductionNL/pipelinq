@@ -10887,7 +10887,11 @@ OC.L10N.register(
         "Your session expires in {seconds} second.": "Uw sessie verloopt over {seconds} seconde.",
         "{count} subscriptions closed. The withdrawal is recorded.": "{count} inschrijvingen beëindigd. De afmelding is geregistreerd.",
         "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} inschrijving beëindigd. De afmelding is geregistreerd.","{count} inschrijvingen beëindigd. De afmelding is geregistreerd."],
-        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld."
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "De CTI-configuratie is niet opgeslagen. Controleer of een platform en een geldige API-basis-URL zijn ingevuld.",
+        "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
+        "max {n} item": "max {n} item",
+        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} inwoner, bedrijf of contact","{count} inwoners, bedrijven en contacten"],
+        "{count} resident, business or contact": "{count} inwoner, bedrijf of contact"
     },
     "nplurals=2; plural=(n != 1);"
 )

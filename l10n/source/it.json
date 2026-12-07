@@ -2439,6 +2439,10 @@
         "_{count} lead_::_{count} leads_": [
             "{count} lead",
             "{count} lead"
+        ],
+        "_max {n} item_::_max {n} items_": [
+            "max {n} elemento",
+            "max {n} elementi"
         ]
     },
     "plurals": null
