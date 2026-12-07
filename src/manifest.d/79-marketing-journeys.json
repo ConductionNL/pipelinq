@@ -316,7 +316,8 @@
 								"read"
 							],
 							"actionLabels": {
-								"create": "Created"
+								"create": "Created",
+								"update": "Updated"
 							},
 							"changeLabels": [
 								{
@@ -387,7 +388,8 @@
 								"read"
 							],
 							"actionLabels": {
-								"create": "Created"
+								"create": "Created",
+								"update": "Updated"
 							},
 							"changeLabels": [
 								{
