@@ -172,7 +172,10 @@ describe('the header, as DqCase draws it', () => {
 		expect(tabs.content.variant).toBeUndefined()
 		expect(simple.follow).toBe(false)
 		expect(simple.favourite).toBe(false)
-		expect(simple.headerMeta).toBe('{channel} · received {occurredAt|date}')
+		expect(simple.headerMeta).toBe('{channel} · received {occurredAt|longdate}')
+		// Board PqTicketLocked: a finished ticket says when it was finished, before the received lines.
+		expect(simple.headerMetaWhen[0].text).toBe('by phone · finished {resolvedAt|longdate}')
+		expect(simple.headerMetaWhen.find((entry) => entry.text.startsWith('by phone · received')).text).toBe('by phone · received {occurredAt|longdate}')
 		// The full page declares none of it, so it renders as before.
 		for (const key of ['breadcrumb', 'showTypeEyebrow', 'headerCard']) {
 			expect(full.config[key], key).toBeUndefined()
