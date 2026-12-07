@@ -69,6 +69,10 @@ class SchemaConfigKeysAreWrittenTest extends TestCase {
 		'bewijsItem_schema' => 'legacy key read by MigrateAvgVerzoekenToOrDsar',
 		'redactieActie_schema' => 'legacy key read by MigrateAvgVerzoekenToOrDsar',
 		'weigering_schema' => 'legacy key read by MigrateAvgVerzoekenToOrDsar',
+		// The `enquiry` holding schema left the register once the drain reported
+		// zero pending (decision 179); an instance installed before keeps the key,
+		// and the drain reads it to report anything still held there.
+		'enquiry_schema' => 'retired schema, legacy key read by EnquiryDrainCommand',
 	];
 
 	/**

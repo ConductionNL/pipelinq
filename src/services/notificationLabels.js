@@ -46,10 +46,6 @@ export function notificationLabels(t) {
 		'crmTask.taskCompleted': t('pipelinq', 'A task assigned to me is completed'),
 		'crmTask.taskExpired': t('pipelinq', 'A task assigned to me expires'),
 		'crmTask.taskUpdated': t('pipelinq', 'A task assigned to me changes'),
-		'enquiry.newEnquiry': t(
-			'pipelinq',
-			'A new enquiry comes in through the website',
-		),
 		'surveyResponse.detractorResponse': t(
 			'pipelinq',
 			'An unhappy customer needs a follow-up',
