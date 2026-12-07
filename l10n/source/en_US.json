@@ -584,6 +584,7 @@
             "{count} leads"
         ],
         "Callback number": "Callback number",
-        "Preferred time": "Preferred time"
+        "Preferred time": "Preferred time",
+        "Total excl. VAT": "Total excl. VAT"
     }
 }

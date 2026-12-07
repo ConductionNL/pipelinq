@@ -2591,7 +2591,8 @@
         "Public tender": "Ausschreibung",
         "Existing contract": "Bestehender Vertrag",
         "Callback number": "Rückrufnummer",
-        "Preferred time": "Bevorzugte Zeit"
+        "Preferred time": "Bevorzugte Zeit",
+        "Total excl. VAT": "Gesamt ohne MwSt."
     },
     "plurals": null
 }

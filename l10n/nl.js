@@ -10914,7 +10914,8 @@ OC.L10N.register(
         "Trade fair or event": "Beurs of evenement",
         "Existing contract": "Bestaand contract",
         "Callback number": "Terugbelnummer",
-        "Preferred time": "Voorkeurstijd"
+        "Preferred time": "Voorkeurstijd",
+        "Total excl. VAT": "Totaal excl. btw"
     },
     "nplurals=2; plural=(n != 1);"
 )
