@@ -53,6 +53,13 @@ class SmsAdapterTest extends TestCase {
 	 * @var \OCA\Pipelinq\Service\InboundTicketService|null
 	 */
 	private ?\OCA\Pipelinq\Service\InboundTicketService $intake = null;
+
+	/**
+	 * When true the container has no OpenRegister ObjectService.
+	 *
+	 * @var bool
+	 */
+	private bool $noObjectService = false;
 	private ContainerInterface $container;
 	private IAppConfig $appConfig;
 	private ChannelProviderRepository $providerRepo;
@@ -109,6 +116,35 @@ class SmsAdapterTest extends TestCase {
 			public array $contacts = [];
 
 			/**
+			 * Methods that throw, by name.
+			 *
+			 * @var array<string, bool>
+			 */
+			public array $fail = [];
+
+			/**
+			 * The id of an open conversation the conversation lookup finds, or null.
+			 *
+			 * @var string|null
+			 */
+			public ?string $openConversation = null;
+
+			/**
+			 * Mock find — throws when asked to, else answers nothing.
+			 *
+			 * @param string $id The id.
+			 * @param mixed $options Ignored.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function find(string $id, mixed $options = null): ?array {
+				if (isset($this->fail['find']) === true) {
+					throw new \RuntimeException('find failed');
+				}
+				return null;
+			}
+
+			/**
 			 * Mock saveObject.
 			 *
 			 * @param array $object Payload.
@@ -123,6 +159,9 @@ class SmsAdapterTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->access[] = ['call' => 'saveObject', '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'as' => $this->world?->actingUid()];
+				if (isset($this->fail['saveObject']) === true) {
+					throw new \RuntimeException('save failed');
+				}
 				$object['uuid'] = ($uuid ?? ('row-' . count($this->saved)));
 				$this->saved[] = $object;
 				return $object;
@@ -139,6 +178,12 @@ class SmsAdapterTest extends TestCase {
 			 */
 			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->access[] = ['call' => 'findAll', '_rbac' => $_rbac, '_multitenancy' => $_multitenancy, 'as' => $this->world?->actingUid()];
+				if (isset($this->fail['findAll']) === true) {
+					throw new \RuntimeException('findAll failed');
+				}
+				if ($this->openConversation !== null && isset($config['filters']['providerId']) === true) {
+					return [['uuid' => $this->openConversation]];
+				}
 				// The contact schema stores the number under `phone`.
 				$phone = (string)($config['filters']['phone'] ?? '');
 				if ($phone !== '' && isset($this->contacts[$phone]) === true) {
@@ -163,7 +208,7 @@ class SmsAdapterTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
-				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService' && $this->noObjectService === false) {
 					return $this->objectService;
 				}
 				if ($id === 'OCA\\Pipelinq\\Service\\ContactmomentService') {
@@ -830,4 +875,122 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('received', $result['status']);
 		$this->assertSame('', $result['ticket']);
 	}//end testAFailedIntakeStillAnswersReceived()
+	/**
+	 * A contact without a phone number fails before consent or a provider is asked.
+	 *
+	 * @return void
+	 */
+	public function testSendWithoutAPhoneNumberFails(): void {
+		$this->consentService->expects($this->never())->method('canSend');
+
+		$result = $this->adapter->send(['uuid' => 'contact-1'], 'Hello');
+
+		$this->assertSame(['status' => 'failed', 'error' => 'no recipient phone number'], $result);
+	}//end testSendWithoutAPhoneNumberFails()
+
+	/**
+	 * A provider hint naming no configured vendor answers noProvider.
+	 *
+	 * @return void
+	 */
+	public function testSendWithAnUnknownProviderHintHasNoProvider(): void {
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('findByVendor')->willReturn(null);
+		$this->providerRepo->expects($this->never())->method('listActive');
+		$this->providerFactory->expects($this->never())->method('create');
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello', 'nope');
+
+		$this->assertSame('noProviderAvailable', $result['status']);
+	}//end testSendWithAnUnknownProviderHintHasNoProvider()
+
+	/**
+	 * When OpenRegister fails on every call, a reply whose inbound cannot be
+	 * read is no reply, and an all-transient failure is still answered failed
+	 * with both conversation failures logged.
+	 *
+	 * @return void
+	 */
+	public function testSendSurvivesOpenRegisterFailingEverywhere(): void {
+		$this->objectService->fail = ['find' => true, 'findAll' => true, 'saveObject' => true];
+		$this->consentService->expects($this->once())->method('canSend')
+			->with('contact-1', 'sms', '+31611111111', null)
+			->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'transient'));
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(static function (string $message) use (&$warnings): void {
+			$warnings[] = $message;
+		});
+
+		$result = $this->adapter->send(
+			['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'],
+			'Hello',
+			null,
+			['inReplyTo' => 'msg-1'],
+		);
+
+		$this->assertSame('failed', $result['status']);
+		$this->assertContains('SmsAdapter.findOrOpenConversation: findAll failed', $warnings);
+		$this->assertContains('SmsAdapter.findOrOpenConversation: open failed', $warnings);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testSendSurvivesOpenRegisterFailingEverywhere()
+
+	/**
+	 * A sent message joins the contact's open conversation rather than opening one.
+	 *
+	 * @return void
+	 */
+	public function testSendReusesTheOpenConversation(): void {
+		$this->objectService->openConversation = 'conv-9';
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello');
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertCount(1, $this->objectService->saved);
+		$this->assertSame('conv-9', $this->objectService->saved[0]['conversationId']);
+	}//end testSendReusesTheOpenConversation()
+
+	/**
+	 * Without OpenRegister a send still goes out; the message has no conversation.
+	 *
+	 * @return void
+	 */
+	public function testSendWithoutOpenRegisterStillSends(): void {
+		$this->noObjectService = true;
+		$this->consentService->method('canSend')->willReturn(true);
+		$this->budgetService->method('canSend')->willReturn(true);
+		$this->providerRepo->method('listActive')->willReturn([['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio', 'priority' => 1]]);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'sid-1'));
+
+		$result = $this->adapter->send(['uuid' => 'contact-1', 'phoneNumber' => '+31611111111'], 'Hello', null, ['inReplyTo' => 'msg-1']);
+
+		$this->assertSame('sent', $result['status']);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testSendWithoutOpenRegisterStillSends()
+
+	/**
+	 * A body that looks like JSON but is not is an invalid payload; a
+	 * form-encoded body is read field by field.
+	 *
+	 * @return void
+	 */
+	public function testInboundBodyDecoding(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'ext-1', true));
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+
+		$this->assertSame(['status' => 'invalidPayload'], $this->adapter->handleInboundWebhook('{"From": broken', 's', 'prov-1'));
+
+		$result = $this->adapter->handleInboundWebhook('From=%2B31600000000&Body=hallo', 's', 'prov-1');
+
+		$this->assertSame('received', $result['status']);
+		$this->assertSame('hallo', $this->objectService->saved[0]['body']);
+	}//end testInboundBodyDecoding()
 }//end class
