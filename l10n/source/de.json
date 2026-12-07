@@ -2583,7 +2583,15 @@
         "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": [
             "{count} Einwohner, Unternehmen oder Kontakt",
             "{count} Einwohner, Unternehmen und Kontakte"
-        ]
+        ],
+        "Web form": "Webformular",
+        "Front desk": "Schalter",
+        "Partner": "Partner",
+        "Trade fair or event": "Messe oder Veranstaltung",
+        "Public tender": "Ausschreibung",
+        "Existing contract": "Bestehender Vertrag",
+        "Callback number": "Rückrufnummer",
+        "Preferred time": "Bevorzugte Zeit"
     },
     "plurals": null
 }
