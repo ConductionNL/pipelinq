@@ -10972,7 +10972,15 @@ OC.L10N.register(
         "Contacts per channel": "Contacten per kanaal",
         "Every channel keeps its colour in every chart": "Elk kanaal houdt zijn kleur in elke grafiek",
         "yesterday {time}": "gisteren {time}",
-        "No contact moments with this ticket yet.": "Nog geen contactmomenten bij dit ticket."
+        "No contact moments with this ticket yet.": "Nog geen contactmomenten bij dit ticket.",
+        "The question, {date} {channel}": "De vraag, {date} {channel}",
+        "The question, {date}": "De vraag, {date}",
+        "by phone": "telefonisch",
+        "by e-mail": "per e-mail",
+        "via the website": "via de website",
+        "online": "online",
+        "at the counter": "aan de balie",
+        "by letter": "per brief"
     },
     "nplurals=2; plural=(n != 1);"
 )

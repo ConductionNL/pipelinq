@@ -2487,7 +2487,15 @@ OC.L10N.register(
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Ogni colonna si può ordinare. Un canale la cui quota è cambiata di più di 5 punti percentuali è evidenziato.",
         "{share}%, was {previous}%": "{share}%, prima {previous}%",
         "Contacts per channel": "Contatti per canale",
-        "Every channel keeps its colour in every chart": "Ogni canale mantiene il suo colore in ogni grafico"
+        "Every channel keeps its colour in every chart": "Ogni canale mantiene il suo colore in ogni grafico",
+        "The question, {date} {channel}": "La domanda, {date} {channel}",
+        "The question, {date}": "La domanda, {date}",
+        "by phone": "per telefono",
+        "by e-mail": "via e-mail",
+        "via the website": "tramite il sito web",
+        "online": "online",
+        "at the counter": "allo sportello",
+        "by letter": "per lettera"
     },
     "nplurals=2; plural=(n != 1);"
 )

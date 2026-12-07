@@ -44,7 +44,7 @@
 		:aria-label="t('pipelinq', 'Customer contact')">
 		<template v-if="inDialog && question">
 			<span class="customer-reply-section__meta">
-				{{ t('pipelinq', 'The question') }}
+				{{ questionLabel }}
 			</span>
 			<blockquote
 				class="customer-reply-section__question"
@@ -120,6 +120,8 @@ import {
 	NcTextArea,
 } from '@nextcloud/vue'
 import SavedReplyPicker from './SavedReplyPicker.vue'
+import { channelAdverb } from '../services/channelAdverb.js'
+import { formatDate } from '../services/localeUtils.js'
 import { useObjectStore } from '../store/modules/object.js'
 
 /** A contact moment is a logged interaction; every other ticket kind can be answered. */
@@ -214,6 +216,26 @@ export default {
 		 */
 		question() {
 			return (this.ticket && this.ticket.description) || ''
+		},
+
+		/**
+		 * The line above the question: when and how it came in, as board
+		 * PqTicketReply ("De vraag, 4 oktober telefonisch"). Without a date it
+		 * reads "The question" alone; an unknown channel is left out.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/ticket-detail-page/spec.md#REQ-TDP-001
+		 */
+		questionLabel() {
+			const ticket = this.ticket || {}
+			const date = ticket.occurredAt ? formatDate(ticket.occurredAt, { month: 'long', day: 'numeric' }) : ''
+			if (!date) {
+				return t('pipelinq', 'The question')
+			}
+			const how = channelAdverb(ticket.channel)
+			return how
+				? t('pipelinq', 'The question, {date} {channel}', { date, channel: how })
+				: t('pipelinq', 'The question, {date}', { date })
 		},
 
 		/**

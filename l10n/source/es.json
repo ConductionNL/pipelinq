@@ -2609,7 +2609,15 @@
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Cada columna se puede ordenar. Un canal cuya proporción cambió más de 5 puntos porcentuales aparece resaltado.",
         "{share}%, was {previous}%": "{share} %, antes {previous} %",
         "Contacts per channel": "Contactos por canal",
-        "Every channel keeps its colour in every chart": "Cada canal mantiene su color en todos los gráficos"
+        "Every channel keeps its colour in every chart": "Cada canal mantiene su color en todos los gráficos",
+        "The question, {date} {channel}": "La pregunta, {date} {channel}",
+        "The question, {date}": "La pregunta, {date}",
+        "by phone": "por teléfono",
+        "by e-mail": "por correo electrónico",
+        "via the website": "a través del sitio web",
+        "online": "en línea",
+        "at the counter": "en el mostrador",
+        "by letter": "por carta"
     },
     "plurals": null
 }

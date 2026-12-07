@@ -178,7 +178,8 @@
         ],
         "waiting": "en espera",
         "confirmed": "confirmado",
-        "unsubscribed": "dado de baja"
+        "unsubscribed": "dado de baja",
+        "online": "en línea"
     },
     "plurals": null
 }

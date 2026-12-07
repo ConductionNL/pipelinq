@@ -11190,6 +11190,14 @@
         "Contacts per channel": "Contacts per channel",
         "Every channel keeps its colour in every chart": "Every channel keeps its colour in every chart",
         "yesterday {time}": "yesterday {time}",
-        "No contact moments with this ticket yet.": "No contact moments with this ticket yet."
+        "No contact moments with this ticket yet.": "No contact moments with this ticket yet.",
+        "The question, {date} {channel}": "The question, {date} {channel}",
+        "The question, {date}": "The question, {date}",
+        "by phone": "by phone",
+        "by e-mail": "by e-mail",
+        "via the website": "via the website",
+        "online": "online",
+        "at the counter": "at the counter",
+        "by letter": "by letter"
     }
 }
