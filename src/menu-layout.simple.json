@@ -1755,6 +1755,33 @@
 				"follow": false,
 				"favourite": false,
 				"headerMeta": "{channel} · received {occurredAt|date}",
+				"_headerMetaWhenNote": "Board PqTicket: the line says how the ticket came in, in words ('telefonisch · ontvangen 4 oktober'), as PqLead does; any other channel reads its label.",
+				"headerMetaWhen": [
+					{
+						"when": { "field": "channel", "op": "in", "value": ["phone", "telefoon"] },
+						"text": "by phone · received {occurredAt|date}"
+					},
+					{
+						"when": { "field": "channel", "op": "in", "value": ["email", "e-mail"] },
+						"text": "by e-mail · received {occurredAt|date}"
+					},
+					{
+						"when": { "field": "channel", "op": "in", "value": ["web", "web-form", "website"] },
+						"text": "via the website · received {occurredAt|date}"
+					},
+					{
+						"when": { "field": "channel", "op": "in", "value": ["portal"] },
+						"text": "online · received {occurredAt|date}"
+					},
+					{
+						"when": { "field": "channel", "op": "in", "value": ["balie", "counter", "visit"] },
+						"text": "at the counter · received {occurredAt|date}"
+					},
+					{
+						"when": { "field": "channel", "op": "in", "value": ["brief", "letter", "post"] },
+						"text": "by letter · received {occurredAt|date}"
+					}
+				],
 				"formColumns": 2,
 				"formSize": "large",
 				"includeFields": [
