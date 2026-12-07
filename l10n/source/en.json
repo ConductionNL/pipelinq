@@ -11151,6 +11151,14 @@
         "{before} min / {after} min": "{before} min / {after} min",
         "this week, {noShowsThisMonth} no-shows this month": "this week, {noShowsThisMonth} no-shows this month",
         "{durationMinutes|plural:minute:minutes} · {price|currency}": "{durationMinutes|plural:minute:minutes} · {price|currency}",
-        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book"
+        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time}": "{startAt|fulldate}, {startAt|time} to {endAt|time}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by phone on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by phone on {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked in the portal on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked in the portal on {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by an employee on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by an employee on {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in": "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in",
+        "Not cancelled": "Not cancelled",
+        "Not charged": "Not charged",
+        "Not yet": "Not yet"
     }
 }

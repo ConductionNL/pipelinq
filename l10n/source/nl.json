@@ -11157,6 +11157,14 @@
         "{before} min / {after} min": "{before} min / {after} min",
         "this week, {noShowsThisMonth} no-shows this month": "deze week, {noShowsThisMonth} keer niet verschenen deze maand",
         "{durationMinutes|plural:minute:minutes} · {price|currency}": "{durationMinutes|plural:minuut:minuten} · {price|currency}",
-        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minuut:minuten} · {price|currency} · online te boeken"
+        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minuut:minuten} · {price|currency} · online te boeken",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time}": "{startAt|fulldate}, {startAt|time} tot {endAt|time}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by phone on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} tot {endAt|time} · telefonisch geboekt op {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked in the portal on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} tot {endAt|time} · in het portaal geboekt op {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · booked by an employee on {@self.created|longdate}": "{startAt|fulldate}, {startAt|time} tot {endAt|time} · door een medewerker geboekt op {@self.created|longdate}",
+        "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in": "{startAt|fulldate}, {startAt|time} tot {endAt|time} · zonder afspraak binnengelopen",
+        "Not cancelled": "Niet geannuleerd",
+        "Not charged": "Niet in rekening gebracht",
+        "Not yet": "Nog niet"
     }
 }
