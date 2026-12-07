@@ -2506,7 +2506,21 @@ OC.L10N.register(
         "Transferred": "Durchgestellt",
         "Escalated": "Eskaliert",
         "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Die Kollegin oder der Kollege, die für diesen Kunden verantwortlich ist. Standardmäßig Sie; schränkt nicht ein, wer den Kunden sehen darf.",
-        "Booking not found": "Buchung nicht gefunden"
+        "Booking not found": "Buchung nicht gefunden",
+        "Relationship types": "Beziehungstypen",
+        "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "Wie Kontakte und Organisationen miteinander verknüpft werden können. Jeder Typ hat eine Gegenseite, die beim anderen Datensatz erscheint.",
+        "Inverse": "Gegenseite",
+        "Between": "Zwischen",
+        "Person and person": "Person und Person",
+        "Person and organisation": "Person und Organisation",
+        "Organisation and organisation": "Organisation und Organisation",
+        "Remove the relationship type \"{name}\"?": "Beziehungstyp \"{name}\" entfernen?",
+        "A relationship type with that name already exists.": "Ein Beziehungstyp mit diesem Namen existiert bereits.",
+        "Choose what the type connects.": "Wählen Sie, was der Typ verbindet.",
+        "The relationship types could not be saved.": "Die Beziehungstypen konnten nicht gespeichert werden.",
+        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" kann nicht entfernt werden: %n Beziehung verwendet ihn.","\"{name}\" kann nicht entfernt werden: %n Beziehungen verwenden ihn."],
+        "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kann nicht entfernt werden: %n Beziehung verwendet ihn.",
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kann nicht entfernt werden: %n Beziehungen verwenden ihn."
     },
     "nplurals=2; plural=(n != 1);"
 )

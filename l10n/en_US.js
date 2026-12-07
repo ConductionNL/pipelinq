@@ -580,7 +580,21 @@ OC.L10N.register(
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
         "undeliverable": "undeliverable",
-        "Booking not found": "Booking not found"
+        "Booking not found": "Booking not found",
+        "Relationship types": "Relationship types",
+        "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.",
+        "Inverse": "Inverse",
+        "Between": "Between",
+        "Person and person": "Person and person",
+        "Person and organisation": "Person and organisation",
+        "Organisation and organisation": "Organisation and organisation",
+        "Remove the relationship type \"{name}\"?": "Remove the relationship type \"{name}\"?",
+        "A relationship type with that name already exists.": "A relationship type with that name already exists.",
+        "Choose what the type connects.": "Choose what the type connects.",
+        "The relationship types could not be saved.": "The relationship types could not be saved.",
+        "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" cannot be removed: %n relationship uses it.","\"{name}\" cannot be removed: %n relationships use it."],
+        "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" cannot be removed: %n relationship uses it.",
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" cannot be removed: %n relationships use it."
     },
     "nplurals=2; plural=(n != 1);"
 )

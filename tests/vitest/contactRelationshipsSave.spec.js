@@ -11,12 +11,15 @@
  * @spec openspec/changes/reverse-2026-05-26-fe-contacts-ui/tasks.md#task-15
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DEFAULT_RELATIONSHIP_TYPES } from '../../src/services/relationshipTypes.js'
 
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcSelect: {} }))
 vi.mock('@conduction/nextcloud-vue', () => ({ openRowTarget: vi.fn() }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
+// No relationship types configured: the shipped ones (relationship-types-admin).
+vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: null }) }))
 vi.mock('../../src/dialogs/RemoveRelationshipDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/AddContactRoleDialog.vue', () => ({ default: {} }))
 
@@ -55,6 +58,7 @@ function card(state = {}) {
 	return bind(relationships, {
 		entityId: 'me',
 		entityType: 'client',
+		relationshipTypes: DEFAULT_RELATIONSHIP_TYPES,
 		relationships: [{ toContact: 'c1', type: 'partner' }],
 		entityOptions: [{ id: 'c2', entityType: 'client' }],
 		editingRelationship: null,

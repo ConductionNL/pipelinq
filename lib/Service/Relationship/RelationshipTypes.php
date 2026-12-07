@@ -10,7 +10,8 @@
  * `to` the kind of the other end. Kinds use the fleet's identity shapes
  * (party-kind-registry): `naturalPerson` and `organization`.
  *
- * A type not listed here (a free-text type such as "Eigenaar van" in an
+ * An admin may replace the list (CONFIG_KEY, Relatietypen on the admin page's
+ * Algemeen tab). A type not listed (a free-text type such as "Eigenaar van" in an
  * example set, or a CRM role on a lead) declares no kinds, so nothing about
  * its ends is refused.
  *
@@ -33,6 +34,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Relationship;
 
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCP\IAppConfig;
+
 /**
  * The shipped relationship types with their reciprocal and end kinds.
  *
@@ -43,6 +47,12 @@ class RelationshipTypes {
 	public const PERSON = 'naturalPerson';
 
 	public const ORGANIZATION = 'organization';
+
+	/**
+	 * The app-config key that holds the types an admin configured, as a JSON
+	 * list; empty means the shipped types below.
+	 */
+	public const CONFIG_KEY = 'relationship_types';
 
 	/**
 	 * Type => [inverse, category, kind of the from end, kind of the to end].
@@ -68,6 +78,103 @@ class RelationshipTypes {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig|null $appConfig Reads the configured types; null reads the shipped ones.
+	 */
+	public function __construct(
+		private readonly ?IAppConfig $appConfig=null,
+	) {
+	}//end __construct()
+
+	/**
+	 * Read a configured list into type => [inverse, category, from kind, to kind].
+	 *
+	 * An entry without a `value` makes the whole list malformed. A kind that
+	 * is not `naturalPerson` or `organization` is stored as '' (no kind).
+	 *
+	 * @param string $raw The JSON list as stored.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>|null Null when malformed or empty.
+	 *
+	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+	 */
+	public static function parse(string $raw): ?array {
+		$list = json_decode($raw, true);
+		if (is_array($list) === false || $list === [] || array_is_list($list) === false) {
+			return null;
+		}
+
+		$types = [];
+		foreach ($list as $entry) {
+			if (is_array($entry) === false) {
+				return null;
+			}
+
+			$value = trim((string) ($entry['value'] ?? ''));
+			if ($value === '') {
+				return null;
+			}
+
+			$inverse = trim((string) ($entry['inverse'] ?? ''));
+			if ($inverse === '') {
+				$inverse = $value;
+			}
+
+			$types[$value] = [
+				$inverse,
+				(string) ($entry['category'] ?? ''),
+				self::kindOf(value: $entry['from'] ?? ''),
+				self::kindOf(value: $entry['to'] ?? ''),
+			];
+		}
+
+		return $types;
+	}//end parse()
+
+	/**
+	 * Whether a value may be stored under CONFIG_KEY: empty, or a well-formed list.
+	 *
+	 * @param string $raw The value to store.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
+	 */
+	public static function isStorable(string $raw): bool {
+		return trim($raw) === '' || self::parse(raw: $raw) !== null;
+	}//end isStorable()
+
+	/**
+	 * A party kind, or '' when the value names none.
+	 *
+	 * @param mixed $value The stored kind.
+	 *
+	 * @return string
+	 */
+	private static function kindOf(mixed $value): string {
+		if ($value === self::PERSON || $value === self::ORGANIZATION) {
+			return $value;
+		}
+
+		return '';
+	}//end kindOf()
+
+	/**
+	 * The types in force: the configured list, else the shipped one.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+	 */
+	private function types(): array {
+		if ($this->appConfig === null) {
+			return self::TYPES;
+		}
+
+		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
+		return (self::parse(raw: $raw) ?? self::TYPES);
+	}//end types()
+
+	/**
 	 * The kinds a type accepts at its ends, or null when it declares none.
 	 *
 	 * @param string $type The relationship type.
@@ -77,8 +184,8 @@ class RelationshipTypes {
 	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
 	 */
 	public function endKinds(string $type): ?array {
-		$known = self::TYPES[$type] ?? null;
-		if ($known === null) {
+		$known = $this->types()[$type] ?? null;
+		if ($known === null || $known[2] === '' || $known[3] === '') {
 			return null;
 		}
 
@@ -95,6 +202,6 @@ class RelationshipTypes {
 	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
 	 */
 	public function inverseOf(string $type): string {
-		return (self::TYPES[$type][0] ?? $type);
+		return ($this->types()[$type][0] ?? $type);
 	}//end inverseOf()
 }//end class
