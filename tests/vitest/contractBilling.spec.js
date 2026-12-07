@@ -42,7 +42,9 @@ const widget = (id) => config.widgets.find((w) => w.id === id)
 describe('the contract page\'s billing', () => {
 	it('draws the billing fields, the invoice reference and the lines as one Facturering card', () => {
 		expect(widget('contract-billing').content.sections.map((s) => s.widgetId)).toEqual(['contract-billing-fields', 'contract-invoice', 'contract-lines'])
-		expect(widget('contract-billing-fields').content.include).toEqual(['billingInterval', 'valuePerInterval', 'value', 'currency'])
+		// `value` is the portal's alias of valuePerInterval: shown once, as money.
+		expect(widget('contract-billing-fields').content.include).toEqual(['billingInterval', 'valuePerInterval', 'currency'])
+		expect(widget('contract-billing-fields').content.overrides.valuePerInterval.formatter).toBe('currency')
 	})
 
 	it('shows the invoice reference with a copy button, and when and by whom it went', () => {
