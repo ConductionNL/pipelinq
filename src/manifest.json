@@ -4801,7 +4801,12 @@
 					"title",
 					"status",
 					"priority",
-					"channel",
+					{
+						"key": "channel",
+						"label": "Channel",
+						"formatter": "enumLabel",
+						"_note": "The stored channel code in words ('phone' read as stored; the readable-values fragment holds the labels, as the simple list shows them)."
+					},
 					"direction",
 					"occurredAt",
 					{
