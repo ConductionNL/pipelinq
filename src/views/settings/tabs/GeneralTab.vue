@@ -42,6 +42,7 @@
 		:addLabel="t('pipelinq', 'Add channel')"
 		:addPlaceholder="t('pipelinq', 'Enter channel name…')"
 		:usageCheck="checkRequestChannelUsage"
+		:tagLabel="requestChannelLabel"
 		@add="addRequestChannel"
 		@remove="removeRequestChannel"
 		@rename="renameRequestChannel" />
@@ -130,6 +131,7 @@ import ProductCategoryManager from '../ProductCategoryManager.vue'
 import TagManager from '../TagManager.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
 import { leadSourceLabel } from '../../../services/leadSourceLabels.js'
+import { requestChannelLabel } from '../../../services/requestChannelLabels.js'
 import { useLeadSourcesStore } from '../../../store/modules/leadSources.js'
 import { useObjectStore } from '../../../store/modules/object.js'
 import { useRequestChannelsStore } from '../../../store/modules/requestChannels.js'
@@ -281,6 +283,15 @@ export default {
 		 */
 		leadSourceLabel(name) {
 			return leadSourceLabel(name)
+		},
+
+		/**
+		 * @param {string} name A stored request channel name.
+		 * @return {string} Its label, or the name as an admin typed it.
+		 * @spec openspec/specs/admin-settings/spec.md
+		 */
+		requestChannelLabel(name) {
+			return requestChannelLabel(name)
 		},
 
 		/**
