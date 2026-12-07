@@ -222,6 +222,7 @@
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { NcEmptyContent, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
 import BullhornOutline from 'vue-material-design-icons/BullhornOutline.vue'
 import {
@@ -480,7 +481,7 @@ export default {
 		 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-one-campaign-report-page
 		 */
 		money(amount) {
-			return `€ ${Number(amount || 0).toLocaleString(undefined, {
+			return `€ ${Number(amount || 0).toLocaleString(getLanguage(), {
 				minimumFractionDigits: 2,
 				maximumFractionDigits: 2,
 			})}`

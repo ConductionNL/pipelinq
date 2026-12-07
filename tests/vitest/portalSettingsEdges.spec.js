@@ -20,6 +20,7 @@ const axiosMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/l10n', () => ({
+	getLanguage: () => 'en',
 	translate: (app, text, vars = {}) =>
 		String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))

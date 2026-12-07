@@ -80,6 +80,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
+import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppSettingsSection,
@@ -128,7 +129,7 @@ export default {
 			const when = new Date(run.at)
 			const shown = Number.isNaN(when.getTime())
 				? run.at
-				: when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+				: when.toLocaleString(getLanguage(), { dateStyle: 'medium', timeStyle: 'short' })
 			const updated = Number(run.updated) || 0
 			return this.n('pipelinq', '{when}, {count} card updated', '{when}, {count} cards updated', updated, { when: shown, count: updated })
 		},

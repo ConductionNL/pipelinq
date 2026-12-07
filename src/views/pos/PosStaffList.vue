@@ -58,6 +58,7 @@
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { fetchPosRoles } from '../../services/posRolesApi.js'
@@ -170,7 +171,7 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return String(iso)
 			}
-			return date.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleString(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 		},
 
 		roleName(id) {

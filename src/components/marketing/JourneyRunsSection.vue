@@ -88,6 +88,7 @@
 
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
+import { getLanguage } from '@nextcloud/l10n'
 import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import {
@@ -210,7 +211,7 @@ export default {
 			if (!value || Number.isNaN(date.getTime())) {
 				return value || ''
 			}
-			return date.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleString(getLanguage(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 		},
 	},
 }
