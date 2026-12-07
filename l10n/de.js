@@ -2496,7 +2496,15 @@ OC.L10N.register(
         "online": "online",
         "at the counter": "am Schalter",
         "by letter": "per Brief",
-        "Moderate": "Mittel"
+        "Moderate": "Mittel",
+        "Only for Phone": "Nur bei Telefon",
+        "Explanation": "Erläuterung",
+        "Escalation": "Eskalation",
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Läuft von selbst, sobald das Formular mit dem Kanal Telefon öffnet, auch während Sie einen Kunden suchen. Stopp trägt die Dauer ein; Sie können sie selbst ändern.",
+        "Handled": "Erledigt",
+        "Referred": "Weitergeleitet",
+        "Transferred": "Durchgestellt",
+        "Escalated": "Eskaliert"
     },
     "nplurals=2; plural=(n != 1);"
 )

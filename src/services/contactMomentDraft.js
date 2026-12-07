@@ -50,6 +50,9 @@ export const DRAFT_FIELDS = [
 	'description',
 	'duration',
 	'notes',
+	// The ticket dialog's phone call metadata (whether it was transferred);
+	// only ever an object with a value, never the empty envelope.
+	'channelMetadata',
 ]
 
 /**

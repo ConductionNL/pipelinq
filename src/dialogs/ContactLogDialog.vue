@@ -4,7 +4,8 @@ Copyright (C) 2026 Conduction B.V.
 
 Log a contact moment on a ticket (board PqTicketLogContact): the ticket it
 belongs to, the channel, the direction as two choices, when (a date and a
-time, filled with now), the duration, the subject, the notes and the
+time, filled with now), whether a phone call was transferred, the duration,
+the subject, a one-line explanation with the result, the notes and the
 customer, a picker that starts on the ticket's customer. Saves a ticket of
 type interaction under the ticket the page is on, for the picked customer.
 
@@ -17,6 +18,7 @@ opens on the same ticket.
 
 @spec openspec/specs/contact-log-dialog/spec.md#requirement-a-contact-moment-is-logged-from-the-ticket-in-its-own-dialog
 @spec openspec/specs/contact-log-dialog/spec.md#requirement-the-tickets-contact-dialog-keeps-a-draft
+@spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
 -->
 <template>
 	<CnDialog
@@ -80,6 +82,21 @@ opens on the same ticket.
 						{{ option.label }}
 					</label>
 				</fieldset>
+				<fieldset v-if="isPhone" class="contact-log__field" data-testid="contact-log-transferred">
+					<legend class="contact-log__label">
+						{{ t('pipelinq', 'Transferred') }}
+					</legend>
+					<label v-for="option in transferChoices" :key="option.value" class="contact-log__radio">
+						<input
+							v-model="form.transferred"
+							type="radio"
+							name="contact-log-transferred"
+							:value="option.value"
+							:data-testid="`contact-log-transferred-${option.value}`">
+						{{ option.label }}
+					</label>
+					<span class="contact-log__hint">{{ t('pipelinq', 'Only for Phone') }}</span>
+				</fieldset>
 			</div>
 			<div class="contact-log__row">
 				<div class="contact-log__field">
@@ -95,13 +112,29 @@ opens on the same ticket.
 						:modelValue="form.duration || null"
 						:inputLabel="t('pipelinq', 'Duration')"
 						timer
+						:autoStart="isPhone"
 						@update:modelValue="(v) => (form.duration = v || '')" />
+					<span class="contact-log__hint">{{ t('pipelinq', 'Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.') }}</span>
 				</div>
 			</div>
 			<label class="contact-log__field">
 				<span class="contact-log__label">{{ t('pipelinq', 'Subject') }}</span>
 				<input v-model="form.title" type="text" required data-testid="contact-log-subject">
 			</label>
+			<div class="contact-log__pair">
+				<label class="contact-log__field contact-log__field--wide">
+					<span class="contact-log__label">{{ t('pipelinq', 'Explanation') }}</span>
+					<input v-model="form.description" type="text" data-testid="contact-log-explanation">
+				</label>
+				<label class="contact-log__field contact-log__field--narrow">
+					<span class="contact-log__label">{{ t('pipelinq', 'Result') }}</span>
+					<select v-model="form.outcome" data-testid="contact-log-result">
+						<option v-for="option in results" :key="option.value" :value="option.value">
+							{{ option.label }}
+						</option>
+					</select>
+				</label>
+			</div>
 			<label class="contact-log__field">
 				<span class="contact-log__label">{{ t('pipelinq', 'Notes') }}</span>
 				<textarea v-model="form.notes" rows="4" data-testid="contact-log-notes" />
@@ -201,7 +234,7 @@ export default {
 			error: '',
 			nowDate: date,
 			nowTime: time,
-			form: { channel: 'telefoon', direction: 'inbound', date, time, duration: '', title: '', notes: '' },
+			form: { channel: 'telefoon', direction: 'inbound', transferred: 'no', date, time, duration: '', title: '', description: '', outcome: 'handled', notes: '' },
 		}
 	},
 
@@ -234,7 +267,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-contact-log-dialog-keeps-draft/tasks.md#task-3
 		 */
 		draftDefaults() {
-			return { channel: 'telefoon', direction: 'inbound' }
+			return { channel: 'telefoon', direction: 'inbound', outcome: 'handled' }
 		},
 
 		/**
@@ -305,6 +338,45 @@ export default {
 		},
 
 		/**
+		 * Whether the contact is a phone call: only a call can be transferred,
+		 * and only a call starts the clock by itself.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
+		 */
+		isPhone() {
+			return this.form.channel === 'telefoon'
+		},
+
+		/**
+		 * Transferred: yes or no.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
+		 */
+		transferChoices() {
+			return [
+				{ value: 'yes', label: t('pipelinq', 'Yes') },
+				{ value: 'no', label: t('pipelinq', 'No') },
+			]
+		},
+
+		/**
+		 * The results the board offers, as the ticket's outcome values.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
+		 */
+		results() {
+			return [
+				{ value: 'handled', label: t('pipelinq', 'Handled') },
+				{ value: 'referred', label: t('pipelinq', 'Referred') },
+				{ value: 'callbackRequest', label: t('pipelinq', 'Callback request') },
+				{ value: 'escalated', label: t('pipelinq', 'Escalation') },
+			]
+		},
+
+		/**
 		 * Whether the date and time still read as now.
 		 *
 		 * @return {boolean}
@@ -369,6 +441,9 @@ export default {
 				channel: this.form.channel,
 				direction: this.form.direction,
 				duration: this.form.duration,
+				description: this.form.description,
+				outcome: this.form.outcome,
+				channelMetadata: this.channelMetadata(),
 				notes: this.form.notes,
 				client: this.client?.id || null,
 				parentTicket: this.ticketId || null,
@@ -397,11 +472,25 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-contact-log-dialog-keeps-draft/tasks.md#task-3
 		 */
 		restoreDraftFields(kept) {
-			for (const key of ['title', 'channel', 'direction', 'duration', 'notes']) {
+			for (const key of ['title', 'channel', 'direction', 'duration', 'description', 'outcome', 'notes']) {
 				if (typeof kept[key] === 'string') {
 					this.form[key] = kept[key]
 				}
 			}
+			if (typeof kept.channelMetadata?.transferred === 'boolean') {
+				this.form.transferred = kept.channelMetadata.transferred ? 'yes' : 'no'
+			}
+		},
+
+		/**
+		 * The call's metadata: whether it was transferred, for a phone call
+		 * only; null for any other channel, so no empty object is written.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
+		 */
+		channelMetadata() {
+			return this.isPhone ? { transferred: this.form.transferred === 'yes' } : null
 		},
 
 		/**
@@ -464,10 +553,12 @@ export default {
 
 		/**
 		 * The contact moment to save: a ticket of type interaction under this
-		 * ticket, for the picked customer.
+		 * ticket, for the picked customer, with its result and, for a call,
+		 * whether it was transferred.
 		 *
 		 * @return {object}
 		 * @spec openspec/specs/contact-log-dialog/spec.md#requirement-a-contact-moment-is-logged-from-the-ticket-in-its-own-dialog
+		 * @spec openspec/changes/contact-log-result-and-transfer/tasks.md#task-1
 		 */
 		payload() {
 			const when = new Date(`${this.form.date}T${this.form.time || '00:00'}`)
@@ -478,7 +569,15 @@ export default {
 				direction: this.form.direction,
 				occurredAt: Number.isNaN(when.getTime()) ? new Date().toISOString() : when.toISOString(),
 				title: this.form.title.trim(),
+				outcome: this.form.outcome,
 				notes: this.form.notes.trim(),
+			}
+			if (this.form.description.trim() !== '') {
+				object.description = this.form.description.trim()
+			}
+			const metadata = this.channelMetadata()
+			if (metadata) {
+				object.channelMetadata = metadata
 			}
 			if (this.form.duration.trim() !== '') {
 				object.duration = this.form.duration.trim()
@@ -567,6 +666,20 @@ export default {
 	margin: 0;
 	padding: 0;
 	border: 0;
+}
+
+.contact-log__pair {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+}
+
+.contact-log__field--wide {
+	flex: 1 1 260px;
+}
+
+.contact-log__field--narrow {
+	flex: 1 1 200px;
 }
 
 .contact-log__label {
