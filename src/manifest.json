@@ -5162,6 +5162,47 @@
 						}
 					},
 					{
+						"id": "ticket-contactmoments",
+						"type": "object-list",
+						"title": "Contact moments",
+						"icon": "AccountVoice",
+						"_note": "Board PqTicketContactMoments: the contact moments of this ticket, newest first. A contact moment is a ticket with ticketType interaction whose parentTicket names this ticket (99-unify-ticket-supertype).",
+						"content": {
+							"register": "pipelinq",
+							"schema": "ticket",
+							"filter": { "parentTicket": "@objectId", "ticketType": "interaction" },
+							"sort": { "field": "occurredAt", "dir": "desc" },
+							"columns": [
+								{ "key": "title", "label": "Subject" },
+								{ "key": "channel", "label": "Channel", "formatter": "enumLabel" },
+								{ "key": "occurredAt", "label": "When", "formatter": "shortDateTime" },
+								{ "key": "status", "label": "Status", "formatter": "enumLabel" }
+							],
+							"limit": 25,
+							"rowRoute": "TicketDetail",
+							"emptyText": "No contact moments with this ticket yet."
+						}
+					},
+					{
+						"id": "ticket-related-all",
+						"type": "related",
+						"title": "Related",
+						"icon": "LinkVariant",
+						"_note": "Board PqTicketRelated: every item linked to the ticket, grouped (appointments, client, case, documents), on its own tab. The side card keeps the short links.",
+						"content": {
+							"extraSources": [
+								{
+									"key": "appointments",
+									"label": "Appointments",
+									"endpoint": "/apps/openregister/api/objects/pipelinq/appointmentBooking?ticket=@objectId",
+									"path": "results",
+									"itemLabel": "{subject}, {startAt|longdate}",
+									"rowRoute": { "name": "BookingDetail", "params": { "id": "{id}" } }
+								}
+							]
+						}
+					},
+					{
 						"id": "ticket-related",
 						"type": "related",
 						"title": "Related",
@@ -5401,6 +5442,15 @@
 										"ticket-kb"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "ticket-contactmoments",
+									"label": "Contact moments",
+									"countFrom": "widget"
+								},
+								{
+									"widgetId": "ticket-related-all",
+									"label": "Related"
 								},
 								{
 									"widgetIds": [
