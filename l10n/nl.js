@@ -10891,7 +10891,18 @@ OC.L10N.register(
         "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
         "max {n} item": "max {n} item",
         "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} inwoner, bedrijf of contact","{count} inwoners, bedrijven en contacten"],
-        "{count} resident, business or contact": "{count} inwoner, bedrijf of contact"
+        "{count} resident, business or contact": "{count} inwoner, bedrijf of contact",
+        "About (portal)": "Onderwerp (portaal)",
+        "About link (portal)": "Onderwerplink (portaal)",
+        "Filter in the portal": "Filter in het portaal",
+        "Read by the client": "Gelezen door de klant",
+        "Sender in the portal": "Afzender in het portaal",
+        "The filter chip a portal message falls under on the messages page, such as 'Over mijn project' or 'Facturen'. Empty shows it under All only.": "Het filterlabel waaronder een portaalbericht valt op de berichtenpagina, zoals 'Over mijn project' of 'Facturen'. Leeg toont het alleen onder Alles.",
+        "The owning app's own page for the row, as OpenRegister's identifier match answers it from the app's deep link. Absent when the app claimed none; the panel then opens OpenRegister's object page.": "De eigen pagina van de app waar de regel bij hoort, zoals de identificatiematch van OpenRegister die uit de deeplink van de app haalt. Ontbreekt als de app er geen heeft opgegeven; het paneel opent dan de objectpagina van OpenRegister.",
+        "The portal page the 'about' line opens, as a route inside the portal such as /mijn/planninq/clientProjects.": "De portaalpagina die de onderwerpregel opent, als route binnen het portaal, zoals /mijn/planninq/clientProjects.",
+        "What a portal message is about in the client's words, such as 'Mijn project' or 'Factuur 2026-0944'.": "Waar een portaalbericht over gaat in de woorden van de klant, zoals 'Mijn project' of 'Factuur 2026-0944'.",
+        "When the client first opened the message in the portal. Empty while they have not: the message counts as new.": "Wanneer de klant het bericht voor het eerst in het portaal opende. Leeg zolang dat niet is gebeurd: het bericht telt dan als nieuw.",
+        "Who the client reads as the writer of a portal message, such as 'Kees Rozendaal, monteur'. Empty shows the app's name.": "Wie de klant als schrijver van een portaalbericht ziet, zoals 'Kees Rozendaal, monteur'. Leeg toont de naam van de app."
     },
     "nplurals=2; plural=(n != 1);"
 )
