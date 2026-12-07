@@ -60,7 +60,7 @@ webpackConfig.entry = {
 		import: path.join(__dirname, 'src', 'settings.js'),
 		filename: appId + '-settings.js',
 	},
-	// The six widget registrars: "l10n" in the file name makes Nextcloud add no
+	// The nine widget registrars: "l10n" in the file name makes Nextcloud add no
 	// catalogue with them (src/mountDashboardWidget.js loads it when a widget is drawn).
 	dealsOverviewWidget: {
 		import: path.join(__dirname, 'src', 'dealsOverviewWidget.js'),
@@ -85,6 +85,18 @@ webpackConfig.entry = {
 	createLeadWidget: {
 		import: path.join(__dirname, 'src', 'createLeadWidget.js'),
 		filename: appId + '-createLeadWidget-l10nOnDemand.js',
+	},
+	myRequestsWidget: {
+		import: path.join(__dirname, 'src', 'myRequestsWidget.js'),
+		filename: appId + '-myRequestsWidget-l10nOnDemand.js',
+	},
+	openTasksWidget: {
+		import: path.join(__dirname, 'src', 'openTasksWidget.js'),
+		filename: appId + '-openTasksWidget-l10nOnDemand.js',
+	},
+	crmFiguresWidget: {
+		import: path.join(__dirname, 'src', 'crmFiguresWidget.js'),
+		filename: appId + '-crmFiguresWidget-l10nOnDemand.js',
 	},
 	portal: {
 		import: path.join(__dirname, 'src', 'portal.js'),

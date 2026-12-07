@@ -164,13 +164,13 @@ describe('the Offertes section', () => {
 		expect(wrapper.find('.note').text()).toBe('The quote settings could not be saved.')
 	})
 
-	it('sits on the Algemeen tab after the accessibility statement, before Support (board order)', () => {
+	it('sits on the Algemeen tab after Feestdagenkalender, before Support (board order)', () => {
 		const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/GeneralTab.vue'), 'utf8')
-		const a11y = tab.indexOf('<AccessibilitySettings')
+		const holidays = tab.indexOf('<HolidayCalendarSettings')
 		const quotes = tab.indexOf('<QuoteSettings')
 		const support = tab.indexOf("t('pipelinq', 'Support')")
-		expect(a11y).toBeGreaterThan(-1)
-		expect(quotes).toBeGreaterThan(a11y)
+		expect(holidays).toBeGreaterThan(-1)
+		expect(quotes).toBeGreaterThan(holidays)
 		expect(support).toBeGreaterThan(quotes)
 	})
 })

@@ -82,6 +82,14 @@ describe('BillingCategoryWidget', () => {
 		)
 	})
 
+	it('reads the billing lines while the categories are still loading (one request wave)', async () => {
+		categoryStore.fetchCategories.mockImplementationOnce(() => new Promise(() => {}))
+
+		await mountWidget()
+
+		expect(fetch).toHaveBeenCalledTimes(1)
+	})
+
 	it('matches categories by id, uuid or slug and hands the chart labels, hours and colours', async () => {
 		const { wrapper } = await mountWidget({
 			categories: [

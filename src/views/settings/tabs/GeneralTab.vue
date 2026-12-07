@@ -108,9 +108,16 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
+	     Feestdagenkalender; holiday-calendar-admin). -->
+	<HolidayCalendarSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- Quotes: number format, validity, default VAT rate, PDF folder
-	     (board PqAdmin, Offertes, the last section before Support;
-	     quote-settings-admin). -->
+	     (board PqAdmin, Offertes, after Feestdagenkalender and the last
+	     section before Support; quote-settings-admin). -->
 	<QuoteSettings
 		v-if="isAdmin"
 		:config="config"
@@ -144,6 +151,7 @@ import AgentProfileSettings from '../../../components/admin/AgentProfileSettings
 import ForecastSettings from '../../../components/admin/ForecastSettings.vue'
 import SkillSettings from '../../../components/admin/SkillSettings.vue'
 import AccessibilitySettings from '../AccessibilitySettings.vue'
+import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
@@ -176,6 +184,7 @@ export default {
 		CnRegisterMapping,
 		CnSettingsFieldsSection,
 		ForecastSettings,
+		HolidayCalendarSettings,
 		MenuStructureSettings,
 		NcNoteCard,
 		NcSettingsSection,

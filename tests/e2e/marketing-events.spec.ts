@@ -9,11 +9,11 @@
  *
  * The sign-ups go through pipelinq's registrations endpoint
  * (POST /api/campaign-events/{id}/registrations). That endpoint calls the same
- * EventRegistrationService::register() the landing page listener calls, so
- * the seat count, the waiting list and the same-address check are the ones a
- * form sign-up gets. A browser cannot dispatch portaliq's
- * LandingPageFormSubmittedEvent itself; the listener's own wiring is covered by
- * PHPUnit (LandingPageFormSubmittedListenerTest).
+ * EventRegistrationService::register() a form-made lead's sign-up calls
+ * (SubmittedLeadEventSignup), so the seat count, the waiting list and the
+ * same-address check are the ones a form sign-up gets. A landing-page form
+ * needs portaliq on the instance; the lead-create wiring is covered by PHPUnit
+ * (SubmittedLeadEventSignupTest, SubmittedLeadListenerTest).
  *
  * The cancel step needs the signed link from the confirmation mail. It runs
  * when MAILPIT_URL names a Mailpit instance that catches this instance's mail,

@@ -174,6 +174,15 @@ describe('XWikiSidebarTab', () => {
 })
 
 describe('XWikiWidget', () => {
+	it('starts the first search while the status check is still out (one request wave)', async () => {
+		holder.store.checkStatus = vi.fn(() => new Promise(() => {}))
+		mount(XWikiWidget, { ...mountOptions, props: { limit: 2 } })
+		await flushPromises()
+
+		expect(holder.store.checkStatus).toHaveBeenCalledTimes(1)
+		expect(holder.store.search).toHaveBeenCalledTimes(1)
+	})
+
 	it('asks for one more article than it shows, to know whether there are more', async () => {
 		mount(XWikiWidget, { ...mountOptions, props: { query: 'q', space: 'S', limit: 2 } })
 		await flushPromises()
