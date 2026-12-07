@@ -11473,7 +11473,7 @@
 					},
 					"ticketType",
 					"priority",
-					"channel",
+					{ "key": "channel", "label": "Channel", "formatter": "enumLabel" },
 					"category",
 					"status",
 					{
