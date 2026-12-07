@@ -11473,6 +11473,8 @@
 						"content": {
 							"layout": "bar",
 							"clear": {},
+							"filtersMenu": true,
+							"_filtersMenuNote": "Board PqMyWork: Priority and Pipeline sit behind one Filters (N) button whose popover holds them and Clear filters; the bar keeps the lens chips, Show completed and the sorting in one row.",
 							"controls": [
 								{
 									"style": "chips",
