@@ -138,7 +138,43 @@
         "Pipelinq background service account": "Hintergrundkonto von Pipelinq",
         "Incoming calls are logged as %s.": "Eingehende Anrufe werden als %s protokolliert.",
         "Until you choose one in the Pipelinq settings, incoming calls are not logged.": "Bis Sie in den Pipelinq-Einstellungen eines wählen, werden eingehende Anrufe nicht protokolliert.",
-        "Last contact": "Letzter Kontakt"
+        "Last contact": "Letzter Kontakt",
+        "_%n open lead: %s, %s_::_%n open leads, the largest: %s, %s_": [
+            "%n offener Lead: %s, %s",
+            "%n offene Leads, der größte: %s, %s"
+        ],
+        "_%n project: %s, %s._::_%n projects, the first: %s, %s._": [
+            "%n Projekt: %s, %s.",
+            "%n Projekte, das erste: %s, %s."
+        ],
+        "_%n invoice, %s open._::_%n invoices, %s open._": [
+            "%n Rechnung, %s offen.",
+            "%n Rechnungen, %s offen."
+        ],
+        "_%n earlier deal_::_%n earlier deals_": [
+            "%n früherer Deal",
+            "%n frühere Deals"
+        ],
+        "_%n item is with you_::_%n items are with you_": [
+            "%n Element liegt bei Ihnen",
+            "%n Elemente liegen bei Ihnen"
+        ],
+        "_%n must be answered today_::_%n must be answered today_": [
+            "%n muss heute beantwortet werden",
+            "%n müssen heute beantwortet werden"
+        ],
+        "_%n ticket_::_%n tickets_": [
+            "%n Ticket",
+            "%n Tickets"
+        ],
+        "_%n lead_::_%n leads_": [
+            "%n Lead",
+            "%n Leads"
+        ],
+        "_%n follow-up_::_%n follow-ups_": [
+            "%n Nachfassaktion",
+            "%n Nachfassaktionen"
+        ]
     },
     "plurals": null
 }
