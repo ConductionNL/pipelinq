@@ -69,7 +69,7 @@
 				<p class="search-queries__meta">
 					{{ n('pipelinq', '{count} query between {from} and {to}', '{count} queries between {from} and {to}', totalQueries, { count: totalQueries, from, to }) }}
 					<span v-if="lastImportAt">
-						· {{ t('pipelinq', 'Last import: {when}', { when: lastImportAt }) }}
+						· {{ t('pipelinq', 'Last import: {when}', { when: relativeMoment(lastImportAt) }) }}
 					</span>
 				</p>
 				<!-- The table sorts and filters the rows the one request brought
@@ -188,6 +188,7 @@ import CompetitorWatches from './CompetitorWatches.vue'
 import KeywordIntelligence from './KeywordIntelligence.vue'
 import { auditVerdict, CONNECTION_AUDIT_PATH } from '../../services/connectionAudit.js'
 import { downloadCsv } from '../../services/csvExport.js'
+import { relativeMoment } from '../../utils/relativeMoment.js'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -323,6 +324,7 @@ export default {
 	},
 
 	methods: {
+		relativeMoment,
 		auditVerdict,
 
 		onSort(event) {
