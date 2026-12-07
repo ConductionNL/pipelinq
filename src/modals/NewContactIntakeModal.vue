@@ -36,7 +36,7 @@
 					data-testid="cti-intake-name" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-phone" class="cti-intake__label">{{ t('pipelinq', 'Phone') }}<span class="cti-intake__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-phone" class="cti-intake__label">{{ t('pipelinq', 'Phone') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcTextField
 					id="cti-intake-phone"
 					v-model="form.phone"
@@ -46,7 +46,7 @@
 					data-testid="cti-intake-phone" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-email" class="cti-intake__label">{{ t('pipelinq', 'E-mail') }}<span class="cti-intake__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-email" class="cti-intake__label">{{ t('pipelinq', 'E-mail') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcTextField
 					id="cti-intake-email"
 					v-model="form.email"
@@ -57,7 +57,7 @@
 					data-testid="cti-intake-email" />
 			</div>
 			<div class="cti-intake__field">
-				<label for="cti-intake-organisation" class="cti-intake__label">{{ t('pipelinq', 'Organisation') }}<span class="cti-intake__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-organisation" class="cti-intake__label">{{ t('pipelinq', 'Organisation') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcTextField
 					id="cti-intake-organisation"
 					v-model="form.organisation"
@@ -67,7 +67,7 @@
 					data-testid="cti-intake-organisation" />
 			</div>
 			<div class="cti-intake__field cti-intake__wide">
-				<label for="cti-intake-notes" class="cti-intake__label">{{ t('pipelinq', 'Notes') }}<span class="cti-intake__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-intake-notes" class="cti-intake__label">{{ t('pipelinq', 'Notes') }}<span class="cti-intake__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcTextArea
 					id="cti-intake-notes"
 					v-model="form.notes"

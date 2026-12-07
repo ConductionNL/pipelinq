@@ -44,7 +44,7 @@
 				</NcCheckboxRadioSwitch>
 			</fieldset>
 			<div v-if="form.outcome === 'escalated' && queueOptions.length > 0" class="cti-disposition__queue">
-				<label for="cti-disposition-queue" class="cti-disposition__label">{{ t('pipelinq', 'Escalation queue') }}<span class="cti-disposition__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-disposition-queue" class="cti-disposition__label">{{ t('pipelinq', 'Escalation queue') }}<span class="cti-disposition__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcSelect
 					v-model="form.queue"
 					inputId="cti-disposition-queue"
@@ -59,7 +59,7 @@
 				</p>
 			</div>
 			<div class="cti-disposition__field">
-				<label for="cti-disposition-notes" class="cti-disposition__label">{{ t('pipelinq', 'Notes') }}<span class="cti-disposition__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+				<label for="cti-disposition-notes" class="cti-disposition__label">{{ t('pipelinq', 'Notes') }}<span class="cti-disposition__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 				<NcTextArea
 					id="cti-disposition-notes"
 					v-model="form.notes"
