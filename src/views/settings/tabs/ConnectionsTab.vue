@@ -4,8 +4,8 @@
 -->
 <template>
 	<!-- Board PqAdminConnections: telephony, messages, the background
-	     account, the ticket mailbox and routing, xWiki, Shillinq and the
-	     call review. -->
+	     account, routing, xWiki, Shillinq and the call review. The ticket
+	     mailboxes are on the Algemeen tab, as board PqAdmin draws them. -->
 	<!-- Telephony and channels: configuration, not an operator surface
 	     (nav-ia-cleanup). -->
 	<CtiSettings
@@ -17,7 +17,6 @@
 
 	<MessagingSettings v-if="isAdmin && isConfigured" />
 	<BackgroundServiceAccountSettings v-if="isAdmin && isConfigured" />
-	<TicketMailboxSettings v-if="isAdmin && isConfigured" />
 	<RoutingRulesSettings v-if="isAdmin && isConfigured" />
 
 	<!-- xWiki Integration (xwiki-integration) -->
@@ -151,7 +150,6 @@ import DetectedIntegrations from '../DetectedIntegrations.vue'
 import MessagingSettings from '../MessagingSettings.vue'
 import RoutingRulesSettings from '../RoutingRulesSettings.vue'
 import ScorecardManager from '../ScorecardManager.vue'
-import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { useSettingsStore } from '../../../store/modules/settings.js'
 import adminSections from '../adminSections.json'
 import adminTab from './adminTab.js'
@@ -189,7 +187,6 @@ export default {
 		NcTextField,
 		RoutingRulesSettings,
 		ScorecardManager,
-		TicketMailboxSettings,
 	},
 
 	mixins: [adminTab],
