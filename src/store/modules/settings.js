@@ -1,3 +1,4 @@
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 
@@ -22,6 +23,30 @@ async function settingsRequest(init, action) {
 		throw new Error(`Failed to ${action} settings: ${response.statusText}`)
 	}
 	return response.json()
+}
+
+// The app page carries the `GET /api/settings` answer as initial state
+// (`settings`, DashboardController::page). The first read takes it from there
+// instead of a round trip, so the shell mounts one request wave sooner; every
+// later read (after a save, on the settings page) asks the endpoint.
+let pageAnswerRead = false
+
+/**
+ * The settings answer the page carried, once; null when there is none or it was read already.
+ *
+ * @return {object|null} The answer.
+ */
+function takePageAnswer() {
+	if (pageAnswerRead) {
+		return null
+	}
+	pageAnswerRead = true
+	try {
+		const answer = loadState('pipelinq', 'settings', null)
+		return answer && typeof answer === 'object' && answer.config ? answer : null
+	} catch {
+		return null
+	}
 }
 
 export const useSettingsStore = defineStore('settings', {
@@ -76,7 +101,7 @@ export const useSettingsStore = defineStore('settings', {
 			this.error = null
 
 			try {
-				const data = await settingsRequest({ method: 'GET' }, 'fetch')
+				const data = takePageAnswer() ?? await settingsRequest({ method: 'GET' }, 'fetch')
 				this.config = data.config || data
 				this.openRegisters = data.openRegisters ?? false
 				this.isAdmin = data.isAdmin ?? false
