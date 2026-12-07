@@ -168,7 +168,10 @@
         "_%n follow-up_::_%n follow-ups_": [
             "%n relance",
             "%n relances"
-        ]
+        ],
+        "waiting": "en attente",
+        "confirmed": "confirmé",
+        "unsubscribed": "désabonné"
     },
     "plurals": null
 }

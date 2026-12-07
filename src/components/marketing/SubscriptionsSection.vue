@@ -490,11 +490,14 @@ export default {
 		 * @spec openspec/specs/marketing-lists/spec.md#requirement-a-pending-subscription-never-receives-a-blast
 		 */
 		stateLabel(state) {
+			// One lowercase pill vocabulary, as board PqMailingList writes it
+			// ("bevestigd", "wacht", "afgemeld", "onbestelbaar"); the capitalised
+			// keys mixed "Bevestigd" with "wacht" in one column.
 			const labels = {
-				pending: this.t('pipelinq', 'Waiting for confirmation'),
-				confirmed: this.t('pipelinq', 'Confirmed'),
-				unsubscribed: this.t('pipelinq', 'Unsubscribed'),
-				bounced: this.t('pipelinq', 'Undeliverable'),
+				pending: this.t('pipelinq', 'waiting'),
+				confirmed: this.t('pipelinq', 'confirmed'),
+				unsubscribed: this.t('pipelinq', 'unsubscribed'),
+				bounced: this.t('pipelinq', 'undeliverable'),
 			}
 			return labels[state] || state || '—'
 		},

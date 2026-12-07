@@ -2474,7 +2474,11 @@ OC.L10N.register(
         "Deal movements, week on week": "Movimenti delle trattative, settimana per settimana",
         "Commit week 1": "Impegno settimana 1",
         "Actually won": "Effettivamente vinto",
-        "Passing on to shillinq failed": "Inoltro a shillinq non riuscito"
+        "Passing on to shillinq failed": "Inoltro a shillinq non riuscito",
+        "waiting": "in attesa",
+        "confirmed": "confermato",
+        "unsubscribed": "disiscritto",
+        "undeliverable": "non recapitabile"
     },
     "nplurals=2; plural=(n != 1);"
 )

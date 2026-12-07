@@ -137,7 +137,7 @@ describe('the Subscribers table and header line', () => {
 		await flushPromises()
 		const status = wrapper.find('[data-testid="subscriptions-filter-state"]')
 		const options = status.findAll('.filter-option')
-		expect(options.map((o) => o.text())).toEqual(['Confirmed', 'Waiting for confirmation'])
+		expect(options.map((o) => o.text())).toEqual(['confirmed', 'waiting'])
 		await options[1].find('input').setValue(true)
 		expect(wrapper.findAll('tbody tr')).toHaveLength(1)
 		expect(wrapper.find('tbody .subscriptions-section__who').text()).toBe('balie@sportcentrum.example')

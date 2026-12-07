@@ -10919,7 +10919,11 @@ OC.L10N.register(
         "Deal movements, week on week": "Bewegingen van deals, week op week",
         "Commit week 1": "Toezegging week 1",
         "Actually won": "Werkelijk gewonnen",
-        "Passing on to shillinq failed": "Doorgeven aan shillinq mislukt"
+        "Passing on to shillinq failed": "Doorgeven aan shillinq mislukt",
+        "waiting": "wacht",
+        "confirmed": "bevestigd",
+        "unsubscribed": "afgemeld",
+        "undeliverable": "onbestelbaar"
     },
     "nplurals=2; plural=(n != 1);"
 )
