@@ -10968,7 +10968,9 @@ OC.L10N.register(
         "Resolved first time": "In één keer opgelost",
         "SLA met": "SLA gehaald",
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Elke kolom sorteert. Een kanaal waarvan het aandeel meer dan 5 procentpunt verschoof, is gemarkeerd.",
-        "{share}%, was {previous}%": "{share}%, was {previous}%"
+        "{share}%, was {previous}%": "{share}%, was {previous}%",
+        "Contacts per channel": "Contacten per kanaal",
+        "Every channel keeps its colour in every chart": "Elk kanaal houdt zijn kleur in elke grafiek"
     },
     "nplurals=2; plural=(n != 1);"
 )

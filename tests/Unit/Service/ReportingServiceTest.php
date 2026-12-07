@@ -378,4 +378,31 @@ class ReportingServiceTest extends TestCase {
 		$this->assertSame('unknown', ReportingService::channelCode(null));
 		$this->assertSame('unknown', ReportingService::channelCode('  '));
 	}//end testChannelCodeFoldsAliases()
+
+	/**
+	 * The trend counts per day, ISO week or month, and a week key is padded so
+	 * the chart's periods sort in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function testChannelTrendCountsPerGranularity(): void {
+		$tickets = [
+			['occurredAt' => '2026-02-03T09:00:00Z', 'channel' => 'telefoon'],
+			['occurredAt' => '2026-02-03T15:00:00Z', 'channel' => 'phone'],
+			['occurredAt' => '2026-11-05T09:00:00Z', 'channel' => 'telefoon'],
+			['occurredAt' => '2026-11-06T09:00:00Z', 'channel' => 'email'],
+		];
+
+		$daily = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31');
+		$this->assertSame(['2026-02-03' => 2, '2026-11-05' => 1], $daily['telefoon']);
+
+		$weekly = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31', 'weekly');
+		$this->assertSame(['2026-W06' => 2, '2026-W45' => 1], $weekly['telefoon']);
+
+		$monthly = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31', 'monthly');
+		$this->assertSame(['2026-02' => 2, '2026-11' => 1], $monthly['telefoon']);
+		$this->assertSame(['2026-11' => 1], $monthly['email']);
+	}//end testChannelTrendCountsPerGranularity()
 }//end class

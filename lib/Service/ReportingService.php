@@ -331,7 +331,7 @@ class ReportingService implements ReportingServiceInterface {
 	 *
 	 * @param string $from ISO 8601 start date.
 	 * @param string $to ISO 8601 end date.
-	 * @param string $granularity 'daily' or 'weekly'.
+	 * @param string $granularity 'daily', 'weekly' or 'monthly'.
 	 *
 	 * @return array<string, array<string, int>> Time-series data: channel => [date => count].
 	 *
@@ -351,7 +351,7 @@ class ReportingService implements ReportingServiceInterface {
 	 * Count the contact moments per channel per day or ISO week.
 	 *
 	 * @param array<array<string, mixed>> $moments The contact moments.
-	 * @param string $granularity 'daily' or 'weekly'.
+	 * @param string $granularity 'daily', 'weekly' or 'monthly'.
 	 *
 	 * @return array<string, array<string, int>> Time-series data: channel => [date => count].
 	 *
@@ -374,10 +374,11 @@ class ReportingService implements ReportingServiceInterface {
 	}//end channelTrend()
 
 	/**
-	 * The day (Y-m-d) or ISO week (o-W) of a contact moment, or null when it has no readable date.
+	 * The day (Y-m-d), ISO week (o-\WW) or month (Y-m) of a contact moment,
+	 * or null when it has no readable date.
 	 *
 	 * @param mixed $contactedAt The contactedAt value.
-	 * @param string $granularity 'daily' or 'weekly'.
+	 * @param string $granularity 'daily', 'weekly' or 'monthly'.
 	 *
 	 * @return string|null
 	 *
@@ -390,10 +391,11 @@ class ReportingService implements ReportingServiceInterface {
 
 		try {
 			$dateTime = new DateTimeImmutable($contactedAt);
-			$key = $dateTime->format('Y-m-d');
-			if ($granularity === 'weekly') {
-				$key = $dateTime->format('o-W');
-			}
+			$key = match ($granularity) {
+				'weekly' => $dateTime->format('o-\\WW'),
+				'monthly' => $dateTime->format('Y-m'),
+				default => $dateTime->format('Y-m-d'),
+			};
 		} catch (\Exception) {
 			return null;
 		}

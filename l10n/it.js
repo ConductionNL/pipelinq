@@ -2485,7 +2485,9 @@ OC.L10N.register(
         "SLA met": "SLA rispettato",
         "Share": "Quota",
         "Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.": "Ogni colonna si può ordinare. Un canale la cui quota è cambiata di più di 5 punti percentuali è evidenziato.",
-        "{share}%, was {previous}%": "{share}%, prima {previous}%"
+        "{share}%, was {previous}%": "{share}%, prima {previous}%",
+        "Contacts per channel": "Contatti per canale",
+        "Every channel keeps its colour in every chart": "Ogni canale mantiene il suo colore in ogni grafico"
     },
     "nplurals=2; plural=(n != 1);"
 )
