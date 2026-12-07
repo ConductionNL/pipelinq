@@ -2520,7 +2520,17 @@ OC.L10N.register(
         "The relationship types could not be saved.": "No se pudieron guardar los tipos de relación.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" no se puede eliminar: %n relación lo usa.","\"{name}\" no se puede eliminar: %n relaciones lo usan."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" no se puede eliminar: %n relación lo usa.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" no se puede eliminar: %n relaciones lo usan."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" no se puede eliminar: %n relaciones lo usan.",
+        "Deadlines skip these days, as they skip the weekend.": "Los plazos omiten estos días, igual que el fin de semana.",
+        "Add closing day": "Añadir día de cierre",
+        "National calendar": "Calendario nacional",
+        "The Netherlands, official holidays": "Países Bajos, festivos oficiales",
+        "No holidays or closing days in the coming twelve months.": "No hay festivos ni días de cierre en los próximos doce meses.",
+        "own closing day": "día de cierre propio",
+        "national": "nacional",
+        "Remove the closing day \"{name}\"?": "¿Eliminar el día de cierre \"{name}\"?",
+        "The holiday calendar could not be loaded.": "No se pudo cargar el calendario de festivos.",
+        "The holiday calendar could not be saved.": "No se pudo guardar el calendario de festivos."
     },
     "nplurals=2; plural=(n != 1);"
 )

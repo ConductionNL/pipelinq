@@ -632,6 +632,7 @@
         "waiting": "wacht",
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
-        "Booking not found": "Boeking niet gevonden"
+        "Booking not found": "Boeking niet gevonden",
+        "national": "nationaal"
     }
 }

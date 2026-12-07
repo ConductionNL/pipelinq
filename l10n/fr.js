@@ -2520,7 +2520,17 @@ OC.L10N.register(
         "The relationship types could not be saved.": "Les types de relation n’ont pas pu être enregistrés.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" ne peut pas être supprimé : %n relation l’utilise.","\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" ne peut pas être supprimé : %n relation l’utilise.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" ne peut pas être supprimé : %n relations l’utilisent."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" ne peut pas être supprimé : %n relations l’utilisent.",
+        "Deadlines skip these days, as they skip the weekend.": "Les délais sautent ces jours, comme le week-end.",
+        "Add closing day": "Ajouter un jour de fermeture",
+        "National calendar": "Calendrier national",
+        "The Netherlands, official holidays": "Pays-Bas, jours fériés officiels",
+        "No holidays or closing days in the coming twelve months.": "Aucun jour férié ni jour de fermeture dans les douze prochains mois.",
+        "own closing day": "jour de fermeture propre",
+        "national": "national",
+        "Remove the closing day \"{name}\"?": "Supprimer le jour de fermeture \"{name}\" ?",
+        "The holiday calendar could not be loaded.": "Le calendrier des jours fériés n’a pas pu être chargé.",
+        "The holiday calendar could not be saved.": "Le calendrier des jours fériés n’a pas pu être enregistré."
     },
     "nplurals=2; plural=(n != 1);"
 )

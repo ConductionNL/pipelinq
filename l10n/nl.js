@@ -11034,7 +11034,17 @@ OC.L10N.register(
         "The relationship types could not be saved.": "De relatietypen konden niet worden opgeslagen.",
         "_\"{name}\" cannot be removed: %n relationship uses it._::_\"{name}\" cannot be removed: %n relationships use it._": ["\"{name}\" kan niet worden verwijderd: %n relatie gebruikt het.","\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kan niet worden verwijderd: %n relatie gebruikt het.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het.",
+        "Deadlines skip these days, as they skip the weekend.": "Termijnen slaan deze dagen over, net als het weekend.",
+        "Add closing day": "Sluitingsdag toevoegen",
+        "National calendar": "Nationale kalender",
+        "The Netherlands, official holidays": "Nederland, officiële feestdagen",
+        "No holidays or closing days in the coming twelve months.": "Geen feestdagen of sluitingsdagen in de komende twaalf maanden.",
+        "own closing day": "eigen sluitingsdag",
+        "national": "nationaal",
+        "Remove the closing day \"{name}\"?": "Sluitingsdag \"{name}\" verwijderen?",
+        "The holiday calendar could not be loaded.": "De feestdagenkalender kon niet worden geladen.",
+        "The holiday calendar could not be saved.": "De feestdagenkalender kon niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

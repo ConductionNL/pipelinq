@@ -52,6 +52,12 @@ use Throwable;
 class HolidayCalendarService {
 
 	/**
+	 * The override key whose closing days every calendar except `none` skips
+	 * (the admin page's Feestdagenkalender writes here).
+	 */
+	public const ALL_CALENDARS = '*';
+
+	/**
 	 * In-process cache of parsed calendars.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -337,6 +343,7 @@ class HolidayCalendarService {
 	 *
 	 * Tenant overrides: JSON-encoded { "<calendar>": [{ "date": "Y-m-d" or "MM-DD", "name": "..." }] }.
 	 * A month-day date gets the year; an entry without a date is ignored.
+	 * Entries under ALL_CALENDARS apply to every calendar except `none`.
 	 *
 	 * @param CalendarYear $calendarYear The calendar and year.
 	 *
@@ -345,7 +352,7 @@ class HolidayCalendarService {
 	private function overrideDates(CalendarYear $calendarYear): array {
 		$overrides = $this->loadTenantOverrides();
 		$set = [];
-		foreach ($calendarYear->names() as $singleName) {
+		foreach ($this->overrideKeys(names: $calendarYear->names()) as $singleName) {
 			foreach (($overrides[$singleName] ?? []) as $entry) {
 				if (isset($entry['date']) === true) {
 					$set[$this->overrideKey(raw: (string)$entry['date'], year: $calendarYear->year)] = true;
@@ -355,6 +362,25 @@ class HolidayCalendarService {
 
 		return $set;
 	}//end overrideDates()
+
+	/**
+	 * The override keys a calendar reads: its own names, and ALL_CALENDARS
+	 * unless the calendar is `none` (a 24x7 policy skips no closing day).
+	 *
+	 * @param array<int, string> $names The single calendar names.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-closing-days-on-the-admin-page
+	 */
+	private function overrideKeys(array $names): array {
+		$named = array_values(array_diff($names, ['none']));
+		if ($named === []) {
+			return $names;
+		}
+
+		return [...$names, self::ALL_CALENDARS];
+	}//end overrideKeys()
 
 	/**
 	 * The set key of a tenant override date.
@@ -389,8 +415,10 @@ class HolidayCalendarService {
 	 * Load tenant-level holiday overrides from app config.
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Map of calendar → entries.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-closing-days-on-the-admin-page
 	 */
-	private function loadTenantOverrides(): array {
+	public function loadTenantOverrides(): array {
 		$raw = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_tenant_holiday_overrides', '');
 		if ($raw === '') {
 			return [];
