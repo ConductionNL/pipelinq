@@ -3916,7 +3916,10 @@
 					{
 						"action": "actions-menu",
 						"items": [
-							"import"
+							"refresh",
+							"import",
+							"export",
+							"documentation"
 						]
 					},
 					{
@@ -3926,7 +3929,9 @@
 						"label": "New request"
 					}
 				],
-				"_headerActionsNote": "Log contact is the contact moments view's primary button (its preset names it in headerButtons). The requests list's Actions menu names only Import, so it does not list it.",
+				"_headerActionsNote": "Log contact is the contact moments view's primary button (its preset names it in headerButtons). The requests list's Actions menu names Refresh, Import, Export and Documentation (board PqTicketsSelection), not Log contact.",
+				"_showActionsMenuNote": "The full manifest's Tickets page keeps its toolbar Actions menu; here the header carries it, so the toolbar draws none (boards PqTickets, PqTicketsSelection and PqContactMoments draw no second Acties).",
+				"showActionsMenu": false,
 				"headerActions": [
 					{
 						"id": "log-contact",
