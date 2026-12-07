@@ -11130,6 +11130,8 @@
         "by letter · received {occurredAt|date}": "by letter · received {occurredAt|date}",
         "Front desk": "Front desk",
         "Trade fair or event": "Trade fair or event",
-        "Existing contract": "Existing contract"
+        "Existing contract": "Existing contract",
+        "Callback number": "Callback number",
+        "Preferred time": "Preferred time"
     }
 }

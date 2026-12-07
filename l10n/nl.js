@@ -10912,7 +10912,9 @@ OC.L10N.register(
         "by letter · received {occurredAt|date}": "per brief · ontvangen {occurredAt|date}",
         "Front desk": "Balie",
         "Trade fair or event": "Beurs of evenement",
-        "Existing contract": "Bestaand contract"
+        "Existing contract": "Bestaand contract",
+        "Callback number": "Terugbelnummer",
+        "Preferred time": "Voorkeurstijd"
     },
     "nplurals=2; plural=(n != 1);"
 )
