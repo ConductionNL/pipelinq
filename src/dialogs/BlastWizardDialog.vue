@@ -472,7 +472,7 @@ import { emptyVariables, previewTemplate } from '../services/templatePreviewApi.
 const STEPS = [
 	{ key: 'basics', label: 'Basics' },
 	{ key: 'audience', label: 'Audience' },
-	{ key: 'content', label: 'Content' },
+	{ key: 'content', label: 'Body' },
 	{ key: 'delivery', label: 'Delivery' },
 	{ key: 'ab', label: 'A/B test' },
 	{ key: 'review', label: 'Review' },
