@@ -11226,6 +11226,10 @@
         "{email} · found on the email address": "{email} · found on the email address",
         "from the sender line of the mail": "from the sender line of the mail",
         "Afterwards you can log this mail as a contact moment straight away.": "Afterwards you can log this mail as a contact moment straight away.",
-        "Unknown sender": "Unknown sender"
+        "Unknown sender": "Unknown sender",
+        "Only for Phone": "Only for Phone",
+        "Explanation": "Explanation",
+        "Escalation": "Escalation",
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself."
     }
 }

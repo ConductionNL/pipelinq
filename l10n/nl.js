@@ -11008,7 +11008,11 @@ OC.L10N.register(
         "{email} · found on the email address": "{email} · gevonden op het e-mailadres",
         "from the sender line of the mail": "uit de afzenderregel van de mail",
         "Afterwards you can log this mail as a contact moment straight away.": "Daarna kun je deze mail meteen vastleggen als contactmoment.",
-        "Unknown sender": "Onbekende afzender"
+        "Unknown sender": "Onbekende afzender",
+        "Only for Phone": "Alleen bij Telefoon",
+        "Explanation": "Toelichting",
+        "Escalation": "Escalatie",
+        "Runs by itself as soon as the form opens with the Phone channel, also while you look up a customer. Stop fills in the duration; you can change it yourself.": "Loopt vanzelf zodra het formulier opent met kanaal Telefoon, ook als je even een klant opzoekt. Stop vult de duur in; je kunt hem zelf aanpassen."
     },
     "nplurals=2; plural=(n != 1);"
 )
