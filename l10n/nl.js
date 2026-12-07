@@ -10961,7 +10961,8 @@ OC.L10N.register(
         "Account closed": "Account opgeheven",
         "Account pseudonymised": "Account gepseudonimiseerd",
         "started today at {time}": "vandaag om {time} gestart",
-        "started on {date} at {time}": "op {date} om {time} gestart"
+        "started on {date} at {time}": "op {date} om {time} gestart",
+        "Data export requested": "Gegevensexport aangevraagd"
     },
     "nplurals=2; plural=(n != 1);"
 )

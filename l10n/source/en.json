@@ -11179,6 +11179,7 @@
         "Account closed": "Account closed",
         "Account pseudonymised": "Account pseudonymised",
         "started today at {time}": "started today at {time}",
-        "started on {date} at {time}": "started on {date} at {time}"
+        "started on {date} at {time}": "started on {date} at {time}",
+        "Data export requested": "Data export requested"
     }
 }
