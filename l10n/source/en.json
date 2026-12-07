@@ -11147,6 +11147,10 @@
         "flow refused by the flow engine": "flow refused by the flow engine",
         "flow compiled · no contacts reached yet": "flow compiled · no contacts reached yet",
         "flow compiled · 1 contact reached": "flow compiled · 1 contact reached",
-        "flow compiled · {count:runs} contacts reached": "flow compiled · {count:runs} contacts reached"
+        "flow compiled · {count:runs} contacts reached": "flow compiled · {count:runs} contacts reached",
+        "{before} min / {after} min": "{before} min / {after} min",
+        "this week, {noShowsThisMonth} no-shows this month": "this week, {noShowsThisMonth} no-shows this month",
+        "{durationMinutes|plural:minute:minutes} · {price|currency}": "{durationMinutes|plural:minute:minutes} · {price|currency}",
+        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book"
     }
 }

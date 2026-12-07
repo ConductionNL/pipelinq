@@ -64,7 +64,7 @@ describe('ServiceDetail declarations', () => {
 		expect(header.breadcrumb).toEqual({ label: 'Services', route: 'Services', separator: '/' })
 		expect(header.statusPill.field).toBe('status')
 		expect(header.statusPill.colorMap).toEqual({ active: 'success', draft: 'default', archived: 'default' })
-		expect(header.headerMeta).toBe('{durationMinutes} minutes · {price|currency}')
+		expect(header.headerMeta).toBe('{durationMinutes|plural:minute:minutes} · {price|currency}')
 		expect(Object.isFrozen(header)).toBe(true)
 	})
 

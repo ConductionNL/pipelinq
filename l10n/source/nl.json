@@ -11153,6 +11153,10 @@
         "flow refused by the flow engine": "flow geweigerd door de flow-engine",
         "flow compiled · no contacts reached yet": "flow samengesteld · nog geen contacten bereikt",
         "flow compiled · 1 contact reached": "flow samengesteld · 1 contact bereikt",
-        "flow compiled · {count:runs} contacts reached": "flow samengesteld · {count:runs} contacten bereikt"
+        "flow compiled · {count:runs} contacts reached": "flow samengesteld · {count:runs} contacten bereikt",
+        "{before} min / {after} min": "{before} min / {after} min",
+        "this week, {noShowsThisMonth} no-shows this month": "deze week, {noShowsThisMonth} keer niet verschenen deze maand",
+        "{durationMinutes|plural:minute:minutes} · {price|currency}": "{durationMinutes|plural:minuut:minuten} · {price|currency}",
+        "{durationMinutes|plural:minute:minutes} · {price|currency} · online to book": "{durationMinutes|plural:minuut:minuten} · {price|currency} · online te boeken"
     }
 }

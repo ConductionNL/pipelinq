@@ -47,6 +47,7 @@
 		:breadcrumb="boardHeader.breadcrumb"
 		:statusPill="boardHeader.statusPill"
 		:headerMeta="boardHeader.headerMeta"
+		:headerMetaWhen="boardHeader.headerMetaWhen"
 		:sideColumn="sideColumn"
 		:headerActions="headerActions"
 		:actionsMenu="{ label: t('pipelinq', 'More') }"
@@ -100,10 +101,7 @@
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Buffer before / after') }}</label>
-						<span
-							>{{ serviceData.bufferBeforeMinutes || 0 }} /
-							{{ serviceData.bufferAfterMinutes || 0 }} min</span
-						>
+						<span>{{ t('pipelinq', '{before} min / {after} min', { before: serviceData.bufferBeforeMinutes || 0, after: serviceData.bufferAfterMinutes || 0 }) }}</span>
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Online to book') }}</label>
@@ -315,7 +313,10 @@ const SERVICE_BOARD_HEADER = Object.freeze({
 		colorMap: { active: 'success', draft: 'default', archived: 'default' },
 		labels: { draft: 'Draft', active: 'Active', archived: 'Archived' },
 	},
-	headerMeta: '{durationMinutes} minutes · {price|currency}',
+	headerMeta: '{durationMinutes|plural:minute:minutes} · {price|currency}',
+	// Board PqService: "20 minuten · € 81,40 · online te boeken". The unit rides on
+	// the token (plural), so a service without a price keeps "20 minuten".
+	headerMetaWhen: [{ when: { field: 'bookableOnline', value: true }, text: '{durationMinutes|plural:minute:minutes} · {price|currency} · online to book' }],
 })
 
 /**
@@ -333,7 +334,7 @@ const SERVICE_SIDE_COLUMN = Object.freeze([
 		title: 'Bookings',
 		content: {
 			label: 'Bookings',
-			caption: 'this week, no-shows this month: {noShowsThisMonth}',
+			caption: 'this week, {noShowsThisMonth} no-shows this month',
 			endpointSource: {
 				url: '/apps/pipelinq/api/appointment-services/@objectId/figures',
 			},
@@ -352,7 +353,7 @@ const SERVICE_SIDE_COLUMN = Object.freeze([
 			sort: { startAt: 'asc' },
 			limit: 5,
 			presentation: 'rows',
-			title: '{startAt|weekday} {startAt|time}',
+			title: '{startAt|weekday}, {startAt|time}',
 			meta: '{status}',
 			valueLabels: {
 				status: {
