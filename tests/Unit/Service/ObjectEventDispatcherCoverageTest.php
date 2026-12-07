@@ -1,0 +1,80 @@
+<?php
+
+/**
+ * Coverage tests for ObjectEventDispatcher assignee changes.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Tests
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service;
+
+use OCA\Pipelinq\Service\ActivityService;
+use OCA\Pipelinq\Service\NotificationService;
+use OCA\Pipelinq\Service\ObjectEventDispatcher;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * An assignee change publishes the activity and notifies the new assignee.
+ *
+ * @covers \OCA\Pipelinq\Service\ObjectEventDispatcher
+ * @uses   \OCA\Pipelinq\Service\ObjectEventTarget
+ */
+class ObjectEventDispatcherCoverageTest extends TestCase {
+
+	/**
+	 * Run an assignee change with the given session user.
+	 *
+	 * @param IUser|null $user   The session user.
+	 * @param string     $author The expected notification author.
+	 *
+	 * @return void
+	 */
+	private function runAssigneeChange(?IUser $user, string $author): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$activity = $this->createMock(originalClassName: ActivityService::class);
+		$activity->expects($this->once())->method('publishAssigned')->with('lead', 'Big deal', 'fatma', 'obj-1');
+		$notify = $this->createMock(originalClassName: NotificationService::class);
+		$notify->expects($this->once())->method('notifyAssignment')->with('lead', 'Big deal', 'fatma', 'obj-1', $author);
+
+		(new ObjectEventDispatcher($notify, $activity, $session))->dispatchAssigneeChange('lead', 'Big deal', 'obj-1', 'fatma');
+	}//end runAssigneeChange()
+
+	/**
+	 * The signed-in user is the notification's author.
+	 *
+	 * @return void
+	 */
+	public function testAssigneeChangeNamesTheSignedInAuthor(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('admin');
+
+		$this->runAssigneeChange($user, 'admin');
+	}//end testAssigneeChangeNamesTheSignedInAuthor()
+
+	/**
+	 * Without a session user the author is empty.
+	 *
+	 * @return void
+	 */
+	public function testAssigneeChangeWithoutSessionHasNoAuthor(): void {
+		$this->runAssigneeChange(null, '');
+	}//end testAssigneeChangeWithoutSessionHasNoAuthor()
+}//end class
