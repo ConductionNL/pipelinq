@@ -489,6 +489,38 @@ class FilinqLetterAdapterTest extends TestCase
 
 
     /**
+     * A folder reaches filinq as output.targetPath; without one filinq picks
+     * its own folder and the option is left out.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+     */
+    public function testAFolderReachesFilinq(): void
+    {
+        $adapter = $this->adapter(
+            templates: $this->templates(rows: []),
+            documents: $this->documents(result: ['content' => '%PDF-1.7 quote', 'output' => ['mode' => 'both']])
+        );
+
+        $data = ['quote' => ['number' => 'OFF-2026-0042']];
+        $adapter->renderInto(
+            templateId: 'tpl-q',
+            dataRefs: [],
+            output: ['filename' => 'OFF-2026-0042', 'adHocData' => $data, 'targetPath' => 'Pipelinq/Offertes/2026']
+        );
+        $adapter->renderInto(templateId: 'tpl-q', dataRefs: [], output: ['filename' => 'OFF-2026-0043', 'targetPath' => null]);
+
+        $this->assertSame(expected: ['mode' => 'both', 'targetPath' => 'Pipelinq/Offertes/2026'], actual: $this->calls[0][3]['output']);
+        $this->assertSame(expected: $data, actual: $this->calls[0][3]['adHocData']);
+        $this->assertSame(expected: 'OFF-2026-0042', actual: $this->calls[0][3]['filename']);
+        $this->assertSame(expected: ['mode' => 'both'], actual: $this->calls[1][3]['output']);
+        $this->assertArrayNotHasKey(key: 'adHocData', array: $this->calls[1][3]);
+
+    }//end testAFolderReachesFilinq()
+
+
+    /**
      * A preview hands filinq the references and passes its fields on.
      *
      * @return void

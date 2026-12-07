@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
 use OCA\Pipelinq\Service\ProductCatalogService;
 use OCA\Pipelinq\Service\QuoteNumberSequence;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\QuoteService;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -123,6 +124,13 @@ class QuoteServiceTest extends TestCase {
 	private QuoteService $service;
 
 	/**
+	 * Stored app-config strings (the quote settings).
+	 *
+	 * @var array<string, string>
+	 */
+	private array $strings = [];
+
+	/**
 	 * Build the service.
 	 *
 	 * @return void
@@ -132,7 +140,7 @@ class QuoteServiceTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default=''): string => $default
+			fn (string $app, string $key, string $default=''): string => ($this->strings[$key] ?? $default)
 		);
 		// The counter row is the sequence's own, as the appconfig table is in production.
 		$appConfig->method('getValueInt')->willReturnCallback(
@@ -169,7 +177,12 @@ class QuoteServiceTest extends TestCase {
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class)
 		);
-		$this->service  = new QuoteService(catalog: $catalog, numbers: $this->sequence, math: new LineTotalMath());
+		$this->service  = new QuoteService(
+			catalog: $catalog,
+			numbers: $this->sequence,
+			math: new LineTotalMath(),
+			settings: new QuoteSettings(appConfig: $appConfig)
+		);
 	}//end setUp()
 
 	/**
@@ -275,6 +288,49 @@ class QuoteServiceTest extends TestCase {
 		self::assertSame(sprintf('OFF-%04d-0002', $year), $this->service->nextNumber());
 		self::assertSame($year, $this->ints['quote_number_counter_year']);
 	}//end testNumbersPerYearAndRollsOver()
+
+	/**
+	 * A line without a rate or product class is taxed at the admin's default
+	 * VAT class; a line with a class keeps its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testALineWithoutAClassTakesTheDefaultVatClass(): void {
+		$this->strings = ['quote_default_vat_class' => 'low'];
+
+		$totals = $this->service->vatTotals(
+			[
+				['total' => 100, 'product' => 'product-uuid'],
+				['total' => 200, 'product' => ['vatClass' => 'high']],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				['rate' => 21, 'net' => 200.0, 'vat' => 42.0, 'gross' => 242.0],
+				['rate' => 9, 'net' => 100.0, 'vat' => 9.0, 'gross' => 109.0],
+			],
+			actual: $totals['rates']
+		);
+	}//end testALineWithoutAClassTakesTheDefaultVatClass()
+
+	/**
+	 * The number follows the admin's number format.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testTheNumberFollowsTheFormat(): void {
+		$year          = (int) date('Y');
+		$this->ints    = ['quote_number_counter_year' => $year];
+		$this->strings = ['quote_number_format' => 'Q-{year}-{number:6}'];
+		$this->sequence->counter = 141;
+
+		self::assertSame(expected: sprintf('Q-%04d-000142', $year), actual: $this->service->nextNumber());
+	}//end testTheNumberFollowsTheFormat()
 
 	/**
 	 * The contact gets the quote when it has an email address.

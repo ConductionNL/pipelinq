@@ -182,6 +182,10 @@
         "online": "en línea",
         "Booking not found": "Reserva no encontrada",
         "national": "nacional",
+        "Enter a number format": "Introduzca un formato de número",
+        "The number format holds {jaar} and {volgnummer} once each": "El formato del número contiene {jaar} y {volgnummer} una vez cada uno",
+        "Enter a number of days from 1 to 365": "Introduzca un número de días de 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La carpeta PDF es una carpeta en Archivos, como /Pipelinq/Offertes/{jaar}",
         "Enter a number from 1 to 100, or leave it empty": "Introduce un número del 1 al 100 o déjalo vacío",
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: el valor del embudo bajó un %1$s %% respecto a ayer (de %2$s a %3$s euros)."
     },

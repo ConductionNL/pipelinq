@@ -183,6 +183,10 @@
         "unsubscribed": "disiscritto",
         "Booking not found": "Prenotazione non trovata",
         "national": "nazionale",
+        "Enter a number format": "Inserisci un formato del numero",
+        "The number format holds {jaar} and {volgnummer} once each": "Il formato del numero contiene {jaar} e {volgnummer} una volta ciascuno",
+        "Enter a number of days from 1 to 365": "Inserisci un numero di giorni da 1 a 365",
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La cartella PDF è una cartella in File, come /Pipelinq/Offertes/{jaar}",
         "Enter a number from 1 to 100, or leave it empty": "Inserisci un numero da 1 a 100 oppure lascialo vuoto",
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: il valore della pipeline è sceso del %1$s%% rispetto a ieri (da %2$s a %3$s euro)."
     },

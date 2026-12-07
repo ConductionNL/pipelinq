@@ -71,7 +71,7 @@ class InvoiceSequenceService {
 	 */
 	public function __construct(
 		private IDBConnection $db,
-		private IAppConfig $appConfig,
+		protected IAppConfig $appConfig,
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()

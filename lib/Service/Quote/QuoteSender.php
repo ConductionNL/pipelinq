@@ -46,6 +46,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The orchestration touches filinq, the mailer, the ticket store and OpenRegister by design.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One quote's send and reminder share the parties, lines and log steps;
+ *                                                   the admin's validity (quote-settings-admin) is a one-line read of QuoteSettings.
  */
 class QuoteSender {
 
@@ -376,7 +378,19 @@ class QuoteSender {
 	}//end filename()
 
 	/**
-	 * Have filinq render the quote and file a copy in the sender's Files.
+	 * How many days a quote holds when no date is asked for (Algemeen > Offertes).
+	 *
+	 * @return int The days.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function validDays(): int {
+		return (new QuoteSettings(appConfig: $this->appConfig))->validDays();
+	}//end validDays()
+
+	/**
+	 * Have filinq render the quote and file a copy in the sender's Files, in
+	 * the admin's PDF folder when one is set (Algemeen > Offertes).
 	 *
 	 * @param string                                                  $templateId The template.
 	 * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records it reads.
@@ -386,15 +400,19 @@ class QuoteSender {
 	 * @return SentQuote The rendered quote.
 	 *
 	 * @throws QuoteRefusedException When filinq cannot render it.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	private function render(string $templateId, array $dataRefs, array $adHocData, string $filename): SentQuote {
 		try {
-			$letter = $this->letters->render(
+			$letter = $this->letters->renderInto(
 				templateId: $templateId,
 				dataRefs: $dataRefs,
-				filename: $filename,
-				outputMode: 'both',
-				adHocData: $adHocData
+				output: [
+					'filename'   => $filename,
+					'adHocData'  => $adHocData,
+					'targetPath' => (new QuoteSettings(appConfig: $this->appConfig))->folderFor(year: (int) date('Y')),
+				]
 			);
 		} catch (RuntimeException $e) {
 			throw new QuoteRefusedException(

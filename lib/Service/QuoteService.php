@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Service\LineTotals\LineTotalMath;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 
 /**
  * Totals per VAT rate, the quote number and the recipient of a quote.
@@ -37,14 +38,17 @@ class QuoteService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ProductCatalogService $catalog The VAT rate of a product's VAT class.
-	 * @param QuoteNumberSequence   $numbers The yearly OFF quote number sequence.
-	 * @param LineTotalMath         $math    A line's total when it carries none.
+	 * @param ProductCatalogService $catalog  The VAT rate of a product's VAT class.
+	 * @param QuoteNumberSequence   $numbers  The yearly quote number sequence.
+	 * @param LineTotalMath         $math     A line's total when it carries none.
+	 * @param QuoteSettings|null    $settings The admin's default VAT class for a line without one;
+	 *                                        null keeps the standard (high) rate.
 	 */
 	public function __construct(
 		private readonly ProductCatalogService $catalog,
 		private readonly QuoteNumberSequence $numbers,
 		private readonly LineTotalMath $math,
+		private readonly ?QuoteSettings $settings=null,
 	) {
 	}//end __construct()
 
@@ -161,11 +165,14 @@ class QuoteService {
 	}//end lineNet()
 
 	/**
-	 * A line's VAT rate: its own, else its product's VAT class.
+	 * A line's VAT rate: its own, else its product's VAT class, else the
+	 * admin's default VAT class (Algemeen > Offertes).
 	 *
 	 * @param array<string, mixed> $line The line.
 	 *
 	 * @return int|float The rate in percent.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	private function lineRate(array $line): int|float {
 		if (is_numeric($line['vatRate'] ?? null) === true) {
@@ -181,6 +188,10 @@ class QuoteService {
 		$vatClass = null;
 		if (is_array($product) === true && (string) ($product['vatClass'] ?? '') !== '') {
 			$vatClass = (string) $product['vatClass'];
+		}
+
+		if ($vatClass === null && $this->settings !== null) {
+			$vatClass = $this->settings->defaultVatClass();
 		}
 
 		return $this->catalog->btwClassToRate(vatClass: $vatClass);

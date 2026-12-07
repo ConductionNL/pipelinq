@@ -110,7 +110,11 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'Missing required parameter: templateId'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$validUntil = self::validUntil(value: (string) $this->request->getParam('validUntil', ''), today: new DateTimeImmutable('today'));
+		$validUntil = self::validUntil(
+			value: (string) $this->request->getParam('validUntil', ''),
+			today: new DateTimeImmutable('today'),
+			days: $this->sender->validDays()
+		);
 		if ($validUntil === null) {
 			return new JSONResponse(['message' => 'validUntil must be a date (Y-m-d), today or later'], Http::STATUS_BAD_REQUEST);
 		}
@@ -295,19 +299,22 @@ class QuoteController extends Controller {
 	}//end leadOf()
 
 	/**
-	 * The last day a quote holds: the date asked for, or thirty days from today.
+	 * The last day a quote holds: the date asked for, or the admin's number
+	 * of days (thirty unless set) from today.
 	 *
 	 * @param string            $value The requested date, or ''.
 	 * @param DateTimeImmutable $today Today, at midnight.
+	 * @param int               $days  How many days a quote holds without a date.
 	 *
 	 * @return string|null The date as Y-m-d, or null when it is not a date or lies in the past.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
-	public static function validUntil(string $value, DateTimeImmutable $today): ?string {
+	public static function validUntil(string $value, DateTimeImmutable $today, int $days=self::DEFAULT_VALID_DAYS): ?string {
 		$value = trim($value);
 		if ($value === '') {
-			return $today->modify('+'.self::DEFAULT_VALID_DAYS.' days')->format('Y-m-d');
+			return $today->modify('+'.$days.' days')->format('Y-m-d');
 		}
 
 		$date = date_create_immutable_from_format(format: '!Y-m-d', datetime: $value);

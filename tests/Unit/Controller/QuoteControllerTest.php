@@ -392,6 +392,7 @@ class QuoteControllerTest extends TestCase {
 		$this->assertSame(expected: '2026-11-17', actual: QuoteController::validUntil(value: '2026-11-17', today: $today));
 		$this->assertNull(actual: QuoteController::validUntil(value: '2026-11-16', today: $today));
 		$this->assertNull(actual: QuoteController::validUntil(value: '2026-02-30', today: $today));
+		$this->assertSame(expected: '2026-12-01', actual: QuoteController::validUntil(value: '', today: $today, days: 14), message: 'the admin\'s days');
 	}//end testTheValidityDate()
 	/**
 	 * Sending for signing refuses what the reminder refuses, in the same order.

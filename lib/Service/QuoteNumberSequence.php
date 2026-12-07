@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\Contracts\QuoteNumberSequenceInterface;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 
 /**
  * Race-safe quote number allocator.
@@ -55,11 +56,12 @@ class QuoteNumberSequence extends InvoiceSequenceService implements QuoteNumberS
 	 * @param int $year   The calendar year.
 	 * @param int $number The claimed counter value.
 	 *
-	 * @return string The quote number, e.g. "OFF-2026-0042".
+	 * @return string The quote number in the admin's number format, e.g. "OFF-2026-0042".
 	 *
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	protected function format(int $year, int $number): string {
-		return sprintf('OFF-%04d-%04d', $year, $number);
+		return (new QuoteSettings(appConfig: $this->appConfig))->numberFor(year: $year, number: $number);
 	}//end format()
 }//end class

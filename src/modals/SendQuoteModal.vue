@@ -107,6 +107,23 @@ import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
 import { fetchLetterTemplates } from '../services/letters.js'
 import { defaultValidUntil, fetchQuoteRecipient, isoDate, sendQuote } from '../services/quotes.js'
+import { quoteValidDays } from '../services/quoteSettings.js'
+import { useSettingsStore } from '../store/modules/settings.js'
+
+/**
+ * How many days a quote holds by default (Algemeen > Offertes); thirty when
+ * the settings are not loaded.
+ *
+ * @return {number} The days.
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+ */
+function configuredValidDays() {
+	try {
+		return quoteValidDays(useSettingsStore().config)
+	} catch {
+		return quoteValidDays(null)
+	}
+}
 
 export default {
 	name: 'SendQuoteModal',
@@ -134,7 +151,7 @@ export default {
 			available: false,
 			templates: [],
 			templateId: null,
-			validUntil: defaultValidUntil(),
+			validUntil: defaultValidUntil(new Date(), configuredValidDays()),
 			recipient: null,
 			sending: false,
 			result: null,

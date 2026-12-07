@@ -222,6 +222,36 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
     }//end render()
 
     /**
+     * Have filinq fill a template, return the PDF and keep a copy in the
+     * user's Files, in the given folder when one is named.
+     *
+     * @param string                                                  $templateId The filinq template id.
+     * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
+     * @param array<string, mixed>                                    $output     filename, targetPath (folder in Files; null = filinq's)
+     *                                                                           and adHocData (the values the template reads).
+     *
+     * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
+     *
+     * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
+     *
+     * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+     */
+    public function renderInto(string $templateId, array $dataRefs, array $output): array
+    {
+        return $this->renderedLetter(
+            letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs],
+            output: [
+                'filename'   => (string) $output['filename'],
+                'mode'       => 'both',
+                'listRefs'   => [],
+                'adHocData'  => ($output['adHocData'] ?? []),
+                'targetPath' => ($output['targetPath'] ?? null),
+            ]
+        );
+
+    }//end renderInto()
+
+    /**
      * Render a letter through filinq for the acting user.
      *
      * @param array{templateId: string, dataRefs: array<mixed>}             $letter The template and the data references.
@@ -263,19 +293,25 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      * The generateDocument options for a PDF letter.
      *
      * @param string              $userId The acting user's id.
-     * @param array<string, mixed> $output File name, output mode, lists read (listRefs) and ad-hoc data (adHocData).
+     * @param array<string, mixed> $output File name, output mode, folder (targetPath), lists read (listRefs) and ad-hoc data (adHocData).
      *
      * @return array<string, mixed> The options.
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
      */
     private function letterOptions(string $userId, array $output): array
     {
+        $destination = ['mode' => $output['mode']];
+        if (($output['targetPath'] ?? null) !== null && $output['targetPath'] !== '') {
+            $destination['targetPath'] = $output['targetPath'];
+        }
+
         return [
             'format'   => 'pdf',
             'userId'   => $userId,
             'filename' => $output['filename'],
-            'output'   => ['mode' => $output['mode']],
+            'output'   => $destination,
         ] + $this->listOptions(listRefs: $output['listRefs']) + self::adHocOptions(adHocData: ($output['adHocData'] ?? []));
 
     }//end letterOptions()
