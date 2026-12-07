@@ -702,13 +702,27 @@ export async function openDetailTab(
 	await expect(tab.or(more).first(), `neither a "${name}" tab nor the tab strip's More`).toBeVisible({
 		timeout,
 	})
-	if (await tab.isVisible()) {
-		await tab.click()
-	} else {
-		await more.click()
-		await page.getByRole('menuitem', { name }).first().click()
-	}
-	await expect(scope.getByRole('tab', { name, selected: true }).first()).toBeVisible({ timeout })
+	const selected = scope.getByRole('tab', { name, selected: true }).first()
+	// The strip measures again while its counts load, so a tab can fold under
+	// More (or come out of it) between finding it and clicking it, and a More
+	// menu item can detach mid-click (contact-moment-draft, 1 in 2 on a
+	// sandbox). Each attempt closes a menu left open and tries the whole step.
+	let attempt = 0
+	await expect(async () => {
+		if (attempt++ > 0) {
+			await page.keyboard.press('Escape')
+		}
+		if (await selected.isVisible()) {
+			return
+		}
+		if (await tab.isVisible()) {
+			await tab.click({ timeout: 5_000 })
+		} else {
+			await more.click({ timeout: 5_000 })
+			await page.getByRole('menuitem', { name }).first().click({ timeout: 5_000 })
+		}
+		await expect(selected).toBeVisible({ timeout: 5_000 })
+	}).toPass({ timeout })
 }
 
 /**
