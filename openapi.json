@@ -554,6 +554,10 @@
         {
             "name": "web-chat",
             "description": "The website chat: the visitor's start, send and poll, and the colleague's routes on its ticket."
+        },
+        {
+            "name": "holiday-calendar",
+            "description": "The admin page's holiday calendar."
         }
     ],
     "paths": {
@@ -20243,6 +20247,37 @@
                                 "schema": {}
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/settings/holidays": {
+            "get": {
+                "operationId": "holiday-calendar-index",
+                "summary": "The default holiday calendar and the coming twelve months of holidays and own closing days",
+                "description": "The default holiday calendar and the coming twelve months of holidays and own closing days, each with date, name and kind (national or own), for the admin page's Feestdagenkalender. Needs a Nextcloud administrator.",
+                "tags": [
+                    "holiday-calendar"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

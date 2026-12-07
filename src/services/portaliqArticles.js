@@ -9,7 +9,7 @@
  * installed), each picked article links into portaliq, and the old
  * `/articles` addresses send the browser to portaliq's Articles pages.
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
  */
 
 import axios from '@nextcloud/axios'
@@ -20,7 +20,7 @@ import { generateUrl } from '@nextcloud/router'
  * The published portaliq articles a template or a post may pick.
  *
  * @return {Promise<{available: boolean, data: Array<object>}>} `available` is false without portaliq.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
  */
 export async function fetchPortaliqArticles() {
 	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/templates/articles'))
@@ -35,7 +35,7 @@ export async function fetchPortaliqArticles() {
  *
  * @param {string} [id] The portaliq article id.
  * @return {string} The address.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
  */
 export function portaliqArticleUrl(id = '') {
 	const safe = typeof id === 'string' ? id.trim() : ''
@@ -47,7 +47,7 @@ export function portaliqArticleUrl(id = '') {
  * page was rendered with.
  *
  * @return {boolean} True when portaliq answers.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-marketing-menu-no-longer-carries-articles
  */
 export function portaliqEnabled() {
 	try {
@@ -64,7 +64,7 @@ export function portaliqEnabled() {
  * @param {object} to The route being entered (`params.id` for one article).
  * @param {boolean} enabled Whether portaliq is enabled.
  * @return {string|null} The portaliq address, or null.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-an-old-article-link-opens-the-article-in-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-an-old-article-link-opens-the-article-in-portaliq
  */
 export function oldArticleTarget(to, enabled) {
 	if (!enabled) {

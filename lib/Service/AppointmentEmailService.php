@@ -42,6 +42,7 @@ use OCA\Pipelinq\Service\Consent\ConsentAsk;
 use OCA\Pipelinq\Util\ConfiguredRegisterId;
 use OCA\Pipelinq\Util\InjectedObjectService;
 use OCA\Pipelinq\Util\NullablePayloadToArray;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -216,6 +217,8 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @return bool True when the reminder was accepted for delivery.
 	 *
+	 * @throws DoesNotExistException When the register holds no booking with this id.
+	 *
 	 * @spec openspec/specs/appointment-booking/spec.md
 	 */
 	public function sendReminder(string $bookingId): bool {
@@ -223,7 +226,7 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 			return false;
 		}
 
-		$context = $this->loadContext(bookingId: $bookingId);
+		$context = $this->loadContext(bookingId: $bookingId, mustExist: true);
 		if ($context === null) {
 			return false;
 		}
@@ -556,11 +559,14 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 * Load the composition context (booking + service + customer + links).
 	 *
 	 * @param string $bookingId The Booking UUID.
+	 * @param bool   $mustExist True to throw when the register holds no such booking.
 	 *
 	 * @return array<string, mixed>|null Context array or null when the booking is unrecoverable.
+	 *
+	 * @throws DoesNotExistException When $mustExist and the booking does not exist.
 	 */
-	private function loadContext(string $bookingId): ?array {
-		$booking = $this->loadObject(schemaKey: self::BOOKING_SCHEMA_KEY, id: $bookingId);
+	private function loadContext(string $bookingId, bool $mustExist = false): ?array {
+		$booking = $this->loadObject(schemaKey: self::BOOKING_SCHEMA_KEY, id: $bookingId, mustExist: $mustExist);
 		if ($booking === null) {
 			return null;
 		}
@@ -870,10 +876,13 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 	 *
 	 * @param string $schemaKey App-config key (e.g. self::BOOKING_SCHEMA_KEY).
 	 * @param string $id Object UUID/slug.
+	 * @param bool $mustExist True to throw when the lookup ran and found nothing.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @throws DoesNotExistException When $mustExist and the object does not exist.
 	 */
-	private function loadObject(string $schemaKey, string $id): ?array {
+	private function loadObject(string $schemaKey, string $id, bool $mustExist = false): ?array {
 		if ($id === '') {
 			return null;
 		}
@@ -889,8 +898,15 @@ class AppointmentEmailService implements AppointmentEmailServiceInterface {
 				id: $id,
 				options: new ObjectFindOptions(register: $register, schema: $schema)
 			);
+		} catch (DoesNotExistException $e) {
+			$found = null;
 		} catch (\Throwable $e) {
 			return null;
+		}
+
+		if ($found === null && $mustExist === true) {
+			// Only a lookup that ran and found nothing: a read failure above stays "not sent".
+			throw new DoesNotExistException('No object '.$id.' in schema '.$schemaKey);
 		}
 
 		return $this->toArray(object: $found);

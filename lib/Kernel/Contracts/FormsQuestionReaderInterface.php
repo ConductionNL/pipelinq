@@ -48,7 +48,7 @@ interface FormsQuestionReaderInterface {
 	 *
 	 * @return array<string, mixed> Question id to answer.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
 	public function answers(int $submissionId, array $questions): array;
 
@@ -59,7 +59,7 @@ interface FormsQuestionReaderInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Question id to `{ type, text, required, options? }`.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-nextcloud-forms-form-feeds-pipelinq-only-through-a-checked-binding
 	 */
 	public function questions(int $formId): array;
 }//end interface

@@ -107,7 +107,7 @@ class SystemServiceAccountTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-1.3
 	 */
 	public function testRunAsSystemReplacesTheSignedInUserAndRestoresThem(): void {
 		$system   = $this->createMock(originalClassName: IUser::class);

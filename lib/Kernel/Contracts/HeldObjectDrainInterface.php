@@ -47,7 +47,7 @@ interface HeldObjectDrainInterface {
 	 * @return array<string, mixed> The report: `delivered`, `refused` and `unmapped` lists, and
 	 *   `pending`, what is still held after this run.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	public function drain(string $register, string $schema, string $keyProperty, array $openFilter, bool $apply): array;
 }//end interface

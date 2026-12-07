@@ -18,7 +18,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string} templateId The template id.
  * @return {Promise<{subject: string, bodyHtml: string, bodyText: string, articles: Array<object>}>} The preview.
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-the-blast-preview-shows-the-embedded-articles
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#scenario-the-blast-preview-shows-the-embedded-articles
  */
 export async function previewTemplate(templateId) {
 	const { data } = await axios.get(
