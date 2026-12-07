@@ -11133,6 +11133,9 @@
         "Existing contract": "Existing contract",
         "Callback number": "Callback number",
         "Preferred time": "Preferred time",
-        "Total excl. VAT": "Total excl. VAT"
+        "Total excl. VAT": "Total excl. VAT",
+        "Deal movements, week on week": "Deal movements, week on week",
+        "Commit week 1": "Commit week 1",
+        "Actually won": "Actually won"
     }
 }

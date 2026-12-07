@@ -2470,7 +2470,10 @@ OC.L10N.register(
         "Existing contract": "Contrat existant",
         "Callback number": "Numéro de rappel",
         "Preferred time": "Heure préférée",
-        "Total excl. VAT": "Total HT"
+        "Total excl. VAT": "Total HT",
+        "Deal movements, week on week": "Mouvements des affaires, semaine après semaine",
+        "Commit week 1": "Engagement semaine 1",
+        "Actually won": "Réellement gagné"
     },
     "nplurals=2; plural=(n != 1);"
 )

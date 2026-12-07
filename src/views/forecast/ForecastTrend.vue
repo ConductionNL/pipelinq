@@ -51,7 +51,7 @@
 			</CnDetailCard>
 			<div class="forecast-trend__pair">
 				<CnDetailCard
-					:title="t('pipelinq', 'Deal movements (week over week)')"
+					:title="t('pipelinq', 'Deal movements, week on week')"
 					class="forecast-trend__delta">
 					<CnDataTable
 						v-if="movements.length"
@@ -214,7 +214,7 @@ export default {
 		},
 
 		/**
-		 * The accuracy table: rep, week 1 commit, actual and accuracy, each
+		 * The accuracy table: seller, commit in week 1, actually won and accuracy, each
 		 * sortable and filterable from its head (PqForecast).
 		 *
 		 * @spec openspec/specs/forecast-table-heads/spec.md#requirement-the-forecast-tables-sort-and-filter-their-rows
@@ -222,9 +222,9 @@ export default {
 		 */
 		accuracyColumns() {
 			return [
-				{ key: 'name', label: this.t('pipelinq', 'Rep'), sortable: true },
-				{ key: 'weekOneCommit', label: this.t('pipelinq', 'Week 1 commit'), type: 'number', sortable: true, class: 'forecast-trend__num' },
-				{ key: 'actual', label: this.t('pipelinq', 'Actual closed won'), type: 'number', sortable: true, class: 'forecast-trend__num' },
+				{ key: 'name', label: this.t('pipelinq', 'Seller'), sortable: true },
+				{ key: 'weekOneCommit', label: this.t('pipelinq', 'Commit week 1'), type: 'number', sortable: true, class: 'forecast-trend__num' },
+				{ key: 'actual', label: this.t('pipelinq', 'Actually won'), type: 'number', sortable: true, class: 'forecast-trend__num' },
 				{ key: 'score', label: this.t('pipelinq', 'Accuracy'), type: 'number', sortable: true, class: 'forecast-trend__num' },
 			]
 		},
