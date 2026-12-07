@@ -79,6 +79,8 @@ use Throwable;
  * @uses \OCA\Pipelinq\Service\Messaging\ConsentChange
  * @uses \OCA\Pipelinq\Controller\CtiDialRules
  * @uses \OCA\Pipelinq\Controller\KvkSearchController
+ * @uses   \OCA\Pipelinq\Controller\ContactReportController
+ * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter
  */
 class CrmPrivilegeRefusalGoldenTest extends TestCase {
 	use ComparesGolden;

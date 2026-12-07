@@ -41,6 +41,8 @@ use UnexpectedValueException;
  *
  * @covers \OCA\Pipelinq\Service\SettingsService
  * @uses   \OCA\Pipelinq\Service\Export\ExportJobService
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
 class SettingsServiceExportThresholdTest extends TestCase {
 

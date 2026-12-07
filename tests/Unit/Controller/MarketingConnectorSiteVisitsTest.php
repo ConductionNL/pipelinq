@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Pipelinq\Controller\MarketingConnectorController
+ * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
  */
 class MarketingConnectorSiteVisitsTest extends TestCase {
 

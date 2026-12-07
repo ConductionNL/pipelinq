@@ -47,6 +47,7 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Controller\PosTransactionController
  * @uses   \OCA\Pipelinq\Controller\PosResponses
+ * @uses   \OCA\Pipelinq\Service\InvalidTenderException
  */
 class PosTransactionControllerTest extends TestCase {
 

@@ -39,12 +39,14 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The booker's own appointment page: show, cancel and move.
  *
  * @spec openspec/specs/appointment-booking/spec.md#requirement-the-booker-moves-or-cancels-an-appointment-booked-through-a-link
  */
 #[CoversClass(BookingLinkAppointmentPageController::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkText::class)]
 class BookingLinkAppointmentPageControllerTest extends TestCase {
 
 	/**

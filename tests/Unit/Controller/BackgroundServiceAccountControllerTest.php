@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Controller\BackgroundServiceAccountController
  * @uses \OCA\Pipelinq\Middleware\Support\ApiPathAliases
  * @uses \OCA\Pipelinq\Middleware\Support\StandardProtocolPaths
+ * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccountStatus
  */
 class BackgroundServiceAccountControllerTest extends TestCase {
 	/**

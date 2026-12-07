@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * schema the app's example data puts in the `pipelinq` register.
  *
  * @covers \OCA\Pipelinq\Service\ConfigFileLoaderService
+ * @uses   \OCA\Pipelinq\Service\ConfigFragmentValue
  */
 class ExampleSetRegisterMembershipTest extends TestCase {
 

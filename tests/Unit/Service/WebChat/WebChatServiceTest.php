@@ -57,6 +57,10 @@ use RuntimeException;
  * @uses   \OCA\Pipelinq\Service\WebChat\ChatAssistant
  * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
  * @uses   \OCA\Pipelinq\Service\WebChat\WebChatStore
+ * @uses   \OCA\Pipelinq\Service\WebChat\WebChatAccess
+ * @uses   \OCA\Pipelinq\Service\WebChat\WebChatHandover
+ * @uses   \OCA\Pipelinq\Service\WebChat\WebChatMessages
+ * @uses   \OCA\Pipelinq\Service\WebChat\WebChatWindow
  */
 class WebChatServiceTest extends TestCase {
 

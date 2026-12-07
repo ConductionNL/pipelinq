@@ -46,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\Pipelinq\Controller\WebChatController
  * @covers \OCA\Pipelinq\Controller\WebChatWindowController
  * @uses   \OCA\Pipelinq\Service\WebChat\WebChatRefusal
+ * @uses   \OCA\Pipelinq\Service\WebChat\WebChatFrame
  */
 class WebChatControllerTest extends TestCase {
 
