@@ -199,6 +199,37 @@ import { useObjectStore } from '../store/modules/object.js'
 /** How often the card asks again when no live event arrives. */
 export const POLL_MS = 15000
 
+/** The longest the first ask waits for the page to finish loading. */
+export const FIRST_ASK_CAP_MS = 1500
+
+/**
+ * Run once the page has loaded (the window `load` event), or after
+ * FIRST_ASK_CAP_MS, whichever comes first; at once on a loaded page.
+ *
+ * @param {Function} run What to run.
+ * @return {void}
+ * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ */
+export function whenPageLoaded(run) {
+	if (typeof document === 'undefined' || document.readyState === 'complete') {
+		run()
+		return
+	}
+	let done = false
+	let timer = null
+	const go = () => {
+		if (done) {
+			return
+		}
+		done = true
+		window.removeEventListener('load', go)
+		clearTimeout(timer)
+		run()
+	}
+	timer = setTimeout(go, FIRST_ASK_CAP_MS)
+	window.addEventListener('load', go)
+}
+
 /**
  * The screen pop for a lookup result: a failed or empty lookup reads as
  * an intake without matches.
@@ -505,7 +536,13 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	mounted() {
-		this.refresh()
+		// Off every page's boot burst: the first ask waits for the page to have
+		// loaded (at most FIRST_ASK_CAP_MS); the card polls every 15 s anyway.
+		whenPageLoaded(() => {
+			if (!this.destroyed) {
+				this.refresh()
+			}
+		})
 	},
 
 	/**

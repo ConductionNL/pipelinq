@@ -78,7 +78,7 @@ globalThis.n = (_app, one, many, count) => (count === 1 ? one : many).replace('%
 globalThis.t = (_app, text, vars = {}) =>
 	text.replace(/\{(\w+)\}/g, (_all, key) => vars[key] ?? `{${key}}`)
 
-const { default: IncomingCallCard, POLL_MS, factsFrom } =
+const { default: IncomingCallCard, POLL_MS, FIRST_ASK_CAP_MS, factsFrom } =
 	await import('../../src/components/IncomingCallCard.vue')
 const { default: ScreenPopModal } =
 	await import('../../src/modals/ScreenPopModal.vue')
@@ -859,5 +859,53 @@ describe('the card when a step fails or is left', () => {
 
 		expect(store.unsubscribe).toHaveBeenCalledWith('late-handle')
 		expect(store.unsubscribe).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('the first ask leaves the page boot', () => {
+	/**
+	 * Mount on a page that is still loading.
+	 *
+	 * @return {object} The wrapper.
+	 */
+	function mountWhileLoading() {
+		Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'interactive' })
+		return mount(IncomingCallCard, { global: { mocks: { t: globalThis.t, $router: { push: vi.fn(), resolve: () => ({ href: '' }) } } } })
+	}
+
+	afterEach(() => {
+		delete document.readyState
+	})
+
+	it('waits for the page to load before it asks', async () => {
+		api.incomingCall.mockResolvedValue({ enabled: false, delayMs: 0, call: null })
+		mountWhileLoading()
+		await flushPromises()
+		expect(api.incomingCall).not.toHaveBeenCalled()
+
+		window.dispatchEvent(new Event('load'))
+		await flushPromises()
+		expect(api.incomingCall).toHaveBeenCalledTimes(1)
+
+		// The cap that was set as well does not ask a second time.
+		await vi.advanceTimersByTimeAsync(FIRST_ASK_CAP_MS)
+		expect(api.incomingCall).toHaveBeenCalledTimes(1)
+	})
+
+	it('asks after the cap when the page never finishes loading', async () => {
+		api.incomingCall.mockResolvedValue({ enabled: false, delayMs: 0, call: null })
+		mountWhileLoading()
+		await vi.advanceTimersByTimeAsync(FIRST_ASK_CAP_MS - 1)
+		expect(api.incomingCall).not.toHaveBeenCalled()
+		await vi.advanceTimersByTimeAsync(1)
+		expect(api.incomingCall).toHaveBeenCalledTimes(1)
+	})
+
+	it('does not ask when it was removed before the page loaded', async () => {
+		const wrapper = mountWhileLoading()
+		wrapper.unmount()
+		window.dispatchEvent(new Event('load'))
+		await flushPromises()
+		expect(api.incomingCall).not.toHaveBeenCalled()
 	})
 })
