@@ -11177,6 +11177,8 @@
         "Second factor asked": "Second factor asked",
         "Asked to set up a second factor": "Asked to set up a second factor",
         "Account closed": "Account closed",
-        "Account pseudonymised": "Account pseudonymised"
+        "Account pseudonymised": "Account pseudonymised",
+        "started today at {time}": "started today at {time}",
+        "started on {date} at {time}": "started on {date} at {time}"
     }
 }

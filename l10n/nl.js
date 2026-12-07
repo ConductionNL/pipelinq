@@ -10959,7 +10959,9 @@ OC.L10N.register(
         "Second factor asked": "Tweede factor gevraagd",
         "Asked to set up a second factor": "Gevraagd een tweede factor in te stellen",
         "Account closed": "Account opgeheven",
-        "Account pseudonymised": "Account gepseudonimiseerd"
+        "Account pseudonymised": "Account gepseudonimiseerd",
+        "started today at {time}": "vandaag om {time} gestart",
+        "started on {date} at {time}": "op {date} om {time} gestart"
     },
     "nplurals=2; plural=(n != 1);"
 )
