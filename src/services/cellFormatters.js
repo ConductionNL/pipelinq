@@ -562,7 +562,7 @@ export function languageName(value) {
 	try {
 		const name = new Intl.DisplayNames([getLanguage() || 'en'], { type: 'language', fallback: 'none' }).of(tag)
 		return name ? name.charAt(0).toUpperCase() + name.slice(1) : tag
-	} catch (e) {
+	} catch {
 		return tag
 	}
 }
