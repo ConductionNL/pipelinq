@@ -2203,7 +2203,9 @@
 						"key": "churnRisk.level",
 						"label": "Risk",
 						"widget": "badge",
-						"widgetProps": { "colorMap": { "high": "error", "medium": "warning", "low": "success" } }
+						"widgetProps": { "colorMap": { "high": "error", "medium": "warning", "low": "success" } },
+						"enum": ["low", "medium", "high"],
+						"enumLabels": { "low": "Low", "medium": "Medium", "high": "High" }
 					}
 				],
 				"sidebar": {
