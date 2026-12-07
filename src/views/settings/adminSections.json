@@ -253,5 +253,31 @@
 				"hint": "Leave empty to have a manager complete every refund."
 			}
 		]
+	},
+	"warningThresholds": {
+		"name": "Warning thresholds",
+		"description": "When pipelinq warns administrators, based on the Prometheus metrics.",
+		"saveLabel": "Save warning thresholds",
+		"valuesPath": "config",
+		"fields": [
+			{
+				"key": "alert_pipeline_drop_percent",
+				"label": "Pipeline value drop day on day (%)",
+				"type": "number",
+				"min": 1,
+				"max": 100,
+				"integer": true,
+				"placeholder": "20",
+				"pattern": "^\\s*([1-9][0-9]?|100)?\\s*$",
+				"patternMessage": "Enter a number from 1 to 100, or leave it empty",
+				"hint": "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification."
+			},
+			{
+				"key": "alert_pipeline_drop_example",
+				"label": "How the notification reads",
+				"type": "note",
+				"text": "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro)."
+			}
+		]
 	}
 }

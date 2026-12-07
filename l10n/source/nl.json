@@ -11273,6 +11273,15 @@
             "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
         ],
         "\"{name}\" cannot be removed: %n relationship uses it.": "\"{name}\" kan niet worden verwijderd: %n relatie gebruikt het.",
-        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het."
+        "\"{name}\" cannot be removed: %n relationships use it.": "\"{name}\" kan niet worden verwijderd: %n relaties gebruiken het.",
+        "Warning thresholds": "Waarschuwingsdrempels",
+        "When pipelinq warns administrators, based on the Prometheus metrics.": "Wanneer pipelinq beheerders waarschuwt op basis van de Prometheus-metrieken.",
+        "Save warning thresholds": "Waarschuwingsdrempels opslaan",
+        "Pipeline value drop day on day (%)": "Daling pijplijnwaarde dag op dag (%)",
+        "Enter a number from 1 to 100, or leave it empty": "Vul een getal van 1 tot en met 100 in, of laat het leeg",
+        "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Bij een grotere daling krijgen beheerders een melding met het percentage. Laat leeg voor geen melding.",
+        "How the notification reads": "Zo leest de melding",
+        "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro).",
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro)."
     }
 }

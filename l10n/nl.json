@@ -632,6 +632,8 @@
         "waiting": "wacht",
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
-        "Booking not found": "Boeking niet gevonden"
+        "Booking not found": "Boeking niet gevonden",
+        "Enter a number from 1 to 100, or leave it empty": "Vul een getal van 1 tot en met 100 in, of laat het leeg",
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro)."
     }
 }

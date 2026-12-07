@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
+
+use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+
+/**
+ * Sums the value of the open leads of the configured register and schema.
+ *
+ * @covers \OCA\Pipelinq\Service\Alert\OpenPipelineValue
+ */
+class OpenPipelineValueTest extends TestCase {
+
+	/**
+	 * Build the reader over this config and an ObjectService answering these rows.
+	 *
+	 * @param array<string, string> $config The app config.
+	 * @param array<int, mixed>     $rows   The rows OpenRegister answers.
+	 * @param array<int, mixed>     $query  Receives the query sent.
+	 *
+	 * @return OpenPipelineValue
+	 */
+	private function reader(array $config, array $rows, array &$query = []): OpenPipelineValue {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
+		);
+		$objects = new class($rows, $query) {
+			/**
+			 * @param array<int, mixed> $rows  The rows.
+			 * @param array<int, mixed> $query The query sink.
+			 */
+			public function __construct(private array $rows, private array &$query) {
+			}
+
+			/**
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config): array {
+				$this->query[] = $config;
+				return $this->rows;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objects);
+
+		return new OpenPipelineValue(container: $container, appConfig: $appConfig);
+	}//end reader()
+
+	/**
+	 * Array rows and entity rows are summed; a lead without a value counts 0.
+	 *
+	 * @return void
+	 */
+	public function testSumsTheValueOfTheOpenLeads(): void {
+		$entity = new class {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['value' => 2500.5];
+			}
+		};
+		$query = [];
+		$total = $this->reader(
+			config: ['register' => '7', 'lead_schema' => '12'],
+			rows: [['value' => 1000], ['value' => '500'], ['title' => 'no value'], $entity],
+			query: $query
+		)->total();
+
+		$this->assertSame(4000.5, $total);
+		$this->assertSame(['register' => '7', 'schema' => '12', 'status' => 'open'], $query[0]['filters']);
+	}//end testSumsTheValueOfTheOpenLeads()
+
+	/**
+	 * Without a register or lead schema the value is 0 and OpenRegister is not asked.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredIsZero(): void {
+		$query = [];
+		$this->assertSame(0.0, $this->reader(config: ['register' => '7'], rows: [['value' => 9]], query: $query)->total());
+		$this->assertSame([], $query);
+	}//end testUnconfiguredIsZero()
+}//end class

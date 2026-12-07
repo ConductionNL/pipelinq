@@ -108,6 +108,14 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Warning thresholds (board PqAdmin, Waarschuwingsdrempels;
+	     pipeline-value-drop-alert). -->
+	<CnSettingsFieldsSection
+		v-if="isAdmin"
+		v-bind="sections.warningThresholds"
+		appId="pipelinq"
+		@saved="onSectionSaved" />
+
 	<!-- The support lines, as the last card across the page. -->
 	<NcSettingsSection
 		class="cn-settings-section--wide"

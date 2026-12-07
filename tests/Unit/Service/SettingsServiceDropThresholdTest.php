@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * SettingsService: the relationship types list.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service;
+
+use OCA\Pipelinq\Service\DefaultPipelineService;
+use OCA\Pipelinq\Service\DefaultSkillService;
+use OCA\Pipelinq\Service\SettingsLoadService;
+use OCA\Pipelinq\Service\SettingsService;
+use OCP\IAppConfig;
+use OCP\IConfig;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use UnexpectedValueException;
+
+/**
+ * The pipeline value drop threshold reads empty (off) by default, stores a
+ * whole percentage and refuses anything else without changing the stored value.
+ *
+ * @covers \OCA\Pipelinq\Service\SettingsService
+ * @uses   \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
+ */
+class SettingsServiceDropThresholdTest extends TestCase {
+
+	/**
+	 * In-memory app config.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $store = [];
+
+	/**
+	 * Service under test.
+	 *
+	 * @var SettingsService
+	 */
+	private SettingsService $service;
+
+	/**
+	 * Build the service over an in-memory app config.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool {
+				$this->store[$key] = $value;
+				return true;
+			}
+		);
+
+		$this->service = new SettingsService(
+			$appConfig,
+			$this->createMock(IConfig::class),
+			$this->createMock(SettingsLoadService::class),
+			$this->createMock(DefaultPipelineService::class),
+			$this->createMock(DefaultSkillService::class),
+			$this->createMock(LoggerInterface::class),
+		);
+	}//end setUp()
+
+	/**
+	 * Without a stored value the threshold reads empty: no alert.
+	 *
+	 * @return void
+	 */
+	public function testTheThresholdDefaultsToEmpty(): void {
+		$this->assertSame('', $this->service->getSettings()['alert_pipeline_drop_percent']);
+	}//end testTheThresholdDefaultsToEmpty()
+
+	/**
+	 * A whole percentage is stored, and empty switches the alert off again.
+	 *
+	 * @return void
+	 */
+	public function testAPercentageIsStoredAndEmptyClearsIt(): void {
+		$this->assertSame('20', $this->service->updateSettings(['alert_pipeline_drop_percent' => '20'])['alert_pipeline_drop_percent']);
+		$this->assertSame('', $this->service->updateSettings(['alert_pipeline_drop_percent' => ''])['alert_pipeline_drop_percent']);
+	}//end testAPercentageIsStoredAndEmptyClearsIt()
+
+	/**
+	 * Out of range or not a whole number is refused; the stored value stays.
+	 *
+	 * @return void
+	 */
+	public function testAValueOutOfRangeIsRefused(): void {
+		$this->store['alert_pipeline_drop_percent'] = '20';
+
+		foreach (['0', '101', '2.5', 'abc'] as $value) {
+			try {
+				$this->service->updateSettings(['alert_pipeline_drop_percent' => $value]);
+				$this->fail($value . ' must be refused');
+			} catch (UnexpectedValueException $e) {
+				$this->assertSame('Enter a number from 1 to 100, or leave it empty', $e->getMessage());
+			}
+		}
+
+		$this->assertSame('20', $this->store['alert_pipeline_drop_percent']);
+	}//end testAValueOutOfRangeIsRefused()
+}//end class
