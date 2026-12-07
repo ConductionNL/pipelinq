@@ -1754,32 +1754,56 @@
 				"headerCard": true,
 				"follow": false,
 				"favourite": false,
-				"headerMeta": "{channel} · received {occurredAt|date}",
-				"_headerMetaWhenNote": "Board PqTicket: the line says how the ticket came in, in words ('telefonisch · ontvangen 4 oktober'), as PqLead does; any other channel reads its label.",
+				"headerMeta": "{channel} · received {occurredAt|longdate}",
+				"_headerMetaWhenNote": "Board PqTicket: the line says how the ticket came in, in words ('telefonisch · ontvangen 4 oktober', the month written out), as PqLead does; any other channel reads its label. A ticket in a final status (the isFinished calculation's list; the calculation itself is not on the record the page reads) with a resolvedAt says when it was finished ('telefonisch · afgerond 12 oktober', board PqTicketLocked).",
 				"headerMetaWhen": [
 					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["phone", "telefoon"] } ] },
+						"text": "by phone · finished {resolvedAt|longdate}"
+					},
+					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["email", "e-mail"] } ] },
+						"text": "by e-mail · finished {resolvedAt|longdate}"
+					},
+					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["web", "web-form", "website"] } ] },
+						"text": "via the website · finished {resolvedAt|longdate}"
+					},
+					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["portal"] } ] },
+						"text": "online · finished {resolvedAt|longdate}"
+					},
+					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["balie", "counter", "visit"] } ] },
+						"text": "at the counter · finished {resolvedAt|longdate}"
+					},
+					{
+						"when": { "all": [ { "field": "status", "op": "in", "value": ["completed", "converted", "resolved", "rejected", "closed"] }, { "field": "resolvedAt", "op": "notEmpty" }, { "field": "channel", "op": "in", "value": ["brief", "letter", "post"] } ] },
+						"text": "by letter · finished {resolvedAt|longdate}"
+					},
+					{
 						"when": { "field": "channel", "op": "in", "value": ["phone", "telefoon"] },
-						"text": "by phone · received {occurredAt|date}"
+						"text": "by phone · received {occurredAt|longdate}"
 					},
 					{
 						"when": { "field": "channel", "op": "in", "value": ["email", "e-mail"] },
-						"text": "by e-mail · received {occurredAt|date}"
+						"text": "by e-mail · received {occurredAt|longdate}"
 					},
 					{
 						"when": { "field": "channel", "op": "in", "value": ["web", "web-form", "website"] },
-						"text": "via the website · received {occurredAt|date}"
+						"text": "via the website · received {occurredAt|longdate}"
 					},
 					{
 						"when": { "field": "channel", "op": "in", "value": ["portal"] },
-						"text": "online · received {occurredAt|date}"
+						"text": "online · received {occurredAt|longdate}"
 					},
 					{
 						"when": { "field": "channel", "op": "in", "value": ["balie", "counter", "visit"] },
-						"text": "at the counter · received {occurredAt|date}"
+						"text": "at the counter · received {occurredAt|longdate}"
 					},
 					{
 						"when": { "field": "channel", "op": "in", "value": ["brief", "letter", "post"] },
-						"text": "by letter · received {occurredAt|date}"
+						"text": "by letter · received {occurredAt|longdate}"
 					}
 				],
 				"formColumns": 2,
@@ -1974,7 +1998,7 @@
 									"showTitle": true
 								},
 								{
-									"widgetId": "ticket-related",
+									"widgetId": "ticket-related-all",
 									"label": "Related",
 									"countFrom": "widget"
 								},

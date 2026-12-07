@@ -172,7 +172,10 @@ describe('the header, as DqCase draws it', () => {
 		expect(tabs.content.variant).toBeUndefined()
 		expect(simple.follow).toBe(false)
 		expect(simple.favourite).toBe(false)
-		expect(simple.headerMeta).toBe('{channel} · received {occurredAt|date}')
+		expect(simple.headerMeta).toBe('{channel} · received {occurredAt|longdate}')
+		// Board PqTicketLocked: a finished ticket says when it was finished, before the received lines.
+		expect(simple.headerMetaWhen[0].text).toBe('by phone · finished {resolvedAt|longdate}')
+		expect(simple.headerMetaWhen.find((entry) => entry.text.startsWith('by phone · received')).text).toBe('by phone · received {occurredAt|longdate}')
 		// The full page declares none of it, so it renders as before.
 		for (const key of ['breadcrumb', 'showTypeEyebrow', 'headerCard']) {
 			expect(full.config[key], key).toBeUndefined()
@@ -458,8 +461,14 @@ describe('the body', () => {
 			...simple.layout.map((cell) => cell.widgetId),
 			...simple.sideColumn.map((card) => (typeof card === 'string' ? card : card.id)),
 		]
+		// The full page's short Related card is drawn in the simple side
+		// column by its own side-related card; the Related tab holds the whole
+		// list (ticket-related-all, board PqTicketRelated).
+		const standIns = { 'ticket-related': 'side-related' }
 		const children = full.config.widgets.filter(
-			(widget) => widget.id !== 'ticket-panels' && !placed.includes(widget.id),
+			(widget) => widget.id !== 'ticket-panels'
+				&& !placed.includes(widget.id)
+				&& !placed.includes(standIns[widget.id]),
 		)
 		for (const widget of children) {
 			expect(tabbed, widget.id).toContain(widget.id)
