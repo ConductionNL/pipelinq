@@ -4801,7 +4801,12 @@
 					"title",
 					{ "key": "status", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "new": "primary", "in_progress": "purple", "awaiting_customer": "warning", "resolved": "success", "completed": "success", "rejected": "error", "converted": "teal", "closed": "default" } } },
 					"priority",
-					"channel",
+					{
+						"key": "channel",
+						"label": "Channel",
+						"formatter": "enumLabel",
+						"_note": "The stored channel code in words ('phone' read as stored; the readable-values fragment holds the labels, as the simple list shows them)."
+					},
 					"direction",
 					"occurredAt",
 					{
