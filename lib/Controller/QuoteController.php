@@ -34,7 +34,6 @@ use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
-use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -70,7 +69,6 @@ class QuoteController extends Controller {
 	 * @param CallerObjectReaderInterface  $reader       Reads the lead as the caller.
 	 * @param ObjectOwnerAccessPolicy      $accessPolicy Who may act on a lead.
 	 * @param QuoteSigningRequester        $signing      Sends a quote to the client to sign through filinq.
-	 * @param QuoteSettings|null           $settings     How many days a quote holds (Algemeen > Offertes).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -80,7 +78,6 @@ class QuoteController extends Controller {
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectOwnerAccessPolicy $accessPolicy,
 		private readonly QuoteSigningRequester $signing,
-		private readonly ?QuoteSettings $settings=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -116,7 +113,7 @@ class QuoteController extends Controller {
 		$validUntil = self::validUntil(
 			value: (string) $this->request->getParam('validUntil', ''),
 			today: new DateTimeImmutable('today'),
-			days: ($this->settings?->validDays() ?? self::DEFAULT_VALID_DAYS)
+			days: $this->sender->validDays()
 		);
 		if ($validUntil === null) {
 			return new JSONResponse(['message' => 'validUntil must be a date (Y-m-d), today or later'], Http::STATUS_BAD_REQUEST);

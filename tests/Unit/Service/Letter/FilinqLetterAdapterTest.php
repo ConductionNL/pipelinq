@@ -503,11 +503,19 @@ class FilinqLetterAdapterTest extends TestCase
             documents: $this->documents(result: ['content' => '%PDF-1.7 quote', 'output' => ['mode' => 'both']])
         );
 
-        $adapter->render(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0042', targetPath: 'Pipelinq/Offertes/2026');
-        $adapter->render(templateId: 'tpl-q', dataRefs: [], filename: 'OFF-2026-0043', targetPath: '');
+        $data = ['quote' => ['number' => 'OFF-2026-0042']];
+        $adapter->renderInto(
+            templateId: 'tpl-q',
+            dataRefs: [],
+            output: ['filename' => 'OFF-2026-0042', 'adHocData' => $data, 'targetPath' => 'Pipelinq/Offertes/2026']
+        );
+        $adapter->renderInto(templateId: 'tpl-q', dataRefs: [], output: ['filename' => 'OFF-2026-0043', 'targetPath' => null]);
 
         $this->assertSame(expected: ['mode' => 'both', 'targetPath' => 'Pipelinq/Offertes/2026'], actual: $this->calls[0][3]['output']);
+        $this->assertSame(expected: $data, actual: $this->calls[0][3]['adHocData']);
+        $this->assertSame(expected: 'OFF-2026-0042', actual: $this->calls[0][3]['filename']);
         $this->assertSame(expected: ['mode' => 'both'], actual: $this->calls[1][3]['output']);
+        $this->assertArrayNotHasKey(key: 'adHocData', array: $this->calls[1][3]);
 
     }//end testAFolderReachesFilinq()
 

@@ -51,6 +51,10 @@
 			</div>
 		</div>
 
+		<NcNoteCard v-if="error || saved" :type="error ? 'error' : 'success'">
+			{{ error || t('pipelinq', 'Quote settings saved.') }}
+		</NcNoteCard>
+
 		<div class="quote-settings__actions">
 			<NcButton
 				variant="primary"
@@ -60,13 +64,6 @@
 				{{ t('pipelinq', 'Save quote settings') }}
 			</NcButton>
 		</div>
-
-		<NcNoteCard v-if="error" type="error">
-			{{ error }}
-		</NcNoteCard>
-		<NcNoteCard v-else-if="saved" type="success">
-			{{ t('pipelinq', 'Quote settings saved.') }}
-		</NcNoteCard>
 	</CnSettingsSection>
 </template>
 
@@ -166,6 +163,7 @@ export default {
 		 * The VAT classes in words, with the rate the admin set for each.
 		 *
 		 * @return {Array<{id: string, label: string}>} The options.
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 		 */
 		vatOptions() {
 			const rates = { ...DEFAULT_RATES }
@@ -195,6 +193,7 @@ export default {
 		 *
 		 * @param {string} problem The problem as the checks name it.
 		 * @return {string} The translated problem.
+		 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
 		 */
 		problemText(problem) {
 			const texts = {

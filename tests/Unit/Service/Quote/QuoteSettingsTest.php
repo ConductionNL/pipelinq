@@ -48,7 +48,7 @@ final class QuoteSettingsTest extends TestCase {
 	 * @return QuoteSettings The settings.
 	 */
 	private function settings(): QuoteSettings {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => (string) ($this->store[$key] ?? $default)
 		);
@@ -68,11 +68,11 @@ final class QuoteSettingsTest extends TestCase {
 	public function testTheDefaultsKeepTodaysQuotes(): void {
 		$settings = $this->settings();
 
-		$this->assertSame('OFF-{jaar}-{volgnummer:4}', $settings->numberFormat());
-		$this->assertSame('OFF-2026-0042', QuoteSettings::formatNumber(format: $settings->numberFormat(), year: 2026, number: 42));
-		$this->assertSame(30, $settings->validDays());
-		$this->assertSame('high', $settings->defaultVatClass());
-		$this->assertNull($settings->folderFor(year: 2026));
+		$this->assertSame(expected: 'OFF-{jaar}-{volgnummer:4}', actual: $settings->numberFormat());
+		$this->assertSame(expected: 'OFF-2026-0042', actual: QuoteSettings::formatNumber(format: $settings->numberFormat(), year: 2026, number: 42));
+		$this->assertSame(expected: 30, actual: $settings->validDays());
+		$this->assertSame(expected: 'high', actual: $settings->defaultVatClass());
+		$this->assertNull(actual: $settings->folderFor(year: 2026));
 	}//end testTheDefaultsKeepTodaysQuotes()
 
 	/**
@@ -89,11 +89,15 @@ final class QuoteSettingsTest extends TestCase {
 		];
 		$settings = $this->settings();
 
-		$this->assertSame(14, $settings->validDays());
-		$this->assertSame('low', $settings->defaultVatClass());
-		$this->assertSame('Pipelinq/Offertes/2027', $settings->folderFor(year: 2027));
-		$this->assertSame('Q{year}/{number:6}', $this->store['quote_number_format']);
-		$this->assertSame('OFF-{jaar}-{volgnummer:4}', $settings->numberFormat(), 'a slash in the number is refused, the default is used');
+		$this->assertSame(expected: 14, actual: $settings->validDays());
+		$this->assertSame(expected: 'low', actual: $settings->defaultVatClass());
+		$this->assertSame(expected: 'Pipelinq/Offertes/2027', actual: $settings->folderFor(year: 2027));
+		$this->assertSame(expected: 'Q{year}/{number:6}', actual: $this->store['quote_number_format']);
+		$this->assertSame(
+			expected: 'OFF-{jaar}-{volgnummer:4}',
+			actual: $settings->numberFormat(),
+			message: 'a slash in the number is refused, the default is used'
+		);
 	}//end testStoredValuesAreUsed()
 
 	/**
@@ -104,10 +108,10 @@ final class QuoteSettingsTest extends TestCase {
 	public function testTheTokensAreFilledIn(): void {
 		$this->store = ['quote_number_format' => 'Q-{year}-{number:6}'];
 
-		$this->assertSame('Q-{year}-{number:6}', $this->settings()->numberFormat());
-		$this->assertSame('Q-2026-000142', QuoteSettings::formatNumber(format: 'Q-{year}-{number:6}', year: 2026, number: 142));
-		$this->assertSame('2026.7', QuoteSettings::formatNumber(format: '{jaar}.{volgnummer}', year: 2026, number: 7));
-		$this->assertSame('OFF-2026-12345', QuoteSettings::formatNumber(format: 'OFF-{jaar}-{volgnummer:4}', year: 2026, number: 12345));
+		$this->assertSame(expected: 'Q-{year}-{number:6}', actual: $this->settings()->numberFormat());
+		$this->assertSame(expected: 'Q-2026-000142', actual: QuoteSettings::formatNumber(format: 'Q-{year}-{number:6}', year: 2026, number: 142));
+		$this->assertSame(expected: '2026.7', actual: QuoteSettings::formatNumber(format: '{jaar}.{volgnummer}', year: 2026, number: 7));
+		$this->assertSame(expected: 'OFF-2026-12345', actual: QuoteSettings::formatNumber(format: 'OFF-{jaar}-{volgnummer:4}', year: 2026, number: 12345));
 	}//end testTheTokensAreFilledIn()
 
 	/**
@@ -125,10 +129,10 @@ final class QuoteSettingsTest extends TestCase {
 		];
 		$settings = $this->settings();
 
-		$this->assertSame('OFF-{jaar}-{volgnummer:4}', $settings->numberFormat());
-		$this->assertSame(30, $settings->validDays());
-		$this->assertSame('high', $settings->defaultVatClass());
-		$this->assertNull($settings->folderFor(year: 2026));
+		$this->assertSame(expected: 'OFF-{jaar}-{volgnummer:4}', actual: $settings->numberFormat());
+		$this->assertSame(expected: 30, actual: $settings->validDays());
+		$this->assertSame(expected: 'high', actual: $settings->defaultVatClass());
+		$this->assertNull(actual: $settings->folderFor(year: 2026));
 	}//end testABrokenStoredValueFallsBack()
 
 	/**
@@ -139,13 +143,13 @@ final class QuoteSettingsTest extends TestCase {
 	public function testTheNextSequenceFollowsTheCounter(): void {
 		$today       = new DateTimeImmutable('2026-12-07');
 		$this->store = ['quote_number_counter' => 141, 'quote_number_counter_year' => 2026];
-		$this->assertSame(142, $this->settings()->nextSequence(today: $today));
+		$this->assertSame(expected: 142, actual: $this->settings()->nextSequence(today: $today));
 
 		$this->store = ['quote_number_counter' => 141, 'quote_number_counter_year' => 2025];
-		$this->assertSame(1, $this->settings()->nextSequence(today: $today));
+		$this->assertSame(expected: 1, actual: $this->settings()->nextSequence(today: $today));
 
 		$this->store = [];
-		$this->assertSame(1, $this->settings()->nextSequence(today: $today));
+		$this->assertSame(expected: 1, actual: $this->settings()->nextSequence(today: $today));
 	}//end testTheNextSequenceFollowsTheCounter()
 
 	/**
@@ -156,10 +160,10 @@ final class QuoteSettingsTest extends TestCase {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
 	 */
 	public function testBreakingValuesAreRefused(): void {
-		$this->assertNull(QuoteSettings::refusal(data: []));
-		$this->assertNull(QuoteSettings::refusal(data: ['other_key' => 'x']));
+		$this->assertNull(actual: QuoteSettings::refusal(data: []));
+		$this->assertNull(actual: QuoteSettings::refusal(data: ['other_key' => 'x']));
 		$this->assertNull(
-			QuoteSettings::refusal(
+			actual: QuoteSettings::refusal(
 				data: [
 					'quote_number_format'     => 'OFF-{jaar}-{volgnummer:4}',
 					'quote_valid_days'        => '45',
@@ -168,25 +172,25 @@ final class QuoteSettingsTest extends TestCase {
 				]
 			)
 		);
-		$this->assertNull(QuoteSettings::refusal(data: ['quote_pdf_folder' => '']), 'empty folder: filinq decides');
+		$this->assertNull(actual: QuoteSettings::refusal(data: ['quote_pdf_folder' => '']), message: 'empty folder: filinq decides');
 
 		$format = 'The number format holds {jaar} and {volgnummer} once each';
-		$this->assertSame($format, QuoteSettings::refusal(data: ['quote_number_format' => 'OFF-{volgnummer:4}']));
-		$this->assertSame($format, QuoteSettings::refusal(data: ['quote_number_format' => 'OFF-{jaar}']));
-		$this->assertSame($format, QuoteSettings::refusal(data: ['quote_number_format' => '{jaar}-{volgnummer}-{volgnummer}']));
-		$this->assertSame($format, QuoteSettings::refusal(data: ['quote_number_format' => '{jaar}-{volgnummer}-{klant}']));
-		$this->assertSame('Enter a number format', QuoteSettings::refusal(data: ['quote_number_format' => ' ']));
+		$this->assertSame(expected: $format, actual: QuoteSettings::refusal(data: ['quote_number_format' => 'OFF-{volgnummer:4}']));
+		$this->assertSame(expected: $format, actual: QuoteSettings::refusal(data: ['quote_number_format' => 'OFF-{jaar}']));
+		$this->assertSame(expected: $format, actual: QuoteSettings::refusal(data: ['quote_number_format' => '{jaar}-{volgnummer}-{volgnummer}']));
+		$this->assertSame(expected: $format, actual: QuoteSettings::refusal(data: ['quote_number_format' => '{jaar}-{volgnummer}-{klant}']));
+		$this->assertSame(expected: 'Enter a number format', actual: QuoteSettings::refusal(data: ['quote_number_format' => ' ']));
 
 		$days = 'Enter a number of days from 1 to 365';
 		foreach (['0', '366', '-3', '7.5', 'thirty', ''] as $value) {
-			$this->assertSame($days, QuoteSettings::refusal(data: ['quote_valid_days' => $value]), $value);
+			$this->assertSame(expected: $days, actual: QuoteSettings::refusal(data: ['quote_valid_days' => $value]), message: $value);
 		}
 
-		$this->assertSame('Choose a VAT rate', QuoteSettings::refusal(data: ['quote_default_vat_class' => 'zero']));
+		$this->assertSame(expected: 'Choose a VAT rate', actual: QuoteSettings::refusal(data: ['quote_default_vat_class' => 'zero']));
 
 		$folder = 'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}';
 		foreach (['Pipelinq/../x', 'Pipelinq//x', 'Pipelinq/Offertes:2026', '/'] as $value) {
-			$this->assertSame($folder, QuoteSettings::refusal(data: ['quote_pdf_folder' => $value]), $value);
+			$this->assertSame(expected: $folder, actual: QuoteSettings::refusal(data: ['quote_pdf_folder' => $value]), message: $value);
 		}
 	}//end testBreakingValuesAreRefused()
 }//end class

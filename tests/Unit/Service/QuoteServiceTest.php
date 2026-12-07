@@ -308,11 +308,11 @@ class QuoteServiceTest extends TestCase {
 		);
 
 		self::assertSame(
-			[
+			expected: [
 				['rate' => 21, 'net' => 200.0, 'vat' => 42.0, 'gross' => 242.0],
 				['rate' => 9, 'net' => 100.0, 'vat' => 9.0, 'gross' => 109.0],
 			],
-			$totals['rates']
+			actual: $totals['rates']
 		);
 	}//end testALineWithoutAClassTakesTheDefaultVatClass()
 
@@ -329,7 +329,7 @@ class QuoteServiceTest extends TestCase {
 		$this->strings = ['quote_number_format' => 'Q-{year}-{number:6}'];
 		$this->sequence->counter = 141;
 
-		self::assertSame(sprintf('Q-%04d-000142', $year), $this->service->nextNumber());
+		self::assertSame(expected: sprintf('Q-%04d-000142', $year), actual: $this->service->nextNumber());
 	}//end testTheNumberFollowsTheFormat()
 
 	/**

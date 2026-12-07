@@ -62,7 +62,7 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => (string) ($this->store[$key] ?? $default)
 		);
@@ -77,12 +77,12 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 		);
 
 		$this->service = new SettingsService(
-			$appConfig,
-			$this->createMock(IConfig::class),
-			$this->createMock(SettingsLoadService::class),
-			$this->createMock(DefaultPipelineService::class),
-			$this->createMock(DefaultSkillService::class),
-			$this->createMock(LoggerInterface::class),
+			appConfig: $appConfig,
+			config: $this->createMock(originalClassName: IConfig::class),
+			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
+			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
+			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -95,11 +95,11 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 		$this->store = ['quote_number_counter' => 141, 'quote_number_counter_year' => (int) date('Y')];
 		$config      = $this->service->getSettings();
 
-		$this->assertSame('OFF-{jaar}-{volgnummer:4}', $config['quote_number_format']);
-		$this->assertSame('30', $config['quote_valid_days']);
-		$this->assertSame('high', $config['quote_default_vat_class']);
-		$this->assertSame('', $config['quote_pdf_folder']);
-		$this->assertSame('142', $config['quote_number_next_sequence']);
+		$this->assertSame(expected: 'OFF-{jaar}-{volgnummer:4}', actual: $config['quote_number_format']);
+		$this->assertSame(expected: '30', actual: $config['quote_valid_days']);
+		$this->assertSame(expected: 'high', actual: $config['quote_default_vat_class']);
+		$this->assertSame(expected: '', actual: $config['quote_pdf_folder']);
+		$this->assertSame(expected: '142', actual: $config['quote_number_next_sequence']);
 	}//end testTheDefaultsAndTheNextCounterAreRead()
 
 	/**
@@ -117,10 +117,10 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 			]
 		);
 
-		$this->assertSame('OFF-{jaar}-{volgnummer:5}', $config['quote_number_format']);
-		$this->assertSame('14', $config['quote_valid_days']);
-		$this->assertSame('exempt', $config['quote_default_vat_class']);
-		$this->assertSame('/Pipelinq/Offertes/{jaar}', $config['quote_pdf_folder']);
+		$this->assertSame(expected: 'OFF-{jaar}-{volgnummer:5}', actual: $config['quote_number_format']);
+		$this->assertSame(expected: '14', actual: $config['quote_valid_days']);
+		$this->assertSame(expected: 'exempt', actual: $config['quote_default_vat_class']);
+		$this->assertSame(expected: '/Pipelinq/Offertes/{jaar}', actual: $config['quote_pdf_folder']);
 	}//end testGoodValuesAreStored()
 
 	/**
@@ -131,12 +131,12 @@ final class SettingsServiceQuoteSettingsTest extends TestCase {
 	public function testABreakingValueIsRefusedAndNothingIsStored(): void {
 		try {
 			$this->service->updateSettings(['quote_valid_days' => '20', 'quote_number_format' => 'OFF-{volgnummer}']);
-			$this->fail('a format without the year is refused');
+			$this->fail(message: 'a format without the year is refused');
 		} catch (UnexpectedValueException $e) {
-			$this->assertSame('The number format holds {jaar} and {volgnummer} once each', $e->getMessage());
+			$this->assertSame(expected: 'The number format holds {jaar} and {volgnummer} once each', actual: $e->getMessage());
 		}
 
-		$this->assertArrayNotHasKey('quote_valid_days', $this->store);
-		$this->assertArrayNotHasKey('quote_number_format', $this->store);
+		$this->assertArrayNotHasKey(key: 'quote_valid_days', array: $this->store);
+		$this->assertArrayNotHasKey(key: 'quote_number_format', array: $this->store);
 	}//end testABreakingValueIsRefusedAndNothingIsStored()
 }//end class

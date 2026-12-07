@@ -234,10 +234,21 @@ class QuoteSenderTest extends TestCase {
 	 * @return void
 	 */
 	private function filinqRenders(): void {
-		$this->letters->method('render')->willReturn(
+		$this->letters->method('renderInto')->willReturn(
 			['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', 'warnings' => []]
 		);
 	}//end filinqRenders()
+
+	/**
+	 * Without a date a quote holds the admin's number of days, thirty by default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testTheValidDaysAreTheAdmins(): void {
+		$this->assertSame(expected: 30, actual: $this->sender()->validDays());
+	}//end testTheValidDaysAreTheAdmins()
 
 	/**
 	 * The PDF goes to the admin's folder, with the year filled in; without a
@@ -259,17 +270,9 @@ class QuoteSenderTest extends TestCase {
 		);
 
 		$folders = [];
-		$this->letters->method('render')->willReturnCallback(
-			static function (
-				string $templateId,
-				array $dataRefs,
-				string $filename,
-				string $outputMode='both',
-				array $listRefs=[],
-				array $adHocData=[],
-				?string $targetPath=null
-			) use (&$folders): array {
-				$folders[] = $targetPath;
+		$this->letters->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$folders): array {
+				$folders[] = $output['targetPath'];
 				return ['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/x.pdf', 'warnings' => []];
 			}
 		);
@@ -278,7 +281,7 @@ class QuoteSenderTest extends TestCase {
 		$this->folder = '/Pipelinq/Offertes/{jaar}';
 		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
 
-		$this->assertSame([null, 'Pipelinq/Offertes/'.date('Y')], $folders);
+		$this->assertSame(expected: [null, 'Pipelinq/Offertes/'.date('Y')], actual: $folders);
 	}//end testThePdfGoesToTheAdminsFolder()
 
 	/**
@@ -293,16 +296,15 @@ class QuoteSenderTest extends TestCase {
 		$this->numbers->expects($this->once())->method('next')->willReturn('OFF-2026-0042');
 
 		$rendered = null;
-		$this->letters->expects($this->once())->method('render')->willReturnCallback(
-			static function (
-				string $templateId,
-				array $dataRefs,
-				string $filename,
-				string $outputMode,
-				array $listRefs,
-				array $adHocData
-			) use (&$rendered): array {
-				$rendered = compact('templateId', 'dataRefs', 'filename', 'outputMode', 'adHocData');
+		$this->letters->expects($this->once())->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$rendered): array {
+				$rendered = [
+					'templateId' => $templateId,
+					'dataRefs'   => $dataRefs,
+					'filename'   => $output['filename'],
+					'outputMode' => 'both',
+					'adHocData'  => $output['adHocData'],
+				];
 				return ['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', 'warnings' => []];
 			}
 		);
@@ -440,7 +442,7 @@ class QuoteSenderTest extends TestCase {
 		$this->readable[self::CONTACT]['email'] = '';
 		$this->readable[self::CLIENT]['email']  = 'not an address';
 		$this->numbers->expects($this->never())->method('next');
-		$this->letters->expects($this->never())->method('render');
+		$this->letters->expects($this->never())->method('renderInto');
 		$this->mailer->expects($this->never())->method('send');
 		$this->tickets->expects($this->never())->method('save');
 
@@ -485,7 +487,7 @@ class QuoteSenderTest extends TestCase {
 	 */
 	public function testARefusedRenderMailsNothing(): void {
 		$this->numbers->method('next')->willReturn('OFF-2026-0042');
-		$this->letters->method('render')->willThrowException(new RuntimeException('filinq_render_failed: template broken'));
+		$this->letters->method('renderInto')->willThrowException(new RuntimeException('filinq_render_failed: template broken'));
 		$this->mailer->expects($this->never())->method('send');
 
 		try {
@@ -575,7 +577,7 @@ class QuoteSenderTest extends TestCase {
 	 */
 	public function testAReminderMailsTheContactAndIsLogged(): void {
 		$this->numbers->expects($this->never())->method('next');
-		$this->letters->expects($this->never())->method('render');
+		$this->letters->expects($this->never())->method('renderInto');
 		$this->mailer->expects($this->once())->method('sendReminder')
 			->with(
 				['email' => 'kees@degraaf.example', 'name' => 'Kees Bakker', 'source' => 'contact'],

@@ -90,15 +90,12 @@ interface FilinqLetterAdapterInterface {
 	 *                                                                            (filinq listRefs: register, schema, filter, as, order).
 	 * @param array<string, mixed>                                    $adHocData  Values the template reads beside the records
 	 *                                                                            (filinq adHocData, merged on top of them).
-	 * @param string|null                                             $targetPath The folder in the user's Files for the copy,
-	 *                                                                            relative; null leaves it to filinq.
 	 *
 	 * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
 	 *
 	 * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
 	 *
 	 * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function render(
 		string $templateId,
@@ -106,9 +103,25 @@ interface FilinqLetterAdapterInterface {
 		string $filename,
 		string $outputMode='both',
 		array $listRefs=[],
-		array $adHocData=[],
-		?string $targetPath=null
+		array $adHocData=[]
 	): array;
+
+	/**
+	 * Have filinq fill a template, return the PDF and keep a copy in the
+	 * user's Files, in the given folder when one is named.
+	 *
+	 * @param string                                                  $templateId The filinq template id.
+	 * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
+	 * @param array<string, mixed>                                    $output     filename, targetPath (folder in Files; null = filinq's)
+	 *                                                                           and adHocData (the values the template reads).
+	 *
+	 * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
+	 *
+	 * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function renderInto(string $templateId, array $dataRefs, array $output): array;
 
 	/**
 	 * Why filinq cannot make a letter on this instance, or null when it can.
