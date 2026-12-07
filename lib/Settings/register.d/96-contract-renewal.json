@@ -206,6 +206,12 @@
               "annual",
               "one-off"
             ],
+            "x-enum-labels": {
+              "monthly": "Monthly",
+              "quarterly": "Quarterly",
+              "annual": "Annual",
+              "one-off": "One-off"
+            },
             "default": "monthly",
             "title": "Billing Interval"
           },
