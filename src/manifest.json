@@ -1802,9 +1802,7 @@
 											"resolved": "success",
 											"closed": "success"
 										}
-									},
-									"enum": ["open", "closed", "reconciled"],
-									"enumLabels": {"open": "Open", "closed": "Closed", "reconciled": "Reconciled"}
+									}
 								},
 								{
 									"key": "priority",
@@ -9201,7 +9199,7 @@
 				"rowRoute": "CashShiftDetail",
 				"actions": [{ "id": "view", "label": "View", "icon": "EyeOutline", "handler": "navigate", "route": "CashShiftDetail" }],
 				"emptyText": "No shifts found",
-				"columns": [{ "key": "reference", "label": "Shift", "template": "Shift {floatAt|date}, {drawer}" }, "drawer", { "key": "operator", "formatter": "userDisplayName" }, { "key": "floatAmount", "formatter": "objectCurrency", "formatterOptions": { "decimals": 2 } }, { "key": "status", "widget": "badge", "widgetProps": { "colorMap": { "open": "success", "closed": "warning", "reconciled": "default" } } }, "floatAt", "closedAt"],
+				"columns": [{ "key": "reference", "label": "Shift", "template": "Shift {floatAt|date}, {drawer}" }, "drawer", { "key": "operator", "formatter": "userDisplayName" }, { "key": "floatAmount", "formatter": "objectCurrency", "formatterOptions": { "decimals": 2 } }, { "key": "status", "widget": "badge", "widgetProps": { "colorMap": { "open": "success", "closed": "warning", "reconciled": "default" } }, "enum": ["open", "closed", "reconciled"], "enumLabels": { "open": "Open", "closed": "Closed", "reconciled": "Reconciled" } }, "floatAt", "closedAt"],
 				"headerActions": [
 					{
 						"id": "open-shift",
