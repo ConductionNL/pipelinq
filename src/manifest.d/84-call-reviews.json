@@ -30,7 +30,7 @@
 					{ "key": "agent", "label": "Agent", "formatter": "userDisplayName" },
 					{ "key": "reviewer", "label": "Reviewer", "formatter": "userDisplayName" },
 					{ "key": "total", "label": "Total" },
-					{ "key": "status", "label": "Status", "widget": "badge", "widgetProps": { "colorMap": { "draft": "default", "shared": "warning", "agreed": "success" } } }
+					{ "key": "status", "label": "Status", "widget": "badge", "widgetProps": { "colorMap": { "draft": "default", "shared": "warning", "agreed": "success" } }, "enum": ["draft", "shared", "agreed"], "enumLabels": {"draft": "Draft", "shared": "Shared", "agreed": "Agreed"} }
 				]
 			}
 		},

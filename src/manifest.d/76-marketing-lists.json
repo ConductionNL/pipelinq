@@ -108,7 +108,9 @@
 								"paused": "warning",
 								"archived": "default"
 							}
-						}
+						},
+						"enum": ["active", "paused", "archived"],
+						"enumLabels": {"active": "Active", "paused": "Paused", "archived": "Archived"}
 					}
 				],
 				"map": {
