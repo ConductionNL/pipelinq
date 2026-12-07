@@ -43,9 +43,11 @@ test.describe('Deliverability panel', () => {
 
 		// The instance-mailer transport is seeded and marked default — every
 		// tenant gets it for free (95-marketing-mail-transports.json).
-		const instanceRow = panel.locator('tbody tr', {
-			hasText: 'Instance mail server',
-		})
+		// Read by its domain too: an example set can add transports of its own on
+		// the instance mail server (the Zuiddrecht set adds two).
+		const instanceRow = panel
+			.locator('tbody tr', { hasText: 'Instance mail server' })
+			.filter({ hasText: 'gemeente-voorbeeld.example.nl' })
 		await expect(instanceRow).toBeVisible({ timeout: 15000 })
 		await expect(instanceRow).toContainText('gemeente-voorbeeld.example.nl')
 
