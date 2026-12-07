@@ -1860,7 +1860,10 @@
 					"channel": {
 						"order": 6,
 						"description": "",
-						"section": "The ticket"
+						"section": "The ticket",
+						"widget": "select",
+						"enum": ["phone", "email", "counter", "post", "web", "portal", "chat", "sms", "whatsapp", "social"],
+						"_note": "Board PqEditTicket: Kanaal is a select in words (Telefoon, E-mail, Balie, ...), labelled by the schema's x-enum-labels. One code per word; a ticket stored under another code of the same channel (telefoon, balie, brief, website) still reads its word and keeps its value until the handler picks another. No stored value is rewritten."
 					},
 					"client": {
 						"order": 7,
