@@ -373,7 +373,7 @@ OC.L10N.register(
         "Annulering": "Annulering",
         "Anonymous customer": "Anonieme klant",
         "Another page on this portal already uses that route. Pick a different one.": "Een andere pagina op dit portaal gebruikt dat pad al. Kies een ander pad.",
-        "Applies to": "Van toepassing op",
+        "Applies to": "Geldt voor",
         "Apply DMN decision": "DMN-beslissing toepassen",
         "Apply filter": "Filter toepassen",
         "Appointments": "Afspraken",
@@ -1853,7 +1853,7 @@ OC.L10N.register(
         "From (date)": "Vanaf (datum)",
         "from active and expiring monthly contracts": "uit actieve en aflopende maandcontracten",
         "From date": "Vanaf datum",
-        "From quantity": "Vanaf hoeveelheid",
+        "From quantity": "Vanaf aantal",
         "From-address on every mailing sent to this list.": "Afzenderadres op elke mailing naar deze lijst.",
         "From-name on every mailing sent to this list.": "Afzendernaam op elke mailing naar deze lijst.",
         "Full name": "Volledige naam",
@@ -10941,7 +10941,12 @@ OC.L10N.register(
         "{startAt|fulldate}, {startAt|time} to {endAt|time} · walk-in": "{startAt|fulldate}, {startAt|time} tot {endAt|time} · zonder afspraak binnengelopen",
         "Not cancelled": "Niet geannuleerd",
         "Not charged": "Niet in rekening gebracht",
-        "Not yet": "Nog niet"
+        "Not yet": "Nog niet",
+        "Prices on this list": "Prijzen op deze lijst",
+        "Per product a price, and from which quantity it applies": "Per product een prijs, en vanaf welk aantal die geldt",
+        "A product without a line on this list keeps its standard price.": "Een product zonder regel houdt zijn standaardprijs.",
+        "Priority, higher wins": "Prioriteit, hoger wint",
+        "List": "Lijst"
     },
     "nplurals=2; plural=(n != 1);"
 )
