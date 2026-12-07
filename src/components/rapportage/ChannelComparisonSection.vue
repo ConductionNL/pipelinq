@@ -206,16 +206,18 @@ export default {
 	flex-shrink: 0;
 }
 
+/* The text variants: on Nextcloud 34 --color-success/-warning/-error are
+   tints meant for backgrounds and borders, and as text they read near-invisible. */
 .channel-comparison__sla--green {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .channel-comparison__sla--orange {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 }
 
 .channel-comparison__sla--red {
-	color: var(--color-error, #e53e3e);
+	color: var(--color-error-text);
 }
 
 .channel-comparison__sort {

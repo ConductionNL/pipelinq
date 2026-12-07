@@ -19,7 +19,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\Pipelinq\Kernel\Contracts\ListObjectStoreInterface;
  * The contact and client records a form submission is filed under, shared by
  * the landing-page listener and the website-form lead intake.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 final class SubmitterParties {
 
@@ -52,7 +52,7 @@ final class SubmitterParties {
 	 * @param ListObjectStoreInterface $store    Register-scoped object access.
 	 * @param SubmitterIdentity|null   $identity Gives a created contact or client its Nextcloud contact; null saves as given.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly ListObjectStoreInterface $store,
@@ -69,7 +69,7 @@ final class SubmitterParties {
 	 *
 	 * @return string The contact id, or an empty string when the write failed.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function contactId(array $candidates, array $newContact): string {
 		foreach ($candidates as $candidate) {
@@ -90,7 +90,7 @@ final class SubmitterParties {
 	 *
 	 * @return string The client id, or an empty string when the write failed.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function clientId(string $organisation, string $notes): string {
 		$rows = $this->store->findAll(schemaSlug: self::CLIENT_SCHEMA_SLUG, filters: ['name' => $organisation]);
@@ -112,7 +112,7 @@ final class SubmitterParties {
 	 *
 	 * @return string The id, or an empty string when nothing was saved.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	private function create(string $schemaSlug, array $payload): string {
 		$save = fn (array $record): ?array => $this->store->save(schemaSlug: $schemaSlug, payload: $record);
@@ -130,7 +130,7 @@ final class SubmitterParties {
 	 *
 	 * @return array{campaign: string, source: string, medium: string, term: string, content: string} The block, absent keys empty.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function utmBlock(array $utm): array {
 		$block = [];

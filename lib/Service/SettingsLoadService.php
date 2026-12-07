@@ -198,8 +198,7 @@ class SettingsLoadService {
 		// 2026-09-27 as 51 read-but-unwritten keys, 30 of them this block.
 		// SchemaConfigKeysAreWrittenTest keeps the list closed from now on.
 		//
-		// Marketing: articles, campaigns, segments and blasts.
-		'article',
+		// Marketing: campaigns, segments and blasts (articles live in portaliq).
 		'attributionLink',
 		'blastDelivery',
 		'campaign',

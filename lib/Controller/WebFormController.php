@@ -20,7 +20,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Takes a form submit from a public website and creates its destination.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
  * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-005
  */
 class WebFormController extends Controller {
@@ -76,7 +76,7 @@ class WebFormController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{ id, reference, receivedAt }`, 400/422 `{ error, findings? }`, 503 `{ error }`.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -97,7 +97,7 @@ class WebFormController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{ id, reference, receivedAt }`, 400/422 `{ error, findings? }`, 503 `{ error }`.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-a-website-form-submits-into-the-destination-it-names
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

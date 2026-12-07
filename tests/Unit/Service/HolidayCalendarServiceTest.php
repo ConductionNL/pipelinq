@@ -278,4 +278,23 @@ class HolidayCalendarServiceTest extends TestCase {
 		$this->assertSame('Nederlandse Rijksoverheid feestdagen', $calendar['name']);
 		$this->assertCount(5, $calendar['rules']);
 	}//end testMissingCalendarFallsBackOnceAndIsCached()
+
+	/**
+	 * An own closing day under '*' is skipped by every calendar except none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-closing-days-on-the-admin-page
+	 */
+	public function testAnOwnClosingDayAppliesToEveryCalendarButNone(): void {
+		$overrides = json_encode(['*' => [['date' => '2027-05-14', 'name' => 'Zuiddrechtse Dag']]]);
+		$service = $this->serviceWithConfig(['sla_tenant_holiday_overrides' => (string)$overrides], new \ArrayObject());
+		$day = new DateTimeImmutable('2027-05-14');
+
+		$this->assertTrue($service->isHoliday('nl-feestdagen-rijksoverheid', $day));
+		$this->assertTrue($service->isHoliday('be-feestdagen', $day));
+		$this->assertTrue($service->isHoliday('nl-feestdagen-rijksoverheid,be-feestdagen', $day));
+		$this->assertFalse($service->isHoliday('none', $day));
+		$this->assertFalse($service->isHoliday('nl-feestdagen-rijksoverheid', new DateTimeImmutable('2027-05-13')));
+	}//end testAnOwnClosingDayAppliesToEveryCalendarButNone()
 }//end class

@@ -50,6 +50,10 @@ class SchemaConfigKeysAreWrittenTest extends TestCase {
 	private const READ_WITHOUT_WRITE = [
 		// Legacy alias tried before `client_schema`; the fallback is the real key.
 		'customer_schema' => 'SegmentService tries it first and falls back to client_schema',
+		// The pipelinq article schema left the register once its articles moved
+		// to portaliq; the move repair step still reads it on an instance that
+		// kept the old rows, and finds nothing where the schema is gone.
+		'article_schema' => 'ArticleMoveService reads the retired article schema of an upgraded instance',
 		// The email and calendar link sources of the activity timeline. No
 		// fragment declares either schema since email-calendar-sync moved to
 		// the leaf; the timeline skips an empty source.

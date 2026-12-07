@@ -84,7 +84,7 @@ interface ArticleServiceInterface {
 	 *
 	 * @return array{available: bool, data: array<int, array<string, mixed>>} `available` is false without portaliq.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
 	public function publishedArticles(): array;
 }//end interface

@@ -15,7 +15,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\AppInfo\Application;
 use OCA\Pipelinq\Listener\SubmittedLeadListener;
+use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCA\Pipelinq\Service\Marketing\SubmittedLeadIntake;
 use OCA\Pipelinq\Service\TouchpointService;
 use OCA\Pipelinq\Tests\Unit\Support\InMemoryListObjectStore;
@@ -118,6 +119,35 @@ class SubmittedLeadListenerTest extends TestCase {
 		$this->assertSame('lead-1', $rows[0]['leadId']);
 		$this->assertSame('submit', $rows[0]['kind']);
 	}//end testAStoredLeadGetsItsTouchpoint()
+
+	/**
+	 * A stored lead of a campaign with an event registers its submitter once:
+	 * the redelivered create finds the nonce's touchpoint and registers nobody again.
+	 *
+	 * @return void
+	 */
+	public function testAStoredLeadRegistersForTheCampaignEventOnce(): void {
+		$signups = $this->createMock(originalClassName: SubmittedLeadEventSignup::class);
+		$signups->expects($this->once())->method('registerFor')
+			->with('lead-1', $this->callback(callback: static fn (array $lead): bool => $lead['campaignId'] === 'camp-1'));
+		$this->store = new InMemoryListObjectStore();
+		$config      = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default=''): string => (['lead_schema' => '30'][$key] ?? $default)
+		);
+		$listener = new SubmittedLeadListener(
+			appConfig: $config,
+			intake: new SubmittedLeadIntake(store: $this->store, touchpoints: new TouchpointService(store: $this->store)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			signups: $signups
+		);
+		$lead     = ['campaignId' => 'camp-1', 'nonce' => 'nonce-1', 'contact' => 'contact-1', 'submitterEmail' => 'jane@example.com'];
+
+		$listener->handle(new ObjectCreatedEvent(self::entity(schema: '30', data: $lead)));
+		$listener->handle(new ObjectCreatedEvent(self::entity(schema: '30', data: $lead)));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->store->findAll(schemaSlug: 'touchpoint'));
+	}//end testAStoredLeadRegistersForTheCampaignEventOnce()
 
 	/**
 	 * Other schemas, other events and an unconfigured lead schema are not touched.

@@ -111,6 +111,7 @@
         "Missing objectType or objectId": "Ontbrekend objectType of objectId",
         "Missing uid parameter": "Ontbrekende uid parameter",
         "My Leads": "Mijn leads",
+        "My requests": "Mijn verzoeken",
         "Name": "Naam",
         "Name is required": "Naam is verplicht",
         "New": "Nieuw",
@@ -247,6 +248,7 @@
         "channel": "kanaal",
         "handler": "behandelaar",
         "started": "gestart",
+        "Open tasks": "Open taken",
         "paid": "betaald",
         "Enter the counted amount.": "Vul het getelde bedrag in.",
         "Invalid account": "Ongeldig account",
@@ -633,6 +635,8 @@
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
         "Booking not found": "Boeking niet gevonden",
+        "CRM figures": "CRM-cijfers",
+        "national": "nationaal",
         "Enter a number from 1 to 100, or leave it empty": "Vul een getal van 1 tot en met 100 in, of laat het leeg",
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro)."
     }

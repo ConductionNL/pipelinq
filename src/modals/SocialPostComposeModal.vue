@@ -261,7 +261,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} One option per published portaliq article.
-		 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+		 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 		 */
 		articleOptions() {
 			return this.articles
@@ -316,7 +316,7 @@ export default {
 	 * Load the connected accounts and portaliq's published articles for the pickers.
 	 *
 	 * @spec openspec/specs/marketing-ui/spec.md#requirement-a-marketer-composes-one-post-for-several-networks
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
 	mounted() {
 		this.loadAccounts()
@@ -345,7 +345,7 @@ export default {
 		 * The published portaliq articles a post may name.
 		 *
 		 * @return {Promise<void>} Resolves once the list is in.
-		 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+		 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 		 */
 		async loadArticles() {
 			this.articlesLoading = true

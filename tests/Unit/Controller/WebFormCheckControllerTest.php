@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
 /**
  * The admin screen checks a website form as publishing would, without saving it.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 #[CoversClass(WebFormCheckController::class)]
 class WebFormCheckControllerTest extends TestCase {
@@ -78,7 +78,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	public function testADraftIsCheckedAsIfPublished(): void {
 		$findings = [
@@ -103,7 +103,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	public function testAFormWithoutFindingsIsPublishable(): void {
 		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
@@ -119,7 +119,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	public function testAMissingOrListFormIsRefused(): void {
 		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
@@ -151,7 +151,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testTheOverviewAnswersPerForm(): void {
 		$forms = ['f-melding' => ['submissionsThisMonth' => 41, 'needsCheck' => true, 'findings' => []]];
@@ -174,7 +174,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	public function testAnUnconfiguredOverviewAnswers503(): void {
 		$overview = $this->createMock(originalClassName: WebFormOverview::class);
@@ -191,7 +191,7 @@ class WebFormCheckControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 	 */
 	public function testTheBindingOptionsNameQuestionsAndProperties(): void {
 		$questions = [['id' => '11', 'text' => 'Waar is het?', 'type' => 'text', 'required' => true]];

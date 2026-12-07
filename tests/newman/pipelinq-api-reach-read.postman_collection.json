@@ -9028,7 +9028,8 @@
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"days\");",
 									"    pm.expect(b).to.have.property(\"enoughHistory\");",
-									"    pm.expect(b).to.have.property(\"message\");",
+									"    // The service explains itself only when there is too little history (ContactReportService::forecast).",
+									"    if (b.enoughHistory === false) { pm.expect(b).to.have.property(\"message\"); }",
 									"});"
 								]
 							}

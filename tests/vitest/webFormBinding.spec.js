@@ -9,7 +9,7 @@
  * fills, an unknown question that can be removed, and Save binding writing
  * the mapping while the fixed values stay. HTTP and toasts are mocked.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

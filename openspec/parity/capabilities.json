@@ -3277,10 +3277,10 @@
 				"evidence": "lib/Controller/WebFormController.php:104 (public POST /api/enquiry and /api/web-forms/{key}/submit, appinfo/routes.php:233-234) -> lib/Service/WebForm/WebFormIntakeService.php creates the object the webForm names",
 				"owner": "ConductionNL/pipelinq",
 				"change": "website-forms-submit-into-tickets",
-				"spec": "openspec/changes/website-forms-submit-into-tickets",
+				"spec": "openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets",
 				"requirement": [
-					"openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms :: A public pipelinq form names its destination and is checked when published",
-					"openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake :: A website form submits into the destination it names"
+					"openspec/specs/public-intake-forms :: A public pipelinq form names its destination and is checked when published",
+					"openspec/specs/website-enquiry-intake :: A website form submits into the destination it names"
 				],
 				"readOn": "2026-10-30"
 			},
@@ -4779,7 +4779,7 @@
 				"owner": "ConductionNL/pipelinq",
 				"change": [
 					"openspec/changes/archive/2026-11-26-marketing-mail-templates",
-					"openspec/changes/marketing-articles-move-to-portaliq"
+					"openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq"
 				],
 				"requirement": "openspec/specs/marketing-mail-templates :: A template holds a reusable mail (REQ-MMT-001)"
 			},

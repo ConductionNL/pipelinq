@@ -25,7 +25,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use stdClass;
 /**
  * Answers the findings a website form would get on publishing.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
  */
 class WebFormCheckController extends Controller {
 
@@ -79,7 +79,7 @@ class WebFormCheckController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{ publishable, findings }`, 400 when `form` is not an object.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-3.5
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-3.5
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function check(): JSONResponse {
@@ -100,7 +100,7 @@ class WebFormCheckController extends Controller {
 	 * @return JSONResponse 200 `{ forms: { <id>: { submissionsThisMonth, needsCheck, findings } } }`,
 	 *                      503 when the webForm schema is not configured.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function overview(): JSONResponse {
@@ -127,7 +127,7 @@ class WebFormCheckController extends Controller {
 	 * @return JSONResponse 200 `{ formsAvailable, questions, properties }`; `properties` is null
 	 *                      for a destination that does not exist.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function bindingOptions(): JSONResponse {

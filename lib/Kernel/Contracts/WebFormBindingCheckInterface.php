@@ -45,7 +45,7 @@ interface WebFormBindingCheckInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The findings: `{ write?, field?, property, code, message }`.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-a-public-pipelinq-form-names-its-destination-and-is-checked-when-published
 	 */
 	public function findings(array $form): array;
 }//end interface
