@@ -605,7 +605,16 @@ OC.L10N.register(
         "national": "national",
         "Remove the closing day \"{name}\"?": "Remove the closing day \"{name}\"?",
         "The holiday calendar could not be loaded.": "The holiday calendar could not be loaded.",
-        "The holiday calendar could not be saved.": "The holiday calendar could not be saved."
+        "The holiday calendar could not be saved.": "The holiday calendar could not be saved.",
+        "Warning thresholds": "Warning thresholds",
+        "When pipelinq warns administrators, based on the Prometheus metrics.": "When pipelinq warns administrators, based on the Prometheus metrics.",
+        "Save warning thresholds": "Save warning thresholds",
+        "Pipeline value drop day on day (%)": "Pipeline value drop day on day (%)",
+        "Enter a number from 1 to 100, or leave it empty": "Enter a number from 1 to 100, or leave it empty",
+        "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.",
+        "How the notification reads": "How the notification reads",
+        "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).",
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro)."
     },
     "nplurals=2; plural=(n != 1);"
 )
