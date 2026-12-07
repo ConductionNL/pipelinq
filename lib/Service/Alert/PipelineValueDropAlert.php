@@ -29,11 +29,7 @@ namespace OCA\Pipelinq\Service\Alert;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Service\NoticedObject;
-use OCA\Pipelinq\Service\NotificationService;
-use OCA\Pipelinq\Service\Support\AdminNotice;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,8 +44,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
  */
 class PipelineValueDropAlert {
-	use AdminNotice;
-
 	/**
 	 * App-config key of the drop threshold in percent (empty = off).
 	 *
@@ -65,26 +59,17 @@ class PipelineValueDropAlert {
 	public const SNAPSHOT_KEY = 'alert_pipeline_value_snapshot';
 
 	/**
-	 * The notification subject.
-	 *
-	 * @var string
-	 */
-	public const SUBJECT = 'pipeline_value_drop';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param OpenPipelineValue   $pipelineValue       Reads the open pipeline value.
-	 * @param IAppConfig          $appConfig           The app config.
-	 * @param NotificationService $notificationService The notification service.
-	 * @param IGroupManager       $groupManager        The group manager (admin resolution).
-	 * @param LoggerInterface     $logger              The logger.
+	 * @param OpenPipelineValue       $pipelineValue Reads the open pipeline value.
+	 * @param IAppConfig              $appConfig     The app config.
+	 * @param PipelineValueDropNotice $notice        Tells the administrators.
+	 * @param LoggerInterface         $logger        The logger.
 	 */
 	public function __construct(
 		private readonly OpenPipelineValue $pipelineValue,
 		private readonly IAppConfig $appConfig,
-		private readonly NotificationService $notificationService,
-		private readonly IGroupManager $groupManager,
+		private readonly PipelineValueDropNotice $notice,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -178,11 +163,7 @@ class PipelineValueDropAlert {
 			return false;
 		}
 
-		$this->notifyAdmins(
-			subject: self::SUBJECT,
-			parameters: ['percent' => $drop, 'from' => (int) round($previous), 'to' => (int) round($current)],
-			about: new NoticedObject(objectType: 'pipeline', objectId: $date)
-		);
+		$this->notice->send(percent: $drop, from: $previous, to: $current, date: $date);
 
 		return true;
 	}//end check()

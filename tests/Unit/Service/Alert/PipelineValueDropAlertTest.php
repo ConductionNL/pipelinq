@@ -27,6 +27,7 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Alert;
 use DateTimeImmutable;
 use OCA\Pipelinq\Service\Alert\OpenPipelineValue;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
+use OCA\Pipelinq\Service\Alert\PipelineValueDropNotice;
 use OCA\Pipelinq\Service\NotificationService;
 use OCP\IAppConfig;
 use OCP\IGroup;
@@ -40,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * a day; less, no threshold or no value from yesterday notifies nobody.
  *
  * @covers \OCA\Pipelinq\Service\Alert\PipelineValueDropAlert
+ * @covers \OCA\Pipelinq\Service\Alert\PipelineValueDropNotice
  */
 class PipelineValueDropAlertTest extends TestCase {
 
@@ -77,50 +79,49 @@ class PipelineValueDropAlertTest extends TestCase {
 	 * @return PipelineValueDropAlert
 	 */
 	private function alert(): PipelineValueDropAlert {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
+			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
 		$appConfig->method('setValueString')->willReturnCallback(
-			function (string $app, string $key, string $value): bool {
+			callback: function (string $app, string $key, string $value): bool {
 				$this->store[$key] = $value;
 				return true;
 			}
 		);
 
-		$reader = $this->createMock(OpenPipelineValue::class);
+		$reader = $this->createMock(originalClassName: OpenPipelineValue::class);
 		$reader->method('total')->willReturnCallback(
-			function (): float {
+			callback: function (): float {
 				$this->reads++;
 				return $this->current;
 			}
 		);
 
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createMock(originalClassName: NotificationService::class);
 		$notifications->method('sendNotification')->willReturnCallback(
-			function (string $userId, string $subject, array $parameters): void {
+			callback: function (string $userId, string $subject, array $parameters): void {
 				$this->sent[] = [$userId, $subject, $parameters];
 			}
 		);
 
 		$users = [];
 		foreach (['admin', 'beheer'] as $uid) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$users[] = $user;
 		}
 
-		$group = $this->createMock(IGroup::class);
+		$group = $this->createMock(originalClassName: IGroup::class);
 		$group->method('getUsers')->willReturn($users);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('get')->with('admin')->willReturn($group);
 
 		return new PipelineValueDropAlert(
 			pipelineValue: $reader,
 			appConfig: $appConfig,
-			notificationService: $notifications,
-			groupManager: $groups,
-			logger: $this->createMock(LoggerInterface::class),
+			notice: new PipelineValueDropNotice(notificationService: $notifications, groupManager: $groups),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end alert()
 
@@ -131,11 +132,11 @@ class PipelineValueDropAlertTest extends TestCase {
 	 */
 	public function testThresholdValidation(): void {
 		foreach (['', ' ', '1', '20', '100'] as $valid) {
-			$this->assertTrue(PipelineValueDropAlert::isValidThreshold(value: $valid), $valid);
+			$this->assertTrue(condition: PipelineValueDropAlert::isValidThreshold(value: $valid), message: $valid);
 		}
 
 		foreach (['0', '101', '-5', '2.5', 'twenty'] as $invalid) {
-			$this->assertFalse(PipelineValueDropAlert::isValidThreshold(value: $invalid), $invalid);
+			$this->assertFalse(condition: PipelineValueDropAlert::isValidThreshold(value: $invalid), message: $invalid);
 		}
 	}//end testThresholdValidation()
 
@@ -145,10 +146,10 @@ class PipelineValueDropAlertTest extends TestCase {
 	 * @return void
 	 */
 	public function testDropPercent(): void {
-		$this->assertSame(24, PipelineValueDropAlert::dropPercent(previous: 500000, current: 380000));
-		$this->assertSame(23, PipelineValueDropAlert::dropPercent(previous: 412000, current: 317000));
-		$this->assertSame(0, PipelineValueDropAlert::dropPercent(previous: 100, current: 120));
-		$this->assertSame(0, PipelineValueDropAlert::dropPercent(previous: 0, current: 10));
+		$this->assertSame(expected: 24, actual: PipelineValueDropAlert::dropPercent(previous: 500000, current: 380000));
+		$this->assertSame(expected: 23, actual: PipelineValueDropAlert::dropPercent(previous: 412000, current: 317000));
+		$this->assertSame(expected: 0, actual: PipelineValueDropAlert::dropPercent(previous: 100, current: 120));
+		$this->assertSame(expected: 0, actual: PipelineValueDropAlert::dropPercent(previous: 0, current: 10));
 	}//end testDropPercent()
 
 	/**
@@ -162,16 +163,16 @@ class PipelineValueDropAlertTest extends TestCase {
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
 		$this->current = 380000.0;
 
-		$this->assertTrue($this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertTrue(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
 
 		$this->assertSame(
-			[
+			expected: [
 				['admin', 'pipeline_value_drop', ['percent' => 24, 'from' => 500000, 'to' => 380000]],
 				['beheer', 'pipeline_value_drop', ['percent' => 24, 'from' => 500000, 'to' => 380000]],
 			],
-			$this->sent
+			actual: $this->sent
 		);
-		$this->assertSame('{"date":"2026-12-07","value":380000}', $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
+		$this->assertSame(expected: '{"date":"2026-12-07","value":380000}', actual: $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
 	}//end testADropOverTheThresholdNotifiesEveryAdmin()
 
 	/**
@@ -184,9 +185,9 @@ class PipelineValueDropAlertTest extends TestCase {
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
 		$this->current = 380000.0;
 
-		$this->assertFalse($this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
-		$this->assertSame([], $this->sent);
-		$this->assertSame('{"date":"2026-12-07","value":380000}', $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
+		$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame(expected: '{"date":"2026-12-07","value":380000}', actual: $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
 	}//end testASmallerDropNotifiesNobody()
 
 	/**
@@ -198,9 +199,9 @@ class PipelineValueDropAlertTest extends TestCase {
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
 		$this->current = 1.0;
 
-		$this->assertFalse($this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
-		$this->assertSame(0, $this->reads);
-		$this->assertSame([], $this->sent);
+		$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertSame(expected: 0, actual: $this->reads);
+		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testNoThresholdDoesNothing()
 
 	/**
@@ -215,9 +216,9 @@ class PipelineValueDropAlertTest extends TestCase {
 		$alert = $this->alert();
 
 		$alert->check(today: new DateTimeImmutable('2026-12-07 07:00'));
-		$this->assertFalse($alert->check(today: new DateTimeImmutable('2026-12-07 08:00')));
-		$this->assertSame(1, $this->reads);
-		$this->assertCount(2, $this->sent);
+		$this->assertFalse(condition: $alert->check(today: new DateTimeImmutable('2026-12-07 08:00')));
+		$this->assertSame(expected: 1, actual: $this->reads);
+		$this->assertCount(expectedCount: 2, haystack: $this->sent);
 	}//end testASecondRunTheSameDayDoesNothing()
 
 	/**
@@ -229,12 +230,12 @@ class PipelineValueDropAlertTest extends TestCase {
 		$this->store[PipelineValueDropAlert::CONFIG_KEY] = '20';
 		$this->current = 100.0;
 
-		$this->assertFalse($this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
-		$this->assertSame('{"date":"2026-12-07","value":100}', $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
+		$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertSame(expected: '{"date":"2026-12-07","value":100}', actual: $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
 
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-01","value":500000}';
-		$this->assertFalse($this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
-		$this->assertSame([], $this->sent);
+		$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertSame(expected: [], actual: $this->sent);
 	}//end testWithoutYesterdaysValueOnlyTodayIsKept()
 
 	/**
@@ -245,24 +246,38 @@ class PipelineValueDropAlertTest extends TestCase {
 	public function testAnUnreadableValueKeepsNothing(): void {
 		$this->store[PipelineValueDropAlert::CONFIG_KEY] = '20';
 		$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = '{"date":"2026-12-06","value":500000}';
-		$reader = $this->createMock(OpenPipelineValue::class);
+		$reader = $this->createMock(originalClassName: OpenPipelineValue::class);
 		$reader->method('total')->willThrowException(new \RuntimeException('OpenRegister down'));
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
+			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
 		$appConfig->expects($this->never())->method('setValueString');
-		$notifications = $this->createMock(NotificationService::class);
+		$notifications = $this->createMock(originalClassName: NotificationService::class);
 		$notifications->expects($this->never())->method('sendNotification');
 
 		$alert = new PipelineValueDropAlert(
 			pipelineValue: $reader,
 			appConfig: $appConfig,
-			notificationService: $notifications,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
+			notice: new PipelineValueDropNotice(notificationService: $notifications, groupManager: $this->createMock(originalClassName: IGroupManager::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
-		$this->assertFalse($alert->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+		$this->assertFalse(condition: $alert->check(today: new DateTimeImmutable('2026-12-07 07:00')));
 	}//end testAnUnreadableValueKeepsNothing()
+
+	/**
+	 * Without an admin group the notice reaches nobody.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAdminGroupNobodyIsNotified(): void {
+		$notifications = $this->createMock(originalClassName: NotificationService::class);
+		$notifications->expects($this->never())->method('sendNotification');
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups->method('get')->willReturn(null);
+
+		$notice = new PipelineValueDropNotice(notificationService: $notifications, groupManager: $groups);
+		$this->assertSame(expected: 0, actual: $notice->send(percent: 30, from: 100.0, to: 70.0, date: '2026-12-07'));
+	}//end testWithoutAnAdminGroupNobodyIsNotified()
 }//end class

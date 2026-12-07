@@ -47,7 +47,7 @@ class NotifierPipelineValueDropTest extends TestCase {
 	 */
 	private function prepare(string $language): void {
 		$this->calls = [];
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createMock(originalClassName: INotification::class);
 		$notification->method('getApp')->willReturn('pipelinq');
 		$notification->method('getSubject')->willReturn('pipeline_value_drop');
 		$notification->method('getSubjectParameters')->willReturn(['percent' => 23, 'from' => 412000, 'to' => 317000]);
@@ -55,21 +55,21 @@ class NotifierPipelineValueDropTest extends TestCase {
 		$notification->method('getObjectId')->willReturn('2026-12-07');
 		foreach (['setParsedSubject', 'setRichSubject', 'setParsedMessage', 'setIcon', 'setLink'] as $setter) {
 			$notification->method($setter)->willReturnCallback(
-				function (mixed ...$args) use ($setter, $notification): INotification {
+				callback: function (mixed ...$args) use ($setter, $notification): INotification {
 					$this->calls[$setter] = $args;
 					return $notification;
 				}
 			);
 		}
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('getLanguageCode')->willReturn($language);
 		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array) $parameters)
+			callback: static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array) $parameters)
 		);
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img.svg');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://cloud/apps/pipelinq/');
@@ -86,10 +86,10 @@ class NotifierPipelineValueDropTest extends TestCase {
 		$this->prepare(language: 'en');
 
 		$this->assertSame(
-			['Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).'],
-			$this->calls['setParsedSubject']
+			expected: ['Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).'],
+			actual: $this->calls['setParsedSubject']
 		);
-		$this->assertSame(['https://cloud/apps/pipelinq/pipeline'], $this->calls['setLink']);
+		$this->assertSame(expected: ['https://cloud/apps/pipelinq/pipeline'], actual: $this->calls['setLink']);
 	}//end testEnglish()
 
 	/**
@@ -100,6 +100,6 @@ class NotifierPipelineValueDropTest extends TestCase {
 	public function testDutchGroupsThousandsWithADot(): void {
 		$this->prepare(language: 'nl');
 
-		$this->assertStringContainsString('(from 412.000 to 317.000 euro)', $this->calls['setParsedSubject'][0]);
+		$this->assertStringContainsString(needle: '(from 412.000 to 317.000 euro)', haystack: $this->calls['setParsedSubject'][0]);
 	}//end testDutchGroupsThousandsWithADot()
 }//end class

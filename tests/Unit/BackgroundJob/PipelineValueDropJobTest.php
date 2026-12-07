@@ -36,15 +36,15 @@ class PipelineValueDropJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunChecksWithTheCurrentTime(): void {
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1796630400);
-		$alert = $this->createMock(PipelineValueDropAlert::class);
+		$alert = $this->createMock(originalClassName: PipelineValueDropAlert::class);
 		$alert->expects($this->once())->method('check')->with(
-			$this->callback(static fn (DateTimeImmutable $today): bool => $today->getTimestamp() === 1796630400)
+			$this->callback(callback: static fn (DateTimeImmutable $today): bool => $today->getTimestamp() === 1796630400)
 		)->willReturn(false);
 
 		$job = new PipelineValueDropJob(time: $time, alert: $alert);
-		$this->assertSame(3600, $job->getInterval());
+		$this->assertSame(expected: 3600, actual: $job->getInterval());
 
 		$run = new \ReflectionMethod($job, 'run');
 		$run->invoke($job, null);

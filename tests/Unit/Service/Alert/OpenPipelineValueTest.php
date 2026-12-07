@@ -39,9 +39,9 @@ class OpenPipelineValueTest extends TestCase {
 	 * @return OpenPipelineValue
 	 */
 	private function reader(array $config, array $rows, array &$query = []): OpenPipelineValue {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
+			callback: fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$objects = new class($rows, $query) {
 			/**
@@ -61,7 +61,7 @@ class OpenPipelineValueTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
 		return new OpenPipelineValue(container: $container, appConfig: $appConfig);
@@ -88,8 +88,8 @@ class OpenPipelineValueTest extends TestCase {
 			query: $query
 		)->total();
 
-		$this->assertSame(4000.5, $total);
-		$this->assertSame(['register' => '7', 'schema' => '12', 'status' => 'open'], $query[0]['filters']);
+		$this->assertSame(expected: 4000.5, actual: $total);
+		$this->assertSame(expected: ['register' => '7', 'schema' => '12', 'status' => 'open'], actual: $query[0]['filters']);
 	}//end testSumsTheValueOfTheOpenLeads()
 
 	/**
@@ -99,7 +99,7 @@ class OpenPipelineValueTest extends TestCase {
 	 */
 	public function testUnconfiguredIsZero(): void {
 		$query = [];
-		$this->assertSame(0.0, $this->reader(config: ['register' => '7'], rows: [['value' => 9]], query: $query)->total());
-		$this->assertSame([], $query);
+		$this->assertSame(expected: 0.0, actual: $this->reader(config: ['register' => '7'], rows: [['value' => 9]], query: $query)->total());
+		$this->assertSame(expected: [], actual: $query);
 	}//end testUnconfiguredIsZero()
 }//end class

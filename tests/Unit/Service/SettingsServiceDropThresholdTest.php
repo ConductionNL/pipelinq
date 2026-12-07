@@ -64,24 +64,24 @@ class SettingsServiceDropThresholdTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
+			callback: fn (string $app, string $key, string $default = ''): string => ($this->store[$key] ?? $default)
 		);
 		$appConfig->method('setValueString')->willReturnCallback(
-			function (string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool {
+			callback: function (string $app, string $key, string $value, bool $lazy = false, bool $sensitive = false): bool {
 				$this->store[$key] = $value;
 				return true;
 			}
 		);
 
 		$this->service = new SettingsService(
-			$appConfig,
-			$this->createMock(IConfig::class),
-			$this->createMock(SettingsLoadService::class),
-			$this->createMock(DefaultPipelineService::class),
-			$this->createMock(DefaultSkillService::class),
-			$this->createMock(LoggerInterface::class),
+			appConfig: $appConfig,
+			config: $this->createMock(originalClassName: IConfig::class),
+			settingsLoadService: $this->createMock(originalClassName: SettingsLoadService::class),
+			pipelineService: $this->createMock(originalClassName: DefaultPipelineService::class),
+			skillService: $this->createMock(originalClassName: DefaultSkillService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -91,7 +91,7 @@ class SettingsServiceDropThresholdTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheThresholdDefaultsToEmpty(): void {
-		$this->assertSame('', $this->service->getSettings()['alert_pipeline_drop_percent']);
+		$this->assertSame(expected: '', actual: $this->service->getSettings()['alert_pipeline_drop_percent']);
 	}//end testTheThresholdDefaultsToEmpty()
 
 	/**
@@ -100,8 +100,8 @@ class SettingsServiceDropThresholdTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPercentageIsStoredAndEmptyClearsIt(): void {
-		$this->assertSame('20', $this->service->updateSettings(['alert_pipeline_drop_percent' => '20'])['alert_pipeline_drop_percent']);
-		$this->assertSame('', $this->service->updateSettings(['alert_pipeline_drop_percent' => ''])['alert_pipeline_drop_percent']);
+		$this->assertSame(expected: '20', actual: $this->service->updateSettings(['alert_pipeline_drop_percent' => '20'])['alert_pipeline_drop_percent']);
+		$this->assertSame(expected: '', actual: $this->service->updateSettings(['alert_pipeline_drop_percent' => ''])['alert_pipeline_drop_percent']);
 	}//end testAPercentageIsStoredAndEmptyClearsIt()
 
 	/**
@@ -115,12 +115,12 @@ class SettingsServiceDropThresholdTest extends TestCase {
 		foreach (['0', '101', '2.5', 'abc'] as $value) {
 			try {
 				$this->service->updateSettings(['alert_pipeline_drop_percent' => $value]);
-				$this->fail($value . ' must be refused');
+				$this->fail(message: $value . ' must be refused');
 			} catch (UnexpectedValueException $e) {
-				$this->assertSame('Enter a number from 1 to 100, or leave it empty', $e->getMessage());
+				$this->assertSame(expected: 'Enter a number from 1 to 100, or leave it empty', actual: $e->getMessage());
 			}
 		}
 
-		$this->assertSame('20', $this->store['alert_pipeline_drop_percent']);
+		$this->assertSame(expected: '20', actual: $this->store['alert_pipeline_drop_percent']);
 	}//end testAValueOutOfRangeIsRefused()
 }//end class
