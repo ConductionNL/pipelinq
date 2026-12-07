@@ -180,9 +180,12 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				await this.billingCategoryStore.fetchCategories()
-				const { objectStore } = await initializeStores()
-				await this.loadTimeEntries(billingLineType(objectStore.objectTypeRegistry))
+				// Categories and lines do not depend on each other: read them side
+				// by side, so the widget waits for one request wave, not two.
+				await Promise.all([
+					this.billingCategoryStore.fetchCategories(),
+					initializeStores().then(({ objectStore }) => this.loadTimeEntries(billingLineType(objectStore.objectTypeRegistry))),
+				])
 			} catch (err) {
 				console.error('BillingCategoryWidget load error:', err)
 			} finally {
