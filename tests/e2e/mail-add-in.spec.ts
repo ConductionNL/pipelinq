@@ -199,10 +199,10 @@ test.describe('the Outlook add-in', () => {
 	test('a colleague signs in once through the login flow', async ({ browser }) => {
 		const { context, pane } = await openPane(browser, SENDER, null)
 
-		await expect(pane.getByRole('button', { name: 'Sign in' })).toBeVisible()
+		await expect(pane.getByRole('button', { name: 'Sign in with Nextcloud' })).toBeVisible()
 		const [login] = await Promise.all([
 			context.waitForEvent('page'),
-			pane.getByRole('button', { name: 'Sign in' }).click(),
+			pane.getByRole('button', { name: 'Sign in with Nextcloud' }).click(),
 		])
 
 		// Nextcloud's own login flow: start, sign in, grant access.
@@ -237,7 +237,7 @@ test.describe('the Outlook add-in', () => {
 		expect(contact.ok()).toBeTruthy()
 		expect((await contact.json()).client).toBe(organisationId)
 
-		await pane.getByRole('button', { name: 'Log this mail' }).click()
+		await pane.getByRole('button', { name: 'Log as contact moment' }).click()
 		await expect(pane.getByText('Logged as a contact moment.')).toBeVisible({ timeout: 30_000 })
 		await context.close()
 
