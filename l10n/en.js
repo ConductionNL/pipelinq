@@ -393,7 +393,12 @@ OC.L10N.register(
         "%n day left": ["%n day left","%n days left"],
         "%n hour overdue": ["%n hour overdue","%n hours overdue"],
         "%n new this week": ["%n new this week","%n new this week"],
-        "quarter, {points} point": ["quarter, {points} point","quarter, {points} points"]
+        "quarter, {points} point": ["quarter, {points} point","quarter, {points} points"],
+        "_%n day overdue_::_%n days overdue_": ["%n day overdue","%n days overdue"],
+        "_%n day left_::_%n days left_": ["%n day left","%n days left"],
+        "_%n hour overdue_::_%n hours overdue_": ["%n hour overdue","%n hours overdue"],
+        "_%n new this week_::_%n new this week_": ["%n new this week","%n new this week"],
+        "_quarter, {points} point_::_quarter, {points} points_": ["quarter, {points} point","quarter, {points} points"]
     },
     "nplurals=2; plural=(n != 1);"
 )
