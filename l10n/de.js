@@ -2468,6 +2468,9 @@ OC.L10N.register(
         "Trade fair or event": "Messe oder Veranstaltung",
         "Public tender": "Ausschreibung",
         "Existing contract": "Bestehender Vertrag",
+        "Callback number": "Rückrufnummer",
+        "Preferred time": "Bevorzugte Zeit",
+        "Total excl. VAT": "Gesamt ohne MwSt.",
         "Deal movements, week on week": "Dealbewegungen, Woche für Woche",
         "Commit week 1": "Zusage Woche 1",
         "Actually won": "Tatsächlich gewonnen"

@@ -2468,6 +2468,9 @@ OC.L10N.register(
         "Trade fair or event": "Salon ou événement",
         "Public tender": "Appel d'offres",
         "Existing contract": "Contrat existant",
+        "Callback number": "Numéro de rappel",
+        "Preferred time": "Heure préférée",
+        "Total excl. VAT": "Total HT",
         "Deal movements, week on week": "Mouvements des affaires, semaine après semaine",
         "Commit week 1": "Engagement semaine 1",
         "Actually won": "Réellement gagné"

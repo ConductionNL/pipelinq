@@ -323,7 +323,7 @@
 								},
 								{
 									"key": "unitPrice",
-									"label": "Unit price",
+									"label": "Price per unit",
 									"format": {
 										"style": "currency",
 										"currency": "@config.currency"
@@ -364,7 +364,7 @@
 							],
 							"totals": [
 								{
-									"label": "Subtotal",
+									"label": "Total excl. VAT",
 									"path": "subtotal",
 									"format": "currency",
 									"currencyField": "currency"
@@ -376,7 +376,7 @@
 									"currencyField": "currency"
 								},
 								{
-									"label": "Total",
+									"label": "Total incl. VAT",
 									"path": "total",
 									"format": "currency",
 									"currencyField": "currency",
@@ -389,6 +389,7 @@
 						"id": "quote-notes",
 						"type": "data",
 						"title": "Notes",
+						"subtitle": "Internal. Notes do not go on the pdf.",
 						"icon": "NoteTextOutline",
 						"content": {
 							"title": "Notes",

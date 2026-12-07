@@ -248,26 +248,20 @@
 						"icon": "FileSign",
 						"content": {
 							"columns": 2,
+							"_note": "Board PqContract Voorwaarden: the terms only. Number, title and status are in the header, the owner has its own side card, and noticeReminderSent is an internal marker.",
+							"hideEmpty": true,
 							"include": [
-								"contractNumber",
-								"title",
 								"startDate",
 								"endDate",
 								"autoRenew",
 								"noticePeriodDays",
-								"status",
-								"ownerId",
 								"cancellationReason",
 								"renewalLeadOutcome",
-								"noticeReminderSent",
 								"notes"
 							],
 							"overrides": {
-								"status": {
-									"editable": false
-								},
-								"ownerId": {
-									"formatter": "userDisplayName"
+								"notes": {
+									"gridColumn": 2
 								}
 							}
 						}
@@ -294,9 +288,17 @@
 							"include": [
 								"billingInterval",
 								"valuePerInterval",
-								"value",
 								"currency"
-							]
+							],
+							"overrides": {
+								"billingInterval": {
+									"label": "Billing period"
+								},
+								"valuePerInterval": {
+									"label": "Value per period",
+									"formatter": "currency"
+								}
+							}
 						}
 					},
 					{
@@ -489,8 +491,11 @@
 							"fields": [
 								{
 									"as": "lead",
-									"initialsPath": "ownerId",
-									"title": "ownerId",
+									"initialsFrom": "title",
+									"title": {
+										"path": "ownerId",
+										"format": "user"
+									},
 									"subtitle": [
 										{
 											"text": "Owner of this contract"

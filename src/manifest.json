@@ -5798,6 +5798,7 @@
 								"marketingConsent",
 								"doNotContact"
 							],
+							"hideEmpty": true,
 							"collapsedFields": 11
 						}
 					},
@@ -5828,7 +5829,11 @@
 								},
 								{
 									"key": "value",
-									"label": "Value"
+									"label": "Value",
+									"formatter": "currency",
+									"formatterOptions": {
+										"decimals": 0
+									}
 								},
 								{
 									"key": "winProbability",
@@ -7864,16 +7869,44 @@
 									"formatter": "enumLabel"
 								},
 								"status": {
-									"formatter": "enumLabel"
+									"formatter": "enumLabel",
+									"pill": {
+										"variantMap": {
+											"open": "info",
+											"in_progress": "purple",
+											"completed": "success",
+											"expired": "error"
+										}
+									}
 								},
 								"priority": {
-									"formatter": "enumText"
+									"formatter": "enumText",
+									"pill": {
+										"variantMap": {
+											"low": "default",
+											"normal": "info",
+											"high": "error"
+										}
+									}
 								},
 								"deadline": {
+									"label": "Time limit",
 									"formatter": "relativeDate",
 									"formatterOptions": {
 										"time": true
 									}
+								},
+								"assigneeGroupId": {
+									"widget": "group"
+								},
+								"callbackPhoneNumber": {
+									"label": "Callback number"
+								},
+								"preferredTimeSlot": {
+									"label": "Preferred time"
+								},
+								"attempts": {
+									"label": "Callback Attempts"
 								},
 								"description": {
 									"gridColumn": 2

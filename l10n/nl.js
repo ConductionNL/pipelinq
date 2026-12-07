@@ -10913,6 +10913,9 @@ OC.L10N.register(
         "Front desk": "Balie",
         "Trade fair or event": "Beurs of evenement",
         "Existing contract": "Bestaand contract",
+        "Callback number": "Terugbelnummer",
+        "Preferred time": "Voorkeurstijd",
+        "Total excl. VAT": "Totaal excl. btw",
         "Deal movements, week on week": "Bewegingen van deals, week op week",
         "Commit week 1": "Toezegging week 1",
         "Actually won": "Werkelijk gewonnen"
