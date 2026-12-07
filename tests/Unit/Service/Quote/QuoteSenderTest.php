@@ -119,6 +119,13 @@ class QuoteSenderTest extends TestCase {
 	private QuoteNumberSequence $numbers;
 
 	/**
+	 * When true the line query answers plain arrays instead of entities.
+	 *
+	 * @var bool
+	 */
+	private bool $arrayRows = false;
+
+	/**
 	 * A lead with a contact and a client, two lines at 21 and 9 percent.
 	 *
 	 * @return void
@@ -178,6 +185,9 @@ class QuoteSenderTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
 				$this->lineQueries[] = $config;
+				if ($this->arrayRows === true) {
+					return $this->lines;
+				}
 				return array_map(
 					static function (array $line): ObjectEntity {
 						$entity = new ObjectEntity();
@@ -642,4 +652,61 @@ class QuoteSenderTest extends TestCase {
 			$this->assertSame(expected: 422, actual: $e->getStatus());
 		}
 	}//end testAReminderWithoutRecipientOrMail()
+	/**
+	 * A reminder takes the quote's title when it has no number, reads party
+	 * ids given as objects, ignores a date that is not a string, and still
+	 * answers when its contact moment cannot be saved.
+	 *
+	 * @return void
+	 */
+	public function testAReminderSurvivesAnUnsavedContactMoment(): void {
+		$this->mailer->expects($this->once())->method('sendReminder')
+			->with(
+				['email' => 'kees@degraaf.example', 'name' => 'Kees Bakker', 'source' => 'contact'],
+				'Offerte nieuw kantoor',
+				'',
+				'2026-12-28'
+			)
+			->willReturn(true);
+		$this->tickets->method('save')->willThrowException(new \RuntimeException('ticket store down'));
+
+		$result = $this->sender()->remind(
+			leadId: self::LEAD,
+			lead: ['id' => self::LEAD, 'contact' => ['id' => self::CONTACT], 'client' => '  '],
+			quote: ['title' => ' Offerte nieuw kantoor ', 'sentAt' => 1764324000, 'expiresAt' => '2026-12-28T00:00:00+00:00']
+		);
+
+		$this->assertSame(expected: 'Offerte nieuw kantoor', actual: $result['number']);
+		$this->assertNull($result['contactMomentId']);
+	}//end testAReminderSurvivesAnUnsavedContactMoment()
+
+	/**
+	 * An unreadable client is left out, a line without a product is kept as
+	 * it is, and a saved contact moment without an id answers no id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableClientAndAProductlessLine(): void {
+		unset($this->readable[self::CLIENT]);
+		$this->arrayRows = true;
+		$this->lines[] = ['name' => 'Reiskosten', 'quantity' => 1, 'unitPrice' => 50, 'total' => 50];
+		$this->numbers->method('next')->willReturn('OFF-2026-0043');
+		$this->filinqRenders();
+		$this->mailer->method('send')->willReturn(true);
+
+		$saved = null;
+		$this->tickets->method('save')->willReturnCallback(
+			static function (string $ticketType, array $payload) use (&$saved): object {
+				$saved = $payload;
+				return new \stdClass();
+			}
+		);
+
+		$result = $this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertArrayNotHasKey(key: 'client', array: $saved);
+		$this->assertSame(expected: self::CONTACT, actual: $saved['contact']);
+		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
+		$this->assertNull($result['contactMomentId']);
+	}//end testAnUnreadableClientAndAProductlessLine()
 }//end class
