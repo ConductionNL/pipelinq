@@ -910,6 +910,8 @@ OC.L10N.register(
         "Connector source": "Connector-bron",
         "Consent": "Toestemming",
         "Consent for {channel}: {state}": "Toestemming voor {channel}: {state}",
+        "Consent for SMS: {state}": "Toestemming voor sms: {state}",
+        "Consent for WhatsApp: {state}": "Toestemming voor WhatsApp: {state}",
         "Consent recorded.": "Toestemming geregistreerd.",
         "Consumed percentage": "Verbruikt percentage",
         "Contact": "Contactpersoon",

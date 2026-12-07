@@ -375,14 +375,15 @@ export default {
 		/**
 		 * The consent state of the chosen channel, in words.
 		 *
-		 * @return {string} "Consent for {channel}: {state}".
+		 * @return {string} "Consent for SMS: {state}" or "Consent for WhatsApp: {state}".
 		 * @spec openspec/changes/archive/2026-07-06-outbound-messaging-provider-wiring/tasks.md#task-4.2
 		 */
 		consentText() {
-			return t('pipelinq', 'Consent for {channel}: {state}', {
-				channel: this.channelLabel,
-				state: this.consentLabel,
-			})
+			// One sentence per channel: Dutch writes "sms" in a sentence and
+			// "SMS" on the switch (board PqSendMessageConsent, send-message spec).
+			return this.channel === 'sms'
+				? t('pipelinq', 'Consent for SMS: {state}', { state: this.consentLabel })
+				: t('pipelinq', 'Consent for WhatsApp: {state}', { state: this.consentLabel })
 		},
 
 		/**

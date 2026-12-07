@@ -955,6 +955,8 @@
         "Connector source": "Connector source",
         "Consent": "Consent",
         "Consent for {channel}: {state}": "Consent for {channel}: {state}",
+        "Consent for SMS: {state}": "Consent for SMS: {state}",
+        "Consent for WhatsApp: {state}": "Consent for WhatsApp: {state}",
         "Consent recorded.": "Consent recorded.",
         "Consumed percentage": "Consumed percentage",
         "Contact": "Contact",
