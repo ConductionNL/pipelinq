@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
@@ -221,7 +222,13 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 		$this->mailer->expects($this->never())->method('send');
 
 		self::assertFalse($this->service()->sendConfirmation('b-missing'));
-		self::assertFalse($this->service()->sendReminder('b-missing'));
+		try {
+			$this->service()->sendReminder('b-missing');
+			self::fail('A reminder for an unknown booking must say the booking does not exist.');
+		} catch (DoesNotExistException $e) {
+			// POST /api/bookings/{id}/send-reminder maps this to 404 (it answered 200 {sent:false}).
+			self::assertStringContainsString('b-missing', $e->getMessage());
+		}
 	}//end testUnknownBookingSendsNothing()
 
 	/**

@@ -3,8 +3,9 @@
 /**
  * Pipelinq LabelRenameService.
  *
- * Renames a label in the shared list and rewrites the old name on the leads,
- * clients and articles that carry it, so a filter on the new name finds them.
+ * Renames a label in the shared list and rewrites the old name on the leads
+ * and clients that carry it, so a filter on the new name finds them. Articles
+ * live in portaliq now (marketing-articles-move-to-portaliq) and keep theirs.
  * Only an administrator renames: the check runs before anything is read or
  * written, and every write goes through OpenRegister as the caller with its
  * access check on.
@@ -73,9 +74,8 @@ class LabelRenameService implements LabelRenameServiceInterface {
 	 * @var array<string, string>
 	 */
 	public const TARGETS = [
-		'lead'    => 'labels',
-		'client'  => 'labels',
-		'article' => 'tags',
+		'lead'   => 'labels',
+		'client' => 'labels',
 	];
 
 	/**

@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
  */
 
 declare(strict_types=1);

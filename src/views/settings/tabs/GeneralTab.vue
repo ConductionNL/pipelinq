@@ -108,6 +108,14 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Warning thresholds (board PqAdmin, Waarschuwingsdrempels;
+	     pipeline-value-drop-alert). -->
+	<CnSettingsFieldsSection
+		v-if="isAdmin"
+		v-bind="sections.warningThresholds"
+		appId="pipelinq"
+		@saved="onSectionSaved" />
+
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
 	<HolidayCalendarSettings

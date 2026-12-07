@@ -17,7 +17,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Pipelinq\Service\WebForm;
  * The held register and schema, the form key property, the open filter, the apply flag,
  * and the report and form lookups the drain builds up.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+ * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
  */
 final class HeldDrainRun {
 
@@ -74,7 +74,7 @@ final class HeldDrainRun {
 	 *
 	 * @return string The key, or an empty string.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	public function keyOf(array $held): string {
 		return (string)($held[$this->keyProperty] ?? '');
@@ -89,7 +89,7 @@ final class HeldDrainRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	public function add(string $list, array $entry): void {
 		$this->report[$list][] = $entry;
@@ -101,7 +101,7 @@ final class HeldDrainRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
+	 * @spec openspec/specs/website-enquiry-intake/spec.md#requirement-held-website-messages-are-drained-into-the-destination-their-form-names
 	 */
 	public function stillHeld(): void {
 		$this->report['pending']++;

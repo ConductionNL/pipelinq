@@ -536,6 +536,26 @@ class BlastControllerTest extends TestCase {
 	}//end testPerformanceOnAnUnknownBlastReturnsNotFound()
 
 	/**
+	 * Sending or cancelling a Blast that does not exist answers 404, not 200.
+	 *
+	 * Found by the Newman reach collection: both routes answered 200 with
+	 * status "not-found" in the body.
+	 *
+	 * @return void
+	 */
+	public function testSendAndCancelOnAnUnknownBlastReturnNotFound(): void {
+		$this->signIn();
+
+		$send = $this->buildController()->send(id: 'ghost');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $send->getStatus());
+		$this->assertSame('not-found', $send->getData()['status']);
+
+		$cancel = $this->buildController()->cancel(id: 'ghost');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $cancel->getStatus());
+		$this->assertSame(['status' => 'not-found', 'cancelledDeliveries' => 0], $cancel->getData());
+	}//end testSendAndCancelOnAnUnknownBlastReturnNotFound()
+
+	/**
 	 * With no `blast.traffic_portal` the read reports not connected and
 	 * still carries the campaign slug and the attribution numbers.
 	 *

@@ -856,7 +856,7 @@ export default {
 		/**
 		 * @param {object} article A picked portaliq article.
 		 * @return {string} Its id.
-		 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+		 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 		 */
 		articleLinkKey(article) {
 			return articleId(article)
@@ -865,14 +865,14 @@ export default {
 		/**
 		 * @param {object} article A picked portaliq article.
 		 * @return {string} Where it opens in portaliq.
-		 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+		 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 		 */
 		articleLink(article) {
 			return portaliqArticleUrl(articleId(article))
 		},
 
 		/**
-		 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+		 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 		 */
 		async loadArticles() {
 			this.articlesLoading = true

@@ -60,6 +60,7 @@ class Notifier implements INotifier {
 		'billing_handoff_failed' => 'system',
 		'export_job_switched_off' => 'system',
 		'export_mail_delivery_failed' => 'system',
+		'pipeline_value_drop' => 'system',
 		'social_share_requested' => 'social',
 		'social_relink_needed' => 'social',
 		'competitor_page_changed' => 'watch',
@@ -74,6 +75,7 @@ class Notifier implements INotifier {
 	 */
 	private const SUBJECT_PAGES = [
 		'competitor_page_changed' => 'marketing/competitors',
+		'pipeline_value_drop' => 'pipeline',
 	];
 
 	/**
@@ -351,6 +353,11 @@ class Notifier implements INotifier {
 			return;
 		}
 
+		if ($subject === 'pipeline_value_drop') {
+			$this->applyPipelineValueDropSubject(notification: $notification, context: $context);
+			return;
+		}
+
 		$batchId = (string)($params['batchId'] ?? '');
 		$notification->setParsedSubject($l->t('Billing handoff failed for %1$s', [$title]));
 		$notification->setParsedMessage(
@@ -358,6 +365,36 @@ class Notifier implements INotifier {
 		);
 		$notification->setRichSubject($l->t('Billing handoff failed for {title}'), $context['richParams']);
 	}//end applySystemSubject()
+
+	/**
+	 * The open pipeline value fell by the threshold or more since yesterday:
+	 * the drop in percent and both values in euro (board PqAdmin, Waarschuwingsdrempels).
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param array<string, mixed> $context      The translator (`l`) and the parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private function applyPipelineValueDropSubject(INotification $notification, array $context): void {
+		['l' => $l, 'params' => $params] = $context;
+		$separator = '.';
+		if (str_starts_with((string) $l->getLanguageCode(), 'en') === true) {
+			$separator = ',';
+		}
+
+		$notification->setParsedSubject(
+			$l->t(
+				'Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).',
+				[
+					(string) (int) ($params['percent'] ?? 0),
+					number_format((float) ($params['from'] ?? 0), 0, ',', $separator),
+					number_format((float) ($params['to'] ?? 0), 0, ',', $separator),
+				]
+			)
+		);
+	}//end applyPipelineValueDropSubject()
 
 	/**
 	 * An export job switched off after repeated failed runs: the job, the

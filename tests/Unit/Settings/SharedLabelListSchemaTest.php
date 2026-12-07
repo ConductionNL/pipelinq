@@ -89,13 +89,13 @@ class SharedLabelListSchemaTest extends TestCase {
 	}//end testOnlyAnAdministratorWritesTheList()
 
 	/**
-	 * Leads, clients and articles pick their labels from the list.
+	 * Leads and clients pick their labels from the list; articles live in portaliq.
 	 *
 	 * @return void
 	 */
-	public function testLeadsClientsAndArticlesPickFromTheList(): void {
+	public function testLeadsAndClientsPickFromTheList(): void {
 		$schemas = $this->config['components']['schemas'];
-		$fields = ['lead' => 'labels', 'client' => 'labels', 'article' => 'tags'];
+		$fields = ['lead' => 'labels', 'client' => 'labels'];
 
 		foreach ($fields as $schema => $field) {
 			$property = $schemas[$schema]['properties'][$field] ?? null;
@@ -114,7 +114,7 @@ class SharedLabelListSchemaTest extends TestCase {
 				message: "{$schema}.{$field} offers the label list and hides when it is empty"
 			);
 		}
-	}//end testLeadsClientsAndArticlesPickFromTheList()
+	}//end testLeadsAndClientsPickFromTheList()
 
 	/**
 	 * The slug is pipelinq's own: OpenRegister slugs are global and planninq declares `label`.
@@ -127,15 +127,14 @@ class SharedLabelListSchemaTest extends TestCase {
 	}//end testTheSlugIsNotTheWordPlanninqOwns()
 
 	/**
-	 * Article tags carry a title and a description for the form and the gates.
+	 * The pipelinq article schema is gone: articles live in portaliq (marketing-articles-move-to-portaliq 4.2).
 	 *
 	 * @return void
 	 */
-	public function testArticleTagsHaveATitleAndADescription(): void {
-		$tags = $this->config['components']['schemas']['article']['properties']['tags'];
-		$this->assertSame(expected: 'Tags', actual: $tags['title']);
-		$this->assertNotSame(expected: '', actual: trim((string)($tags['description'] ?? '')));
-	}//end testArticleTagsHaveATitleAndADescription()
+	public function testTheArticleSchemaIsGone(): void {
+		$this->assertArrayNotHasKey(key: 'article', array: $this->config['components']['schemas']);
+		$this->assertNotContains(needle: 'article', haystack: $this->config['components']['registers']['pipelinq']['schemas']);
+	}//end testTheArticleSchemaIsGone()
 
 	/**
 	 * The demo data offers three labels, each valid for the schema.

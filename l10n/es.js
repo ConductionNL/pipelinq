@@ -2547,7 +2547,16 @@ OC.L10N.register(
         "Enter a number format": "Introduzca un formato de número",
         "The number format holds {jaar} and {volgnummer} once each": "El formato del número contiene {jaar} y {volgnummer} una vez cada uno",
         "Enter a number of days from 1 to 365": "Introduzca un número de días de 1 a 365",
-        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La carpeta PDF es una carpeta en Archivos, como /Pipelinq/Offertes/{jaar}"
+        "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "La carpeta PDF es una carpeta en Archivos, como /Pipelinq/Offertes/{jaar}",
+        "Warning thresholds": "Umbrales de aviso",
+        "When pipelinq warns administrators, based on the Prometheus metrics.": "Cuándo pipelinq avisa a los administradores, según las métricas de Prometheus.",
+        "Save warning thresholds": "Guardar umbrales de aviso",
+        "Pipeline value drop day on day (%)": "Caída del valor del embudo día a día (%)",
+        "Enter a number from 1 to 100, or leave it empty": "Introduce un número del 1 al 100 o déjalo vacío",
+        "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Con una caída mayor, los administradores reciben una notificación con el porcentaje. Déjalo vacío para no recibir notificación.",
+        "How the notification reads": "Así se lee la notificación",
+        "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: el valor del embudo bajó un 23 % respecto a ayer (de 412.000 a 317.000 euros).",
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: el valor del embudo bajó un %1$s %% respecto a ayer (de %2$s a %3$s euros)."
     },
     "nplurals=2; plural=(n != 1);"
 )

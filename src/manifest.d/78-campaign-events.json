@@ -100,6 +100,7 @@
 					}
 				],
 				"widgets": [
+					{ "id": "event-participant-view", "type": "EventParticipantViewWidget", "title": "What an attendee gets", "content": { "title": "What an attendee gets" } },
 					{
 						"id": "event-kpi-registered",
 						"type": "stat",
@@ -331,6 +332,7 @@
 				],
 				"_bandNote": "PqEvent: the four counts stand in a row across the page, above the tabs and the side column.",
 				"band": [
+					{ "widgetId": "event-participant-view", "span": 12, "chrome": "bare" },
 					{ "widgetId": "event-kpi-registered", "span": 3 },
 					{ "widgetId": "event-kpi-waitlist", "span": 3 },
 					{ "widgetId": "event-kpi-newsletter", "span": 3 },

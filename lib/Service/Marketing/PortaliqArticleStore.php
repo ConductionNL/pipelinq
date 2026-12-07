@@ -23,7 +23,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Reads and writes articles in portaliq's register.
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
  */
 class PortaliqArticleStore {
 	use PayloadToArray;
@@ -83,7 +83,7 @@ class PortaliqArticleStore {
 	 * @param IAppManager        $appManager Tells whether portaliq is installed.
 	 * @param LoggerInterface    $logger     The logger.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function __construct(
 		private ContainerInterface $container,
@@ -97,7 +97,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return bool True when articles can be read at all.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function isAvailable(): bool {
 		try {
@@ -112,7 +112,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return bool True when articles can be written.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function isReady(): bool {
 		return $this->query(config: ['limit' => 1], level: 'info', message: 'Pipelinq: portaliq article schema is not available') !== null;
@@ -129,7 +129,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return array<string, mixed>|null The article, or null.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function find(string $identity): ?array {
 		$identity = trim($identity);
@@ -209,7 +209,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return array<int, array<string, mixed>> The articles.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function findAll(array $filters = []): array {
 		$rows = $this->query(config: ['filters' => $filters], level: 'warning', message: 'Pipelinq: portaliq articles could not be read');
@@ -255,7 +255,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return array<int, array<string, mixed>> The published articles.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
 	public function published(): array {
 		return $this->findAll(filters: ['status' => 'published']);
@@ -271,7 +271,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return array<string, mixed>|null The saved article, or null when the create or the move failed.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function create(array $payload): ?array {
 		$status = $this->statusOf(article: $payload);
@@ -299,7 +299,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return array<string, mixed>|null The moved article, or null when it has no id or the move was refused.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function moveTo(array $article, string $status): ?array {
 		$id = $this->idOf(payload: $article);
@@ -321,7 +321,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return string The status.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function statusOf(array $article): string {
 		$status = ($article['status'] ?? '');
@@ -373,7 +373,7 @@ class PortaliqArticleStore {
 	 *
 	 * @return string The id, or ''.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-existing-pipelinq-articles-move-to-portaliq-once
 	 */
 	public function idOf(?array $payload): string {
 		$self = ($payload['@self'] ?? []);

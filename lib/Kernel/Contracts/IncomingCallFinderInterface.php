@@ -46,4 +46,13 @@ interface IncomingCallFinderInterface {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	public function forAgent(string $userId, ?int $now = null): array;
+
+	/**
+	 * Whether the screen pop can be on for any agent of this install.
+	 *
+	 * @return bool False when no agent can get a screen pop.
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function isPossible(): bool;
 }//end interface

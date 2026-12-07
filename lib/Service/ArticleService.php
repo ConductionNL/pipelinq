@@ -23,7 +23,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Psr\Log\LoggerInterface;
 /**
  * ArticleService — reads portaliq articles and renders the `{{articles}}` block.
  *
- * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+ * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
  */
 class ArticleService implements ArticleServiceInterface {
 	/**
@@ -69,7 +69,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @param PortaliqArticleStore $articles portaliq's articles.
 	 * @param LoggerInterface      $logger   The logger.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function __construct(
 		private PortaliqArticleStore $articles,
@@ -82,7 +82,7 @@ class ArticleService implements ArticleServiceInterface {
 	 *
 	 * @return array{available: bool, data: array<int, array<string, mixed>>} `available` is false without portaliq.
 	 *
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-ui/spec.md#requirement-the-templates-form-lets-a-marketer-pick-articles
 	 */
 	public function publishedArticles(): array {
 		if ($this->articles->isAvailable() === false) {
@@ -105,7 +105,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @return array<int, array<string, mixed>> The resolved articles.
 	 *
 	 * @spec openspec/specs/marketing-blast/spec.md#requirement-a-campaign-template-may-embed-articles
-	 * @spec openspec/changes/marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
+	 * @spec openspec/changes/archive/2026-12-07-marketing-articles-move-to-portaliq/specs/marketing-articles/spec.md#requirement-pipelinq-reads-marketing-articles-from-portaliq
 	 */
 	public function loadArticlesByIds(array $articleIds): array {
 		$ids = array_values(array_filter($articleIds, static fn (mixed $id): bool => is_scalar($id) === true && (string)$id !== ''));

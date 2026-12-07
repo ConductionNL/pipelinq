@@ -30,6 +30,7 @@ use OCA\Pipelinq\Service\CtiService;
 use OCA\Pipelinq\Service\Calls\MirroredCallReader;
 use OCA\Pipelinq\Service\TicketService;
 use OCA\Pipelinq\Util\SerialisedToArray;
+use Override;
 
 /**
  * Finds the inbound call that is still open on an agent's line.
@@ -83,7 +84,7 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 		$config = $this->ctiService->loadConfig();
 		$platform = (string)($config['platform'] ?? '');
 		$mirrored = $this->mirror->isActive();
-		if ($userId === '' || ($platform === '' && $mirrored === false) || ($config['screen_pop_enabled'] ?? true) === false) {
+		if ($userId === '' || self::possibleUnder(config: $config, mirrored: $mirrored) === false) {
 			return ['enabled' => false, 'delayMs' => 0, 'call' => null];
 		}
 
@@ -114,6 +115,38 @@ class IncomingCallFinder implements IncomingCallFinderInterface {
 			'call' => $this->newer(own: $own, mirrored: $fromMirror),
 		];
 	}//end forAgent()
+
+	/**
+	 * Whether the screen pop can be on for any agent of this install.
+	 *
+	 * No telephony platform and no call mirror, or the screen pop switched
+	 * off: then `forAgent()` answers "not enabled" to everyone. The page
+	 * says so as it loads, so the card does not ask (perf-K1, 7 Dec 2026).
+	 *
+	 * @return bool False when no agent can get a screen pop.
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	#[Override]
+	public function isPossible(): bool {
+		return self::possibleUnder(config: $this->ctiService->loadConfig(), mirrored: $this->mirror->isActive());
+	}//end isPossible()
+
+	/**
+	 * Whether a telephony configuration lets the screen pop be on.
+	 *
+	 * @param array<string, mixed> $config   The telephony configuration.
+	 * @param bool                 $mirrored Whether the call mirror is active.
+	 *
+	 * @return bool True when a platform or the mirror is there and the screen pop is not switched off.
+	 */
+	private static function possibleUnder(array $config, bool $mirrored): bool {
+		if ((string)($config['platform'] ?? '') === '' && $mirrored === false) {
+			return false;
+		}
+
+		return ($config['screen_pop_enabled'] ?? true) !== false;
+	}//end possibleUnder()
 
 	/**
 	 * The agent's open call from the call mirror, in the card's shape.

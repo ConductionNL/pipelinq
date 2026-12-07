@@ -29,6 +29,7 @@ namespace OCA\Pipelinq\Service;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
+use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
@@ -267,6 +268,10 @@ class SettingsService implements SettingsServiceInterface {
 		// Assign new leads without an assignee in turn (pipeline-lead-rotation,
 		// LeadRotationService). Default off: a handler assigns from the suggestion.
 		'lead_rotation_enabled' => 'false',
+		// Notify the admins when the open pipeline value fell this many percent
+		// since yesterday (pipeline-value-drop-alert, PipelineValueDropAlert).
+		// Empty: no alert.
+		PipelineValueDropAlert::CONFIG_KEY => '',
 		// The groups whose members see their team's work on My work (my-work-roadmap
 		// REQ-MW-180, WorkScope). Group ids, comma separated. Empty: nobody has a team scope.
 		'my_work_manager_groups' => '',
@@ -490,6 +495,7 @@ class SettingsService implements SettingsServiceInterface {
 		$this->refuseAnExportThresholdOutOfRange(data: $data);
 		$this->refuseMalformedRelationshipTypes(data: $data);
 		$this->refuseBrokenQuoteSettings(data: $data);
+		$this->refuseADropThresholdOutOfRange(data: $data);
 
 		$this->writePlainKeys(data: $data, keys: self::CONFIG_KEYS);
 		$this->writePlainKeys(data: $data, keys: array_keys(array: self::TUNABLE_DEFAULTS));
@@ -641,6 +647,30 @@ class SettingsService implements SettingsServiceInterface {
 
 		throw new UnexpectedValueException($reason);
 	}//end refuseBrokenQuoteSettings()
+
+	/**
+	 * Refuse a pipeline value drop threshold that is not empty and not a whole
+	 * number from 1 to 100, so the stored threshold stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the threshold is out of range.
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private function refuseADropThresholdOutOfRange(array $data): void {
+		if (isset($data[PipelineValueDropAlert::CONFIG_KEY]) === false) {
+			return;
+		}
+
+		if (PipelineValueDropAlert::isValidThreshold(value: (string) $data[PipelineValueDropAlert::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('Enter a number from 1 to 100, or leave it empty');
+	}//end refuseADropThresholdOutOfRange()
 
 	/**
 	 * Load settings by importing the register JSON via ConfigurationService.
