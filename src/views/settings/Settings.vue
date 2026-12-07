@@ -228,7 +228,7 @@ export default {
 		 * The tab strip: Algemeen, then one tab per part of the page.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		adminTabs() {
 			return ADMIN_TABS.map((tab) => ({
@@ -241,7 +241,7 @@ export default {
 		 * The open tab's entry, Algemeen when the address names none.
 		 *
 		 * @return {{id: string, label: string, title: string, note: string}}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		openTab() {
 			return (
@@ -253,7 +253,7 @@ export default {
 		 * The page title: the board names the open part after a colon.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		pageTitle() {
 			return t('pipelinq', this.openTab.title)
@@ -264,7 +264,7 @@ export default {
 		 * the app, then the open tab when it is not Algemeen.
 		 *
 		 * @return {Array<{label: string, href?: string}>}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		breadcrumbs() {
 			const crumbs = [
@@ -284,7 +284,7 @@ export default {
 		 * The line after the path, saying what the open tab holds.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		breadcrumbNote() {
 			return t('pipelinq', this.openTab.note)
@@ -342,7 +342,7 @@ export default {
 		 * open tab.
 		 *
 		 * @param {string} id The id of the opened tab.
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-splits-into-tabs
 		 */
 		onTabChange(id) {
 			this.activeTab = id
