@@ -846,7 +846,7 @@ OC.L10N.register(
         "Competitor": "Concurrent",
         "Competitor Watch": "Concurrentbewaking",
         "Competitors": "Concurrenten",
-        "Compiled": "Gecompileerd",
+        "Compiled": "Samengesteld",
         "Complained": "Klacht ingediend",
         "Complaint": "Klacht",
         "Complaint information": "Klacht informatie",
@@ -2735,7 +2735,7 @@ OC.L10N.register(
         "Not started": "Niet gestart",
         "Not counted yet. The difference appears once the shift is closed and counted.": "Nog niet geteld. Het verschil verschijnt zodra de shift is afgesloten en geteld.",
         "Not available": "Niet beschikbaar",
-        "Not compiled yet": "Nog niet gecompileerd",
+        "Not compiled yet": "Nog niet samengesteld",
         "Not configured": "Niet geconfigureerd",
         "Not connected to a portal.": "Niet gekoppeld aan een portaal.",
         "Not enough snapshots": "Onvoldoende momentopnames",
@@ -10923,7 +10923,13 @@ OC.L10N.register(
         "waiting": "wacht",
         "confirmed": "bevestigd",
         "unsubscribed": "afgemeld",
-        "undeliverable": "onbestelbaar"
+        "undeliverable": "onbestelbaar",
+        "flow not compiled yet": "flow nog niet samengesteld",
+        "no flow engine": "geen flow-engine",
+        "flow refused by the flow engine": "flow geweigerd door de flow-engine",
+        "flow compiled · no contacts reached yet": "flow samengesteld · nog geen contacten bereikt",
+        "flow compiled · 1 contact reached": "flow samengesteld · 1 contact bereikt",
+        "flow compiled · {count:runs} contacts reached": "flow samengesteld · {count:runs} contacten bereikt"
     },
     "nplurals=2; plural=(n != 1);"
 )

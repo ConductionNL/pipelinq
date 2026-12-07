@@ -448,6 +448,25 @@
 					"route": "Journeys",
 					"separator": "/"
 				},
+				"_headerMetaNote": "Board PqJourney: \"flow samengesteld · 4 contacten bereikt\". The count is the journey's run log (one journeyRun per contact reached or refused). A journey whose flow is not compiled never ran, so its line names the flow state alone.",
+				"headerMetaWhen": [
+					{ "when": { "field": "flowStatus", "value": "not_compiled" }, "text": "flow not compiled yet" },
+					{ "when": { "field": "flowStatus", "value": "engine_missing" }, "text": "no flow engine" },
+					{ "when": { "field": "flowStatus", "value": "refused" }, "text": "flow refused by the flow engine" }
+				],
+				"headerMeta": {
+					"count": "runs",
+					"zero": "flow compiled · no contacts reached yet",
+					"one": "flow compiled · 1 contact reached",
+					"other": "flow compiled · {count:runs} contacts reached"
+				},
+				"headerMetaCounts": {
+					"runs": {
+						"register": "pipelinq",
+						"schema": "journeyRun",
+						"filter": { "journeyId": "@objectId" }
+					}
+				},
 				"actionsMenu": {
 					"label": "More"
 				},
