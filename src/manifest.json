@@ -11573,6 +11573,8 @@
 			"config": {
 				"showRefresh": true,
 				"layoutPanel": true,
+				"appId": "pipelinq",
+				"_appIdNote": "REQ-MW-160: the user layout is stored under the app id; the page renderer does not pass it to the dashboard, and without it Save layout writes nothing (a hidden section came back after a reload).",
 				"_layoutPanelNote": "Arrange page (REQ-MW-160, board PqArrangeMyWork): the user hides and reorders My work's sections in the library's layout panel, stored per user (nextcloud-vue user layout). The work list (the three ticket lists, My leads, My follow-ups and the phone list) is locked: it can be moved, never hidden. Back to default returns to this layout. Arrange page is an item of the Actions menu (layoutPanelPlacement), as board PqMyWork draws only Meldingen, Downloaden and Acties in its header.",
 				"layoutPanelPlacement": "menu",
 				"layoutPanelLocked": ["my-answer-today", "my-waiting-on-me", "my-waiting-on-customer", "my-leads", "my-follow-ups", "my-items-phone"],
@@ -12422,9 +12424,11 @@
 						"content": {
 							"register": "pipelinq",
 							"schema": "lead",
+							"_pipelineNote": "REQ-MW-200: the page's Pipeline filter narrows My leads too; unset, the optional token drops the key and every pipeline shows.",
 							"filter": {
 								"assignee": "@me",
-								"status": "open"
+								"status": "open",
+								"pipeline": "@workspace.pipeline?"
 							},
 							"sort": {
 								"field": "expectedCloseDate",
