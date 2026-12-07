@@ -9,7 +9,8 @@
  * intact and `legacyRef = pipelinq:<uuid>`; the campaign templates and social
  * posts that named it are rewritten to the new id; the pipelinq article is
  * marked `migratedTo` and left in place. A second run finds every article by
- * its `legacyRef` and copies nothing again.
+ * its `legacyRef` and copies nothing again; a copy that a refused move left
+ * short of its status is moved on.
  *
  * @category Service
  * @package  OCA\Pipelinq\Service\Marketing
@@ -168,6 +169,9 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 		if ($target === null) {
 			$outcome = 'moved';
 			$target  = $this->copy(article: $article, legacyRef: $legacy, slugs: $slugs, result: $result);
+		} else if ($this->isHalfMoved(article: $article, target: $target) === true) {
+			$outcome = 'moved';
+			$target  = $this->portaliq->moveTo(article: $target, status: $this->portaliq->statusOf(article: $article));
 		}
 
 		if ($target === null) {
@@ -208,6 +212,26 @@ class ArticleMoveService implements ArticleMoveServiceInterface {
 		$slugs[(string)($payload['slug'] ?? '')] = true;
 		return $saved;
 	}//end copy()
+
+	/**
+	 * Whether a portaliq copy was created but not yet moved to its article's status.
+	 *
+	 * The pipelinq article is marked only after a whole move, so an unmarked
+	 * article whose copy holds another status is one a refused move left behind.
+	 * A marked article is left alone: its copy is portaliq's to change.
+	 *
+	 * @param array<string, mixed> $article The pipelinq article.
+	 * @param array<string, mixed> $target  Its portaliq copy.
+	 *
+	 * @return bool True when the copy still has to be moved.
+	 */
+	private function isHalfMoved(array $article, array $target): bool {
+		$status = $this->portaliq->statusOf(article: $article);
+
+		return $status !== ''
+			&& (string)($article['migratedTo'] ?? '') !== $this->portaliq->idOf(payload: $target)
+			&& $this->portaliq->statusOf(article: $target) !== $status;
+	}//end isHalfMoved()
 
 	/**
 	 * The portaliq payload of a pipelinq article: its non-null copied properties and its legacyRef.
