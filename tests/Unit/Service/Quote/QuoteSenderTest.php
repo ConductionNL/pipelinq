@@ -91,6 +91,13 @@ class QuoteSenderTest extends TestCase {
 	private FilinqLetterAdapter $letters;
 
 	/**
+	 * The admin's PDF folder (Algemeen > Offertes); empty = filinq's own.
+	 *
+	 * @var string
+	 */
+	private string $folder = '';
+
+	/**
 	 * The mailer double.
 	 *
 	 * @var QuoteMailer&MockObject
@@ -140,9 +147,11 @@ class QuoteSenderTest extends TestCase {
 	 * @return QuoteSender
 	 */
 	private function sender(): QuoteSender {
+		$folder = $this->folder;
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'quote_pdf_folder' => $folder,
 				'register' => '7',
 				'client_schema' => '11',
 				'contact_schema' => '12',
@@ -229,6 +238,48 @@ class QuoteSenderTest extends TestCase {
 			['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', 'warnings' => []]
 		);
 	}//end filinqRenders()
+
+	/**
+	 * The PDF goes to the admin's folder, with the year filled in; without a
+	 * folder filinq picks its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testThePdfGoesToTheAdminsFolder(): void {
+		$this->numbers->method('next')->willReturn('OFF-2026-0042');
+		$this->mailer->method('send')->willReturn(true);
+		$this->tickets->method('save')->willReturnCallback(
+			static function (string $ticketType, array $payload): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setObject(['id' => 'cm-1'] + $payload);
+				return $entity;
+			}
+		);
+
+		$folders = [];
+		$this->letters->method('render')->willReturnCallback(
+			static function (
+				string $templateId,
+				array $dataRefs,
+				string $filename,
+				string $outputMode='both',
+				array $listRefs=[],
+				array $adHocData=[],
+				?string $targetPath=null
+			) use (&$folders): array {
+				$folders[] = $targetPath;
+				return ['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/x.pdf', 'warnings' => []];
+			}
+		);
+
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+		$this->folder = '/Pipelinq/Offertes/{jaar}';
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertSame([null, 'Pipelinq/Offertes/'.date('Y')], $folders);
+	}//end testThePdfGoesToTheAdminsFolder()
 
 	/**
 	 * The contact receives the PDF; filinq gets the records, the totals per

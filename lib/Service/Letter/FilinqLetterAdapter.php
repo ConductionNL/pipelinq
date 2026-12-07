@@ -193,12 +193,15 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *                                                                            (filinq listRefs: register, schema, filter, as, order).
      * @param array<string, mixed>                                    $adHocData  Values the template reads beside the records
      *                                                                            (filinq adHocData, merged on top of them).
+     * @param string|null                                             $targetPath The folder in the user's Files for the copy,
+     *                                                                            relative; null leaves it to filinq.
      *
      * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
      *
      * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
      */
     public function render(
         string $templateId,
@@ -206,16 +209,18 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
         string $filename,
         string $outputMode='both',
         array $listRefs=[],
-        array $adHocData=[]
+        array $adHocData=[],
+        ?string $targetPath=null
     ): array
     {
         return $this->renderedLetter(
             letter: ['templateId' => $templateId, 'dataRefs' => $dataRefs],
             output: [
-                'filename'  => $filename,
-                'mode'      => $outputMode,
-                'listRefs'  => $listRefs,
-                'adHocData' => $adHocData,
+                'filename'   => $filename,
+                'mode'       => $outputMode,
+                'listRefs'   => $listRefs,
+                'adHocData'  => $adHocData,
+                'targetPath' => $targetPath,
             ]
         );
 
@@ -263,19 +268,25 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      * The generateDocument options for a PDF letter.
      *
      * @param string              $userId The acting user's id.
-     * @param array<string, mixed> $output File name, output mode, lists read (listRefs) and ad-hoc data (adHocData).
+     * @param array<string, mixed> $output File name, output mode, folder (targetPath), lists read (listRefs) and ad-hoc data (adHocData).
      *
      * @return array<string, mixed> The options.
      *
      * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+     * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
      */
     private function letterOptions(string $userId, array $output): array
     {
+        $destination = ['mode' => $output['mode']];
+        if (($output['targetPath'] ?? null) !== null && $output['targetPath'] !== '') {
+            $destination['targetPath'] = $output['targetPath'];
+        }
+
         return [
             'format'   => 'pdf',
             'userId'   => $userId,
             'filename' => $output['filename'],
-            'output'   => ['mode' => $output['mode']],
+            'output'   => $destination,
         ] + $this->listOptions(listRefs: $output['listRefs']) + self::adHocOptions(adHocData: ($output['adHocData'] ?? []));
 
     }//end letterOptions()

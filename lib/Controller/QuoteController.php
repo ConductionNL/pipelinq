@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\FilinqLetterAdapterInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Quote\QuoteRefusedException;
 use OCA\Pipelinq\Service\Quote\QuoteSender;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\Quote\QuoteSigningRequester;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -69,6 +70,7 @@ class QuoteController extends Controller {
 	 * @param CallerObjectReaderInterface  $reader       Reads the lead as the caller.
 	 * @param ObjectOwnerAccessPolicy      $accessPolicy Who may act on a lead.
 	 * @param QuoteSigningRequester        $signing      Sends a quote to the client to sign through filinq.
+	 * @param QuoteSettings|null           $settings     How many days a quote holds (Algemeen > Offertes).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -78,6 +80,7 @@ class QuoteController extends Controller {
 		private readonly CallerObjectReaderInterface $reader,
 		private readonly ObjectOwnerAccessPolicy $accessPolicy,
 		private readonly QuoteSigningRequester $signing,
+		private readonly ?QuoteSettings $settings=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -110,7 +113,11 @@ class QuoteController extends Controller {
 			return new JSONResponse(['message' => 'Missing required parameter: templateId'], Http::STATUS_BAD_REQUEST);
 		}
 
-		$validUntil = self::validUntil(value: (string) $this->request->getParam('validUntil', ''), today: new DateTimeImmutable('today'));
+		$validUntil = self::validUntil(
+			value: (string) $this->request->getParam('validUntil', ''),
+			today: new DateTimeImmutable('today'),
+			days: ($this->settings?->validDays() ?? self::DEFAULT_VALID_DAYS)
+		);
 		if ($validUntil === null) {
 			return new JSONResponse(['message' => 'validUntil must be a date (Y-m-d), today or later'], Http::STATUS_BAD_REQUEST);
 		}
@@ -295,19 +302,22 @@ class QuoteController extends Controller {
 	}//end leadOf()
 
 	/**
-	 * The last day a quote holds: the date asked for, or thirty days from today.
+	 * The last day a quote holds: the date asked for, or the admin's number
+	 * of days (thirty unless set) from today.
 	 *
 	 * @param string            $value The requested date, or ''.
 	 * @param DateTimeImmutable $today Today, at midnight.
+	 * @param int               $days  How many days a quote holds without a date.
 	 *
 	 * @return string|null The date as Y-m-d, or null when it is not a date or lies in the past.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
-	public static function validUntil(string $value, DateTimeImmutable $today): ?string {
+	public static function validUntil(string $value, DateTimeImmutable $today, int $days=self::DEFAULT_VALID_DAYS): ?string {
 		$value = trim($value);
 		if ($value === '') {
-			return $today->modify('+'.self::DEFAULT_VALID_DAYS.' days')->format('Y-m-d');
+			return $today->modify('+'.$days.' days')->format('Y-m-d');
 		}
 
 		$date = date_create_immutable_from_format(format: '!Y-m-d', datetime: $value);

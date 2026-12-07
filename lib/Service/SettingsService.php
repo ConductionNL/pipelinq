@@ -26,11 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
+use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\Export\ExportJobService;
 use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -331,6 +333,12 @@ class SettingsService implements SettingsServiceInterface {
 		// The relationship types an admin configured on Algemeen > Relatietypen,
 		// as a JSON list; empty = the shipped types (relationship-types-admin).
 		RelationshipTypes::CONFIG_KEY => '',
+		// The quote settings on Algemeen > Offertes (quote-settings-admin):
+		// number format, days a quote holds, default VAT class, PDF folder.
+		QuoteSettings::FORMAT_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FORMAT_KEY],
+		QuoteSettings::VALID_DAYS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VALID_DAYS_KEY],
+		QuoteSettings::VAT_CLASS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VAT_CLASS_KEY],
+		QuoteSettings::FOLDER_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FOLDER_KEY],
 		// First-party marketing-email open/click tracking
 		// (marketing-email-open-click-tracking) — off by default so today's
 		// provider-webhook-only render path is unchanged until an admin
@@ -460,6 +468,10 @@ class SettingsService implements SettingsServiceInterface {
 			}
 		}
 
+		// Read only: the counter the next quote gets, for the Offertes preview.
+		$quoteSettings = new QuoteSettings(appConfig: $this->appConfig);
+		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence(today: new DateTimeImmutable('today'));
+
 		return $config;
 	}//end getSettings()
 
@@ -478,6 +490,7 @@ class SettingsService implements SettingsServiceInterface {
 		$this->refuseAMatomoToken(data: $data);
 		$this->refuseAnExportThresholdOutOfRange(data: $data);
 		$this->refuseMalformedRelationshipTypes(data: $data);
+		$this->refuseBrokenQuoteSettings(data: $data);
 
 		$this->writePlainKeys(data: $data, keys: self::CONFIG_KEYS);
 		$this->writePlainKeys(data: $data, keys: array_keys(array: self::TUNABLE_DEFAULTS));
@@ -606,6 +619,29 @@ class SettingsService implements SettingsServiceInterface {
 
 		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
 	}//end refuseMalformedRelationshipTypes()
+
+	/**
+	 * Refuse quote settings that would break quotes (a number format without
+	 * the year and counter once each, days outside 1 to 365, an unknown VAT
+	 * class, a folder that is not a folder in Files), so the stored value
+	 * stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a quote setting cannot be stored.
+	 *
+	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
+	 */
+	private function refuseBrokenQuoteSettings(array $data): void {
+		$reason = QuoteSettings::refusal(data: $data);
+		if ($reason === null) {
+			return;
+		}
+
+		throw new UnexpectedValueException($reason);
+	}//end refuseBrokenQuoteSettings()
 
 	/**
 	 * Load settings by importing the register JSON via ConfigurationService.

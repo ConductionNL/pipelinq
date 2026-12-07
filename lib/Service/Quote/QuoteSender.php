@@ -376,7 +376,8 @@ class QuoteSender {
 	}//end filename()
 
 	/**
-	 * Have filinq render the quote and file a copy in the sender's Files.
+	 * Have filinq render the quote and file a copy in the sender's Files, in
+	 * the admin's PDF folder when one is set (Algemeen > Offertes).
 	 *
 	 * @param string                                                  $templateId The template.
 	 * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records it reads.
@@ -386,6 +387,8 @@ class QuoteSender {
 	 * @return SentQuote The rendered quote.
 	 *
 	 * @throws QuoteRefusedException When filinq cannot render it.
+	 *
+	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	private function render(string $templateId, array $dataRefs, array $adHocData, string $filename): SentQuote {
 		try {
@@ -394,7 +397,8 @@ class QuoteSender {
 				dataRefs: $dataRefs,
 				filename: $filename,
 				outputMode: 'both',
-				adHocData: $adHocData
+				adHocData: $adHocData,
+				targetPath: (new QuoteSettings(appConfig: $this->appConfig))->folderFor(year: (int) date('Y'))
 			);
 		} catch (RuntimeException $e) {
 			throw new QuoteRefusedException(

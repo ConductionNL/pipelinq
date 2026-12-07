@@ -90,12 +90,15 @@ interface FilinqLetterAdapterInterface {
 	 *                                                                            (filinq listRefs: register, schema, filter, as, order).
 	 * @param array<string, mixed>                                    $adHocData  Values the template reads beside the records
 	 *                                                                            (filinq adHocData, merged on top of them).
+	 * @param string|null                                             $targetPath The folder in the user's Files for the copy,
+	 *                                                                            relative; null leaves it to filinq.
 	 *
 	 * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
 	 *
 	 * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
 	 *
 	 * @spec openspec/specs/client-letters/spec.md#requirement-a-user-makes-a-letter-for-a-client-from-a-filinq-template-req-wlt-001
+	 * @spec openspec/changes/quote-settings-admin/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
 	 */
 	public function render(
 		string $templateId,
@@ -103,7 +106,8 @@ interface FilinqLetterAdapterInterface {
 		string $filename,
 		string $outputMode='both',
 		array $listRefs=[],
-		array $adHocData=[]
+		array $adHocData=[],
+		?string $targetPath=null
 	): array;
 
 	/**
