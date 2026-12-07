@@ -32,7 +32,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Pipelinq\Service\TouchpointService;
 /**
  * Contact, client and touchpoint for a lead a form submitted.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+ * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
  */
 class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 
@@ -71,7 +71,7 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 * @param TouchpointService $touchpoints The touchpoint log and its nonce guard.
 	 * @param SubmitterIdentity|null $identity Gives a created contact or client its Nextcloud contact.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function __construct(
 		private readonly SystemObjectStoreInterface $store,
@@ -90,7 +90,7 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * @return array<string, string> The properties to set; empty when there is nothing to add.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function partiesFor(array $lead): array {
 		$email = strtolower(trim((string)($lead['submitterEmail'] ?? '')));
@@ -207,7 +207,7 @@ class SubmittedLeadIntake implements SubmittedLeadIntakeInterface {
 	 *
 	 * @return bool True when a touchpoint was written.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
 	 */
 	public function recordTouchpoint(string $leadId, array $lead): bool {
 		$nonce = trim((string)($lead['nonce'] ?? ''));

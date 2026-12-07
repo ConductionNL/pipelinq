@@ -22,7 +22,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Register-scoped object access as the system account, access checks on.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+ * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
  */
 class SystemAccountObjectStore extends ListObjectStore implements SystemObjectStoreInterface {
 
@@ -50,7 +50,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 * @param LoggerInterface      $logger    Logger.
 	 * @param SystemServiceAccount $account   The account every call runs as.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
 	public function __construct(
 		ContainerInterface $container,
@@ -66,7 +66,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @return bool Always true.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
 	protected function rbac(): bool {
 		return true;
@@ -79,7 +79,7 @@ class SystemAccountObjectStore extends ListObjectStore implements SystemObjectSt
 	 *
 	 * @return mixed What the call returns.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/tasks.md#task-2.7
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-2.7
 	 */
 	protected function guarded(callable $call): mixed {
 		return $this->account->runAsSystem(operation: $call);

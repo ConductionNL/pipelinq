@@ -256,6 +256,8 @@ The system MUST support registering multiple contactmomenten at once for batch p
 
 The system MUST provide a unified inbox view that aggregates incoming contacts across channels.
 
+Messages that arrive without a form (mail, chat, social media, post) keep this inbox: nobody knows their destination until a person reads them, so they are outside decision 179 (decision 181, Q5). A website or Nextcloud Forms submit does not pass through this inbox; it creates the object its form names (see `website-enquiry-intake`).
+
 **Feature tier**: V1
 
 #### Scenario: Unified inbox displays pending contacts
@@ -284,8 +286,6 @@ The system MUST provide a unified inbox view that aggregates incoming contacts a
 - THEN the item MUST appear in Maria's personal inbox
 - AND it MUST be removed from the unassigned inbox view
 - AND Maria MUST receive a Nextcloud notification about the assignment
-
----
 
 ### Requirement: Contact Registration Timer
 

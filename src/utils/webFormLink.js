@@ -8,7 +8,7 @@
 // (WebFormBindingModal, WebFormPublishModal); a draft takes no submits.
 // There is no form builder (decision 179): the questions stay in Forms.
 //
-// @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+// @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
 
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -24,7 +24,7 @@ export const DESTINATIONS = [
 /**
  * A key a website form can carry, from its title: lowercase letters, digits and dashes, at most 100.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
  * @param {string} title The form's title.
  * @return {string} The key, '' when the title has no letter or digit.
  */
@@ -42,7 +42,7 @@ export function keyFromTitle(title) {
 /**
  * The draft website form a linked Forms form becomes: bound to it, into a ticket of the chosen type, channel website.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
  * @param {{formsForm: {id: number, title: string}, ticketType: string, title?: string, key?: string}} choice What the admin chose.
  * @return {object} The webForm body.
  */
@@ -61,7 +61,7 @@ export function draftWebForm(choice) {
 /**
  * The reader's Nextcloud Forms forms (owned and shared), each once, by title.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
  * @param {{get: (url: string, config: object) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [ocsUrl] Builds an OCS URL.
  * @return {Promise<Array<{id: number, title: string}>>} The forms; empty when Forms does not answer.
@@ -85,7 +85,7 @@ export async function readFormsForms(http = axios, ocsUrl = generateOcsUrl) {
 /**
  * Save the draft website form, and answer the address of its page.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
  * @param {object} body The webForm body.
  * @param {{post: (url: string, body: object) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [url] Builds an app URL.

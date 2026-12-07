@@ -8,7 +8,7 @@
 // `mapping.fields` ({ field: <question id>, property }) and keeps its fixed
 // values; the server checks the binding again on save.
 //
-// @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+// @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
 
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
@@ -33,7 +33,7 @@ const TYPES = {
 /**
  * A question's type and whether it is required, as the board writes it under the question: "long text, required".
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {{type?: string, required?: boolean}} question The question.
  * @return {string} The line.
  */
@@ -58,7 +58,7 @@ function typeName(type) {
 /**
  * The rows of the binding: each question with the field it fills ('' when none), then each linked question that is gone.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {Array<{id: string, text: string, type: string, required: boolean}>} questions The form's questions.
  * @param {object} mapping The form's mapping.
  * @return {Array<{questionId: string, text: string, line: string, property: string, unknown: boolean}>} The rows.
@@ -85,7 +85,7 @@ export function bindingRows(questions, mapping) {
 /**
  * The form's mapping with the rows' links as its fields; the fixed values and each field's other settings stay.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {Array<{questionId: string, property: string}>} rows The rows that stay.
  * @param {object} mapping The form's mapping as it was.
  * @return {object} The mapping to save.
@@ -103,7 +103,7 @@ export function bindingMapping(rows, mapping) {
 /**
  * The destination fields a question can be linked to, "Not linked" first.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {Array<{name: string, title: string, required: boolean}>|null} properties The destination's properties.
  * @return {Array<{id: string, label: string}>} The options.
  */
@@ -120,7 +120,7 @@ export function propertyOptions(properties) {
 /**
  * Read what the binding screen offers for a form: its Forms questions and its destination's properties.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {object} form The webForm.
  * @param {{get: (url: string, config: object) => Promise<object>}} [http] The HTTP client.
  * @param {(path: string) => string} [url] Builds an app URL.
@@ -140,7 +140,7 @@ export async function loadBindingOptions(form, http = axios, url = generateUrl) 
 /**
  * Save the binding as the form's mapping and say so; the server checks it again.
  *
- * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+ * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  * @param {string} formId The webForm's id.
  * @param {object} mapping The mapping to save.
  * @param {{patch: (url: string, body: object) => Promise<object>}} [http] The HTTP client.

@@ -8,7 +8,7 @@
   - page, where the questions are linked and the form is published. The logic
   - lives in utils/webFormLink.js.
   -
-  - @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+  - @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
   -->
 <template>
 	<CnDialog
@@ -75,12 +75,12 @@ export default {
 	},
 
 	computed: {
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
 		destinations() {
 			return DESTINATIONS.map((entry) => ({ id: entry.id, label: entry.label() }))
 		},
 
-		/** @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
+		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form */
 		canCreate() {
 			return this.formsForm !== null && this.title.trim() !== '' && keyFromTitle(this.key) !== '' && !this.creating
 		},
@@ -89,7 +89,7 @@ export default {
 	/**
 	 * Read the reader's Forms forms.
 	 *
-	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
@@ -101,7 +101,7 @@ export default {
 		/**
 		 * Pick a Forms form; its title becomes the name and the key until they are typed over.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
 		 * @param {{id: number, title: string}|null} form The picked form.
 		 * @return {void}
 		 */
@@ -119,7 +119,7 @@ export default {
 		/**
 		 * Save the draft website form and open its page.
 		 *
-		 * @spec openspec/changes/website-forms-submit-into-tickets/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
+		 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-a-form-from-nextcloud-forms-as-a-draft-website-form
 		 * @return {Promise<void>}
 		 */
 		async create() {
