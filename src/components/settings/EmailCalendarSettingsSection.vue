@@ -86,6 +86,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppSettingsSection,
@@ -132,7 +133,7 @@ export default {
 			const when = new Date(this.status.lastRunAt)
 			return Number.isNaN(when.getTime())
 				? this.status.lastRunAt
-				: when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+				: when.toLocaleString(getLanguage(), { dateStyle: 'medium', timeStyle: 'short' })
 		},
 	},
 

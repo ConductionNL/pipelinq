@@ -102,6 +102,7 @@ kept out of it. Each channel gets its own line.
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { fetchResponseRate } from '../../services/satisfactionApi.js'
 
@@ -191,7 +192,7 @@ export default {
 		 */
 		percent(rate) {
 			return (
-				(Number(rate) || 0).toLocaleString(undefined, {
+				(Number(rate) || 0).toLocaleString(getLanguage(), {
 					maximumFractionDigits: 1,
 				}) + '%'
 			)

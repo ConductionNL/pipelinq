@@ -49,6 +49,7 @@
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import { jsonRequestHeaders } from '../services/requestHeaders.js'
@@ -190,7 +191,7 @@ export default {
 				return n('pipelinq', '%n hour ago', '%n hours ago', hours)
 			}
 			// Otherwise show date
-			return date.toLocaleDateString(undefined, {
+			return date.toLocaleDateString(getLanguage(), {
 				year: 'numeric',
 				month: 'short',
 				day: 'numeric',

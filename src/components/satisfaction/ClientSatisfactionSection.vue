@@ -61,6 +61,7 @@ nobody has surveyed gets a sentence saying so.
 </template>
 
 <script>
+import { getLanguage } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { fetchClientSatisfaction } from '../../services/satisfactionApi.js'
 import { sectionObjectId } from '../../utils/sectionContext.js'
@@ -179,7 +180,7 @@ export default {
 			if (value === null || value === undefined) {
 				return '-'
 			}
-			return Number(value).toLocaleString(undefined, {
+			return Number(value).toLocaleString(getLanguage(), {
 				maximumFractionDigits: 1,
 			})
 		},

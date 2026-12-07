@@ -106,7 +106,7 @@ v-for="booking in booked"
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
 import { fetchBookedThroughLink, fetchBookingLink, fetchBookingLinkChoices, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
 
@@ -239,7 +239,7 @@ export default {
 			if (Number.isNaN(moment.getTime())) {
 				return start
 			}
-			return moment.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return moment.toLocaleString(getLanguage(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 		},
 
 		/**

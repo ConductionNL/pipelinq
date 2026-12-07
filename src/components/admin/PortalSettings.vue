@@ -365,7 +365,7 @@
 
 <script>
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { getLanguage, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcActionButton,
@@ -691,11 +691,11 @@ export default {
 			if (!iso || Number.isNaN(date.getTime())) {
 				return iso || ''
 			}
-			const time = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+			const time = date.toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' })
 			if (date.toDateString() === new Date().toDateString()) {
 				return t('pipelinq', 'today {time}', { time })
 			}
-			return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + time
+			return date.toLocaleDateString(getLanguage(), { day: 'numeric', month: 'short' }) + ' ' + time
 		},
 
 		/**
