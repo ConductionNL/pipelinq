@@ -11336,6 +11336,12 @@
         "One click; no signing in.": "One click; no signing in.",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.",
         "Names no list and no address; the public pages give nothing away.": "Names no list and no address; the public pages give nothing away.",
-        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "From now on you receive %s. You can unsubscribe through the link at the bottom of every message."
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.",
+        "What an attendee gets": "What an attendee gets",
+        "Your registration for {title} is cancelled. Thank you for letting us know.": "Your registration for {title} is cancelled. Thank you for letting us know.",
+        "The first on the waiting list then gets the place and a mail.": "The first on the waiting list then gets the place and a mail.",
+        "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.": "Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.",
+        "A reminder with the same link follows on {when}.": "A reminder with the same link follows on {when}.",
+        "A reminder with the same link follows 24 hours before the start.": "A reminder with the same link follows 24 hours before the start."
     }
 }
