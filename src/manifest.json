@@ -12925,7 +12925,7 @@
 		},
 		{
 			"id": "ChannelAnalyticsView",
-			"_note": "Cross-channel comparison as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the cross-channel comparison table (total / FCR / SLA per channel, colour-keyed) lives entirely in one kind:'section' bodyWidget (ChannelComparisonSection). Two pageFilters drive it: period (today/week/month -> @page.period, resolved to from/to server-side by ReportingController) and granularity (daily/weekly -> @page.granularity); the section reads both via @workspace.* and self-fetches /api/rapportage/channels + /api/rapportage/sla.",
+			"_note": "Cross-channel comparison as a declarative type:dashboard page (pipelinq-dashboards-declarative). It has no headline KPI cards — the board's two surfaces are kind:'section' bodyWidgets: contacts per channel over time (ChannelTrendSection, the `trend` of the channels report) and the comparison table with the change against the period before (ChannelComparisonSection, its `perChannel`). Two pageFilters drive them: period (today/week/month -> @page.period, resolved to from/to server-side by ReportingController) and granularity (daily/weekly/monthly -> @page.granularity); both sections read them via @workspace.* and self-fetch /api/rapportage/channels.",
 			"route": "/rapportage/channels",
 			"type": "dashboard",
 			"title": "Channel analytics",
@@ -12950,11 +12950,21 @@
 						"default": "daily",
 						"options": [
 							{ "value": "daily", "label": "Daily" },
-							{ "value": "weekly", "label": "Weekly" }
+							{ "value": "weekly", "label": "Weekly" },
+							{ "value": "monthly", "label": "Monthly" }
 						]
 					}
 				],
 				"bodyWidgets": [
+					{
+						"id": "channel-trend",
+						"component": "ChannelTrendSection",
+						"placement": "before-grid",
+						"props": {
+							"period": "@workspace.period",
+							"granularity": "@workspace.granularity"
+						}
+					},
 					{
 						"id": "channel-comparison",
 						"component": "ChannelComparisonSection",

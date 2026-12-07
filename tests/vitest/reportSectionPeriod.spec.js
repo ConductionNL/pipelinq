@@ -3,8 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The three report sections read their period (and the comparison its
- * granularity) from the prop, else the workspace, else their default; they
+ * The three report sections read their period from the prop, else the
+ * workspace, else their default; they
  * load on mount and again when the period changes, and colour each channel
  * the same way.
  */
@@ -82,14 +82,10 @@ describe('the report sections', () => {
 			expect(sectionCtx(section, { period: '', cnSectionContext: { workspace: null } }).effectivePeriod).toBe(fallback)
 			expect(sectionCtx(section, { period: '', cnSectionContext: null }).effectivePeriod).toBe(fallback)
 		}
-		const comparison = sections.comparison
-		expect(sectionCtx(comparison, { granularity: 'weekly', cnSectionContext: null }).effectiveGranularity).toBe('weekly')
-		expect(sectionCtx(comparison, { granularity: '', cnSectionContext: { workspace: { granularity: 'monthly' } } }).effectiveGranularity).toBe('monthly')
-		expect(sectionCtx(comparison, { granularity: '', cnSectionContext: null }).effectiveGranularity).toBe('daily')
 	})
 
-	it('load on mount and when the period (or granularity) changes', () => {
-		for (const [name, watched] of [['agents', ['effectivePeriod']], ['distribution', ['effectivePeriod']], ['comparison', ['effectivePeriod', 'effectiveGranularity']]]) {
+	it('load on mount and when the period changes', () => {
+		for (const [name, watched] of [['agents', ['effectivePeriod']], ['distribution', ['effectivePeriod']], ['comparison', ['effectivePeriod']]]) {
 			const section = sections[name]
 			const ctx = sectionCtx(section, {})
 			mountedHooks(section).forEach((hook) => hook.call(ctx))

@@ -291,4 +291,118 @@ class ReportingServiceTest extends TestCase {
 
 		$this->assertTrue($result);
 	}//end testSetSlaTargetAcceptsValidChannelAndMetric()
+
+	/**
+	 * A service whose contactmoment tickets are the given ones.
+	 *
+	 * @param array<int, array<string, mixed>> $tickets The ticket data.
+	 *
+	 * @return ReportingService
+	 */
+	private function serviceWithTickets(array $tickets): ReportingService {
+		$ticketService = $this->createMock(TicketService::class);
+		$ticketService->method('findByType')->willReturn($tickets);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default): string => $default);
+
+		return new ReportingService($appConfig, $this->logger, $ticketService);
+	}//end serviceWithTickets()
+
+	/**
+	 * The channel comparison counts real figures per channel: `phone` and
+	 * `telefoon` are one channel, FCR is the resolved share, SLA compliance is
+	 * measured (not the target) and the handling time is averaged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function testChannelComparisonCountsRealFiguresPerChannel(): void {
+		$service = $this->serviceWithTickets([
+			['occurredAt' => '2026-11-10T09:00:00Z', 'channel' => 'telefoon', 'outcome' => 'resolved', 'duration' => 'PT4M', 'channelMetadata' => ['waitTime' => 20]],
+			['occurredAt' => '2026-11-11T09:00:00Z', 'channel' => 'phone', 'outcome' => 'referred', 'duration' => 'PT6M', 'channelMetadata' => ['waitTime' => 60]],
+			['occurredAt' => '2026-11-12T09:00:00Z', 'channel' => ' Telefoon ', 'outcome' => 'resolved', 'duration' => 'PT5M', 'channelMetadata' => ['waitTime' => 10]],
+			['occurredAt' => '2026-11-12T10:00:00Z', 'channel' => 'E-mail', 'outcome' => 'resolved', 'duration' => 'PT10M', 'channelMetadata' => ['responseTimeHours' => 2]],
+		]);
+
+		$rows = $service->getChannelComparison('2026-11-01', '2026-11-30');
+
+		$this->assertSame(['telefoon', 'email'], array_keys($rows));
+		$this->assertSame(3, $rows['telefoon']['total']);
+		$this->assertSame(75.0, $rows['telefoon']['share']);
+		$this->assertSame(66.7, $rows['telefoon']['fcrRate']);
+		$this->assertSame('5:00', $rows['telefoon']['avgHandlingTime']);
+		$this->assertSame(300, $rows['telefoon']['avgHandlingSeconds']);
+		$this->assertSame(66.7, $rows['telefoon']['slaCompliance']);
+		$this->assertSame(90.0, $rows['telefoon']['slaTarget']);
+		$this->assertSame('red', $rows['telefoon']['slaStatus']);
+		$this->assertSame(100.0, $rows['email']['slaCompliance']);
+		$this->assertNull($rows['telefoon']['previous']);
+	}//end testChannelComparisonCountsRealFiguresPerChannel()
+
+	/**
+	 * Each row carries the same figures for the equally long window before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function testChannelComparisonCarriesThePreviousWindow(): void {
+		$service = $this->serviceWithTickets([
+			['occurredAt' => '2026-11-05T09:00:00Z', 'channel' => 'balie', 'outcome' => 'resolved', 'duration' => 'PT6M'],
+			['occurredAt' => '2026-10-20T09:00:00Z', 'channel' => 'balie', 'outcome' => 'referred', 'duration' => 'PT8M'],
+			['occurredAt' => '2026-10-21T09:00:00Z', 'channel' => 'desk', 'outcome' => 'resolved', 'duration' => 'PT4M'],
+			['occurredAt' => '2026-09-30T09:00:00Z', 'channel' => 'balie', 'outcome' => 'resolved', 'duration' => 'PT1M'],
+		]);
+
+		$rows = $service->getChannelComparison('2026-11-01', '2026-11-30');
+
+		$this->assertSame(1, $rows['balie']['total']);
+		$this->assertSame(2, $rows['balie']['previous']['total']);
+		$this->assertSame(50.0, $rows['balie']['previous']['fcrRate']);
+		$this->assertSame('6:00', $rows['balie']['previous']['avgHandlingTime']);
+	}//end testChannelComparisonCarriesThePreviousWindow()
+
+	/**
+	 * A report counts every spelling of a channel under one code.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function testChannelCodeFoldsAliases(): void {
+		$this->assertSame('telefoon', ReportingService::channelCode('phone'));
+		$this->assertSame('email', ReportingService::channelCode(' E-Mail '));
+		$this->assertSame('balie', ReportingService::channelCode('loket'));
+		$this->assertSame('whatsapp', ReportingService::channelCode('WhatsApp'));
+		$this->assertSame('unknown', ReportingService::channelCode(null));
+		$this->assertSame('unknown', ReportingService::channelCode('  '));
+	}//end testChannelCodeFoldsAliases()
+
+	/**
+	 * The trend counts per day, ISO week or month, and a week key is padded so
+	 * the chart's periods sort in order.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function testChannelTrendCountsPerGranularity(): void {
+		$tickets = [
+			['occurredAt' => '2026-02-03T09:00:00Z', 'channel' => 'telefoon'],
+			['occurredAt' => '2026-02-03T15:00:00Z', 'channel' => 'phone'],
+			['occurredAt' => '2026-11-05T09:00:00Z', 'channel' => 'telefoon'],
+			['occurredAt' => '2026-11-06T09:00:00Z', 'channel' => 'email'],
+		];
+
+		$daily = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31');
+		$this->assertSame(['2026-02-03' => 2, '2026-11-05' => 1], $daily['telefoon']);
+
+		$weekly = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31', 'weekly');
+		$this->assertSame(['2026-W06' => 2, '2026-W45' => 1], $weekly['telefoon']);
+
+		$monthly = $this->serviceWithTickets($tickets)->getChannelTrend('2026-01-01', '2026-12-31', 'monthly');
+		$this->assertSame(['2026-02' => 2, '2026-11' => 1], $monthly['telefoon']);
+		$this->assertSame(['2026-11' => 1], $monthly['email']);
+	}//end testChannelTrendCountsPerGranularity()
 }//end class

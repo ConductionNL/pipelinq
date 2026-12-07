@@ -226,6 +226,7 @@ const PosTransactionTotalsWidget = lazyComponent(() => import('./components/pos/
 const ZReportBookkeepingWidget = lazyComponent(() => import('./components/pos/ZReportBookkeepingWidget.vue'), 'ZReportBookkeepingWidget')
 const AgentPerformanceSection = lazyComponent(() => import('./components/rapportage/AgentPerformanceSection.vue'), 'AgentPerformanceSection')
 const ChannelComparisonSection = lazyComponent(() => import('./components/rapportage/ChannelComparisonSection.vue'), 'ChannelComparisonSection')
+const ChannelTrendSection = lazyComponent(() => import('./components/rapportage/ChannelTrendSection.vue'), 'ChannelTrendSection')
 const ChannelDistributionSection = lazyComponent(() => import('./components/rapportage/ChannelDistributionSection.vue'), 'ChannelDistributionSection')
 const LeadAnalyticsSection = lazyComponent(() => import('./components/rapportage/LeadAnalyticsSection.vue'), 'LeadAnalyticsSection')
 const ResidentViewSection = lazyComponent(() => import('./components/ResidentViewSection.vue'), 'ResidentViewSection')
@@ -408,7 +409,12 @@ const registry = {
 	ChannelComparisonSection: {
 		kind: 'section',
 		component: ChannelComparisonSection,
-		_note: 'In-body per-channel comparison table (total/FCR/SLA with colour dots) for the declarative ChannelAnalyticsView dashboard (no headline KPIs). Reads @workspace.period + @workspace.granularity and self-fetches /api/rapportage/channels + /api/rapportage/sla.',
+		_note: "In-body per-channel comparison table for the declarative ChannelAnalyticsView dashboard (no headline KPIs): contacts, handling time, resolved first time, SLA met and share, each against the period before. Reads @workspace.period and self-fetches the perChannel of /api/rapportage/channels.",
+	},
+	ChannelTrendSection: {
+		kind: 'section',
+		component: ChannelTrendSection,
+		_note: "In-body line chart of contacts per channel over time for the same dashboard (board PqChannelAnalysis 'Contacten per kanaal'). Reads @workspace.period + @workspace.granularity and self-fetches the trend of /api/rapportage/channels.",
 	},
 	AgentPerformanceSection: {
 		kind: 'section',

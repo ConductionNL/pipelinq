@@ -33,7 +33,7 @@ vi.mock('@nextcloud/vue', () => ({
 	},
 }))
 
-globalThis.t = (app, text) => text
+globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => String(vars[key] ?? whole))
 const mountOptions = (props = {}) => ({ props, global: { mocks: { t: globalThis.t } } })
 
 const { default: ChannelComparisonSection } = await import('../../src/components/rapportage/ChannelComparisonSection.vue')
@@ -65,39 +65,60 @@ beforeEach(() => {
 })
 
 describe('ChannelComparisonSection', () => {
-	it('asks for the period and granularity and reads the SLA targets', async () => {
-		serve({ [CHANNELS]: { distribution: {} }, [SLA]: { targets: {} } })
+	it('asks the channels report for the period', async () => {
+		serve({ [CHANNELS]: { perChannel: {} } })
 		mount(ChannelComparisonSection, mountOptions({ period: 'week', granularity: 'hourly' }))
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'week', granularity: 'hourly' } })
-		expect(axiosMock.get).toHaveBeenCalledWith(SLA)
+		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'week' } })
+		expect(axiosMock.get).not.toHaveBeenCalledWith(SLA)
 	})
 
-	it('renders one row per channel with its own or the default SLA target', async () => {
+	it('renders the measured figures per channel, busiest first, with the change against the period before', async () => {
 		serve({
-			[CHANNELS]: { distribution: { telefoon: 12, email: 0, fax: 3 } },
-			[SLA]: { targets: { telefoon: { target_percent: 80 } } },
+			[CHANNELS]: {
+				perChannel: {
+					fax: { total: 3, share: 10, fcrRate: 0, avgHandlingTime: '1:00', avgHandlingSeconds: 60, slaCompliance: 100, slaStatus: 'green', previous: null },
+					telefoon: { total: 27, share: 90, fcrRate: 70, avgHandlingTime: '4:30', avgHandlingSeconds: 270, slaCompliance: 81.5, slaStatus: 'red', previous: { total: 30, share: 80, fcrRate: 60, avgHandlingSeconds: 300, slaCompliance: 90 } },
+				},
+			},
 		})
 		const wrapper = mount(ChannelComparisonSection, mountOptions())
 		await flushPromises()
 
 		const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
 		expect(rows).toEqual([
-			['telefoon', '12', '0%', '80%'],
-			['email', '0', '0%', '0%'],
-			['fax', '3', '0%', '90%'],
+			['Phone', '27 ▼ 10%', '4:30 ▼ 0:30', '70% ▲ 10%', '81.5% ▼ 8%', '90%, was 80%'],
+			['fax', '3', '1:00', '0%', '100%', '10%'],
 		])
-		expect(wrapper.vm.channelRows.map((r) => r.slaStatus)).toEqual(['green', 'red', 'green'])
-		const sla = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[3].classes())
-		expect(sla[0]).toContain('channel-comparison__sla--green')
-		expect(sla[1]).toContain('channel-comparison__sla--red')
+		const sla = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[4].classes())
+		expect(sla[0]).toContain('channel-comparison__sla--red')
+		expect(sla[1]).toContain('channel-comparison__sla--green')
+		expect(wrapper.findAll('tbody tr')[0].classes()).toContain('channel-comparison__row--shifted')
 		expect(wrapper.find('.channel-comparison__dot').attributes('style')).toContain('background: rgb(76, 132, 219)')
-		expect(wrapper.vm.channelRows[2].color).toBe('#95a5a6')
+		expect(wrapper.vm.channelRows[1].color).toBe('#95a5a6')
 	})
 
-	it('treats missing distribution and targets as no channels', async () => {
-		serve({ [CHANNELS]: {}, [SLA]: {} })
+	it('sorts on a column header, and again the other way', async () => {
+		serve({
+			[CHANNELS]: {
+				perChannel: {
+					telefoon: { total: 27, share: 90, fcrRate: 70, slaCompliance: 80 },
+					email: { total: 3, share: 10, fcrRate: 90, slaCompliance: 95 },
+				},
+			},
+		})
+		const wrapper = mount(ChannelComparisonSection, mountOptions())
+		await flushPromises()
+
+		await wrapper.find('[data-testid="channel-sort-fcrRate"]').trigger('click')
+		expect(wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid'))).toEqual(['channel-row-email', 'channel-row-telefoon'])
+		await wrapper.find('[data-testid="channel-sort-fcrRate"]').trigger('click')
+		expect(wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid'))).toEqual(['channel-row-telefoon', 'channel-row-email'])
+	})
+
+	it('treats a missing perChannel as no channels', async () => {
+		serve({ [CHANNELS]: {} })
 		const wrapper = mount(ChannelComparisonSection, mountOptions())
 		await flushPromises()
 
@@ -105,8 +126,8 @@ describe('ChannelComparisonSection', () => {
 		expect(wrapper.find('table').exists()).toBe(false)
 	})
 
-	it('shows the empty state when either fetch fails, and stops loading', async () => {
-		serve({ [CHANNELS]: { distribution: { telefoon: 1 } }, [SLA]: new Error('500') })
+	it('shows the empty state when the fetch fails, and stops loading', async () => {
+		serve({ [CHANNELS]: new Error('500') })
 		const wrapper = mount(ChannelComparisonSection, mountOptions())
 		await wrapper.vm.$nextTick()
 		expect(wrapper.find('.loading-stub').exists()).toBe(true)
@@ -115,18 +136,6 @@ describe('ChannelComparisonSection', () => {
 		expect(wrapper.vm.loading).toBe(false)
 		expect(wrapper.vm.channelRows).toEqual([])
 		expect(wrapper.find('.channel-comparison__empty').exists()).toBe(true)
-	})
-
-	it('refetches when the granularity changes', async () => {
-		serve({ [CHANNELS]: { distribution: {} }, [SLA]: {} })
-		const wrapper = mount(ChannelComparisonSection, mountOptions())
-		await flushPromises()
-		axiosMock.get.mockClear()
-
-		await wrapper.setProps({ granularity: 'weekly' })
-		await flushPromises()
-
-		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'month', granularity: 'weekly' } })
 	})
 })
 

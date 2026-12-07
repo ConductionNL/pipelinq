@@ -83,6 +83,21 @@ interface ReportingServiceInterface {
 	public function getChannelDistribution(string $from, string $to): array;
 
 	/**
+	 * Per channel: contacts, share, first-contact resolution, average handling
+	 * time and SLA compliance against the channel's target, each with the
+	 * same figures for the equally long window before (`previous`).
+	 *
+	 * @param string $from ISO 8601 start date.
+	 * @param string $to   ISO 8601 end date.
+	 *
+	 * @return array<string, array<string, mixed>> Per channel: total, share, fcrRate, avgHandlingTime,
+	 *     avgHandlingSeconds, slaCompliance, slaTarget, slaStatus and previous (the same figures or null).
+	 *
+	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
+	 */
+	public function getChannelComparison(string $from, string $to): array;
+
+	/**
 	 * Get channel trend data for the given date range.
 	 *
 	 * Returns daily or weekly contact counts per channel as time-series data.
