@@ -5798,6 +5798,7 @@
 								"marketingConsent",
 								"doNotContact"
 							],
+							"hideEmpty": true,
 							"collapsedFields": 11
 						}
 					},
@@ -5828,7 +5829,11 @@
 								},
 								{
 									"key": "value",
-									"label": "Value"
+									"label": "Value",
+									"formatter": "currency",
+									"formatterOptions": {
+										"decimals": 0
+									}
 								},
 								{
 									"key": "winProbability",
