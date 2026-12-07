@@ -513,19 +513,13 @@
         "Operation failed": "Bewerking mislukt",
         "Insufficient permissions": "Onvoldoende rechten",
         "That does not look like an email address": "Dat lijkt geen e-mailadres",
-        "Check your inbox. We sent you a link to confirm.": "Kijk in uw inbox. We hebben u een link gestuurd om te bevestigen.",
-        "You are subscribed": "U bent aangemeld",
-        "You will receive %s from now on. Every message carries a link to stop.": "U ontvangt vanaf nu %s. Elk bericht bevat een link om te stoppen.",
-        "Unsubscribe me": "Meld mij af",
         "Also stop every other list from this sender": "Stop ook alle andere lijsten van deze afzender",
         "Unsubscribe": "Afmelden",
         "Unsubscribe from %s": "Afmelden voor %s",
-        "You are about to stop receiving this list. Nothing has changed yet.": "U staat op het punt deze lijst niet meer te ontvangen. Er is nog niets veranderd.",
         "You are unsubscribed. You will not hear from this list again.": "U bent afgemeld. U hoort niet meer van deze lijst.",
         "Your choices are saved.": "Uw keuzes zijn opgeslagen.",
         "Link expired": "Link verlopen",
         "This link no longer works": "Deze link werkt niet meer",
-        "It may have been used already, or it may be too old. Ask for a new one from any message you received.": "Hij is misschien al gebruikt, of te oud. Vraag een nieuwe aan via een bericht dat u hebt ontvangen.",
         "Account not found": "Account niet gevonden",
         "Gift card not found": "Cadeaukaart niet gevonden",
         "initialBalance must be a positive amount": "initialBalance moet een positief bedrag zijn",
@@ -636,6 +630,12 @@
         "unsubscribed": "afgemeld",
         "Booking not found": "Boeking niet gevonden",
         "CRM figures": "CRM-cijfers",
-        "national": "nationaal"
+        "national": "nationaal",
+        "We have sent a confirmation mail to the address you entered. Click the link in it to complete your sign-up.": "We hebben een bevestigingsmail gestuurd naar het adres dat je invulde. Klik op de link om je aanmelding af te ronden.",
+        "Your sign-up is confirmed": "Je aanmelding is bevestigd",
+        "Do you no longer want to receive messages from this list?": "Wil je geen berichten van deze lijst meer ontvangen?",
+        "Yes, unsubscribe me": "Ja, meld me af",
+        "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "De link is verlopen of ongeldig. Vraag een nieuwe aan via het aanmeldformulier, of gebruik de link uit een recenter bericht.",
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht."
     }
 }

@@ -11087,6 +11087,7 @@ OC.L10N.register(
         "One click; no signing in.": "Eén klik; geen inloggen.",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "De link is verlopen of ongeldig. Vraag een nieuwe aan via het aanmeldformulier, of gebruik de link uit een recenter bericht.",
         "Names no list and no address; the public pages give nothing away.": "Noemt geen lijst en geen adres; de openbare pagina's verraden niets.",
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht.",
         "What an attendee gets": "Wat een deelnemer krijgt",
         "Your registration for {title} is cancelled. Thank you for letting us know.": "Je aanmelding voor {title} is geannuleerd. Bedankt dat je het laat weten.",
         "The first on the waiting list then gets the place and a mail.": "De eerste op de wachtlijst krijgt dan de plek en een mail.",
