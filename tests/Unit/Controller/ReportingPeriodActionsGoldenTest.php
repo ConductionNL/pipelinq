@@ -71,7 +71,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 	public function testEveryPeriodReportAnswersExactly(): void {
 		$reports = [
 			'getKpis' => [['getKpis'], ['kpi' => 1]],
-			'getChannels' => [['getChannelDistribution', 'getChannelTrend'], ['distribution' => ['d'], 'trend' => ['t']]],
+			'getChannels' => [['getChannelDistribution', 'getChannelTrend', 'getChannelComparison'], ['distribution' => ['d'], 'trend' => ['t'], 'perChannel' => ['c']]],
 			'getAgents' => [['getAgentPerformance'], ['agents' => ['a']]],
 		];
 		foreach ($reports as $action => [$serviceMethods, $okBody]) {
@@ -111,6 +111,7 @@ final class ReportingPeriodActionsGoldenTest extends TestCase {
 			'getKpis' => ['kpi' => 1],
 			'getChannelDistribution' => ['d'],
 			'getChannelTrend' => ['t'],
+			'getChannelComparison' => ['c'],
 			'getAgentPerformance' => ['a'],
 		];
 		foreach ($answers as $method => $answer) {

@@ -90,7 +90,8 @@ interface ReportingServiceInterface {
 	 * @param string $from ISO 8601 start date.
 	 * @param string $to   ISO 8601 end date.
 	 *
-	 * @return array<string, array{total: int, share: float, fcrRate: float, avgHandlingTime: string, avgHandlingSeconds: int, slaCompliance: float, slaTarget: float, slaStatus: string, previous: array<string, mixed>|null}>
+	 * @return array<string, array<string, mixed>> Per channel: total, share, fcrRate, avgHandlingTime,
+	 *     avgHandlingSeconds, slaCompliance, slaTarget, slaStatus and previous (the same figures or null).
 	 *
 	 * @spec openspec/specs/contactmomenten-rapportage/spec.md#requirement-channel-analytics
 	 */
