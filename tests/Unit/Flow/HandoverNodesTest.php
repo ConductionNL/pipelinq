@@ -191,4 +191,32 @@ class HandoverNodesTest extends TestCase {
 		$refused = new ConvertTicketToWooRequestNode($conversion, $tickets, $this->privilege(privileged: false), $l10n, $urls);
 		self::assertSame('Only a CRM colleague can turn a question into a Woo request.', $this->failure(fn () => $refused->execute($call)));
 	}//end testWooRequestConvertsAndFailsWithTheStatus()
+	/**
+	 * The Woo request node describes itself to the flow editor, in both the
+	 * admin and the user scope, and accepts any configuration.
+	 *
+	 * @return void
+	 */
+	public function testWooRequestNodeDescribesItself(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
+		$node = new ConvertTicketToWooRequestNode(
+			$this->createMock(WooRequestConversionServiceInterface::class),
+			$this->createMock(MainRegisterReaderInterface::class),
+			$this->privilege(),
+			$l10n,
+			$urls
+		);
+
+		self::assertSame('pipelinq.convert-to-woo-request', $node->getId());
+		self::assertSame('Turn a question into a Woo request', $node->getDisplayName());
+		self::assertStringStartsWith('Start a Woo request in the case app', $node->getDescription());
+		self::assertSame('/core/img/actions/external.svg', $node->getIcon());
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_ADMIN));
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_USER));
+		self::assertFalse($node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+	}//end testWooRequestNodeDescribesItself()
 }//end class

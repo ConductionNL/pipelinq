@@ -577,6 +577,125 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testListRowsCarryTheContactsName()
 
 	/**
+	 * Peeking at an unsubscribe link names the list and the state, and
+	 * changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testPeekUnsubscribeTokenNamesTheListWithoutClosing(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$peek = $this->service->peekUnsubscribeToken(token: $token);
+
+		$this->assertSame('confirmed', $peek['state']);
+		$this->assertSame('List-news', $peek['list']['name']);
+		$this->assertArrayNotHasKey('senderEmail', $peek['list']);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+		$this->assertSame([], $this->withdrawals);
+	}//end testPeekUnsubscribeTokenNamesTheListWithoutClosing()
+
+	/**
+	 * A peek answers null for a bad token and for a membership whose list is gone.
+	 *
+	 * @return void
+	 */
+	public function testPeekUnsubscribeTokenIsNullForBadTokenOrMissingList(): void {
+		$this->assertNull($this->service->peekUnsubscribeToken(token: 'not-a-token'));
+
+		$id = $this->seedConfirmed(listId: 'list-gone', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$this->assertNull($this->service->peekUnsubscribeToken(token: $token));
+	}//end testPeekUnsubscribeTokenIsNullForBadTokenOrMissingList()
+
+	/**
+	 * An unsigned or tampered unsubscribe token is invalid and closes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeByTokenRefusesAnInvalidToken(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$result = $this->service->unsubscribeByToken(token: $token . 'x');
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $result);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+	}//end testUnsubscribeByTokenRefusesAnInvalidToken()
+
+	/**
+	 * A membership in a state with no unsubscribe transition is not closed.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeByTokenRefusesAStateThatCannotTransition(): void {
+		$id = $this->seedSubscription(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl', state: 'erased');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $this->service->unsubscribeByToken(token: $token));
+		$this->assertSame('erased', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+		$this->assertSame([], $this->withdrawals);
+	}//end testUnsubscribeByTokenRefusesAStateThatCannotTransition()
+
+	/**
+	 * A refused write leaves the membership open and records no withdrawal.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeRecordsNoWithdrawalWhenTheWriteFails(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+		$this->store->failSaves = true;
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $this->service->unsubscribeByToken(token: $token));
+		$this->assertSame([], $this->withdrawals);
+	}//end testUnsubscribeRecordsNoWithdrawalWhenTheWriteFails()
+
+	/**
+	 * Unsubscribing from one list closes that membership only, and reports
+	 * false when the contact holds none there.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeFromListClosesOnlyThatList(): void {
+		$news = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$updates = $this->seedConfirmed(listId: 'list-updates', contactId: 'contact-1', email: 'p@a.nl');
+
+		$this->assertTrue($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-1', reason: 'too many'));
+		$this->assertSame('unsubscribed', $this->store->find(schemaSlug: 'subscription', id: $news)['state']);
+		$this->assertSame('too many', $this->store->find(schemaSlug: 'subscription', id: $news)['reason']);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $updates)['state']);
+
+		$this->assertFalse($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-2'));
+	}//end testUnsubscribeFromListClosesOnlyThatList()
+
+	/**
+	 * Unsubscribing from a list where every membership refuses the
+	 * transition reports false.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeFromListIsFalseWhenNothingCloses(): void {
+		$this->seedSubscription(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl', state: 'erased');
+
+		$this->assertFalse($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-1'));
+	}//end testUnsubscribeFromListIsFalseWhenNothingCloses()
+
+	/**
+	 * A global unsubscribe without a contact id closes nothing, rather than
+	 * every membership that carries no contact.
+	 *
+	 * @return void
+	 */
+	public function testGlobalUnsubscribeWithoutAContactClosesNothing(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: '', email: 'p@a.nl');
+
+		$this->assertSame(0, $this->service->globalUnsubscribe(contactId: ''));
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+	}//end testGlobalUnsubscribeWithoutAContactClosesNothing()
+
+	/**
 	 * A store backed by a plain array, so each step reads what the last wrote.
 	 *
 	 * @return ListObjectStore The in-memory store.
@@ -592,6 +711,9 @@ class SubscriptionServiceTest extends TestCase {
 
 			/** @var int */
 			private int $seq = 0;
+
+			/** @var bool When true every save fails, as a refused OpenRegister write does. */
+			public bool $failSaves = false;
 
 			/**
 			 * @param string $configKey Ignored.
@@ -636,6 +758,9 @@ class SubscriptionServiceTest extends TestCase {
 			 * @return array<string, mixed>|null The saved row.
 			 */
 			public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
+				if ($this->failSaves === true) {
+					return null;
+				}
 				$key = $id;
 				if ($key === null || $key === '') {
 					// OpenRegister's declared lifecycle: a new membership starts pending.

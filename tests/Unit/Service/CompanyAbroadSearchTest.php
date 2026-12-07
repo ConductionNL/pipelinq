@@ -138,4 +138,32 @@ class CompanyAbroadSearchTest extends TestCase {
 		$this->assertStringContainsString('jurisdiction_code=de', $urls[0]);
 		$this->assertSame('HRB 1234', $companies[0]['registrationNumber']);
 	}//end testWithoutTheLeafTheApiIsAskedDirectly()
+	/**
+	 * A register that cannot be reached answers no companies.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableApiAnswersNothing(): void {
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willThrowException(new \RuntimeException('timeout'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+
+		$asked = [];
+		$this->assertSame([], $this->search(leafRows: null, asked: $asked, clients: $clients)->search(name: 'Aachen', country: 'DE'));
+	}//end testAnUnreachableApiAnswersNothing()
+
+	/**
+	 * A status naming a closed company reads inactive even without a dissolution date.
+	 *
+	 * @return void
+	 */
+	public function testAClosedStatusReadsInactive(): void {
+		$asked = [];
+		$rows = [['name' => 'Liquidated GmbH', 'company_number' => 'HRB 7', 'current_status' => 'In Liquidation']];
+
+		$companies = $this->search(leafRows: $rows, asked: $asked)->search(name: 'Liquidated', country: 'DE');
+
+		$this->assertFalse($companies[0]['active']);
+	}//end testAClosedStatusReadsInactive()
 }//end class

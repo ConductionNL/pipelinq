@@ -301,4 +301,37 @@ class ListTokenServiceTest extends TestCase {
 		$this->assertNull($this->service->verify(token: $signed((string)json_encode($payload)), purpose: ListTokenService::PURPOSE_CONFIRM));
 		$this->assertSame(['p' => '', 'exp' => $this->now], $this->service->verify(token: $signed('{"p":"","exp":' . $this->now . '}'), purpose: ''));
 	}//end testEveryVerdictOnAWellSignedToken()
+	/**
+	 * A preference-centre token carries its contact and holds for the link window.
+	 *
+	 * @return void
+	 */
+	public function testPreferencesTokenRoundTrip(): void {
+		$token = $this->service->signPreferencesToken(contactId: 'contact-1');
+
+		$this->now += (729 * 86400);
+		$claims = $this->service->verify(token: $token, purpose: ListTokenService::PURPOSE_PREFERENCES);
+
+		$this->assertSame('contact-1', $claims['c']);
+		$this->assertNull($this->service->verify(token: $token, purpose: ListTokenService::PURPOSE_UNSUBSCRIBE));
+	}//end testPreferencesTokenRoundTrip()
+
+	/**
+	 * A configured lifetime that is not a number, or not positive, falls
+	 * back to the default; a positive one is used.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredLifetimesFallBackWhenUnusable(): void {
+		foreach (['soon' => 7, '0' => 7, '2' => 2] as $configured => $days) {
+			$this->config['lists.confirm_token_ttl_days'] = (string)$configured;
+			$start = $this->now;
+			$token = $this->service->signConfirmToken(subscriptionId: 'sub-1', nonce: 'nonce-1');
+
+			$this->now = ($start + ($days * 86400));
+			$this->assertIsArray($this->service->verify(token: $token, purpose: ListTokenService::PURPOSE_CONFIRM), 'valid at ' . $configured);
+			$this->now = ($start + ($days * 86400) + 1);
+			$this->assertNull($this->service->verify(token: $token, purpose: ListTokenService::PURPOSE_CONFIRM), 'expired at ' . $configured);
+		}
+	}//end testConfiguredLifetimesFallBackWhenUnusable()
 }//end class

@@ -483,4 +483,77 @@ class MessagingControllerTest extends TestCase {
 			array_keys($facts)
 		);
 	}//end testPreflightFindsASeededConsentRecordThroughTheRealLookup()
+	/**
+	 * A resend whose contact can no longer be read is not found and is not sent.
+	 *
+	 * @return void
+	 */
+	public function testResendOfAMessageWhoseContactIsGoneIsNotFound(): void {
+		$this->signIn('agent-1');
+		$this->messagingService->method('loadMessage')->willReturn(['uuid' => 'm1', 'contactId' => 'c-gone']);
+		$this->messagingService->method('resendRefusal')->willReturn(null);
+		$this->messagingService->expects($this->once())->method('loadContact')->with('c-gone')->willReturn(null);
+		$this->messagingService->expects($this->never())->method('resend');
+
+		$response = $this->controller->resend(id: 'm1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['status' => 'not-found'], $response->getData());
+	}//end testResendOfAMessageWhoseContactIsGoneIsNotFound()
+
+	/**
+	 * Consent for a contact the caller cannot load is not found and not recorded.
+	 *
+	 * @return void
+	 */
+	public function testConsentForAnUnreadableContactIsNotFound(): void {
+		$this->signIn('agent-1');
+		$this->messagingService->method('loadContact')->willReturn(null);
+		$this->consentService->expects($this->never())->method('recordOptIn');
+		$this->consentService->expects($this->never())->method('recordOptOut');
+
+		$response = $this->controller->consent(contactId: 'c1', channel: 'sms', action: 'opt-in', evidence: 'call', legalBasis: 'consent');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testConsentForAnUnreadableContactIsNotFound()
+
+	/**
+	 * An action other than opt-in or opt-out is refused before the contact is read.
+	 *
+	 * @return void
+	 */
+	public function testConsentWithAnUnknownActionIsRefused(): void {
+		$this->signIn('agent-1');
+		$this->messagingService->expects($this->never())->method('loadContact');
+
+		$response = $this->controller->consent(contactId: 'c1', channel: 'sms', action: 'maybe', evidence: 'call', legalBasis: 'consent');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['status' => 'invalid-action'], $response->getData());
+	}//end testConsentWithAnUnknownActionIsRefused()
+
+	/**
+	 * An opt-out is recorded as an opt-out with every field passed on.
+	 *
+	 * @return void
+	 */
+	public function testConsentOptOutRecorded(): void {
+		$this->signIn('agent-1');
+		$this->messagingService->method('loadContact')->willReturn(['uuid' => 'c1']);
+		$this->consentService->expects($this->never())->method('recordOptIn');
+		$this->consentService->expects($this->once())->method('recordOptOut')
+			->with('c1', 'sms', 'letter', 'signed form (recorded by agent-1)', 'consent');
+		$this->consentService->method('latestState')->willReturn('opted-out');
+
+		$response = $this->controller->consent(
+			contactId: 'c1',
+			channel: 'sms',
+			action: 'opt-out',
+			source: 'letter',
+			evidence: 'signed form',
+			legalBasis: 'consent'
+		);
+
+		$this->assertSame(['status' => 'recorded', 'state' => 'opted-out'], $response->getData());
+	}//end testConsentOptOutRecorded()
 }//end class
