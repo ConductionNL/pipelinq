@@ -62,6 +62,7 @@ class PipelineValueDropJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->alert->check(today: (new DateTimeImmutable())->setTimestamp($this->time->getTime()));
 	}//end run()

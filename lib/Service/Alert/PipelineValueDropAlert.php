@@ -111,7 +111,7 @@ class PipelineValueDropAlert {
 			return 0;
 		}
 
-		return (int) round(($previous - $current) / $previous * 100);
+		return (int) round(($previous - $current) / $previous * 100.0);
 	}//end dropPercent()
 
 	/**
