@@ -44,6 +44,17 @@ export function channelLabel(channel) {
 		chat: t('pipelinq', 'Chat'),
 		social: t('pipelinq', 'Social media'),
 		brief: t('pipelinq', 'Letter'),
+		letter: t('pipelinq', 'Letter'),
+		post: t('pipelinq', 'Letter'),
+		sms: t('pipelinq', 'SMS'),
+		whatsapp: t('pipelinq', 'WhatsApp'),
+		web: t('pipelinq', 'Web form'),
+		website: t('pipelinq', 'Web form'),
+		'web-form': t('pipelinq', 'Web form'),
+		webformulier: t('pipelinq', 'Web form'),
+		portal: t('pipelinq', 'Online'),
+		social_media: t('pipelinq', 'Social media'),
+		visit: t('pipelinq', 'Visit'),
 		unknown: t('pipelinq', 'Unknown'),
 	}
 	return labels[channel] ?? channel
