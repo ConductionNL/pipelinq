@@ -297,6 +297,78 @@ class FilinqLetterAdapterTest extends TestCase
 
 
     /**
+     * filinq answers OpenRegister entities, not arrays: their fields are read
+     * through jsonSerialize(), so the templates are listed (Zuiddrecht's two
+     * pipelinq templates read as none before).
+     *
+     * @return void
+     */
+    public function testListsTemplatesFilinqAnswersAsEntities(): void
+    {
+        $entity = static fn(array $data): \JsonSerializable => new class($data) implements \JsonSerializable {
+
+
+            /**
+             * @param array<string, mixed> $data The fields.
+             */
+            public function __construct(protected array $data)
+            {
+            }
+
+
+            /**
+             * @return array<string, mixed>
+             */
+            public function jsonSerialize(): array
+            {
+                return $this->data;
+            }
+
+
+        };
+
+        $rows    = [
+            $entity(['id' => 't-2', 'name' => 'Uitnodiging gesprek vergunning', 'namespace' => 'pipelinq']),
+            $entity(['id' => 't-1', 'name' => 'Offerte', 'namespace' => 'pipelinq']),
+        ];
+        $service = new class($rows) {
+
+
+            /**
+             * @param list<\JsonSerializable> $rows Templates.
+             */
+            public function __construct(private array $rows)
+            {
+            }
+
+
+            /**
+             * @param string $namespace The namespace.
+             *
+             * @return list<\JsonSerializable>
+             */
+            public function getTemplatesByNamespace(string $namespace): array
+            {
+                return $this->rows;
+            }
+
+
+        };
+
+        $adapter = $this->adapter(templates: $service, documents: $this->documents(result: []));
+
+        $this->assertSame(
+            expected: [
+                ['id' => 't-1', 'name' => 'Offerte', 'description' => ''],
+                ['id' => 't-2', 'name' => 'Uitnodiging gesprek vergunning', 'description' => ''],
+            ],
+            actual: $adapter->listTemplates()
+        );
+
+    }//end testListsTemplatesFilinqAnswersAsEntities()
+
+
+    /**
      * A template of another app, or an unknown id, is not a pipelinq letter.
      *
      * @return void
