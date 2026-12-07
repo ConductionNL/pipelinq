@@ -201,6 +201,11 @@ describe('tabs', () => {
 		expect(Object.keys(adminTab.props)).toEqual(['config', 'isAdmin', 'isConfigured'])
 		expect(adminTab.inheritAttrs).toBe(false)
 	})
+
+	it('draws the ticket mailboxes on Algemeen, as board PqAdmin, not on Koppelingen', () => {
+		expect(GeneralTab.components).toHaveProperty('TicketMailboxSettings')
+		expect(ConnectionsTab.components).not.toHaveProperty('TicketMailboxSettings')
+	})
 })
 
 describe('configuration', () => {

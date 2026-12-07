@@ -27,19 +27,16 @@ The system MUST provide a "My Work" view showing all leads and requests assigned
 - AND lead items MUST also show pipeline value (if set)
 
 #### Scenario: Only open items by default
-@e2e exclude requires assigned items as test data
 - WHEN the user views My Work
 - THEN only leads in non-closed stages and requests with non-terminal statuses MUST be shown
 - AND closed/completed/rejected/converted items MUST NOT appear by default
 
 #### Scenario: Toggle to show completed items
-@e2e exclude requires completed assigned items
 - WHEN the user enables the "Show completed" toggle
 - THEN completed and closed items MUST also be displayed
 - AND completed items MUST be visually distinct (muted color or completed badge)
 
 #### Scenario: Item count display
-@e2e exclude requires assigned items
 - WHEN the user views My Work
 - THEN the header MUST display the total count and breakdown (e.g., "Leads (5) · Requests (3) — 8 items total")
 
@@ -59,7 +56,6 @@ Within each temporal group, items MUST be sorted by priority first, then by due 
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
 #### Scenario: Items without due date positioning
-@e2e exclude requires items without due dates
 - WHEN items exist without a due date
 - THEN they MUST be grouped in the "Wacht op mij" section
 
@@ -70,28 +66,23 @@ Within each temporal group, items MUST be sorted by priority first, then by due 
 Items MUST be organised into three groups, top to bottom, by what the user has to do: "Vandaag beantwoorden", "Wacht op mij" and "Wacht op de klant". Each row MUST show its own term, such as "1 dag over tijd". Empty groups MUST be hidden.
 
 #### Scenario: The term is today or has passed
-@e2e exclude requires items with past due dates
 - WHEN an item's term is today or has passed
 - THEN it MUST appear in "Vandaag beantwoorden", under the hint "termijn is vandaag of verstreken"
 - AND a term that has passed MUST read "N dagen over tijd" on the row
 
 #### Scenario: The customer has reacted
-@e2e exclude requires items with a customer reaction
 - WHEN the customer has reacted, or the next step is the user's and the term is later
 - THEN the item MUST appear in "Wacht op mij", under the hint "de klant heeft gereageerd"
 
 #### Scenario: The customer has to act
-@e2e exclude requires items waiting on the customer
 - WHEN an item has status waiting for the customer
 - THEN it MUST appear in "Wacht op de klant", under the hint "niets te doen tot ze reageren"
 
 #### Scenario: An item without a term
-@e2e exclude requires items without due dates
 - WHEN an item has no term and is not waiting for the customer
 - THEN it MUST appear in "Wacht op mij"
 
 #### Scenario: Empty group behavior
-@e2e exclude requires controlled data state
 - WHEN a group contains no items
 - THEN it MUST be hidden (not shown as empty section)
 
@@ -108,7 +99,6 @@ The system MUST allow filtering by entity type: All (default), Leads, Requests.
 - AND grouping MUST be preserved
 
 #### Scenario: Filter with empty result
-@e2e exclude requires data and filter interaction
 - WHEN filtering produces no items
 - THEN the system MUST display an empty state message
 
@@ -119,12 +109,10 @@ The system MUST allow filtering by entity type: All (default), Leads, Requests.
 Overdue items MUST be visually distinct with red indicators and "N dagen over tijd" text.
 
 #### Scenario: Overdue visual treatment
-@e2e exclude requires overdue items
 - WHEN an item is overdue
 - THEN it MUST display a red visual indicator and "N dagen over tijd" in red text
 
 #### Scenario: Due today is not overdue
-@e2e exclude requires item due today
 - WHEN an item is due today
 - THEN it MUST appear in "Vandaag beantwoorden", without "over tijd"
 - AND it SHOULD show "Due today" as a warning indicator
@@ -136,7 +124,6 @@ Overdue items MUST be visually distinct with red indicators and "N dagen over ti
 Each item MUST be clickable, navigating to the full detail view.
 
 #### Scenario: Click item to navigate
-@e2e exclude requires assigned items
 - WHEN the user clicks a lead or request item
 - THEN the system MUST navigate to the respective detail view
 

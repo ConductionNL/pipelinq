@@ -580,6 +580,7 @@ OC.L10N.register(
         "confirmed": "confirmed",
         "unsubscribed": "unsubscribed",
         "undeliverable": "undeliverable",
+        "Booking not found": "Booking not found",
         "Relationship types": "Relationship types",
         "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.",
         "Inverse": "Inverse",

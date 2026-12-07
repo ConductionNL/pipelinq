@@ -133,25 +133,6 @@
           }
         }
       },
-      "enquiry": {
-        "slug": "enquiry",
-        "x-openregister-notifications": {
-          "newEnquiry": {
-            "actions": [
-              {
-                "label": {
-                  "en": "Open",
-                  "nl": "Openen"
-                },
-                "primary": true,
-                "target": {
-                  "kind": "object-detail"
-                }
-              }
-            ]
-          }
-        }
-      },
       "surveyResponse": {
         "slug": "surveyResponse",
         "x-openregister-notifications": {

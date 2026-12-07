@@ -77,21 +77,12 @@ test('my work page loads for V1 expanded view', async ({ page }) => {
 
 /*
  * Backend/data/V1/Enterprise scenarios excluded:
- * @e2e exclude only-open-items-by-default — requires assigned items as test data
- * @e2e exclude toggle-to-show-completed-items — requires completed assigned items
- * @e2e exclude item-count-display — requires assigned items
  * @e2e exclude default-sort-order-within-groups — requires multiple assigned items
- * @e2e exclude items-without-due-date-positioning — requires items without due dates
  * @e2e exclude overdue-group — requires items with past due dates
  * @e2e exclude due-this-week-group — requires items due this week
  * @e2e exclude upcoming-group — requires future-dated items
  * @e2e exclude no-due-date-group — requires items without due dates
  * @e2e exclude section-item-counts — requires assigned items
- * @e2e exclude empty-group-behavior — requires controlled data state
- * @e2e exclude filter-with-empty-result — requires data + filter interaction
- * @e2e exclude overdue-visual-treatment — requires overdue items
- * @e2e exclude due-today-is-not-overdue — requires item due today
- * @e2e exclude click-item-to-navigate — requires assigned items
  * @e2e exclude include-procest-tasks — V1 Procest integration; not yet implemented
  * @e2e exclude filter-includes-procest-entity-types — V1 Procest integration; not yet implemented
  * @e2e exclude procest-unavailable-gracefully — backend graceful degradation; covered by PHPUnit

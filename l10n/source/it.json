@@ -2628,6 +2628,7 @@
         "Transferred": "Trasferito",
         "Escalated": "Escalato",
         "The colleague responsible for this client. Set to you by default; it does not limit who may see the client.": "Il collega responsabile di questo cliente. Per impostazione predefinita sei tu; non limita chi può vedere il cliente.",
+        "Booking not found": "Prenotazione non trovata",
         "Relationship types": "Tipi di relazione",
         "How contacts and organisations can be linked. Each type has an inverse side, which shows on the other record.": "Come contatti e organizzazioni possono essere collegati. Ogni tipo ha un lato inverso, che appare sull’altro record.",
         "Inverse": "Inverso",
