@@ -940,7 +940,7 @@ test('Channel analytics: a body-hosted comparison table driven by BOTH pageFilte
 	await expect(
 		page.locator('[data-testid^="cn-body-section-error-"]'),
 	).toHaveCount(0)
-	await expect(content.getByText('Channel Comparison').first()).toBeVisible({
+	await expect(content.getByText('Per channel, versus the period before').first()).toBeVisible({
 		timeout: 15000,
 	})
 
