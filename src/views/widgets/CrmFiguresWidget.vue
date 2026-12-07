@@ -257,18 +257,21 @@ export default {
 	padding: 8px 12px;
 }
 
+/* server.css pads every dt/dd; the tiles draw their own spacing. */
+.crm-figures__tile dt,
+.crm-figures__tile dd {
+	margin: 0;
+	padding: 0;
+}
+
 .crm-figures__label,
 .crm-figures__note {
 	color: var(--color-text-maxcontrast);
 	font-size: var(--font-size-small, 13px);
-	margin: 0;
-	padding: 0;
 }
 
 .crm-figures__value {
 	font-size: 20px;
 	font-weight: 600;
-	margin: 0;
-	padding: 0;
 }
 </style>

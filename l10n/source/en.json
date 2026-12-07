@@ -11284,6 +11284,14 @@
             "quarter, {points} point",
             "quarter, {points} points"
         ],
-        "CRM figures": "CRM figures"
+        "CRM figures": "CRM figures",
+        "%n days left": "%n days left",
+        "%n days overdue": "%n days overdue",
+        "%n hours overdue": "%n hours overdue",
+        "quarter, {points} points": "quarter, {points} points",
+        "%n complaints": "%n complaints",
+        "%n reports": "%n reports",
+        "%n requests": "%n requests",
+        "%n tickets": "%n tickets"
     }
 }

@@ -11039,7 +11039,14 @@ OC.L10N.register(
         "weighted {value}": "gewogen {value}",
         "this quarter": "dit kwartaal",
         "quarter, {points} point": ["kwartaal, {points} punt","kwartaal, {points} punten"],
-        "CRM figures": "CRM-cijfers"
+        "CRM figures": "CRM-cijfers",
+        "%n days left": "nog %n dagen",
+        "%n days overdue": "%n dagen te laat",
+        "%n hours overdue": "%n uur te laat",
+        "quarter, {points} points": "kwartaal, {points} punten",
+        "%n complaints": "%n klachten",
+        "%n reports": "%n meldingen",
+        "%n requests": "%n verzoeken"
     },
     "nplurals=2; plural=(n != 1);"
 )
