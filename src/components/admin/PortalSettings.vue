@@ -426,6 +426,7 @@ export default {
 		return {
 			activeTab: 'tenants',
 			tenants: [],
+			recentAccountNames: {},
 			tenantId: 'default',
 			adding: false,
 			loading: true,
@@ -523,6 +524,7 @@ export default {
 				'mfa-enrollment-required': t('pipelinq', 'Asked to set up a second factor'),
 				'account-closed': t('pipelinq', 'Account closed'),
 				'account-pseudonymised': t('pipelinq', 'Account pseudonymised'),
+				'data-export-requested': t('pipelinq', 'Data export requested'),
 			}
 			return labels[type] || type || ''
 		},
@@ -535,6 +537,9 @@ export default {
 		 * @return {string}
 		 */
 		accountName(id) {
+			if (id && this.recentAccountNames[id]) {
+				return this.recentAccountNames[id]
+			}
 			const account = (this.accounts || []).find((entry) => entry && entry.id === id)
 			return account ? String(account.displayName || '') : ''
 		},
@@ -590,10 +595,34 @@ export default {
 				})
 				this.recent = Array.isArray(response.data?.events) ? response.data.events : []
 				this.recentTotal = Number(response.data?.total ?? this.recent.length)
+				await this.loadRecentAccountNames()
 			} catch {
 				this.recent = []
 				this.recentTotal = 0
 			}
+		},
+
+		/**
+		 * Read the accounts of the portals the latest actions came from, so the
+		 * actions name the person (board PqAdminPortal "R. Bakker") rather than
+		 * the account id. One read per portal; a failed read leaves the ids.
+		 */
+		async loadRecentAccountNames() {
+			const tenantIds = [...new Set(this.recent.map((event) => event?.tenantId || 'default'))]
+			const names = {}
+			await Promise.all(tenantIds.map(async (tenantId) => {
+				try {
+					const response = await axios.get(this.adminUrl('accounts'), { params: { tenantId } })
+					for (const account of (Array.isArray(response.data?.accounts) ? response.data.accounts : [])) {
+						if (account && account.id && account.displayName) {
+							names[account.id] = String(account.displayName)
+						}
+					}
+				} catch {
+					// The ids stay.
+				}
+			}))
+			this.recentAccountNames = names
 		},
 
 		/**
