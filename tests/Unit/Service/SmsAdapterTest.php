@@ -60,6 +60,13 @@ class SmsAdapterTest extends TestCase {
 	 * @var bool
 	 */
 	private bool $noObjectService = false;
+
+	/**
+	 * When true the container has no messaging service account.
+	 *
+	 * @var bool
+	 */
+	private bool $noMessagingAccount = false;
 	private ContainerInterface $container;
 	private IAppConfig $appConfig;
 	private ChannelProviderRepository $providerRepo;
@@ -214,7 +221,7 @@ class SmsAdapterTest extends TestCase {
 				if ($id === 'OCA\\Pipelinq\\Service\\ContactmomentService') {
 					return $this->contactmoments;
 				}
-				if ($id === 'OCA\\Pipelinq\\Service\\MessagingServiceAccount') {
+				if ($id === 'OCA\\Pipelinq\\Service\\MessagingServiceAccount' && $this->noMessagingAccount === false) {
 					return $this->messaging->account;
 				}
 				if ($id === 'OCA\\Pipelinq\\Service\\InboundTicketService' && $this->intake !== null) {
@@ -993,4 +1000,52 @@ class SmsAdapterTest extends TestCase {
 		$this->assertSame('received', $result['status']);
 		$this->assertSame('hallo', $this->objectService->saved[0]['body']);
 	}//end testInboundBodyDecoding()
+	/**
+	 * Without a resolvable messaging account a verified webhook writes
+	 * nothing and answers serviceUnavailable.
+	 *
+	 * @return void
+	 */
+	public function testInboundWithoutAMessagingAccountIsUnavailable(): void {
+		$this->noMessagingAccount = true;
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'ext-1', true));
+		$this->logger->expects($this->once())->method('error')
+			->with('Pipelinq messaging: no messaging service account resolves; the webhook writes nothing');
+
+		$result = $this->adapter->handleInboundWebhook((string)json_encode(['From' => '+31600000000', 'Body' => 'hi']), 's', 'prov-1');
+
+		$this->assertSame(['status' => 'serviceUnavailable'], $result);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testInboundWithoutAMessagingAccountIsUnavailable()
+
+	/**
+	 * An inbound SMS is still stored, from an unknown sender, when the
+	 * contact lookup cannot run: OpenRegister absent, the lookup failing, or
+	 * an alphanumeric sender too short for a phone-tail match.
+	 *
+	 * @return void
+	 */
+	public function testInboundContactLookupFailuresLeaveTheSenderUnknown(): void {
+		$this->providerRepo->method('findByIdForWebhook')->willReturn(['uuid' => 'prov-1', 'kind' => 'sms', 'vendor' => 'twilio']);
+		$this->providerFactory->method('create')->willReturn($this->buildClient('twilio', 'success', 'ext-1', true));
+		$this->consentService->method('isOptOutKeyword')->willReturn(false);
+		$this->consentService->method('isOptInKeyword')->willReturn(false);
+		$this->objectService->contacts = ['+31611119999' => 'c-gert'];
+
+		$this->objectService->fail = ['findAll' => true];
+		$failed = $this->adapter->handleInboundWebhook((string)json_encode(['From' => '+31611119999', 'Body' => 'hi']), 's', 'prov-1');
+		$this->assertSame('received', $failed['status']);
+		$this->assertTrue($failed['unknownSender']);
+
+		$this->objectService->fail = [];
+		$short = $this->adapter->handleInboundWebhook((string)json_encode(['From' => 'ACME', 'Body' => 'hi']), 's', 'prov-1');
+		$this->assertSame('received', $short['status']);
+		$this->assertTrue($short['unknownSender']);
+
+		$this->noObjectService = true;
+		$absent = $this->adapter->handleInboundWebhook((string)json_encode(['From' => '+31611119999', 'Body' => 'hi']), 's', 'prov-1');
+		$this->assertSame('received', $absent['status']);
+		$this->assertTrue($absent['unknownSender']);
+	}//end testInboundContactLookupFailuresLeaveTheSenderUnknown()
 }//end class
