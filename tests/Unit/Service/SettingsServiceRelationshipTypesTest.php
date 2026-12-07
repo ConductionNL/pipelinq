@@ -40,6 +40,8 @@ use UnexpectedValueException;
  *
  * @covers \OCA\Pipelinq\Service\SettingsService
  * @uses   \OCA\Pipelinq\Service\Relationship\RelationshipTypes
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
 class SettingsServiceRelationshipTypesTest extends TestCase {
 

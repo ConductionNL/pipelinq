@@ -37,6 +37,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Pipelinq\Controller\WorklistController
+ * @uses   \OCA\Pipelinq\Service\Worklist\WorkFilters
  */
 class WorklistControllerItemsTest extends TestCase {
 

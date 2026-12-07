@@ -44,6 +44,7 @@ require_once __DIR__ . '/../../Stubs/Integriq/Event/CallEvent.php';
  * @uses   \OCA\Pipelinq\Portal\PortalRegistrar
  * @uses   \OCA\Pipelinq\Service\ContractBindings
  * @uses   \OCA\Pipelinq\Service\ServiceRegistrar
+ * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
  *
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-a-call-event-is-mirrored-and-resolved-once
  */

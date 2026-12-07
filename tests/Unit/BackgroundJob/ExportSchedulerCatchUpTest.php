@@ -46,6 +46,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Pipelinq\BackgroundJob\ExportSchedulerJob
  * @uses   \OCA\Pipelinq\Service\Export\CronExpressionHelper
+ * @uses   \OCA\Pipelinq\Service\SystemServiceAccount
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-004-01
  */

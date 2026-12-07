@@ -32,6 +32,11 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Pipelinq\Service\BackgroundServiceAccount
  * @uses   \OCA\Pipelinq\Service\ServiceAccount
  * @uses   \OCA\Pipelinq\Service\ServiceAccountUnavailableException
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
+ * @uses   \OCA\Pipelinq\Util\EntityPayload
+ * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-click-to-dial-outbound-req-cti-003
  */

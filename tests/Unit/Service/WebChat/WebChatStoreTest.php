@@ -35,6 +35,11 @@ use RuntimeException;
  * REQ-WCH-002 on the store.
  *
  * @covers \OCA\Pipelinq\Service\WebChat\WebChatStore
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
+ * @uses   \OCA\Pipelinq\Util\EntityPayload
+ * @uses   \OCA\Pipelinq\Util\ObjectToPlainArray
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
 class WebChatStoreTest extends TestCase {
 

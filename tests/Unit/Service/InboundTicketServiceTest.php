@@ -37,6 +37,11 @@ use RuntimeException;
  * A new thread opens one ticket in the Queue; its follow-ups stay on it.
  *
  * @covers \OCA\Pipelinq\Service\InboundTicketService
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
+ * @uses   \OCA\Pipelinq\Util\CastingPayloadToArray
+ * @uses   \OCA\Pipelinq\Util\EntityPayload
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  */
 class InboundTicketServiceTest extends TestCase {
 
