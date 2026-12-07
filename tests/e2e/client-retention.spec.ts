@@ -134,7 +134,9 @@ test.describe('Retention review: approve a destruction list of clients', () => {
 		})
 		await expect(confirm).toBeVisible()
 		await confirm.getByRole('button', { name: 'Approve', exact: true }).click()
-		await expect(page.getByText('Destruction list approved')).toBeVisible({
+		// The toast, read exactly: Nextcloud also logs it to its screen-reader
+		// region as "Success: Destruction list approved", a second match.
+		await expect(page.getByText('Destruction list approved', { exact: true })).toBeVisible({
 			timeout: 20_000,
 		})
 		await expect(confirm).toBeHidden()
