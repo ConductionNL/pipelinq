@@ -443,9 +443,45 @@
                 "agentAuthored"
               ],
               "overrides": {
-                "createdBy": {
-                  "formatter": "userDisplayName"
-                }
+              	"createdBy": {
+              		"formatter": "userDisplayName",
+              		"order": 6
+              	},
+              	"campaignId": {
+              		"formatter": "objectName",
+              		"order": 4
+              	},
+              	"articleId": {
+              		"optionsFrom": {
+              			"register": "pipelinq",
+              			"schema": "article",
+              			"labelField": "title"
+              		},
+              		"order": 5
+              	},
+              	"status": {
+              		"pill": {
+              			"variantMap": {
+              				"draft": "default",
+              				"approval": "warning",
+              				"scheduled": "info",
+              				"published": "success",
+              				"failed": "error"
+              			}
+              		},
+              		"order": 1
+              	},
+              	"scheduledFor": {
+              		"order": 2,
+              		"formatter": "datetime"
+              	},
+              	"publishedAt": {
+              		"order": 3,
+              		"formatter": "datetime"
+              	},
+              	"agentAuthored": {
+              		"order": 7
+              	}
               },
               "editable": false,
               "title": "Post details"

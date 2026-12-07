@@ -59,7 +59,7 @@
 							<span
 								class="social-publications__dot"
 								:style="{ background: chip(row.status).color }" />
-							{{ chip(row.status).label }}
+							{{ t('pipelinq', chip(row.status).label) }}
 						</span>
 						<span
 							v-if="row.failureReason"

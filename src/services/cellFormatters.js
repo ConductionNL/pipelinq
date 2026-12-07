@@ -522,6 +522,28 @@ export function leadSource(value) {
 	}[word]
 }
 
+/**
+ * A reference the page read through `_extend` as the referenced object's
+ * name: the object's `name`, else its `title`, else the name OpenRegister
+ * keeps in `@self`. A plain id stays as it is. Board PqSocialPost writes
+ * the campaign as "Afvalvrije week 2026", where the extended object drew
+ * every one of its fields in the card.
+ *
+ * @param {unknown} value The value, an object or an id.
+ * @return {string} The name, or the id, or ''.
+ * @spec openspec/specs/social-posts/spec.md
+ */
+export function objectName(value) {
+	if (value === null || value === undefined) {
+		return ''
+	}
+	if (typeof value !== 'object') {
+		return String(value)
+	}
+	const name = value.name || value.title || value['@self']?.name
+	return typeof name === 'string' ? name : ''
+}
+
 export const CELL_FORMATTERS = {
 	objectCurrency,
 	wholeCurrency,
@@ -543,6 +565,7 @@ export const CELL_FORMATTERS = {
 	exportMoment: (value) => exportMoment(value),
 	exportSchedule: (value) => exportSchedule(value),
 	leadSource,
+	objectName,
 	...WEB_FORM_FORMATTERS,
 }
 
