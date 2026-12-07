@@ -418,6 +418,18 @@ async function openArrange(page: Page): Promise<Locator> {
 }
 
 /**
+ * Save layout, and wait until the user's layout is stored.
+ *
+ * @param page The page.
+ * @param panel The Arrange this page panel.
+ */
+async function saveLayout(page: Page, panel: Locator): Promise<void> {
+	const stored = page.waitForResponse(res => res.url().includes('/api/preferences/dashboard-layout.') && res.request().method() !== 'GET')
+	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+	expect((await stored).ok()).toBeTruthy()
+}
+
+/**
  * The widget ids of My work in the order the page draws them, top to bottom.
  *
  * @param page The page.
@@ -440,7 +452,7 @@ test('Recent activity switched off in Arrange page is gone, also after a reload'
 	const panel = await openArrange(page)
 	await panel.getByTestId('cn-dashboard-layout-panel-check-my-activity').uncheck()
 	await expect(panel.getByTestId('cn-dashboard-layout-panel-item-my-activity')).toContainText('Hidden')
-	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+	await saveLayout(page, panel)
 
 	await expect(widget(page, 'my-activity')).toHaveCount(0)
 	await page.reload()
@@ -449,33 +461,38 @@ test('Recent activity switched off in Arrange page is gone, also after a reload'
 })
 
 /**
+ * Upcoming meetings is only drawn with the Calendar app and a meeting that
+ * links a record, so the move is shown with Saved views, which the panel
+ * moves the same way.
+ *
  * @e2e my-work::move-a-section-up
  */
-test('Upcoming meetings moved to the top stands above the work list, also after a reload', async ({ page }) => {
+test('a section moved to the top of Arrange page is drawn above the work list, also after a reload', async ({ page }) => {
 	await openMyWork(page)
-	await expect(widget(page, 'my-meetings')).toBeVisible()
+	await expect(widget(page, 'my-saved-views')).toBeVisible()
 	const before = await drawnOrder(page)
-	expect(before.indexOf('my-meetings')).toBeGreaterThan(before.indexOf('my-answer-today'))
+	expect(before.indexOf('my-saved-views')).toBeGreaterThan(before.indexOf('my-answer-today'))
 
 	const panel = await openArrange(page)
-	const handle = panel.getByTestId('cn-dashboard-layout-panel-handle-my-meetings')
+	const handle = panel.getByTestId('cn-dashboard-layout-panel-handle-my-saved-views')
 	await handle.focus()
 	for (let step = 0; step < 20; step++) {
 		await handle.press('ArrowUp')
 	}
-	await expect(panel.getByTestId('cn-dashboard-layout-panel-live')).toContainText('position 1 of')
-	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+	await expect(panel.getByTestId('cn-dashboard-layout-panel-live')).toContainText('Saved views moved to position 1 of')
+	await saveLayout(page, panel)
 
-	await expect.poll(async () => {
+	const above = async (): Promise<boolean> => {
 		const order = await drawnOrder(page)
-		return order.indexOf('my-meetings') < order.indexOf('my-answer-today')
-	}).toBe(true)
+		return order.indexOf('my-saved-views') < order.indexOf('my-answer-today')
+	}
+	await expect.poll(above).toBe(true)
 	await page.reload()
 	await expect(widget(page, 'my-answer-today')).toBeVisible({ timeout: 30_000 })
-	await expect.poll(async () => {
-		const order = await drawnOrder(page)
-		return order.indexOf('my-meetings') < order.indexOf('my-answer-today')
-	}).toBe(true)
+	await expect.poll(above).toBe(true)
+	const again = await openArrange(page)
+	await expect(again.locator('.cn-dashboard-layout-panel__name').first()).toHaveText('Saved views')
+	await page.keyboard.press('Escape')
 })
 
 /**
@@ -488,13 +505,13 @@ test('Back to default shows every section again in the board order', async ({ pa
 	const panel = await openArrange(page)
 	await panel.getByTestId('cn-dashboard-layout-panel-reset').click()
 	await expect(panel.getByTestId('cn-dashboard-layout-panel-item-my-activity')).toContainText('Shown')
-	await panel.getByTestId('cn-dashboard-layout-panel-save').click()
+	await saveLayout(page, panel)
 
 	await expect(widget(page, 'my-activity')).toBeVisible()
 	await page.reload()
 	await expect(widget(page, 'my-activity')).toBeVisible({ timeout: 30_000 })
 	const order = await drawnOrder(page)
-	expect(order.indexOf('my-answer-today')).toBeLessThan(order.indexOf('my-meetings'))
+	expect(order.indexOf('my-answer-today')).toBeLessThan(order.indexOf('my-saved-views'))
 })
 
 /**
