@@ -198,7 +198,7 @@ describe('the service page, mounted', () => {
 		const rules = values(cards[1])
 		expect(rules[0]).toBe('No')
 		expect(rules[1]).toBe('not set')
-		expect(rules[3]).toBe('Free')
+		expect(rules[3]).toBe('Free to cancel')
 		expect(rules[5]).toBe('-')
 		expect(wrapper.find('[data-part="CnStatusBadge"]').attributes('data-label')).toBe('retired')
 		expect(wrapper.find('[data-testid="service-composition"] .section-empty').text()).toBe('This service has one step.')

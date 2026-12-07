@@ -1850,6 +1850,7 @@ OC.L10N.register(
         "Forwarded": "Doorgestuurd",
         "Fouten": "Fouten",
         "Free": "Gratis",
+        "Free to cancel": "Vrij",
         "Free-form subject tags used to group articles and to suggest related ones.": "Vrije onderwerpslabels om artikelen te groeperen en verwante artikelen voor te stellen.",
         "From": "Van",
         "From (date)": "Vanaf (datum)",

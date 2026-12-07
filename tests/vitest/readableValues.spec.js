@@ -143,7 +143,7 @@ describe('enums on the client, lead and service pages', () => {
 		})
 		expect(p('lead', 'status').open).toBe('Open')
 		expect(p('lead', 'priority').normal).toBe('Normal')
-		expect(p('appointmentService', 'cancellationPolicy').free).toBe('Free')
+		expect(p('appointmentService', 'cancellationPolicy').free).toBe('Free to cancel')
 		expect(
 			schemas.appointmentService.properties.multiStep.items.properties
 				.resourceType['x-enum-labels'].staff,
@@ -175,7 +175,8 @@ describe('the hand-written forms and the service page use the same labels', () =
 
 	it('turns a stored value into its translated label', () => {
 		const translate = (text) => nl[text] || text
-		expect(enumLabel(CANCELLATION_POLICY_LABELS, 'free')).toBe('Free')
+		expect(enumLabel(CANCELLATION_POLICY_LABELS, 'free')).toBe('Free to cancel')
+		expect(enumLabel(CANCELLATION_POLICY_LABELS, 'free', translate)).toBe('Vrij')
 		expect(enumLabel(RESOURCE_TYPE_LABELS, 'staff', translate)).toBe(
 			'Medewerkers',
 		)
