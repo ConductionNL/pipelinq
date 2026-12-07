@@ -126,8 +126,9 @@ export default {
 	},
 
 	async mounted() {
-		await this.store.checkStatus()
-		await this.refresh()
+		// The status check and the first search do not depend on each other
+		// (the search ran whatever the status said): one request wave, not two.
+		await Promise.all([this.store.checkStatus(), this.refresh()])
 	},
 
 	methods: {
