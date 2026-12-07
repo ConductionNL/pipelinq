@@ -22,6 +22,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 use OCA\Pipelinq\Controller\DashboardController;
 use OCA\Pipelinq\Controller\PreferencesController;
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Service\SemanticHandoffService;
 use OCA\Pipelinq\Service\Settings\MenuStructure;
 use OCP\App\IAppManager;
@@ -250,6 +251,40 @@ class DashboardControllerTest extends TestCase {
 		$this->assertNull(actual: $this->settingsStateFor(response: new JSONResponse(data: ['error' => 'x'], statusCode: Http::STATUS_FORBIDDEN)));
 		$this->assertNull(actual: $this->settingsStateFor(response: new \RuntimeException(message: 'register missing')));
 	}//end testRefusedSettingsCarryNothing()
+
+	/**
+	 * The page says whether the screen pop can be on, so the card can skip its first read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testPageSaysWhetherTheScreenPopCanBeOn(): void {
+		foreach ([false, true] as $possible) {
+			$lazy         = [];
+			$initialState = $this->createMock(originalClassName: IInitialState::class);
+			$initialState->method('provideLazyInitialState')->willReturnCallback(
+				static function (string $key, \Closure $data) use (&$lazy): void {
+					$lazy[$key] = $data;
+				}
+			);
+			$finder = $this->createMock(originalClassName: IncomingCallFinderInterface::class);
+			$finder->method('isPossible')->willReturn($possible);
+
+			$controller = new DashboardController(
+				request: $this->createMock(originalClassName: IRequest::class),
+				initialState: $initialState,
+				appConfig: $this->createMock(originalClassName: IAppConfig::class),
+				menuStructure: new MenuStructure(),
+				appManager: $this->createMock(originalClassName: IAppManager::class),
+				handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+				incomingCalls: $finder,
+			);
+			$controller->page();
+
+			$this->assertSame(expected: ['possible' => $possible], actual: $lazy[DashboardController::SCREEN_POP_KEY]());
+		}
+	}//end testPageSaysWhetherTheScreenPopCanBeOn()
 
 	/**
 	 * The lazy `settings` initial state for a given settings endpoint answer.

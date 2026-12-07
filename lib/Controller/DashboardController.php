@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\MenuStructureInterface;
 use OCA\Pipelinq\Kernel\Contracts\SemanticHandoffServiceInterface;
 use OCP\App\IAppManager;
@@ -55,6 +56,11 @@ class DashboardController extends Controller {
 	public const MANIFEST_DELTA_KEY = 'manifest_delta';
 
 	/**
+	 * The initial state saying whether the screen pop can be on for this install.
+	 */
+	public const SCREEN_POP_KEY = 'screen_pop';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -65,6 +71,7 @@ class DashboardController extends Controller {
 	 * @param SemanticHandoffServiceInterface $handoffService Finds where the installed case app keeps its cases.
 	 * @param PreferencesController|null $preferences Reads the walkthrough preferences the page carries.
 	 * @param SettingsController|null    $settings    Reads the settings answer the page carries.
+	 * @param IncomingCallFinderInterface|null $incomingCalls Says whether the screen pop can be on.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -75,6 +82,7 @@ class DashboardController extends Controller {
 		private readonly SemanticHandoffServiceInterface $handoffService,
 		private readonly ?PreferencesController $preferences=null,
 		private readonly ?SettingsController $settings=null,
+		private readonly ?IncomingCallFinderInterface $incomingCalls=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -105,6 +113,11 @@ class DashboardController extends Controller {
 	 * page instead of a round trip takes one request wave off every page's
 	 * boot (DONE-5 speed rule, 7 Dec 2026).
 	 *
+	 * Whether the screen pop can be on for this install travels lazily as
+	 * `screen_pop`: the incoming-call card asked `GET /api/cti/incoming-call`
+	 * on every page boot, and on an install without telephony the answer is
+	 * always "not enabled" (perf-K1, 7 Dec 2026).
+	 *
 	 * @return TemplateResponse The template response.
 	 *
 	 * @NoAdminRequired
@@ -113,6 +126,7 @@ class DashboardController extends Controller {
 	 * @spec            openspec/changes/simple-structure-profile/specs/navigation-ia/spec.md#REQ-NIA-101
 	 * @spec            openspec/changes/simple-tour-and-readable-labels/specs/navigation-ia/spec.md#requirement-the-user-settings-show-the-installed-app-version-req-nia-108
 	 * @spec            openspec/specs/ticket-decisions/spec.md#requirement-decisions-on-the-linked-case-show-on-the-ticket-req-tdt-002
+	 * @spec            openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	public function page(): TemplateResponse {
 		$this->initialState->provideInitialState(
@@ -143,6 +157,12 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
+		if ($this->incomingCalls !== null) {
+			$this->initialState->provideLazyInitialState(
+				self::SCREEN_POP_KEY,
+				fn (): array => ['possible' => $this->incomingCalls->isPossible()]
+			);
+		}
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()

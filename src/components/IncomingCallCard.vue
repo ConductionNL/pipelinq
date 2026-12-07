@@ -186,6 +186,7 @@
 
 <script>
 import { showError } from '@nextcloud/dialogs'
+import { loadState } from '@nextcloud/initial-state'
 import { getLanguage, translatePlural as n } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import AccountOutline from 'vue-material-design-icons/AccountOutline.vue'
@@ -200,6 +201,19 @@ import { readablePhone } from '../utils/readablePhone.js'
 
 /** How often the card asks again when no live event arrives. */
 export const POLL_MS = 15000
+
+/**
+ * Whether the page said, as it loaded, that no screen pop can be on for
+ * this install (no telephony platform and no call mirror, or the screen
+ * pop switched off). The card then asks the server nothing.
+ *
+ * @return {boolean} True only when the page says so.
+ * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+ */
+export function screenPopRuledOut() {
+	const state = loadState('pipelinq', 'screen_pop', null)
+	return state !== null && typeof state === 'object' && state.possible === false
+}
 
 /**
  * The screen pop for a lookup result: a failed or empty lookup reads as
@@ -554,6 +568,12 @@ export default {
 	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
 	 */
 	mounted() {
+		// A previewed call still shows; otherwise a page that says no screen
+		// pop can be on spares the read whose answer would be "not enabled".
+		if (this.previewCall() === null && screenPopRuledOut()) {
+			this.stop()
+			return
+		}
 		this.refresh()
 	},
 

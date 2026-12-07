@@ -6,9 +6,10 @@
  *
  * WHY THIS FILE EXISTS. The card is mounted in the app shell, so it is on
  * every page of every install, and almost no install has telephony. The unit
- * tests prove the card stays silent when the endpoint says "not enabled". Only
- * a browser proves the endpoint is routed, answers a signed-in agent, and that
- * the shell with the card in it still renders.
+ * tests prove the card stays silent when the endpoint says "not enabled", and
+ * does not ask when the page says no screen pop can be on. Only a browser
+ * proves the page carries that, the endpoint is routed and answers a
+ * signed-in agent, and the shell with the card in it still renders.
  *
  * THE FAILURE THIS GUARDS is a card that breaks or nags the installs that have
  * no telephony: a 404 or 500 on every page load, or a card with no call in it.
@@ -35,8 +36,20 @@ test.describe('incoming-call card without telephony', () => {
 
 		await openApp(page)
 
-		await expect.poll(() => asked.length, { timeout: 15_000 }).toBeGreaterThan(0)
-		expect(asked).toEqual([200])
+		// The page says as it loads whether a screen pop can be on. When it
+		// cannot, the card does not ask; when it can, it asks once.
+		const screenPop = await page.evaluate(() => {
+			const element = document.getElementById('initial-state-pipelinq-screen_pop')
+			return element ? JSON.parse(atob(element.getAttribute('value') || '')) : null
+		})
+		expect(typeof screenPop?.possible).toBe('boolean')
+		if (screenPop.possible === false) {
+			await page.waitForTimeout(2_000)
+			expect(asked, 'the card asked although the page said no screen pop').toEqual([])
+		} else {
+			await expect.poll(() => asked.length, { timeout: 15_000 }).toBeGreaterThan(0)
+			expect(asked).toEqual([200])
+		}
 		await expect(page.locator('[data-testid="incoming-call-card"]')).toHaveCount(
 			0,
 		)

@@ -32,10 +32,12 @@ const store = vi.hoisted(() => ({
 	saveObject: vi.fn(),
 }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn() }))
+const initialState = vi.hoisted(() => ({ loadState: vi.fn() }))
 
 vi.mock('../../src/services/ctiApi.js', () => api)
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
+vi.mock('@nextcloud/initial-state', () => initialState)
 vi.mock('@nextcloud/vue', () => {
 	const shell = (name, tag) => ({
 		name,
@@ -143,6 +145,7 @@ beforeEach(() => {
 		.mockReset()
 		.mockImplementation(async (_type, data) => ({ id: 'saved-1', ...data }))
 	dialogs.showError.mockReset()
+	initialState.loadState.mockReset().mockImplementation((_app, _key, fallback) => fallback)
 })
 
 afterEach(() => {
@@ -164,6 +167,30 @@ describe('an install without telephony', () => {
 		expect(api.incomingCall).toHaveBeenCalledTimes(1)
 		expect(api.screenPop).not.toHaveBeenCalled()
 		expect(store.subscribe).not.toHaveBeenCalled()
+	})
+
+	it('asks nothing when the page says no screen pop can be on', async () => {
+		initialState.loadState.mockImplementation((app, key, fallback) =>
+			app === 'pipelinq' && key === 'screen_pop' ? { possible: false } : fallback,
+		)
+
+		const wrapper = await card()
+		await vi.advanceTimersByTimeAsync(POLL_MS * 3)
+
+		expect(wrapper.html()).toBe('<!--v-if-->')
+		expect(api.incomingCall).not.toHaveBeenCalled()
+		expect(store.subscribe).not.toHaveBeenCalled()
+	})
+
+	it('still asks when the page says a screen pop can be on', async () => {
+		initialState.loadState.mockImplementation((app, key, fallback) =>
+			key === 'screen_pop' ? { possible: true } : fallback,
+		)
+		api.incomingCall.mockResolvedValue({ enabled: true, delayMs: 0, call: null })
+
+		await card()
+
+		expect(api.incomingCall).toHaveBeenCalledTimes(1)
 	})
 
 	it('stays silent when the server refuses or fails', async () => {
