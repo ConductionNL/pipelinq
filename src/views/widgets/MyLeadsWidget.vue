@@ -20,7 +20,7 @@
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
-import { formatDate } from '../../services/localeUtils.js'
+import { formatDate, formatMoney } from '../../services/localeUtils.js'
 import { fetchRegisteredObjects } from '../../services/objectFetch.js'
 import { toText } from '../../utils/widgetText.js'
 import { navigateTo } from './listTable.js'
@@ -50,15 +50,14 @@ export default {
 			return this.leads.map((lead) => {
 				const isOverdue =
 					lead.expectedCloseDate && new Date(lead.expectedCloseDate) < now
-				const priorityLabel = lead.priority
-					? t('pipelinq', lead.priority)
-					: ''
 				const dueStr = lead.expectedCloseDate
 					? formatDate(lead.expectedCloseDate)
 					: ''
+				// Stage and value, as the board's widget line ("Voorstel · € 5.312");
+				// the stored priority code ("normal") is not shown.
 				const subParts = [
-					priorityLabel,
 					toText(lead.stage),
+					lead.value ? formatMoney(lead.value, lead.currency || undefined) : '',
 					dueStr ? (isOverdue ? '⚠ ' + dueStr : dueStr) : '',
 				].filter(Boolean)
 

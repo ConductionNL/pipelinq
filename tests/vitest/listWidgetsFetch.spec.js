@@ -15,7 +15,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 const stores = vi.hoisted(() => ({ registry: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('../../src/store/store.js', () => ({ initializeStores: async () => ({ objectStore: { objectTypeRegistry: stores.registry } }) }))
-vi.mock('../../src/services/localeUtils.js', () => ({ formatCurrency: (v) => `EUR ${v}`, formatDate: (v) => `d:${v}` }))
+vi.mock('../../src/services/localeUtils.js', () => ({ formatMoney: (v) => `€ ${v}`, formatDate: (v) => `d:${v}` }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDataTable: { name: 'CnDataTable', props: ['rows', 'loading'], template: '<div class="table"><slot name="footer" /></div>' },
 	openRowTarget: vi.fn(),
@@ -66,7 +66,7 @@ describe('DealsOverviewWidget', () => {
 			['/index.php/apps/openregister/api/objects/r/client?_limit=500', headers],
 		])
 		expect(wrapper.vm.items).toEqual([
-			{ id: 'l1', mainText: 'Ovens', subText: 'Bakker · EUR 5 · New' },
+			{ id: 'l1', mainText: 'Ovens', subText: 'Bakker · € 5 · New' },
 			{ id: 'l2', mainText: 'Untitled lead', subText: 'Delta' },
 			{ id: 'l3', mainText: 'Untitled lead', subText: '' },
 		])
@@ -96,11 +96,11 @@ describe('DealsOverviewWidget', () => {
 
 describe('MyLeadsWidget', () => {
 	it('asks for the leads assigned to the current user', async () => {
-		answers.lead = { ok: true, body: { results: [{ id: 'l1', title: 'Ovens', priority: 'high', stage: 'New', expectedCloseDate: '2000-01-01' }, { id: 'l2', expectedCloseDate: '2999-01-01' }] } }
+		answers.lead = { ok: true, body: { results: [{ id: 'l1', title: 'Ovens', priority: 'high', stage: 'New', value: 5312, expectedCloseDate: '2000-01-01' }, { id: 'l2', expectedCloseDate: '2999-01-01' }] } }
 		const wrapper = mount(widgets.mine, mountOptions)
 		await flushPromises()
 		expect(fetch.mock.calls).toEqual([['/index.php/apps/openregister/api/objects/r/lead?assignee=anna&_limit=20', headers]])
-		expect(wrapper.vm.items.map((i) => i.subText)).toEqual(['high · New · ⚠ d:2000-01-01', 'd:2999-01-01'])
+		expect(wrapper.vm.items.map((i) => i.subText)).toEqual(['New · € 5312 · ⚠ d:2000-01-01', 'd:2999-01-01'])
 	})
 
 	it('asks for nothing without a user, and logs a failed request', async () => {
@@ -143,5 +143,14 @@ describe('RecentActivitiesWidget', () => {
 		expect(error).toHaveBeenCalledWith('RecentActivitiesWidget fetch error:', new Error('Failed to fetch ticket'))
 		expect(wrapper.vm.activities).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
+	})
+})
+
+describe('formatMoney', () => {
+	it('writes the currency sign in the reader\'s language, not the code', async () => {
+		const { formatMoney } = await vi.importActual('../../src/services/localeUtils.js')
+		expect(formatMoney(6500, 'EUR')).toMatch(/€/)
+		expect(formatMoney(6500, 'EUR')).not.toMatch(/EUR/)
+		expect(formatMoney('', 'EUR')).toBe('')
 	})
 })

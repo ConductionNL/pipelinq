@@ -52,6 +52,27 @@ export function formatCurrency(value, currency = reportingCurrency()) {
 }
 
 /**
+ * An amount with its currency sign in the user's language: "€ 6.500" in
+ * Dutch, "€6,500" in English. A widget line reads as the boards draw money;
+ * `formatCurrency` keeps the code ("EUR 6.500") for tables and exports.
+ *
+ * @param {number|string|null|undefined} value The amount.
+ * @param {string} [currency] The currency code (defaults to the reporting currency).
+ * @return {string} The amount, or '' when there is none.
+ * @spec openspec/specs/dashboard-widgets/spec.md
+ */
+export function formatMoney(value, currency = reportingCurrency()) {
+	if (value === null || value === undefined || value === '') return ''
+	const num = Number(value)
+	if (isNaN(num)) return ''
+	try {
+		return new Intl.NumberFormat(getUserLocale(), { style: 'currency', currency, maximumFractionDigits: 0 }).format(num)
+	} catch {
+		return formatCurrency(num, currency)
+	}
+}
+
+/**
  * Format a number using the user's locale (no currency prefix).
  *
  * @param {number|string} value The numeric value to format
