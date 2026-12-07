@@ -177,7 +177,10 @@
         "_%n follow-up_::_%n follow-ups_": [
             "%n follow-up",
             "%n follow-up"
-        ]
+        ],
+        "waiting": "in attesa",
+        "confirmed": "confermato",
+        "unsubscribed": "disiscritto"
     },
     "plurals": null
 }

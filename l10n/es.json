@@ -175,7 +175,10 @@
         "_%n follow-up_::_%n follow-ups_": [
             "%n seguimiento",
             "%n seguimientos"
-        ]
+        ],
+        "waiting": "en espera",
+        "confirmed": "confirmado",
+        "unsubscribed": "dado de baja"
     },
     "plurals": null
 }

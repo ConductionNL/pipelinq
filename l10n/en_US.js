@@ -575,7 +575,11 @@ OC.L10N.register(
         "Callback number": "Callback number",
         "Preferred time": "Preferred time",
         "Total excl. VAT": "Total excl. VAT",
-        "Passing on to shillinq failed": "Passing on to shillinq failed"
+        "Passing on to shillinq failed": "Passing on to shillinq failed",
+        "waiting": "waiting",
+        "confirmed": "confirmed",
+        "unsubscribed": "unsubscribed",
+        "undeliverable": "undeliverable"
     },
     "nplurals=2; plural=(n != 1);"
 )

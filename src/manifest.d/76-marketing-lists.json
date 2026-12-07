@@ -170,7 +170,8 @@
 							],
 							"overrides": {
 								"senderName": {
-									"order": 0
+									"order": 0,
+									"label": "Sender name"
 								},
 								"senderEmail": {
 									"order": 1,
