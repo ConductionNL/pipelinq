@@ -29,5 +29,5 @@
 
 - [x] 3.1 Offertes on Algemeen (board PqAdmin): Nummerformaat with Volgende, Geldig (dagen), Standaard btw-tarief, PDF-map, Offerte-instellingen opslaan; problems named under the field
   - Files: src/views/settings/QuoteSettings.vue, src/services/quoteSettings.js, src/views/settings/tabs/GeneralTab.vue, l10n/source/*.json (+ generated l10n/*.js, l10n/*.json)
-  - Test: tests/vitest/quoteSettings.spec.js
+  - Test: tests/vitest/quoteSettings.spec.js; adminSettingsLogic/adminSettingsMounted stub the new section
 - [ ] 3.2 Live check on a running Nextcloud with filinq (a quote sent after saving the four settings): not run in this sandbox
