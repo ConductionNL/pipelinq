@@ -68,7 +68,7 @@
 							data-testid="letter-about" />
 					</div>
 					<div v-if="contactOptions.length > 0" class="letter-modal__field">
-						<label for="letter-modal-contact" class="letter-modal__label">{{ t('pipelinq', 'Contact person') }}<span class="letter-modal__optional"> {{ t('pipelinq', '(optional)') }}</span></label>
+						<label for="letter-modal-contact" class="letter-modal__label">{{ t('pipelinq', 'Contact person') }}<span class="letter-modal__optional">&nbsp;{{ t('pipelinq', '(optional)') }}</span></label>
 						<NcSelect
 							v-model="contactId"
 							inputId="letter-modal-contact"
