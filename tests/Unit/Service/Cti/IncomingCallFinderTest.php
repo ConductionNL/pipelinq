@@ -188,6 +188,37 @@ class IncomingCallFinderTest extends TestCase {
 	}//end testScreenPopSwitchedOffReadsNothing()
 
 	/**
+	 * The screen pop can be on with a platform or the call mirror, unless it is switched off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testTheScreenPopIsPossibleOnlyWithAPlatformOrTheMirror(): void {
+		$cases = [
+			'nothing configured' => [[], false, false],
+			'a platform' => [['platform' => 'asterisk'], false, true],
+			'switched off' => [['platform' => 'asterisk', 'screen_pop_enabled' => false], false, false],
+			'the mirror only' => [[], null, true],
+			'the mirror, switched off' => [['screen_pop_enabled' => false], null, false],
+		];
+		foreach ($cases as $name => [$config, $mirrored, $expected]) {
+			$this->mirrored = $mirrored;
+			$tickets = $this->createMock(originalClassName: TicketService::class);
+			$tickets->expects($this->never())->method('findByType');
+			$cti = $this->createMock(originalClassName: CtiService::class);
+			$cti->method('loadConfig')->willReturn($config);
+			$finder = new IncomingCallFinder(ctiService: $cti, ticketService: $tickets, mirror: $this->mirror());
+
+			$this->assertSame(
+				expected: $expected,
+				actual: $finder->isPossible(),
+				message: $name
+			);
+		}
+	}//end testTheScreenPopIsPossibleOnlyWithAPlatformOrTheMirror()
+
+	/**
 	 * A ringing call on the agent's line is returned with what the card shows.
 	 *
 	 * @return void
