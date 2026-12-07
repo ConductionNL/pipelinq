@@ -39,6 +39,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The full list the bottom line opens.
+		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 		 */
 		listUrl() {
 			return generateUrl(this.listPath)
@@ -53,6 +54,7 @@ export default {
 
 		/**
 		 * @return {object} The table's props.
+		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-lists-my-requests-and-my-open-tasks
 		 */
 		tableProps() {
 			return {

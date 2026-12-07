@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
+<!--
+  - @visual exclude Nextcloud Dashboard widget: drawn on Nextcloud's own Dashboard (OCA.Dashboard.register) only after a user picks it under Customize, not on a pipelinq page, so the app's visual suite has no route to it; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js covers its rows, figures and links
+-->
 <script>
 import WorklistListWidget from './WorklistListWidget.vue'
 import { toText } from '../../utils/widgetText.js'

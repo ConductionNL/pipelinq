@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- SPDX-FileCopyrightText: 2026 Conduction B.V. -->
+<!--
+  - @visual exclude Nextcloud Dashboard widget: drawn on Nextcloud's own Dashboard (OCA.Dashboard.register) only after a user picks it under Customize, not on a pipelinq page, so the app's visual suite has no route to it; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js covers its rows, figures and links
+-->
 <template>
 	<div class="crm-figures">
 		<p v-if="loading" class="crm-figures__state">
@@ -163,6 +166,7 @@ export default {
 		/**
 		 * @param {(number|string|null|undefined)} value A figure.
 		 * @return {boolean} True when it is a finite number.
+		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 		 */
 		isNumber(value) {
 			return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))
@@ -171,6 +175,7 @@ export default {
 		/**
 		 * @param {(number|string|null|undefined)} value A count.
 		 * @return {string} The count in the reader's notation, or a dash.
+		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 		 */
 		count(value) {
 			return this.isNumber(value) ? formatNumber(value) : '–'
@@ -179,6 +184,7 @@ export default {
 		/**
 		 * @param {(number|string|null|undefined)} value An amount.
 		 * @return {string} The amount in the reporting currency, or a dash.
+		 * @spec openspec/changes/archive/2026-12-07-dashboard-widgets-requests-tasks-figures/specs/dashboard/spec.md#requirement-the-nextcloud-dashboard-shows-the-crm-figures-to-whoever-may-see-them
 		 */
 		money(value) {
 			return this.isNumber(value) ? formatMoney(value) : '–'
