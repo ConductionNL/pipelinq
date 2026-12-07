@@ -243,8 +243,15 @@ export default {
 	margin: 0;
 }
 
+.contacts-sync__facts dt,
 .contacts-sync__facts dd {
 	margin: 0;
+	/* Nextcloud's server.css gives every dt and dd 12px padding, and dt a
+	   130px width aligned to the end; the board draws compact rows. */
+	width: auto;
+	padding: 0;
+	text-align: start;
+	white-space: normal;
 }
 
 .contacts-sync__actions {
