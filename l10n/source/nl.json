@@ -11341,6 +11341,20 @@
         "One click; no signing in.": "Eén klik; geen inloggen.",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "De link is verlopen of ongeldig. Vraag een nieuwe aan via het aanmeldformulier, of gebruik de link uit een recenter bericht.",
         "Names no list and no address; the public pages give nothing away.": "Noemt geen lijst en geen adres; de openbare pagina's verraden niets.",
-        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht."
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht.",
+        "Estimation scales": "Schattingsschalen",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Waarmee een project of taak wordt geschat. Per scope is precies één set actief.",
+        "Add set": "Set toevoegen",
+        "Set": "Set",
+        "Values, separated by commas": "Waarden, door komma's gescheiden",
+        "Activate": "Activeren",
+        "Turn off": "Uitzetten",
+        "No estimation scales yet.": "Nog geen schattingsschalen.",
+        "Whole instance": "Hele omgeving",
+        "{first} to {last}": "{first} tot {last}",
+        "The estimation scales could not be loaded.": "De schattingsschalen konden niet worden geladen.",
+        "The set could not be saved.": "De set kon niet worden opgeslagen.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Per scope is één set actief. Zet {active} eerst uit om {set} voor {scope} te activeren.",
+        "the active set": "de actieve set"
     }
 }

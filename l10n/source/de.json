@@ -2655,7 +2655,24 @@
         "national": "national",
         "Remove the closing day \"{name}\"?": "Schließtag \"{name}\" entfernen?",
         "The holiday calendar could not be loaded.": "Der Feiertagskalender konnte nicht geladen werden.",
-        "The holiday calendar could not be saved.": "Der Feiertagskalender konnte nicht gespeichert werden."
+        "The holiday calendar could not be saved.": "Der Feiertagskalender konnte nicht gespeichert werden.",
+        "Estimation scales": "Schätzskalen",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Womit ein Projekt oder eine Aufgabe geschätzt wird. Pro Bereich ist genau ein Satz aktiv.",
+        "Add set": "Satz hinzufügen",
+        "Scope": "Bereich",
+        "Set": "Satz",
+        "Values": "Werte",
+        "Values, separated by commas": "Werte, durch Kommas getrennt",
+        "Not active": "Nicht aktiv",
+        "Activate": "Aktivieren",
+        "Turn off": "Ausschalten",
+        "No estimation scales yet.": "Noch keine Schätzskalen.",
+        "Whole instance": "Gesamte Instanz",
+        "{first} to {last}": "{first} bis {last}",
+        "The estimation scales could not be loaded.": "Die Schätzskalen konnten nicht geladen werden.",
+        "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Pro Bereich ist ein Satz aktiv. Schalten Sie zuerst {active} aus, um {set} für {scope} zu aktivieren.",
+        "the active set": "den aktiven Satz"
     },
     "plurals": null
 }

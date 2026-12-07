@@ -11336,6 +11336,20 @@
         "One click; no signing in.": "One click; no signing in.",
         "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.": "The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.",
         "Names no list and no address; the public pages give nothing away.": "Names no list and no address; the public pages give nothing away.",
-        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "From now on you receive %s. You can unsubscribe through the link at the bottom of every message."
+        "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.",
+        "Estimation scales": "Estimation scales",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "What a project or task is estimated with. Exactly one set is active per scope.",
+        "Add set": "Add set",
+        "Set": "Set",
+        "Values, separated by commas": "Values, separated by commas",
+        "Activate": "Activate",
+        "Turn off": "Turn off",
+        "No estimation scales yet.": "No estimation scales yet.",
+        "Whole instance": "Whole instance",
+        "{first} to {last}": "{first} to {last}",
+        "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
+        "The set could not be saved.": "The set could not be saved.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
+        "the active set": "the active set"
     }
 }
