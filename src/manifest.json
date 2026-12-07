@@ -11412,12 +11412,13 @@
 			"config": {
 				"showRefresh": true,
 				"layoutPanel": true,
-				"_layoutPanelNote": "Arrange page (REQ-MW-160, board PqArrangeMyWork): the user hides and reorders My work's sections in the library's layout panel, stored per user (nextcloud-vue user layout). The work list (the three ticket lists, My leads, My follow-ups and the phone list) is locked: it can be moved, never hidden. Back to default returns to this layout.",
+				"_layoutPanelNote": "Arrange page (REQ-MW-160, board PqArrangeMyWork): the user hides and reorders My work's sections in the library's layout panel, stored per user (nextcloud-vue user layout). The work list (the three ticket lists, My leads, My follow-ups and the phone list) is locked: it can be moved, never hidden. Back to default returns to this layout. Arrange page is an item of the Actions menu (layoutPanelPlacement), as board PqMyWork draws only Meldingen, Downloaden and Acties in its header.",
+				"layoutPanelPlacement": "menu",
 				"layoutPanelLocked": ["my-answer-today", "my-waiting-on-me", "my-waiting-on-customer", "my-leads", "my-follow-ups", "my-items-phone"],
 				"notificationsBadge": true,
 				"_notificationsBadgeNote": "REQ-MW-140: the header badge counts the user's unread pipelinq notifications (assignments, stage and status changes, notes; lib/Notification/Notifier.php) from the Nextcloud notifications API; it lists them with icon, summary, relative time and link, opening one marks it read and lowers the count, and at 0 there is no badge (nextcloud-vue notificationsBadge, schema 2.203.0, 2.230.0).",
 				"autoRefresh": { "intervalSeconds": 300, "staleAfterSeconds": 600, "button": true },
-				"_autoRefreshNote": "REQ-MW-190: every 5 minutes the lists read again in place (no reload, the scroll position stays); the header's refresh button reads at once and spins until they answer; after 10 minutes of failed reads a warning reads 'Data may be outdated. Last updated: <time>' with Retry (nextcloud-vue autoRefresh, 2.228.0).",
+				"_autoRefreshNote": "REQ-MW-190: every 5 minutes the lists read again in place (no reload, the scroll position stays); the header's refresh button reads at once and spins until they answer (board PqMyWork draws none; kept for REQ-MW-190); after 10 minutes of failed reads a warning reads 'Data may be outdated. Last updated: <time>' with Retry (nextcloud-vue autoRefresh, 2.228.0).",
 				"showWidgetActions": false,
 				"headerActionsViewport": "wide",
 				"gridFloat": false,
@@ -11425,7 +11426,7 @@
 				"descriptionSource": {
 					"url": "/apps/pipelinq/api/worklist/summary"
 				},
-				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMyWork): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws.",
+				"_headerActionsNote": "Quick actions (REQ-MW-100, board PqMyWork): New ticket opens the New request dialog with the agent as handler and Open after creating unticked, so the agent stays here and the lists read again (cn:page:refresh) and show the new ticket; New contact opens the contact dialog, which opens the new contact. No New lead, as the board draws. Both are items of the header's Actions menu (placement: menu); Download stays a header button.",
 				"headerActions": [
 					{
 						"id": "my-work-new-ticket",
@@ -11433,6 +11434,7 @@
 						"type": "open-modal",
 						"target": "RequestCreateDialog",
 						"icon": "TicketOutline",
+						"placement": "menu",
 						"props": {
 							"stayAfterCreate": true
 						}
@@ -11443,6 +11445,7 @@
 						"type": "open-modal",
 						"target": "ContactCreateDialog",
 						"icon": "AccountPlusOutline",
+						"placement": "menu",
 						"props": {
 							"openAfterCreate": true
 						}
