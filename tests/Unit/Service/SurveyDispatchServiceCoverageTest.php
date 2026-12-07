@@ -107,7 +107,7 @@ class SurveyDispatchServiceCoverageTest extends TestCase {
 			$service->suppressionReason(
 				rule: ['cooldownDays' => 0],
 				contact: ['id' => 'c1', 'email' => 'a@b.test'],
-				recentInvitations: [['sentAt' => '2026-06-15T11:00:00Z']],
+				recentInvitations: [['sentAt' => '2026-06-15T12:00:00Z']],
 				now: $now
 			)
 		);
