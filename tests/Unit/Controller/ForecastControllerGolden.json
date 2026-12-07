@@ -60,7 +60,7 @@
                     "Pipelinq: forecast read denied",
                     {
                         "uid": "rep-bob",
-                        "level": "team",
+                        "forecastLevel": "team",
                         "ownerId": "rep-x"
                     }
                 ]
@@ -760,7 +760,7 @@
                     "Pipelinq: forecast override denied",
                     {
                         "uid": "rep-bob",
-                        "level": "team"
+                        "forecastLevel": "team"
                     }
                 ]
             }
@@ -785,7 +785,7 @@
                     "Pipelinq: forecast override denied",
                     {
                         "uid": "manager",
-                        "level": "company"
+                        "forecastLevel": "company"
                     }
                 ]
             }
