@@ -197,6 +197,7 @@ describe('RequestForm new request defaults', () => {
 		const ctx = context({ preLinkedClient: 'c-7' })
 		ctx.objectStore.collections.pipeline = PIPELINES
 		ctx.prepareNewRequest()
+		ctx.autoAssignDefaultPipeline()
 		expect(ctx.form.client).toBe('c-7')
 		expect(ctx.form.pipeline).toBe('p-2')
 		expect(ctx.placeOnFirstOpenStage).toHaveBeenCalledWith(PIPELINES[2])
@@ -213,6 +214,26 @@ describe('RequestForm new request defaults', () => {
 		currentUser.value = null
 		ctx.prepareNewRequest()
 		expect(ctx.form.assignee).toBeNull()
+	})
+
+	it('is the signed-in user\'s before the pipelines, channels and categories are read', async () => {
+		// A ticket saved while those reads were still on their way was stored
+		// without an assignee and never reached My work.
+		let release
+		const pending = new Promise((resolve) => { release = resolve })
+		const ctx = context({ boardLayout: true })
+		ctx.loadPickedClient = vi.fn()
+		ctx.loadBrpAccess = vi.fn()
+		ctx.objectStore.fetchCollection = vi.fn(() => pending)
+		ctx.objectStore.collections.pipeline = PIPELINES
+		ctx.requestChannelsStore = { fetchChannels: vi.fn(() => pending) }
+		const created = form.created.call(ctx)
+		expect(ctx.form.assignee).toBe('ann')
+		expect(ctx.form.ticketType).toBe('request')
+		expect(ctx.form.pipeline).toBeNull()
+		release()
+		await created
+		expect(ctx.form.pipeline).toBe('p-2')
 	})
 
 	it('leaves the pipeline empty without a default request pipeline', () => {

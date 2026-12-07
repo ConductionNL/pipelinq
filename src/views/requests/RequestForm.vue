@@ -672,6 +672,14 @@ export default {
 	 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-42
 	 */
 	async created() {
+		// What a new request starts with that needs no data is set before the
+		// reads below, so a ticket saved while they are still on their way is
+		// already the agent's. Set after them, a save mid-suite (a slower
+		// server) stored no assignee and the ticket never reached My work.
+		if (!this.request) {
+			this.prepareNewRequest()
+		}
+
 		const [, , categories] = await Promise.all([
 			this.objectStore.fetchCollection('pipeline', { _limit: 100 }),
 			this.requestChannelsStore.fetchChannels(),
@@ -686,7 +694,8 @@ export default {
 			this.form = formFromRequest(this.request)
 			return
 		}
-		this.prepareNewRequest()
+		// The default pipeline is known only once the pipelines are read.
+		this.autoAssignDefaultPipeline()
 	},
 
 	methods: {
@@ -888,8 +897,8 @@ export default {
 
 		/**
 		 * A new request: the client it was opened on; on the board, the
-		 * picked client, the request type and the current user as handler;
-		 * then the default pipeline.
+		 * picked client, the request type and the current user as handler.
+		 * The default pipeline follows once the pipelines are read (created).
 		 *
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-42
 		 */
@@ -902,7 +911,6 @@ export default {
 				this.form.ticketType = 'request'
 				this.form.assignee = getCurrentUser()?.uid || null
 			}
-			this.autoAssignDefaultPipeline()
 		},
 
 		/**
