@@ -4614,15 +4614,39 @@
 					"label": "Residents and businesses",
 					"route": "Clients"
 				},
+				"_typePillNote": "Board PqOrganisation draws an organisation's legal form as its pill (Vereniging), PqCustomer a resident's type (Inwoner): the legal form when set, else the type. Labels are the client schema's x-enum-labels.",
 				"typePill": {
-					"field": "type",
+					"field": "legalForm",
+					"fallbackField": "type",
 					"labels": {
 						"person": "Resident",
-						"organization": "Organisation"
+						"organization": "Organisation",
+						"eenmanszaak": "Sole proprietorship",
+						"vof": "General partnership",
+						"maatschap": "Professional partnership",
+						"cv": "Limited partnership",
+						"bv": "Private limited company",
+						"nv": "Public limited company",
+						"cooperatie": "Cooperative",
+						"vereniging": "Association",
+						"stichting": "Foundation",
+						"overheid": "Public body",
+						"overig": "Other legal form"
 					},
 					"colorMap": {
 						"person": "teal",
-						"organization": "teal"
+						"organization": "teal",
+						"eenmanszaak": "teal",
+						"vof": "teal",
+						"maatschap": "teal",
+						"cv": "teal",
+						"bv": "teal",
+						"nv": "teal",
+						"cooperatie": "teal",
+						"vereniging": "teal",
+						"stichting": "teal",
+						"overheid": "teal",
+						"overig": "teal"
 					}
 				},
 				"statusPill": {

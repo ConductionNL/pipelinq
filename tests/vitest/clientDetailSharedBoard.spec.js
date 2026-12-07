@@ -63,7 +63,13 @@ describe('ClientDetail parts both client boards share', () => {
 	})
 
 	it('draws the resident pill in teal, as the boards do', () => {
-		expect(config.typePill.colorMap).toEqual({ person: 'teal', organization: 'teal' })
+		expect(config.typePill.colorMap).toMatchObject({ person: 'teal', organization: 'teal' })
+		expect(new Set(Object.values(config.typePill.colorMap))).toEqual(new Set(['teal']))
+	})
+
+	it('names an organisation by its legal form, else by its type (PqOrganisation "Vereniging", PqCustomer "Inwoner")', () => {
+		expect(config.typePill).toMatchObject({ field: 'legalForm', fallbackField: 'type' })
+		expect(config.typePill.labels).toMatchObject({ vereniging: 'Association', person: 'Resident', organization: 'Organisation' })
 	})
 
 	it('lists the contact channels and relations compactly in the side column', () => {
