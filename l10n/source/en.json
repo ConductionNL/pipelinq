@@ -11099,6 +11099,16 @@
             "{count} subscription closed. The withdrawal is recorded.",
             "{count} subscriptions closed. The withdrawal is recorded."
         ],
-        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in."
+        "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.": "The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.",
+        "_max {n} item_::_max {n} items_": [
+            "max {n} item",
+            "max {n} items"
+        ],
+        "max {n} item": "max {n} item",
+        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": [
+            "{count} resident, business or contact",
+            "{count} residents, businesses and contacts"
+        ],
+        "{count} resident, business or contact": "{count} resident, business or contact"
     }
 }

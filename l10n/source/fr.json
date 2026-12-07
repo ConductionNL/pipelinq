@@ -2439,6 +2439,10 @@
         "_{count} lead_::_{count} leads_": [
             "{count} piste",
             "{count} pistes"
+        ],
+        "_max {n} item_::_max {n} items_": [
+            "max {n} article",
+            "max {n} articles"
         ]
     },
     "plurals": null

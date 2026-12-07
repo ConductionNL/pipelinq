@@ -381,7 +381,9 @@ OC.L10N.register(
         "_after this sale {points} point left_::_after this sale {points} points left_": ["after this sale {points} point left","after this sale {points} points left"],
         "_{name} has {points} point_::_{name} has {points} points_": ["{name} has {points} point","{name} has {points} points"],
         "_{points} point is {amount}_::_{points} points is {amount}_": ["{points} point is {amount}","{points} points is {amount}"],
-        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."]
+        "_{count} subscription closed. The withdrawal is recorded._::_{count} subscriptions closed. The withdrawal is recorded._": ["{count} subscription closed. The withdrawal is recorded.","{count} subscriptions closed. The withdrawal is recorded."],
+        "_max {n} item_::_max {n} items_": ["max {n} item","max {n} items"],
+        "_{count} resident, business or contact_::_{count} residents, businesses and contacts_": ["{count} resident, business or contact","{count} residents, businesses and contacts"]
     },
     "nplurals=2; plural=(n != 1);"
 )

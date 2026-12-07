@@ -33,7 +33,7 @@
 							}}
 							·
 							{{
-								t('pipelinq', 'max {n} items', {
+								n('pipelinq', 'max {n} item', 'max {n} items', profile.maxConcurrent || 10, {
 									n: profile.maxConcurrent || 10,
 								})
 							}}

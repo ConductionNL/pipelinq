@@ -2439,6 +2439,10 @@
         "_{count} lead_::_{count} leads_": [
             "{count} cliente potencial",
             "{count} clientes potenciales"
+        ],
+        "_max {n} item_::_max {n} items_": [
+            "máx. {n} artículo",
+            "máx. {n} artículos"
         ]
     },
     "plurals": null
