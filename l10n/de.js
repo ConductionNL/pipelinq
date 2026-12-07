@@ -2469,7 +2469,8 @@ OC.L10N.register(
         "Public tender": "Ausschreibung",
         "Existing contract": "Bestehender Vertrag",
         "Callback number": "Rückrufnummer",
-        "Preferred time": "Bevorzugte Zeit"
+        "Preferred time": "Bevorzugte Zeit",
+        "Total excl. VAT": "Gesamt ohne MwSt."
     },
     "nplurals=2; plural=(n != 1);"
 )

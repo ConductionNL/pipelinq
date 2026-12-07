@@ -2469,7 +2469,8 @@ OC.L10N.register(
         "Public tender": "Gara d'appalto",
         "Existing contract": "Contratto esistente",
         "Callback number": "Numero per la richiamata",
-        "Preferred time": "Orario preferito"
+        "Preferred time": "Orario preferito",
+        "Total excl. VAT": "Totale IVA esclusa"
     },
     "nplurals=2; plural=(n != 1);"
 )

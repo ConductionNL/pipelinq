@@ -573,7 +573,8 @@ OC.L10N.register(
         "Lead created from the mail.": "Lead created from the mail.",
         "_{count} lead_::_{count} leads_": ["{count} lead","{count} leads"],
         "Callback number": "Callback number",
-        "Preferred time": "Preferred time"
+        "Preferred time": "Preferred time",
+        "Total excl. VAT": "Total excl. VAT"
     },
     "nplurals=2; plural=(n != 1);"
 )
