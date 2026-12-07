@@ -146,15 +146,37 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The log's heading, as a section name or as the embedded heading.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {string} The heading.
+		 */
 		heading() {
 			return t('pipelinq', 'CTI webhook event log')
 		},
 
+		/**
+		 * The log's one-line description.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {string} The description.
+		 */
 		description() {
 			return t(
 				'pipelinq',
 				'Last 30 days of inbound webhook events grouped by platform.',
 			)
+		},
+
+		/**
+		 * A plain section when embedded in the CTI card, else a settings section.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {string|object} The root component.
+		 */
+		rootComponent() {
+			return this.embedded ? 'section' : NcSettingsSection
 		},
 
 		/**
@@ -164,10 +186,6 @@ export default {
 		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
 		 * @return {object} Props or attributes for the root element.
 		 */
-		rootComponent() {
-			return this.embedded ? 'section' : NcSettingsSection
-		},
-
 		rootProps() {
 			if (this.embedded) {
 				return {
