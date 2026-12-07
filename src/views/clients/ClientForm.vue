@@ -13,6 +13,26 @@
 				{{ option.label }}
 			</NcCheckboxRadioSwitch>
 		</fieldset>
+		<!-- The account owner sits under Type, with its note, as board
+		     PqNewCustomer draws it (it was under More details). -->
+		<div class="client-form__field client-form__wide" data-testid="client-board-account-owner">
+			<label for="client-board-account-owner" class="client-form__label">{{ t('pipelinq', 'Account owner') }}</label>
+			<NcSelect
+				v-model="form.accountOwner"
+				inputId="client-board-account-owner"
+				:inputLabel="t('pipelinq', 'Account owner')"
+				labelOutside
+				:options="userOptions"
+				:reduce="(option) => option.id"
+				label="displayName"
+				:filterable="false"
+				:loading="searchingUsers"
+				:placeholder="t('pipelinq', 'Search a user')"
+				aria-describedby="client-board-account-owner-note"
+				data-testid="client-account-owner-select"
+				@search="searchUsers" />
+			<span id="client-board-account-owner-note" class="client-form__note">{{ t('pipelinq', 'The colleague responsible for this client. Set to you by default; it does not limit who may see the client.') }}</span>
+		</div>
 		<div class="client-form__field client-form__wide">
 			<label for="client-board-name" class="client-form__label">{{ t('pipelinq', 'Name') }}</label>
 			<NcTextField
@@ -109,22 +129,6 @@
 		<details class="client-form__wide client-form__more">
 			<summary>{{ t('pipelinq', 'More details') }}</summary>
 			<div class="client-form__more-fields">
-				<div class="client-form__field">
-					<label for="client-board-account-owner" class="client-form__label">{{ t('pipelinq', 'Account owner') }}</label>
-					<NcSelect
-						v-model="form.accountOwner"
-						inputId="client-board-account-owner"
-						:inputLabel="t('pipelinq', 'Account owner')"
-						labelOutside
-						:options="userOptions"
-						:reduce="(option) => option.id"
-						label="displayName"
-						:filterable="false"
-						:loading="searchingUsers"
-						:placeholder="t('pipelinq', 'Search a user')"
-						data-testid="client-account-owner-select"
-						@search="searchUsers" />
-				</div>
 				<div class="client-form__field">
 					<label for="client-board-language" class="client-form__label">{{ t('pipelinq', 'Correspondence language') }}</label>
 					<NcSelect
@@ -862,6 +866,11 @@ export default {
 .client-form__label {
 	font-size: 14px;
 	font-weight: 600;
+}
+
+.client-form__note {
+	font-size: 13px;
+	color: var(--color-text-maxcontrast);
 }
 
 .client-form__type {
