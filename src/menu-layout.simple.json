@@ -1819,6 +1819,7 @@
 					},
 					"ticketType": {
 						"order": 3,
+						"label": "Type",
 						"description": "",
 						"section": "The ticket"
 					},
@@ -1849,6 +1850,7 @@
 					},
 					"assignee": {
 						"order": 9,
+						"label": "Handler",
 						"description": "",
 						"section": "People"
 					},
@@ -1859,16 +1861,19 @@
 					},
 					"occurredAt": {
 						"order": 11,
+						"label": "Received",
 						"description": "",
 						"section": "Dates and links"
 					},
 					"slaDeadline": {
 						"order": 12,
+						"label": "Time limit",
 						"description": "",
 						"section": "Dates and links"
 					},
 					"caseReference": {
 						"order": 13,
+						"label": "Case",
 						"description": "",
 						"section": "Dates and links"
 					},

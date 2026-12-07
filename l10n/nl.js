@@ -1929,7 +1929,7 @@ OC.L10N.register(
         "Gold": "Goud",
         "Golden record": "Gouden record",
         "Good (> 0.8)": "Goed (> 0,8)",
-        "Governing contract": "Beheersend contract",
+        "Governing contract": "Geldend contract",
         "Grant access": "Toegang verlenen",
         "Granularity": "Granulariteit",
         "Greater than": "Groter dan",
