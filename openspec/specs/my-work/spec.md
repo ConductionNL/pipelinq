@@ -335,7 +335,7 @@ My work SHALL show a row of four tiles headed "Your week so far", taken from boa
 
 **Feature tier**: V1
 
-My work SHALL offer "New ticket" and "New contact" in its header, as on board `PqMyWork`, and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
+My work SHALL offer "New ticket" and "New contact" in its header's Actions menu ("Acties"; board `PqMyWork` draws only Meldingen, Downloaden and Acties in the header), and no "New lead". Each MUST open the existing create dialog of that entity as a modal over My work, with the assignee set to the current user where the entity has one. After a ticket is saved, the list MUST refresh and include it.
 
 #### Scenario: A ticket created from My work lands on My work
 - **GIVEN** the agent is on My work
