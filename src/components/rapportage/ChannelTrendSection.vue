@@ -32,7 +32,7 @@
 import { CnChartWidget } from '@conduction/nextcloud-vue'
 import { NcLoadingIcon } from '@nextcloud/vue'
 import { trendCategories, trendSeries } from './channelTrend.js'
-import { channelColor, reportSectionMixin } from './reportSection.js'
+import { channelColor, channelLabel, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelTrendSection',
@@ -89,25 +89,11 @@ export default {
 				const categories = trendCategories(trend)
 				return {
 					categories,
-					series: trendSeries(trend, categories, (channel) => this.channelLabel(channel)),
+					series: trendSeries(trend, categories, channelLabel),
 				}
 			}, { series: [], categories: [] })
 		},
 
-		/**
-		 * @param {string} channel The channel code.
-		 * @return {string} Its name in the user's language.
-		 */
-		channelLabel(channel) {
-			const labels = {
-				telefoon: t('pipelinq', 'Phone'),
-				email: t('pipelinq', 'Email'),
-				balie: t('pipelinq', 'Front desk'),
-				chat: t('pipelinq', 'Chat'),
-				unknown: t('pipelinq', 'Unknown'),
-			}
-			return labels[channel] ?? channel
-		},
 	},
 }
 </script>
