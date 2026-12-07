@@ -106,7 +106,7 @@ describe('CtiClickToDialButton.dial', () => {
 		expect(c.dialing).toBe(true)
 		await pending
 		expect(cti.clickToDial).toHaveBeenCalledWith('+3110', '201')
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Call initiated — your extension will ring.')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith('Call initiated. Your extension will ring.')
 		expect(c.$emit).toHaveBeenCalledWith('initiated', { success: true, callId: 'c1' })
 		expect(c.dialing).toBe(false)
 	})

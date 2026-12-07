@@ -501,7 +501,7 @@ export default {
 		},
 
 		overrideTitle(row) {
-			return t('pipelinq', 'Rep submitted: {original} — {reason}', {
+			return t('pipelinq', 'Rep submitted: {original}, {reason}', {
 				original: this.formatMoney(row.original_commit),
 				reason: row.commit_override_reason,
 			})

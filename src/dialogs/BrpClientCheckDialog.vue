@@ -126,7 +126,7 @@ export default {
 		 */
 		bindings() {
 			return [
-				{ value: 'Publieke taak — Wet BRP art. 3.3', label: t('pipelinq', 'Public task — Wet BRP art. 3.3') },
+				{ value: 'Publieke taak — Wet BRP art. 3.3', label: t('pipelinq', 'Public task: Wet BRP art. 3.3') },
 				{ value: 'AVG art. 6 lid 1 sub e', label: t('pipelinq', 'GDPR art. 6(1)(e) (public task)') },
 				{ value: 'Overig', label: t('pipelinq', 'Other') },
 			]
