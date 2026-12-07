@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SubmittedLeadIntakeInterface;
+use OCA\Pipelinq\Service\Marketing\SubmittedLeadEventSignup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -58,13 +59,16 @@ class SubmittedLeadListener implements IEventListener {
 	 * @param IAppConfig          $appConfig App config, source of the lead schema id.
 	 * @param SubmittedLeadIntakeInterface $intake    Matches the people and logs the touchpoint.
 	 * @param LoggerInterface     $logger    PSR logger.
+	 * @param SubmittedLeadEventSignup|null $signups Registers the submitter for the campaign's event.
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly SubmittedLeadIntakeInterface $intake,
 		private readonly LoggerInterface $logger,
+		private readonly ?SubmittedLeadEventSignup $signups=null,
 	) {
 	}//end __construct()
 
@@ -81,6 +85,7 @@ class SubmittedLeadListener implements IEventListener {
 	 * contact match and a second touchpoint. One bounded insert, no outbound call.
 	 *
 	 * @spec openspec/changes/website-forms-submit-into-tickets/specs/marketing-campaigns/spec.md#requirement-a-landing-page-form-submits-into-a-lead-with-its-contact-and-touchpoint
+	 * @spec openspec/specs/marketing-events-and-attendees/spec.md#requirement-a-landing-page-sign-up-registers-for-the-event-req-mev-002
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatingEvent) === false && ($event instanceof ObjectCreatedEvent) === false) {
@@ -104,7 +109,12 @@ class SubmittedLeadListener implements IEventListener {
 				return;
 			}
 
-			$this->intake->recordTouchpoint(leadId: (string)$entity->getUuid(), lead: $entity->getObject());
+			$leadId = (string)$entity->getUuid();
+			$lead = $entity->getObject();
+			// The touchpoint is written once per nonce, so a sign-up registers once too.
+			if ($this->intake->recordTouchpoint(leadId: $leadId, lead: $lead) === true) {
+				$this->signups?->registerFor(leadId: $leadId, lead: $lead);
+			}
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Pipelinq: a submitted lead could not get its contact or touchpoint',

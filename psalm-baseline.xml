@@ -685,11 +685,6 @@
       <code><![CDATA[public function handle(Event $event): void {]]></code>
     </MissingOverrideAttribute>
   </file>
-  <file src="lib/Listener/LandingPageFormSubmittedListener.php">
-    <MissingOverrideAttribute>
-      <code><![CDATA[public function handle(Event $event): void {]]></code>
-    </MissingOverrideAttribute>
-  </file>
   <file src="lib/Listener/LeadLinePricingListener.php">
     <MissingOverrideAttribute>
       <code><![CDATA[public function handle(Event $event): void {]]></code>
