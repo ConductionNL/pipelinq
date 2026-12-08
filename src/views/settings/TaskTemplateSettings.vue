@@ -141,16 +141,16 @@ import axios from '@nextcloud/axios'
 import { generateOcsUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
+	fillsOf,
+	formOf,
 	TASK_PRIORITIES,
 	TASK_TEMPLATE_SOURCE,
 	TASK_TYPES,
-	fillsOf,
-	formOf,
 	taskTemplatesOf,
 	templateId,
 	templateProblem,
-	templateToSave,
 	templatesUrl,
+	templateToSave,
 } from '../../services/taskTemplateAdmin.js'
 
 /**
@@ -235,7 +235,7 @@ export default {
 			try {
 				const { data } = await axios.get(templatesUrl(), { params: { ...TASK_TEMPLATE_SOURCE } })
 				this.templates = taskTemplatesOf(data)
-			} catch (e) {
+			} catch {
 				this.error = t('pipelinq', 'The task templates could not be read.')
 			} finally {
 				this.loading = false
@@ -395,7 +395,7 @@ export default {
 				this.editing = null
 				this.form = formOf(null)
 				await this.load()
-			} catch (e) {
+			} catch {
 				this.error = t('pipelinq', 'The task template could not be saved.')
 			} finally {
 				this.saving = false
@@ -432,7 +432,7 @@ export default {
 					this.startAdding()
 				}
 				await this.load()
-			} catch (e) {
+			} catch {
 				this.error = t('pipelinq', 'The task template could not be deleted.')
 			} finally {
 				this.saving = false

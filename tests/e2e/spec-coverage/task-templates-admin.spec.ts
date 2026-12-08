@@ -1,0 +1,127 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Taaksjablonen on the admin page (board PqAdmin, Algemeen;
+ * task-templates-admin): a template is an OpenRegister record template of
+ * pipelinq's crmTask, listed with what it fills in, offered on Plan a
+ * callback, and deleted only after a confirmation. Templates the run makes
+ * are removed afterwards.
+ */
+
+import type { Page } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
+import { gotoAppRoute } from '../helpers/pipelinq.ts'
+
+const TEMPLATES = '/index.php/apps/openregister/api/record-templates'
+
+/** One JSON call issued from inside the logged-in page. */
+async function api(
+	page: Page,
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ status: number; json: any; text: string }> {
+	return await page.evaluate(
+		async ({ method, path, body }) => {
+			const res = await fetch(path, {
+				method,
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: (window as any).OC?.requestToken || '',
+					'OCS-APIREQUEST': 'true',
+				},
+				body: body === undefined ? undefined : JSON.stringify(body),
+			})
+			const text = await res.text()
+			let json: any = null
+			try {
+				json = text ? JSON.parse(text) : null
+			} catch {
+				/* not JSON */
+			}
+			return { status: res.status, json, text: text.slice(0, 600) }
+		},
+		{ method, path, body },
+	)
+}
+
+const stamp = Date.now()
+const made: string[] = []
+
+/** Keep a public crmTask template through OpenRegister, as the section does. */
+async function keepTemplate(page: Page, name: string, values: Record<string, string>): Promise<string> {
+	const res = await api(page, 'POST', TEMPLATES, { name, register: 'pipelinq', schema: 'crmTask', isPublic: true, values })
+	expect(res.status, res.text).toBeLessThan(300)
+	const id = String(res.json?.uuid || res.json?.id || '')
+	made.push(id)
+	return id
+}
+
+test.afterAll(async ({ browser }) => {
+	const page = await browser.newPage()
+	await gotoAppRoute(page, '/')
+	for (const id of made) {
+		await api(page, 'DELETE', `${TEMPLATES}/${id}`)
+	}
+	await page.close()
+})
+
+// @e2e callback-management::admin-adds-a-task-template
+test('a template added on the admin page is listed with what it fills in', async ({ page }) => {
+	const name = `Terugbellen over vergunningsstatus ${stamp}`
+	await page.goto('/settings/admin/pipelinq')
+	const section = page.locator('.task-templates')
+	await expect(section).toBeVisible({ timeout: 20000 })
+	await page.getByTestId('task-template-name').locator('input').fill(name)
+	await page.getByTestId('task-template-subject').locator('input').fill('Status van uw vergunning')
+	await page.getByTestId('task-template-submit').click()
+	const row = section.locator('tbody tr', { hasText: name })
+	await expect(row).toBeVisible({ timeout: 20000 })
+	await expect(row).toContainText(/Status van uw vergunning/)
+
+	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
+	const kept = (list.json?.results ?? []).find((template: any) => template.name === name)
+	expect(kept).toMatchObject({ register: 'pipelinq', schema: 'crmTask', isPublic: true, values: { subject: 'Status van uw vergunning' } })
+	made.push(String(kept.uuid || kept.id))
+})
+
+// @e2e callback-management::a-template-without-values-is-refused
+test('a template that fills in nothing cannot be saved', async ({ page }) => {
+	await page.goto('/settings/admin/pipelinq')
+	await expect(page.locator('.task-templates')).toBeVisible({ timeout: 20000 })
+	await page.getByTestId('task-template-name').locator('input').fill(`Leeg ${stamp}`)
+	await expect(page.locator('.task-templates__problem')).toContainText(/at least one field|minstens één veld/)
+	await expect(page.getByTestId('task-template-submit')).toBeDisabled()
+})
+
+// @e2e callback-management::agent-plans-a-callback-from-a-template
+test('Plan a callback offers the template and fills the form', async ({ page }) => {
+	await gotoAppRoute(page, '/')
+	const name = `Terugbellen over een melding ${stamp}`
+	await keepTemplate(page, name, { subject: `Melding ${stamp}`, priority: 'high' })
+
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	const picker = page.getByTestId('cn-form-dialog-templates')
+	await expect(picker).toBeVisible({ timeout: 20000 })
+	await picker.locator('input').fill(name)
+	await page.getByRole('option', { name }).click()
+	await expect(page.getByRole('dialog').getByLabel(/^(Subject|Onderwerp)/).first()).toHaveValue(`Melding ${stamp}`)
+})
+
+// @e2e callback-management::admin-deletes-a-task-template
+test('deleting a template asks first', async ({ page }) => {
+	await gotoAppRoute(page, '/')
+	const name = `Afspraak bevestigen ${stamp}`
+	await keepTemplate(page, name, { type: 'callbackRequest', priority: 'low' })
+
+	await page.goto('/settings/admin/pipelinq')
+	const row = page.locator('.task-templates tbody tr', { hasText: name })
+	await expect(row).toBeVisible({ timeout: 20000 })
+	await row.getByRole('button', { name: /Delete|Verwijderen/ }).click()
+	await expect(page.locator('.task-templates__confirm')).toContainText(name)
+	await page.getByTestId('task-template-confirm-delete').click()
+	await expect(row).toHaveCount(0)
+})

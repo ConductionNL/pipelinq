@@ -39,6 +39,7 @@ vi.mock('../../src/views/settings/BackgroundServiceAccountSettings.vue', () => s
 vi.mock('../../src/views/settings/TicketMailboxSettings.vue', () => stub('TicketMailboxSettings'))
 vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', () => stub('RelationshipTypeSettings'))
 vi.mock('../../src/views/settings/ClientCustomFieldSettings.vue', () => stub('ClientCustomFieldSettings'))
+vi.mock('../../src/views/settings/TaskTemplateSettings.vue', () => stub('TaskTemplateSettings'))
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', () => stub('HolidayCalendarSettings'))
 vi.mock('../../src/views/settings/EstimationScaleSettings.vue', () => stub('EstimationScaleSettings'))
 vi.mock('../../src/views/settings/QuoteSettings.vue', () => stub('QuoteSettings'))
