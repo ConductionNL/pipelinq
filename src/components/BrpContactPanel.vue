@@ -267,7 +267,7 @@ export default {
 				this.revealedAddress = true
 				this.revealedVerblijfplaats = response.data?.residence || null
 				showSuccess(
-					this.t('pipelinq', 'Address revealed — audit record created.'),
+					this.t('pipelinq', 'Address revealed. Audit record created.'),
 				)
 			} catch (err) {
 				const data = err?.response?.data || {}

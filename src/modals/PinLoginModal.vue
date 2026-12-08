@@ -15,7 +15,7 @@
 <template>
 	<CnDialog
 		width="form"
-		:name="t('pipelinq', 'POS terminal — staff sign-in')"
+		:name="t('pipelinq', 'POS terminal: staff sign-in')"
 		size="normal"
 		@closing="$emit('close')">
 		<div class="pin-login">

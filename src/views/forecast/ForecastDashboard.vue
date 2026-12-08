@@ -500,8 +500,15 @@ export default {
 			this.names = found
 		},
 
+		/**
+		 * The tooltip of an overridden commit: what the rep submitted and why it changed.
+		 *
+		 * @param {object} row The forecast row.
+		 * @return {string}
+		 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#requirement-manager-override-at-any-level-req-frc-006
+		 */
 		overrideTitle(row) {
-			return t('pipelinq', 'Rep submitted: {original} — {reason}', {
+			return t('pipelinq', 'Rep submitted: {original}, {reason}', {
 				original: this.formatMoney(row.original_commit),
 				reason: row.commit_override_reason,
 			})

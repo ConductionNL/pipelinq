@@ -120,7 +120,7 @@ describe('BrpContactPanel', () => {
 		await w.vm.revealAddress()
 		expect(axios.post.mock.calls[1][0]).toMatch(/\/apps\/pipelinq\/api\/brp\/contact\/c%201\/reveal-address$/)
 		expect([w.vm.revealedAddress, w.vm.address]).toEqual([true, { street: 'Revealed' }])
-		expect(toasts.at(-1)).toEqual(['success', 'Address revealed — audit record created.'])
+		expect(toasts.at(-1)).toEqual(['success', 'Address revealed. Audit record created.'])
 		axios.post.mockRejectedValueOnce({ response: { data: { errorMessage: 'No permission' } } })
 		await w.vm.revealAddress()
 		axios.post.mockRejectedValueOnce({})
