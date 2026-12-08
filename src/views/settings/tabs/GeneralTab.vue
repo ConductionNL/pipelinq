@@ -91,6 +91,10 @@
 		:usageCheck="checkRelationshipTypeUsage"
 		@saved="onSectionSaved" />
 
+	<!-- Custom client fields, written on the client schema (board PqAdmin,
+	     Eigen klantvelden; custom-client-fields-admin). -->
+	<ClientCustomFieldSettings v-if="isAdmin && isConfigured" />
+
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
 
@@ -176,6 +180,7 @@ import AgentProfileSettings from '../../../components/admin/AgentProfileSettings
 import ForecastSettings from '../../../components/admin/ForecastSettings.vue'
 import SkillSettings from '../../../components/admin/SkillSettings.vue'
 import AccessibilitySettings from '../AccessibilitySettings.vue'
+import ClientCustomFieldSettings from '../ClientCustomFieldSettings.vue'
 import EstimationScaleSettings from '../EstimationScaleSettings.vue'
 import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
@@ -221,6 +226,7 @@ export default {
 		ProductCategoryManager,
 		QuoteSettings,
 		RelationshipTypeSettings,
+		ClientCustomFieldSettings,
 		ScoreCriteriaSettings,
 		SkillSettings,
 		SlaPolicySettings,

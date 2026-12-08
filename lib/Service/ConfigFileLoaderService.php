@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\ClientFields\ClientCustomFields;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
 use OCP\App\IAppManager;
@@ -63,7 +64,7 @@ class ConfigFileLoaderService {
 	 * Constructor.
 	 *
 	 * @param IAppManager     $appManager The app manager.
-	 * @param IAppConfig|null $appConfig  The app config: the admin's lead score criteria (none: the file's).
+	 * @param IAppConfig|null $appConfig  The app config: the admin's lead score criteria and custom client fields (none: the file's).
 	 */
 	public function __construct(
 		private IAppManager $appManager,
@@ -85,8 +86,38 @@ class ConfigFileLoaderService {
 
 		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
 
-		return $this->withStoredLeadScore(data: $data);
+		return $this->withStoredClientFields(data: $this->withStoredLeadScore(data: $data));
 	}//end loadConfigurationFile()
+
+	/**
+	 * The configuration with the custom client fields an admin stored on the
+	 * client schema, so a re-import keeps them.
+	 *
+	 * @param array $data The parsed configuration.
+	 *
+	 * @return array The configuration.
+	 *
+	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 */
+	private function withStoredClientFields(array $data): array {
+		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '') ?? '');
+		$properties = ($data['components']['schemas']['client']['properties'] ?? null);
+		if ($stored === '' || is_array($properties) === false) {
+			return $data;
+		}
+
+		$rules = new ClientCustomFields();
+		$fields = [];
+		foreach ($rules->fromStored(stored: $stored) as $field) {
+			// A shipped property is never replaced by a stored field.
+			if (array_key_exists($field['key'], $properties) === false) {
+				$fields[] = $field;
+			}
+		}
+
+		$data['components']['schemas']['client']['properties'] = $rules->withFields(properties: $properties, fields: $fields);
+		return $data;
+	}//end withStoredClientFields()
 
 	/**
 	 * The configuration with the lead score calculation built from the
