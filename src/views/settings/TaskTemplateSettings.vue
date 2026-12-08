@@ -21,27 +21,25 @@
 		<table v-if="templates.length > 0" class="task-templates__table">
 			<thead>
 				<tr>
-					<th scope="col">
-						{{ t('pipelinq', 'Template') }}
-					</th>
-					<th scope="col">
-						{{ t('pipelinq', 'Fills in') }}
-					</th>
-					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+					<th v-for="column in columns" :key="column.id" scope="col">
+						<span :class="{ 'hidden-visually': column.hidden }">{{ column.label }}</span>
 					</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr v-for="template in templates" :key="idOf(template)" class="task-templates__row">
-					<td><strong>{{ template.name }}</strong></td>
+					<th scope="row">
+						{{ template.name }}
+					</th>
 					<td>{{ fillsText(template) }}</td>
 					<td class="task-templates__actions">
-						<NcButton variant="tertiary" :disabled="saving" @click="startEdit(template)">
-							{{ t('pipelinq', 'Edit') }}
-						</NcButton>
-						<NcButton variant="tertiary" :disabled="saving" @click="askRemove(template)">
-							{{ t('pipelinq', 'Delete') }}
+						<NcButton
+							v-for="action in rowActions"
+							:key="action.id"
+							variant="tertiary"
+							:disabled="saving"
+							@click="action.run(template)">
+							{{ action.label }}
 						</NcButton>
 					</td>
 				</tr>
@@ -67,27 +65,13 @@
 				class="task-templates__field task-templates__field--wide"
 				:label="t('pipelinq', 'Subject')" />
 			<NcSelect
-				v-model="form.type"
-				data-testid="task-template-type"
+				v-for="select in selects"
+				:key="select.field"
+				v-model="form[select.field]"
+				:data-testid="`task-template-${select.testid}`"
 				class="task-templates__field"
-				:inputLabel="t('pipelinq', 'Type')"
-				:options="typeOptions"
-				:reduce="(option) => option.id"
-				label="label" />
-			<NcSelect
-				v-model="form.priority"
-				data-testid="task-template-priority"
-				class="task-templates__field"
-				:inputLabel="t('pipelinq', 'Priority')"
-				:options="priorityOptions"
-				:reduce="(option) => option.id"
-				label="label" />
-			<NcSelect
-				v-model="form.assigneeGroupId"
-				data-testid="task-template-group"
-				class="task-templates__field"
-				:inputLabel="t('pipelinq', 'Group')"
-				:options="groupOptions"
+				:inputLabel="select.label"
+				:options="select.options"
 				:reduce="(option) => option.id"
 				label="label" />
 			<NcTextField
@@ -116,22 +100,14 @@
 			{{ error || message }}
 		</NcNoteCard>
 
-		<div v-if="removing" class="task-templates__confirm" role="alertdialog" :aria-label="t('pipelinq', 'Delete template')">
-			<strong>{{ t('pipelinq', 'Delete template') }}</strong>
-			<p>{{ t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a task.', { name: removing.name }) }}</p>
-			<div class="task-templates__buttons">
-				<NcButton
-					variant="error"
-					data-testid="task-template-confirm-delete"
-					:disabled="saving"
-					@click="remove">
-					{{ t('pipelinq', 'Delete') }}
-				</NcButton>
-				<NcButton :disabled="saving" @click="removing = null">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-			</div>
-		</div>
+		<AdminDeleteConfirm
+			v-if="removing"
+			:title="t('pipelinq', 'Delete template')"
+			:question="removeQuestion"
+			confirmTestid="task-template-confirm-delete"
+			:busy="saving"
+			@confirm="remove"
+			@cancel="removing = null" />
 	</CnSettingsSection>
 </template>
 
@@ -140,6 +116,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateOcsUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import AdminDeleteConfirm from '../../components/admin/AdminDeleteConfirm.vue'
 import {
 	fillsOf,
 	formOf,
@@ -163,6 +140,7 @@ import {
 export default {
 	name: 'TaskTemplateSettings',
 	components: {
+		AdminDeleteConfirm,
 		CnSettingsSection,
 		NcButton,
 		NcNoteCard,
@@ -171,20 +149,54 @@ export default {
 	},
 
 	data() {
-		return {
-			templates: [],
-			groups: [],
-			form: formOf(null),
-			editing: null,
-			removing: null,
-			loading: true,
-			saving: false,
-			message: '',
-			error: '',
-		}
+		// What OpenRegister and Nextcloud answered, the form, and its state.
+		return { templates: [], groups: [], form: formOf(null), editing: null, removing: null, loading: true, saving: false, message: '', error: '' }
 	},
 
 	computed: {
+		/**
+		 * @return {Array<{id: string, label: string, hidden: boolean}>} The table's columns, as board PqAdmin draws them.
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 */
+		columns() {
+			return [
+				{ id: 'name', label: t('pipelinq', 'Template'), hidden: false },
+				{ id: 'fills', label: t('pipelinq', 'Fills in'), hidden: false },
+				{ id: 'actions', label: t('pipelinq', 'Actions'), hidden: true },
+			]
+		},
+
+		/**
+		 * @return {Array<{id: string, label: string, run: Function}>} Edit and Delete on a row.
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 */
+		rowActions() {
+			return [
+				{ id: 'edit', label: t('pipelinq', 'Edit'), run: this.startEdit },
+				{ id: 'delete', label: t('pipelinq', 'Delete'), run: this.askRemove },
+			]
+		},
+
+		/**
+		 * @return {string} The delete question that names the template.
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 */
+		removeQuestion() {
+			return t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a task.', { name: this.removing?.name ?? '' })
+		},
+
+		/**
+		 * @return {Array<{field: string, testid: string, label: string, options: Array}>} The form's selects.
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 */
+		selects() {
+			return [
+				{ field: 'type', testid: 'type', label: t('pipelinq', 'Type'), options: this.typeOptions },
+				{ field: 'priority', testid: 'priority', label: t('pipelinq', 'Priority'), options: this.priorityOptions },
+				{ field: 'assigneeGroupId', testid: 'group', label: t('pipelinq', 'Group'), options: this.groupOptions },
+			]
+		},
+
 		/**
 		 * @return {Array<{id: string, label: string}>} The task types in the reader's language.
 		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
@@ -218,6 +230,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Read the templates and the groups when the section opens.
+	 *
+	 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+	 */
 	mounted() {
 		this.load()
 		this.loadGroups()
@@ -492,12 +509,5 @@ export default {
 .task-templates__empty {
 	color: var(--color-text-maxcontrast);
 	margin-top: 8px;
-}
-
-.task-templates__confirm {
-	margin-top: 12px;
-	padding: 12px;
-	border: 1px solid var(--color-error);
-	border-radius: var(--border-radius-large);
 }
 </style>
