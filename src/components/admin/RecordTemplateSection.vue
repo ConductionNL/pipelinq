@@ -31,15 +31,19 @@
 					<td v-for="column in cells" :key="column.id">
 						{{ column.text(template) }}
 					</td>
-					<td class="record-templates__actions">
-						<NcButton
-							v-for="action in rowActions"
-							:key="action.id"
-							variant="tertiary"
-							:disabled="saving"
-							@click="action.run(template)">
-							{{ action.label }}
-						</NcButton>
+					<td>
+						<!-- The flex box sits inside the cell: a flex td drops out of
+						     the table layout and its border floats mid-row. -->
+						<div class="record-templates__actions">
+							<NcButton
+								v-for="action in rowActions"
+								:key="action.id"
+								variant="tertiary"
+								:disabled="saving"
+								@click="action.run(template)">
+								{{ action.label }}
+							</NcButton>
+						</div>
 					</td>
 				</tr>
 			</tbody>
@@ -345,10 +349,18 @@ export default {
 </script>
 
 <style scoped>
+/* The settings page around it sets white-space: nowrap; without wrapping a
+   long name or what a template fills in pushes the table past its card and
+   the Edit and Delete buttons end up outside it. */
 .record-templates__table {
 	width: 100%;
 	border-collapse: collapse;
 	margin-bottom: 16px;
+	white-space: normal;
+}
+
+.record-templates__table td {
+	overflow-wrap: anywhere;
 }
 
 .record-templates__table th,
