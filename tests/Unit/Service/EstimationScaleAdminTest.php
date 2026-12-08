@@ -53,11 +53,11 @@ class EstimationScaleAdminTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->portfolio = $this->createMock(ProgrammePortfolioService::class);
+		$this->portfolio = $this->createMock(originalClassName: ProgrammePortfolioService::class);
 		$estimation = new ProgrammeEstimationService(
 			portfolio: $this->portfolio,
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 		$this->admin = new EstimationScaleAdmin(portfolio: $this->portfolio, estimation: $estimation);
 	}//end setUp()
@@ -69,8 +69,20 @@ class EstimationScaleAdminTest extends TestCase {
 	 */
 	private function boardSets(): array {
 		return [
-			['id' => 'tsh', 'name' => 'T-shirt', 'scope' => 'Projecten', 'points' => [['label' => 'S', 'weight' => 1], ['label' => 'M', 'weight' => 2]], 'active' => false],
-			['@self' => ['id' => 'fib'], 'name' => 'Fibonacci', 'scope' => 'Projecten', 'points' => [['label' => '1', 'weight' => 1], ['label' => '2', 'weight' => 2]], 'active' => true],
+			[
+				'id'     => 'tsh',
+				'name'   => 'T-shirt',
+				'scope'  => 'Projecten',
+				'points' => [['label' => 'S', 'weight' => 1], ['label' => 'M', 'weight' => 2]],
+				'active' => false,
+			],
+			[
+				'@self'  => ['id' => 'fib'],
+				'name'   => 'Fibonacci',
+				'scope'  => 'Projecten',
+				'points' => [['label' => '1', 'weight' => 1], ['label' => '2', 'weight' => 2]],
+				'active' => true,
+			],
 			['uuid' => 'hrs', 'name' => 'Uren', 'scope' => 'Taken', 'points' => [['label' => '1', 'weight' => 1]], 'active' => true],
 		];
 	}//end boardSets()
@@ -85,9 +97,9 @@ class EstimationScaleAdminTest extends TestCase {
 
 		$list = $this->admin->list();
 
-		$this->assertSame(['fib', 'tsh', 'hrs'], array_column($list, 'id'));
-		$this->assertSame([true, false, true], array_column($list, 'active'));
-		$this->assertSame(['label' => 'S', 'weight' => 1.0], $list[1]['points'][0]);
+		$this->assertSame(expected: ['fib', 'tsh', 'hrs'], actual: array_column($list, 'id'));
+		$this->assertSame(expected: [true, false, true], actual: array_column($list, 'active'));
+		$this->assertSame(expected: ['label' => 'S', 'weight' => 1.0], actual: $list[1]['points'][0]);
 	}//end testTheListIsSortedByScopeThenName()
 
 	/**
@@ -101,8 +113,8 @@ class EstimationScaleAdminTest extends TestCase {
 
 		$answer = $this->admin->setActive(id: 'tsh', active: true);
 
-		$this->assertSame(409, $answer['status']);
-		$this->assertSame('Fibonacci', $answer['blocking']);
+		$this->assertSame(expected: 409, actual: $answer['status']);
+		$this->assertSame(expected: 'Fibonacci', actual: $answer['blocking']);
 	}//end testASecondActiveSetInOneScopeIsRefused()
 
 	/**
@@ -115,12 +127,16 @@ class EstimationScaleAdminTest extends TestCase {
 		$this->portfolio->expects($this->once())->method('write')
 			->with(
 				'estimationScale_schema',
-				$this->callback(static fn (array $object): bool => $object['active'] === false && isset($object['id']) === false && $object['name'] === 'Fibonacci'),
+				$this->callback(
+					callback: static fn (array $object): bool => $object['active'] === false
+						&& isset($object['id']) === false
+						&& $object['name'] === 'Fibonacci'
+				),
 				'fib'
 			)
 			->willReturn(true);
 
-		$this->assertSame(['status' => 200], $this->admin->setActive(id: 'fib', active: false));
+		$this->assertSame(expected: ['status' => 200], actual: $this->admin->setActive(id: 'fib', active: false));
 	}//end testSwitchingASetOffWritesItInactive()
 
 	/**
@@ -133,10 +149,10 @@ class EstimationScaleAdminTest extends TestCase {
 		$sets[1]['active'] = false;
 		$this->portfolio->method('read')->willReturn($sets);
 		$this->portfolio->expects($this->once())->method('write')
-			->with('estimationScale_schema', $this->callback(static fn (array $object): bool => $object['active'] === true), 'tsh')
+			->with('estimationScale_schema', $this->callback(callback: static fn (array $object): bool => $object['active'] === true), 'tsh')
 			->willReturn(true);
 
-		$this->assertSame(['status' => 200], $this->admin->setActive(id: 'tsh', active: true));
+		$this->assertSame(expected: ['status' => 200], actual: $this->admin->setActive(id: 'tsh', active: true));
 	}//end testASetSwitchesOnWhenItsScopeHasNone()
 
 	/**
@@ -147,7 +163,7 @@ class EstimationScaleAdminTest extends TestCase {
 	public function testAnUnknownSetIsNotFound(): void {
 		$this->portfolio->method('read')->willReturn($this->boardSets());
 
-		$this->assertSame(404, $this->admin->setActive(id: 'nope', active: true)['status']);
+		$this->assertSame(expected: 404, actual: $this->admin->setActive(id: 'nope', active: true)['status']);
 	}//end testAnUnknownSetIsNotFound()
 
 	/**
@@ -168,7 +184,7 @@ class EstimationScaleAdminTest extends TestCase {
 			)
 			->willReturn(true);
 
-		$this->assertSame(['status' => 201], $this->admin->create(name: ' T-shirt ', scope: 'Projecten', values: 'S, M,, XL'));
+		$this->assertSame(expected: ['status' => 201], actual: $this->admin->create(name: ' T-shirt ', scope: 'Projecten', values: 'S, M,, XL'));
 	}//end testANewSetStartsOff()
 
 	/**
@@ -179,9 +195,9 @@ class EstimationScaleAdminTest extends TestCase {
 	public function testAnIncompleteSetIsRefused(): void {
 		$this->portfolio->expects($this->never())->method('write');
 
-		$this->assertSame(400, $this->admin->create(name: 'Leeg', scope: 'Taken', values: ' , ')['status']);
-		$this->assertSame(400, $this->admin->create(name: '', scope: 'Taken', values: '1')['status']);
-		$this->assertSame(400, $this->admin->create(name: 'Uren', scope: ' ', values: '1')['status']);
+		$this->assertSame(expected: 400, actual: $this->admin->create(name: 'Leeg', scope: 'Taken', values: ' , ')['status']);
+		$this->assertSame(expected: 400, actual: $this->admin->create(name: '', scope: 'Taken', values: '1')['status']);
+		$this->assertSame(expected: 400, actual: $this->admin->create(name: 'Uren', scope: ' ', values: '1')['status']);
 	}//end testAnIncompleteSetIsRefused()
 
 	/**
@@ -192,7 +208,7 @@ class EstimationScaleAdminTest extends TestCase {
 	public function testAFailedWriteSaysSo(): void {
 		$this->portfolio->method('write')->willReturn(false);
 
-		$this->assertSame(500, $this->admin->create(name: 'Uren', scope: 'Taken', values: '1, 2')['status']);
+		$this->assertSame(expected: 500, actual: $this->admin->create(name: 'Uren', scope: 'Taken', values: '1, 2')['status']);
 	}//end testAFailedWriteSaysSo()
 
 	/**
@@ -202,9 +218,9 @@ class EstimationScaleAdminTest extends TestCase {
 	 */
 	public function testNumericLabelsWeighTheirNumber(): void {
 		$this->assertSame(
-			[['label' => '1', 'weight' => 1.0], ['label' => '13', 'weight' => 13.0], ['label' => '0.5', 'weight' => 0.5]],
-			$this->admin->pointsFrom(values: '1, 13, 0.5')
+			expected: [['label' => '1', 'weight' => 1.0], ['label' => '13', 'weight' => 13.0], ['label' => '0.5', 'weight' => 0.5]],
+			actual: $this->admin->pointsFrom(values: '1, 13, 0.5')
 		);
-		$this->assertSame([], $this->admin->pointsFrom(values: ''));
+		$this->assertSame(expected: [], actual: $this->admin->pointsFrom(values: ''));
 	}//end testNumericLabelsWeighTheirNumber()
 }//end class

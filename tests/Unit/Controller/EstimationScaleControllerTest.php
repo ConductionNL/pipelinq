@@ -54,9 +54,9 @@ class EstimationScaleControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->scales = $this->createMock(EstimationScaleAdmin::class);
+		$this->scales = $this->createMock(originalClassName: EstimationScaleAdmin::class);
 		$this->controller = new EstimationScaleController(
-			request: $this->createMock(IRequest::class),
+			request: $this->createMock(originalClassName: IRequest::class),
 			scales: $this->scales,
 		);
 	}//end setUp()
@@ -69,8 +69,8 @@ class EstimationScaleControllerTest extends TestCase {
 	public function testEveryRouteIsAdminOnly(): void {
 		foreach (['index', 'create', 'setActive'] as $method) {
 			$reflection = new ReflectionMethod(EstimationScaleController::class, $method);
-			$this->assertCount(1, $reflection->getAttributes(AuthorizedAdminSetting::class), $method);
-			$this->assertCount(0, $reflection->getAttributes(NoAdminRequired::class), $method);
+			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(AuthorizedAdminSetting::class), message: $method);
+			$this->assertCount(expectedCount: 0, haystack: $reflection->getAttributes(NoAdminRequired::class), message: $method);
 		}
 	}//end testEveryRouteIsAdminOnly()
 
@@ -84,8 +84,8 @@ class EstimationScaleControllerTest extends TestCase {
 
 		$response = $this->controller->index();
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['scales' => [['id' => 'fib']]], $response->getData());
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['scales' => [['id' => 'fib']]], actual: $response->getData());
 	}//end testIndexAnswersTheScales()
 
 	/**
@@ -99,9 +99,9 @@ class EstimationScaleControllerTest extends TestCase {
 
 		$response = $this->controller->setActive(id: 'tsh', active: true);
 
-		$this->assertSame(409, $response->getStatus());
-		$this->assertSame('Fibonacci', $response->getData()['blocking']);
-		$this->assertArrayNotHasKey('status', $response->getData());
+		$this->assertSame(expected: 409, actual: $response->getStatus());
+		$this->assertSame(expected: 'Fibonacci', actual: $response->getData()['blocking']);
+		$this->assertArrayNotHasKey(key: 'status', array: $response->getData());
 	}//end testARefusalKeepsItsStatus()
 
 	/**
@@ -112,6 +112,6 @@ class EstimationScaleControllerTest extends TestCase {
 	public function testCreateAnswers201(): void {
 		$this->scales->method('create')->with('Uren', 'Taken', '1, 2')->willReturn(['status' => 201]);
 
-		$this->assertSame(201, $this->controller->create(name: 'Uren', scope: 'Taken', values: '1, 2')->getStatus());
+		$this->assertSame(expected: 201, actual: $this->controller->create(name: 'Uren', scope: 'Taken', values: '1, 2')->getStatus());
 	}//end testCreateAnswers201()
 }//end class
