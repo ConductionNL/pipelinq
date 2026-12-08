@@ -11693,12 +11693,9 @@
         "Add template": "Add template",
         "Fills in": "Fills in",
         "No task templates yet.": "No task templates yet.",
-        "Edit task template": "Edit task template",
-        "Add task template": "Add task template",
         "Save template": "Save template",
         "Delete template": "Delete template",
         "Delete template \"{name}\"? Agents are no longer offered it when they create a task.": "Delete template \"{name}\"? Agents are no longer offered it when they create a task.",
-        "The task templates could not be read.": "The task templates could not be read.",
         "priority {priority}": "priority {priority}",
         "subject \"{subject}\"": "subject \"{subject}\"",
         "Only the description": "Only the description",
@@ -11708,8 +11705,9 @@
         "Choose a priority from the list.": "Choose a priority from the list.",
         "A template fills in at least one field.": "A template fills in at least one field.",
         "Template \"{name}\" saved.": "Template \"{name}\" saved.",
-        "The task template could not be saved.": "The task template could not be saved.",
         "Template \"{name}\" deleted.": "Template \"{name}\" deleted.",
-        "The task template could not be deleted.": "The task template could not be deleted."
+        "The templates could not be read.": "The templates could not be read.",
+        "The template could not be saved.": "The template could not be saved.",
+        "The template could not be deleted.": "The template could not be deleted."
     }
 }

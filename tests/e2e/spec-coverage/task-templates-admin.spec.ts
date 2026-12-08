@@ -92,7 +92,7 @@ test('a template that fills in nothing cannot be saved', async ({ page }) => {
 	await page.goto('/settings/admin/pipelinq')
 	await expect(page.locator('.task-templates')).toBeVisible({ timeout: 20000 })
 	await page.getByTestId('task-template-name').locator('input').fill(`Leeg ${stamp}`)
-	await expect(page.locator('.task-templates__problem')).toContainText(/at least one field|minstens één veld/)
+	await expect(page.locator('.task-templates .record-templates__problem')).toContainText(/at least one field|minstens één veld/)
 	await expect(page.getByTestId('task-template-submit')).toBeDisabled()
 })
 
@@ -121,7 +121,7 @@ test('deleting a template asks first', async ({ page }) => {
 	const row = page.locator('.task-templates tbody tr', { hasText: name })
 	await expect(row).toBeVisible({ timeout: 20000 })
 	await row.getByRole('button', { name: /Delete|Verwijderen/ }).click()
-	await expect(page.locator('.task-templates__confirm')).toContainText(name)
+	await expect(page.locator('.task-templates .admin-delete-confirm')).toContainText(name)
 	await page.getByTestId('task-template-confirm-delete').click()
 	await expect(row).toHaveCount(0)
 })

@@ -11300,12 +11300,9 @@ OC.L10N.register(
         "Add template": "Sjabloon toevoegen",
         "Fills in": "Vult in",
         "No task templates yet.": "Nog geen taaksjablonen.",
-        "Edit task template": "Taaksjabloon bewerken",
-        "Add task template": "Taaksjabloon toevoegen",
         "Save template": "Sjabloon opslaan",
         "Delete template": "Sjabloon verwijderen",
         "Delete template \"{name}\"? Agents are no longer offered it when they create a task.": "Sjabloon \"{name}\" verwijderen? Medewerkers krijgen het dan niet meer aangeboden bij een nieuwe taak.",
-        "The task templates could not be read.": "De taaksjablonen konden niet worden gelezen.",
         "priority {priority}": "prioriteit {priority}",
         "subject \"{subject}\"": "onderwerp \"{subject}\"",
         "Only the description": "Alleen de omschrijving",
@@ -11315,9 +11312,10 @@ OC.L10N.register(
         "Choose a priority from the list.": "Kies een prioriteit uit de lijst.",
         "A template fills in at least one field.": "Een sjabloon vult minstens één veld in.",
         "Template \"{name}\" saved.": "Sjabloon \"{name}\" opgeslagen.",
-        "The task template could not be saved.": "Het taaksjabloon kon niet worden opgeslagen.",
         "Template \"{name}\" deleted.": "Sjabloon \"{name}\" verwijderd.",
-        "The task template could not be deleted.": "Het taaksjabloon kon niet worden verwijderd."
+        "The templates could not be read.": "De sjablonen konden niet worden gelezen.",
+        "The template could not be saved.": "Het sjabloon kon niet worden opgeslagen.",
+        "The template could not be deleted.": "Het sjabloon kon niet worden verwijderd."
     },
     "nplurals=2; plural=(n != 1);"
 )
