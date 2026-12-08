@@ -15,7 +15,7 @@
 
 ## 2. Admin section
 
-- [ ] 2.1 SLA-beleid on Algemeen (board PqAdmin): the policies in words, Bewerken with the named change and the required reason, the history
+- [x] 2.1 SLA-beleid on Algemeen (board PqAdmin): the policies in words, Bewerken with the named change and the required reason, the history
   - Files: src/views/settings/SlaPolicySettings.vue, src/services/slaPolicies.js, src/views/settings/tabs/GeneralTab.vue, l10n
   - Test: tests/vitest/slaPolicies.spec.js, tests/vitest/slaPolicySettings.spec.js
 

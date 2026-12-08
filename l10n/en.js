@@ -434,7 +434,12 @@ OC.L10N.register(
         "_Filter, %n active_::_Filter, %n active_": ["Filter, %n active","Filter, %n active"],
         "_%n day in stage_::_%n days in stage_": ["%n day in stage","%n days in stage"],
         "_%n stage_::_%n stages_": ["%n stage","%n stages"],
-        "_%n criterion_::_%n criteria_": ["%n criterion","%n criteria"]
+        "_%n criterion_::_%n criteria_": ["%n criterion","%n criteria"],
+        "_%n day_::_%n days_": ["%n day","%n days"],
+        "_%n hour_::_%n hours_": ["%n hour","%n hours"],
+        "_%n week_::_%n weeks_": ["%n week","%n weeks"],
+        "_%n working day_::_%n working days_": ["%n working day","%n working days"],
+        "_%n working hour_::_%n working hours_": ["%n working hour","%n working hours"]
     },
     "nplurals=2; plural=(n != 1);"
 )
