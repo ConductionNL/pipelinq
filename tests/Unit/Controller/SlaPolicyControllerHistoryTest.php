@@ -57,10 +57,10 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 	 * @return SlaPolicyController The controller.
 	 */
 	private function controller(array $params, ?array $stored, bool $signedIn=true): SlaPolicyController {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => match ($key) {
 				'sla_register' => 'sla',
@@ -69,16 +69,16 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			}
 		);
 
-		$objectService = $this->createMock(ObjectService::class);
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
 		if ($stored === null) {
 			$objectService->method('find')->willThrowException(new \RuntimeException('not found'));
 		} else {
-			$existing = $this->createMock(ObjectEntityInterface::class);
+			$existing = $this->createMock(originalClassName: ObjectEntityInterface::class);
 			$existing->method('getObject')->willReturn($stored);
 			$objectService->method('find')->willReturn($existing);
 		}
 
-		$saved = $this->createMock(ObjectEntityInterface::class);
+		$saved = $this->createMock(originalClassName: ObjectEntityInterface::class);
 		$saved->method('getObject')->willReturn([]);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (mixed ...$args) use ($saved): ObjectEntityInterface {
@@ -87,12 +87,12 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with(ObjectService::class)->willReturn($objectService);
 
-		$userSession = $this->createMock(IUserSession::class);
+		$userSession = $this->createMock(originalClassName: IUserSession::class);
 		if ($signedIn === true) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn('anouk');
 			$user->method('getDisplayName')->willReturn('Anouk Bakker');
 			$userSession->method('getUser')->willReturn($user);
@@ -103,7 +103,7 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			userSession: $userSession,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end controller()
 
@@ -127,14 +127,14 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 
 		$response = $this->controller(params: $params, stored: $stored)->update(id: 'pol-1');
 
-		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$history = $this->savedObject['history'];
-		$this->assertCount(2, $history);
-		$this->assertSame('2026-06-03T10:00:00+00:00', $history[0]['at']);
-		$this->assertSame('anouk', $history[1]['actor']);
-		$this->assertSame('Anouk Bakker', $history[1]['actorName']);
-		$this->assertSame('Nieuwe servicenormen', $history[1]['justification']);
-		$this->assertSame([['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']], $history[1]['changes']);
+		$this->assertCount(expectedCount: 2, haystack: $history);
+		$this->assertSame(expected: '2026-06-03T10:00:00+00:00', actual: $history[0]['at']);
+		$this->assertSame(expected: 'anouk', actual: $history[1]['actor']);
+		$this->assertSame(expected: 'Anouk Bakker', actual: $history[1]['actorName']);
+		$this->assertSame(expected: 'Nieuwe servicenormen', actual: $history[1]['justification']);
+		$this->assertSame(expected: [['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']], actual: $history[1]['changes']);
 	}//end testUpdateRecordsWhatChangedAndWhy()
 
 	/**
@@ -152,16 +152,16 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 
 		$response = $this->controller(params: $params, stored: null, signedIn: false)->create();
 
-		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$history = $this->savedObject['history'];
-		$this->assertCount(1, $history);
-		$this->assertSame('system', $history[0]['actor']);
+		$this->assertCount(expectedCount: 1, haystack: $history);
+		$this->assertSame(expected: 'system', actual: $history[0]['actor']);
 		$this->assertSame(
-			[
+			expected: [
 				['field' => 'name', 'from' => '', 'to' => 'Urgent'],
 				['field' => 'resolution', 'from' => '', 'to' => 'PT8H'],
 			],
-			$history[0]['changes']
+			actual: $history[0]['changes']
 		);
 	}//end testCreateStartsTheHistory()
 
@@ -175,7 +175,7 @@ class SlaPolicyControllerHistoryTest extends TestCase {
 
 		$this->controller(params: $params, stored: null)->update(id: 'pol-2');
 
-		$this->assertCount(1, $this->savedObject['history']);
-		$this->assertSame([['field' => 'name', 'from' => '', 'to' => 'Woo-verzoek']], $this->savedObject['history'][0]['changes']);
+		$this->assertCount(expectedCount: 1, haystack: $this->savedObject['history']);
+		$this->assertSame(expected: [['field' => 'name', 'from' => '', 'to' => 'Woo-verzoek']], actual: $this->savedObject['history'][0]['changes']);
 	}//end testUpdateWithoutAStoredPolicyStartsTheHistory()
 }//end class

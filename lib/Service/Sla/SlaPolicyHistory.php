@@ -86,40 +86,30 @@ final class SlaPolicyHistory {
 	 * The stored history with one entry appended for this save, the newest
 	 * {@see self::MAX_ENTRIES} kept.
 	 *
-	 * @param array<string, mixed> $before        The stored policy, or [] for a new one.
-	 * @param array<string, mixed> $after         The submitted policy.
-	 * @param string               $at            When the change is saved (ISO 8601).
-	 * @param string               $actor         The acting user id.
-	 * @param string               $actorName     The acting user's display name.
-	 * @param string               $justification The reason given.
+	 * @param array<string, mixed>  $before The stored policy, or [] for a new one.
+	 * @param array<string, mixed>  $after  The submitted policy.
+	 * @param array<string, string> $entry  When (`at`, ISO 8601), who (`actor`, `actorName`) and why (`justification`).
 	 *
 	 * @return list<array<string, mixed>> The history to store.
 	 *
 	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
-	public function append(
-		array $before,
-		array $after,
-		string $at,
-		string $actor,
-		string $actorName,
-		string $justification,
-	): array {
+	public function append(array $before, array $after, array $entry): array {
 		$history = [];
 		$stored  = ($before['history'] ?? []);
 		if (is_array($stored) === true) {
-			foreach ($stored as $entry) {
-				if (is_array($entry) === true) {
-					$history[] = $entry;
+			foreach ($stored as $earlier) {
+				if (is_array($earlier) === true) {
+					$history[] = $earlier;
 				}
 			}
 		}
 
 		$history[] = [
-			'at'            => $at,
-			'actor'         => $actor,
-			'actorName'     => $actorName,
-			'justification' => $justification,
+			'at'            => ($entry['at'] ?? ''),
+			'actor'         => ($entry['actor'] ?? ''),
+			'actorName'     => ($entry['actorName'] ?? ''),
+			'justification' => ($entry['justification'] ?? ''),
 			'changes'       => $this->changes(before: $before, after: $after),
 		];
 

@@ -45,30 +45,27 @@ class SlaPolicyHistorySchemaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWrittenHistoryIsValidForTheDeclaredProperty(): void {
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
-		$register = (new ConfigFileLoaderService($appManager))->loadConfigurationFile();
+		$register = (new ConfigFileLoaderService(appManager: $appManager))->loadConfigurationFile();
 		$schema   = ($register['components']['schemas']['slaPolicy'] ?? null);
-		$this->assertIsArray($schema);
+		$this->assertIsArray(actual: $schema);
 		$property = ($schema['properties']['history'] ?? null);
-		$this->assertIsArray($property, 'slaPolicy declares no history.');
-		$this->assertSame('array', $property['type']);
+		$this->assertIsArray(actual: $property, message: 'slaPolicy declares no history.');
+		$this->assertSame(expected: 'array', actual: $property['type']);
 		$this->assertSame(
-			['at', 'actor', 'actorName', 'justification', 'changes'],
-			array_keys($property['items']['properties'])
+			expected: ['at', 'actor', 'actorName', 'justification', 'changes'],
+			actual: array_keys($property['items']['properties'])
 		);
 
 		$history = (new SlaPolicyHistory())->append(
 			before: ['targets' => [['kind' => 'resolution', 'duration' => 'PT40H']]],
 			after: ['targets' => [['kind' => 'resolution', 'duration' => 'PT32H']]],
-			at: '2026-12-08T12:00:00+00:00',
-			actor: 'anouk',
-			actorName: 'Anouk Bakker',
-			justification: 'Nieuwe servicenormen'
+			entry: ['at' => '2026-12-08T12:00:00+00:00', 'actor' => 'anouk', 'actorName' => 'Anouk Bakker', 'justification' => 'Nieuwe servicenormen']
 		);
 		$value  = json_decode((string) json_encode($history));
 		$result = (new Validator())->validate($value, (string) json_encode($property));
-		$this->assertTrue($result->isValid());
+		$this->assertTrue(condition: $result->isValid());
 	}//end testTheWrittenHistoryIsValidForTheDeclaredProperty()
 }//end class

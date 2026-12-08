@@ -223,7 +223,7 @@ class SlaPolicyControllerTest extends TestCase {
 	 */
 	private function policyWithOneHistoryEntry(array $expected): \PHPUnit\Framework\Constraint\Callback {
 		return $this->callback(
-			static function (mixed $object) use ($expected): bool {
+			callback: static function (mixed $object) use ($expected): bool {
 				if (is_array($object) === false || is_array($object['history'] ?? null) === false) {
 					return false;
 				}

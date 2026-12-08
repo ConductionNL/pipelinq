@@ -134,6 +134,7 @@ export function resolutionTarget(policy) {
  *
  * @param {string} notify The step's notify value.
  * @return {string} The label.
+ * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function notifyLabel(notify) {
 	const labels = {

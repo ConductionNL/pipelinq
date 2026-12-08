@@ -82,10 +82,12 @@ final class SlaPolicyChange {
 		$policy['history'] = (new SlaPolicyHistory())->append(
 			before: $before,
 			after: $policy,
-			at: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			actor: $actorId,
-			actorName: $actorName,
-			justification: $this->justification(),
+			entry: [
+				'at'            => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'actor'         => $actorId,
+				'actorName'     => $actorName,
+				'justification' => $this->justification(),
+			],
 		);
 
 		return $policy;

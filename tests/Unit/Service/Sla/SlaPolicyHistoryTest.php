@@ -60,7 +60,7 @@ class SlaPolicyHistoryTest extends TestCase {
 	public function testAChangedTargetIsNamedByItsKind(): void {
 		$changes = (new SlaPolicyHistory())->changes(before: $this->policy(), after: $this->policy(resolution: 'PT32H'));
 
-		$this->assertSame([['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']], $changes);
+		$this->assertSame(expected: [['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']], actual: $changes);
 	}//end testAChangedTargetIsNamedByItsKind()
 
 	/**
@@ -77,13 +77,13 @@ class SlaPolicyHistoryTest extends TestCase {
 		$changes = (new SlaPolicyHistory())->changes(before: $this->policy(), after: $after);
 
 		$this->assertSame(
-			[
+			expected: [
 				['field' => 'name', 'from' => 'Standaard', 'to' => 'Basis'],
 				['field' => 'callback', 'from' => '', 'to' => 'PT2H'],
 				['field' => 'escalation', 'from' => 'team-lead@0.8', 'to' => ''],
 				['field' => 'escalation', 'from' => '', 'to' => 'manager@0.8'],
 			],
-			$changes
+			actual: $changes
 		);
 	}//end testNameTargetsAndStepsAreListed()
 
@@ -93,10 +93,10 @@ class SlaPolicyHistoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingChangedGivesNoChanges(): void {
-		$this->assertSame([], (new SlaPolicyHistory())->changes(before: $this->policy(), after: $this->policy()));
+		$this->assertSame(expected: [], actual: (new SlaPolicyHistory())->changes(before: $this->policy(), after: $this->policy()));
 		$this->assertSame(
-			[],
-			(new SlaPolicyHistory())->changes(
+			expected: [],
+			actual: (new SlaPolicyHistory())->changes(
 				before: ['targets' => 'x', 'escalationChain' => 'y'],
 				after: ['targets' => [['duration' => 'PT1H'], 'x'], 'escalationChain' => [['triggerAt' => 1], 'x']]
 			)
@@ -112,7 +112,7 @@ class SlaPolicyHistoryTest extends TestCase {
 		$after = $this->policy();
 		unset($after['name']);
 
-		$this->assertSame([], (new SlaPolicyHistory())->changes(before: $this->policy(), after: $after));
+		$this->assertSame(expected: [], actual: (new SlaPolicyHistory())->changes(before: $this->policy(), after: $after));
 	}//end testAMissingNameKeepsTheStoredName()
 
 	/**
@@ -127,23 +127,20 @@ class SlaPolicyHistoryTest extends TestCase {
 		$history = (new SlaPolicyHistory())->append(
 			before: $before,
 			after: $this->policy(resolution: 'PT32H'),
-			at: '2026-12-08T12:00:00+00:00',
-			actor: 'anouk',
-			actorName: 'Anouk Bakker',
-			justification: 'Nieuwe servicenormen'
+			entry: ['at' => '2026-12-08T12:00:00+00:00', 'actor' => 'anouk', 'actorName' => 'Anouk Bakker', 'justification' => 'Nieuwe servicenormen']
 		);
 
-		$this->assertCount(2, $history);
-		$this->assertSame('2026-06-03T10:00:00+00:00', $history[0]['at']);
+		$this->assertCount(expectedCount: 2, haystack: $history);
+		$this->assertSame(expected: '2026-06-03T10:00:00+00:00', actual: $history[0]['at']);
 		$this->assertSame(
-			[
+			expected: [
 				'at'            => '2026-12-08T12:00:00+00:00',
 				'actor'         => 'anouk',
 				'actorName'     => 'Anouk Bakker',
 				'justification' => 'Nieuwe servicenormen',
 				'changes'       => [['field' => 'resolution', 'from' => 'PT40H', 'to' => 'PT32H']],
 			],
-			$history[1]
+			actual: $history[1]
 		);
 	}//end testAppendAddsOneEntryAfterTheStoredHistory()
 
@@ -154,13 +151,20 @@ class SlaPolicyHistoryTest extends TestCase {
 	 */
 	public function testAppendKeepsTheNewestEntries(): void {
 		$before = ['history' => array_fill(0, SlaPolicyHistory::MAX_ENTRIES, ['at' => 'old'])];
+		$entry  = ['at' => 'new', 'actor' => 'a', 'actorName' => 'A', 'justification' => 'r'];
 
-		$history = (new SlaPolicyHistory())->append(before: $before, after: [], at: 'new', actor: 'a', actorName: 'A', justification: 'r');
+		$history = (new SlaPolicyHistory())->append(before: $before, after: [], entry: $entry);
 
-		$this->assertCount(SlaPolicyHistory::MAX_ENTRIES, $history);
-		$this->assertSame('new', $history[(SlaPolicyHistory::MAX_ENTRIES - 1)]['at']);
+		$this->assertCount(expectedCount: SlaPolicyHistory::MAX_ENTRIES, haystack: $history);
+		$this->assertSame(expected: 'new', actual: $history[(SlaPolicyHistory::MAX_ENTRIES - 1)]['at']);
 
-		$fresh = (new SlaPolicyHistory())->append(before: ['history' => 'x'], after: [], at: 'new', actor: 'a', actorName: 'A', justification: 'r');
-		$this->assertCount(1, $fresh);
+		$bare = (new SlaPolicyHistory())->append(before: [], after: [], entry: []);
+		$this->assertSame(
+			expected: ['at' => '', 'actor' => '', 'actorName' => '', 'justification' => '', 'changes' => []],
+			actual: $bare[0]
+		);
+
+		$fresh = (new SlaPolicyHistory())->append(before: ['history' => 'x'], after: [], entry: $entry);
+		$this->assertCount(expectedCount: 1, haystack: $fresh);
 	}//end testAppendKeepsTheNewestEntries()
 }//end class

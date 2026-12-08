@@ -20,11 +20,11 @@
 		<table v-else class="sla-policies__table" data-testid="sla-policies-table">
 			<thead>
 				<tr>
-					<th>{{ t('pipelinq', 'Policy') }}</th>
-					<th>{{ t('pipelinq', 'Reaction') }}</th>
-					<th>{{ t('pipelinq', 'Resolution') }}</th>
-					<th>{{ t('pipelinq', 'Escalation') }}</th>
-					<th><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					<th scope="col">{{ t('pipelinq', 'Policy') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Reaction') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Resolution') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Escalation') }}</th>
+					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -53,30 +53,15 @@
 			data-testid="sla-policy-form"
 			@submit.prevent="save">
 			<div class="sla-policies__durations">
-				<div class="sla-policies__duration">
+				<div v-for="part in durationParts" :key="part.key" class="sla-policies__duration">
 					<NcTextField
-						v-model="form.reactionAmount"
+						v-model="form[part.key + 'Amount']"
 						type="number"
 						min="1"
-						data-testid="sla-policy-reaction"
-						:label="t('pipelinq', 'Reaction')" />
+						:data-testid="'sla-policy-' + part.key"
+						:label="part.label" />
 					<NcSelect
-						v-model="form.reactionUnit"
-						:inputLabel="t('pipelinq', 'Unit')"
-						:options="unitOptions"
-						:reduce="(option) => option.id"
-						label="label"
-						:clearable="false" />
-				</div>
-				<div class="sla-policies__duration">
-					<NcTextField
-						v-model="form.resolutionAmount"
-						type="number"
-						min="1"
-						data-testid="sla-policy-resolution"
-						:label="t('pipelinq', 'Resolution')" />
-					<NcSelect
-						v-model="form.resolutionUnit"
+						v-model="form[part.key + 'Unit']"
 						:inputLabel="t('pipelinq', 'Unit')"
 						:options="unitOptions"
 						:reduce="(option) => option.id"
@@ -217,7 +202,19 @@ export default {
 		},
 
 		/**
+		 * @return {Array<{key: string, label: string}>} The two durations the form edits.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 */
+		durationParts() {
+			return [
+				{ key: 'reaction', label: t('pipelinq', 'Reaction') },
+				{ key: 'resolution', label: t('pipelinq', 'Resolution') },
+			]
+		},
+
+		/**
 		 * @return {Array<{id: string, label: string}>} The units a duration is edited in.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		unitOptions() {
 			const labels = {
@@ -245,6 +242,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} What the form changes.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		changes() {
 			return this.changed ? policyChanges(this.editing, this.changed) : []
@@ -269,6 +267,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether a save was tried without a reason.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		reasonMissing() {
 			return this.attempted && this.form.justification.trim() === ''
@@ -282,6 +281,7 @@ export default {
 			 * Read the policies once the SLA register is known.
 			 *
 			 * @param {boolean} configured Whether it is.
+			 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 			 */
 			handler(configured) {
 				if (configured) {
@@ -294,6 +294,7 @@ export default {
 	methods: {
 		/**
 		 * @return {object} A blank form.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		emptyForm() {
 			return {
@@ -309,6 +310,7 @@ export default {
 		 * @param {string|number} amount The typed amount.
 		 * @param {string} unit The unit.
 		 * @return {string} The ISO duration, or '' for no whole positive amount.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		durationOf(amount, unit) {
 			const value = Number(amount)
@@ -367,6 +369,7 @@ export default {
 
 		/**
 		 * Close the form without saving.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		cancel() {
 			this.editing = null
@@ -411,6 +414,7 @@ export default {
 		 *
 		 * @param {object} entry The entry.
 		 * @return {string} The line.
+		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		historyLine(entry) {
 			const date = entry.at ? new Date(entry.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
