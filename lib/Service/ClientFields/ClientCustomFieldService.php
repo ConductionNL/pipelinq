@@ -392,7 +392,8 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 			}
 
 			$offset += self::PAGE;
-		} while ($fresh > 0 && count($rows) >= self::PAGE);
+			$full = (count($rows) >= self::PAGE);
+		} while ($fresh > 0 && $full === true);
 
 		return $found;
 	}//end carriers()

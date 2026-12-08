@@ -120,9 +120,12 @@ class ClientCustomFields {
 		$ascii = $this->ascii(text: $label);
 		$words = preg_split('/[^A-Za-z0-9]+/', $ascii, -1, PREG_SPLIT_NO_EMPTY);
 		$key = '';
-		foreach (($words === false ? [] : $words) as $index => $word) {
-			$word = strtolower($word);
-			$key .= ($index === 0) ? $word : ucfirst($word);
+		if ($words === false) {
+			$words = [];
+		}
+
+		foreach ($words as $word) {
+			$key .= ucfirst(strtolower($word));
 		}
 
 		return lcfirst((string) preg_replace('/^[0-9]+/', '', $key));
@@ -238,6 +241,8 @@ class ClientCustomFields {
 	 * @param mixed $value The submitted options.
 	 *
 	 * @return string[]
+	 *
+	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function options(mixed $value): array {
 		if (is_string($value) === true) {
@@ -326,7 +331,11 @@ class ClientCustomFields {
 	 * @return string
 	 */
 	private function ascii(string $text): string {
-		$normalised = class_exists('Normalizer') === true ? \Normalizer::normalize($text, \Normalizer::FORM_D) : $text;
+		$normalised = $text;
+		if (function_exists('normalizer_normalize') === true) {
+			$normalised = normalizer_normalize($text, \Normalizer::FORM_D);
+		}
+
 		return (string) preg_replace('/\p{Mn}+/u', '', (string) $normalised);
 	}//end ascii()
 }//end class

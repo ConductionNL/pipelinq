@@ -79,7 +79,7 @@ class ClientCustomFieldController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function create(): JSONResponse {
-		return $this->answer(fn () => $this->fields->add(data: $this->submitted()), status: 201);
+		return $this->answer(step: fn () => $this->fields->add(data: $this->submitted()), status: 201);
 	}//end create()
 
 	/**
@@ -93,7 +93,7 @@ class ClientCustomFieldController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(string $key): JSONResponse {
-		return $this->answer(fn () => $this->fields->update(key: $key, data: $this->submitted()));
+		return $this->answer(step: fn () => $this->fields->update(key: $key, data: $this->submitted()));
 	}//end update()
 
 	/**
@@ -107,7 +107,7 @@ class ClientCustomFieldController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function usage(string $key): JSONResponse {
-		return $this->answer(fn () => ['key' => $key, 'count' => $this->fields->usage(key: $key)]);
+		return $this->answer(step: fn () => ['key' => $key, 'count' => $this->fields->usage(key: $key)]);
 	}//end usage()
 
 	/**
@@ -122,7 +122,7 @@ class ClientCustomFieldController extends Controller {
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function destroy(string $key): JSONResponse {
 		$userId = (string) $this->userSession->getUser()?->getUID();
-		return $this->answer(fn () => $this->fields->remove(key: $key, userId: $userId));
+		return $this->answer(step: fn () => $this->fields->remove(key: $key, userId: $userId));
 	}//end destroy()
 
 	/**
