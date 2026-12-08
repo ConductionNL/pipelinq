@@ -109,22 +109,14 @@
 			{{ error || message }}
 		</NcNoteCard>
 
-		<div v-if="removing" class="client-fields__confirm" role="alertdialog" :aria-label="t('pipelinq', 'Delete field')">
-			<strong>{{ t('pipelinq', 'Delete field') }}</strong>
-			<p>{{ removeQuestion }}</p>
-			<div class="client-fields__buttons">
-				<NcButton
-					variant="error"
-					data-testid="client-field-confirm-delete"
-					:disabled="saving || removing.count === null"
-					@click="remove">
-					{{ t('pipelinq', 'Delete') }}
-				</NcButton>
-				<NcButton :disabled="saving" @click="removing = null">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-			</div>
-		</div>
+		<AdminDeleteConfirm
+			v-if="removing"
+			:title="t('pipelinq', 'Delete field')"
+			:question="removeQuestion"
+			confirmTestid="client-field-confirm-delete"
+			:busy="saving || removing.count === null"
+			@confirm="remove"
+			@cancel="removing = null" />
 	</CnSettingsSection>
 </template>
 
@@ -132,6 +124,7 @@
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import AdminDeleteConfirm from '../../components/admin/AdminDeleteConfirm.vue'
 import { FIELD_TYPES, fieldProblem, fieldsUrl, fieldToSave, formOf } from '../../services/clientCustomFieldAdmin.js'
 
 /**
@@ -144,6 +137,7 @@ import { FIELD_TYPES, fieldProblem, fieldsUrl, fieldToSave, formOf } from '../..
 export default {
 	name: 'ClientCustomFieldSettings',
 	components: {
+		AdminDeleteConfirm,
 		CnSettingsSection,
 		NcButton,
 		NcNoteCard,
@@ -447,12 +441,5 @@ export default {
 .client-fields__empty {
 	color: var(--color-text-maxcontrast);
 	margin-top: 8px;
-}
-
-.client-fields__confirm {
-	margin-top: 12px;
-	padding: 12px;
-	border: 1px solid var(--color-error);
-	border-radius: var(--border-radius-large);
 }
 </style>
