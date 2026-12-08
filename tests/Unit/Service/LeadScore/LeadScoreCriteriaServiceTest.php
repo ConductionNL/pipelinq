@@ -135,27 +135,52 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 		);
 
 		$test = $this;
-		$table = (object) ['register' => new class { public function getId(): int { return 7; } }, 'schema' => $this->schema];
+		$table = (object) ['register' => $this->registerWithId(), 'schema' => $this->schema];
 		$rematerialiser = new class ($table) {
+			/**
+			 * @param object $table The register and schema it resolves.
+			 */
 			public function __construct(private object $table) {
 			}
 
+			/**
+			 * @param string $register The register.
+			 * @param string $schema   The schema.
+			 *
+			 * @return object
+			 */
 			public function table(string $register, string $schema): object {
 				return $this->table;
 			}
 		};
 		$mapper = new class ($test) {
+			/**
+			 * @param LeadScoreCriteriaServiceTest $test The test that records.
+			 */
 			public function __construct(private LeadScoreCriteriaServiceTest $test) {
 			}
 
+			/**
+			 * @param object $schema The schema.
+			 *
+			 * @return object
+			 */
 			public function update(object $schema): object {
 				return $this->test->recordUpdate(schema: $schema);
 			}
 		};
 		$queue = new class ($test) {
+			/**
+			 * @param LeadScoreCriteriaServiceTest $test The test that records.
+			 */
 			public function __construct(private LeadScoreCriteriaServiceTest $test) {
 			}
 
+			/**
+			 * @param array<string, mixed> $argument The job argument.
+			 *
+			 * @return bool
+			 */
 			public function queue(array $argument): bool {
 				return $this->test->recordQueue(argument: $argument);
 			}
@@ -170,16 +195,42 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 			}
 		);
 
-		return new class ($appConfig, $container, $this->createMock(originalClassName: LoggerInterface::class), $hasLength) extends LeadScoreCriteriaService {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		return new class ($appConfig, $container, $logger, $hasLength) extends LeadScoreCriteriaService {
+			/**
+			 * @param IAppConfig         $appConfig The app config.
+			 * @param ContainerInterface $container The container.
+			 * @param LoggerInterface    $logger    The logger.
+			 * @param bool               $hasLength Whether OpenRegister knows `length`.
+			 */
 			public function __construct(IAppConfig $appConfig, ContainerInterface $container, LoggerInterface $logger, private bool $hasLength) {
 				parent::__construct(appConfig: $appConfig, container: $container, logger: $logger);
 			}
 
+			/**
+			 * @return bool
+			 */
 			protected function openRegisterHasLength(): bool {
 				return $this->hasLength;
 			}
 		};
 	}//end service()
+
+	/**
+	 * A register with id 7.
+	 *
+	 * @return object
+	 */
+	private function registerWithId(): object {
+		return new class {
+			/**
+			 * @return integer
+			 */
+			public function getId(): int {
+				return 7;
+			}
+		};
+	}//end registerWithId()
 
 	/**
 	 * Record a schema save.
@@ -240,7 +291,8 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 		$saved = $service->save(data: $this->submitted(), userId: 'admin');
 
 		$calculations = $this->schema->configuration['x-openregister-calculations'];
-		$this->assertSame(expected: (new LeadScoreCriteria())->expression(set: $this->submitted()), actual: $calculations['qualificationScore']['expression']);
+		$expected = (new LeadScoreCriteria())->expression(set: $this->submitted());
+		$this->assertSame(expected: $expected, actual: $calculations['qualificationScore']['expression']);
 		$this->assertSame(expected: 'kept', actual: $calculations['qualificationScore']['description']);
 		$this->assertTrue(condition: $calculations['qualificationScore']['materialise']);
 		$this->assertArrayHasKey(key: 'isFinished', array: $calculations);
@@ -267,9 +319,9 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 
 		try {
 			$this->service()->save(data: $set, userId: 'admin');
-			$this->fail('expected a refusal');
+			$this->fail(message: 'expected a refusal');
 		} catch (LeadScoreCriteriaException $e) {
-			$this->assertSame(expected: 400, actual: $e->getStatus());
+			$this->assertSame(expected: 400, actual: $e->httpStatus);
 		}
 
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -287,9 +339,9 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 
 		try {
 			$this->service(hasLength: false)->save(data: $set, userId: 'admin');
-			$this->fail('expected a refusal');
+			$this->fail(message: 'expected a refusal');
 		} catch (LeadScoreCriteriaException $e) {
-			$this->assertSame(expected: 409, actual: $e->getStatus());
+			$this->assertSame(expected: 409, actual: $e->httpStatus);
 		}
 
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -308,9 +360,9 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 
 		try {
 			$this->service()->save(data: $this->submitted(), userId: 'admin');
-			$this->fail('expected a refusal');
+			$this->fail(message: 'expected a refusal');
 		} catch (LeadScoreCriteriaException $e) {
-			$this->assertSame(expected: 503, actual: $e->getStatus());
+			$this->assertSame(expected: 503, actual: $e->httpStatus);
 		}
 
 		$this->assertArrayNotHasKey(key: LeadScoreCriteria::KEY, array: $this->store);

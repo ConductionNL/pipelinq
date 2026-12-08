@@ -139,14 +139,14 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	public function save(array $data, string $userId): array {
 		$reason = $this->criteria->refusal(data: $data);
 		if ($reason !== null) {
-			throw new LeadScoreCriteriaException(message: $reason, status: 400);
+			throw new LeadScoreCriteriaException(message: $reason, httpStatus: 400);
 		}
 
 		$set = $this->criteria->normalise(data: $data);
 		if ($this->criteria->needsLength(set: $set) === true && $this->openRegisterHasLength() === false) {
 			throw new LeadScoreCriteriaException(
 				message: 'Counting the description length needs a newer OpenRegister. Turn this criterion off or update OpenRegister.',
-				status: 409
+				httpStatus: 409
 			);
 		}
 
@@ -187,14 +187,14 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_schema', '');
 		if ($register === '' || $schema === '') {
-			throw new LeadScoreCriteriaException(message: 'The lead schema is not configured yet.', status: 503);
+			throw new LeadScoreCriteriaException(message: 'The lead schema is not configured yet.', httpStatus: 503);
 		}
 
 		try {
 			return $this->container->get(self::REMATERIALISER)->table(register: $register, schema: $schema);
 		} catch (Throwable $e) {
 			$this->logger->warning('LeadScoreCriteriaService: lead schema not found', ['exception' => $e->getMessage()]);
-			throw new LeadScoreCriteriaException(message: 'The lead schema cannot be found in OpenRegister.', status: 503);
+			throw new LeadScoreCriteriaException(message: 'The lead schema cannot be found in OpenRegister.', httpStatus: 503);
 		}
 	}//end leadTable()
 
@@ -220,7 +220,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 			$this->container->get(self::SCHEMA_MAPPER)->update($schema);
 		} catch (Throwable $e) {
 			$this->logger->warning('LeadScoreCriteriaService: lead schema not saved', ['exception' => $e->getMessage()]);
-			throw new LeadScoreCriteriaException(message: 'The lead schema could not be updated.', status: 503);
+			throw new LeadScoreCriteriaException(message: 'The lead schema could not be updated.', httpStatus: 503);
 		}
 	}//end writeCalculation()
 

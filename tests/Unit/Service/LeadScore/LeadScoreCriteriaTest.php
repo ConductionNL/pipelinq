@@ -81,7 +81,8 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 */
 	public function testAStoredSetIsReadInTheBoardsOrder(): void {
 		$set = (new LeadScoreCriteria())->fromStored(
-			stored: '{"criteria":[{"id":"priority","enabled":false,"points":3},{"id":"value","enabled":true,"points":40}],"valueThreshold":1000.5,"qualifiedFrom":50}'
+			stored: '{"criteria":[{"id":"priority","enabled":false,"points":3},{"id":"value","enabled":true,"points":40}],'
+				. '"valueThreshold":1000.5,"qualifiedFrom":50}'
 		);
 
 		$this->assertSame(expected: ['id' => 'value', 'enabled' => true, 'points' => 40], actual: $set['criteria'][0]);
@@ -113,7 +114,10 @@ final class LeadScoreCriteriaTest extends TestCase {
 		$ok = ['criteria' => [['id' => 'value', 'enabled' => true, 'points' => 10]], 'valueThreshold' => 25000, 'qualifiedFrom' => 60];
 		return [
 			'not a list'      => [['criteria' => 'x'] + $ok, 'The criteria are not a list.'],
-			'unknown id'      => [['criteria' => [['id' => 'contact', 'enabled' => true, 'points' => 10]]] + $ok, 'A criterion is not one of the known criteria.'],
+			'unknown id'      => [
+				['criteria' => [['id' => 'contact', 'enabled' => true, 'points' => 10]]] + $ok,
+				'A criterion is not one of the known criteria.',
+			],
 			'not a switch'    => [['criteria' => [['id' => 'value', 'enabled' => 'yes', 'points' => 10]]] + $ok, 'A criterion is neither on nor off.'],
 			'fraction'        => [['criteria' => [['id' => 'value', 'enabled' => true, 'points' => 1.5]]] + $ok, 'Points are a whole number from 0 to 100.'],
 			'negative'        => [['criteria' => [['id' => 'value', 'enabled' => true, 'points' => -1]]] + $ok, 'Points are a whole number from 0 to 100.'],

@@ -7,9 +7,10 @@
  * Three leads are created through OpenRegister with different fields, so
  * OpenRegister's own `qualificationScore` calculation scores them on save
  * (client is required, so every lead starts at 15):
- *   - high:   client, value 25,000, referral, close date, urgent  = 80
- *   - medium: client, value 5,000, close date, description         = 40
- *   - low:    client only                                           = 15
+ *   - high:   client, value 30,000, referral, close date soon, urgent = 80
+ *   - medium: client, value 5,000, close date soon, priority high     = 45
+ *   - low:    client only                                              = 15
+ * (the default criteria of score-criteria-admin)
  * The test then reads the numbers where a salesperson decides who to call:
  * the Leads list with Call first on, the board card, and the explanation.
  */

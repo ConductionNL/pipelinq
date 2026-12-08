@@ -34,25 +34,16 @@ use RuntimeException;
  */
 class LeadScoreCriteriaException extends RuntimeException {
 	/**
-	 * Constructor.
+	 * A refusal and the HTTP status that answers it: 400 for an invalid set,
+	 * 409 for a criterion OpenRegister cannot count yet, 503 when the lead
+	 * schema cannot be reached or saved.
 	 *
-	 * @param string  $message What was refused, for the administrator.
-	 * @param integer $status  The HTTP status: 400, 409 or 503.
+	 * @param string  $message    What was refused, in English; the page translates it.
+	 * @param integer $httpStatus The HTTP status.
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public function __construct(string $message, private int $status) {
-		parent::__construct(message: $message);
+	public function __construct(string $message, public readonly int $httpStatus) {
+		parent::__construct(message: $message, code: $httpStatus);
 	}//end __construct()
-
-	/**
-	 * The HTTP status that answers the refusal.
-	 *
-	 * @return integer
-	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
-	 */
-	public function getStatus(): int {
-		return $this->status;
-	}//end getStatus()
 }//end class

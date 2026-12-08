@@ -90,7 +90,7 @@ class LeadScoreCriteriaController extends Controller {
 			$saved = $this->criteria->save(data: $data, userId: (string) $this->userSession->getUser()?->getUID());
 			return new JSONResponse(data: $saved);
 		} catch (LeadScoreCriteriaException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->httpStatus);
 		}
 	}//end update()
 }//end class

@@ -169,6 +169,7 @@ export default {
 	margin-top: 6px;
 	font-weight: 600;
 }
+
 .lead-score-explanation__empty,
 .lead-score-explanation__drift {
 	color: var(--color-text-maxcontrast);

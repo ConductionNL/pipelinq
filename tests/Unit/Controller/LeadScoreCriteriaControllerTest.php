@@ -97,7 +97,7 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 */
 	public function testARefusalAnswersWithItsStatus(): void {
 		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
-		$service->method('save')->willThrowException(new LeadScoreCriteriaException(message: 'Points are a whole number from 0 to 100.', status: 400));
+		$service->method('save')->willThrowException(new LeadScoreCriteriaException(message: 'Points are a whole number from 0 to 100.', httpStatus: 400));
 
 		$response = $this->controller(service: $service)->update();
 
