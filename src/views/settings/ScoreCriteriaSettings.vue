@@ -46,7 +46,7 @@
 							min="0"
 							max="100"
 							:data-testid="`score-criteria-points-${criterion.id}`"
-							:label="t('pipelinq', 'Points for {criterion}', { criterion: labelOf(criterion.id) })"
+							:aria-label="t('pipelinq', 'Points for {criterion}', { criterion: labelOf(criterion.id) })"
 							:labelOutside="true"
 							:error="!isPoints(criterion.points)" />
 					</td>
@@ -92,15 +92,15 @@
 </template>
 
 <script>
+import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import {
-	CRITERION_DEFINITIONS,
 	criteriaSetFrom,
 	criteriaSetProblems,
 	criteriaSetToSave,
+	CRITERION_DEFINITIONS,
 } from '../../services/leadScore.js'
 
 /**
@@ -135,6 +135,7 @@ export default {
 				valueThreshold: String(set.valueThreshold),
 				qualifiedFrom: String(set.qualifiedFrom),
 			},
+
 			saving: false,
 			saved: false,
 			recalculation: '',

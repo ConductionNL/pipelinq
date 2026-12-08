@@ -93,6 +93,7 @@ export default {
 			criteriaSet: criteriaInForce(),
 		}
 	},
+
 	computed: {
 		/**
 		 * @return {{matched: Array<object>, total: number}}
@@ -101,6 +102,7 @@ export default {
 		explanation() {
 			return explainScore(this.lead, this.criteriaSet)
 		},
+
 		/**
 		 * True when the stored score reaches the admin's qualified-from score.
 		 *

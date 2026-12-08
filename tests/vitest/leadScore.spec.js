@@ -33,9 +33,10 @@ import {
 
 const settingsDir = resolve(__dirname, '../../lib/Settings')
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
-const calculationIn = (config) =>
-	config?.components?.schemas?.lead?.configuration?.['x-openregister-calculations']
+function calculationIn(config) {
+	return config?.components?.schemas?.lead?.configuration?.['x-openregister-calculations']
 		?.qualificationScore
+}
 let calculation = calculationIn(readJson(resolve(settingsDir, 'pipelinq_register.json')))
 for (const file of readdirSync(resolve(settingsDir, 'register.d')).filter((f) => f.endsWith('.json')).sort()) {
 	const declared = calculationIn(readJson(resolve(settingsDir, 'register.d', file)))
