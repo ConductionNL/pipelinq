@@ -27,6 +27,7 @@ export const FIELD_TYPES = [
  *
  * @param {string} label The label.
  * @return {string} The key; '' when the label holds no letter.
+ * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function keyOf(label) {
 	const ascii = String(label ?? '').normalize('NFD').replace(/\p{Mn}+/gu, '')
@@ -43,6 +44,7 @@ export function keyOf(label) {
  *
  * @param {string|string[]} value The options.
  * @return {string[]}
+ * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function optionsOf(value) {
 	const list = Array.isArray(value) ? value : String(value ?? '').split(',')
@@ -99,6 +101,7 @@ function optionsProblem(options) {
  *
  * @param {{label: string, type: string, maxLength: string, options: string}} form The form.
  * @return {{label: string, type: string, maxLength: (number|null), options: (string[]|null)}}
+ * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function fieldToSave(form) {
 	const max = String(form.maxLength ?? '').trim()
@@ -115,6 +118,7 @@ export function fieldToSave(form) {
  *
  * @param {object|null} field A stored field.
  * @return {{label: string, type: string, maxLength: string, options: string}}
+ * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function formOf(field) {
 	if (!field) {

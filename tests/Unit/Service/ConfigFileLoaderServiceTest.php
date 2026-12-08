@@ -191,9 +191,10 @@ class ConfigFileLoaderServiceTest extends TestCase {
 			['key' => 'name', 'label' => 'Name', 'type' => 'number'],
 		];
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key): string => $key === 'client_custom_fields' ? (string) json_encode($fields) : ''
-		);
+		$this->appConfig->method('getValueString')->willReturnMap([
+			['pipelinq', 'lead_score_criteria', '', ''],
+			['pipelinq', 'client_custom_fields', '', (string) json_encode($fields)],
+		]);
 
 		$monolith = ['components' => ['schemas' => ['client' => ['properties' => ['name' => ['type' => 'string']]]]]];
 		$result = $this->serviceWithFixture(monolith: $monolith, fragments: [])->loadConfigurationFile();
