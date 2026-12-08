@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\EstimationScaleAdmin;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -57,7 +58,7 @@ class EstimationScaleController extends Controller {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: ['scales' => $this->scales->list()]);
 	}//end index()
@@ -73,7 +74,7 @@ class EstimationScaleController extends Controller {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function create(string $name='', string $scope='', string $values=''): JSONResponse {
 		return $this->answer(result: $this->scales->create(name: $name, scope: $scope, values: $values));
 	}//end create()
@@ -88,8 +89,8 @@ class EstimationScaleController extends Controller {
 	 *
 	 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-estimation-scale-shall-be-administered-with-one-active-set-per-scope-req-prj-004
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
-	public function setActive(string $id, bool $active=false): JSONResponse {
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
+	public function setActive(string $id, bool $active): JSONResponse {
 		return $this->answer(result: $this->scales->setActive(id: $id, active: $active));
 	}//end setActive()
 

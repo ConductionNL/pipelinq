@@ -100,7 +100,11 @@ class EstimationScaleAdmin {
 			object: ['name' => trim($name), 'scope' => trim($scope), 'points' => $points, 'active' => false]
 		);
 
-		return $written === true ? ['status' => 201] : ['status' => 500, 'error' => 'The set could not be saved.'];
+		if ($written === true) {
+			return ['status' => 201];
+		}
+
+		return ['status' => 500, 'error' => 'The set could not be saved.'];
 	}//end create()
 
 	/**
@@ -134,7 +138,11 @@ class EstimationScaleAdmin {
 		$object['active'] = $active;
 		$written = $this->portfolio->write(schemaKey: self::SCHEMA_KEY, object: $object, uuid: $scale['id']);
 
-		return $written === true ? ['status' => 200] : ['status' => 500, 'error' => 'The set could not be saved.'];
+		if ($written === true) {
+			return ['status' => 200];
+		}
+
+		return ['status' => 500, 'error' => 'The set could not be saved.'];
 	}//end setActive()
 
 	/**
