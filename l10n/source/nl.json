@@ -11713,6 +11713,16 @@
         "Template \"{name}\" deleted.": "Sjabloon \"{name}\" verwijderd.",
         "The templates could not be read.": "De sjablonen konden niet worden gelezen.",
         "The template could not be saved.": "Het sjabloon kon niet worden opgeslagen.",
-        "The template could not be deleted.": "Het sjabloon kon niet worden verwijderd."
+        "The template could not be deleted.": "Het sjabloon kon niet worden verwijderd.",
+        "Request templates": "Verzoeksjablonen",
+        "Fill in the New request form in advance. A template has a name, a title or title pattern, a description, a category, a priority, a channel and possibly a pipeline.": "Vullen het formulier Nieuw verzoek vooraf in. Een sjabloon heeft een naam, een titel of titelpatroon, omschrijving, categorie, prioriteit, kanaal en eventueel een pijplijn.",
+        "No request templates yet.": "Nog geen verzoeksjablonen.",
+        "Priority, channel, pipeline": "Prioriteit, kanaal, pijplijn",
+        "Delete template \"{name}\"? Agents are no longer offered it when they create a request.": "Sjabloon \"{name}\" verwijderen? Medewerkers krijgen het dan niet meer aangeboden bij een nieuw verzoek.",
+        "The title has at most 255 characters.": "De titel heeft hoogstens 255 tekens.",
+        "No template": "Geen sjabloon",
+        "Fills in {fields} in advance; what you filled in yourself stays.": "Vult {fields} vooraf in; wat je zelf al invulde blijft staan.",
+        "What you filled in yourself stays.": "Wat je zelf al invulde blijft staan.",
+        "The title becomes \"{title}\", fill in the {placeholder}.": "De titel wordt \"{title}\", vul de {placeholder} in."
     }
 }

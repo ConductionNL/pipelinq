@@ -11708,6 +11708,16 @@
         "Template \"{name}\" deleted.": "Template \"{name}\" deleted.",
         "The templates could not be read.": "The templates could not be read.",
         "The template could not be saved.": "The template could not be saved.",
-        "The template could not be deleted.": "The template could not be deleted."
+        "The template could not be deleted.": "The template could not be deleted.",
+        "Request templates": "Request templates",
+        "Fill in the New request form in advance. A template has a name, a title or title pattern, a description, a category, a priority, a channel and possibly a pipeline.": "Fill in the New request form in advance. A template has a name, a title or title pattern, a description, a category, a priority, a channel and possibly a pipeline.",
+        "No request templates yet.": "No request templates yet.",
+        "Priority, channel, pipeline": "Priority, channel, pipeline",
+        "Delete template \"{name}\"? Agents are no longer offered it when they create a request.": "Delete template \"{name}\"? Agents are no longer offered it when they create a request.",
+        "The title has at most 255 characters.": "The title has at most 255 characters.",
+        "No template": "No template",
+        "Fills in {fields} in advance; what you filled in yourself stays.": "Fills in {fields} in advance; what you filled in yourself stays.",
+        "What you filled in yourself stays.": "What you filled in yourself stays.",
+        "The title becomes \"{title}\", fill in the {placeholder}.": "The title becomes \"{title}\", fill in the {placeholder}."
     }
 }
