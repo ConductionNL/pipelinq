@@ -39,8 +39,8 @@ function mountIt (props) {
 describe('AdminDeleteConfirm', () => {
 	it('names what is deleted and answers Delete or Cancel', async () => {
 		const w = mountIt({ title: 'Delete template', question: 'Delete template "Afspraak"?', confirmTestid: 'x-confirm' })
-		expect(w.attributes('role')).toBe('alertdialog')
-		expect(w.attributes('aria-label')).toBe('Delete template')
+		const dialog = w.find('[role="alertdialog"]')
+		expect(dialog.attributes('aria-label')).toBe('Delete template')
 		expect(w.text()).toContain('Delete template "Afspraak"?')
 		await w.find('[data-testid="x-confirm"]').trigger('click')
 		await w.findAll('button')[1].trigger('click')
