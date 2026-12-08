@@ -58,8 +58,10 @@ describe('the event page', () => {
 
 	it('counts its registrations in a row across the page, never a number kept on the event', () => {
 		const kpis = ['event-kpi-registered', 'event-kpi-waitlist', 'event-kpi-newsletter', 'event-kpi-new']
-		expect(detail.config.band.map((item) => item.widgetId)).toEqual(kpis)
-		expect(detail.config.band.map((item) => item.span)).toEqual([3, 3, 3, 3])
+		// The attendee view (#4864) sits full width above the KPI row; the row itself is the four counts.
+		const row = detail.config.band.filter((item) => item.widgetId.startsWith('event-kpi-'))
+		expect(row.map((item) => item.widgetId)).toEqual(kpis)
+		expect(row.map((item) => item.span)).toEqual([3, 3, 3, 3])
 		for (const id of kpis) {
 			const source = widget(detail, id).content.source
 			expect(source.schema).toBe('eventRegistration')
