@@ -54,6 +54,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientIdentifierServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientCaseReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientHistorySummaryServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
+use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\ClientRiskServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\CoachingPointAgreementInterface;
 use OCA\Pipelinq\Kernel\Contracts\CompetitorWatchServiceInterface;
@@ -303,6 +304,7 @@ use OCA\Pipelinq\Service\Export\ExportRunService;
 use OCA\Pipelinq\Service\Export\FullExportService;
 use OCA\Pipelinq\Service\Export\FullExportState;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
+use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldService;
 use OCA\Pipelinq\Service\Labels\LabelRenameService;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
@@ -670,6 +672,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(ClientContactCardSyncInterface::class, ClientContactCardSync::class);
 		$context->registerServiceAlias(ClientHistorySummaryServiceInterface::class, ClientHistorySummaryService::class);
 		$context->registerServiceAlias(ClientManagementIntegrationInterface::class, ClientManagementIntegration::class);
+		$context->registerServiceAlias(ClientCustomFieldServiceInterface::class, ClientCustomFieldService::class);
 		$context->registerServiceAlias(ClientRiskServiceInterface::class, ClientRiskService::class);
 	}//end registerClientContracts()
 

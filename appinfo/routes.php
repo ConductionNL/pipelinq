@@ -39,6 +39,12 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The Scorecriteria on the admin page (score-criteria-admin).
         ['name' => 'leadScoreCriteria#index', 'url' => '/api/settings/lead-score', 'verb' => 'GET'],
         ['name' => 'leadScoreCriteria#update', 'url' => '/api/settings/lead-score', 'verb' => 'PUT'],
+        // The Eigen klantvelden on the admin page (custom-client-fields-admin).
+        ['name' => 'clientCustomField#index', 'url' => '/api/settings/client-fields', 'verb' => 'GET'],
+        ['name' => 'clientCustomField#create', 'url' => '/api/settings/client-fields', 'verb' => 'POST'],
+        ['name' => 'clientCustomField#usage', 'url' => '/api/settings/client-fields/{key}/usage', 'verb' => 'GET'],
+        ['name' => 'clientCustomField#update', 'url' => '/api/settings/client-fields/{key}', 'verb' => 'PUT'],
+        ['name' => 'clientCustomField#destroy', 'url' => '/api/settings/client-fields/{key}', 'verb' => 'DELETE'],
         // The Schattingsschalen on the admin page (estimation-scales-admin).
         ['name' => 'estimationScale#index', 'url' => '/api/settings/estimation-scales', 'verb' => 'GET'],
         ['name' => 'estimationScale#create', 'url' => '/api/settings/estimation-scales', 'verb' => 'POST'],

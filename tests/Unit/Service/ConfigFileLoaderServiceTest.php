@@ -178,6 +178,32 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	}//end testWithoutStoredCriteriaTheShippedExpressionStays()
 
 	/**
+	 * A re-import keeps the custom client fields an admin stored; a shipped
+	 * property is never replaced by one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 */
+	public function testTheStoredClientFieldsSurviveAnImport(): void {
+		$fields = [
+			['key' => 'contractnummer', 'label' => 'Contractnummer', 'type' => 'text', 'maxLength' => 50],
+			['key' => 'name', 'label' => 'Name', 'type' => 'number'],
+		];
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => $key === 'client_custom_fields' ? (string) json_encode($fields) : ''
+		);
+
+		$monolith = ['components' => ['schemas' => ['client' => ['properties' => ['name' => ['type' => 'string']]]]]];
+		$result = $this->serviceWithFixture(monolith: $monolith, fragments: [])->loadConfigurationFile();
+
+		$properties = $result['components']['schemas']['client']['properties'];
+		$this->assertSame(expected: ['type' => 'string', 'title' => 'Contractnummer', 'maxLength' => 50], actual: $properties['contractnummer']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $properties['name']);
+	}//end testTheStoredClientFieldsSurviveAnImport()
+
+	/**
 	 * Temp roots to clean up after the test.
 	 *
 	 * @var array<int, string>
