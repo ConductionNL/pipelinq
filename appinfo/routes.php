@@ -34,6 +34,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'preferences#setPreference', 'url' => '/api/preferences/{key}', 'verb' => 'PUT'],
 
         // Lead sources (camelCase slug matches LeadSourceController class name)
+        // The note templates a notes card offers (note-templates-admin).
+        ['name' => 'noteTemplate#index', 'url' => '/api/note-templates', 'verb' => 'GET'],
         // The Feestdagenkalender on the admin page (holiday-calendar-admin).
         ['name' => 'holidayCalendar#index', 'url' => '/api/settings/holidays', 'verb' => 'GET'],
         // The Scorecriteria on the admin page (score-criteria-admin).

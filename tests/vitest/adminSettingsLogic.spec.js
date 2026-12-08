@@ -42,6 +42,7 @@ vi.mock('../../src/views/settings/ClientCustomFieldSettings.vue', () => stub('Cl
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', () => stub('HolidayCalendarSettings'))
 vi.mock('../../src/views/settings/EstimationScaleSettings.vue', () => stub('EstimationScaleSettings'))
 vi.mock('../../src/views/settings/QuoteSettings.vue', () => stub('QuoteSettings'))
+vi.mock('../../src/views/settings/NoteTemplateSettings.vue', () => stub('NoteTemplateSettings'))
 vi.mock('../../src/views/settings/SlaPolicySettings.vue', () => stub('SlaPolicySettings'))
 vi.mock('../../src/views/settings/ScoreCriteriaSettings.vue', () => stub('ScoreCriteriaSettings'))
 vi.mock('../../src/views/settings/RoutingRulesSettings.vue', () => stub('RoutingRulesSettings'))

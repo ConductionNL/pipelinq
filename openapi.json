@@ -204,6 +204,10 @@
             "description": "The open inbound call on the signed-in agent's own line."
         },
         {
+            "name": "note-template",
+            "description": "The note templates a lead's or a client's note box offers."
+        },
+        {
             "name": "own-line-dial",
             "description": "Click-to-dial from the signed-in agent's own line."
         },
@@ -9689,6 +9693,54 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/note-templates": {
+            "get": {
+                "operationId": "note-template-index",
+                "summary": "The note templates for one kind of record",
+                "description": "The note templates a lead's or a client's note box offers under 'Start from a template': those for every record and those for the kind named in `for` (client or lead; empty lists every template), each with id, name, for, kind and body. Configured on the admin page's Notitiesjablonen; the shipped templates while none are configured. Needs a CRM user.",
+                "tags": [
+                    "note-template"
+                ],
+                "parameters": [
+                    {
+                        "name": "for",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "",
+                                "all",
+                                "client",
+                                "lead"
+                            ]
+                        },
+                        "description": "The kind of record."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

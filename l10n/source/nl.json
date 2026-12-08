@@ -11692,6 +11692,18 @@
             "Maximaal %n tekens; in formulier, detailpagina en CSV-export"
         ],
         "At most %n characters; on the form, detail page and CSV export": "Maximaal %n tekens; in formulier, detailpagina en CSV-export",
-        "Delete field \"{label}\"? %n clients have a value here; it will be lost.": "Veld \"{label}\" verwijderen? %n klanten hebben hier een waarde; die gaat verloren."
+        "Delete field \"{label}\"? %n clients have a value here; it will be lost.": "Veld \"{label}\" verwijderen? %n klanten hebben hier een waarde; die gaat verloren.",
+        "Note templates": "Notitiesjablonen",
+        "Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.": "Sjablonen voor de knop Sjablonen bij een notitie. Elk sjabloon heeft een naam, een soort record (of alle), een notitiesoort en een tekst.",
+        "Add template": "Sjabloon toevoegen",
+        "Kind of note": "Soort notitie",
+        "No note templates. A note then starts empty.": "Geen notitiesjablonen. Een notitie begint dan leeg.",
+        "Put what the colleague fills in between square brackets, such as [name].": "Zet wat de collega invult tussen rechte haken, zoals [naam].",
+        "Written note": "Notitie",
+        "Meeting": "Afspraak",
+        "Give the template a text.": "Geef het sjabloon een tekst.",
+        "A template with that name already exists.": "Er bestaat al een sjabloon met die naam.",
+        "Delete the note template \"{name}\"?": "Notitiesjabloon \"{name}\" verwijderen?",
+        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen."
     }
 }

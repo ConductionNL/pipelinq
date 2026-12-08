@@ -11687,6 +11687,18 @@
             "At most %n characters; on the form, detail page and CSV export"
         ],
         "At most %n characters; on the form, detail page and CSV export": "At most %n characters; on the form, detail page and CSV export",
-        "Delete field \"{label}\"? %n clients have a value here; it will be lost.": "Delete field \"{label}\"? %n clients have a value here; it will be lost."
+        "Delete field \"{label}\"? %n clients have a value here; it will be lost.": "Delete field \"{label}\"? %n clients have a value here; it will be lost.",
+        "Note templates": "Note templates",
+        "Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.": "Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.",
+        "Add template": "Add template",
+        "Kind of note": "Kind of note",
+        "No note templates. A note then starts empty.": "No note templates. A note then starts empty.",
+        "Put what the colleague fills in between square brackets, such as [name].": "Put what the colleague fills in between square brackets, such as [name].",
+        "Written note": "Written note",
+        "Meeting": "Meeting",
+        "Give the template a text.": "Give the template a text.",
+        "A template with that name already exists.": "A template with that name already exists.",
+        "Delete the note template \"{name}\"?": "Delete the note template \"{name}\"?",
+        "The note templates could not be saved.": "The note templates could not be saved."
     }
 }
