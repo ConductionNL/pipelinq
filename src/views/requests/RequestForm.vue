@@ -1,5 +1,26 @@
 <template>
 	<div class="request-form" :class="{ 'request-form--board': boardLayout }">
+		<!-- Board PqNewRequest, Sjabloon: a request template the admin keeps
+		     (Verzoeksjablonen) fills what the agent did not fill in yet
+		     (request-templates-admin). Only when there is one. -->
+		<div
+			v-if="boardLayout && !request && requestTemplates.length > 0"
+			class="form-group rf-template"
+			data-testid="request-form-template">
+			<label>{{ t('pipelinq', 'Template') }}</label>
+			<NcSelect
+				:modelValue="chosenTemplate"
+				:options="templateChoices"
+				:aria-label-combobox="t('pipelinq', 'Template')"
+				labelOutside
+				label="name"
+				:clearable="false"
+				@update:modelValue="chooseTemplate" />
+			<p v-if="templateHint" class="rf-hint" data-testid="request-form-template-hint">
+				{{ templateHint }}
+			</p>
+		</div>
+
 		<!-- The kind of ticket (board layout only; the edit form keeps the
 		     ticket's kind). -->
 		<div
@@ -365,6 +386,7 @@ import {
 	getPriorityLabel,
 	getStatusLabel,
 } from '../../services/requestStatus.js'
+import { applyTemplate, fetchRequestTemplates, titlePlaceholder, wordList } from '../../services/requestTemplateAdmin.js'
 import { categoryOptions, fetchTicketCategories } from '../../services/ticketCategories.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
@@ -452,6 +474,13 @@ export default {
 
 			showMore: false,
 			titleTouched: false,
+			/** The request templates New request offers, and the one chosen. */
+			requestTemplates: [],
+			chosenTemplate: null,
+			/** The fields the chosen template filled. */
+			templateFilled: [],
+			/** The form as it opened, after its defaults: what the agent has not changed. */
+			formStart: null,
 			/** The clients the board's search field lists, as search rows. */
 			clientOptions: [],
 			clientSearching: false,
@@ -658,6 +687,47 @@ export default {
 		},
 
 		/**
+		 * "No template" and the request templates, as the board's Sjabloon select.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 */
+		templateChoices() {
+			return [{ uuid: '', name: t('pipelinq', 'No template') }, ...this.requestTemplates]
+		},
+
+		/**
+		 * What the chosen template filled, as board PqNewRequest says it: "Vult
+		 * categorie, prioriteit en kanaal vooraf in; wat je zelf al invulde
+		 * blijft staan. De titel wordt "Melding: {locatie}", vul de locatie in."
+		 *
+		 * @return {string} '' when no template was chosen.
+		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 */
+		templateHint() {
+			if (!this.chosenTemplate || !this.chosenTemplate.uuid) {
+				return ''
+			}
+			const labels = {
+				description: t('pipelinq', 'Description'),
+				category: t('pipelinq', 'Category'),
+				priority: t('pipelinq', 'Priority'),
+				channel: t('pipelinq', 'Channel'),
+				pipeline: t('pipelinq', 'Pipeline'),
+			}
+			const language = document.documentElement.lang || 'en'
+			const words = this.templateFilled.filter((key) => labels[key]).map((key) => labels[key])
+			const parts = [words.length > 0
+				? t('pipelinq', 'Fills in {fields} in advance; what you filled in yourself stays.', { fields: wordList(words, language) })
+				: t('pipelinq', 'What you filled in yourself stays.')]
+			const placeholder = this.templateFilled.includes('title') ? titlePlaceholder(this.form.title) : ''
+			if (placeholder !== '') {
+				parts.push(t('pipelinq', 'The title becomes "{title}", fill in the {placeholder}.', { title: this.form.title, placeholder }))
+			}
+			return parts.join(' ')
+		},
+
+		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-43
 		 */
 		errors() {
@@ -692,12 +762,14 @@ export default {
 			this.prepareNewRequest()
 		}
 
-		const [, , categories] = await Promise.all([
+		const [, , categories, templates] = await Promise.all([
 			this.objectStore.fetchCollection('pipeline', { _limit: 100 }),
 			this.requestChannelsStore.fetchChannels(),
 			fetchTicketCategories(),
+			this.boardLayout && !this.request ? fetchRequestTemplates() : [],
 		])
 		this.ticketCategories = categories
+		this.requestTemplates = templates
 		if (this.boardLayout && !this.request) {
 			this.loadBrpAccess()
 		}
@@ -708,6 +780,7 @@ export default {
 		}
 		// The default pipeline is known only once the pipelines are read.
 		this.autoAssignDefaultPipeline()
+		this.formStart = { ...this.form }
 	},
 
 	methods: {
@@ -905,6 +978,25 @@ export default {
 				this.clientOptions = [this.clientRow(created), ...this.clientOptions.filter((o) => o.id !== created.id)]
 				this.onClientChange(created.id)
 			}
+		},
+
+		/**
+		 * Fill the form from a request template: only the fields the agent
+		 * did not change; "No template" fills nothing.
+		 *
+		 * @param {object|null} template The chosen template.
+		 * @return {void}
+		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 */
+		chooseTemplate(template) {
+			this.chosenTemplate = template
+			if (!template || !template.uuid) {
+				this.templateFilled = []
+				return
+			}
+			const { form, filled } = applyTemplate(this.form, this.formStart, template)
+			this.form = form
+			this.templateFilled = filled
 		},
 
 		/**

@@ -28,7 +28,9 @@
 					<th scope="row">
 						{{ template.name }}
 					</th>
-					<td>{{ fillsText(template) }}</td>
+					<td v-for="column in cells" :key="column.id">
+						{{ column.text(template) }}
+					</td>
 					<td class="record-templates__actions">
 						<NcButton
 							v-for="action in rowActions"
@@ -143,8 +145,13 @@ export default {
 		 * tooLong?, allowed?, notAllowed?}`; with options a select, else text.
 		 */
 		fields: { type: Array, required: true },
-		/** A template's values in words, for the Vult in column. */
-		fillsText: { type: Function, required: true },
+		/**
+		 * The columns after the name, as the board draws them: `{id, label,
+		 * text(template)}`, each a template's values in words.
+		 */
+		cells: { type: Array, required: true },
+		/** The heading of the name column. */
+		nameHeader: { type: String, default: '' },
 		/** The delete question for a template's name. */
 		deleteQuestion: { type: Function, required: true },
 		/** A problem in the reader's language (the kind's own problems). */
@@ -165,8 +172,8 @@ export default {
 		 */
 		columns() {
 			return [
-				{ id: 'name', label: t('pipelinq', 'Template'), hidden: false },
-				{ id: 'fills', label: t('pipelinq', 'Fills in'), hidden: false },
+				{ id: 'name', label: this.nameHeader || t('pipelinq', 'Template'), hidden: false },
+				...this.cells.map((cell) => ({ id: cell.id, label: cell.label, hidden: false })),
 				{ id: 'actions', label: t('pipelinq', 'Actions'), hidden: true },
 			]
 		},

@@ -36,50 +36,22 @@ export const TASK_TEMPLATE_FIELDS = Object.freeze([
 /** The keys of the task fields a template fills in. */
 export const TEMPLATE_FIELDS = Object.freeze(TASK_TEMPLATE_FIELDS.map((field) => field.key))
 
-/**
- * @param {object|Array} data The answer of `GET /api/record-templates`.
- * @return {Array<object>} The crmTask templates of pipelinq, sorted by name.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function taskTemplatesOf(data) {
-	return records.templatesOf(data, TASK_TEMPLATE_SOURCE)
-}
+const kind = records.templateKind(TASK_TEMPLATE_SOURCE, TASK_TEMPLATE_FIELDS)
 
-/**
- * @param {object|null} template A stored template, or null for a new one.
- * @return {object} The form.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function formOf(template) {
-	return records.formOf(template, TASK_TEMPLATE_FIELDS)
-}
+/** The crmTask templates of pipelinq out of an OpenRegister list answer, by name. */
+export const taskTemplatesOf = kind.templatesOf
 
-/**
- * @param {object} form The form.
- * @return {string} The first problem, untranslated ('' when none).
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function templateProblem(form) {
-	return records.templateProblem(form, TASK_TEMPLATE_FIELDS)
-}
+/** The form for a task template, or an empty one. */
+export const formOf = kind.formOf
 
-/**
- * @param {object} form The form.
- * @return {object} The task values it fills in.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function valuesOf(form) {
-	return records.valuesOf(form, TASK_TEMPLATE_FIELDS)
-}
+/** The first problem with a task template form, untranslated ('' when none). */
+export const templateProblem = kind.templateProblem
 
-/**
- * @param {object} form The form.
- * @return {object} The public crmTask template OpenRegister keeps.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function templateToSave(form) {
-	return records.templateToSave(form, TASK_TEMPLATE_SOURCE, TASK_TEMPLATE_FIELDS)
-}
+/** The task values a form fills in. */
+export const valuesOf = kind.valuesOf
+
+/** The public crmTask template OpenRegister keeps for a form. */
+export const templateToSave = kind.templateToSave
 
 /**
  * What a template fills in, as parts the section puts in words (board

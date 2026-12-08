@@ -100,6 +100,11 @@
 	     task-templates-admin). -->
 	<TaskTemplateSettings v-if="isAdmin && isConfigured" />
 
+	<!-- Request templates: OpenRegister record templates of ticket, offered
+	     on New request (board PqAdmin, Verzoeksjablonen; board PqNewRequest,
+	     Sjabloon; request-templates-admin). -->
+	<RequestTemplateSettings v-if="isAdmin && isConfigured" />
+
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
 
@@ -193,6 +198,7 @@ import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
 import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
+import RequestTemplateSettings from '../RequestTemplateSettings.vue'
 import ScoreCriteriaSettings from '../ScoreCriteriaSettings.vue'
 import SlaPolicySettings from '../SlaPolicySettings.vue'
 import TagManager from '../TagManager.vue'
@@ -232,6 +238,7 @@ export default {
 		ProductCategoryManager,
 		QuoteSettings,
 		RelationshipTypeSettings,
+		RequestTemplateSettings,
 		ClientCustomFieldSettings,
 		ScoreCriteriaSettings,
 		SkillSettings,

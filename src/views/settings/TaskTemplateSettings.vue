@@ -10,7 +10,7 @@
 		:emptyText="t('pipelinq', 'No task templates yet.')"
 		:source="source"
 		:fields="fields"
-		:fillsText="fillsText"
+		:cells="cells"
 		:deleteQuestion="deleteQuestion"
 		:translateProblem="problemText"
 		testidPrefix="task-template" />
@@ -44,6 +44,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {Array<object>} The board's Vult in column.
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 */
+		cells() {
+			return [{ id: 'fills', label: t('pipelinq', 'Fills in'), text: this.fillsText }]
+		},
+
 		/**
 		 * The fields a task template fills, with their words and choices.
 		 *
