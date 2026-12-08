@@ -168,6 +168,38 @@ class RecentActivityServiceTest extends TestCase {
 	}//end testACreateRowListsNoFields()
 
 	/**
+	 * An update row that carries every field, most of them null to null, names
+	 * only the fields whose value changed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-my-work-roadmap/specs/my-work/spec.md#requirement-recent-activity-on-my-items-req-mw-110
+	 */
+	public function testAnUpdateRowNamesOnlyTheFieldsThatChanged(): void {
+		$entries = $this->service(
+			items: [self::item(uuid: 't9', kind: 'request', title: 'Openingstijden stadhuis', updated: '2026-12-07T12:00:00+00:00')],
+			trails: [
+				't9' => [
+					[
+						'uuid'    => 'a9',
+						'action'  => 'update',
+						'created' => '2026-12-07T12:00:00+00:00',
+						'changed' => [
+							'status'      => ['old' => 'new', 'new' => 'closed'],
+							'agent_skill' => ['old' => null, 'new' => null],
+							'answered_at' => ['old' => null, 'new' => null],
+							'title'       => ['old' => 'Openingstijden stadhuis', 'new' => 'Openingstijden stadhuis'],
+							'priority'    => ['new' => 'high'],
+						],
+					],
+				],
+			]
+		)->forUser(userId: 'daan');
+
+		$this->assertSame(expected: 'status, priority', actual: $entries[0]['changes']);
+	}//end testAnUpdateRowNamesOnlyTheFieldsThatChanged()
+
+	/**
 	 * Opening an item is logged as a read row; it is no change and is left out.
 	 *
 	 * @return void

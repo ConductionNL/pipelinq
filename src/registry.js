@@ -213,6 +213,7 @@ const JourneyRunsSection = lazyComponent(() => import('./components/marketing/Jo
 const ListSignupFormSection = lazyComponent(() => import('./components/marketing/ListSignupFormSection.vue'), 'ListSignupFormSection')
 const ListSubscriberViewSection = lazyComponent(() => import('./components/marketing/ListSubscriberViewSection.vue'), 'ListSubscriberViewSection')
 const ListPublicPagesSection = lazyComponent(() => import('./components/marketing/ListPublicPagesSection.vue'), 'ListPublicPagesSection')
+const EventParticipantViewSection = lazyComponent(() => import('./components/marketing/EventParticipantViewSection.vue'), 'EventParticipantViewSection')
 const SocialPostHeaderActions = lazyComponent(() => import('./components/marketing/SocialPostHeaderActions.vue'), 'SocialPostHeaderActions')
 const SocialPostVariantsSection = lazyComponent(() => import('./components/marketing/SocialPostVariantsSection.vue'), 'SocialPostVariantsSection')
 const SocialPublicationsSection = lazyComponent(() => import('./components/marketing/SocialPublicationsSection.vue'), 'SocialPublicationsSection')
@@ -622,6 +623,12 @@ const registry = {
 		component: sectionWidget('ListSubscriberViewWidget', ListSubscriberViewSection, ({ objectId }) => ({ listId: objectId }), { card: true }),
 		...PANEL_WIDGET_META,
 		_note: 'A still preview of the preference centre a subscriber reaches from every message, with the published lists. Side card on MailingListDetail (PqMailingList).',
+	},
+	EventParticipantViewWidget: {
+		kind: 'widget',
+		component: sectionWidget('EventParticipantViewWidget', EventParticipantViewSection, ({ objectData }) => ({ event: objectData }), { card: false }),
+		...PANEL_WIDGET_META,
+		_note: 'What an attendee of a campaign event gets: the confirmation mail, when the reminder follows and the page the cancel link opens. Full-width note above the figures on CampaignEventDetail (PqEvent).',
 	},
 	ListPublicPagesWidget: {
 		kind: 'widget',

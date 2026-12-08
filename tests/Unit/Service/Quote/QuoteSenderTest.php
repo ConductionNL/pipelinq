@@ -91,6 +91,13 @@ class QuoteSenderTest extends TestCase {
 	private FilinqLetterAdapter $letters;
 
 	/**
+	 * The admin's PDF folder (Algemeen > Offertes); empty = filinq's own.
+	 *
+	 * @var string
+	 */
+	private string $folder = '';
+
+	/**
 	 * The mailer double.
 	 *
 	 * @var QuoteMailer&MockObject
@@ -110,6 +117,13 @@ class QuoteSenderTest extends TestCase {
 	 * @var QuoteNumberSequence&MockObject
 	 */
 	private QuoteNumberSequence $numbers;
+
+	/**
+	 * When true the line query answers plain arrays instead of entities.
+	 *
+	 * @var bool
+	 */
+	private bool $arrayRows = false;
 
 	/**
 	 * A lead with a contact and a client, two lines at 21 and 9 percent.
@@ -140,9 +154,11 @@ class QuoteSenderTest extends TestCase {
 	 * @return QuoteSender
 	 */
 	private function sender(): QuoteSender {
+		$folder = $this->folder;
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'quote_pdf_folder' => $folder,
 				'register' => '7',
 				'client_schema' => '11',
 				'contact_schema' => '12',
@@ -169,6 +185,9 @@ class QuoteSenderTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
 				$this->lineQueries[] = $config;
+				if ($this->arrayRows === true) {
+					return $this->lines;
+				}
 				return array_map(
 					static function (array $line): ObjectEntity {
 						$entity = new ObjectEntity();
@@ -225,10 +244,55 @@ class QuoteSenderTest extends TestCase {
 	 * @return void
 	 */
 	private function filinqRenders(): void {
-		$this->letters->method('render')->willReturn(
+		$this->letters->method('renderInto')->willReturn(
 			['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', 'warnings' => []]
 		);
 	}//end filinqRenders()
+
+	/**
+	 * Without a date a quote holds the admin's number of days, thirty by default.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testTheValidDaysAreTheAdmins(): void {
+		$this->assertSame(expected: 30, actual: $this->sender()->validDays());
+	}//end testTheValidDaysAreTheAdmins()
+
+	/**
+	 * The PDF goes to the admin's folder, with the year filled in; without a
+	 * folder filinq picks its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function testThePdfGoesToTheAdminsFolder(): void {
+		$this->numbers->method('next')->willReturn('OFF-2026-0042');
+		$this->mailer->method('send')->willReturn(true);
+		$this->tickets->method('save')->willReturnCallback(
+			static function (string $ticketType, array $payload): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setObject(['id' => 'cm-1'] + $payload);
+				return $entity;
+			}
+		);
+
+		$folders = [];
+		$this->letters->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$folders): array {
+				$folders[] = $output['targetPath'];
+				return ['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/x.pdf', 'warnings' => []];
+			}
+		);
+
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+		$this->folder = '/Pipelinq/Offertes/{jaar}';
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertSame(expected: [null, 'Pipelinq/Offertes/'.date('Y')], actual: $folders);
+	}//end testThePdfGoesToTheAdminsFolder()
 
 	/**
 	 * The contact receives the PDF; filinq gets the records, the totals per
@@ -242,16 +306,15 @@ class QuoteSenderTest extends TestCase {
 		$this->numbers->expects($this->once())->method('next')->willReturn('OFF-2026-0042');
 
 		$rendered = null;
-		$this->letters->expects($this->once())->method('render')->willReturnCallback(
-			static function (
-				string $templateId,
-				array $dataRefs,
-				string $filename,
-				string $outputMode,
-				array $listRefs,
-				array $adHocData
-			) use (&$rendered): array {
-				$rendered = compact('templateId', 'dataRefs', 'filename', 'outputMode', 'adHocData');
+		$this->letters->expects($this->once())->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$rendered): array {
+				$rendered = [
+					'templateId' => $templateId,
+					'dataRefs'   => $dataRefs,
+					'filename'   => $output['filename'],
+					'outputMode' => 'both',
+					'adHocData'  => $output['adHocData'],
+				];
 				return ['content' => '%PDF-1.7 quote', 'fileId' => 4711, 'path' => '/Pipelinq/OFF-2026-0042 Nieuw kantoor.pdf', 'warnings' => []];
 			}
 		);
@@ -389,7 +452,7 @@ class QuoteSenderTest extends TestCase {
 		$this->readable[self::CONTACT]['email'] = '';
 		$this->readable[self::CLIENT]['email']  = 'not an address';
 		$this->numbers->expects($this->never())->method('next');
-		$this->letters->expects($this->never())->method('render');
+		$this->letters->expects($this->never())->method('renderInto');
 		$this->mailer->expects($this->never())->method('send');
 		$this->tickets->expects($this->never())->method('save');
 
@@ -434,7 +497,7 @@ class QuoteSenderTest extends TestCase {
 	 */
 	public function testARefusedRenderMailsNothing(): void {
 		$this->numbers->method('next')->willReturn('OFF-2026-0042');
-		$this->letters->method('render')->willThrowException(new RuntimeException('filinq_render_failed: template broken'));
+		$this->letters->method('renderInto')->willThrowException(new RuntimeException('filinq_render_failed: template broken'));
 		$this->mailer->expects($this->never())->method('send');
 
 		try {
@@ -524,7 +587,7 @@ class QuoteSenderTest extends TestCase {
 	 */
 	public function testAReminderMailsTheContactAndIsLogged(): void {
 		$this->numbers->expects($this->never())->method('next');
-		$this->letters->expects($this->never())->method('render');
+		$this->letters->expects($this->never())->method('renderInto');
 		$this->mailer->expects($this->once())->method('sendReminder')
 			->with(
 				['email' => 'kees@degraaf.example', 'name' => 'Kees Bakker', 'source' => 'contact'],
@@ -589,4 +652,61 @@ class QuoteSenderTest extends TestCase {
 			$this->assertSame(expected: 422, actual: $e->getStatus());
 		}
 	}//end testAReminderWithoutRecipientOrMail()
+	/**
+	 * A reminder takes the quote's title when it has no number, reads party
+	 * ids given as objects, ignores a date that is not a string, and still
+	 * answers when its contact moment cannot be saved.
+	 *
+	 * @return void
+	 */
+	public function testAReminderSurvivesAnUnsavedContactMoment(): void {
+		$this->mailer->expects($this->once())->method('sendReminder')
+			->with(
+				['email' => 'kees@degraaf.example', 'name' => 'Kees Bakker', 'source' => 'contact'],
+				'Offerte nieuw kantoor',
+				'',
+				'2026-12-28'
+			)
+			->willReturn(true);
+		$this->tickets->method('save')->willThrowException(new \RuntimeException('ticket store down'));
+
+		$result = $this->sender()->remind(
+			leadId: self::LEAD,
+			lead: ['id' => self::LEAD, 'contact' => ['id' => self::CONTACT], 'client' => '  '],
+			quote: ['title' => ' Offerte nieuw kantoor ', 'sentAt' => 1764324000, 'expiresAt' => '2026-12-28T00:00:00+00:00']
+		);
+
+		$this->assertSame(expected: 'Offerte nieuw kantoor', actual: $result['number']);
+		$this->assertNull($result['contactMomentId']);
+	}//end testAReminderSurvivesAnUnsavedContactMoment()
+
+	/**
+	 * An unreadable client is left out, a line without a product is kept as
+	 * it is, and a saved contact moment without an id answers no id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableClientAndAProductlessLine(): void {
+		unset($this->readable[self::CLIENT]);
+		$this->arrayRows = true;
+		$this->lines[] = ['name' => 'Reiskosten', 'quantity' => 1, 'unitPrice' => 50, 'total' => 50];
+		$this->numbers->method('next')->willReturn('OFF-2026-0043');
+		$this->filinqRenders();
+		$this->mailer->method('send')->willReturn(true);
+
+		$saved = null;
+		$this->tickets->method('save')->willReturnCallback(
+			static function (string $ticketType, array $payload) use (&$saved): object {
+				$saved = $payload;
+				return new \stdClass();
+			}
+		);
+
+		$result = $this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertArrayNotHasKey(key: 'client', array: $saved);
+		$this->assertSame(expected: self::CONTACT, actual: $saved['contact']);
+		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
+		$this->assertNull($result['contactMomentId']);
+	}//end testAnUnreadableClientAndAProductlessLine()
 }//end class

@@ -40,6 +40,8 @@ use RuntimeException;
  *
  * @covers \OCA\Pipelinq\Service\AppointmentServiceFactories
  * @covers \OCA\Pipelinq\Service\AppointmentSeams
+ * @uses   \OCA\Pipelinq\Service\AvailabilityService
+ * @uses   \OCA\Pipelinq\Service\BookingService
  *
  * @spec openspec/specs/appointment-booking/spec.md
  */

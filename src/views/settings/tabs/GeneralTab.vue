@@ -108,6 +108,14 @@
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
 
+	<!-- Warning thresholds (board PqAdmin, Waarschuwingsdrempels;
+	     pipeline-value-drop-alert). -->
+	<CnSettingsFieldsSection
+		v-if="isAdmin"
+		v-bind="sections.warningThresholds"
+		appId="pipelinq"
+		@saved="onSectionSaved" />
+
 	<!-- Estimation scales, one active set per scope (board PqAdmin,
 	     Schattingsschalen; estimation-scales-admin). -->
 	<EstimationScaleSettings v-if="isAdmin && isConfigured" />
@@ -115,6 +123,14 @@
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
 	<HolidayCalendarSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
+	<!-- Quotes: number format, validity, default VAT rate, PDF folder
+	     (board PqAdmin, Offertes, after Feestdagenkalender and the last
+	     section before Support; quote-settings-admin). -->
+	<QuoteSettings
 		v-if="isAdmin"
 		:config="config"
 		@saved="onSectionSaved" />
@@ -152,6 +168,7 @@ import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
+import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import TagManager from '../TagManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
@@ -187,6 +204,7 @@ export default {
 		NcSettingsSection,
 		PipelineManager,
 		ProductCategoryManager,
+		QuoteSettings,
 		RelationshipTypeSettings,
 		SkillSettings,
 		TagManager,

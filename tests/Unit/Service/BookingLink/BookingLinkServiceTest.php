@@ -48,6 +48,7 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * A calendar that takes events and says whether it is shared and writable.
  */
@@ -65,6 +66,7 @@ interface BookableTestCalendar extends ICreateFromString, ICalendarIsShared, ICa
 #[CoversClass(BookingLinkOwner::class)]
 #[CoversClass(BookingLinkChoices::class)]
 #[CoversClass(BookingLinkLog::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkText::class)]
 class BookingLinkServiceTest extends TestCase {
 
 	/**

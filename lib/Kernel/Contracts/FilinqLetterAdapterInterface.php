@@ -107,6 +107,23 @@ interface FilinqLetterAdapterInterface {
 	): array;
 
 	/**
+	 * Have filinq fill a template, return the PDF and keep a copy in the
+	 * user's Files, in the given folder when one is named.
+	 *
+	 * @param string                                                  $templateId The filinq template id.
+	 * @param list<array{register: string, schema: string, id: string}> $dataRefs   The records the letter reads.
+	 * @param array<string, mixed>                                    $output     filename, targetPath (folder in Files; null = filinq's)
+	 *                                                                           and adHocData (the values the template reads).
+	 *
+	 * @return array{content: string, fileId: int|null, path: string|null, warnings: list<string>} The letter.
+	 *
+	 * @throws RuntimeException When filinq is absent, no user acts, or the render fails.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
+	 */
+	public function renderInto(string $templateId, array $dataRefs, array $output): array;
+
+	/**
 	 * Why filinq cannot make a letter on this instance, or null when it can.
 	 *
 	 * @return string|null The reason, or null when both services resolve.

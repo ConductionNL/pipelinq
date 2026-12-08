@@ -33,6 +33,10 @@ use PHPUnit\Framework\TestCase;
  * The in-app contract hands every manifest request to the provider portaliq discovers.
  *
  * @covers \OCA\Pipelinq\Portal\PortalContribution
+ * @uses   \OCA\Pipelinq\Portal\PortalContributionProvider
+ * @uses   \OCA\Pipelinq\Portal\PortalMessages
+ * @uses   \OCA\Pipelinq\Portal\PortalQuestionActions
+ * @uses   \OCA\Pipelinq\Portal\PortalQuotes
  */
 final class PortalContributionTest extends TestCase {
 	/**

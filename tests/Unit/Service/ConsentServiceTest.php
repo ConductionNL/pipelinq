@@ -491,4 +491,81 @@ class ConsentServiceTest extends TestCase {
 		$this->service->replayPending();
 		$this->assertCount(1, $this->integriq->rows);
 	}//end testARefusedStopIsKeptAndReplayed()
+
+	/**
+	 * Empty contact or channel answers without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testEmptyContactOrChannelShortCircuits(): void {
+		$this->assertFalse($this->service->canSendBusinessInitiated('', 'sms'));
+		$this->assertFalse($this->service->canSendBusinessInitiated('contact-1', ''));
+		$this->assertSame('unknown', $this->service->latestState('', 'sms'));
+		$this->assertSame(0, $this->service->deleteForContact(''));
+	}//end testEmptyContactOrChannelShortCircuits()
+
+	/**
+	 * Without a cutover there is nothing to replay.
+	 *
+	 * @return void
+	 */
+	public function testReplayPendingBeforeCutoverDoesNothing(): void {
+		$this->assertSame(['replayed' => 0, 'failed' => 0], $this->service->replayPending());
+		$this->assertSame([], $this->integriq->rows);
+	}//end testReplayPendingBeforeCutoverDoesNothing()
+
+	/**
+	 * A latest record with an empty state reads as unknown; unparseable
+	 * timestamps still order deterministically (string order, newest first).
+	 *
+	 * @return void
+	 */
+	public function testEmptyStateAndUnparseableTimestamps(): void {
+		$this->objectService->store['a'] = ['uuid' => 'a', 'contactId' => 'c-x', 'channel' => 'sms', 'state' => 'opted-in', 'recordedAt' => 'garbage-1'];
+		$this->objectService->store['b'] = ['uuid' => 'b', 'contactId' => 'c-x', 'channel' => 'sms', 'state' => '', 'recordedAt' => 'garbage-2'];
+		$this->assertSame('unknown', $this->service->latestState('c-x', 'sms'));
+
+		$this->objectService->store['b']['recordedAt'] = 'garbage-0';
+		$this->assertSame('opted-in', $this->service->latestState('c-x', 'sms'));
+	}//end testEmptyStateAndUnparseableTimestamps()
+
+	/**
+	 * Erasure skips rows without an id, counts nothing when the service cannot
+	 * delete, and logs a failed delete.
+	 *
+	 * @return void
+	 */
+	public function testDeleteForContactSkipsAndSurvivesFailures(): void {
+		$rows = [
+			['contactId' => 'c-y', 'channel' => 'sms'],
+			['uuid' => 'r1', 'contactId' => 'c-y', 'channel' => 'sms'],
+		];
+		$this->objectService = new class($rows) {
+			public function __construct(public array $rows) {
+			}
+
+			public function findAll(array $config = []): array {
+				return $this->rows;
+			}
+
+			public function deleteObject(ObjectDeletion $deletion): void {
+				throw new \RuntimeException('locked');
+			}
+		};
+		$this->logger->expects($this->once())->method('warning')->with(
+			'ConsentService.deleteForContact: delete failed',
+			['contactId' => 'c-y', 'id' => 'r1', 'exception' => 'locked']
+		);
+		$this->assertSame(0, $this->service->deleteForContact('c-y'));
+
+		$this->objectService = new class($rows) {
+			public function __construct(public array $rows) {
+			}
+
+			public function findAll(array $config = []): array {
+				return $this->rows;
+			}
+		};
+		$this->assertSame(0, $this->service->deleteForContact('c-y'));
+	}//end testDeleteForContactSkipsAndSurvivesFailures()
 }//end class

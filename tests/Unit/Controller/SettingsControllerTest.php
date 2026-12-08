@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\SettingsController;
+use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Service\SettingsService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
@@ -52,6 +53,13 @@ class SettingsControllerTest extends TestCase {
 	private SettingsService $settingsService;
 
 	/**
+	 * Mock container.
+	 *
+	 * @var ContainerInterface
+	 */
+	private ContainerInterface $container;
+
+	/**
 	 * Set up the test.
 	 *
 	 * @return void
@@ -59,6 +67,7 @@ class SettingsControllerTest extends TestCase {
 	protected function setUp(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->container = $container;
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
 		$this->settingsService = $this->createMock(originalClassName: SettingsService::class);
@@ -102,6 +111,45 @@ class SettingsControllerTest extends TestCase {
 		$this->assertTrue(condition: $data['isAdmin']);
 		$this->assertArrayHasKey(key: 'config', array: $data);
 	}//end testIndexReturnsSettings()
+
+	/**
+	 * The settings answer says whether the screen pop can be on, and says yes when it cannot tell.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testIndexSaysWhetherTheScreenPopCanBeOn(): void {
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$finder = $this->createMock(originalClassName: IncomingCallFinderInterface::class);
+		$finder->method('isPossible')->willReturnOnConsecutiveCalls(false, true);
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($finder): object {
+				if ($id !== IncomingCallFinderInterface::class) {
+					throw new \RuntimeException(message: 'unexpected ' . $id);
+				}
+
+				return $finder;
+			}
+		);
+
+		$this->assertFalse(condition: $this->controller->index()->getData()['screenPopPossible']);
+		$this->assertTrue(condition: $this->controller->index()->getData()['screenPopPossible']);
+	}//end testIndexSaysWhetherTheScreenPopCanBeOn()
+
+	/**
+	 * When the finder cannot be had, the card is told to ask, as it always did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	public function testIndexSaysTheScreenPopIsPossibleWhenItCannotTell(): void {
+		$this->settingsService->method('getSettings')->willReturn([]);
+		$this->container->method('get')->willThrowException(new \RuntimeException(message: 'not registered'));
+
+		$this->assertTrue(condition: $this->controller->index()->getData()['screenPopPossible']);
+	}//end testIndexSaysTheScreenPopIsPossibleWhenItCannotTell()
 
 	/**
 	 * Test getUserSettings returns user settings.

@@ -50,6 +50,7 @@ use Throwable;
  * @uses \OCA\Pipelinq\Util\PayloadToArray
  * @uses \OCA\Pipelinq\Util\SerialisedToArray
  * @uses \OCA\Pipelinq\Service\Export\SchemaExtractRun
+ * @uses   \OCA\Pipelinq\Service\Export\ExportSchemaFields
  *
  * @spec openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-005
  */

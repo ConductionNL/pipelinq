@@ -36,10 +36,12 @@ use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The export worker's pass over pending runs.
  */
 #[CoversClass(ExportWorkerJob::class)]
+#[UsesClass(\OCA\Pipelinq\Service\SystemServiceAccount::class)]
 class ExportWorkerJobTest extends TestCase {
 
 	/**

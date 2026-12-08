@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Controller;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\IncomingCallFinderInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
@@ -96,10 +97,31 @@ class SettingsController extends Controller {
 			// Surfaced as a top-level camelCase property so the Vue settings
 			// store can read it without parsing the raw config map (REQ-LM-002).
 			'leadStaleThresholdDays' => (int)($config['lead_stale_threshold_days'] ?? 14),
+			'screenPopPossible' => $this->screenPopPossible(),
 		];
 
 		return new JSONResponse(data: $response);
 	}//end index()
+
+	/**
+	 * Whether the screen pop can be on for any agent of this install.
+	 *
+	 * The page carries this answer, so the incoming-call card does not ask
+	 * `GET /api/cti/incoming-call` on an install where the answer is always
+	 * "not enabled" (perf-K1, 7 Dec 2026). When it cannot be told, true: the
+	 * card then asks, as it always did.
+	 *
+	 * @return bool False only when no agent can get a screen pop.
+	 *
+	 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-the-incoming-call-card-opens-the-screen-pop-req-cti-012
+	 */
+	private function screenPopPossible(): bool {
+		try {
+			return $this->container->get(IncomingCallFinderInterface::class)->isPossible();
+		} catch (\Throwable) {
+			return true;
+		}
+	}//end screenPopPossible()
 
 	/**
 	 * Update Pipelinq settings — the canonical instance-wide write.

@@ -25,6 +25,7 @@ use RuntimeException;
  * A save that connects a mail to a ticket or lead files that mail, once, as the person who connected it.
  *
  * @covers \OCA\Pipelinq\Listener\MailConnectedListener
+ * @uses   \OCA\Pipelinq\Service\Mail\ConnectedMailFiler
  */
 class MailConnectedListenerTest extends TestCase {
 

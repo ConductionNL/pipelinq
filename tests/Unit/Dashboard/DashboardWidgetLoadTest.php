@@ -56,6 +56,8 @@ if (class_exists(\OC::class) === false) {
  * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
  * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
  * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
+ * @uses   \OCA\Pipelinq\Dashboard\MyRequestsWidget
+ * @uses   \OCA\Pipelinq\Dashboard\OpenTasksWidget
  */
 class DashboardWidgetLoadTest extends TestCase {
 

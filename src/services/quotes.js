@@ -58,15 +58,18 @@ export function isoDate(date) {
 }
 
 /**
- * The default validity: thirty days from the given day.
+ * The default validity: the admin's number of days (thirty unless set on
+ * Algemeen > Offertes) from the given day.
  *
  * @param {Date} [today] Today.
+ * @param {number} [days] How many days a quote holds.
  * @return {Date} The last day the quote holds.
  * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
  */
-export function defaultValidUntil(today = new Date()) {
+export function defaultValidUntil(today = new Date(), days = 30) {
 	const date = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-	date.setDate(date.getDate() + 30)
+	date.setDate(date.getDate() + days)
 	return date
 }
 

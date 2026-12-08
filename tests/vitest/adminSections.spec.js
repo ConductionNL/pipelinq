@@ -98,6 +98,7 @@ describe('the declared admin sections', () => {
 			shillinq: 'isAdmin && shillinqInstalled',
 			marketingIntel: 'isAdmin',
 			posRefunds: 'isAdmin',
+			warningThresholds: 'isAdmin',
 		}
 		expect(Object.keys(guards).sort()).toEqual(Object.keys(sections).sort())
 		for (const [id, guard] of Object.entries(guards)) {

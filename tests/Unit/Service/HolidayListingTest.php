@@ -17,6 +17,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The coming twelve months: national holidays by name and own closing days.
  *
@@ -24,6 +25,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(HolidayListing::class)]
 #[CoversClass(HolidayCalendarService::class)]
+#[UsesClass(\OCA\Pipelinq\Service\CalendarYear::class)]
 class HolidayListingTest extends TestCase {
 
 	/**
