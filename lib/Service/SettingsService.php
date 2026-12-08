@@ -587,7 +587,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws UnexpectedValueException When the list is malformed.
 	 *
-	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
 	 */
 	private function refuseMalformedNoteTemplates(array $data): void {
 		if (isset($data[NoteTemplates::CONFIG_KEY]) === false || trim((string) $data[NoteTemplates::CONFIG_KEY]) === '') {

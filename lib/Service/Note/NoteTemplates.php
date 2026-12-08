@@ -18,7 +18,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
  *
  * Mirrors src/services/noteTemplates.js.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 class NoteTemplates {
 
@@ -112,7 +112,7 @@ class NoteTemplates {
 	 *
 	 * @return array<int, array{id: string, name: string, for: string, kind: string, body: string}> The templates.
 	 *
-	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
 	 */
 	public function forScope(string $scope): array {
 		$templates = self::parse(raw: $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '')) ?? self::DEFAULTS;
@@ -137,7 +137,7 @@ class NoteTemplates {
 	 *
 	 * @return array<int, array{id: string, name: string, for: string, kind: string, body: string}>|null The list.
 	 *
-	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
 	 */
 	public static function parse(string $raw): ?array {
 		if (trim(string: $raw) === '' || self::isStorable(raw: $raw) === false) {
@@ -166,7 +166,7 @@ class NoteTemplates {
 	 *
 	 * @return bool True when it may be stored.
 	 *
-	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
 	 */
 	public static function isStorable(string $raw): bool {
 		$list = json_decode(json: $raw, associative: true);
