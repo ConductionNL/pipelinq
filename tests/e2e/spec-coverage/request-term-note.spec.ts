@@ -76,7 +76,14 @@ test('a complaint keeps the general sentence', async ({ page }) => {
 	const answer = await api(page, 'GET', `${TERM}?type=complaint`)
 	expect(answer.json).toEqual({ term: null })
 
+	const request = await api(page, 'GET', `${TERM}?type=request`)
 	await openNewRequest(page)
-	await page.getByTestId('request-form-type').getByText(/^(Complaint|Klacht)$/).click()
+	if (request.json?.term) {
+		// Request is the default kind: its term shows first, so the switch below is seen.
+		await expect(page.getByTestId('request-form-term')).toContainText(/so by|dus uiterlijk/i)
+	}
+	// The option's label text starts with a space after its icon, so match the
+	// radio by its accessible name rather than an anchored text regex.
+	await page.getByTestId('request-form-type').getByRole('radio', { name: /^(Complaint|Klacht)$/ }).check({ force: true })
 	await expect(page.getByTestId('request-form-term')).toContainText(GENERAL)
 })
