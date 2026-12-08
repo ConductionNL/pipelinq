@@ -94,7 +94,7 @@
     "jsdom": "^31.0.1",
     "node-polyfill-webpack-plugin": "4.1.0",
     "path-browserify": "^1.0.1",
-    "postcss-html": "^2.0.0",
+    "postcss-html": "^2.0.1",
     "prettier": "^3.9.9",
     "sass": "^1.104.0",
     "sass-loader": "^17.1.1",
