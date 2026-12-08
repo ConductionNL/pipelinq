@@ -36,7 +36,7 @@
 				v-model="form.toelichting"
 				:label="t('pipelinq', 'Additional notes')"
 				:placeholder="
-					t('pipelinq', 'Optional — at least 20 characters recommended')
+					t('pipelinq', 'Optional: at least 20 characters recommended')
 				"
 				rows="3" />
 			<NcCheckboxRadioSwitch v-model="form.vogScreening" type="checkbox">
@@ -124,7 +124,7 @@ export default {
 			return [
 				{
 					value: 'Publieke taak — Wet BRP art. 3.3',
-					label: this.t('pipelinq', 'Public task — Wet BRP art. 3.3'),
+					label: this.t('pipelinq', 'Public task: Wet BRP art. 3.3'),
 				},
 				{
 					value: 'AVG art. 6 lid 1 sub e',

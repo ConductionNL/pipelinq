@@ -101,7 +101,7 @@ describe('ForecastDashboard', () => {
 	it('lists the overridden commits and the exchange rates used', async () => {
 		const w = await mountDashboard()
 		expect(w.vm.overriddenRows.map((r) => r.owner_id)).toEqual(['bob'])
-		expect(w.vm.overrideTitle(snapshots[1])).toBe(`Rep submitted: ${formatEur(300)} — Deal slipped`)
+		expect(w.vm.overrideTitle(snapshots[1])).toBe(`Rep submitted: ${formatEur(300)}, Deal slipped`)
 		expect(w.vm.exchangeRates).toEqual([
 			{ rate: 1.1, currency: 'GBP', reportingCurrency: 'EUR' },
 			{ rate: 0.9, currency: 'USD', reportingCurrency: 'EUR' },

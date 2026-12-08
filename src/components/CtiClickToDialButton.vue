@@ -146,7 +146,7 @@ export default {
 		reportDial(result) {
 			if (result && result.success) {
 				showSuccess(
-					t('pipelinq', 'Call initiated — your extension will ring.'),
+					t('pipelinq', 'Call initiated. Your extension will ring.'),
 				)
 				// The line is on a call now; the next button reads it again.
 				forgetDialLine()

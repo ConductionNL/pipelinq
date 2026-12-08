@@ -120,7 +120,7 @@
 							:label="t('pipelinq', 'Webhook secret')"
 							:placeholder="
 								selected.webhookSecret === MASK
-									? t('pipelinq', '(saved — leave empty to keep)')
+									? t('pipelinq', '(saved; leave empty to keep)')
 									: ''
 							"
 							type="password"

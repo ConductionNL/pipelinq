@@ -158,7 +158,7 @@ describe('ForecastDashboard rendered', () => {
 		expect(bob.find('[data-testid="forecast-was"]').text()).toBe(`was ${formatEur(300)}`)
 		const badge = bob.find('[data-testid="forecast-overridden"]')
 		expect(badge.text()).toBe('Overridden')
-		expect(badge.attributes('title')).toBe(`Rep submitted: ${formatEur(300)} — Deal slipped`)
+		expect(badge.attributes('title')).toBe(`Rep submitted: ${formatEur(300)}, Deal slipped`)
 		expect(bob.find('[data-column="override"] button').exists()).toBe(false)
 	})
 
