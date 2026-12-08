@@ -122,11 +122,8 @@
 			</div>
 		</div>
 
-		<NcNoteCard v-if="message" type="success">
-			{{ message }}
-		</NcNoteCard>
-		<NcNoteCard v-if="error" type="error">
-			{{ error }}
+		<NcNoteCard v-if="error || message" :type="error ? 'error' : 'success'">
+			{{ error || message }}
 		</NcNoteCard>
 	</CnSettingsSection>
 </template>

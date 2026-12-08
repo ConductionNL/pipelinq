@@ -29,7 +29,6 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
@@ -63,11 +62,10 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->with('anouk')->willReturn($user);
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->expects($this->exactly(2))->method('setUser')->willReturnCallback(
-			static function (?IUser $set) use ($user): void {
-				static $calls = 0;
-				$calls++;
-				self::assertSame($calls === 1 ? $user : null, $set);
+		$set = [];
+		$session->method('setUser')->willReturnCallback(
+			static function (?IUser $who) use (&$set): void {
+				$set[] = $who;
 			}
 		);
 		$service = $this->createMock(originalClassName: ClientCustomFieldServiceInterface::class);
@@ -77,10 +75,10 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			service: $service,
 			userManager: $users,
-			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $session
 		);
 		$this->runJob(job: $job, argument: ['key' => 'oudId', 'userId' => 'anouk']);
+		$this->assertSame(expected: [$user, null], actual: $set);
 	}//end testItClearsAsTheAdministrator()
 
 	/**
@@ -100,8 +98,7 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 			time: $this->createMock(originalClassName: ITimeFactory::class),
 			service: $service,
 			userManager: $users,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(originalClassName: IUserSession::class)
 		);
 		$this->runJob(job: $job, argument: ['key' => 'oudId', 'userId' => 'gone']);
 	}//end testWithoutTheAdministratorNothingIsCleared()

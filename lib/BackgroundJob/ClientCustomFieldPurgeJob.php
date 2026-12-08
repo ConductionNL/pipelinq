@@ -30,11 +30,10 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Queued once by ClientCustomFieldService::remove().
+ * Queued once by ClientCustomFieldService::remove(). A failed run is logged
+ * by Nextcloud's job runner; the service logs each client it could not clear.
  *
  * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
@@ -46,7 +45,6 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 	 * @param ClientCustomFieldServiceInterface $service     The fields service.
 	 * @param IUserManager                      $userManager Finds the administrator.
 	 * @param IUserSession                      $userSession Carries the administrator for OpenRegister's access check.
-	 * @param LoggerInterface                   $logger      The logger.
 	 *
 	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
@@ -55,13 +53,12 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 		private ClientCustomFieldServiceInterface $service,
 		private IUserManager $userManager,
 		private IUserSession $userSession,
-		private LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
 
 	/**
-	 * Clear the field as the administrator who deleted it.
+	 * Empty the deleted field on every client, signed in as the administrator who deleted it.
 	 *
 	 * @param mixed $argument {key, userId}.
 	 *
@@ -72,18 +69,14 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 	protected function run(mixed $argument): void {
 		$args = (array) $argument;
 		$key = (string) ($args['key'] ?? '');
-		$user = $this->userManager->get((string) ($args['userId'] ?? ''));
-		if ($key === '' || $user === null) {
-			$this->logger->warning('ClientCustomFieldPurgeJob: no field or the administrator no longer exists; nothing cleared');
+		$admin = $this->userManager->get((string) ($args['userId'] ?? ''));
+		if ($key === '' || $admin === null) {
 			return;
 		}
 
-		$this->userSession->setUser($user);
+		$this->userSession->setUser($admin);
 		try {
-			$count = $this->service->purge(key: $key);
-			$this->logger->info('ClientCustomFieldPurgeJob: clients cleared', ['key' => $key, 'count' => $count]);
-		} catch (Throwable $e) {
-			$this->logger->warning('ClientCustomFieldPurgeJob: clearing failed', ['exception' => $e->getMessage()]);
+			$this->service->purge(key: $key);
 		} finally {
 			$this->userSession->setUser(null);
 		}

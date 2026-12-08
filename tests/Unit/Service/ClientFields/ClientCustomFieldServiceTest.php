@@ -281,13 +281,13 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	public function testAKeyTheSchemaUsesIsRefused(): void {
 		try {
 			$this->service()->add(data: ['label' => 'Email', 'type' => 'text']);
-			$this->fail('A taken key must be refused.');
+			$this->fail(message: 'A taken key must be refused.');
 		} catch (ClientCustomFieldException $e) {
 			$this->assertSame(expected: 409, actual: $e->httpStatus);
 		}
 
 		$this->assertSame(expected: 0, actual: $this->updates);
-		$this->assertArrayNotHasKey('client_custom_fields', $this->store);
+		$this->assertArrayNotHasKey(key: 'client_custom_fields', array: $this->store);
 	}//end testAKeyTheSchemaUsesIsRefused()
 
 	/**
@@ -298,8 +298,8 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAnInvalidFieldIsRefused(): void {
-		$this->expectException(ClientCustomFieldException::class);
-		$this->expectExceptionCode(400);
+		$this->expectException(exception: ClientCustomFieldException::class);
+		$this->expectExceptionCode(code: 400);
 		$this->service()->add(data: ['label' => 'Niveau', 'type' => 'choice', 'options' => 'Alleen']);
 	}//end testAnInvalidFieldIsRefused()
 
@@ -314,12 +314,12 @@ final class ClientCustomFieldServiceTest extends TestCase {
 		$this->mapperFails = true;
 		try {
 			$this->service()->add(data: ['label' => 'Contractnummer', 'type' => 'text']);
-			$this->fail('A failed schema save must be refused.');
+			$this->fail(message: 'A failed schema save must be refused.');
 		} catch (ClientCustomFieldException $e) {
 			$this->assertSame(expected: 503, actual: $e->httpStatus);
 		}
 
-		$this->assertArrayNotHasKey('client_custom_fields', $this->store);
+		$this->assertArrayNotHasKey(key: 'client_custom_fields', array: $this->store);
 	}//end testARefusedSchemaSaveStoresNothing()
 
 	/**
@@ -331,8 +331,8 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 */
 	public function testAnUnconfiguredSchemaAnswers503(): void {
 		$this->store = [];
-		$this->expectException(ClientCustomFieldException::class);
-		$this->expectExceptionCode(503);
+		$this->expectException(exception: ClientCustomFieldException::class);
+		$this->expectExceptionCode(code: 503);
 		$this->service()->add(data: ['label' => 'Contractnummer', 'type' => 'text']);
 	}//end testAnUnconfiguredSchemaAnswers503()
 
@@ -350,8 +350,8 @@ final class ClientCustomFieldServiceTest extends TestCase {
 		$this->assertSame(expected: 'accountniveau', actual: $field['key']);
 		$this->assertSame(expected: 'Klantniveau', actual: $this->schema->properties['accountniveau']['title']);
 		$this->assertSame(expected: ['Brons', 'Zilver', 'Goud'], actual: $this->schema->properties['accountniveau']['enum']);
-		$this->assertArrayNotHasKey('klantniveau', $this->schema->properties);
-		$this->assertCount(1, $this->service()->fields());
+		$this->assertArrayNotHasKey(key: 'klantniveau', array: $this->schema->properties);
+		$this->assertCount(expectedCount: 1, haystack: $this->service()->fields());
 	}//end testEditingKeepsTheKey()
 
 	/**
@@ -362,8 +362,8 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAnUnknownFieldAnswers404(): void {
-		$this->expectException(ClientCustomFieldException::class);
-		$this->expectExceptionCode(404);
+		$this->expectException(exception: ClientCustomFieldException::class);
+		$this->expectExceptionCode(code: 404);
 		$this->service()->update(key: 'nope', data: ['label' => 'Nope', 'type' => 'text']);
 	}//end testAnUnknownFieldAnswers404()
 
@@ -393,7 +393,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 		$result = $this->service()->remove(key: 'oudId', userId: 'anouk');
 
 		$this->assertSame(expected: ['key' => 'oudId', 'purge' => 'queued'], actual: $result);
-		$this->assertArrayNotHasKey('oudId', $this->schema->properties);
+		$this->assertArrayNotHasKey(key: 'oudId', array: $this->schema->properties);
 		$this->assertSame(expected: [], actual: $this->service()->fields());
 		$this->assertSame(expected: [[ClientCustomFieldPurgeJob::class, ['key' => 'oudId', 'userId' => 'anouk']]], actual: $this->jobs);
 	}//end testDeletingRemovesAndQueuesTheClearing()

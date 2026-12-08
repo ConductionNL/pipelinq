@@ -58,22 +58,27 @@ final class ClientCustomFieldsTest extends TestCase {
 	 */
 	public function testRefusals(): void {
 		$rules = new ClientCustomFields();
-		$this->assertNull($rules->refusal(data: ['label' => 'Contractnummer', 'type' => 'text', 'maxLength' => 50]));
-		$this->assertNull($rules->refusal(data: ['label' => 'Contractnummer', 'type' => 'text', 'maxLength' => '']));
-		$this->assertNull($rules->refusal(data: ['label' => 'Contract verloopt', 'type' => 'date']));
-		$this->assertNull($rules->refusal(data: ['label' => 'Medewerkers', 'type' => 'number']));
-		$this->assertNull($rules->refusal(data: ['label' => 'Niveau', 'type' => 'choice', 'options' => 'Brons, Zilver']));
+		$this->assertNull(actual: $rules->refusal(data: ['label' => 'Contractnummer', 'type' => 'text', 'maxLength' => 50]));
+		$this->assertNull(actual: $rules->refusal(data: ['label' => 'Contractnummer', 'type' => 'text', 'maxLength' => '']));
+		$this->assertNull(actual: $rules->refusal(data: ['label' => 'Contract verloopt', 'type' => 'date']));
+		$this->assertNull(actual: $rules->refusal(data: ['label' => 'Medewerkers', 'type' => 'number']));
+		$this->assertNull(actual: $rules->refusal(data: ['label' => 'Niveau', 'type' => 'choice', 'options' => 'Brons, Zilver']));
 
-		$this->assertStringContainsString('label', (string) $rules->refusal(data: ['label' => '  ', 'type' => 'text']));
-		$this->assertStringContainsString('label', (string) $rules->refusal(data: ['label' => str_repeat('a', 81), 'type' => 'text']));
-		$this->assertStringContainsString('label', (string) $rules->refusal(data: ['label' => '123', 'type' => 'text']));
-		$this->assertStringContainsString('type', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'file']));
-		$this->assertStringContainsString('1 to 1000', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'text', 'maxLength' => 0]));
-		$this->assertStringContainsString('1 to 1000', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'text', 'maxLength' => 1001]));
-		$this->assertStringContainsString('1 to 1000', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'text', 'maxLength' => '5.5']));
-		$this->assertStringContainsString('2 to 50', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'choice', 'options' => 'Een']));
-		$this->assertStringContainsString('only once', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'choice', 'options' => ['Een', 'een']]));
-		$this->assertStringContainsString('80', (string) $rules->refusal(data: ['label' => 'A', 'type' => 'choice', 'options' => ['Een', str_repeat('b', 81)]]));
+		$refused = [
+			['label', ['label' => '  ', 'type' => 'text']],
+			['label', ['label' => str_repeat('a', 81), 'type' => 'text']],
+			['label', ['label' => '123', 'type' => 'text']],
+			['type', ['label' => 'A', 'type' => 'file']],
+			['1 to 1000', ['label' => 'A', 'type' => 'text', 'maxLength' => 0]],
+			['1 to 1000', ['label' => 'A', 'type' => 'text', 'maxLength' => 1001]],
+			['1 to 1000', ['label' => 'A', 'type' => 'text', 'maxLength' => '5.5']],
+			['2 to 50', ['label' => 'A', 'type' => 'choice', 'options' => 'Een']],
+			['only once', ['label' => 'A', 'type' => 'choice', 'options' => ['Een', 'een']]],
+			['80', ['label' => 'A', 'type' => 'choice', 'options' => ['Een', str_repeat('b', 81)]]],
+		];
+		foreach ($refused as [$needle, $data]) {
+			$this->assertStringContainsString(needle: $needle, haystack: (string) $rules->refusal(data: $data));
+		}
 	}//end testRefusals()
 
 	/**
@@ -96,7 +101,7 @@ final class ClientCustomFieldsTest extends TestCase {
 		);
 
 		$date = $rules->normalise(data: ['label' => 'Contract verloopt', 'type' => 'date', 'maxLength' => 9]);
-		$this->assertArrayNotHasKey('maxLength', $date);
+		$this->assertArrayNotHasKey(key: 'maxLength', array: $date);
 		$this->assertSame(expected: ['type' => 'string', 'title' => 'Contract verloopt', 'format' => 'date'], actual: $rules->property(field: $date));
 
 		$number = $rules->normalise(data: ['label' => 'Medewerkers', 'type' => 'number']);

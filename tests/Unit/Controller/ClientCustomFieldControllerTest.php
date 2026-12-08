@@ -26,8 +26,6 @@ use OCA\Pipelinq\Controller\ClientCustomFieldController;
 use OCA\Pipelinq\Kernel\Contracts\ClientCustomFieldServiceInterface;
 use OCA\Pipelinq\Service\ClientFields\ClientCustomFieldException;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,12 +46,8 @@ final class ClientCustomFieldControllerTest extends TestCase {
 	private function controller(ClientCustomFieldServiceInterface $service, array $params = []): ClientCustomFieldController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key) => ($params[$key] ?? null));
-		$user = $this->createMock(originalClassName: IUser::class);
-		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($user);
 
-		return new ClientCustomFieldController(request: $request, fields: $service, userSession: $session);
+		return new ClientCustomFieldController(request: $request, fields: $service, userId: 'admin');
 	}//end controller()
 
 	/**

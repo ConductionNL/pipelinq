@@ -95,7 +95,7 @@ beforeEach(() => {
 	http.get.mockImplementation((url) => Promise.resolve({ data: url.endsWith('/usage') ? { count: 30 } : { fields: FIELDS } }))
 })
 
-const mountIt = async () => {
+async function mountIt () {
 	const w = mount(ClientCustomFieldSettings, { global: { mocks: { t: globalThis.t, n: globalThis.n } } })
 	await flushPromises()
 	return w

@@ -32,7 +32,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The custom client fields, for administrators of Pipelinq's admin settings.
@@ -44,16 +43,16 @@ class ClientCustomFieldController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                          $request     The request.
-	 * @param ClientCustomFieldServiceInterface $fields      The fields service.
-	 * @param IUserSession                      $userSession The signed-in administrator.
+	 * @param IRequest                          $request The request.
+	 * @param ClientCustomFieldServiceInterface $fields  The fields service.
+	 * @param string|null                       $userId  The signed-in administrator, as Nextcloud injects it.
 	 *
 	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ClientCustomFieldServiceInterface $fields,
-		private readonly IUserSession $userSession,
+		private readonly ?string $userId,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -121,8 +120,7 @@ class ClientCustomFieldController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function destroy(string $key): JSONResponse {
-		$userId = (string) $this->userSession->getUser()?->getUID();
-		return $this->answer(step: fn () => $this->fields->remove(key: $key, userId: $userId));
+		return $this->answer(step: fn () => $this->fields->remove(key: $key, userId: (string) $this->userId));
 	}//end destroy()
 
 	/**
