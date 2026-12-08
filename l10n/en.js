@@ -439,7 +439,9 @@ OC.L10N.register(
         "_%n hour_::_%n hours_": ["%n hour","%n hours"],
         "_%n week_::_%n weeks_": ["%n week","%n weeks"],
         "_%n working day_::_%n working days_": ["%n working day","%n working days"],
-        "_%n working hour_::_%n working hours_": ["%n working hour","%n working hours"]
+        "_%n working hour_::_%n working hours_": ["%n working hour","%n working hours"],
+        "Delete field \"{label}\"? %n client has a value here; it will be lost.": ["Delete field \"{label}\"? %n client has a value here; it will be lost.","Delete field \"{label}\"? %n clients have a value here; it will be lost."],
+        "At most %n character; on the form, detail page and CSV export": ["At most %n character; on the form, detail page and CSV export","At most %n characters; on the form, detail page and CSV export"]
     },
     "nplurals=2; plural=(n != 1);"
 )
