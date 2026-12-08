@@ -80,7 +80,12 @@ test.describe('Note templates', () => {
 		expect(names).toEqual(expect.arrayContaining([NAME, 'Kwalificatiegesprek', 'Eerste contact']))
 		expect(names).not.toContain('Klachtafhandeling')
 
-		const created = await admin.post(`${OR}/lead`, { data: { title: `E2E-NT-${RUN} lead` } })
+		const pipelines = await (await admin.get(`${OR}/pipeline`, { params: { _limit: '1' } })).json()
+		const pipeline = pipelines.results?.[0]
+		test.skip(!pipeline, 'no pipeline on this instance')
+		const created = await admin.post(`${OR}/lead`, {
+			data: { title: `E2E-NT-${RUN} lead`, pipeline: String(pipeline.id ?? pipeline['@self']?.id) },
+		})
 		expect(created.ok(), `creating a lead: ${created.status()}`).toBeTruthy()
 		const lead = await created.json()
 		leadId = String(lead.id ?? lead['@self']?.id ?? lead.uuid)
@@ -88,7 +93,12 @@ test.describe('Note templates', () => {
 		await gotoAppRoute(page, `/leads/${leadId}`)
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await page.getByRole('tab', { name: 'Notes' }).click()
+		// Notes sits in the tab strip, or under its More menu when the strip is full.
+		const notesTab = page.getByRole('tab', { name: 'Notes', exact: true })
+		if (!(await notesTab.isVisible().catch(() => false))) {
+			await page.getByRole('tablist').getByText('More', { exact: true }).click()
+		}
+		await page.getByRole('tab', { name: 'Notes', exact: true }).or(page.getByRole('menuitem', { name: 'Notes', exact: true })).or(page.getByRole('menuitemradio', { name: 'Notes', exact: true })).first().click()
 
 		const picker = page.getByTestId('cn-note-composer-template')
 		await expect(picker).toBeVisible({ timeout: 30000 })

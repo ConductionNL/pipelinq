@@ -24,4 +24,4 @@
 - [x] 3.2 `lead-notes` and `client-notes` point nextcloud-vue's `templateSource` at it
   - Files: src/manifest.json
   - Test: tests/e2e/note-templates.spec.ts (live)
-- [ ] 3.3 Live check on a running Nextcloud: an admin adds a lead template on Algemeen, it shows under "Start from a template" on a lead's notes and fills the note
+- [x] 3.3 Live check on a running Nextcloud: an admin adds a template on Algemeen, it shows under "Start from a template" on a lead's notes beside the lead and generic ones (not the client one) and fills the note (NC 34 + PostgreSQL 16 + OpenRegister main, tests/e2e/note-templates.spec.ts 2/2)
