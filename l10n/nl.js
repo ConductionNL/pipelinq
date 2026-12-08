@@ -11341,7 +11341,9 @@ OC.L10N.register(
         "No template": "Geen sjabloon",
         "Fills in {fields} in advance; what you filled in yourself stays.": "Vult {fields} vooraf in; wat je zelf al invulde blijft staan.",
         "What you filled in yourself stays.": "Wat je zelf al invulde blijft staan.",
-        "The title becomes \"{title}\", fill in the {placeholder}.": "De titel wordt \"{title}\", vul de {placeholder} in."
+        "The title becomes \"{title}\", fill in the {placeholder}.": "De titel wordt \"{title}\", vul de {placeholder} in.",
+        "The term follows from the kind: a request is answered within {term}, so by {date}.": "De termijn volgt uit de soort: een verzoek wordt binnen {term} beantwoord, dus uiterlijk {date}.",
+        "A conversation is also saved as a contact moment on this ticket.": "Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -11734,6 +11734,8 @@
         "No template": "No template",
         "Fills in {fields} in advance; what you filled in yourself stays.": "Fills in {fields} in advance; what you filled in yourself stays.",
         "What you filled in yourself stays.": "What you filled in yourself stays.",
-        "The title becomes \"{title}\", fill in the {placeholder}.": "The title becomes \"{title}\", fill in the {placeholder}."
+        "The title becomes \"{title}\", fill in the {placeholder}.": "The title becomes \"{title}\", fill in the {placeholder}.",
+        "The term follows from the kind: a request is answered within {term}, so by {date}.": "The term follows from the kind: a request is answered within {term}, so by {date}.",
+        "A conversation is also saved as a contact moment on this ticket.": "A conversation is also saved as a contact moment on this ticket."
     }
 }
