@@ -2681,7 +2681,24 @@
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "En cas de baisse plus importante, les administrateurs reçoivent une notification avec le pourcentage. Laissez vide pour aucune notification.",
         "How the notification reads": "Voici le texte de la notification",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq : la valeur du pipeline a baissé de 23 % par rapport à hier (de 412 000 à 317 000 euros).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq : la valeur du pipeline a baissé de %1$s %% par rapport à hier (de %2$s à %3$s euros)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq : la valeur du pipeline a baissé de %1$s %% par rapport à hier (de %2$s à %3$s euros).",
+        "Estimation scales": "Échelles d'estimation",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Ce avec quoi un projet ou une tâche est estimé. Par portée, exactement un ensemble est actif.",
+        "Add set": "Ajouter un ensemble",
+        "Scope": "Portée",
+        "Set": "Ensemble",
+        "Values": "Valeurs",
+        "Values, separated by commas": "Valeurs, séparées par des virgules",
+        "Not active": "Non actif",
+        "Activate": "Activer",
+        "Turn off": "Désactiver",
+        "No estimation scales yet.": "Pas encore d'échelles d'estimation.",
+        "Whole instance": "Toute l'instance",
+        "{first} to {last}": "{first} à {last}",
+        "The estimation scales could not be loaded.": "Les échelles d'estimation n'ont pas pu être chargées.",
+        "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Un seul ensemble est actif par portée. Désactivez d’abord {active} pour activer {set} pour {scope}.",
+        "the active set": "l'ensemble actif"
     },
     "plurals": null
 }

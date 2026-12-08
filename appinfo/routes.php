@@ -39,6 +39,10 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The Scorecriteria on the admin page (score-criteria-admin).
         ['name' => 'leadScoreCriteria#index', 'url' => '/api/settings/lead-score', 'verb' => 'GET'],
         ['name' => 'leadScoreCriteria#update', 'url' => '/api/settings/lead-score', 'verb' => 'PUT'],
+        // The Schattingsschalen on the admin page (estimation-scales-admin).
+        ['name' => 'estimationScale#index', 'url' => '/api/settings/estimation-scales', 'verb' => 'GET'],
+        ['name' => 'estimationScale#create', 'url' => '/api/settings/estimation-scales', 'verb' => 'POST'],
+        ['name' => 'estimationScale#setActive', 'url' => '/api/settings/estimation-scales/{id}/active', 'verb' => 'PUT'],
         ['name' => 'leadSource#index', 'url' => '/api/settings/lead-sources', 'verb' => 'GET'],
         ['name' => 'leadSource#create', 'url' => '/api/settings/lead-sources', 'verb' => 'POST'],
         ['name' => 'leadSource#update', 'url' => '/api/settings/lead-sources/{id}', 'verb' => 'PUT'],

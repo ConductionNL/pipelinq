@@ -123,6 +123,10 @@
 		appId="pipelinq"
 		@saved="onSectionSaved" />
 
+	<!-- Estimation scales, one active set per scope (board PqAdmin,
+	     Schattingsschalen; estimation-scales-admin). -->
+	<EstimationScaleSettings v-if="isAdmin && isConfigured" />
+
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
 	<HolidayCalendarSettings
@@ -166,6 +170,7 @@ import AgentProfileSettings from '../../../components/admin/AgentProfileSettings
 import ForecastSettings from '../../../components/admin/ForecastSettings.vue'
 import SkillSettings from '../../../components/admin/SkillSettings.vue'
 import AccessibilitySettings from '../AccessibilitySettings.vue'
+import EstimationScaleSettings from '../EstimationScaleSettings.vue'
 import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
@@ -199,6 +204,7 @@ export default {
 		AgentProfileSettings,
 		CnRegisterMapping,
 		CnSettingsFieldsSection,
+		EstimationScaleSettings,
 		ForecastSettings,
 		HolidayCalendarSettings,
 		MenuStructureSettings,

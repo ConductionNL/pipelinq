@@ -41,15 +41,11 @@
 				class="holiday-calendar__add-field"
 				:label="t('pipelinq', 'Name')"
 				@keyup.enter="saveNew" />
-			<NcButton
-				variant="primary"
-				:disabled="saving || !addForm.date || !addForm.name.trim()"
-				@click="saveNew">
-				{{ t('pipelinq', 'Add') }}
-			</NcButton>
-			<NcButton :disabled="saving" @click="adding = false">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
+			<AddRowActions
+				:saving="saving"
+				:canAdd="Boolean(addForm.date) && addForm.name.trim() !== ''"
+				@add="saveNew"
+				@cancel="adding = false" />
 		</div>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
@@ -87,6 +83,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcDateTimePickerNative, NcLoadingIcon, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import AddRowActions from '../../components/settings/AddRowActions.vue'
 import {
 	addOwnDay,
 	DEFAULT_CALENDAR_KEY,
@@ -106,6 +103,7 @@ import { useSettingsStore } from '../../store/modules/settings.js'
 export default {
 	name: 'HolidayCalendarSettings',
 	components: {
+		AddRowActions,
 		CnSettingsSection,
 		NcButton,
 		NcDateTimePickerNative,
