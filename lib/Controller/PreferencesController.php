@@ -153,6 +153,53 @@ class PreferencesController extends Controller {
 	}//end setPreference()
 
 	/**
+	 * Every preference the signed-in user has stored, as `GET /api/preferences/{key}` would answer each.
+	 *
+	 * Keyed by the sanitised key the endpoint stores under (`columnstickets`,
+	 * `cnsavedviewmenu`), each the stored string. A key the user never set is
+	 * absent, which reads as `{value: null}`. The walkthrough-seen fallback the
+	 * endpoint applies is applied here too, so a carried answer and a fetched
+	 * one never differ. Null when nobody is signed in.
+	 *
+	 * @return array<string, string>|null The stored values by key, or null.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	public function storedPreferences(): ?array {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return null;
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $user->getUID(), appName: AppIdentity::APP_ID) as $stored) {
+			if (str_starts_with($stored, 'pref_') === false) {
+				continue;
+			}
+
+			$key   = substr($stored, offset: 5);
+			$value = $this->config->getUserValue(
+				userId: $user->getUID(),
+				appName: AppIdentity::APP_ID,
+				key: $stored,
+				default: ''
+			);
+			if ($key !== '' && $this->sanitizeKey(key: $key) === $key && $value !== '') {
+				$values[$key] = $value;
+			}
+		}
+
+		if (isset($values[self::WALKTHROUGH_SEEN_KEY]) === false) {
+			$fallback = $this->walkthroughSeenWithoutAutostart();
+			if ($fallback !== null) {
+				$values[self::WALKTHROUGH_SEEN_KEY] = $fallback;
+			}
+		}
+
+		return $values;
+	}//end storedPreferences()
+
+	/**
 	 * The seen version a user without one reads when the walkthrough does not start on its own.
 	 *
 	 * With the app setting `walkthrough_autostart` at `false` (a demo or story

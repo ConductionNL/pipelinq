@@ -106,6 +106,56 @@ class PreferencesControllerTest extends TestCase {
 		);
 	}//end controllerWithAutostart()
 
+	// ---- carried preferences -----------------------------------------------
+
+	/**
+	 * Every stored `pref_` value comes back under its stored key; other keys and empty values do not.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesListsTheUsersPrefValues(): void {
+		$this->loginAs(uid: 'alice');
+		$this->config->method('getUserKeys')->with('alice', 'pipelinq')
+			->willReturn(['pref_columnstickets', 'pref_cnsavedviewmenu', 'pref_emptied', 'some_other_setting']);
+		$this->config->method('getUserValue')->willReturnMap([
+			['alice', 'pipelinq', 'pref_columnstickets', '', '{"columns":["title"]}'],
+			['alice', 'pipelinq', 'pref_cnsavedviewmenu', '', '[]'],
+			['alice', 'pipelinq', 'pref_emptied', '', ''],
+		]);
+
+		$this->assertSame(
+			expected: ['columnstickets' => '{"columns":["title"]}', 'cnsavedviewmenu' => '[]'],
+			actual: $this->controller->storedPreferences()
+		);
+	}//end testStoredPreferencesListsTheUsersPrefValues()
+
+	/**
+	 * A carried answer and a fetched one agree on the walkthrough-seen fallback when autostart is off.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesApplyTheWalkthroughFallback(): void {
+		$this->loginAs(uid: 'alice');
+		$this->config->method('getUserKeys')->willReturn([]);
+
+		$this->assertSame(
+			expected: ['walkthroughseenversion' => '1.4.2'],
+			actual: $this->controllerWithAutostart(autostart: 'false')->storedPreferences()
+		);
+	}//end testStoredPreferencesApplyTheWalkthroughFallback()
+
+	/**
+	 * Signed out, nothing is carried.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesNeedASignedInUser(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$this->config->expects($this->never())->method('getUserKeys');
+
+		$this->assertNull(actual: $this->controller->storedPreferences());
+	}//end testStoredPreferencesNeedASignedInUser()
+
 	// ---- walkthrough autostart ---------------------------------------------
 
 	/**
