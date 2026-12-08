@@ -7780,6 +7780,8 @@
 				"fieldOverrides": {
 					"assigneeGroupId": { "widget": "group" }
 				},
+				"_recordTemplatesNote": "task-templates-admin: the create dialog offers the task templates an administrator keeps under Settings, Algemeen, Taaksjablonen (OpenRegister record templates of crmTask). The agent picks one and may change every field.",
+				"recordTemplates": true,
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"showViewAction": false,
 				"showTitle": true,

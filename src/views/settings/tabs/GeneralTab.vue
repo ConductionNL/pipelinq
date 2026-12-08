@@ -95,6 +95,11 @@
 	     Eigen klantvelden; custom-client-fields-admin). -->
 	<ClientCustomFieldSettings v-if="isAdmin && isConfigured" />
 
+	<!-- Task templates: OpenRegister record templates of crmTask, offered
+	     on the Tasks page's create dialog (board PqAdmin, Taaksjablonen;
+	     task-templates-admin). -->
+	<TaskTemplateSettings v-if="isAdmin && isConfigured" />
+
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
 
@@ -199,6 +204,7 @@ import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import ScoreCriteriaSettings from '../ScoreCriteriaSettings.vue'
 import SlaPolicySettings from '../SlaPolicySettings.vue'
 import TagManager from '../TagManager.vue'
+import TaskTemplateSettings from '../TaskTemplateSettings.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
 import { leadSourceLabel } from '../../../services/leadSourceLabels.js'
@@ -240,6 +246,7 @@ export default {
 		SkillSettings,
 		SlaPolicySettings,
 		TagManager,
+		TaskTemplateSettings,
 		TicketMailboxSettings,
 	},
 
