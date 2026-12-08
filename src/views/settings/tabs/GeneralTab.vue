@@ -120,6 +120,13 @@
 			{{ message }}
 		</NcNoteCard>
 	</div>
+	<!-- Note templates for the Templates button on a note (board PqAdmin,
+	     Notitiesjablonen; note-templates-admin). -->
+	<NoteTemplateSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- Accessibility: the last audit, the conformance report and the
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
@@ -189,6 +196,7 @@ import ClientCustomFieldSettings from '../ClientCustomFieldSettings.vue'
 import EstimationScaleSettings from '../EstimationScaleSettings.vue'
 import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
+import NoteTemplateSettings from '../NoteTemplateSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
 import QuoteSettings from '../QuoteSettings.vue'
@@ -230,6 +238,7 @@ export default {
 		NcSettingsSection,
 		PipelineManager,
 		ProductCategoryManager,
+		NoteTemplateSettings,
 		QuoteSettings,
 		RelationshipTypeSettings,
 		ClientCustomFieldSettings,
