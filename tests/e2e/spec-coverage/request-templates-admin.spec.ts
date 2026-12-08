@@ -74,8 +74,8 @@ test('a request template added on the admin page is listed in the board columns'
 	await page.goto('/settings/admin/pipelinq')
 	const section = page.locator('.request-templates')
 	await expect(section).toBeVisible({ timeout: 20000 })
-	await page.getByTestId('request-template-name').locator('input').fill(name)
-	await page.getByTestId('request-template-title').locator('input').fill('Melding: {locatie}')
+	await page.getByTestId('request-template-name').fill(name)
+	await page.getByTestId('request-template-title').fill('Melding: {locatie}')
 	await page.getByTestId('request-template-submit').click()
 	const row = section.locator('tbody tr', { hasText: name })
 	await expect(row).toBeVisible({ timeout: 20000 })
@@ -96,6 +96,14 @@ test('deleting a request template asks first', async ({ page }) => {
 	await page.goto('/settings/admin/pipelinq')
 	const row = page.locator('.request-templates tbody tr', { hasText: name })
 	await expect(row).toBeVisible({ timeout: 20000 })
+	// The settings page sets white-space: nowrap and this table has five
+	// columns in a half-width card: it must still wrap inside the card so
+	// Edit and Delete stay on it.
+	const overflow = await page.locator('.request-templates').evaluate((el) => {
+		const table = el.querySelector('table')
+		return table?.parentElement ? table.scrollWidth - table.parentElement.clientWidth : 0
+	})
+	expect(overflow).toBeLessThanOrEqual(1)
 	await row.getByRole('button', { name: /Delete|Verwijderen/ }).click()
 	await expect(page.locator('.request-templates .admin-delete-confirm')).toContainText(name)
 	await page.getByTestId('request-template-confirm-delete').click()
@@ -113,7 +121,9 @@ test('New request fills the template and says what it filled', async ({ page }) 
 	const picker = page.getByTestId('request-form-template')
 	await expect(picker).toBeVisible({ timeout: 20000 })
 	await picker.locator('input').fill(name)
-	await page.getByRole('option', { name }).click()
+	// NcSelect splits a long label over two spans for its middle ellipsis, so
+	// the option's accessible name is not the template name; its title is.
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
 	await expect(page.getByTestId('request-form-template-hint')).toContainText(/locatie/)
 	await expect(page.getByTestId('request-create-dialog').getByLabel(/^(Subject|Onderwerp)/).first()).toHaveValue('Melding: {locatie}')
 })

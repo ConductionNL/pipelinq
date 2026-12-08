@@ -28,6 +28,6 @@
 
 ## 4. Tests and checks
 
-- [ ] 4.1 e2e spec from the scenarios: written, runs in nightly (not run here)
+- [x] 4.1 e2e spec from the scenarios: 3/3 green live (6/6 with --repeat-each=2), live lane
   - Files: tests/e2e/spec-coverage/request-templates-admin.spec.ts
-- [ ] 4.2 Live check against boards PqAdmin Verzoeksjablonen and PqNewRequest Sjabloon (live lane)
+- [x] 4.2 Live check against boards PqAdmin Verzoeksjablonen and PqNewRequest Sjabloon (live lane). Found live: the five-column table overflowed its half-width card (Delete outside it); the shared section now wraps and keeps the row actions inside, with a fit check in the spec

@@ -15,39 +15,43 @@
 			</NcButton>
 		</template>
 
-		<table v-if="templates.length > 0" class="record-templates__table">
-			<thead>
-				<tr>
-					<th v-for="column in columns" :key="column.id" scope="col">
-						<span :class="{ 'hidden-visually': column.hidden }">{{ column.label }}</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="template in templates" :key="idOf(template)" class="record-templates__row">
-					<th scope="row">
-						{{ template.name }}
-					</th>
-					<td v-for="column in cells" :key="column.id">
-						{{ column.text(template) }}
-					</td>
-					<td>
-						<!-- The flex box sits inside the cell: a flex td drops out of
-						     the table layout and its border floats mid-row. -->
-						<div class="record-templates__actions">
-							<NcButton
-								v-for="action in rowActions"
-								:key="action.id"
-								variant="tertiary"
-								:disabled="saving"
-								@click="action.run(template)">
-								{{ action.label }}
-							</NcButton>
-						</div>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<!-- A narrow card scrolls the table sideways rather than hiding the
+		     Edit and Delete buttons past its edge. -->
+		<div v-if="templates.length > 0" class="record-templates__scroll">
+			<table class="record-templates__table">
+				<thead>
+					<tr>
+						<th v-for="column in columns" :key="column.id" scope="col">
+							<span :class="{ 'hidden-visually': column.hidden }">{{ column.label }}</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="template in templates" :key="idOf(template)" class="record-templates__row">
+						<th scope="row">
+							{{ template.name }}
+						</th>
+						<td v-for="column in cells" :key="column.id">
+							{{ column.text(template) }}
+						</td>
+						<td>
+							<!-- The flex box sits inside the cell: a flex td drops out of
+							     the table layout and its border floats mid-row. -->
+							<div class="record-templates__actions">
+								<NcButton
+									v-for="action in rowActions"
+									:key="action.id"
+									variant="tertiary"
+									:disabled="saving"
+									@click="action.run(template)">
+									{{ action.label }}
+								</NcButton>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 		<p v-else-if="!loading" class="record-templates__empty">
 			{{ emptyText }}
 		</p>
@@ -352,13 +356,18 @@ export default {
 /* The settings page around it sets white-space: nowrap; without wrapping a
    long name or what a template fills in pushes the table past its card and
    the Edit and Delete buttons end up outside it. */
+.record-templates__scroll {
+	overflow-x: auto;
+	margin-bottom: 16px;
+}
+
 .record-templates__table {
 	width: 100%;
 	border-collapse: collapse;
-	margin-bottom: 16px;
 	white-space: normal;
 }
 
+.record-templates__table tbody th,
 .record-templates__table td {
 	overflow-wrap: anywhere;
 }
@@ -373,6 +382,7 @@ export default {
 
 .record-templates__actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 4px;
 	justify-content: flex-end;
 }

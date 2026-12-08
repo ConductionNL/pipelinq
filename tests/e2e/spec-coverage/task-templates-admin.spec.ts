@@ -84,7 +84,7 @@ test('a template added on the admin page is listed with what it fills in', async
 	// inside its card so Edit and Delete stay on it.
 	const overflow = await section.evaluate((el) => {
 		const table = el.querySelector('table')
-		return table ? table.scrollWidth - el.clientWidth : 0
+		return table?.parentElement ? table.scrollWidth - table.parentElement.clientWidth : 0
 	})
 	expect(overflow).toBeLessThanOrEqual(1)
 
