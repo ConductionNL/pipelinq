@@ -32,6 +32,7 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **GIVEN** a stored field "Contractnummer"
 - **WHEN** the register is imported again after an update
 - **THEN** the client schema still carries `contractnummer`
+- @e2e exclude a re-import needs an app upgrade on the instance; covered by PHPUnit on `ConfigFileLoaderService` (testTheStoredClientFieldsSurviveAnImport)
 
 ### Requirement: Deleting a custom client field names its cost (REQ-CCF-002)
 
