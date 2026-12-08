@@ -24,9 +24,11 @@
 - [x] 3.1 Eigen klantvelden on Algemeen after Relatietypen (board PqAdmin): table Veld / Type / Bijzonderheden, add and edit form, delete confirmation naming the clients that lose their value
   - Files: src/views/settings/ClientCustomFieldSettings.vue, src/views/settings/tabs/GeneralTab.vue, src/services/clientCustomFieldAdmin.js, l10n/source/*.json (+ generated l10n/nl.js, l10n/nl.json)
   - Test: tests/vitest/clientCustomFieldAdmin.spec.js, tests/vitest/clientCustomFieldSettings.spec.js
-- [ ] 3.2 e2e spec from the scenarios: written, runs in nightly (not run here)
+- [x] 3.2 e2e spec from the scenarios: run live 2026-12-08 (NC 34.0.6, PostgreSQL 16, OpenRegister main), 4/4 green; the schema is looked up through the pipelinq register (OpenRegister's schema list ignores `slug`), test clients carry the required `contactsUid`, and a choice row must fit its card
   - Files: tests/e2e/spec-coverage/custom-client-fields-admin.spec.ts
 
 ## 4. Open
 
-- [ ] 4.1 Live check on the admin page against board PqAdmin Eigen klantvelden (live lane): add a field, see it on the client form and detail page, delete it and see the count
+- [x] 4.1 Live check on the admin page against board PqAdmin Eigen klantvelden (live lane): add a field, see it on the client form and detail page, delete it and see the count
+  - Checked live 2026-12-08: a choice added in the admin UI lands in the client schema, shows on the client detail page with its value and under More details on the New client form, and delete names the clients with a value (2) and removes it from the schema. Found and fixed: the settings page's white-space: nowrap pushed the table past its card, so Edit and Delete sat under the Pipelines card
+  - Files: src/views/settings/ClientCustomFieldSettings.vue
