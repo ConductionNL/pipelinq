@@ -11605,6 +11605,7 @@
         "Reaction": "Reaction",
         "Reason for the change": "Reason for the change",
         "renamed from {from}": "renamed from {from}",
+        "created": "created",
         "resolution": "resolution",
         "team lead": "team lead",
         "The SLA policies could not be loaded.": "The SLA policies could not be loaded.",
