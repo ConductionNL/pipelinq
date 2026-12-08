@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The confirmation mails to the booker and the owner of a booking link.
  *
@@ -48,6 +49,8 @@ use RuntimeException;
  */
 #[CoversClass(BookingLinkConfirmation::class)]
 #[CoversClass(BookingLinkText::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkChoices::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkOwner::class)]
 class BookingLinkConfirmationTest extends TestCase {
 
 	/**

@@ -30,12 +30,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The binding screen gets the Forms form's questions and the destination's properties.
  *
  * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
  */
 #[CoversClass(WebFormBindingOptions::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormBindingCheck::class)]
 class WebFormBindingOptionsTest extends TestCase {
 
 	/**

@@ -182,4 +182,123 @@ class MailboxResolverTest extends TestCase {
 	// opt-out record is written by OptOutService (recordLocalOptOut /
 	// recordFromBrpResponse), which is the live, routed path; the resolver
 	// never had a caller for its own copy.
+	/**
+	 * A failing Logius check is logged and treated as no mailbox, and the
+	 * answer is still cached.
+	 *
+	 * @return void
+	 */
+	public function testLogiusFailureIsTreatedAsUnavailable(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->expects($this->once())->method('saveObject');
+		$connector = $this->createMock(LogiusConnector::class);
+		$connector->method('checkMailboxExists')->willThrowException(new \RuntimeException('logius down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Berichtenbox mailbox check failed; treating as unavailable.',
+			['exception' => 'logius down']
+		);
+
+		$result = $this->resolverWith(objectService: $objectService, connector: $connector, logger: $logger)
+			->resolve('123456789', 'tenant-a');
+
+		$this->assertFalse($result['mailboxAvailable']);
+		$this->assertSame('logius', $result['source']);
+	}//end testLogiusFailureIsTreatedAsUnavailable()
+
+	/**
+	 * A failing cache lookup is logged and falls through to Logius.
+	 *
+	 * @return void
+	 */
+	public function testCacheLookupFailureFallsThroughToLogius(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('db gone'));
+		$connector = $this->createMock(LogiusConnector::class);
+		$connector->expects($this->once())->method('checkMailboxExists')->willReturn(true);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('MailboxResolver cache lookup failed.', ['exception' => 'db gone']);
+
+		$result = $this->resolverWith(objectService: $objectService, connector: $connector, logger: $logger)
+			->resolve('123456789', 'tenant-a');
+
+		$this->assertTrue($result['mailboxAvailable']);
+		$this->assertSame('logius', $result['source']);
+	}//end testCacheLookupFailureFallsThroughToLogius()
+
+	/**
+	 * Cache rows that are not payloads, or carry no or an unreadable expiry,
+	 * are no hit.
+	 *
+	 * @return void
+	 */
+	public function testUnusableCacheRowsAreNoHit(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn([
+			42,
+			['mailboxAvailable' => true, 'expiresAt' => 1893456000],
+			['mailboxAvailable' => true, 'expiresAt' => 'not a date'],
+		]);
+		$connector = $this->createMock(LogiusConnector::class);
+		$connector->expects($this->once())->method('checkMailboxExists')->willReturn(false);
+
+		$result = $this->resolverWith(objectService: $objectService, connector: $connector)->resolve('123456789', 'tenant-a');
+
+		$this->assertFalse($result['mailboxAvailable']);
+		$this->assertSame('logius', $result['source']);
+	}//end testUnusableCacheRowsAreNoHit()
+
+	/**
+	 * Without a configured register and schema the resolver refuses.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredSchemaThrows(): void {
+		$connector = $this->createMock(LogiusConnector::class);
+		$connector->expects($this->never())->method('checkMailboxExists');
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('MailboxResolution register or schema not configured.');
+
+		$this->resolverWith(
+			objectService: $this->createMock(ObjectServiceInterface::class),
+			connector: $connector,
+			schema: '',
+		)->resolve('123456789', 'tenant-a');
+	}//end testUnconfiguredSchemaThrows()
+
+	/**
+	 * Build a resolver with a given logger and schema setting.
+	 *
+	 * @param ObjectServiceInterface $objectService Object service mock.
+	 * @param LogiusConnector $connector Connector mock.
+	 * @param LoggerInterface|null $logger Logger, or a silent mock.
+	 * @param string $schema The configured mailboxResolution schema.
+	 *
+	 * @return MailboxResolver
+	 */
+	private function resolverWith(
+		ObjectServiceInterface $objectService,
+		LogiusConnector $connector,
+		?LoggerInterface $logger = null,
+		string $schema = 'sch-mr',
+	): MailboxResolver {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'register' => 'reg-1',
+				'mailboxResolution_schema' => $schema,
+				default => $default,
+			}
+		);
+
+		return new MailboxResolver(
+			$appConfig,
+			$this->makeEncryption(),
+			$connector,
+			($logger ?? $this->createMock(LoggerInterface::class)),
+			objectService: $objectService,
+		);
+	}//end resolverWith()
 }//end class

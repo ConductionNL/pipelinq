@@ -33,12 +33,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The Intake forms list reads, per published form, its submits this month and whether it needs a check.
  *
  * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
  */
 #[CoversClass(WebFormOverview::class)]
+#[UsesClass(\OCA\Pipelinq\Service\WebForm\WebFormFinder::class)]
 class WebFormOverviewTest extends TestCase {
 
 	use ObjectServiceContract;

@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Pipelinq\Service\SettingsService
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  *
  * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
  */

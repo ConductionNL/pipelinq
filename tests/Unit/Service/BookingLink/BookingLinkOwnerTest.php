@@ -31,12 +31,14 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The owner's time zone, with its fallbacks, and the owner's language.
  *
  * @spec openspec/specs/appointment-booking/spec.md#requirement-a-user-can-send-a-booking-link-that-offers-the-free-slots-in-their-own-calendar
  */
 #[CoversClass(BookingLinkOwner::class)]
+#[UsesClass(\OCA\Pipelinq\Service\BookingLink\BookingLinkChoices::class)]
 class BookingLinkOwnerTest extends TestCase {
 
 	/**

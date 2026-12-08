@@ -38,6 +38,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  * OpenRegister read/write seams of ProgrammePortfolioService.
  *
  * @covers \OCA\Pipelinq\Service\ProgrammePortfolioService
+ * @uses   \OCA\Pipelinq\Service\Support\ValidationRefusal
  */
 class ProgrammePortfolioServiceCoverageTest extends TestCase {
 	/**

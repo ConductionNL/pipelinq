@@ -346,4 +346,43 @@ class CashShiftControllerTest extends TestCase {
 
 		$this->assertSame(expected: 2, actual: $response->getData()['dropCount']);
 	}//end testShiftSummaryDelegates()
+	/**
+	 * Every shift action except open refuses an anonymous caller with 401
+	 * and calls no service.
+	 *
+	 * @return void
+	 */
+	public function testEveryShiftActionRequiresAuthentication(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->service->expects($this->never())->method($this->anything());
+		$this->summaries->expects($this->never())->method($this->anything());
+
+		$responses = [
+			$this->controller->drop(id: 's1'),
+			$this->controller->count(id: 's1'),
+			$this->controller->approve(id: 's1'),
+			$this->controller->reject(id: 's1'),
+			$this->controller->summary(measure: 'outcome'),
+			$this->controller->shiftSummary(id: 's1'),
+		];
+
+		foreach ($responses as $response) {
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		}
+	}//end testEveryShiftActionRequiresAuthentication()
+
+	/**
+	 * Keys that are not a list read as no keys; non-string keys are dropped.
+	 *
+	 * @return void
+	 */
+	public function testSummaryWithKeysThatAreNotAListAsksForNone(): void {
+		$this->loginAs('clerk');
+		$this->request->method('getParam')->with('keys', [])->willReturn('s1,s2');
+		$this->summaries->expects($this->once())->method('summarise')->with([])->willReturn([]);
+
+		$response = $this->controller->summary(measure: 'outcome');
+
+		$this->assertSame(['available' => true, 'values' => []], $response->getData());
+	}//end testSummaryWithKeysThatAreNotAListAsksForNone()
 }//end class

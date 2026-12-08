@@ -60,6 +60,20 @@ class ComplianceServiceTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private array $dunning = [];
+
+	/**
+	 * App config values that win over the defaults below.
+	 *
+	 * @var array<string, string|bool>
+	 */
+	private array $configOverrides = [];
+
+	/**
+	 * Whether the container no longer hands out the ObjectService.
+	 *
+	 * @var boolean
+	 */
+	private bool $objectServiceGone = false;
 	private object $objectService;
 
 	/**
@@ -95,6 +109,9 @@ class ComplianceServiceTest extends TestCase {
 
 			/** @var array<int, array<string, mixed>> */
 			public array $deliveries = [];
+
+			/** @var boolean Whether saveObject and updateObject throw. */
+			public bool $failWrites = false;
 
 			/**
 			 * Mock find() — returns a stored object by id.
@@ -160,6 +177,10 @@ class ComplianceServiceTest extends TestCase {
 			 * @return array<string, mixed> The saved payload.
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->failWrites === true) {
+					throw new \RuntimeException('write refused');
+				}
+
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
@@ -189,6 +210,10 @@ class ComplianceServiceTest extends TestCase {
 			 * @return array<string, mixed> The updated payload.
 			 */
 			public function updateObject(string $id, array $object, $register = null, $schema = null): array {
+				if ($this->failWrites === true) {
+					throw new \RuntimeException('write refused');
+				}
+
 				$object['uuid'] = $id;
 				$this->updates[] = ['id' => $id, 'object' => $object, 'schema' => $schema];
 				$this->store[$id] = $object;
@@ -216,7 +241,7 @@ class ComplianceServiceTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
-				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService' && $this->objectServiceGone === false) {
 					return $this->objectService;
 				}
 				throw new \RuntimeException('not registered: ' . $id);
@@ -225,6 +250,10 @@ class ComplianceServiceTest extends TestCase {
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default) {
+				if (array_key_exists($key, $this->configOverrides) === true) {
+					return (string)$this->configOverrides[$key];
+				}
+
 				return match ($key) {
 					'register' => 'pipelinq',
 					'consent_record_schema' => 'consentRecord',
@@ -235,7 +264,7 @@ class ComplianceServiceTest extends TestCase {
 		);
 
 		$this->appConfig->method('getValueBool')->willReturnCallback(
-			fn (string $app, string $key, bool $default = false): bool => $default
+			fn (string $app, string $key, bool $default = false): bool => (bool)($this->configOverrides[$key] ?? $default)
 		);
 
 		$this->signals = $this->createMock(SegmentSignalService::class);
@@ -1018,4 +1047,105 @@ class ComplianceServiceTest extends TestCase {
 		);
 		return $logs;
 	}//end captureInfoLogs()
+
+	/**
+	 * With late-payer suppression switched off nobody is suppressed.
+	 *
+	 * @return void
+	 */
+	public function testSuppressionCanBeSwitchedOff(): void {
+		$this->dunning['contact-1'] = 'overdue';
+		$this->configOverrides['marketing.suppress_late_payers'] = false;
+
+		$this->assertFalse($this->service->isSuppressed('contact-1'));
+	}//end testSuppressionCanBeSwitchedOff()
+
+	/**
+	 * The suppressing dunning states can be configured; a blank list keeps the default pair.
+	 *
+	 * @return void
+	 */
+	public function testTheSuppressingStatesAreConfigurable(): void {
+		$this->configOverrides['marketing.suppression_states'] = ' Disputed , ,written-off';
+		$this->dunning = ['c-disputed' => 'disputed', 'c-overdue' => 'overdue'];
+
+		$this->assertTrue($this->service->isSuppressed('c-disputed'));
+		$this->assertFalse($this->service->isSuppressed('c-overdue'));
+
+		$this->configOverrides['marketing.suppression_states'] = ' , ';
+		$this->assertTrue($this->service->isSuppressed('c-overdue'));
+		$this->assertFalse($this->service->isSuppressed('c-disputed'));
+	}//end testTheSuppressingStatesAreConfigurable()
+
+	/**
+	 * A blank contact or list has no consent and records none.
+	 *
+	 * @return void
+	 */
+	public function testABlankContactOrListHasNoConsent(): void {
+		$this->seedConsent('c-1', 'email', 'consent', ['listId' => 'list-1']);
+
+		$this->assertFalse($this->service->hasConsentForChannel('', 'email'));
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', '  '));
+		$this->assertFalse($this->service->hasConsentForList('c-1', '', 'email'));
+
+		$this->service->recordListConsent('', 'list-1', 'email', 'consent', 'form', []);
+		$this->service->recordListConsent('c-1', 'list-1', ' ', 'consent', 'form', []);
+		$this->assertSame([], $this->objectService->saved);
+		$this->assertSame([], $this->objectService->updates);
+	}//end testABlankContactOrListHasNoConsent()
+
+	/**
+	 * A record without a lawful basis, or with one not on the list, permits nothing.
+	 *
+	 * @return void
+	 */
+	public function testABlankOrUnknownLawfulBasisPermitsNothing(): void {
+		$this->seedConsent('c-blank', 'email', '');
+		$this->seedConsent('c-whim', 'email', 'whim');
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-blank', 'email'));
+		$this->assertFalse($this->service->hasConsentForChannel('c-whim', 'email'));
+	}//end testABlankOrUnknownLawfulBasisPermitsNothing()
+
+	/**
+	 * Without a configured consent schema the default one is read.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultConsentSchemaIsReadWhenNoneIsConfigured(): void {
+		$this->configOverrides['consent_record_schema'] = '';
+		$this->seedConsent('c-1', 'email', 'consent');
+
+		$this->assertTrue($this->service->hasConsentForChannel('c-1', 'email'));
+	}//end testTheDefaultConsentSchemaIsReadWhenNoneIsConfigured()
+
+	/**
+	 * Without OpenRegister there is no consent and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterThereIsNoConsentAndNoWrite(): void {
+		$this->seedConsent('c-1', 'email', 'consent');
+		$this->objectServiceGone = true;
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', 'email'));
+		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testWithoutOpenRegisterThereIsNoConsentAndNoWrite()
+
+	/**
+	 * A consent write that fails is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingConsentWriteIsLogged(): void {
+		$this->objectService->failWrites = true;
+		$this->logger->expects($this->once())->method('warning')
+			->with('ComplianceService.persistConsentObject: write failed', ['id' => null, 'exception' => 'write refused']);
+
+		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+
+		$this->assertSame([], $this->objectService->saved);
+	}//end testAFailingConsentWriteIsLogged()
 }//end class

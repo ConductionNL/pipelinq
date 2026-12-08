@@ -30,6 +30,18 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\SetupCheck\ServiceAccountCheck
  * @uses   \OCA\Pipelinq\AppInfo\Application
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
+ * @uses   \OCA\Pipelinq\Adapter\AdapterRegistrar
+ * @uses   \OCA\Pipelinq\BackgroundJob\JobRegistrar
+ * @uses   \OCA\Pipelinq\Dashboard\DashboardRegistrar
+ * @uses   \OCA\Pipelinq\Integration\IntegrationRegistrar
+ * @uses   \OCA\Pipelinq\Lifecycle\LifecycleContractRegistrar
+ * @uses   \OCA\Pipelinq\Lifecycle\LifecycleRegistrar
+ * @uses   \OCA\Pipelinq\Listener\ListenerRegistrar
+ * @uses   \OCA\Pipelinq\Notification\NotificationRegistrar
+ * @uses   \OCA\Pipelinq\Portal\PortalRegistrar
+ * @uses   \OCA\Pipelinq\Service\AppointmentServiceFactories
+ * @uses   \OCA\Pipelinq\Service\ContractBindings
+ * @uses   \OCA\Pipelinq\Service\ServiceRegistrar
  */
 class BackgroundServiceAccountCheckTest extends TestCase {
 	/**
