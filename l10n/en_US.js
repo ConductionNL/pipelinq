@@ -631,7 +631,25 @@ OC.L10N.register(
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.",
         "How the notification reads": "How the notification reads",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).",
+        "Estimation scales": "Estimation scales",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "What a project or task is estimated with. Exactly one set is active per scope.",
+        "Add set": "Add set",
+        "Set": "Set",
+        "Values": "Values",
+        "Values, separated by commas": "Values, separated by commas",
+        "Actions": "Actions",
+        "Active": "Active",
+        "Not active": "Not active",
+        "Activate": "Activate",
+        "Turn off": "Turn off",
+        "No estimation scales yet.": "No estimation scales yet.",
+        "Whole instance": "Whole instance",
+        "{first} to {last}": "{first} to {last}",
+        "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
+        "The set could not be saved.": "The set could not be saved.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
+        "the active set": "the active set"
     },
     "nplurals=2; plural=(n != 1);"
 )

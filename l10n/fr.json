@@ -179,7 +179,8 @@
         "Enter a number of days from 1 to 365": "Saisissez un nombre de jours de 1 à 365",
         "The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}": "Le dossier PDF est un dossier dans Fichiers, par exemple /Pipelinq/Offertes/{jaar}",
         "Enter a number from 1 to 100, or leave it empty": "Saisissez un nombre de 1 à 100, ou laissez le champ vide",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq : la valeur du pipeline a baissé de %1$s %% par rapport à hier (de %2$s à %3$s euros)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq : la valeur du pipeline a baissé de %1$s %% par rapport à hier (de %2$s à %3$s euros).",
+        "The set could not be saved.": "L'ensemble n'a pas pu être enregistré."
     },
     "plurals": null
 }

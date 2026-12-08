@@ -11159,7 +11159,21 @@ OC.L10N.register(
         "_%n day in stage_::_%n days in stage_": ["%n dag in fase","%n dagen in fase"],
         "_%n stage_::_%n stages_": ["%n fase","%n fasen"],
         "_%n criterion_::_%n criteria_": ["%n criterium","%n criteria"],
-        "_Organisations · %n selected_::_Organisations · %n selected_": ["Organisaties · %n geselecteerd","Organisaties · %n geselecteerd"]
+        "_Organisations · %n selected_::_Organisations · %n selected_": ["Organisaties · %n geselecteerd","Organisaties · %n geselecteerd"],
+        "Estimation scales": "Schattingsschalen",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Waarmee een project of taak wordt geschat. Per scope is precies één set actief.",
+        "Add set": "Set toevoegen",
+        "Set": "Set",
+        "Values, separated by commas": "Waarden, door komma's gescheiden",
+        "Activate": "Activeren",
+        "Turn off": "Uitzetten",
+        "No estimation scales yet.": "Nog geen schattingsschalen.",
+        "Whole instance": "Hele omgeving",
+        "{first} to {last}": "{first} tot {last}",
+        "The estimation scales could not be loaded.": "De schattingsschalen konden niet worden geladen.",
+        "The set could not be saved.": "De set kon niet worden opgeslagen.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Per scope is één set actief. Zet {active} eerst uit om {set} voor {scope} te activeren.",
+        "the active set": "de actieve set"
     },
     "nplurals=2; plural=(n != 1);"
 )

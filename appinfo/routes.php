@@ -36,6 +36,10 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Lead sources (camelCase slug matches LeadSourceController class name)
         // The Feestdagenkalender on the admin page (holiday-calendar-admin).
         ['name' => 'holidayCalendar#index', 'url' => '/api/settings/holidays', 'verb' => 'GET'],
+        // The Schattingsschalen on the admin page (estimation-scales-admin).
+        ['name' => 'estimationScale#index', 'url' => '/api/settings/estimation-scales', 'verb' => 'GET'],
+        ['name' => 'estimationScale#create', 'url' => '/api/settings/estimation-scales', 'verb' => 'POST'],
+        ['name' => 'estimationScale#setActive', 'url' => '/api/settings/estimation-scales/{id}/active', 'verb' => 'PUT'],
         ['name' => 'leadSource#index', 'url' => '/api/settings/lead-sources', 'verb' => 'GET'],
         ['name' => 'leadSource#create', 'url' => '/api/settings/lead-sources', 'verb' => 'POST'],
         ['name' => 'leadSource#update', 'url' => '/api/settings/lead-sources/{id}', 'verb' => 'PUT'],

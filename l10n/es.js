@@ -2556,7 +2556,24 @@ OC.L10N.register(
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Con una caída mayor, los administradores reciben una notificación con el porcentaje. Déjalo vacío para no recibir notificación.",
         "How the notification reads": "Así se lee la notificación",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: el valor del embudo bajó un 23 % respecto a ayer (de 412.000 a 317.000 euros).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: el valor del embudo bajó un %1$s %% respecto a ayer (de %2$s a %3$s euros)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: el valor del embudo bajó un %1$s %% respecto a ayer (de %2$s a %3$s euros).",
+        "Estimation scales": "Escalas de estimación",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Con qué se estima un proyecto o una tarea. Por ámbito hay exactamente un conjunto activo.",
+        "Add set": "Añadir conjunto",
+        "Scope": "Ámbito",
+        "Set": "Conjunto",
+        "Values": "Valores",
+        "Values, separated by commas": "Valores, separados por comas",
+        "Not active": "No activo",
+        "Activate": "Activar",
+        "Turn off": "Desactivar",
+        "No estimation scales yet.": "Aún no hay escalas de estimación.",
+        "Whole instance": "Toda la instancia",
+        "{first} to {last}": "{first} a {last}",
+        "The estimation scales could not be loaded.": "No se pudieron cargar las escalas de estimación.",
+        "The set could not be saved.": "No se pudo guardar el conjunto.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Por ámbito hay un conjunto activo. Desactive primero {active} para activar {set} para {scope}.",
+        "the active set": "el conjunto activo"
     },
     "nplurals=2; plural=(n != 1);"
 )

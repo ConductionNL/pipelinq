@@ -11531,6 +11531,20 @@
         "_%n criterion_::_%n criteria_": [
             "%n criterion",
             "%n criteria"
-        ]
+        ],
+        "Estimation scales": "Estimation scales",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "What a project or task is estimated with. Exactly one set is active per scope.",
+        "Add set": "Add set",
+        "Set": "Set",
+        "Values, separated by commas": "Values, separated by commas",
+        "Activate": "Activate",
+        "Turn off": "Turn off",
+        "No estimation scales yet.": "No estimation scales yet.",
+        "Whole instance": "Whole instance",
+        "{first} to {last}": "{first} to {last}",
+        "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
+        "The set could not be saved.": "The set could not be saved.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
+        "the active set": "the active set"
     }
 }

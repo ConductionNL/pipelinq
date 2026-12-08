@@ -2556,7 +2556,24 @@ OC.L10N.register(
         "At a bigger drop, administrators get a notification with the percentage. Leave empty for no notification.": "Bei einem stärkeren Rückgang erhalten Administratoren eine Benachrichtigung mit dem Prozentsatz. Leer lassen für keine Benachrichtigung.",
         "How the notification reads": "So lautet die Benachrichtigung",
         "Pipelinq: the pipeline value fell 23% compared with yesterday (from 412,000 to 317,000 euro).": "Pipelinq: Der Pipelinewert ist gegenüber gestern um 23 % gesunken (von 412.000 auf 317.000 Euro).",
-        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: Der Pipelinewert ist gegenüber gestern um %1$s %% gesunken (von %2$s auf %3$s Euro)."
+        "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: Der Pipelinewert ist gegenüber gestern um %1$s %% gesunken (von %2$s auf %3$s Euro).",
+        "Estimation scales": "Schätzskalen",
+        "What a project or task is estimated with. Exactly one set is active per scope.": "Womit ein Projekt oder eine Aufgabe geschätzt wird. Pro Bereich ist genau ein Satz aktiv.",
+        "Add set": "Satz hinzufügen",
+        "Scope": "Bereich",
+        "Set": "Satz",
+        "Values": "Werte",
+        "Values, separated by commas": "Werte, durch Kommas getrennt",
+        "Not active": "Nicht aktiv",
+        "Activate": "Aktivieren",
+        "Turn off": "Ausschalten",
+        "No estimation scales yet.": "Noch keine Schätzskalen.",
+        "Whole instance": "Gesamte Instanz",
+        "{first} to {last}": "{first} bis {last}",
+        "The estimation scales could not be loaded.": "Die Schätzskalen konnten nicht geladen werden.",
+        "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
+        "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Pro Bereich ist ein Satz aktiv. Schalten Sie zuerst {active} aus, um {set} für {scope} zu aktivieren.",
+        "the active set": "den aktiven Satz"
     },
     "nplurals=2; plural=(n != 1);"
 )
