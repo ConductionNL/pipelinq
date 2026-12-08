@@ -11306,7 +11306,8 @@ OC.L10N.register(
         "Give the template a text.": "Geef het sjabloon een tekst.",
         "A template with that name already exists.": "Er bestaat al een sjabloon met die naam.",
         "Delete the note template \"{name}\"?": "Notitiesjabloon \"{name}\" verwijderen?",
-        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen."
+        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen.",
+        "Required skill": "Benodigde vaardigheid"
     },
     "nplurals=2; plural=(n != 1);"
 )

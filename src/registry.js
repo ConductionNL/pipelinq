@@ -259,6 +259,8 @@ const RequestCreateDialog = lazyComponent(() => import('./dialogs/RequestCreateD
 const TaxAuthorityExportDialog = lazyComponent(() => import('./dialogs/TaxAuthorityExportDialog.vue'), 'TaxAuthorityExportDialog')
 const TemplateFormDialog = lazyComponent(() => import('./dialogs/TemplateFormDialog.vue'), 'TemplateFormDialog')
 const TicketAnswerDialog = lazyComponent(() => import('./dialogs/TicketAnswerDialog.vue'), 'TicketAnswerDialog')
+const TicketCategoryField = lazyComponent(() => import('./components/fields/TicketCategoryField.vue'), 'TicketCategoryField')
+const SkillField = lazyComponent(() => import('./components/fields/SkillField.vue'), 'SkillField')
 const BulkChangeFieldModal = lazyComponent(() => import('./modals/BulkChangeFieldModal.vue'), 'BulkChangeFieldModal')
 const BulkFillFromKvkModal = lazyComponent(() => import('./modals/BulkFillFromKvkModal.vue'), 'BulkFillFromKvkModal')
 const ContactCaptureModal = lazyComponent(() => import('./modals/ContactCaptureModal.vue'), 'ContactCaptureModal')
@@ -1495,6 +1497,25 @@ const registry = {
 		component: TicketAnswerDialog,
 		propsSchema: null,
 		_note: 'simple-ticket-page. Target of the ticket page Answer action in the simple structure. Wraps CustomerReplySection unchanged and asks the page to reload on close.',
+	},
+
+	// Form fields the edit forms mount by `widget` name (board PqEditTicket:
+	// Categorie and Benodigde vaardigheid picked by their words;
+	// edit-ticket-selects-in-words).
+	TicketCategoryField: {
+		kind: 'form-field',
+		component: TicketCategoryField,
+		appliesTo: ['ticket.category'],
+		propsSchema: null,
+		_note: 'A ticket category picked from the tenant ticketCategory list by name; stores the key.',
+	},
+
+	SkillField: {
+		kind: 'form-field',
+		component: SkillField,
+		appliesTo: ['ticket.agent_skill'],
+		propsSchema: null,
+		_note: 'The skill a ticket needs, picked from the active skills by title.',
 	},
 
 	RequestCreateDialog: {

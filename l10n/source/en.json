@@ -11699,6 +11699,7 @@
         "Give the template a text.": "Give the template a text.",
         "A template with that name already exists.": "A template with that name already exists.",
         "Delete the note template \"{name}\"?": "Delete the note template \"{name}\"?",
-        "The note templates could not be saved.": "The note templates could not be saved."
+        "The note templates could not be saved.": "The note templates could not be saved.",
+        "Required skill": "Required skill"
     }
 }
