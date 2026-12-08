@@ -199,6 +199,7 @@
         "Metadata": "Metagegevens",
         "Redemption": "Verzilvering",
         "and": "en",
+        "or": "of",
         "Delivery": "Verzending",
         "The acknowledgement could not be saved.": "De bevestiging kon niet worden opgeslagen.",
         "search": "zoekopdracht",
@@ -643,6 +644,17 @@
         "From now on you receive %s. You can unsubscribe through the link at the bottom of every message.": "Je ontvangt vanaf nu de %s. Afmelden kan via de link onderaan elk bericht.",
         "Enter a number from 1 to 100, or leave it empty": "Vul een getal van 1 tot en met 100 in, of laat het leeg",
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: de pijplijnwaarde daalde %1$s%% ten opzichte van gisteren (van %2$s naar %3$s euro).",
-        "The set could not be saved.": "De set kon niet worden opgeslagen."
+        "The set could not be saved.": "De set kon niet worden opgeslagen.",
+        "Points are a whole number from 0 to 100.": "Punten zijn een heel getal van 0 tot en met 100.",
+        "The criteria that are on add more than 100 points together.": "De criteria die aan staan tellen samen op tot meer dan 100 punten.",
+        "The value threshold is an amount of 0 or more.": "De waardedrempel is een bedrag van 0 of meer.",
+        "Qualified from is a whole number from 0 to 100.": "Gekwalificeerd vanaf is een heel getal van 0 tot en met 100.",
+        "Counting the description length needs a newer OpenRegister. Turn this criterion off or update OpenRegister.": "Het tellen van de lengte van de omschrijving vraagt een nieuwere OpenRegister. Zet dit criterium uit of werk OpenRegister bij.",
+        "The lead schema is not configured yet.": "Het leadschema is nog niet ingesteld.",
+        "The lead schema cannot be found in OpenRegister.": "Het leadschema is niet gevonden in OpenRegister.",
+        "The lead schema could not be updated.": "Het leadschema kon niet worden bijgewerkt.",
+        "The criteria are not a list.": "De criteria zijn geen lijst.",
+        "A criterion is not one of the known criteria.": "Een criterium is niet een van de bekende criteria.",
+        "A criterion is neither on nor off.": "Een criterium staat niet aan of uit."
     }
 }

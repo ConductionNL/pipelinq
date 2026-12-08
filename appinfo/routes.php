@@ -36,6 +36,9 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Lead sources (camelCase slug matches LeadSourceController class name)
         // The Feestdagenkalender on the admin page (holiday-calendar-admin).
         ['name' => 'holidayCalendar#index', 'url' => '/api/settings/holidays', 'verb' => 'GET'],
+        // The Scorecriteria on the admin page (score-criteria-admin).
+        ['name' => 'leadScoreCriteria#index', 'url' => '/api/settings/lead-score', 'verb' => 'GET'],
+        ['name' => 'leadScoreCriteria#update', 'url' => '/api/settings/lead-score', 'verb' => 'PUT'],
         // The Schattingsschalen on the admin page (estimation-scales-admin).
         ['name' => 'estimationScale#index', 'url' => '/api/settings/estimation-scales', 'verb' => 'GET'],
         ['name' => 'estimationScale#create', 'url' => '/api/settings/estimation-scales', 'verb' => 'POST'],

@@ -24,7 +24,10 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
+use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
 use OCP\App\IAppManager;
+use OCP\IAppConfig;
 use RuntimeException;
 
 /**
@@ -59,10 +62,12 @@ class ConfigFileLoaderService {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager $appManager The app manager.
+	 * @param IAppManager     $appManager The app manager.
+	 * @param IAppConfig|null $appConfig  The app config: the admin's lead score criteria (none: the file's).
 	 */
 	public function __construct(
 		private IAppManager $appManager,
+		private ?IAppConfig $appConfig = null,
 	) {
 	}//end __construct()
 
@@ -80,8 +85,36 @@ class ConfigFileLoaderService {
 
 		$data = $this->mergeRegisterFragments(data: $data, appPath: $appPath);
 
-		return $data;
+		return $this->withStoredLeadScore(data: $data);
 	}//end loadConfigurationFile()
+
+	/**
+	 * The configuration with the lead score calculation built from the
+	 * criteria an admin stored, so a re-import keeps them. Without stored
+	 * criteria the file's calculation (the defaults) stays.
+	 *
+	 * @param array $data The parsed configuration.
+	 *
+	 * @return array The configuration.
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 */
+	private function withStoredLeadScore(array $data): array {
+		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '') ?? '');
+		$calculations = ($data['components']['schemas']['lead']['configuration']['x-openregister-calculations'] ?? null);
+		if ($stored === '' || is_array($calculations) === false) {
+			return $data;
+		}
+
+		$criteria = new LeadScoreCriteria();
+		$name = LeadScoreCriteriaService::CALCULATION;
+		$data['components']['schemas']['lead']['configuration']['x-openregister-calculations'][$name] = $criteria->calculation(
+			existing: ($calculations[$name] ?? []),
+			set: $criteria->fromStored(stored: $stored)
+		);
+
+		return $data;
+	}//end withStoredLeadScore()
 
 	/**
 	 * Read and decode the monolith configuration file.

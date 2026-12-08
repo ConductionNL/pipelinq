@@ -20282,6 +20282,66 @@
                 }
             }
         },
+        "/settings/lead-score": {
+            "get": {
+                "operationId": "lead-score-criteria-index",
+                "summary": "The lead score criteria in force",
+                "description": "The lead score criteria in force for the admin page's Scorecriteria: per criterion whether it is on and its points, the value threshold in euro and the score from which a lead is qualified; the defaults until an admin saves. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "lead-score-criteria-update",
+                "summary": "Save the lead score criteria",
+                "description": "Save the lead score criteria: they are checked, written as the lead schema's qualificationScore calculation in OpenRegister, stored, and the open leads are queued for recalculation. Answers the set with recalculation queued or on-next-save; 400 for an invalid set, 409 when the description criterion needs an OpenRegister without the length operator, 503 when the lead schema cannot be updated. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/settings/estimation-scales": {
             "get": {
                 "operationId": "estimation-scale-index",

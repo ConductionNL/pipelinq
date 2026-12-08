@@ -1,0 +1,156 @@
+{
+  "_note": "Board zuiddrecht/PqAdmin, Leadbeheer > Scorecriteria: the qualification score counts the board's seven criteria, and an admin can switch each on or off, change its points, the value threshold and the score from which a lead is qualified (score-criteria-admin). This fragment ships the defaults; pipelinq rewrites the expression from the app config lead_score_criteria on save and on every import. Contact linked no longer counts, the value threshold is EUR 25000, the close date counts only within 30 days, the description criterion (longer than 100 characters) is off. Named to merge after the last lead fragment so its version wins: lead 1.13.0 -> 1.14.0.",
+  "components": {
+    "schemas": {
+      "lead": {
+        "slug": "lead",
+        "version": "1.14.0",
+        "configuration": {
+          "x-openregister-calculations": {
+            "qualificationScore": {
+              "type": "integer",
+              "materialise": true,
+              "description": "Backend qualification score (0-100), materialised on every save. The criteria are the board's (PqAdmin, Leadbeheer > Scorecriteria) and an admin can change them: pipelinq rewrites this expression from the app config lead_score_criteria (score-criteria-admin). Defaults: value present +10, value above EUR 25000 +20, client linked +15, source referral or partner +15, expected close date within 30 days +10, priority high or urgent +10; description longer than 100 characters +5 is off.",
+              "expression": {
+                "+": [
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "prop": "value"
+                          },
+                          0
+                        ]
+                      },
+                      10,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "prop": "value"
+                          },
+                          25000
+                        ]
+                      },
+                      20,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "ne": [
+                          {
+                            "prop": "client"
+                          },
+                          null
+                        ]
+                      },
+                      15,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              {
+                                "prop": "source"
+                              },
+                              "referral"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "prop": "source"
+                              },
+                              "partner"
+                            ]
+                          }
+                        ]
+                      },
+                      15,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "gte": [
+                              {
+                                "dateDiff": {
+                                  "from": "now",
+                                  "to": {
+                                    "prop": "expectedCloseDate"
+                                  },
+                                  "unit": "days"
+                                }
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "lte": [
+                              {
+                                "dateDiff": {
+                                  "from": "now",
+                                  "to": {
+                                    "prop": "expectedCloseDate"
+                                  },
+                                  "unit": "days"
+                                }
+                              },
+                              30
+                            ]
+                          }
+                        ]
+                      },
+                      10,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              {
+                                "prop": "priority"
+                              },
+                              "high"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              {
+                                "prop": "priority"
+                              },
+                              "urgent"
+                            ]
+                          }
+                        ]
+                      },
+                      10,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

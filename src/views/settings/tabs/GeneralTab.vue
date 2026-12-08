@@ -53,6 +53,13 @@
 		appId="pipelinq"
 		@saved="onSectionSaved" />
 
+	<!-- Score criteria (board PqAdmin, Leadbeheer > Scorecriteria;
+	     score-criteria-admin). -->
+	<ScoreCriteriaSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- Team manager groups for My work's team scope (my-work-roadmap REQ-MW-180). -->
 	<CnSettingsFieldsSection
 		v-if="isAdmin"
@@ -170,6 +177,7 @@ import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
 import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
+import ScoreCriteriaSettings from '../ScoreCriteriaSettings.vue'
 import TagManager from '../TagManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
@@ -206,6 +214,7 @@ export default {
 		ProductCategoryManager,
 		QuoteSettings,
 		RelationshipTypeSettings,
+		ScoreCriteriaSettings,
 		SkillSettings,
 		TagManager,
 		TicketMailboxSettings,

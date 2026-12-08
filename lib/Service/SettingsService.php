@@ -453,6 +453,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The settings as key-value pairs.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 	 */
 	public function getSettings(): array {
 		$config = [];
@@ -474,6 +475,11 @@ class SettingsService implements SettingsServiceInterface {
 		// Read only: the counter the next quote gets, for the Offertes preview.
 		$quoteSettings = new QuoteSettings(appConfig: $this->appConfig);
 		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence();
+
+		// Read only: the lead score criteria an admin stored (empty = the
+		// defaults), so the score explanation lists what the calculation
+		// counts (score-criteria-admin; read by src/services/leadScore.js).
+		$config['lead_score_criteria'] = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_score_criteria', '');
 
 		return $config;
 	}//end getSettings()

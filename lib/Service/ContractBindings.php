@@ -125,6 +125,7 @@ use OCA\Pipelinq\Kernel\Contracts\KeywordProposalsInterface;
 use OCA\Pipelinq\Kernel\Contracts\KeywordTargetServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\KvkApiClientInterface;
 use OCA\Pipelinq\Kernel\Contracts\LabelRenameServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\LeadScoreCriteriaServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LandingPageProvisioningServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRelatedSummaryInterface;
 use OCA\Pipelinq\Kernel\Contracts\LeadRotationServiceInterface;
@@ -303,6 +304,7 @@ use OCA\Pipelinq\Service\Export\FullExportService;
 use OCA\Pipelinq\Service\Export\FullExportState;
 use OCA\Pipelinq\Service\Export\SchemaEvolutionService;
 use OCA\Pipelinq\Service\Labels\LabelRenameService;
+use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaService;
 use OCA\Pipelinq\Service\Lead\LeadRelatedSummary;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Service\Letter\LetterLog;
@@ -439,6 +441,7 @@ final class ContractBindings {
 		$this->registerMyWorkContracts(context: $context);
 		$this->registerTelephonyContracts(context: $context);
 		$this->registerPortalContracts(context: $context);
+		$this->registerLeadContracts(context: $context);
 		$context->registerServiceAlias(CoachingPointAgreementInterface::class, CoachingPointAgreement::class);
 		$context->registerServiceAlias(CompetitorWatchServiceInterface::class, CompetitorWatchService::class);
 		$context->registerServiceAlias(ComplianceServiceInterface::class, ComplianceService::class);
@@ -504,8 +507,6 @@ final class ContractBindings {
 		$context->registerServiceAlias(KvkApiClientInterface::class, KvkApiClient::class);
 		$context->registerServiceAlias(LabelRenameServiceInterface::class, LabelRenameService::class);
 		$context->registerServiceAlias(LandingPageProvisioningServiceInterface::class, LandingPageProvisioningService::class);
-		$context->registerServiceAlias(LeadRelatedSummaryInterface::class, LeadRelatedSummary::class);
-		$context->registerServiceAlias(LeadRotationServiceInterface::class, LeadRotationService::class);
 		$context->registerServiceAlias(LetterLogInterface::class, LetterLog::class);
 		$context->registerServiceAlias(LineRollUpInterface::class, LineRollUp::class);
 		$context->registerServiceAlias(LogiusConnectorInterface::class, LogiusConnector::class);
@@ -671,6 +672,21 @@ final class ContractBindings {
 		$context->registerServiceAlias(ClientManagementIntegrationInterface::class, ClientManagementIntegration::class);
 		$context->registerServiceAlias(ClientRiskServiceInterface::class, ClientRiskService::class);
 	}//end registerClientContracts()
+
+	/**
+	 * Alias the lead contracts to their implementations.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Composition root wiring, no functional requirement.
+	 */
+	private function registerLeadContracts(IRegistrationContext $context): void {
+		$context->registerServiceAlias(LeadRelatedSummaryInterface::class, LeadRelatedSummary::class);
+		$context->registerServiceAlias(LeadScoreCriteriaServiceInterface::class, LeadScoreCriteriaService::class);
+		$context->registerServiceAlias(LeadRotationServiceInterface::class, LeadRotationService::class);
+	}//end registerLeadContracts()
 
 	/**
 	 * Alias the My work contracts to their implementations.
