@@ -82,21 +82,28 @@ async function createLeads(page: Page): Promise<void> {
 	const pipeline = await firstId(page, 'pipeline')
 	leadPipeline = pipeline
 	const base = { client, pipeline, status: 'open' }
+	// The default criteria count a close date only within 30 days
+	// (score-criteria-admin), so the fixtures close ten days from today.
+	const soon = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
 	const leads = [
+		// client 15: low
 		{ ...base, title: `${RUN} low` },
+		// value 10 + client 15 + close date soon 10 + priority 10 = 45: medium
 		{
 			...base,
 			title: `${RUN} medium`,
 			value: 5000,
-			expectedCloseDate: '2027-01-15',
+			expectedCloseDate: soon,
+			priority: 'high',
 			description: 'Asked for a quote',
 		},
+		// value 10 + above 25000 20 + client 15 + referral 15 + soon 10 + urgent 10 = 80: high
 		{
 			...base,
 			title: `${RUN} high`,
-			value: 25000,
+			value: 30000,
 			source: 'referral',
-			expectedCloseDate: '2027-01-15',
+			expectedCloseDate: soon,
 			priority: 'urgent',
 		},
 	]
@@ -182,17 +189,17 @@ test('the explanation lists what added points and the total', async ({ page }) =
 
 	const row = page.locator('tr', { hasText: `${RUN} medium` })
 	await expect(row).toBeVisible({ timeout: 20000 })
-	await row.getByRole('button', { name: 'Score 40, medium' }).click()
+	await row.getByRole('button', { name: 'Score 45, medium' }).click()
 
 	const panel = page.locator('.lead-score-explanation')
 	await expect(panel).toBeVisible()
 	for (const line of [
 		'Client linked',
 		'Value present',
-		'Expected close date set',
-		'Description written',
+		'Expected close date within 30 days',
+		'Priority high or urgent',
 	]) {
 		await expect(panel).toContainText(line)
 	}
-	await expect(panel.locator('.lead-score-explanation__total')).toContainText('40')
+	await expect(panel.locator('.lead-score-explanation__total')).toContainText('45')
 })
