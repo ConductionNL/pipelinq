@@ -110,6 +110,33 @@ final class BusinessHoursCalendarsTest extends TestCase {
 	}//end testDeadlinesInEveryCalendarMode()
 
 	/**
+	 * A day or week part counts working days at the same time of day; an hour part counts business hours.
+	 *
+	 * 2026-12-08 is a Tuesday; 2026-04-27 (Koningsdag) a Monday.
+	 *
+	 * @return void
+	 */
+	public function testDayAndWeekPartsCountWorkingDays(): void {
+		$calc = $this->calculator(holidays: ['2026-04-27', '2026-12-25', '2026-12-28']);
+		$cases = [
+			// P3W: 15 working days, not 21 x 8 business hours (63 working days). 25 and 28 Dec are holidays here.
+			['business-hours', '2026-12-08T10:00:00Z', 'P3W', '2026-12-31 10:00'],
+			// The spec's holiday scenario: one day over Koningsdag lands on the next business day, same time.
+			['business-hours', '2026-04-24T10:00:00Z', 'P1D', '2026-04-28 10:00'],
+			['business-hours', '2026-11-06T10:00:00Z', 'P1DT2H', '2026-11-09 12:00'],
+			// A start after closing counts from the next opening.
+			['business-hours', '2026-11-06T18:00:00Z', 'P1D', '2026-11-10 09:00'],
+			['extended-business-hours', '2026-11-06T17:30:00Z', 'P1D', '2026-11-07 13:00'],
+			['24x7', '2026-11-06T10:00:00Z', 'P1W', '2026-11-13 10:00'],
+		];
+		foreach ($cases as [$type, $start, $duration, $expected]) {
+			$this->assertSame($expected, $this->deadline($calc, $type, $start, $duration), $type.' from '.$start.' + '.$duration);
+		}
+
+		$this->assertSame([], $this->errors);
+	}//end testDayAndWeekPartsCountWorkingDays()
+
+	/**
 	 * A configured window applies to business-hours only; a malformed one falls back to 09:00-17:00.
 	 *
 	 * @return void
