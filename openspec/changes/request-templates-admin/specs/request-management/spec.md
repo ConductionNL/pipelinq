@@ -32,8 +32,3 @@ New request MUST offer a Sjabloon select above the kind of ticket when at least 
 - **THEN** the title reads "Melding: {locatie}" and category and priority are the template's
 - **AND** the channel stays Telefoon
 - **AND** the form says 'Fills in category and priority in advance; what you filled in yourself stays. The title becomes "Melding: {locatie}", fill in the locatie.'
-
-#### Scenario: No templates, no select
-
-- **GIVEN** no request template is offered to the agent
-- **THEN** New request shows no Sjabloon select
