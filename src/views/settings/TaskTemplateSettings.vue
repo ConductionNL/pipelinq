@@ -3,9 +3,6 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqAdmin, Algemeen, section Taaksjablonen: OpenRegister record
-	     templates of pipelinq's crmTask, offered on the Tasks page's create
-	     dialog. -->
 	<RecordTemplateSection
 		class="task-templates"
 		:name="t('pipelinq', 'Task templates')"

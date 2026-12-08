@@ -3,11 +3,11 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- The confirmation an admin section shows under its table before it
-	     deletes a row: what is deleted and what that costs, then Delete or
-	     Cancel (board PqAdmin: "Verwijderen vraagt om bevestiging, zoals elke
-	     verwijderknop op deze pagina"). -->
 	<div class="admin-delete-confirm" role="alertdialog" :aria-label="title">
+		<!-- The confirmation an admin section shows under its table before it
+		     deletes a row: what is deleted and what that costs, then Delete or
+		     Cancel (board PqAdmin: "Verwijderen vraagt om bevestiging, zoals elke
+		     verwijderknop op deze pagina"). -->
 		<strong>{{ title }}</strong>
 		<p>{{ question }}</p>
 		<div class="admin-delete-confirm__buttons">

@@ -3,12 +3,12 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- Board PqAdmin, Algemeen, the template sections (Taaksjablonen,
-	     Verzoeksjablonen): the templates in a table (Sjabloon, Vult in,
-	     Bewerken/Verwijderen), one form to add or edit, and a delete that asks
-	     first. Each template is an OpenRegister record template of one
-	     pipelinq schema, offered on that schema's create form. -->
 	<CnSettingsSection :name="name" :description="description">
+		<!-- Board PqAdmin, Algemeen, the template sections (Taaksjablonen,
+		     Verzoeksjablonen): the templates in a table (Sjabloon, Vult in,
+		     Bewerken/Verwijderen), one form to add or edit, and a delete that asks
+		     first. Each template is an OpenRegister record template of one
+		     pipelinq schema, offered on that schema's create form. -->
 		<template #actions>
 			<NcButton variant="secondary" :disabled="saving" @click="startAdding">
 				{{ t('pipelinq', 'Add template') }}
