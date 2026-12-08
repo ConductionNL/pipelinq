@@ -142,7 +142,7 @@ import { useSettingsStore } from '../../store/modules/settings.js'
  * The list is one app-config value; saving it writes the whole list. The
  * notes cards on a lead and a client read it through /api/note-templates.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 export default {
 	name: 'NoteTemplateSettings',

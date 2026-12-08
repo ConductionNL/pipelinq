@@ -16,7 +16,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IRequest;
 /**
  * Lists the note templates for a record kind; the admin page writes them through the settings endpoint.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 class NoteTemplateController extends Controller {
 
@@ -59,7 +59,7 @@ class NoteTemplateController extends Controller {
 	 *
 	 * @return JSONResponse `results`: id, name, for, kind and body per template; 403 for a non-CRM user.
 	 *
-	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
 	 */
 	#[NoAdminRequired]
 	public function index(string $for=''): JSONResponse {

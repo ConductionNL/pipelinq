@@ -5,7 +5,7 @@
  * The note templates list: shipped while nothing is configured, a configured
  * list read as is, and the add / change / remove operations.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 
 import { readFileSync } from 'node:fs'

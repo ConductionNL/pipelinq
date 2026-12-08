@@ -7,7 +7,7 @@
  * PqAdmin): Naam, Voor, Soort notitie per template, adding, editing and
  * deleting one; each change saves the whole list.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

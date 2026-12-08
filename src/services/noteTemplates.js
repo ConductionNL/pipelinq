@@ -11,7 +11,7 @@
  *
  * Imports nothing, so it runs in the node test environment.
  *
- * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+ * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
  */
 
 /** The app-config key that holds the configured list. */
