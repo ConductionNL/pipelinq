@@ -51,6 +51,7 @@ vi.mock('../../src/views/settings/TicketMailboxSettings.vue', async () => ({ def
 vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', async () => ({ default: named('RelationshipTypeSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/ClientCustomFieldSettings.vue', async () => ({ default: named('ClientCustomFieldSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/TaskTemplateSettings.vue', async () => ({ default: named('TaskTemplateSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/RequestTemplateSettings.vue', async () => ({ default: named('RequestTemplateSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', async () => ({ default: named('HolidayCalendarSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/EstimationScaleSettings.vue', async () => ({ default: named('EstimationScaleSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/QuoteSettings.vue', async () => ({ default: named('QuoteSettings', (await import('vue')).h) }))

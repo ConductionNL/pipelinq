@@ -184,7 +184,7 @@ describe('TaskTemplateSettings', () => {
 		await w.find('[data-testid="task-template-subject"]').setValue('Bel terug')
 		await w.find('[data-testid="task-template-submit"]').trigger('click')
 		await flushPromises()
-		expect(w.find('.note--error').text()).toBe('The task template could not be saved.')
+		expect(w.find('.note--error').text()).toBe('The template could not be saved.')
 	})
 
 	it('shows a group by its id when the groups cannot be read', async () => {
