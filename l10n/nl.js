@@ -11329,7 +11329,9 @@ OC.L10N.register(
         "The task template could not be saved.": "Het taaksjabloon kon niet worden opgeslagen.",
         "Template \"{name}\" deleted.": "Sjabloon \"{name}\" verwijderd.",
         "The task template could not be deleted.": "Het taaksjabloon kon niet worden verwijderd.",
-        "Required skill": "Benodigde vaardigheid"
+        "Required skill": "Benodigde vaardigheid",
+        "The term follows from the kind: a request is answered within {term}, so by {date}.": "De termijn volgt uit de soort: een verzoek wordt binnen {term} beantwoord, dus uiterlijk {date}.",
+        "A conversation is also saved as a contact moment on this ticket.": "Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

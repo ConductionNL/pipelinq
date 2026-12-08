@@ -52,6 +52,20 @@ function idOf(row: any): string {
 	return String(row?.id || row?.['@self']?.id || row?.uuid || '')
 }
 
+/**
+ * The properties of the pipelinq register's client schema. OpenRegister's
+ * schema list ignores a `slug` filter, so the schema is picked by the
+ * register's own schema ids and its slug.
+ */
+async function clientSchemaProperties(page: Page): Promise<Record<string, any>> {
+	const registers = await api(page, 'GET', '/index.php/apps/openregister/api/registers?_limit=1000')
+	const register = (registers.json?.results ?? []).find((r: any) => r.slug === 'pipelinq')
+	const ids = (register?.schemas ?? []).map((s: any) => String(s?.id ?? s))
+	const schemas = await api(page, 'GET', '/index.php/apps/openregister/api/schemas?_limit=1000')
+	const schema = (schemas.json?.results ?? []).find((s: any) => s.slug === 'client' && ids.includes(String(s.id)))
+	return schema?.properties ?? {}
+}
+
 const stamp = Date.now()
 const keys: string[] = []
 const clients: string[] = []
@@ -76,8 +90,7 @@ test('a text field lands in the client schema and on the admin page', async ({ p
 	expect(made.status, made.text).toBe(201)
 	keys.push(made.json.key)
 
-	const schema = await api(page, 'GET', `/index.php/apps/openregister/api/schemas?slug=client&_limit=1`)
-	const properties = schema.json?.results?.[0]?.properties ?? {}
+	const properties = await clientSchemaProperties(page)
 	expect(properties[made.json.key]).toMatchObject({ type: 'string', title: label, maxLength: 50 })
 
 	await page.goto('/settings/admin/pipelinq')
@@ -93,6 +106,14 @@ test('a choice is facetable', async ({ page }) => {
 	expect(made.status, made.text).toBe(201)
 	keys.push(made.json.key)
 	expect(made.json.options).toEqual(['Brons', 'Zilver', 'Goud', 'Platina'])
+
+	// A choice's options make the longest row: the table must wrap inside its
+	// card, or Edit and Delete end up under the card next to it.
+	await page.goto('/settings/admin/pipelinq')
+	const section = page.locator('.client-fields')
+	await expect(section.locator('tbody tr', { hasText: `Accountniveau ${stamp}` })).toBeVisible({ timeout: 20000 })
+	const overflow = await section.evaluate((el) => el.scrollWidth - el.clientWidth)
+	expect(overflow).toBeLessThanOrEqual(1)
 })
 
 // @e2e client-management::a-key-the-schema-already-uses-is-refused
@@ -110,9 +131,12 @@ test('deleting names how many clients lose their value', async ({ page }) => {
 	const made = await api(page, 'POST', FIELDS, { label, type: 'text' })
 	expect(made.status, made.text).toBe(201)
 	const key = made.json.key
+	// Cleaned up in afterAll when the UI delete below does not get there.
+	keys.push(key)
 
 	for (let i = 0; i < 2; i++) {
-		const client = await api(page, 'POST', `${OR}/client`, { name: `Custom field client ${stamp} ${i}`, type: 'organization', [key]: `L-${i}` })
+		// Clients carry their Contacts card uid, which the schema requires.
+		const client = await api(page, 'POST', `${OR}/client`, { name: `Custom field client ${stamp} ${i}`, type: 'organization', contactsUid: `e2e-ccf-${stamp}-${i}`, [key]: `L-${i}` })
 		expect(client.status, client.text).toBeLessThan(300)
 		clients.push(idOf(client.json))
 	}

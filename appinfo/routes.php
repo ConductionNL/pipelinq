@@ -171,6 +171,8 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'navi#query',         'url' => '/api/navi/query',         'verb' => 'POST'],
         // SLA engine — attainment dashboard endpoint (sla-engine-and-escalation / REQ-006).
         ['name' => 'slaAttainment#attainment', 'url' => '/api/sla/attainment', 'verb' => 'GET'],
+        // New request names the term a new ticket of a kind gets (request-term-note).
+        ['name' => 'slaTerm#term', 'url' => '/api/sla/term', 'verb' => 'GET'],
         // SLA engine — admin-gated policy CRUD with justification enforcement (REQ-009).
         ['name' => 'slaPolicy#create', 'url' => '/api/sla/policies',      'verb' => 'POST'],
         ['name' => 'slaPolicy#update', 'url' => '/api/sla/policies/{id}', 'verb' => 'PUT'],

@@ -75,8 +75,11 @@ test('Scorecriteria shows seven criteria and how many are on', async ({ page }) 
 	await expect(section).toBeVisible({ timeout: 20000 })
 	await expect(section.locator('tbody tr')).toHaveCount(7)
 	await expect(page.getByTestId('score-criteria-count')).toContainText(/of 7 on|van 7 aan/)
-	await expect(page.getByTestId('score-criteria-threshold').locator('input')).toBeVisible()
-	await expect(page.getByTestId('score-criteria-qualified').locator('input')).toBeVisible()
+	// NcTextField passes its attributes on to the <input>, so the testid can
+	// sit on the input itself or on a wrapper around it.
+	for (const id of ['score-criteria-threshold', 'score-criteria-qualified']) {
+		await expect(page.locator(`input[data-testid="${id}"], [data-testid="${id}"] input`)).toBeVisible()
+	}
 })
 
 // @e2e lead-management::too-many-points-are-refused
