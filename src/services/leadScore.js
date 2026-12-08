@@ -7,10 +7,12 @@
  *
  * The score itself is computed by OpenRegister on every save, from the
  * `x-openregister-calculations.qualificationScore` expression on the `lead`
- * schema (lib/Settings/pipelinq_register.json). This module never replaces
- * that number. It mirrors the eight criteria so a person can see which ones
- * added points; tests/vitest/leadScore.spec.js evaluates the real expression
- * from the register file and fails when the two drift apart.
+ * schema, which pipelinq writes from the criteria an admin sets
+ * (lib/Service/LeadScore/LeadScoreCriteria.php; the defaults ship in
+ * lib/Settings/register.d). This module never replaces that number. It
+ * mirrors the criteria so a person can see which ones added points;
+ * tests/vitest/leadScore.spec.js evaluates the shipped expression and fails
+ * when the two drift apart.
  *
  * Imports nothing, so it runs in the node test environment. Labels are
  * translated by the component that shows them.
@@ -35,62 +37,205 @@ function isSet(value) {
 	return value !== null && value !== undefined
 }
 
+/** Days ahead a close date may lie to count as soon. */
+export const CLOSE_WITHIN_DAYS = 30
+
+/** Characters a description must exceed to count. */
+export const DESCRIPTION_LONGER_THAN = 100
+
 /**
- * The eight criteria of the qualification score, in the order the
- * calculation lists them. `label` is the untranslated English string.
+ * Whole days from now to a date, cut toward zero as OpenRegister's
+ * `dateDiff` in days does; null when the date is not set or not a date.
  *
- * @type {Array<{id: string, label: string, points: number, test: function(object): boolean}>}
+ * @param {(string|null|undefined)} date The date.
+ * @param {number} now The current time in milliseconds.
+ * @return {number|null}
  */
-export const SCORE_CRITERIA = [
+function daysUntil(date, now) {
+	if (!isSet(date) || date === '') {
+		return null
+	}
+	const time = new Date(date).getTime()
+	return Number.isFinite(time) ? Math.trunc((time - now) / 86400000) : null
+}
+
+/**
+ * Every criterion an admin can switch on, in the board's order (PqAdmin,
+ * Leadbeheer > Scorecriteria), with its untranslated English label and the
+ * test lib/Service/LeadScore/LeadScoreCriteria.php writes as JsonLogic.
+ *
+ * @type {Array<{id: string, label: string, test: function(object, object, number): boolean}>}
+ */
+export const CRITERION_DEFINITIONS = [
 	{
 		id: 'value',
 		label: 'Value present',
-		points: 10,
 		test: (l) => Number(l.value) > 0,
 	},
 	{
 		id: 'largeValue',
-		label: 'Value above 10,000',
-		points: 20,
-		test: (l) => Number(l.value) > 10000,
+		label: 'Value above the threshold',
+		test: (l, set) => isSet(l.value) && Number(l.value) > Number(set.valueThreshold),
 	},
 	{
 		id: 'client',
 		label: 'Client linked',
-		points: 15,
 		test: (l) => isSet(l.client),
-	},
-	{
-		id: 'contact',
-		label: 'Contact linked',
-		points: 10,
-		test: (l) => isSet(l.contact),
 	},
 	{
 		id: 'source',
 		label: 'Came in through a referral or partner',
-		points: 15,
 		test: (l) => l.source === 'referral' || l.source === 'partner',
 	},
 	{
-		id: 'closeDate',
-		label: 'Expected close date set',
-		points: 10,
-		test: (l) => isSet(l.expectedCloseDate),
+		id: 'closeDateSoon',
+		label: 'Expected close date within 30 days',
+		test: (l, set, now) => {
+			const days = daysUntil(l.expectedCloseDate, now)
+			return days !== null && days >= 0 && days <= CLOSE_WITHIN_DAYS
+		},
 	},
 	{
 		id: 'priority',
 		label: 'Priority high or urgent',
-		points: 10,
 		test: (l) => l.priority === 'high' || l.priority === 'urgent',
 	},
 	{
-		id: 'description',
-		label: 'Description written',
-		points: 5,
-		test: (l) => isSet(l.description),
+		id: 'longDescription',
+		label: 'Description longer than 100 characters',
+		test: (l) => isSet(l.description) && String(l.description).length > DESCRIPTION_LONGER_THAN,
 	},
 ]
+
+/**
+ * The defaults, the board's: six of seven on, value threshold 25,000 euro,
+ * qualified from 60. Mirrors LeadScoreCriteria::defaults().
+ *
+ * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ */
+export function defaultCriteriaSet() {
+	const points = { value: 10, largeValue: 20, client: 15, source: 15, closeDateSoon: 10, priority: 10, longDescription: 5 }
+	return {
+		criteria: CRITERION_DEFINITIONS.map(({ id }) => ({
+			id,
+			enabled: id !== 'longDescription',
+			points: points[id],
+		})),
+		valueThreshold: 25000,
+		qualifiedFrom: 60,
+	}
+}
+
+/**
+ * The criteria set a stored value holds (the `lead_score_criteria` config,
+ * as JSON text or an object), every known criterion once and in order; the
+ * defaults when it is empty or not a set.
+ *
+ * @param {(string|object|null|undefined)} stored The stored set.
+ * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ */
+export function criteriaSetFrom(stored) {
+	let data = stored
+	if (typeof stored === 'string') {
+		try {
+			data = JSON.parse(stored)
+		} catch {
+			data = null
+		}
+	}
+	const defaults = defaultCriteriaSet()
+	if (!data || typeof data !== 'object' || !Array.isArray(data.criteria)) {
+		return defaults
+	}
+	const given = Object.fromEntries(
+		data.criteria.filter((c) => c && typeof c === 'object').map((c) => [c.id, c]),
+	)
+	return {
+		criteria: defaults.criteria.map((d) => ({
+			id: d.id,
+			enabled: typeof given[d.id]?.enabled === 'boolean' ? given[d.id].enabled : d.enabled,
+			points: Number.isInteger(given[d.id]?.points) ? given[d.id].points : d.points,
+		})),
+		valueThreshold: Number.isFinite(Number(data.valueThreshold)) && data.valueThreshold !== null ? Number(data.valueThreshold) : defaults.valueThreshold,
+		qualifiedFrom: Number.isInteger(data.qualifiedFrom) ? data.qualifiedFrom : defaults.qualifiedFrom,
+	}
+}
+
+/**
+ * Whether a typed value is a whole number from 0 up to a maximum.
+ *
+ * @param {(string|number)} value The typed value.
+ * @param {number} max The maximum.
+ * @return {boolean}
+ */
+function isWholeUpTo(value, max) {
+	const text = String(value ?? '').trim()
+	return /^\d+$/.test(text) && Number(text) <= max
+}
+
+/**
+ * The problems of a set as the admin page holds it (typed values as text):
+ * the same refusals as LeadScoreCriteria::refusal(), so the page names a
+ * problem before it saves. `first` is the one to show ('' when none).
+ *
+ * @param {{criteria: Array<{id: string, enabled: boolean, points: (string|number)}>, valueThreshold: (string|number), qualifiedFrom: (string|number)}} form The form.
+ * @return {{valueThreshold: string, qualifiedFrom: string, first: string}}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ */
+export function criteriaSetProblems(form) {
+	let criteria = ''
+	if (form.criteria.some((c) => !isWholeUpTo(c.points, 100))) {
+		criteria = 'Points are a whole number from 0 to 100.'
+	} else if (form.criteria.filter((c) => c.enabled).reduce((sum, c) => sum + Number(c.points), 0) > 100) {
+		criteria = 'The criteria that are on add more than 100 points together.'
+	}
+	const threshold = String(form.valueThreshold ?? '').trim()
+	const valueThreshold = threshold !== '' && Number.isFinite(Number(threshold)) && Number(threshold) >= 0
+		? ''
+		: 'The value threshold is an amount of 0 or more.'
+	const qualifiedFrom = isWholeUpTo(form.qualifiedFrom, 100) ? '' : 'Qualified from is a whole number from 0 to 100.'
+	return { valueThreshold, qualifiedFrom, first: criteria || valueThreshold || qualifiedFrom }
+}
+
+/**
+ * The body the save sends: numbers, not the typed text.
+ *
+ * @param {{criteria: Array<{id: string, enabled: boolean, points: (string|number)}>, valueThreshold: (string|number), qualifiedFrom: (string|number)}} form The form.
+ * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ */
+export function criteriaSetToSave(form) {
+	return {
+		criteria: form.criteria.map((c) => ({ id: c.id, enabled: c.enabled === true, points: Number(c.points) })),
+		valueThreshold: Number(form.valueThreshold),
+		qualifiedFrom: Number(form.qualifiedFrom),
+	}
+}
+
+/**
+ * The criteria that count under a set: the ones switched on, with their
+ * points, in the board's order.
+ *
+ * @param {object} [set] A criteria set; the defaults when left out.
+ * @return {Array<{id: string, label: string, points: number, test: function(object, object, number): boolean}>}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ */
+export function scoreCriteria(set = defaultCriteriaSet()) {
+	const byId = Object.fromEntries(set.criteria.map((c) => [c.id, c]))
+	return CRITERION_DEFINITIONS.filter((d) => byId[d.id]?.enabled).map((d) => ({
+		...d,
+		points: byId[d.id].points,
+	}))
+}
+
+/**
+ * The criteria of the default set, for callers that read no settings.
+ *
+ * @type {Array<{id: string, label: string, points: number, test: function(object, object, number): boolean}>}
+ */
+export const SCORE_CRITERIA = scoreCriteria()
 
 /**
  * Read a stored score as a whole number, or null when the lead has none.
@@ -127,16 +272,19 @@ export function scoreBand(value) {
 }
 
 /**
- * The criteria a lead meets, with the points each adds, and their total.
+ * The criteria a lead meets under a set, with the points each adds, and
+ * their total.
  *
  * @param {object} lead The lead as the list or board holds it.
+ * @param {object} [set] The criteria set in force; the defaults when left out.
+ * @param {number} [now] The current time in milliseconds.
  * @return {{matched: Array<{id: string, label: string, points: number}>, total: number}}
- * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
-export function explainScore(lead) {
-	const matched = SCORE_CRITERIA.filter((c) => c.test(lead || {})).map(
-		({ id, label, points }) => ({ id, label, points }),
-	)
+export function explainScore(lead, set = defaultCriteriaSet(), now = Date.now()) {
+	const matched = scoreCriteria(set)
+		.filter((c) => c.test(lead || {}, set, now))
+		.map(({ id, label, points }) => ({ id, label, points }))
 	return { matched, total: matched.reduce((sum, c) => sum + c.points, 0) }
 }
 

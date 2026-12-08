@@ -28,6 +28,13 @@
 				explanation.total
 			}}</span>
 		</p>
+		<p v-if="qualified" class="lead-score-explanation__qualified">
+			{{
+				t('pipelinq', 'Qualified: {points} points or more', {
+					points: criteriaSet.qualifiedFrom,
+				})
+			}}
+		</p>
 		<p v-if="drifted" class="lead-score-explanation__drift">
 			{{
 				t(
@@ -40,7 +47,28 @@
 </template>
 
 <script>
-import { explainScore, normaliseScore } from '../../services/leadScore.js'
+import { loadState } from '@nextcloud/initial-state'
+import {
+	criteriaSetFrom,
+	explainScore,
+	normaliseScore,
+} from '../../services/leadScore.js'
+
+/**
+ * The lead score criteria in force, from the settings answer the page
+ * carries (`config.lead_score_criteria`); the defaults when it has none.
+ *
+ * @return {object}
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ */
+export function criteriaInForce() {
+	try {
+		const settings = loadState('pipelinq', 'settings', null)
+		return criteriaSetFrom(settings?.config?.lead_score_criteria)
+	} catch {
+		return criteriaSetFrom(null)
+	}
+}
 
 /**
  * Lists the criteria that added points to a lead's qualification score.
@@ -60,13 +88,28 @@ export default {
 		},
 	},
 
+	data() {
+		return {
+			criteriaSet: criteriaInForce(),
+		}
+	},
 	computed: {
 		/**
 		 * @return {{matched: Array<object>, total: number}}
-		 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 		 */
 		explanation() {
-			return explainScore(this.lead)
+			return explainScore(this.lead, this.criteriaSet)
+		},
+		/**
+		 * True when the stored score reaches the admin's qualified-from score.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+		 */
+		qualified() {
+			const stored = normaliseScore(this.lead.qualificationScore)
+			return stored !== null && stored >= this.criteriaSet.qualifiedFrom
 		},
 
 		/**
@@ -120,6 +163,10 @@ export default {
 	font-variant-numeric: tabular-nums;
 }
 
+.lead-score-explanation__qualified {
+	margin-top: 6px;
+	font-weight: 600;
+}
 .lead-score-explanation__empty,
 .lead-score-explanation__drift {
 	color: var(--color-text-maxcontrast);
