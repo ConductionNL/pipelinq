@@ -7,7 +7,7 @@
  * the policies in words, Bewerken with the named change and the required
  * reason, and the history.
  *
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

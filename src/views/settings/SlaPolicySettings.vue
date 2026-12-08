@@ -135,7 +135,7 @@ import {
  * policies from OpenRegister; saves a change through the justification-gated
  * SLA policy API, which records it in the policy's history.
  *
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export default {
 	name: 'SlaPolicySettings',
@@ -168,7 +168,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the SLA register and policy schema are set.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		configured() {
 			return Boolean(this.config?.sla_register && this.config?.sla_policy_schema)
@@ -176,7 +176,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The active policies in words.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		rows() {
 			return this.policies
@@ -197,7 +197,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The history of every policy, newest first.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		history() {
 			return historyEntries(this.policies)
@@ -205,7 +205,7 @@ export default {
 
 		/**
 		 * @return {Array<{key: string, label: string}>} The two durations the form edits.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		durationParts() {
 			return [
@@ -216,7 +216,7 @@ export default {
 
 		/**
 		 * @return {Array<{id: string, label: string}>} The units a duration is edited in.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		unitOptions() {
 			const labels = {
@@ -230,7 +230,7 @@ export default {
 
 		/**
 		 * @return {object|null} The policy as the form would save it.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		changed() {
 			if (!this.editing) {
@@ -244,7 +244,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} What the form changes.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		changes() {
 			return this.changed ? policyChanges(this.editing, this.changed) : []
@@ -252,7 +252,7 @@ export default {
 
 		/**
 		 * @return {string} "You are changing Standaard: resolution from ... to ...".
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		changeText() {
 			if (!this.editing) {
@@ -269,7 +269,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether a save was tried without a reason.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		reasonMissing() {
 			return this.attempted && this.form.justification.trim() === ''
@@ -283,7 +283,7 @@ export default {
 			 * Read the policies once the SLA register is known.
 			 *
 			 * @param {boolean} configured Whether it is.
-			 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+			 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 			 */
 			handler(configured) {
 				if (configured) {
@@ -296,7 +296,7 @@ export default {
 	methods: {
 		/**
 		 * @return {object} A blank form.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		emptyForm() {
 			return {
@@ -312,7 +312,7 @@ export default {
 		 * @param {string|number} amount The typed amount.
 		 * @param {string} unit The unit.
 		 * @return {string} The ISO duration, or '' for no whole positive amount.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		durationOf(amount, unit) {
 			const value = Number(amount)
@@ -326,7 +326,7 @@ export default {
 		 * Read the policies from OpenRegister.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		async fetchPolicies() {
 			this.loading = true
@@ -352,7 +352,7 @@ export default {
 		 * Open the form for one policy, filled with its durations.
 		 *
 		 * @param {object} policy The policy.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		startEditing(policy) {
 			const reaction = parseDuration(reactionTarget(policy)?.duration)
@@ -371,7 +371,7 @@ export default {
 
 		/**
 		 * Close the form without saving.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		cancel() {
 			this.editing = null
@@ -383,7 +383,7 @@ export default {
 		 * Save the change with its reason; refused without one.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		async save() {
 			if (this.saving || !this.editing || this.changes.length === 0) {
@@ -416,7 +416,7 @@ export default {
 		 *
 		 * @param {object} entry The entry.
 		 * @return {string} The line.
-		 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
 		 */
 		historyLine(entry) {
 			const date = entry.at ? new Date(entry.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
