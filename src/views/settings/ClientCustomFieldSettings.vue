@@ -38,13 +38,17 @@
 					<td><strong>{{ field.label }}</strong></td>
 					<td>{{ typeLabel(field.type) }}</td>
 					<td>{{ detailsOf(field) }}</td>
-					<td class="client-fields__actions">
-						<NcButton variant="tertiary" :disabled="saving" @click="startEdit(field)">
-							{{ t('pipelinq', 'Edit') }}
-						</NcButton>
-						<NcButton variant="tertiary" :disabled="saving" @click="askRemove(field)">
-							{{ t('pipelinq', 'Delete') }}
-						</NcButton>
+					<td>
+						<!-- The flex box sits inside the cell: a flex td drops out of
+						     the table layout and its border floats mid-row. -->
+						<div class="client-fields__actions">
+							<NcButton variant="tertiary" :disabled="saving" @click="startEdit(field)">
+								{{ t('pipelinq', 'Edit') }}
+							</NcButton>
+							<NcButton variant="tertiary" :disabled="saving" @click="askRemove(field)">
+								{{ t('pipelinq', 'Delete') }}
+							</NcButton>
+						</div>
 					</td>
 				</tr>
 			</tbody>
