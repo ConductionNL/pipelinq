@@ -28,6 +28,7 @@ namespace OCA\Pipelinq\Controller;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\LeadScoreCriteriaServiceInterface;
 use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteriaException;
+use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
@@ -35,7 +36,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 /**
- * The lead score criteria, for administrators.
+ * The lead score criteria, for administrators of Pipelinq's admin settings.
  *
  * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
@@ -65,7 +66,7 @@ class LeadScoreCriteriaController extends Controller {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function index(): JSONResponse {
 		return new JSONResponse(data: $this->criteria->current());
 	}//end index()
@@ -77,7 +78,7 @@ class LeadScoreCriteriaController extends Controller {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	#[AuthorizedAdminSetting(AppIdentity::APP_ID)]
+	#[AuthorizedAdminSetting(settings: AdminSettings::class)]
 	public function update(): JSONResponse {
 		$data = [
 			'criteria'       => $this->request->getParam('criteria'),

@@ -64,12 +64,12 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 */
 	public function testIndexAnswersTheCriteriaInForce(): void {
 		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
-		$service->method('current')->willReturn(LeadScoreCriteria::defaults());
+		$service->method('current')->willReturn((new LeadScoreCriteria())->defaults());
 
 		$response = $this->controller(service: $service)->index();
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: LeadScoreCriteria::defaults(), actual: $response->getData());
+		$this->assertSame(expected: (new LeadScoreCriteria())->defaults(), actual: $response->getData());
 	}//end testIndexAnswersTheCriteriaInForce()
 
 	/**
@@ -78,11 +78,11 @@ final class LeadScoreCriteriaControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdatePassesTheThreeFields(): void {
-		$params = LeadScoreCriteria::defaults() + ['_route' => 'x', 'other' => 'ignored'];
+		$params = (new LeadScoreCriteria())->defaults() + ['_route' => 'x', 'other' => 'ignored'];
 		$service = $this->createMock(originalClassName: LeadScoreCriteriaServiceInterface::class);
 		$service->expects($this->once())->method('save')
-			->with(LeadScoreCriteria::defaults(), 'admin')
-			->willReturn(LeadScoreCriteria::defaults() + ['recalculation' => 'queued']);
+			->with((new LeadScoreCriteria())->defaults(), 'admin')
+			->willReturn((new LeadScoreCriteria())->defaults() + ['recalculation' => 'queued']);
 
 		$response = $this->controller(service: $service, params: $params)->update();
 

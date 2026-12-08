@@ -140,7 +140,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function testTheStoredLeadScoreCriteriaSurviveAnImport(): void {
-		$set = LeadScoreCriteria::defaults();
+		$set = (new LeadScoreCriteria())->defaults();
 		$set['criteria'][0]['enabled'] = false;
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturn((string) json_encode($set));
@@ -151,7 +151,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 		$result = $this->serviceWithFixture(monolith: $monolith, fragments: [])->loadConfigurationFile();
 
 		$calculation = $result['components']['schemas']['lead']['configuration']['x-openregister-calculations']['qualificationScore'];
-		$this->assertSame(expected: LeadScoreCriteria::expression(set: $set), actual: $calculation['expression']);
+		$this->assertSame(expected: (new LeadScoreCriteria())->expression(set: $set), actual: $calculation['expression']);
 		$this->assertSame(expected: 'shipped', actual: $calculation['description']);
 	}//end testTheStoredLeadScoreCriteriaSurviveAnImport()
 

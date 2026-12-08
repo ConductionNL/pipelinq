@@ -41,6 +41,8 @@ interface LeadScoreCriteriaServiceInterface {
 	 * The criteria in force: the stored ones, or the defaults.
 	 *
 	 * @return array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float, qualifiedFrom: int}
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function current(): array;
 
@@ -51,10 +53,12 @@ interface LeadScoreCriteriaServiceInterface {
 	 * @param array<string, mixed> $data   The submitted criteria.
 	 * @param string               $userId The administrator saving them.
 	 *
-	 * @return array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float, qualifiedFrom: int, recalculation: string}
+	 * @return array<string, mixed> The set as stored, with `recalculation`: `queued` or `on-next-save`.
 	 *
 	 * @throws LeadScoreCriteriaException When the set is invalid (400), needs an operator OpenRegister
 	 *                                    lacks (409) or the lead schema cannot be updated (503).
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function save(array $data, string $userId): array;
 }//end interface

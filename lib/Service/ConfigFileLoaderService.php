@@ -106,9 +106,11 @@ class ConfigFileLoaderService {
 			return $data;
 		}
 
-		$data['components']['schemas']['lead']['configuration']['x-openregister-calculations'][LeadScoreCriteriaService::CALCULATION] = LeadScoreCriteriaService::calculation(
-			existing: ($calculations[LeadScoreCriteriaService::CALCULATION] ?? []),
-			set: LeadScoreCriteria::fromStored(stored: $stored)
+		$criteria = new LeadScoreCriteria();
+		$name = LeadScoreCriteriaService::CALCULATION;
+		$data['components']['schemas']['lead']['configuration']['x-openregister-calculations'][$name] = $criteria->calculation(
+			existing: ($calculations[$name] ?? []),
+			set: $criteria->fromStored(stored: $stored)
 		);
 
 		return $data;

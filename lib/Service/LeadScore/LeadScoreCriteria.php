@@ -104,7 +104,7 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function defaults(): array {
+	public function defaults(): array {
 		$criteria = [];
 		foreach (self::DEFAULT_CRITERIA as $id => $default) {
 			$criteria[] = ['id' => $id, 'enabled' => $default['enabled'], 'points' => $default['points']];
@@ -127,13 +127,13 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function fromStored(string $stored): array {
+	public function fromStored(string $stored): array {
 		$data = json_decode($stored, true);
-		if (is_array($data) === false || self::refusal(data: $data) !== null) {
-			return self::defaults();
+		if (is_array($data) === false || $this->refusal(data: $data) !== null) {
+			return $this->defaults();
 		}
 
-		return self::normalise(data: $data);
+		return $this->normalise(data: $data);
 	}//end fromStored()
 
 	/**
@@ -145,7 +145,7 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function refusal(array $data): ?string {
+	public function refusal(array $data): ?string {
 		$criteria = ($data['criteria'] ?? null);
 		if (is_array($criteria) === false) {
 			return 'The criteria are not a list.';
@@ -153,7 +153,7 @@ class LeadScoreCriteria {
 
 		$total = 0;
 		foreach ($criteria as $criterion) {
-			$reason = self::criterionRefusal(criterion: $criterion);
+			$reason = $this->criterionRefusal(criterion: $criterion);
 			if ($reason !== null) {
 				return $reason;
 			}
@@ -167,7 +167,7 @@ class LeadScoreCriteria {
 			return 'The criteria that are on add more than 100 points together.';
 		}
 
-		return self::limitsRefusal(data: $data);
+		return $this->limitsRefusal(data: $data);
 	}//end refusal()
 
 	/**
@@ -177,7 +177,7 @@ class LeadScoreCriteria {
 	 *
 	 * @return string|null The reason.
 	 */
-	private static function criterionRefusal(mixed $criterion): ?string {
+	private function criterionRefusal(mixed $criterion): ?string {
 		if (is_array($criterion) === false
 			|| array_key_exists((string) ($criterion['id'] ?? ''), self::DEFAULT_CRITERIA) === false
 		) {
@@ -188,7 +188,7 @@ class LeadScoreCriteria {
 			return 'A criterion is neither on nor off.';
 		}
 
-		if (self::isWholeNumberBetween(value: ($criterion['points'] ?? null), max: self::MAX_SCORE) === false) {
+		if ($this->isWholeNumberBetween(value: ($criterion['points'] ?? null), max: self::MAX_SCORE) === false) {
 			return 'Points are a whole number from 0 to 100.';
 		}
 
@@ -202,13 +202,13 @@ class LeadScoreCriteria {
 	 *
 	 * @return string|null The reason.
 	 */
-	private static function limitsRefusal(array $data): ?string {
+	private function limitsRefusal(array $data): ?string {
 		$threshold = ($data['valueThreshold'] ?? null);
 		if ((is_int($threshold) === false && is_float($threshold) === false) || $threshold < 0) {
 			return 'The value threshold is an amount of 0 or more.';
 		}
 
-		if (self::isWholeNumberBetween(value: ($data['qualifiedFrom'] ?? null), max: self::MAX_SCORE) === false) {
+		if ($this->isWholeNumberBetween(value: ($data['qualifiedFrom'] ?? null), max: self::MAX_SCORE) === false) {
 			return 'Qualified from is a whole number from 0 to 100.';
 		}
 
@@ -223,7 +223,7 @@ class LeadScoreCriteria {
 	 *
 	 * @return bool
 	 */
-	private static function isWholeNumberBetween(mixed $value, int $max): bool {
+	private function isWholeNumberBetween(mixed $value, int $max): bool {
 		return is_int($value) === true && $value >= 0 && $value <= $max;
 	}//end isWholeNumberBetween()
 
@@ -236,7 +236,7 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function normalise(array $data): array {
+	public function normalise(array $data): array {
 		$given = [];
 		foreach ($data['criteria'] as $criterion) {
 			$given[$criterion['id']] = $criterion;
@@ -267,7 +267,7 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function needsLength(array $set): bool {
+	public function needsLength(array $set): bool {
 		foreach ($set['criteria'] as $criterion) {
 			if ($criterion['id'] === 'longDescription' && $criterion['enabled'] === true) {
 				return true;
@@ -287,13 +287,13 @@ class LeadScoreCriteria {
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
-	public static function expression(array $set): array {
+	public function expression(array $set): array {
 		$terms = [];
 		foreach ($set['criteria'] as $criterion) {
 			if ($criterion['enabled'] === true) {
 				$terms[] = [
 					'if' => [
-						self::condition(id: $criterion['id'], valueThreshold: $set['valueThreshold']),
+						$this->condition(id: $criterion['id'], valueThreshold: $set['valueThreshold']),
 						$criterion['points'],
 						0,
 					],
@@ -309,6 +309,24 @@ class LeadScoreCriteria {
 	}//end expression()
 
 	/**
+	 * The score calculation for a set: the existing declaration with the
+	 * set's expression, materialised so OpenRegister stores it on every save.
+	 *
+	 * @param array<string, mixed>                                                                                    $existing The current declaration.
+	 * @param array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float} $set      The criteria.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 */
+	public function calculation(array $existing, array $set): array {
+		$existing['type'] = 'integer';
+		$existing['materialise'] = true;
+		$existing['expression'] = $this->expression(set: $set);
+		return $existing;
+	}//end calculation()
+
+	/**
 	 * The condition of one criterion.
 	 *
 	 * @param string    $id             The criterion.
@@ -316,16 +334,16 @@ class LeadScoreCriteria {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function condition(string $id, int|float $valueThreshold): array {
+	private function condition(string $id, int|float $valueThreshold): array {
 		$soon = ['dateDiff' => ['from' => 'now', 'to' => ['prop' => 'expectedCloseDate'], 'unit' => 'days']];
 
 		return match ($id) {
 			'value'           => ['gt' => [['prop' => 'value'], 0]],
 			'largeValue'      => ['gt' => [['prop' => 'value'], $valueThreshold]],
 			'client'          => ['ne' => [['prop' => 'client'], null]],
-			'source'          => self::oneOf(prop: 'source', values: ['referral', 'partner']),
+			'source'          => $this->oneOf(prop: 'source', values: ['referral', 'partner']),
 			'closeDateSoon'   => ['and' => [['gte' => [$soon, 0]], ['lte' => [$soon, self::CLOSE_WITHIN_DAYS]]]],
-			'priority'        => self::oneOf(prop: 'priority', values: ['high', 'urgent']),
+			'priority'        => $this->oneOf(prop: 'priority', values: ['high', 'urgent']),
 			default           => ['gt' => [['length' => [['prop' => 'description']]], self::DESCRIPTION_LONGER_THAN]],
 		};
 	}//end condition()
@@ -338,7 +356,7 @@ class LeadScoreCriteria {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function oneOf(string $prop, array $values): array {
+	private function oneOf(string $prop, array $values): array {
 		$tests = [];
 		foreach ($values as $value) {
 			$tests[] = ['eq' => [['prop' => $prop], $value]];

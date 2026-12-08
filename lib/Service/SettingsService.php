@@ -30,7 +30,6 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
-use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
@@ -477,14 +476,10 @@ class SettingsService implements SettingsServiceInterface {
 		$quoteSettings = new QuoteSettings(appConfig: $this->appConfig);
 		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence();
 
-		// Read only: the lead score criteria in force, so the score explanation
-		// lists what the calculation counts (score-criteria-admin).
-		$config[LeadScoreCriteria::KEY] = (string) json_encode(
-			LeadScoreCriteria::fromStored(
-				stored: $this->appConfig->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '')
-			),
-			JSON_UNESCAPED_SLASHES
-		);
+		// Read only: the lead score criteria an admin stored (empty = the
+		// defaults), so the score explanation lists what the calculation
+		// counts (score-criteria-admin; read by src/services/leadScore.js).
+		$config['lead_score_criteria'] = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_score_criteria', '');
 
 		return $config;
 	}//end getSettings()

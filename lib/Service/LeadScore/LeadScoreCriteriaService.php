@@ -85,6 +85,13 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	private const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
 
 	/**
+	 * The criteria rules.
+	 *
+	 * @var LeadScoreCriteria
+	 */
+	private LeadScoreCriteria $criteria;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig         $appConfig The app config.
@@ -98,6 +105,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->criteria = new LeadScoreCriteria();
 	}//end __construct()
 
 	/**
@@ -108,7 +116,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function current(): array {
-		return LeadScoreCriteria::fromStored(
+		return $this->criteria->fromStored(
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '')
 		);
 	}//end current()
@@ -122,20 +130,20 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 * @param array<string, mixed> $data   The submitted criteria.
 	 * @param string               $userId The administrator saving them.
 	 *
-	 * @return array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float, qualifiedFrom: int, recalculation: string}
+	 * @return array<string, mixed> The set as stored, with `recalculation`: `queued` or `on-next-save`.
 	 *
 	 * @throws LeadScoreCriteriaException When refused.
 	 *
 	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function save(array $data, string $userId): array {
-		$reason = LeadScoreCriteria::refusal(data: $data);
+		$reason = $this->criteria->refusal(data: $data);
 		if ($reason !== null) {
 			throw new LeadScoreCriteriaException(message: $reason, status: 400);
 		}
 
-		$set = LeadScoreCriteria::normalise(data: $data);
-		if (LeadScoreCriteria::needsLength(set: $set) === true && $this->openRegisterHasLength() === false) {
+		$set = $this->criteria->normalise(data: $data);
+		if ($this->criteria->needsLength(set: $set) === true && $this->openRegisterHasLength() === false) {
 			throw new LeadScoreCriteriaException(
 				message: 'Counting the description length needs a newer OpenRegister. Turn this criterion off or update OpenRegister.',
 				status: 409
@@ -202,7 +210,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 */
 	private function writeCalculation(object $schema, array $set): void {
 		$configuration = ($schema->getConfiguration() ?? []);
-		$configuration['x-openregister-calculations'][self::CALCULATION] = self::calculation(
+		$configuration['x-openregister-calculations'][self::CALCULATION] = $this->criteria->calculation(
 			existing: ($configuration['x-openregister-calculations'][self::CALCULATION] ?? []),
 			set: $set
 		);
@@ -215,24 +223,6 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 			throw new LeadScoreCriteriaException(message: 'The lead schema could not be updated.', status: 503);
 		}
 	}//end writeCalculation()
-
-	/**
-	 * The score calculation for a set: the existing declaration with the
-	 * set's expression, materialised so OpenRegister stores it on every save.
-	 *
-	 * @param array<string, mixed>                                                              $existing The current declaration.
-	 * @param array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float} $set      The criteria.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
-	 */
-	public static function calculation(array $existing, array $set): array {
-		$existing['type'] = 'integer';
-		$existing['materialise'] = true;
-		$existing['expression'] = LeadScoreCriteria::expression(set: $set);
-		return $existing;
-	}//end calculation()
 
 	/**
 	 * Queue OpenRegister's recalculation of the open leads, as the administrator.

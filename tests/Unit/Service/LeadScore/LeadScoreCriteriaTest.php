@@ -39,7 +39,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultsAreTheBoard(): void {
-		$set = LeadScoreCriteria::defaults();
+		$set = (new LeadScoreCriteria())->defaults();
 
 		$this->assertCount(expectedCount: 7, haystack: $set['criteria']);
 		$this->assertCount(expectedCount: 6, haystack: array_filter($set['criteria'], fn (array $c): bool => $c['enabled']));
@@ -57,7 +57,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 */
 	#[DataProvider('brokenStoredValues')]
 	public function testABrokenStoredValueReadsAsTheDefaults(string $stored): void {
-		$this->assertSame(expected: LeadScoreCriteria::defaults(), actual: LeadScoreCriteria::fromStored(stored: $stored));
+		$this->assertSame(expected: (new LeadScoreCriteria())->defaults(), actual: (new LeadScoreCriteria())->fromStored(stored: $stored));
 	}//end testABrokenStoredValueReadsAsTheDefaults()
 
 	/**
@@ -80,7 +80,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoredSetIsReadInTheBoardsOrder(): void {
-		$set = LeadScoreCriteria::fromStored(
+		$set = (new LeadScoreCriteria())->fromStored(
 			stored: '{"criteria":[{"id":"priority","enabled":false,"points":3},{"id":"value","enabled":true,"points":40}],"valueThreshold":1000.5,"qualifiedFrom":50}'
 		);
 
@@ -101,7 +101,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 */
 	#[DataProvider('refusedSets')]
 	public function testARefusedSetNamesTheReason(array $data, string $reason): void {
-		$this->assertSame(expected: $reason, actual: LeadScoreCriteria::refusal(data: $data));
+		$this->assertSame(expected: $reason, actual: (new LeadScoreCriteria())->refusal(data: $data));
 	}//end testARefusedSetNamesTheReason()
 
 	/**
@@ -147,7 +147,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 			'qualifiedFrom'  => 0,
 		];
 
-		$this->assertNull(actual: LeadScoreCriteria::refusal(data: $data));
+		$this->assertNull(actual: (new LeadScoreCriteria())->refusal(data: $data));
 	}//end testPointsOfCriteriaThatAreOffDoNotCount()
 
 	/**
@@ -156,7 +156,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultExpression(): void {
-		$expression = LeadScoreCriteria::expression(set: LeadScoreCriteria::defaults());
+		$expression = (new LeadScoreCriteria())->expression(set: (new LeadScoreCriteria())->defaults());
 
 		$this->assertCount(expectedCount: 6, haystack: $expression['+']);
 		$this->assertSame(
@@ -168,7 +168,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 			expected: ['if' => [['and' => [['gte' => [$soon, 0]], ['lte' => [$soon, 30]]]], 10, 0]],
 			actual: $expression['+'][4]
 		);
-		$this->assertFalse(condition: LeadScoreCriteria::needsLength(set: LeadScoreCriteria::defaults()));
+		$this->assertFalse(condition: (new LeadScoreCriteria())->needsLength(set: (new LeadScoreCriteria())->defaults()));
 	}//end testTheDefaultExpression()
 
 	/**
@@ -177,19 +177,19 @@ final class LeadScoreCriteriaTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDescriptionCriterionAndAnEmptySet(): void {
-		$set = LeadScoreCriteria::defaults();
+		$set = (new LeadScoreCriteria())->defaults();
 		foreach ($set['criteria'] as $i => $criterion) {
 			$set['criteria'][$i]['enabled'] = ($criterion['id'] === 'longDescription');
 		}
 
 		$this->assertSame(
 			expected: ['+' => [['if' => [['gt' => [['length' => [['prop' => 'description']]], 100]], 5, 0]]]],
-			actual: LeadScoreCriteria::expression(set: $set)
+			actual: (new LeadScoreCriteria())->expression(set: $set)
 		);
-		$this->assertTrue(condition: LeadScoreCriteria::needsLength(set: $set));
+		$this->assertTrue(condition: (new LeadScoreCriteria())->needsLength(set: $set));
 
 		$set['criteria'][6]['enabled'] = false;
-		$this->assertSame(expected: ['+' => [0, 0]], actual: LeadScoreCriteria::expression(set: $set));
+		$this->assertSame(expected: ['+' => [0, 0]], actual: (new LeadScoreCriteria())->expression(set: $set));
 	}//end testTheDescriptionCriterionAndAnEmptySet()
 
 	/**
@@ -204,7 +204,7 @@ final class LeadScoreCriteriaTest extends TestCase {
 		$calculation = $fragment['components']['schemas']['lead']['configuration']['x-openregister-calculations']['qualificationScore'];
 
 		$this->assertSame(
-			expected: json_encode(LeadScoreCriteria::expression(set: LeadScoreCriteria::defaults())),
+			expected: json_encode((new LeadScoreCriteria())->expression(set: (new LeadScoreCriteria())->defaults())),
 			actual: json_encode($calculation['expression'])
 		);
 		$this->assertTrue(condition: $calculation['materialise']);

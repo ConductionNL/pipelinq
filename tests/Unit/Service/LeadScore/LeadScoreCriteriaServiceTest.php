@@ -215,7 +215,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function submitted(): array {
-		$set = LeadScoreCriteria::defaults();
+		$set = (new LeadScoreCriteria())->defaults();
 		$set['criteria'][1]['points'] = 30;
 		$set['valueThreshold'] = 10000;
 		return $set;
@@ -227,7 +227,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultsAreInForceUntilAnAdminSaves(): void {
-		$this->assertSame(expected: LeadScoreCriteria::defaults(), actual: $this->service()->current());
+		$this->assertSame(expected: (new LeadScoreCriteria())->defaults(), actual: $this->service()->current());
 	}//end testTheDefaultsAreInForceUntilAnAdminSaves()
 
 	/**
@@ -240,7 +240,7 @@ final class LeadScoreCriteriaServiceTest extends TestCase {
 		$saved = $service->save(data: $this->submitted(), userId: 'admin');
 
 		$calculations = $this->schema->configuration['x-openregister-calculations'];
-		$this->assertSame(expected: LeadScoreCriteria::expression(set: $this->submitted()), actual: $calculations['qualificationScore']['expression']);
+		$this->assertSame(expected: (new LeadScoreCriteria())->expression(set: $this->submitted()), actual: $calculations['qualificationScore']['expression']);
 		$this->assertSame(expected: 'kept', actual: $calculations['qualificationScore']['description']);
 		$this->assertTrue(condition: $calculations['qualificationScore']['materialise']);
 		$this->assertArrayHasKey(key: 'isFinished', array: $calculations);
