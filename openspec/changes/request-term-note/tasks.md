@@ -2,7 +2,7 @@
 
 ## 1. Server
 
-- [x] 1.1 `SlaTerm`: which kind is tracked by policy, and the answer target of a policy
+- [x] 1.1 `SlaTerm`: which kind is tracked by policy, the engine's policy and deadlines for a new ticket of the kind, and the answer target
   - Spec ref: specs/sla-engine-and-escalation/spec.md (REQ-RTN-001)
   - Files: lib/Service/Sla/SlaTerm.php
   - Test: tests/Unit/Service/Sla/SlaTermTest.php

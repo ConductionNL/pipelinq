@@ -75,7 +75,12 @@ class SlaTermControllerTest extends TestCase {
 				return $default;
 			}
 		);
-		return new SlaTermController(request: $request, engine: $this->engine, privilege: $this->privilege, terms: new SlaTerm(), logger: $this->logger);
+		return new SlaTermController(
+			request: $request,
+			terms: new SlaTerm(engine: $this->engine),
+			privilege: $this->privilege,
+			logger: $this->logger
+		);
 	}//end controller()
 
 	/**
@@ -98,7 +103,13 @@ class SlaTermControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(
 			expected: [
-				'term' => ['policy' => 'Verzoeken', 'kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T15:00:00+00:00'],
+				'term' => [
+					'policy' => 'Verzoeken',
+					'kind' => 'resolution',
+					'duration' => 'P2D',
+					'calendar' => 'business',
+					'dueAt' => '2026-10-09T15:00:00+00:00',
+				],
 			],
 			actual: $response->getData()
 		);

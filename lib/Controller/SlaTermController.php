@@ -28,10 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Pipelinq\Kernel\AppIdentity;
-use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\AppFramework\Controller;
@@ -52,17 +49,15 @@ class SlaTermController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request   The request.
-	 * @param SlaEngineServiceInterface $engine    Resolves the policy and its deadlines.
-	 * @param CrmPrivilegeCheck         $privilege Only CRM staff ask.
-	 * @param SlaTerm                   $terms     Which kind is tracked and which target is the term.
-	 * @param LoggerInterface           $logger    Logger.
+	 * @param IRequest          $request   The request.
+	 * @param SlaTerm           $terms     The term a new ticket of a kind gets.
+	 * @param CrmPrivilegeCheck $privilege Only CRM staff ask.
+	 * @param LoggerInterface   $logger    Logger.
 	 */
 	public function __construct(
 		IRequest $request,
-		private SlaEngineServiceInterface $engine,
-		private CrmPrivilegeCheck $privilege,
 		private SlaTerm $terms,
+		private CrmPrivilegeCheck $privilege,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -84,19 +79,8 @@ class SlaTermController extends Controller {
 			return $refusal;
 		}
 
-		$slaType = $this->terms->slaTypeOf(ticketType: (string)$this->request->getParam('type', ''));
-		if ($slaType === null) {
-			return new JSONResponse(['term' => null]);
-		}
-
 		try {
-			$policy = $this->engine->resolvePolicyForObject($slaType, '', []);
-			if ($policy === null) {
-				return new JSONResponse(['term' => null]);
-			}
-
-			$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('now', new DateTimeZone('UTC')));
-			return new JSONResponse(['term' => $this->terms->termOf(policy: $policy, targets: (array)($status['targets'] ?? []))]);
+			return new JSONResponse(['term' => $this->terms->termFor(ticketType: (string)$this->request->getParam('type', ''))]);
 		} catch (Throwable $e) {
 			$this->logger->error('SlaTermController: term failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'termFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);

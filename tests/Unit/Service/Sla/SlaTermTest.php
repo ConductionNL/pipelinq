@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Sla;
 
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Service\Sla\SlaTerm;
 use PHPUnit\Framework\TestCase;
 
@@ -22,15 +23,24 @@ use PHPUnit\Framework\TestCase;
 class SlaTermTest extends TestCase {
 
 	/**
+	 * The rules with an engine that is never asked.
+	 *
+	 * @return SlaTerm
+	 */
+	private function terms(): SlaTerm {
+		return new SlaTerm(engine: $this->createMock(originalClassName: SlaEngineServiceInterface::class));
+	}//end terms()
+
+	/**
 	 * Only a request is tracked by policy.
 	 *
 	 * @return void
 	 */
 	public function testOnlyARequestIsTrackedByPolicy(): void {
-		$this->assertSame(expected: 'request', actual: (new SlaTerm())->slaTypeOf(ticketType: 'request'));
-		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'complaint'));
-		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'melding'));
-		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'interaction'));
+		$this->assertSame(expected: 'request', actual: $this->terms()->slaTypeOf(ticketType: 'request'));
+		$this->assertNull(actual: $this->terms()->slaTypeOf(ticketType: 'complaint'));
+		$this->assertNull(actual: $this->terms()->slaTypeOf(ticketType: 'melding'));
+		$this->assertNull(actual: $this->terms()->slaTypeOf(ticketType: 'interaction'));
 	}//end testOnlyARequestIsTrackedByPolicy()
 
 	/**
@@ -39,7 +49,7 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolutionIsTheAnswerTerm(): void {
-		$term = (new SlaTerm())->termOf(
+		$term = $this->terms()->termOf(
 			policy: ['name' => 'Verzoeken'],
 			targets: [
 				['kind' => 'acknowledgement', 'duration' => 'PT4H', 'calendar' => 'business', 'dueAt' => '2026-10-07T13:00:00+00:00'],
@@ -59,7 +69,7 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherwiseTheFirstDatedTarget(): void {
-		$term = (new SlaTerm())->termOf(
+		$term = $this->terms()->termOf(
 			policy: [],
 			targets: [
 				['kind' => 'callback', 'duration' => 'P1D', 'calendar' => '24x7', 'dueAt' => ''],
@@ -77,6 +87,6 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTargetNoTerm(): void {
-		$this->assertNull(actual: (new SlaTerm())->termOf(policy: ['name' => 'Leeg'], targets: []));
+		$this->assertNull(actual: $this->terms()->termOf(policy: ['name' => 'Leeg'], targets: []));
 	}//end testNoTargetNoTerm()
 }//end class

@@ -28,8 +28,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service\Sla;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
+
 /**
- * The rules for the term a new ticket gets; holds no state.
+ * The term a new ticket of a kind gets now, resolved and computed by the
+ * SLA engine as it does for a ticket it tracks.
  *
  * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
@@ -46,6 +51,41 @@ class SlaTerm {
 	 * The targets that answer the customer, most telling first.
 	 */
 	public const ANSWER_KINDS = ['resolution', 'firstResponse', 'acknowledgement'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SlaEngineServiceInterface $engine Resolves the policy and computes its deadlines.
+	 */
+	public function __construct(
+		private SlaEngineServiceInterface $engine,
+	) {
+	}//end __construct()
+
+	/**
+	 * The term a new ticket of the kind gets now, or null when the kind is
+	 * not tracked by policy or no policy matches.
+	 *
+	 * @param string $ticketType The kind of ticket.
+	 *
+	 * @return array<string, string>|null
+	 *
+	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+	 */
+	public function termFor(string $ticketType): ?array {
+		$slaType = $this->slaTypeOf(ticketType: $ticketType);
+		if ($slaType === null) {
+			return null;
+		}
+
+		$policy = $this->engine->resolvePolicyForObject(objectType: $slaType, objectId: '', metadata: []);
+		if ($policy === null) {
+			return null;
+		}
+
+		$status = $this->engine->initialiseStatus(policy: $policy, startTime: new DateTimeImmutable('now', new DateTimeZone('UTC')));
+		return $this->termOf(policy: $policy, targets: (array)($status['targets'] ?? []));
+	}//end termFor()
 
 	/**
 	 * The SLA type a kind of ticket is tracked as, or null when it is not.
