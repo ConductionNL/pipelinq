@@ -11258,7 +11258,19 @@ OC.L10N.register(
         "User id of who saved the change.": "Gebruikers-id van wie de wijziging opsloeg.",
         "What changed: name, a target duration by its kind, or an escalation step added or removed.": "Wat er veranderde: de naam, een doeltermijn per soort, of een toegevoegde of verwijderde escalatiestap.",
         "When the change was saved.": "Wanneer de wijziging werd opgeslagen.",
-        "name, acknowledgement, firstResponse, resolution, callback or escalation.": "name, acknowledgement, firstResponse, resolution, callback of escalation."
+        "name, acknowledgement, firstResponse, resolution, callback or escalation.": "name, acknowledgement, firstResponse, resolution, callback of escalation.",
+        "Note templates": "Notitiesjablonen",
+        "Templates for the Templates button on a note. Each template has a name, a kind of record (or all), a kind of note and a text.": "Sjablonen voor de knop Sjablonen bij een notitie. Elk sjabloon heeft een naam, een soort record (of alle), een notitiesoort en een tekst.",
+        "Add template": "Sjabloon toevoegen",
+        "Kind of note": "Soort notitie",
+        "No note templates. A note then starts empty.": "Geen notitiesjablonen. Een notitie begint dan leeg.",
+        "Put what the colleague fills in between square brackets, such as [name].": "Zet wat de collega invult tussen rechte haken, zoals [naam].",
+        "Meeting": "Afspraak",
+        "Give the template a text.": "Geef het sjabloon een tekst.",
+        "A template with that name already exists.": "Er bestaat al een sjabloon met die naam.",
+        "Delete the note template \"{name}\"?": "Notitiesjabloon \"{name}\" verwijderen?",
+        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen.",
+        "Written note": "Notitie"
     },
     "nplurals=2; plural=(n != 1);"
 )

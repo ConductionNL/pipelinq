@@ -52,6 +52,7 @@ vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', async () => ({ 
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', async () => ({ default: named('HolidayCalendarSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/EstimationScaleSettings.vue', async () => ({ default: named('EstimationScaleSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/QuoteSettings.vue', async () => ({ default: named('QuoteSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/NoteTemplateSettings.vue', async () => ({ default: named('NoteTemplateSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/SlaPolicySettings.vue', async () => ({ default: named('SlaPolicySettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/ScoreCriteriaSettings.vue', async () => ({ default: named('ScoreCriteriaSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/RoutingRulesSettings.vue', async () => ({ default: named('RoutingRulesSettings', (await import('vue')).h) }))
