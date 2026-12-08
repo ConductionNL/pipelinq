@@ -127,6 +127,12 @@
 	     Schattingsschalen; estimation-scales-admin). -->
 	<EstimationScaleSettings v-if="isAdmin && isConfigured" />
 
+	<!-- SLA policies and their history (board PqAdmin, SLA-beleid;
+	     sla-policy-admin). -->
+	<SlaPolicySettings
+		v-if="isAdmin"
+		:config="config" />
+
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
 	<HolidayCalendarSettings
@@ -178,6 +184,7 @@ import ProductCategoryManager from '../ProductCategoryManager.vue'
 import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import ScoreCriteriaSettings from '../ScoreCriteriaSettings.vue'
+import SlaPolicySettings from '../SlaPolicySettings.vue'
 import TagManager from '../TagManager.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
@@ -216,6 +223,7 @@ export default {
 		RelationshipTypeSettings,
 		ScoreCriteriaSettings,
 		SkillSettings,
+		SlaPolicySettings,
 		TagManager,
 		TicketMailboxSettings,
 	},

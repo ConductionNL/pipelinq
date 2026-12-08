@@ -655,6 +655,10 @@
         "The lead schema could not be updated.": "Het leadschema kon niet worden bijgewerkt.",
         "The criteria are not a list.": "De criteria zijn geen lijst.",
         "A criterion is not one of the known criteria.": "Een criterium is niet een van de bekende criteria.",
-        "A criterion is neither on nor off.": "Een criterium staat niet aan of uit."
+        "A criterion is neither on nor off.": "Een criterium staat niet aan of uit.",
+        "callback": "terugbellen",
+        "customer": "klant",
+        "minutes": "minuten",
+        "resolution": "oplossing"
     }
 }

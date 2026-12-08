@@ -64,6 +64,36 @@ final class SlaPolicyChange {
 	}//end justification()
 
 	/**
+	 * The policy to store: the submitted payload, a history the client sent
+	 * dropped, with the stored history plus one entry for this save.
+	 *
+	 * @param array<string, mixed> $before    The stored policy, or [] for a new one.
+	 * @param string               $actorId   The acting user id, or `system`.
+	 * @param string               $actorName The acting user's display name.
+	 *
+	 * @return array<string, mixed> The policy to save.
+	 *
+	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 */
+	public function withHistory(array $before, string $actorId, string $actorName): array {
+		$policy = $this->payload;
+		unset($policy['history']);
+
+		$policy['history'] = (new SlaPolicyHistory())->append(
+			before: $before,
+			after: $policy,
+			entry: [
+				'at'            => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'actor'         => $actorId,
+				'actorName'     => $actorName,
+				'justification' => $this->justification(),
+			],
+		);
+
+		return $policy;
+	}//end withHistory()
+
+	/**
 	 * The audited operation: `update` for a write under an id, else `create`.
 	 *
 	 * @return string The action.
