@@ -3,17 +3,12 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<OptionListField
-		:modelValue="modelValue"
-		:choices="choices"
-		:label="field.label || t('pipelinq', 'Required skill')"
-		:error="error"
-		:disabled="disabled"
-		@update:modelValue="(value) => $emit('update:modelValue', value)" />
+	<OptionListField v-bind="control" :choices="choices" @update:modelValue="(value) => $emit('update:modelValue', value)" />
 </template>
 
 <script>
 import OptionListField from './OptionListField.vue'
+import fieldWidgetMixin from '../../mixins/fieldWidgetMixin.js'
 import { useSkillsStore } from '../../store/modules/skills.js'
 
 /**
@@ -27,16 +22,17 @@ export default {
 	name: 'SkillField',
 	components: { OptionListField },
 
-	props: {
-		modelValue: { type: String, default: '' },
-		field: { type: Object, default: () => ({}) },
-		error: { type: String, default: '' },
-		disabled: { type: Boolean, default: false },
-	},
-
-	emits: ['update:modelValue'],
+	mixins: [fieldWidgetMixin],
 
 	computed: {
+		/**
+		 * @return {string} The label when the field gives none.
+		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 */
+		defaultLabel() {
+			return t('pipelinq', 'Required skill')
+		},
+
 		/**
 		 * @return {Array<{value: string, label: string}>} The active skills by title.
 		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
