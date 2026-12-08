@@ -31,4 +31,9 @@
 ## 4. Open
 
 - [ ] 4.1 OpenRegister `length` operator for the description criterion (OpenRegister PR for the integrator); until it lands, turning the criterion on is refused with 409
-- [ ] 4.2 Live check on a running Nextcloud: save a set, see the open leads recalculated and the explanation follow it: not run in this sandbox
+- [x] 4.2 Live check on a running Nextcloud: save a set, see the open leads recalculated and the explanation follow it
+  - Run 2026-12-08 on a sandbox Nextcloud 34.0.6 (PostgreSQL 16, php -S), OpenRegister main dd10aa88, pipelinq development 9ea8e89c
+  - Defaults: open leads scored 65, 10 and 0; a lead set to won scored 55
+  - `PUT /api/settings/lead-score` (value 30, value above threshold off, priority 25, qualified from 50) answered `recalculation: queued`; after cron the open leads read 80, 30 and 0, the won lead stayed 55
+  - The same set with the description criterion on answered 409 (OpenRegister without `length`, see 4.1)
+  - The Leads list's score popover for the 80 lead listed value +30, source +15, close date +10, priority +25, total 80, "Qualified: 50 points or more"
