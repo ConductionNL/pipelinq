@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
+use OCA\Pipelinq\Service\LeadScore\LeadScoreCriteria;
 use OCP\App\IAppManager;
+use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -120,8 +122,60 @@ class ConfigFileLoaderServiceTest extends TestCase {
 		$appManager = $this->createMock(originalClassName: IAppManager::class);
 		$appManager->method('getAppPath')->willReturn($root);
 
-		return new ConfigFileLoaderService(appManager: $appManager);
+		return new ConfigFileLoaderService(appManager: $appManager, appConfig: $this->appConfig);
 	}//end serviceWithFixture()
+
+	/**
+	 * The app config the fixture service reads, null for none.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $appConfig = null;
+
+	/**
+	 * A stored criteria set replaces the shipped score expression on import.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 */
+	public function testTheStoredLeadScoreCriteriaSurviveAnImport(): void {
+		$set = LeadScoreCriteria::defaults();
+		$set['criteria'][0]['enabled'] = false;
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturn((string) json_encode($set));
+
+		$monolith = ['components' => ['schemas' => ['lead' => ['configuration' => ['x-openregister-calculations' => [
+			'qualificationScore' => ['type' => 'integer', 'materialise' => true, 'description' => 'shipped', 'expression' => ['+' => [1]]],
+		]]]]]];
+		$result = $this->serviceWithFixture(monolith: $monolith, fragments: [])->loadConfigurationFile();
+
+		$calculation = $result['components']['schemas']['lead']['configuration']['x-openregister-calculations']['qualificationScore'];
+		$this->assertSame(expected: LeadScoreCriteria::expression(set: $set), actual: $calculation['expression']);
+		$this->assertSame(expected: 'shipped', actual: $calculation['description']);
+	}//end testTheStoredLeadScoreCriteriaSurviveAnImport()
+
+	/**
+	 * Without a stored set the shipped expression stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 */
+	public function testWithoutStoredCriteriaTheShippedExpressionStays(): void {
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturn('');
+
+		$monolith = ['components' => ['schemas' => ['lead' => ['configuration' => ['x-openregister-calculations' => [
+			'qualificationScore' => ['expression' => ['+' => [1]]],
+		]]]]]];
+		$result = $this->serviceWithFixture(monolith: $monolith, fragments: [])->loadConfigurationFile();
+
+		$this->assertSame(
+			expected: ['+' => [1]],
+			actual: $result['components']['schemas']['lead']['configuration']['x-openregister-calculations']['qualificationScore']['expression']
+		);
+	}//end testWithoutStoredCriteriaTheShippedExpressionStays()
 
 	/**
 	 * Temp roots to clean up after the test.

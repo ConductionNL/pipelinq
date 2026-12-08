@@ -159,7 +159,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 *
 	 * @return bool
 	 */
-	private function openRegisterHasLength(): bool {
+	protected function openRegisterHasLength(): bool {
 		$operators = self::EVALUATOR . '::OPERATORS';
 		if (class_exists(self::EVALUATOR) === false || defined($operators) === false) {
 			return false;

@@ -40,6 +40,7 @@ vi.mock('../../src/views/settings/TicketMailboxSettings.vue', () => stub('Ticket
 vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', () => stub('RelationshipTypeSettings'))
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', () => stub('HolidayCalendarSettings'))
 vi.mock('../../src/views/settings/QuoteSettings.vue', () => stub('QuoteSettings'))
+vi.mock('../../src/views/settings/ScoreCriteriaSettings.vue', () => stub('ScoreCriteriaSettings'))
 vi.mock('../../src/views/settings/RoutingRulesSettings.vue', () => stub('RoutingRulesSettings'))
 vi.mock('../../src/views/settings/CtiSettings.vue', () => stub('G'))
 vi.mock('../../src/views/settings/DeliverabilitySettings.vue', () => stub('H'))

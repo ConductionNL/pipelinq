@@ -10,6 +10,7 @@
  * the board table sorts by score, so the badge is actually rendered.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
+ * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 
 import { mount } from '@vue/test-utils'
@@ -17,6 +18,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+
+/** The settings answer the page carries; a test sets it. */
+let pageSettings = null
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'settings' && pageSettings !== null ? pageSettings : fallback),
+}))
+
+/** A date ten days from now, inside the default 30-day window. */
+const SOON = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
 
 vi.mock('@nextcloud/vue', () => ({
 	NcPopover: {
@@ -127,7 +137,7 @@ describe('LeadScoreExplanation', () => {
 				lead: {
 					value: 5000,
 					client: 'c-1',
-					expectedCloseDate: '2026-10-01',
+					expectedCloseDate: SOON,
 					qualificationScore: 35,
 				},
 			},
@@ -142,10 +152,37 @@ describe('LeadScoreExplanation', () => {
 		expect(rows).toEqual([
 			'Value present +10',
 			'Client linked +15',
-			'Expected close date set +10',
+			'Expected close date within 30 days +10',
 		])
 		expect(w.find('.lead-score-explanation__total').text()).toContain('35')
 		expect(w.find('.lead-score-explanation__drift').exists()).toBe(false)
+		expect(w.find('.lead-score-explanation__qualified').exists()).toBe(false)
+	})
+
+	it('lists the criteria the admin set and says the lead is qualified', () => {
+		pageSettings = {
+			config: {
+				lead_score_criteria: JSON.stringify({
+					criteria: [
+						{ id: 'value', enabled: false, points: 10 },
+						{ id: 'client', enabled: true, points: 50 },
+					],
+					valueThreshold: 1000,
+					qualifiedFrom: 50,
+				}),
+			},
+		}
+		try {
+			const w = mount(LeadScoreExplanation, {
+				props: { lead: { value: 5000, client: 'c-1', qualificationScore: 70 } },
+				global: globalMixin,
+			})
+			const rows = w.findAll('li').map((li) => li.findAll('span').map((span) => span.text()).join(' '))
+			expect(rows).toEqual(['Value above the threshold +20', 'Client linked +50'])
+			expect(w.find('.lead-score-explanation__qualified').text()).toBe('Qualified: 50 points or more')
+		} finally {
+			pageSettings = null
+		}
 	})
 
 	it('says so when the stored score differs from the listed total', () => {
