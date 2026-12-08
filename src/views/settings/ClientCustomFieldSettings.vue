@@ -397,10 +397,18 @@ export default {
 </script>
 
 <style scoped>
+/* The settings page around it sets white-space: nowrap; without wrapping a
+   choice's options push the table past its card and the Edit and Delete
+   buttons end up under the next card. */
 .client-fields__table {
 	width: 100%;
 	border-collapse: collapse;
 	margin-bottom: 16px;
+	white-space: normal;
+}
+
+.client-fields__table td {
+	overflow-wrap: anywhere;
 }
 
 .client-fields__table th,
