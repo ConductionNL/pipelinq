@@ -30,11 +30,13 @@ vi.mock('../../src/services/ticketCategories.js', async (importOriginal) => ({
 vi.mock('@nextcloud/vue', () => ({
 	NcSelect: defineComponent({
 		name: 'NcSelect',
-		props: { modelValue: { type: Object, default: null }, options: { type: Array, default: () => [] }, inputLabel: { type: String, default: '' } },
+		props: { modelValue: { type: Object, default: null }, options: { type: Array, default: () => [] }, inputLabel: { type: String, default: '' }, inputId: { type: String, default: undefined }, labelOutside: { type: Boolean, default: false } },
 		emits: ['update:modelValue'],
 		setup(props, { emit }) {
 			return () => h('select', {
 				'aria-label': props.inputLabel,
+				id: props.inputId,
+				'data-label-outside': String(props.labelOutside),
 				value: props.modelValue ? props.modelValue.value : '',
 				onChange: (e) => emit('update:modelValue', props.options.find((option) => option.value === e.target.value) || null),
 			}, [h('option', { value: '' }, ''), ...props.options.map((option) => h('option', { value: option.value }, option.label))])
@@ -59,8 +61,8 @@ beforeAll(async () => {
 	SkillField = (await import('../../src/components/fields/SkillField.vue')).default
 })
 
-async function mountIt (component, props) {
-	const w = mount(component, { props, global: { mocks: { t: globalThis.t } } })
+async function mountIt (component, props, provide = {}) {
+	const w = mount(component, { props, global: { mocks: { t: globalThis.t }, provide } })
 	await flushPromises()
 	return w
 }
@@ -90,6 +92,15 @@ describe('Edit ticket selects in words', () => {
 		expect(w.find('input').element.value).toBe('iets')
 		await w.find('input').setValue('anders')
 		expect(w.emitted('update:modelValue')[0]).toEqual(['anders'])
+	})
+
+	it('leaves the label to the form in the board look and points it at the control', async () => {
+		categories.rows = [{ key: 'vergunningen', name: 'Vergunningen' }]
+		const board = await mountIt(TicketCategoryField, { modelValue: '', field: { key: 'category', label: 'Category' } }, { cnLook: { value: 'board' } })
+		expect(board.find('select').attributes('id')).toBe('cn-form-category')
+		expect(board.find('select').attributes('data-label-outside')).toBe('true')
+		const plain = await mountIt(TicketCategoryField, { modelValue: '', field: { key: 'category', label: 'Category' } })
+		expect(plain.find('select').attributes('data-label-outside')).toBe('false')
 	})
 
 	it('offers the active skills by title and reads them when it opens', async () => {
