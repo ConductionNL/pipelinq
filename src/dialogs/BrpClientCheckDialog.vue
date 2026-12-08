@@ -123,6 +123,7 @@ export default {
 		 * The purpose bindings, as the BRP panel offers them.
 		 *
 		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/specs/brp-lookup/spec.md#requirement-a-brp-lookup-can-verify-a-clients-identity
 		 */
 		bindings() {
 			return [
