@@ -104,12 +104,13 @@ class SlaPolicyController extends Controller {
 		}
 
 		try {
+			$change = new SlaPolicyChange(payload: $payload, register: $register, schema: $schema);
 			$objectService = $this->container->get(ObjectService::class);
 			$saved = $objectService->saveObject(
-				object: $payload,
+				object: $this->withHistory(change: $change, before: []),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
-			$this->auditLog(change: new SlaPolicyChange(payload: $payload, register: $register, schema: $schema), existing: null);
+			$this->auditLog(change: $change, existing: null);
 			return new JSONResponse($this->serialise(saved: $saved));
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -178,7 +179,7 @@ class SlaPolicyController extends Controller {
 			$existing = $this->findExistingPolicy(objectService: $objectService, change: $change);
 
 			$saved = $objectService->saveObject(
-				object: $change->payload,
+				object: $this->withHistory(change: $change, before: ($this->policyData(existing: $existing) ?? [])),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $change->register, schema: $change->schema), uuid: $change->id)
 			);
 			$this->auditLog(change: $change, existing: $existing);
@@ -236,16 +237,49 @@ class SlaPolicyController extends Controller {
 			$actorId = $actor->getUID();
 		}
 
-		$before = null;
-		if ($existing !== null) {
-			$before = (array)$existing;
-			if (method_exists($existing, 'getObject') === true) {
-				$before = $existing->getObject();
-			}
+		$context = $change->auditContext(actorId: $actorId, before: $this->policyData(existing: $existing));
+		$this->logger->info('SlaPolicyController: policy audited', $context);
+	}//end auditLog()
+
+	/**
+	 * The stored policy's data, or null when there is none.
+	 *
+	 * @param mixed $existing The stored policy object (or null).
+	 *
+	 * @return array<string, mixed>|null The policy data.
+	 */
+	private function policyData($existing): array|null {
+		if ($existing === null) {
+			return null;
 		}
 
-		$this->logger->info('SlaPolicyController: policy audited', $change->auditContext(actorId: $actorId, before: $before));
-	}//end auditLog()
+		$before = (array)$existing;
+		if (method_exists($existing, 'getObject') === true) {
+			$before = (array)$existing->getObject();
+		}
+
+		return $before;
+	}//end policyData()
+
+	/**
+	 * The policy to store: the submitted one with its history plus one entry
+	 * for this save, by the signed-in user (or `system`).
+	 *
+	 * @param SlaPolicyChange      $change The change.
+	 * @param array<string, mixed> $before The stored policy, or [] for a new one.
+	 *
+	 * @return array<string, mixed> The policy to save.
+	 *
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 */
+	private function withHistory(SlaPolicyChange $change, array $before): array {
+		$actor = $this->userSession->getUser();
+		if ($actor === null) {
+			return $change->withHistory(before: $before, actorId: 'system', actorName: 'system');
+		}
+
+		return $change->withHistory(before: $before, actorId: $actor->getUID(), actorName: $actor->getDisplayName());
+	}//end withHistory()
 
 	/**
 	 * Normalise an OR result to an array for JSON serialisation.

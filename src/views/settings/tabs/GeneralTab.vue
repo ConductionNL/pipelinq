@@ -91,6 +91,15 @@
 		:usageCheck="checkRelationshipTypeUsage"
 		@saved="onSectionSaved" />
 
+	<!-- Custom client fields, written on the client schema (board PqAdmin,
+	     Eigen klantvelden; custom-client-fields-admin). -->
+	<ClientCustomFieldSettings v-if="isAdmin && isConfigured" />
+
+	<!-- Task templates: OpenRegister record templates of crmTask, offered
+	     on the Tasks page's create dialog (board PqAdmin, Taaksjablonen;
+	     task-templates-admin). -->
+	<TaskTemplateSettings v-if="isAdmin && isConfigured" />
+
 	<!-- Pipeline Management -->
 	<PipelineManager v-if="isConfigured" />
 
@@ -111,6 +120,13 @@
 			{{ message }}
 		</NcNoteCard>
 	</div>
+	<!-- Note templates for the Templates button on a note (board PqAdmin,
+	     Notitiesjablonen; note-templates-admin). -->
+	<NoteTemplateSettings
+		v-if="isAdmin"
+		:config="config"
+		@saved="onSectionSaved" />
+
 	<!-- Accessibility: the last audit, the conformance report and the
 	     draft statement (platform-accessibility-statement). -->
 	<AccessibilitySettings v-if="isAdmin" />
@@ -126,6 +142,12 @@
 	<!-- Estimation scales, one active set per scope (board PqAdmin,
 	     Schattingsschalen; estimation-scales-admin). -->
 	<EstimationScaleSettings v-if="isAdmin && isConfigured" />
+
+	<!-- SLA policies and their history (board PqAdmin, SLA-beleid;
+	     sla-policy-admin). -->
+	<SlaPolicySettings
+		v-if="isAdmin"
+		:config="config" />
 
 	<!-- Holidays and own closing days the deadlines skip (board PqAdmin,
 	     Feestdagenkalender; holiday-calendar-admin). -->
@@ -170,15 +192,19 @@ import AgentProfileSettings from '../../../components/admin/AgentProfileSettings
 import ForecastSettings from '../../../components/admin/ForecastSettings.vue'
 import SkillSettings from '../../../components/admin/SkillSettings.vue'
 import AccessibilitySettings from '../AccessibilitySettings.vue'
+import ClientCustomFieldSettings from '../ClientCustomFieldSettings.vue'
 import EstimationScaleSettings from '../EstimationScaleSettings.vue'
 import HolidayCalendarSettings from '../HolidayCalendarSettings.vue'
 import MenuStructureSettings from '../MenuStructureSettings.vue'
+import NoteTemplateSettings from '../NoteTemplateSettings.vue'
 import PipelineManager from '../PipelineManager.vue'
 import ProductCategoryManager from '../ProductCategoryManager.vue'
 import QuoteSettings from '../QuoteSettings.vue'
 import RelationshipTypeSettings from '../RelationshipTypeSettings.vue'
 import ScoreCriteriaSettings from '../ScoreCriteriaSettings.vue'
+import SlaPolicySettings from '../SlaPolicySettings.vue'
 import TagManager from '../TagManager.vue'
+import TaskTemplateSettings from '../TaskTemplateSettings.vue'
 import TicketMailboxSettings from '../TicketMailboxSettings.vue'
 import { objectTypeGroups, objectTypes } from '../../../config/objectTypes.js'
 import { leadSourceLabel } from '../../../services/leadSourceLabels.js'
@@ -212,11 +238,15 @@ export default {
 		NcSettingsSection,
 		PipelineManager,
 		ProductCategoryManager,
+		NoteTemplateSettings,
 		QuoteSettings,
 		RelationshipTypeSettings,
+		ClientCustomFieldSettings,
 		ScoreCriteriaSettings,
 		SkillSettings,
+		SlaPolicySettings,
 		TagManager,
+		TaskTemplateSettings,
 		TicketMailboxSettings,
 	},
 

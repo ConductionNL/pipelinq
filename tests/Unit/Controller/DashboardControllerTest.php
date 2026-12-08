@@ -229,7 +229,62 @@ class DashboardControllerTest extends TestCase {
 		$controller->page();
 
 		$this->assertNull($lazy['walkthrough_preferences']());
+		$this->assertNull(actual: $lazy['user_preferences']());
 	}//end testNoUserCarriesNoWalkthroughPreferences()
+
+	/**
+	 * The page carries every stored preference as `{values: {...}}`, an object even when empty.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesTheUserPreferences(): void {
+		$this->assertSame(
+			expected: '{"values":{"columnstickets":"{\\"columns\\":[\\"title\\"]}"}}',
+			actual: json_encode($this->userPreferencesFor(stored: ['pref_columnstickets' => '{"columns":["title"]}']))
+		);
+		$this->assertSame(expected: '{"values":{}}', actual: json_encode($this->userPreferencesFor(stored: [])));
+	}//end testPageCarriesTheUserPreferences()
+
+	/**
+	 * The `user_preferences` initial state for a signed-in user with these stored values.
+	 *
+	 * @param array<string, string> $stored The stored user values by config key.
+	 *
+	 * @return mixed The carried state.
+	 */
+	private function userPreferencesFor(array $stored): mixed {
+		$lazy         = [];
+		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserKeys')->willReturn(array_keys($stored));
+		$config->method('getUserValue')->willReturnCallback(
+			static fn (string $uid, string $app, string $key, mixed $default=''): mixed => ($stored[$key] ?? $default)
+		);
+
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $initialState,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			menuStructure: new MenuStructure(),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			preferences: new PreferencesController(request: $this->createMock(originalClassName: IRequest::class), config: $config, userSession: $session),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey(key: 'user_preferences', array: $lazy);
+
+		return $lazy['user_preferences']();
+	}//end userPreferencesFor()
 
 	/**
 	 * The page carries the settings answer lazily, exactly as `GET /api/settings` gives it.

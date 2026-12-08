@@ -127,7 +127,7 @@ class SlaPolicyControllerTest extends TestCase {
 		$saved->method('jsonSerialize')->willReturn(['id' => 'p9', 'name' => 'Gold']);
 		$this->objects->expects($this->once())->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
-				'object' => ['name' => 'Gold', 'justification' => 'contract'],
+				'object' => $this->policyWithOneHistoryEntry(expected: ['name' => 'Gold', 'justification' => 'contract']),
 				'extend' => [],
 				'register' => 'sla',
 				'schema' => 'policy',
@@ -180,7 +180,7 @@ class SlaPolicyControllerTest extends TestCase {
 		$saved->method('jsonSerialize')->willReturn('not an array');
 		$this->objects->expects($this->once())->method('saveObject')
 			->with(...LegacyObjectArgs::with(method: 'saveObject', expected: [
-				'object' => ['name' => 'Gold', 'justification' => 'why'],
+				'object' => $this->policyWithOneHistoryEntry(expected: ['name' => 'Gold', 'justification' => 'why']),
 				'extend' => [],
 				'register' => 'sla',
 				'schema' => 'policy',
@@ -212,6 +212,28 @@ class SlaPolicyControllerTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'saveFailed'], $response->getData());
 	}//end testUpdateFailureIs500()
+
+	/**
+	 * Matches a saved policy: the expected fields plus a history of the one
+	 * entry the server wrote (sla-policy-admin).
+	 *
+	 * @param array<string, mixed> $expected The policy fields without the history.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<mixed> The constraint.
+	 */
+	private function policyWithOneHistoryEntry(array $expected): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			callback: static function (mixed $object) use ($expected): bool {
+				if (is_array($object) === false || is_array($object['history'] ?? null) === false) {
+					return false;
+				}
+
+				$history = $object['history'];
+				unset($object['history']);
+				return $object === $expected && count($history) === 1 && $history[0]['justification'] === $expected['justification'];
+			}
+		);
+	}//end policyWithOneHistoryEntry()
 
 	/**
 	 * Build the controller.

@@ -2862,8 +2862,10 @@
 						"integrationId": "notes",
 						"title": "Client notes",
 						"icon": "NoteTextOutline",
+						"_note": "note-templates-admin: the note box offers the client and the generic note templates (Algemeen > Notitiesjablonen) under 'Start from a template'.",
 						"props": {
-							"composer": "button"
+							"composer": "button",
+							"templateSource": { "url": "/apps/pipelinq/api/note-templates", "params": { "for": "client" } }
 						}
 					},
 					{
@@ -7013,7 +7015,11 @@
 						"type": "integration",
 						"integrationId": "notes",
 						"title": "Notes",
-						"icon": "NoteTextOutline"
+						"icon": "NoteTextOutline",
+						"_note": "note-templates-admin: the note box offers the lead and the generic note templates (Algemeen > Notitiesjablonen) under 'Start from a template'.",
+						"props": {
+							"templateSource": { "url": "/apps/pipelinq/api/note-templates", "params": { "for": "lead" } }
+						}
 					},
 					{
 						"id": "lead-files",
@@ -7774,6 +7780,8 @@
 				"fieldOverrides": {
 					"assigneeGroupId": { "widget": "group" }
 				},
+				"_recordTemplatesNote": "task-templates-admin: the create dialog offers the task templates an administrator keeps under Settings, Algemeen, Taaksjablonen (OpenRegister record templates of crmTask). The agent picks one and may change every field.",
+				"recordTemplates": true,
 				"documentationUrl": "https://pipelinq.conduction.nl",
 				"showViewAction": false,
 				"showTitle": true,

@@ -49,9 +49,13 @@ vi.mock('../../src/views/settings/CtiEventLog.vue', async () => ({ default: name
 vi.mock('../../src/views/settings/BackgroundServiceAccountSettings.vue', async () => ({ default: named('BackgroundServiceAccountSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/TicketMailboxSettings.vue', async () => ({ default: named('TicketMailboxSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/RelationshipTypeSettings.vue', async () => ({ default: named('RelationshipTypeSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/ClientCustomFieldSettings.vue', async () => ({ default: named('ClientCustomFieldSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/TaskTemplateSettings.vue', async () => ({ default: named('TaskTemplateSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/HolidayCalendarSettings.vue', async () => ({ default: named('HolidayCalendarSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/EstimationScaleSettings.vue', async () => ({ default: named('EstimationScaleSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/QuoteSettings.vue', async () => ({ default: named('QuoteSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/NoteTemplateSettings.vue', async () => ({ default: named('NoteTemplateSettings', (await import('vue')).h) }))
+vi.mock('../../src/views/settings/SlaPolicySettings.vue', async () => ({ default: named('SlaPolicySettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/ScoreCriteriaSettings.vue', async () => ({ default: named('ScoreCriteriaSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/RoutingRulesSettings.vue', async () => ({ default: named('RoutingRulesSettings', (await import('vue')).h) }))
 vi.mock('../../src/views/settings/CtiSettings.vue', async () => ({ default: named('CtiSettings', (await import('vue')).h) }))
@@ -174,6 +178,14 @@ describe('the admin page, mounted', () => {
 		expect(wrapper.vm.isAdmin).toBe(true)
 		expect(wrapper.text()).toContain('xWiki reachable at https://wiki.example.nl')
 		expect(wrapper.text()).toContain('(version 16.4)')
+	})
+
+	it('draws SLA-beleid on Algemeen between Schattingsschalen and Feestdagenkalender, as board PqAdmin', async () => {
+		const wrapper = await page()
+		const order = wrapper.findAll('[data-stub]').map((node) => node.attributes('data-stub'))
+			.filter((name) => ['EstimationScaleSettings', 'SlaPolicySettings', 'HolidayCalendarSettings'].includes(name))
+
+		expect(order).toEqual(['EstimationScaleSettings', 'SlaPolicySettings', 'HolidayCalendarSettings'])
 	})
 
 	it('checks xWiki only once the Koppelingen tab is open', async () => {

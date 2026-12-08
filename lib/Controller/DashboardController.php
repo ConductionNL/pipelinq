@@ -100,6 +100,11 @@ class DashboardController extends Controller {
 	 * lazily as `walkthrough_preferences`, so that boot burst loses two
 	 * requests (filinq#2644, learniq#3047).
 	 *
+	 * Every preference the reader stored travels lazily as `user_preferences`
+	 * (`{values: {<stored key>: <value>}}`): nextcloud-vue answers its
+	 * preference reads from it (the menu's saved views, each list's columns),
+	 * so those requests leave the boot burst.
+	 *
 	 * The `GET /api/settings` answer travels lazily as `settings`: the shell
 	 * mounts only once the settings store holds it, so reading it from the
 	 * page instead of a round trip takes one request wave off every page's
@@ -143,6 +148,7 @@ class DashboardController extends Controller {
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
+		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
@@ -200,6 +206,34 @@ class DashboardController extends Controller {
 
 		return ['seen' => $seen, 'progress' => $progress];
 	}//end walkthroughPreferences()
+
+	/**
+	 * The reader's stored preferences in the shape nextcloud-vue reads from the page, or null.
+	 *
+	 * `values` is always a JSON object (an empty map too), because the library
+	 * only answers from a carried object; null means it asks the endpoint.
+	 *
+	 * @return array{values: object}|null The carried preferences, or null.
+	 *
+	 * @spec openspec/specs/pipelinq-walkthrough/spec.md
+	 */
+	private function userPreferences(): ?array {
+		if ($this->preferences === null) {
+			return null;
+		}
+
+		try {
+			$values = $this->preferences->storedPreferences();
+		} catch (\Throwable $e) {
+			return null;
+		}
+
+		if ($values === null) {
+			return null;
+		}
+
+		return ['values' => (object) $values];
+	}//end userPreferences()
 
 	/**
 	 * The answer `GET /api/settings` gives the signed-in user, or null when it is not a plain answer.

@@ -204,6 +204,10 @@
             "description": "The open inbound call on the signed-in agent's own line."
         },
         {
+            "name": "note-template",
+            "description": "The note templates a lead's or a client's note box offers."
+        },
+        {
             "name": "own-line-dial",
             "description": "Click-to-dial from the signed-in agent's own line."
         },
@@ -9689,6 +9693,54 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/note-templates": {
+            "get": {
+                "operationId": "note-template-index",
+                "summary": "The note templates for one kind of record",
+                "description": "The note templates a lead's or a client's note box offers under 'Start from a template': those for every record and those for the kind named in `for` (client or lead; empty lists every template), each with id, name, for, kind and body. Configured on the admin page's Notitiesjablonen; the shipped templates while none are configured. Needs a CRM user.",
+                "tags": [
+                    "note-template"
+                ],
+                "parameters": [
+                    {
+                        "name": "for",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "",
+                                "all",
+                                "client",
+                                "lead"
+                            ]
+                        },
+                        "description": "The kind of record."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -20318,6 +20370,190 @@
                 "description": "Save the lead score criteria: they are checked, written as the lead schema's qualificationScore calculation in OpenRegister, stored, and the open leads are queued for recalculation. Answers the set with recalculation queued or on-next-save; 400 for an invalid set, 409 when the description criterion needs an OpenRegister without the length operator, 503 when the lead schema cannot be updated. Needs a Nextcloud administrator.",
                 "tags": [
                     "settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/client-fields": {
+            "get": {
+                "operationId": "client-custom-field-index",
+                "summary": "The custom client fields",
+                "description": "The custom client fields of the admin page's Eigen klantvelden: per field its key, label, type (text, choice, date, number), maximum length or options. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "client-custom-field-create",
+                "summary": "Add a custom client field",
+                "description": "Add a field: it is checked, written as a property of the client schema in OpenRegister and stored. Answers the field; 400 for an invalid field, 409 when the client schema already has the key, 503 when the client schema cannot be updated. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/client-fields/{key}": {
+            "put": {
+                "operationId": "client-custom-field-update",
+                "summary": "Edit a custom client field",
+                "description": "Edit a field under its own key, so stored values stay. 400 for an invalid field, 404 for an unknown key, 503 when the client schema cannot be updated. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's key, made from its label.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "client-custom-field-destroy",
+                "summary": "Delete a custom client field",
+                "description": "Remove the field from the client schema and the list, and queue a job that empties it on every client. Answers the key with purge queued; 404 for an unknown key, 503 when the client schema cannot be updated. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's key, made from its label.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/settings/client-fields/{key}/usage": {
+            "get": {
+                "operationId": "client-custom-field-usage",
+                "summary": "How many clients have a value in a custom field",
+                "description": "The number of clients with a value in the field, which the delete confirmation names. 404 for an unknown key. Needs a Nextcloud administrator.",
+                "tags": [
+                    "settings"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "description": "The field's key, made from its label.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
