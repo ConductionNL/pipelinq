@@ -30,14 +30,11 @@
 				class="estimation-scales__add-field"
 				:label="t('pipelinq', 'Values, separated by commas')"
 				@keyup.enter="saveNew" />
-			<div class="estimation-scales__add-actions">
-				<NcButton variant="primary" :disabled="saving || !canSave" @click="saveNew">
-					{{ t('pipelinq', 'Add') }}
-				</NcButton>
-				<NcButton :disabled="saving" @click="adding = false">
-					{{ t('pipelinq', 'Cancel') }}
-				</NcButton>
-			</div>
+			<AddRowActions
+				:saving="saving"
+				:canAdd="canSave"
+				@add="saveNew"
+				@cancel="adding = false" />
 		</div>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
@@ -85,6 +82,7 @@ import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import AddRowActions from '../../components/settings/AddRowActions.vue'
 
 const BASE = '/apps/pipelinq/api/settings/estimation-scales'
 
@@ -98,6 +96,7 @@ const BASE = '/apps/pipelinq/api/settings/estimation-scales'
 export default {
 	name: 'EstimationScaleSettings',
 	components: {
+		AddRowActions,
 		CnSettingsSection,
 		NcButton,
 		NcLoadingIcon,
@@ -250,11 +249,6 @@ export default {
 	align-items: flex-end;
 	gap: 8px 12px;
 	margin-bottom: 12px;
-}
-
-.estimation-scales__add-actions {
-	display: flex;
-	gap: 8px;
 }
 
 .estimation-scales__add-field {
