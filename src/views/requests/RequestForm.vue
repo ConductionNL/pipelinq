@@ -292,10 +292,11 @@
 			<ClockOutline :size="18" class="rf-note__icon" />
 			<span>
 				{{
-					t(
-						'pipelinq',
-						'The deadline follows from the kind of ticket and its service level. A conversation is also saved as a contact moment on this ticket.',
-					)
+					termNote
+						|| t(
+							'pipelinq',
+							'The deadline follows from the kind of ticket and its service level. A conversation is also saved as a contact moment on this ticket.',
+						)
 				}}
 			</span>
 		</p>
@@ -365,6 +366,7 @@ import {
 	getPriorityLabel,
 	getStatusLabel,
 } from '../../services/requestStatus.js'
+import { dueDayWords, fetchTerm, termWords } from '../../services/requestTerm.js'
 import { categoryOptions, fetchTicketCategories } from '../../services/ticketCategories.js'
 import { useObjectStore } from '../../store/modules/object.js'
 import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
@@ -452,6 +454,8 @@ export default {
 
 			showMore: false,
 			titleTouched: false,
+			/** The term a new ticket of the chosen kind gets (`GET /api/sla/term`), or null. */
+			term: null,
 			/** The clients the board's search field lists, as search rows. */
 			clientOptions: [],
 			clientSearching: false,
@@ -658,6 +662,29 @@ export default {
 		},
 
 		/**
+		 * The term in the board's words: "De termijn volgt uit de soort: een
+		 * verzoek wordt binnen 2 werkdagen beantwoord, dus uiterlijk 9 oktober.
+		 * Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
+		 *
+		 * @return {string} '' when the kind has no term (the note then says it in general).
+		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 */
+		termNote() {
+			if (!this.term) {
+				return ''
+			}
+			const words = termWords(this.term.duration, this.term.calendar)
+			const day = dueDayWords(this.term.dueAt, document.documentElement.lang || 'en')
+			if (words === '' || day === '') {
+				return ''
+			}
+			return [
+				t('pipelinq', 'The term follows from the kind: a request is answered within {term}, so by {date}.', { term: words, date: day }),
+				t('pipelinq', 'A conversation is also saved as a contact moment on this ticket.'),
+			].join(' ')
+		},
+
+		/**
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-requests-ui/tasks.md#task-43
 		 */
 		errors() {
@@ -677,6 +704,18 @@ export default {
 		 */
 		showTitleError() {
 			return this.titleTouched && !!this.errors.title
+		},
+	},
+
+	watch: {
+		/**
+		 * Read the term again when the kind changes.
+		 *
+		 * @param {string} ticketType The chosen kind.
+		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 */
+		'form.ticketType': function(ticketType) {
+			this.loadTerm(ticketType)
 		},
 	},
 
@@ -904,6 +943,25 @@ export default {
 			if (created && created.id) {
 				this.clientOptions = [this.clientRow(created), ...this.clientOptions.filter((o) => o.id !== created.id)]
 				this.onClientChange(created.id)
+			}
+		},
+
+		/**
+		 * Read the term a new ticket of the kind gets (board layout, new
+		 * ticket only); an answer for a kind the agent has since left is
+		 * dropped.
+		 *
+		 * @param {string} ticketType The kind.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 */
+		async loadTerm(ticketType) {
+			if (!this.boardLayout || this.request) {
+				return
+			}
+			const term = await fetchTerm(ticketType)
+			if (this.form.ticketType === ticketType) {
+				this.term = term
 			}
 		},
 

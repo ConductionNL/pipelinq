@@ -11721,6 +11721,8 @@
         "Template \"{name}\" saved.": "Template \"{name}\" saved.",
         "The task template could not be saved.": "The task template could not be saved.",
         "Template \"{name}\" deleted.": "Template \"{name}\" deleted.",
-        "The task template could not be deleted.": "The task template could not be deleted."
+        "The task template could not be deleted.": "The task template could not be deleted.",
+        "The term follows from the kind: a request is answered within {term}, so by {date}.": "The term follows from the kind: a request is answered within {term}, so by {date}.",
+        "A conversation is also saved as a contact moment on this ticket.": "A conversation is also saved as a contact moment on this ticket."
     }
 }

@@ -16112,6 +16112,80 @@
                 }
             }
         },
+        "/sla/term": {
+            "get": {
+                "operationId": "sla-term-term",
+                "summary": "The term a new ticket of a kind gets",
+                "description": "The answer term a new ticket of the asked kind gets now: the SLA policy that would match and its answer target with the due instant, or term null when the kind is not tracked by policy or no policy matches. Only CRM staff may ask.",
+                "tags": [
+                    "sla-attainment"
+                ],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": true,
+                        "description": "The kind of ticket: request, melding, complaint or interaction. Only request is tracked by policy.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "term": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "policy": {
+                                                    "type": "string"
+                                                },
+                                                "kind": {
+                                                    "type": "string"
+                                                },
+                                                "duration": {
+                                                    "type": "string",
+                                                    "description": "ISO 8601 duration."
+                                                },
+                                                "calendar": {
+                                                    "type": "string"
+                                                },
+                                                "dueAt": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/social-accounts": {
             "get": {
                 "operationId": "social-account-index",

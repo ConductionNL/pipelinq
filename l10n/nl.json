@@ -657,6 +657,7 @@
         "The criteria are not a list.": "De criteria zijn geen lijst.",
         "A criterion is not one of the known criteria.": "Een criterium is niet een van de bekende criteria.",
         "A criterion is neither on nor off.": "Een criterium staat niet aan of uit.",
+        "acknowledgement": "ontvangstbevestiging",
         "callback": "terugbellen",
         "customer": "klant",
         "minutes": "minuten",
