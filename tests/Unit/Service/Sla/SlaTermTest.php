@@ -27,10 +27,10 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyARequestIsTrackedByPolicy(): void {
-		$this->assertSame('request', SlaTerm::slaTypeOf(ticketType: 'request'));
-		$this->assertNull(SlaTerm::slaTypeOf(ticketType: 'complaint'));
-		$this->assertNull(SlaTerm::slaTypeOf(ticketType: 'melding'));
-		$this->assertNull(SlaTerm::slaTypeOf(ticketType: 'interaction'));
+		$this->assertSame(expected: 'request', actual: (new SlaTerm())->slaTypeOf(ticketType: 'request'));
+		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'complaint'));
+		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'melding'));
+		$this->assertNull(actual: (new SlaTerm())->slaTypeOf(ticketType: 'interaction'));
 	}//end testOnlyARequestIsTrackedByPolicy()
 
 	/**
@@ -39,7 +39,7 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolutionIsTheAnswerTerm(): void {
-		$term = SlaTerm::of(
+		$term = (new SlaTerm())->termOf(
 			policy: ['name' => 'Verzoeken'],
 			targets: [
 				['kind' => 'acknowledgement', 'duration' => 'PT4H', 'calendar' => 'business', 'dueAt' => '2026-10-07T13:00:00+00:00'],
@@ -47,7 +47,10 @@ class SlaTermTest extends TestCase {
 				['kind' => 'firstResponse', 'duration' => 'P1D', 'calendar' => 'business', 'dueAt' => '2026-10-08T09:00:00+00:00'],
 			]
 		);
-		$this->assertSame(['policy' => 'Verzoeken', 'kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T09:00:00+00:00'], $term);
+		$this->assertSame(
+			expected: ['policy' => 'Verzoeken', 'kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T09:00:00+00:00'],
+			actual: $term
+		);
 	}//end testResolutionIsTheAnswerTerm()
 
 	/**
@@ -56,7 +59,7 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherwiseTheFirstDatedTarget(): void {
-		$term = SlaTerm::of(
+		$term = (new SlaTerm())->termOf(
 			policy: [],
 			targets: [
 				['kind' => 'callback', 'duration' => 'P1D', 'calendar' => '24x7', 'dueAt' => ''],
@@ -64,8 +67,8 @@ class SlaTermTest extends TestCase {
 				'not a target',
 			]
 		);
-		$this->assertSame('P3D', $term['duration']);
-		$this->assertSame('', $term['policy']);
+		$this->assertSame(expected: 'P3D', actual: $term['duration']);
+		$this->assertSame(expected: '', actual: $term['policy']);
 	}//end testOtherwiseTheFirstDatedTarget()
 
 	/**
@@ -74,6 +77,6 @@ class SlaTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTargetNoTerm(): void {
-		$this->assertNull(SlaTerm::of(policy: ['name' => 'Leeg'], targets: []));
+		$this->assertNull(actual: (new SlaTerm())->termOf(policy: ['name' => 'Leeg'], targets: []));
 	}//end testNoTargetNoTerm()
 }//end class

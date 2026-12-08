@@ -17,6 +17,7 @@ use DateTimeInterface;
 use OCA\Pipelinq\Controller\SlaTermController;
 use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
+use OCA\Pipelinq\Service\Sla\SlaTerm;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -51,9 +52,9 @@ class SlaTermControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->engine = $this->createMock(SlaEngineServiceInterface::class);
-		$this->privilege = $this->createMock(CrmPrivilegeCheck::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->engine = $this->createMock(originalClassName: SlaEngineServiceInterface::class);
+		$this->privilege = $this->createMock(originalClassName: CrmPrivilegeCheck::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -64,9 +65,17 @@ class SlaTermControllerTest extends TestCase {
 	 * @return SlaTermController
 	 */
 	private function controller(string $type): SlaTermController {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($key === 'type' ? $type : $default));
-		return new SlaTermController($request, $this->engine, $this->privilege, $this->logger);
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null) use ($type): mixed {
+				if ($key === 'type') {
+					return $type;
+				}
+
+				return $default;
+			}
+		);
+		return new SlaTermController(request: $request, engine: $this->engine, privilege: $this->privilege, terms: new SlaTerm(), logger: $this->logger);
 	}//end controller()
 
 	/**
@@ -79,15 +88,19 @@ class SlaTermControllerTest extends TestCase {
 		$policy = ['name' => 'Verzoeken', 'targets' => [['kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business']]];
 		$this->engine->expects($this->once())->method('resolvePolicyForObject')->with('request', '', [])->willReturn($policy);
 		$this->engine->expects($this->once())->method('initialiseStatus')
-			->with($policy, $this->isInstanceOf(DateTimeInterface::class))
-			->willReturn(['targets' => [['kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T15:00:00+00:00']]]);
+			->with($policy, $this->isInstanceOf(className: DateTimeInterface::class))
+			->willReturn(
+				['targets' => [['kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T15:00:00+00:00']]]
+			);
 
-		$response = $this->controller('request')->term();
+		$response = $this->controller(type: 'request')->term();
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$this->assertSame(
-			['term' => ['policy' => 'Verzoeken', 'kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T15:00:00+00:00']],
-			$response->getData()
+			expected: [
+				'term' => ['policy' => 'Verzoeken', 'kind' => 'resolution', 'duration' => 'P2D', 'calendar' => 'business', 'dueAt' => '2026-10-09T15:00:00+00:00'],
+			],
+			actual: $response->getData()
 		);
 	}//end testARequestGetsThePolicysAnswerTerm()
 
@@ -100,8 +113,8 @@ class SlaTermControllerTest extends TestCase {
 		$this->privilege->method('refusalWith')->willReturn(null);
 		$this->engine->expects($this->never())->method('resolvePolicyForObject');
 
-		$this->assertSame(['term' => null], $this->controller('complaint')->term()->getData());
-		$this->assertSame(['term' => null], $this->controller('')->term()->getData());
+		$this->assertSame(expected: ['term' => null], actual: $this->controller(type: 'complaint')->term()->getData());
+		$this->assertSame(expected: ['term' => null], actual: $this->controller(type: '')->term()->getData());
 	}//end testAnUntrackedKindHasNoTerm()
 
 	/**
@@ -114,7 +127,7 @@ class SlaTermControllerTest extends TestCase {
 		$this->engine->method('resolvePolicyForObject')->willReturn(null);
 		$this->engine->expects($this->never())->method('initialiseStatus');
 
-		$this->assertSame(['term' => null], $this->controller('request')->term()->getData());
+		$this->assertSame(expected: ['term' => null], actual: $this->controller(type: 'request')->term()->getData());
 	}//end testNoPolicyNoTerm()
 
 	/**
@@ -123,10 +136,10 @@ class SlaTermControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyCrmStaffAsk(): void {
-		$this->privilege->method('refusalWith')->willReturn(new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN));
+		$this->privilege->method('refusalWith')->willReturn(new JSONResponse(data: ['error' => 'forbidden'], statusCode: Http::STATUS_FORBIDDEN));
 		$this->engine->expects($this->never())->method('resolvePolicyForObject');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller('request')->term()->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(type: 'request')->term()->getStatus());
 	}//end testOnlyCrmStaffAsk()
 
 	/**
@@ -136,12 +149,12 @@ class SlaTermControllerTest extends TestCase {
 	 */
 	public function testAFailureIsLoggedAndHidden(): void {
 		$this->privilege->method('refusalWith')->willReturn(null);
-		$this->engine->method('resolvePolicyForObject')->willThrowException(new RuntimeException('register missing'));
+		$this->engine->method('resolvePolicyForObject')->willThrowException(new RuntimeException(message: 'register missing'));
 		$this->logger->expects($this->once())->method('error')->with('SlaTermController: term failed', ['error' => 'register missing']);
 
-		$response = $this->controller('request')->term();
+		$response = $this->controller(type: 'request')->term();
 
-		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		$this->assertSame(['error' => 'termFailed'], $response->getData());
+		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'termFailed'], actual: $response->getData());
 	}//end testAFailureIsLoggedAndHidden()
 }//end class

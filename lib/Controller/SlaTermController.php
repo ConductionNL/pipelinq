@@ -55,12 +55,14 @@ class SlaTermController extends Controller {
 	 * @param IRequest                  $request   The request.
 	 * @param SlaEngineServiceInterface $engine    Resolves the policy and its deadlines.
 	 * @param CrmPrivilegeCheck         $privilege Only CRM staff ask.
+	 * @param SlaTerm                   $terms     Which kind is tracked and which target is the term.
 	 * @param LoggerInterface           $logger    Logger.
 	 */
 	public function __construct(
 		IRequest $request,
 		private SlaEngineServiceInterface $engine,
 		private CrmPrivilegeCheck $privilege,
+		private SlaTerm $terms,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -82,7 +84,7 @@ class SlaTermController extends Controller {
 			return $refusal;
 		}
 
-		$slaType = SlaTerm::slaTypeOf(ticketType: (string)$this->request->getParam('type', ''));
+		$slaType = $this->terms->slaTypeOf(ticketType: (string)$this->request->getParam('type', ''));
 		if ($slaType === null) {
 			return new JSONResponse(['term' => null]);
 		}
@@ -94,7 +96,7 @@ class SlaTermController extends Controller {
 			}
 
 			$status = $this->engine->initialiseStatus($policy, new DateTimeImmutable('now', new DateTimeZone('UTC')));
-			return new JSONResponse(['term' => SlaTerm::of(policy: $policy, targets: (array)($status['targets'] ?? []))]);
+			return new JSONResponse(['term' => $this->terms->termOf(policy: $policy, targets: (array)($status['targets'] ?? []))]);
 		} catch (Throwable $e) {
 			$this->logger->error('SlaTermController: term failed', ['error' => $e->getMessage()]);
 			return new JSONResponse(['error' => 'termFailed'], Http::STATUS_INTERNAL_SERVER_ERROR);

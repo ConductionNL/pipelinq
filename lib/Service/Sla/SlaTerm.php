@@ -29,11 +29,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service\Sla;
 
 /**
- * Pure rules for the term a new ticket gets.
+ * The rules for the term a new ticket gets; holds no state.
  *
  * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
-final class SlaTerm {
+class SlaTerm {
 
 	/**
 	 * The kinds of ticket the SLA engine tracks by policy, and the type it
@@ -56,7 +56,7 @@ final class SlaTerm {
 	 *
 	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
-	public static function slaTypeOf(string $ticketType): ?string {
+	public function slaTypeOf(string $ticketType): ?string {
 		return self::TRACKED[$ticketType] ?? null;
 	}//end slaTypeOf()
 
@@ -71,8 +71,8 @@ final class SlaTerm {
 	 *
 	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
-	public static function of(array $policy, array $targets): ?array {
-		$target = self::answerTarget(targets: $targets);
+	public function termOf(array $policy, array $targets): ?array {
+		$target = $this->answerTarget(targets: $targets);
 		if ($target === null) {
 			return null;
 		}
@@ -84,7 +84,7 @@ final class SlaTerm {
 			'calendar' => (string)($target['calendar'] ?? ''),
 			'dueAt' => (string)($target['dueAt'] ?? ''),
 		];
-	}//end of()
+	}//end termOf()
 
 	/**
 	 * The target that answers the customer: resolution first, then first
@@ -94,7 +94,7 @@ final class SlaTerm {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function answerTarget(array $targets): ?array {
+	private function answerTarget(array $targets): ?array {
 		$dated = array_values(array_filter($targets, static fn ($target): bool => is_array($target) === true && (string)($target['dueAt'] ?? '') !== ''));
 		foreach (self::ANSWER_KINDS as $kind) {
 			foreach ($dated as $target) {
