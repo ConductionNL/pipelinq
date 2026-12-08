@@ -142,7 +142,7 @@ describe('the SLA-beleid section', () => {
 		const wrapper = await section()
 		const lines = wrapper.findAll('[data-testid="sla-policy-history"] li').map((li) => li.text())
 		expect(lines).toHaveLength(1)
-		expect(lines[0]).toContain('Anouk Bakker · Standaard: reaction from 8 working hours to 4 working hours. Reason: "Nieuwe servicenormen van de raad."')
+		expect(lines[0]).toContain('Anouk Bakker · Standaard: reaction from 8 to 4 working hours. Reason: "Nieuwe servicenormen van de raad."')
 	})
 
 	it('names the change and refuses to save without a reason', async () => {
@@ -152,7 +152,7 @@ describe('the SLA-beleid section', () => {
 		expect(resolution.element.value).toBe('40')
 		await resolution.setValue('32')
 		expect(wrapper.find('[data-testid="sla-policy-change"]').text())
-			.toBe('You are changing Standaard: resolution from 40 working hours to 32 working hours.')
+			.toBe('You are changing Standaard: resolution from 40 to 32 working hours.')
 
 		await wrapper.find('button[data-testid="sla-policy-save"]').trigger('click')
 		await flushPromises()

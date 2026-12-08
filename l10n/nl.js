@@ -11233,6 +11233,7 @@ OC.L10N.register(
         "Reaction": "Reactie",
         "Reason for the change": "Reden van de wijziging",
         "renamed from {from}": "hernoemd van {from}",
+        "created": "aangemaakt",
         "resolution": "oplossing",
         "team lead": "teamleider",
         "The SLA policies could not be loaded.": "Het SLA-beleid kon niet worden geladen.",

@@ -659,6 +659,7 @@
         "callback": "terugbellen",
         "customer": "klant",
         "minutes": "minuten",
+        "created": "aangemaakt",
         "resolution": "oplossing"
     }
 }

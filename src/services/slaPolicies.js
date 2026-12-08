@@ -286,7 +286,10 @@ function fieldLabel(field) {
  */
 export function changeLabel(change, calendar) {
 	if (change.field === 'name') {
-		return t('pipelinq', 'renamed from {from}', { from: change.from })
+		// A policy saved for the first time has no previous name: it was created.
+		return change.from
+			? t('pipelinq', 'renamed from {from}', { from: change.from })
+			: t('pipelinq', 'created')
 	}
 	if (change.field === 'escalation') {
 		const [notify, triggerAt] = String(change.to || change.from).split('@')
@@ -302,9 +305,13 @@ export function changeLabel(change, calendar) {
 	if (!change.to) {
 		return t('pipelinq', '{what} removed', { what })
 	}
+	// Two durations in the same unit name it once: "from 40 to 32 working hours" (board PqAdmin).
+	const before = parseDuration(change.from)
+	const after = parseDuration(change.to)
+	const sameUnit = before !== null && after !== null && before.unit === after.unit
 	return t('pipelinq', '{what} from {from} to {to}', {
 		what,
-		from: durationLabel(change.from, calendar),
+		from: sameUnit ? String(before.amount) : durationLabel(change.from, calendar),
 		to: durationLabel(change.to, calendar),
 	})
 }

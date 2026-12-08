@@ -17,34 +17,36 @@
 		<p v-else-if="policies.length === 0" class="sla-policies__empty">
 			{{ t('pipelinq', 'No SLA policies yet.') }}
 		</p>
-		<table v-else class="sla-policies__table" data-testid="sla-policies-table">
-			<thead>
-				<tr>
-					<th scope="col">{{ t('pipelinq', 'Policy') }}</th>
-					<th scope="col">{{ t('pipelinq', 'Reaction') }}</th>
-					<th scope="col">{{ t('pipelinq', 'Resolution') }}</th>
-					<th scope="col">{{ t('pipelinq', 'Escalation') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="row in rows" :key="row.id" data-testid="sla-policy-row">
-					<td><strong>{{ row.name }}</strong></td>
-					<td>{{ row.reaction }}</td>
-					<td>{{ row.resolution }}</td>
-					<td>{{ row.escalation }}</td>
-					<td class="sla-policies__row-actions">
-						<NcButton
-							variant="tertiary"
-							:disabled="saving"
-							data-testid="sla-policy-edit"
-							@click="startEditing(row.policy)">
-							{{ t('pipelinq', 'Edit') }}
-						</NcButton>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+		<div v-else class="sla-policies__scroll">
+			<table class="sla-policies__table" data-testid="sla-policies-table">
+				<thead>
+					<tr>
+						<th scope="col">{{ t('pipelinq', 'Policy') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Reaction') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Resolution') }}</th>
+						<th scope="col">{{ t('pipelinq', 'Escalation') }}</th>
+						<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="row in rows" :key="row.id" data-testid="sla-policy-row">
+						<td><strong>{{ row.name }}</strong></td>
+						<td>{{ row.reaction }}</td>
+						<td>{{ row.resolution }}</td>
+						<td>{{ row.escalation }}</td>
+						<td class="sla-policies__row-actions">
+							<NcButton
+								variant="tertiary"
+								:disabled="saving"
+								data-testid="sla-policy-edit"
+								@click="startEditing(row.policy)">
+								{{ t('pipelinq', 'Edit') }}
+							</NcButton>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 
 		<form
 			v-if="editing"
@@ -432,6 +434,19 @@ export default {
 .sla-policies__table {
 	width: 100%;
 	border-collapse: collapse;
+	/* The admin page sets nowrap on tables; in a half-width column the rows
+	   then ran under the next section and its Bewerken buttons could not be clicked. */
+	white-space: normal;
+}
+
+.sla-policies__table th {
+	hyphens: auto;
+}
+
+/* Too narrow a column scrolls the table inside its own card. */
+.sla-policies__scroll {
+	max-width: 100%;
+	overflow-x: auto;
 }
 
 .sla-policies__table th,
@@ -448,6 +463,7 @@ export default {
 
 .sla-policies__row-actions {
 	text-align: end;
+	white-space: nowrap;
 }
 
 .sla-policies__empty {
@@ -489,7 +505,9 @@ export default {
 }
 
 .sla-policies__history-title {
-	margin-top: 20px;
+	margin: 20px 0 0;
+	font-size: var(--default-font-size);
+	font-weight: bold;
 }
 
 .sla-policies__history {

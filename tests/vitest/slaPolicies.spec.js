@@ -122,16 +122,20 @@ describe('changing a policy', () => {
 	})
 
 	it('says each change in words', () => {
-		expect(changeLabel({ field: 'resolution', from: 'PT40H', to: 'PT32H' }, 'business-hours')).toBe('resolution from 40 working hours to 32 working hours')
+		expect(changeLabel({ field: 'resolution', from: 'PT40H', to: 'PT32H' }, 'business-hours')).toBe('resolution from 40 to 32 working hours')
 		expect(changeLabel({ field: 'firstResponse', from: '', to: 'PT4H' }, 'business-hours')).toBe('reaction set to 4 working hours')
 		expect(changeLabel({ field: 'callback', from: 'PT2H', to: '' }, '24x7')).toBe('callback removed')
-		expect(changeLabel({ field: 'acknowledgement', from: 'PT1H', to: 'PT2H' }, '24x7')).toBe('acknowledgement from 1 hour to 2 hours')
-		expect(changeLabel({ field: 'other', from: 'PT1H', to: 'PT2H' }, '24x7')).toBe('other from 1 hour to 2 hours')
+		expect(changeLabel({ field: 'acknowledgement', from: 'PT1H', to: 'PT2H' }, '24x7')).toBe('acknowledgement from 1 to 2 hours')
+		expect(changeLabel({ field: 'other', from: 'PT1H', to: 'PT2H' }, '24x7')).toBe('other from 1 to 2 hours')
+		// Different units keep both: the reader must see the unit change.
+		expect(changeLabel({ field: 'resolution', from: 'PT40H', to: 'P3D' }, 'business-hours')).toBe('resolution from 40 working hours to 3 working days')
 		expect(changeLabel({ field: 'name', from: 'Urgent', to: 'Spoed' }, '')).toBe('renamed from Urgent')
+		// A first save has no previous name: the history says the policy was created, not "renamed from {from}".
+		expect(changeLabel({ field: 'name', from: '', to: 'Standaard' }, '')).toBe('created')
 		expect(changeLabel({ field: 'escalation', from: '', to: 'team-lead@0.8' }, '')).toBe('escalation to team lead at 80% added')
 		expect(changeLabel({ field: 'escalation', from: 'manager@0.8', to: '' }, '')).toBe('escalation to manager at 80% removed')
 		expect(changeSummary('Standaard', [{ field: 'resolution', from: 'PT40H', to: 'PT32H' }], 'business-hours'))
-			.toBe('Standaard: resolution from 40 working hours to 32 working hours')
+			.toBe('Standaard: resolution from 40 to 32 working hours')
 		expect(changeSummary('Standaard', [], '')).toBe('Standaard: saved without changes')
 		expect(changeSummary('Standaard', undefined, '')).toBe('Standaard: saved without changes')
 	})
@@ -150,7 +154,7 @@ describe('the history of the policies', () => {
 		]
 		expect(historyEntries(policies)).toEqual([
 			{ key: 'p-urgent-0', at: '2026-09-12T10:00:00Z', actorName: 'Anouk Bakker', justification: 'Afspraak met de directie', summary: 'Urgent: escalation to manager at 80% added' },
-			{ key: 'Standaard-0', at: '2026-06-03T10:00:00Z', actorName: 'anouk', justification: 'Nieuwe servicenormen', summary: 'Standaard: reaction from 8 working hours to 4 working hours' },
+			{ key: 'Standaard-0', at: '2026-06-03T10:00:00Z', actorName: 'anouk', justification: 'Nieuwe servicenormen', summary: 'Standaard: reaction from 8 to 4 working hours' },
 		])
 		expect(historyEntries(undefined)).toEqual([])
 	})
