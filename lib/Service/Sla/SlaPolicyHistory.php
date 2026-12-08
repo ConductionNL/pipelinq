@@ -50,7 +50,7 @@ final class SlaPolicyHistory {
 	 *
 	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
-	public static function changes(array $before, array $after): array {
+	public function changes(array $before, array $after): array {
 		$changes = [];
 
 		$oldName = self::text(value: ($before['name'] ?? ''));
@@ -97,7 +97,7 @@ final class SlaPolicyHistory {
 	 *
 	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
-	public static function append(
+	public function append(
 		array $before,
 		array $after,
 		string $at,
@@ -120,7 +120,7 @@ final class SlaPolicyHistory {
 			'actor'         => $actor,
 			'actorName'     => $actorName,
 			'justification' => $justification,
-			'changes'       => self::changes(before: $before, after: $after),
+			'changes'       => $this->changes(before: $before, after: $after),
 		];
 
 		return array_slice($history, -self::MAX_ENTRIES);

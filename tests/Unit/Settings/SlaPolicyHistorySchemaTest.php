@@ -59,7 +59,7 @@ class SlaPolicyHistorySchemaTest extends TestCase {
 			array_keys($property['items']['properties'])
 		);
 
-		$history = SlaPolicyHistory::append(
+		$history = (new SlaPolicyHistory())->append(
 			before: ['targets' => [['kind' => 'resolution', 'duration' => 'PT40H']]],
 			after: ['targets' => [['kind' => 'resolution', 'duration' => 'PT32H']]],
 			at: '2026-12-08T12:00:00+00:00',
