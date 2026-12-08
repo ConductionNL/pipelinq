@@ -89,7 +89,7 @@ describe('EstimationScaleSettings', () => {
 	})
 
 	it('lists every set with scope, values and status, as the board', async () => {
-		const wrapper = mount(EstimationScaleSettings)
+		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
 		await flushPromises()
 
 		expect(http.get).toHaveBeenCalledWith('/apps/pipelinq/api/settings/estimation-scales')
@@ -103,7 +103,7 @@ describe('EstimationScaleSettings', () => {
 
 	it('says which set to turn off first when the server refuses a second active set', async () => {
 		http.put = vi.fn().mockRejectedValue({ response: { status: 409, data: { blocking: 'Fibonacci' } } })
-		const wrapper = mount(EstimationScaleSettings)
+		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Activate').trigger('click')
@@ -114,7 +114,7 @@ describe('EstimationScaleSettings', () => {
 	})
 
 	it('turns a set off and reads the list again', async () => {
-		const wrapper = mount(EstimationScaleSettings)
+		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Turn off').trigger('click')
@@ -125,7 +125,7 @@ describe('EstimationScaleSettings', () => {
 	})
 
 	it('adds a set from the add row', async () => {
-		const wrapper = mount(EstimationScaleSettings)
+		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
 		await flushPromises()
 
 		await buttonNamed(wrapper, 'Add set').trigger('click')
@@ -143,7 +143,7 @@ describe('EstimationScaleSettings', () => {
 
 	it('names the whole instance in words', async () => {
 		http.get = vi.fn().mockResolvedValue({ data: { scales: [{ id: 'i', name: 'Fibonacci', scope: 'instance', points: [], active: true }] } })
-		const wrapper = mount(EstimationScaleSettings)
+		const wrapper = mount(EstimationScaleSettings, { global: { mocks: { t: globalThis.t } } })
 		await flushPromises()
 
 		expect(wrapper.find('tbody td').text()).toBe('Whole instance')

@@ -30,12 +30,14 @@
 				class="estimation-scales__add-field"
 				:label="t('pipelinq', 'Values, separated by commas')"
 				@keyup.enter="saveNew" />
-			<NcButton variant="primary" :disabled="saving || !canSave" @click="saveNew">
-				{{ t('pipelinq', 'Add') }}
-			</NcButton>
-			<NcButton :disabled="saving" @click="adding = false">
-				{{ t('pipelinq', 'Cancel') }}
-			</NcButton>
+			<div class="estimation-scales__add-actions">
+				<NcButton variant="primary" :disabled="saving || !canSave" @click="saveNew">
+					{{ t('pipelinq', 'Add') }}
+				</NcButton>
+				<NcButton :disabled="saving" @click="adding = false">
+					{{ t('pipelinq', 'Cancel') }}
+				</NcButton>
+			</div>
 		</div>
 
 		<NcLoadingIcon v-if="loading" :size="24" />
@@ -45,11 +47,11 @@
 		<table v-else class="estimation-scales__table">
 			<thead>
 				<tr>
-					<th>{{ t('pipelinq', 'Scope') }}</th>
-					<th>{{ t('pipelinq', 'Set') }}</th>
-					<th>{{ t('pipelinq', 'Values') }}</th>
-					<th>{{ t('pipelinq', 'Status') }}</th>
-					<th><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					<th scope="col">{{ t('pipelinq', 'Scope') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Set') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Values') }}</th>
+					<th scope="col">{{ t('pipelinq', 'Status') }}</th>
+					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -116,7 +118,11 @@ export default {
 	},
 
 	computed: {
-		/** @return {boolean} Whether the add row has a scope, a name and a value. */
+		/**
+		 * @return {boolean} Whether the add row has a scope, a name and a value.
+		 *
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
+		 */
 		canSave() {
 			return [this.addForm.scope, this.addForm.name].every((v) => v.trim() !== '')
 				&& this.addForm.values.split(',').some((v) => v.trim() !== '')
@@ -128,7 +134,11 @@ export default {
 	},
 
 	methods: {
-		/** Read every set. */
+		/**
+		 * Read every set.
+		 *
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
+		 */
 		async fetchScales() {
 			this.loading = true
 			try {
@@ -144,6 +154,7 @@ export default {
 		/**
 		 * @param {string} scope The stored scope.
 		 * @return {string} `instance` in words, anything else as typed.
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
 		 */
 		scopeLabel(scope) {
 			return scope === 'instance' ? t('pipelinq', 'Whole instance') : scope
@@ -155,6 +166,7 @@ export default {
 		 *
 		 * @param {Array<{label: string}>} points The ladder.
 		 * @return {string}
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
 		 */
 		valuesLabel(points) {
 			const labels = (points || []).map((p) => p.label)
@@ -164,6 +176,11 @@ export default {
 			return labels.join(', ')
 		},
 
+		/**
+		 * Open an empty add row.
+		 *
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
+		 */
 		startAdding() {
 			this.error = ''
 			this.refusal = ''
@@ -171,7 +188,11 @@ export default {
 			this.adding = true
 		},
 
-		/** Add the set in the add row; it starts not active. */
+		/**
+		 * Add the set in the add row; it starts not active.
+		 *
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
+		 */
 		async saveNew() {
 			if (!this.canSave) return
 			this.saving = true
@@ -195,6 +216,7 @@ export default {
 		 * Activate or turn off a set. A refusal names the set to turn off first.
 		 *
 		 * @param {{id: string, name: string, scope: string, active: boolean}} scale The set.
+		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-estimation-scale-shall-be-administered-with-one-active-set-per-scope-req-prj-004
 		 */
 		async toggle(scale) {
 			this.saving = true
@@ -228,6 +250,11 @@ export default {
 	align-items: flex-end;
 	gap: 8px 12px;
 	margin-bottom: 12px;
+}
+
+.estimation-scales__add-actions {
+	display: flex;
+	gap: 8px;
 }
 
 .estimation-scales__add-field {
