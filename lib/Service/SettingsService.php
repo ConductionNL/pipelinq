@@ -31,6 +31,7 @@ use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Pipelinq\Service\Access\RegisterAccessSync;
 use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
 use OCA\Pipelinq\Service\Quote\QuoteSettings;
+use OCA\Pipelinq\Service\Note\NoteTemplates;
 use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -336,6 +337,9 @@ class SettingsService implements SettingsServiceInterface {
 		// The relationship types an admin configured on Algemeen > Relatietypen,
 		// as a JSON list; empty = the shipped types (relationship-types-admin).
 		RelationshipTypes::CONFIG_KEY => '',
+		// The note templates an admin configured on Algemeen > Notitiesjablonen,
+		// as a JSON list; empty = the shipped templates (note-templates-admin).
+		NoteTemplates::CONFIG_KEY => '',
 		// The quote settings on Algemeen > Offertes (quote-settings-admin):
 		// number format, days a quote holds, default VAT class, PDF folder.
 		QuoteSettings::FORMAT_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FORMAT_KEY],
@@ -498,6 +502,7 @@ class SettingsService implements SettingsServiceInterface {
 	public function updateSettings(array $data): array {
 		(new SettingsValueGuard())->refuse(data: $data);
 		$this->refuseMalformedRelationshipTypes(data: $data);
+		$this->refuseMalformedNoteTemplates(data: $data);
 		$this->refuseBrokenQuoteSettings(data: $data);
 		$this->refuseADropThresholdOutOfRange(data: $data);
 
@@ -571,6 +576,30 @@ class SettingsService implements SettingsServiceInterface {
 
 		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
 	}//end refuseMalformedRelationshipTypes()
+
+	/**
+	 * Refuse a note-template list that is not a JSON list of complete templates,
+	 * so the stored list stays as it was. An empty value (the shipped list) passes.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the list is malformed.
+	 *
+	 * @spec openspec/changes/note-templates-admin/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 */
+	private function refuseMalformedNoteTemplates(array $data): void {
+		if (isset($data[NoteTemplates::CONFIG_KEY]) === false || trim((string) $data[NoteTemplates::CONFIG_KEY]) === '') {
+			return;
+		}
+
+		if (NoteTemplates::isStorable(raw: (string) $data[NoteTemplates::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The note templates are not a list of templates with a name, a text and a known kind');
+	}//end refuseMalformedNoteTemplates()
 
 	/**
 	 * Refuse quote settings that would break quotes (a number format without
