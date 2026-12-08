@@ -32,15 +32,19 @@
 						{{ template.name }}
 					</th>
 					<td>{{ fillsText(template) }}</td>
-					<td class="task-templates__actions">
-						<NcButton
-							v-for="action in rowActions"
-							:key="action.id"
-							variant="tertiary"
-							:disabled="saving"
-							@click="action.run(template)">
-							{{ action.label }}
-						</NcButton>
+					<td>
+						<!-- The flex box sits inside the cell: a flex td drops out of
+						     the table layout and its border floats mid-row. -->
+						<div class="task-templates__actions">
+							<NcButton
+								v-for="action in rowActions"
+								:key="action.id"
+								variant="tertiary"
+								:disabled="saving"
+								@click="action.run(template)">
+								{{ action.label }}
+							</NcButton>
+						</div>
 					</td>
 				</tr>
 			</tbody>
@@ -460,10 +464,18 @@ export default {
 </script>
 
 <style scoped>
+/* The settings page around it sets white-space: nowrap; without wrapping a
+   long name or what a template fills in pushes the table past its card and
+   the Edit and Delete buttons end up outside it. */
 .task-templates__table {
 	width: 100%;
 	border-collapse: collapse;
 	margin-bottom: 16px;
+	white-space: normal;
+}
+
+.task-templates__table td {
+	overflow-wrap: anywhere;
 }
 
 .task-templates__table th,

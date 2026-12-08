@@ -19,11 +19,11 @@
 
 ## 3. Tests
 
-- [ ] 3.1 e2e spec from the scenarios: written, runs in nightly (not run here)
+- [x] 3.1 e2e spec from the scenarios: 4/4 green live (8/8 with --repeat-each=2), live lane
   - Files: tests/e2e/spec-coverage/task-templates-admin.spec.ts
 
 ## 4. Follow-ups (other repos first)
 
 - [ ] 4.1 Term "termijn 2 werkdagen": a relative deadline value in OpenRegister record templates, filled on apply in nextcloud-vue's create dialog
 - [ ] 4.2 "Gebruikt, 30 dagen" and the "0 keer, nog nodig?" label: the create dialog records which template a record started from (nextcloud-vue + OpenRegister), pipelinq counts per template
-- [ ] 4.3 Live check on the admin page against board PqAdmin Taaksjablonen (live lane): add a template, pick it on Plan a callback, delete it
+- [x] 4.3 Live check on the admin page against board PqAdmin Taaksjablonen (live lane): add a template, pick it on Plan a callback, delete it. Found live: the table overflowed its card (Edit/Delete outside it); fixed, with a fit check in the spec
