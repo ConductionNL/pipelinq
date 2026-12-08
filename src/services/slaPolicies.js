@@ -9,7 +9,7 @@
  * policy's history (lib/Service/Sla/SlaPolicyHistory.php).
  *
  * @module services/slaPolicies
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 
 /** Calendars whose durations count working time. */
@@ -23,7 +23,7 @@ export const DURATION_UNITS = ['minutes', 'hours', 'days', 'weeks']
  *
  * @param {string} iso The duration, e.g. PT4H, P1D, P4W.
  * @return {{amount: number, unit: string}|null} The parts, or null when it is not one unit.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function parseDuration(iso) {
 	const match = /^P(?:(\d+)W|(\d+)D|T(\d+)H|T(\d+)M)$/.exec(String(iso || ''))
@@ -41,7 +41,7 @@ export function parseDuration(iso) {
  * @param {number} amount A whole positive amount.
  * @param {string} unit One of DURATION_UNITS.
  * @return {string} The duration, e.g. PT32H.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function toDuration(amount, unit) {
 	const n = Math.round(Number(amount))
@@ -56,7 +56,7 @@ export function toDuration(amount, unit) {
  * @param {string} iso The duration.
  * @param {string} calendar The target's calendar.
  * @return {string} The words, or '' without a duration.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function durationLabel(iso, calendar) {
 	if (!iso) {
@@ -112,7 +112,7 @@ export const REACTION_KINDS = ['firstResponse', 'acknowledgement']
  *
  * @param {object} policy The policy.
  * @return {object|null} The target.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function reactionTarget(policy) {
 	return targetOf(policy, REACTION_KINDS)
@@ -123,7 +123,7 @@ export function reactionTarget(policy) {
  *
  * @param {object} policy The policy.
  * @return {object|null} The target.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function resolutionTarget(policy) {
 	return targetOf(policy, ['resolution'])
@@ -134,7 +134,7 @@ export function resolutionTarget(policy) {
  *
  * @param {string} notify The step's notify value.
  * @return {string} The label.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function notifyLabel(notify) {
 	const labels = {
@@ -167,7 +167,7 @@ function stepLabel(notify, triggerAt) {
  *
  * @param {Array} chain The policy's escalationChain.
  * @return {string} The words, or a dash without steps.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function escalationLabel(chain) {
 	const steps = (Array.isArray(chain) ? chain : []).filter((step) => step?.notify)
@@ -184,7 +184,7 @@ export function escalationLabel(chain) {
  * @param {object} policy The policy.
  * @param {{reaction: string, resolution: string}} durations The new durations.
  * @return {object} The changed policy.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function withDurations(policy, durations) {
 	const copy = JSON.parse(JSON.stringify(policy || {}))
@@ -232,7 +232,7 @@ function comparable(policy) {
  * @param {object} before The stored policy.
  * @param {object} after The changed policy.
  * @return {Array<{field: string, from: string, to: string}>} The changes.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
  */
 export function policyChanges(before, after) {
 	const changes = []
@@ -282,7 +282,7 @@ function fieldLabel(field) {
  * @param {{field: string, from: string, to: string}} change The change.
  * @param {string} calendar The calendar its durations count in.
  * @return {string} The words.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function changeLabel(change, calendar) {
 	if (change.field === 'name') {
@@ -324,7 +324,7 @@ export function changeLabel(change, calendar) {
  * @param {Array} changes The changes.
  * @param {string} calendar The calendar its durations count in.
  * @return {string} The line.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function changeSummary(name, changes, calendar) {
 	const words = (Array.isArray(changes) ? changes : []).map((change) => changeLabel(change, calendar))
@@ -339,7 +339,7 @@ export function changeSummary(name, changes, calendar) {
  *
  * @param {Array} policies The policies.
  * @return {Array<{key: string, at: string, actorName: string, justification: string, summary: string}>} The entries.
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 export function historyEntries(policies) {
 	const entries = []

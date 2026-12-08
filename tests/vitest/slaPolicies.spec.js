@@ -5,7 +5,7 @@
  * The SLA policies in words (board PqAdmin, SLA-beleid) and the changes
  * between two versions of a policy, as the server records them.
  *
- * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-an-admin-keeps-the-sla-policies-on-the-admin-page
  */
 
 import { describe, expect, it, vi } from 'vitest'

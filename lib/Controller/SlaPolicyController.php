@@ -270,7 +270,7 @@ class SlaPolicyController extends Controller {
 	 *
 	 * @return array<string, mixed> The policy to save.
 	 *
-	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
 	private function withHistory(SlaPolicyChange $change, array $before): array {
 		$actor = $this->userSession->getUser();
