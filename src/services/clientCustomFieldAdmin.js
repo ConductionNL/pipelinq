@@ -10,6 +10,8 @@
  * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
+import { generateUrl } from '@nextcloud/router'
+
 /**
  * The types, in the board's order, with their English labels.
  *
@@ -130,4 +132,17 @@ export function formOf(field) {
 		maxLength: field.maxLength ? String(field.maxLength) : '',
 		options: Array.isArray(field.options) ? field.options.join(', ') : '',
 	}
+}
+
+/**
+ * The address of the fields, of one field, or of one field's usage.
+ *
+ * @param {string} [key] A field's key.
+ * @param {string} [suffix] 'usage' for the count of clients with a value.
+ * @return {string}
+ * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ */
+export function fieldsUrl(key = '', suffix = '') {
+	const path = ['/apps/pipelinq/api/settings/client-fields', key && '{key}', suffix].filter(Boolean).join('/')
+	return generateUrl(path, { key })
 }

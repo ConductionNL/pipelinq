@@ -125,18 +125,14 @@
 				</NcButton>
 			</div>
 		</div>
-
 	</CnSettingsSection>
 </template>
 
 <script>
 import { CnSettingsSection } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
-import { FIELD_TYPES, fieldProblem, fieldToSave, formOf } from '../../services/clientCustomFieldAdmin.js'
-
-const BASE = '/apps/pipelinq/api/settings/client-fields'
+import { FIELD_TYPES, fieldProblem, fieldsUrl, fieldToSave, formOf } from '../../services/clientCustomFieldAdmin.js'
 
 /**
  * The custom client fields an admin keeps (board PqAdmin, Eigen klantvelden).
@@ -217,7 +213,7 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const { data } = await axios.get(generateUrl(BASE))
+				const { data } = await axios.get(fieldsUrl())
 				this.fields = Array.isArray(data?.fields) ? data.fields : []
 			} catch (e) {
 				this.error = this.errorOf(e)
@@ -336,9 +332,9 @@ export default {
 			try {
 				const body = fieldToSave(this.form)
 				if (this.editing) {
-					await axios.put(generateUrl(`${BASE}/{key}`, { key: this.editing }), body)
+					await axios.put(fieldsUrl(this.editing), body)
 				} else {
-					await axios.post(generateUrl(BASE), body)
+					await axios.post(fieldsUrl(), body)
 				}
 				this.message = t('pipelinq', 'Field "{label}" saved in the client schema.', { label: body.label })
 				this.editing = null
@@ -362,7 +358,7 @@ export default {
 			this.removing = { field, count: null }
 			this.error = ''
 			try {
-				const { data } = await axios.get(generateUrl(`${BASE}/{key}/usage`, { key: field.key }))
+				const { data } = await axios.get(fieldsUrl(field.key, 'usage'))
 				if (this.removing?.field.key === field.key) {
 					this.removing = { field, count: Number(data?.count ?? 0) }
 				}
@@ -383,7 +379,7 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await axios.delete(generateUrl(`${BASE}/{key}`, { key: field.key }))
+				await axios.delete(fieldsUrl(field.key))
 				this.message = t('pipelinq', 'Field "{label}" deleted. Its values are being cleared.', { label: field.label })
 				this.removing = null
 				if (this.editing === field.key) {

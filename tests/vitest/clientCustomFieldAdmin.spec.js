@@ -8,8 +8,12 @@
  * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
-import { describe, expect, it } from 'vitest'
-import { fieldProblem, fieldToSave, formOf, keyOf, optionsOf } from '../../src/services/clientCustomFieldAdmin.js'
+import { describe, expect, it, vi } from 'vitest'
+import { fieldProblem, fieldsUrl, fieldToSave, formOf, keyOf, optionsOf } from '../../src/services/clientCustomFieldAdmin.js'
+
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
+}))
 
 describe('clientCustomFieldAdmin', () => {
 	it('makes the same keys as the server', () => {
@@ -48,5 +52,11 @@ describe('clientCustomFieldAdmin', () => {
 		expect(formOf({ key: 'n', label: 'Niveau', type: 'choice', options: ['A', 'B'] }))
 			.toEqual({ label: 'Niveau', type: 'choice', maxLength: '', options: 'A, B' })
 		expect(formOf({ key: 'c', label: 'C', type: 'text', maxLength: 50 }).maxLength).toBe('50')
+	})
+
+	it('names the addresses', () => {
+		expect(fieldsUrl()).toBe('/apps/pipelinq/api/settings/client-fields')
+		expect(fieldsUrl('oudId')).toBe('/apps/pipelinq/api/settings/client-fields/oudId')
+		expect(fieldsUrl('oudId', 'usage')).toBe('/apps/pipelinq/api/settings/client-fields/oudId/usage')
 	})
 })
