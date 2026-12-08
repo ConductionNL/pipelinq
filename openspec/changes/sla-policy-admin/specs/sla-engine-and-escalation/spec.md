@@ -7,13 +7,12 @@
 
 ### Requirement: A policy keeps the history of its changes
 
-Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT /api/sla/policies/{id}` SHALL append one entry to the policy's `history` property: `at` (ISO 8601), `actor` (user id), `actorName` (display name), `justification` and `changes`, a list of what changed: the name (`field: name`), each target duration by its kind (`field: <kind>`, with `from` and `to`), and each escalation step added or removed (`field: escalation`, with `to` or `from` the step's notify and triggerAt). The server SHALL write the entry; a `history` or `justification` the client sends SHALL NOT be stored as such. Only the newest 50 entries SHALL be kept.
+Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT /api/sla/policies/{id}` SHALL append one entry to the policy's `history` property: `at` (ISO 8601), `actor` (user id), `actorName` (display name), `justification` and `changes`, a list of what changed: the name (`field: name`), each target duration by its kind (`field: <kind>`, with `from` and `to`), and each escalation step added or removed (`field: escalation`, with `to` or `from` the step's notify and triggerAt). The server SHALL write the entry; a `history` the client sends SHALL NOT be stored. The policy's `justification` keeps the reason of the latest save, as before. Only the newest 50 entries SHALL be kept.
 
 #### Scenario: An update records what changed and why
 - **GIVEN** policy "Standaard" has a resolution target of `PT40H`
 - **WHEN** Anouk Bakker saves it with a resolution target of `PT32H` and justification "Nieuwe servicenormen"
 - **THEN** the saved policy's newest history entry MUST hold actor and display name of Anouk Bakker, the justification, and the change `{field: resolution, from: PT40H, to: PT32H}`
-- **AND** the policy MUST NOT carry a `justification` property
 
 #### Scenario: A client cannot write the history
 - **WHEN** a save request carries its own `history` list

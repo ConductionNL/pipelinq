@@ -31,12 +31,15 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\Sla\SlaPolicyChange;
+use OCA\Pipelinq\Service\Sla\SlaPolicyHistory;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -106,7 +109,7 @@ class SlaPolicyController extends Controller {
 		try {
 			$objectService = $this->container->get(ObjectService::class);
 			$saved = $objectService->saveObject(
-				object: $payload,
+				object: $this->withHistory(payload: $payload, before: []),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			);
 			$this->auditLog(change: new SlaPolicyChange(payload: $payload, register: $register, schema: $schema), existing: null);
@@ -178,7 +181,7 @@ class SlaPolicyController extends Controller {
 			$existing = $this->findExistingPolicy(objectService: $objectService, change: $change);
 
 			$saved = $objectService->saveObject(
-				object: $change->payload,
+				object: $this->withHistory(payload: $change->payload, before: ($this->policyData(existing: $existing) ?? [])),
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $change->register, schema: $change->schema), uuid: $change->id)
 			);
 			$this->auditLog(change: $change, existing: $existing);
@@ -236,16 +239,63 @@ class SlaPolicyController extends Controller {
 			$actorId = $actor->getUID();
 		}
 
-		$before = null;
-		if ($existing !== null) {
-			$before = (array)$existing;
-			if (method_exists($existing, 'getObject') === true) {
-				$before = $existing->getObject();
-			}
+		$context = $change->auditContext(actorId: $actorId, before: $this->policyData(existing: $existing));
+		$this->logger->info('SlaPolicyController: policy audited', $context);
+	}//end auditLog()
+
+	/**
+	 * The stored policy's data, or null when there is none.
+	 *
+	 * @param mixed $existing The stored policy object (or null).
+	 *
+	 * @return array<string, mixed>|null The policy data.
+	 */
+	private function policyData($existing): array|null {
+		if ($existing === null) {
+			return null;
 		}
 
-		$this->logger->info('SlaPolicyController: policy audited', $change->auditContext(actorId: $actorId, before: $before));
-	}//end auditLog()
+		$before = (array)$existing;
+		if (method_exists($existing, 'getObject') === true) {
+			$before = (array)$existing->getObject();
+		}
+
+		return $before;
+	}//end policyData()
+
+	/**
+	 * The payload to store: the submitted policy with the stored history plus
+	 * one entry for this save; a history the client sent is ignored.
+	 *
+	 * @param array<string, mixed> $payload The submitted policy.
+	 * @param array<string, mixed> $before  The stored policy, or [] for a new one.
+	 *
+	 * @return array<string, mixed> The policy to save.
+	 *
+	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 */
+	private function withHistory(array $payload, array $before): array {
+		unset($payload['history']);
+
+		$actorId = 'system';
+		$actorName = 'system';
+		$actor = $this->userSession->getUser();
+		if ($actor !== null) {
+			$actorId = $actor->getUID();
+			$actorName = $actor->getDisplayName();
+		}
+
+		$payload['history'] = SlaPolicyHistory::append(
+			before: $before,
+			after: $payload,
+			at: (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			actor: $actorId,
+			actorName: $actorName,
+			justification: (string)($payload['justification'] ?? ''),
+		);
+
+		return $payload;
+	}//end withHistory()
 
 	/**
 	 * Normalise an OR result to an array for JSON serialisation.

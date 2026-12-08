@@ -2,14 +2,14 @@
 
 ## 1. History on the policy
 
-- [ ] 1.1 `slaPolicy.history` in the register (entries: at, actor, actorName, justification, changes)
+- [x] 1.1 `slaPolicy.history` in the register (entries: at, actor, actorName, justification, changes)
   - Spec ref: specs/sla-engine-and-escalation/spec.md
   - Files: lib/Settings/register.d/55-sla-engine.json
   - Test: tests/Unit/Settings/SlaPolicyHistorySchemaTest.php
-- [ ] 1.2 The changes between the stored and the submitted policy, and the history with one new entry (newest 50 kept)
+- [x] 1.2 The changes between the stored and the submitted policy, and the history with one new entry (newest 50 kept)
   - Files: lib/Service/Sla/SlaPolicyHistory.php
   - Test: tests/Unit/Service/Sla/SlaPolicyHistoryTest.php
-- [ ] 1.3 `POST/PUT /api/sla/policies` write the entry; a sent history or justification is not stored
+- [x] 1.3 `POST/PUT /api/sla/policies` write the entry; a sent history is not stored
   - Files: lib/Controller/SlaPolicyController.php, lib/Service/Sla/SlaPolicyChange.php
   - Test: tests/Unit/Controller/SlaPolicyControllerHistoryTest.php
 

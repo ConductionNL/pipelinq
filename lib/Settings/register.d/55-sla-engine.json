@@ -20,7 +20,7 @@
         "slug": "slaPolicy",
         "title": "SLA Policy",
         "icon": "ClockAlertOutline",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "summary": "A Service Level Agreement policy: tier-scoped response/resolution targets and escalation chain.",
         "description": "Defines SLA targets (acknowledgement, first-response, resolution) and escalation chain for one or more tracked object types. Resolved at object-creation time and snapshot onto the object via slaStatus (policy immutability per object).",
         "@type": "Thing",
@@ -230,6 +230,62 @@
             "type": "string",
             "description": "Required reason for policy creation or edit (audit field, REQ-009).",
             "title": "Justification"
+          },
+          "history": {
+            "type": "array",
+            "title": "History",
+            "description": "The changes made to this policy, newest last: when, who, why and what changed. Written by the server on every save through the SLA policy API; the newest 50 are kept.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "At",
+                  "description": "When the change was saved."
+                },
+                "actor": {
+                  "type": "string",
+                  "title": "Actor",
+                  "description": "User id of who saved the change."
+                },
+                "actorName": {
+                  "type": "string",
+                  "title": "Actor name",
+                  "description": "Display name of who saved the change, as it was then."
+                },
+                "justification": {
+                  "type": "string",
+                  "title": "Justification",
+                  "description": "The reason given for the change."
+                },
+                "changes": {
+                  "type": "array",
+                  "title": "Changes",
+                  "description": "What changed: name, a target duration by its kind, or an escalation step added or removed.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "title": "Field",
+                        "description": "name, acknowledgement, firstResponse, resolution, callback or escalation."
+                      },
+                      "from": {
+                        "type": "string",
+                        "title": "From",
+                        "description": "The value before; empty when added."
+                      },
+                      "to": {
+                        "type": "string",
+                        "title": "To",
+                        "description": "The value after; empty when removed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "status": {
             "type": "string",

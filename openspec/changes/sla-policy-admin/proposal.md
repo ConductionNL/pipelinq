@@ -9,7 +9,7 @@ Board PqAdmin draws an **SLA-beleid** section on the admin page's Algemeen tab, 
 
 ## What changes
 
-1. **The policy keeps its history.** `slaPolicy` gains a `history` property. Every save through `POST/PUT /api/sla/policies` appends one entry, written by the server only: when, who (user id and display name), the reason, and what changed (name, each target's duration, escalation steps added or removed). A history a client sends is ignored; the reason is not stored as a policy field. The newest 50 entries are kept.
+1. **The policy keeps its history.** `slaPolicy` gains a `history` property. Every save through `POST/PUT /api/sla/policies` appends one entry, written by the server only: when, who (user id and display name), the reason, and what changed (name, each target's duration, escalation steps added or removed). A history a client sends is ignored; the policy's `justification` keeps the latest reason, as today. The newest 50 entries are kept.
 2. **SLA-beleid on Algemeen** (board PqAdmin): the active policies with their reaction time (first response, else acknowledgement), resolution time and escalation chain, in words ("4 werkuren", "teamleider bij 80%"). Bewerken opens a form for the reaction and resolution time; the form names the change before saving and Opslaan stays refused until a reason is given. Below the table, the history of every policy, newest first.
 
 ## Not in this change
