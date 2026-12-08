@@ -73,7 +73,7 @@ final class SlaPolicyChange {
 	 *
 	 * @return array<string, mixed> The policy to save.
 	 *
-	 * @spec openspec/changes/sla-policy-admin/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-a-policy-keeps-the-history-of-its-changes
 	 */
 	public function withHistory(array $before, string $actorId, string $actorName): array {
 		$policy = $this->payload;

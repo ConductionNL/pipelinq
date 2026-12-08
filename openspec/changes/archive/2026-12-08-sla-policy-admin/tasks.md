@@ -21,4 +21,7 @@
 
 ## 3. Live
 
-- [ ] 3.1 Live check on the admin page against board PqAdmin SLA-beleid (live lane)
+- [x] 3.1 Live check on the admin page against board PqAdmin SLA-beleid (live lane)
+  - Checked 8 Dec 2026 on a sandbox Nextcloud 34.0.6 + PostgreSQL 16, pipelinq development 805af215, OpenRegister main, in Dutch: the policies in words (Urgent: 1 werkuur, 8 werkuren, teamleider bij 50%, manager bij 80%), the section between Schattingsschalen and Feestdagenkalender, "Je wijzigt Standaard: oplossing van 40 naar 32 werkuren.", Opslaan without a reason sends nothing and says "Een reden is verplicht om het SLA-beleid te wijzigen", a saved change heads the history with date, who, change and reason and survives a reload (17/17 checks).
+  - Fixed on the way: the table ran under the Feestdagenkalender card so no Bewerken button could be clicked (it now wraps, and scrolls inside its own card when the column is too narrow); a first save read "hernoemd van {from}" (now "aangemaakt"); a change in one unit names it once ("van 40 naar 32 werkuren", as the board); the history heading was larger than the section title.
+  - Test: tests/e2e/sla-policy-admin.spec.ts

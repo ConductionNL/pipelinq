@@ -660,6 +660,7 @@
         "callback": "terugbellen",
         "customer": "klant",
         "minutes": "minuten",
+        "created": "aangemaakt",
         "resolution": "oplossing",
         "Give the field a label of at most 80 characters with at least one letter.": "Geef het veld een label van hoogstens 80 tekens met minstens één letter.",
         "Choose a type: text, choice, date or number.": "Kies een type: tekst, keuzelijst, datum of getal.",
