@@ -11306,7 +11306,9 @@ OC.L10N.register(
         "Give the template a text.": "Geef het sjabloon een tekst.",
         "A template with that name already exists.": "Er bestaat al een sjabloon met die naam.",
         "Delete the note template \"{name}\"?": "Notitiesjabloon \"{name}\" verwijderen?",
-        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen."
+        "The note templates could not be saved.": "De notitiesjablonen konden niet worden opgeslagen.",
+        "The term follows from the kind: a request is answered within {term}, so by {date}.": "De termijn volgt uit de soort: een verzoek wordt binnen {term} beantwoord, dus uiterlijk {date}.",
+        "A conversation is also saved as a contact moment on this ticket.": "Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )
