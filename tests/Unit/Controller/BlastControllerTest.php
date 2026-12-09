@@ -29,9 +29,11 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Controller\BlastController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\ArticleService;
@@ -122,6 +124,31 @@ class BlastControllerTest extends TestCase {
 				$data['@self'] = ['id' => $uuid, 'register' => $register, 'schema' => $schema];
 				$this->store[$uuid] = $data;
 			}//end seed()
+
+			/**
+			 * Store one row, keyed by its uuid, and answer it as an entity.
+			 *
+			 * @param array<string, mixed>|ObjectEntity                            $object        The row.
+			 * @param ObjectSaveOptions|PublishedObjectSaveOptions                 $options       The options.
+			 * @param bool                                                         $_rbac         Unused.
+			 * @param bool                                                         $_multitenancy Unused.
+			 *
+			 * @return ObjectEntityInterface
+			 */
+			public function saveObject(
+				array|ObjectEntity $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ObjectEntityInterface {
+				$uuid = (string)($options->uuid ?? 'new-' . count($this->store));
+				$this->store[$uuid] = (array)$object;
+				$entity = new ObjectEntity();
+				$entity->setUuid($uuid);
+				$entity->setObject((array)$object);
+
+				return $entity;
+			}//end saveObject()
 
 			/**
 			 * Read one row.
@@ -258,11 +285,12 @@ class BlastControllerTest extends TestCase {
 	/**
 	 * Build the controller under test.
 	 *
-	 * @param bool $privileged Whether the caller holds CRM rights.
+	 * @param bool                 $privileged Whether the caller holds CRM rights.
+	 * @param array<string, mixed> $params     The request parameters.
 	 *
 	 * @return BlastController
 	 */
-	private function buildController(bool $privileged = true): BlastController {
+	private function buildController(bool $privileged = true, array $params = []): BlastController {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id): object {
@@ -313,8 +341,13 @@ class BlastControllerTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1788516000);
 
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($params[$key] ?? $default)
+		);
+
 		return new BlastController(
-			request: $this->createMock(IRequest::class),
+			request: $request,
 			blastService: $blastService,
 			attributionService: $attributionService,
 			userSession: $this->userSession,
@@ -702,4 +735,50 @@ class BlastControllerTest extends TestCase {
 		$this->assertSame(1, $response->getData()['dealCount']);
 		$this->assertSame(100.0, $response->getData()['attributedValue']);
 	}//end testAttributionExcludesSoftDeletedLinks()
+	/**
+	 * show and update: an unknown Blast is a generic 404, an unprivileged caller is refused,
+	 * an empty name is a 400, and an incomplete create body is a 400 with the reason.
+	 *
+	 * @return void
+	 */
+	public function testShowUpdateAndCreateRefusals(): void {
+		$this->signIn();
+		$before = $this->objects->store;
+
+		$show = $this->buildController()->show(id: 'ghost');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $show->getStatus());
+		$this->assertSame(expected: ['error' => 'Not found'], actual: $show->getData());
+
+		$forbidden = $this->buildController(privileged: false)->update(id: 'blast-1');
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $forbidden->getStatus());
+
+		$noName = $this->buildController()->update(id: 'blast-1');
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $noName->getStatus());
+		$this->assertSame(expected: ['error' => 'Invalid name'], actual: $noName->getData());
+
+		$create = $this->buildController()->create();
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $create->getStatus());
+		$this->assertIsString(actual: $create->getData()['error']);
+		$this->assertSame(expected: $before, actual: $this->objects->store);
+	}//end testShowUpdateAndCreateRefusals()
+	/**
+	 * show answers a seeded Blast; update renames it, and an unknown Blast is a 404.
+	 *
+	 * @return void
+	 */
+	public function testShowAndRenameASeededBlast(): void {
+		$this->signIn();
+		$this->objects->seed('blast-1', 'pipelinq', 'blast', ['name' => 'June newsletter', 'status' => 'draft']);
+
+		$show = $this->buildController()->show(id: 'blast-1');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $show->getStatus());
+		$this->assertSame(expected: 'June newsletter', actual: $show->getData()['name']);
+
+		$ghost = $this->buildController(params: ['name' => 'Renamed'])->update(id: 'ghost');
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $ghost->getStatus());
+
+		$renamed = $this->buildController(params: ['name' => '  July newsletter '])->update(id: 'blast-1');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $renamed->getStatus());
+		$this->assertSame(expected: 'July newsletter', actual: $renamed->getData()['name']);
+	}//end testShowAndRenameASeededBlast()
 }//end class
