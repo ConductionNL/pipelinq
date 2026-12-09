@@ -223,4 +223,16 @@ class InitializeSettingsTest extends TestCase {
 
 		return new InitializeSettings($apps, $container, $logger);
 	}//end step()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testItNamesWhatItDoes(): void {
+		$this->assertSame(
+			'Initialize Pipelinq register and schemas via ConfigurationService',
+			$this->step(installed: [], failing: [])->getName()
+		);
+	}//end testItNamesWhatItDoes()
 }//end class

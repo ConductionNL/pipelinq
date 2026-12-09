@@ -853,4 +853,25 @@ class BookingAdminControllerTest extends TestCase {
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
 		$this->assertSame([], $this->objects->saves);
 	}//end testConfirmDepositRequiresAuthentication()
+
+	/**
+	 * A lookup's not-found, raised as is or wrapped by the booking service, answers 404.
+	 *
+	 * @return void
+	 */
+	public function testANotFoundBookingAnswers404WhetherWrappedOrNot(): void {
+		$this->signIn();
+		$notFound = new \OCP\AppFramework\Db\DoesNotExistException('no row');
+		$this->bookings = $this->createMock(BookingService::class);
+		$this->bookings->method('completeBooking')->willReturnOnConsecutiveCalls(
+			$this->throwException($notFound),
+			$this->throwException(new \RuntimeException('lookup failed', 0, $notFound))
+		);
+
+		foreach (['direct', 'wrapped'] as $case) {
+			$response = $this->buildController()->markCompleted(id: 'bk-gone');
+			$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus(), $case);
+			$this->assertSame(['error' => 'Booking not found'], $response->getData(), $case);
+		}
+	}//end testANotFoundBookingAnswers404WhetherWrappedOrNot()
 }//end class

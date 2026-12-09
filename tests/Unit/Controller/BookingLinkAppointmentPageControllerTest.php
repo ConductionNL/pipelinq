@@ -221,6 +221,23 @@ class BookingLinkAppointmentPageControllerTest extends TestCase {
 	}//end testARefusedChangeSaysWhy()
 
 	/**
+	 * An unknown action on an unknown appointment answers the invalid page, and nothing is cancelled.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownActionOnAnUnknownAppointmentIsInvalid(): void {
+		$controller = $this->controller();
+		$this->appointments->expects($this->never())->method('cancel');
+		$this->appointments->method('find')->willReturn(['state' => BookingLinkAppointments::UNKNOWN_LINK]);
+
+		$this->posted = ['do' => 'delete-everything'];
+		$response = $controller->change(token: 'bad', ref: self::REF);
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: 'invalid', actual: $response->getParams()['state']);
+	}//end testAnUnknownActionOnAnUnknownAppointmentIsInvalid()
+
+	/**
 	 * Both steps are public, rate limited and brute-force protected.
 	 *
 	 * @return void

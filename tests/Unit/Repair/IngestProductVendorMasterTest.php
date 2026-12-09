@@ -449,4 +449,65 @@ class IngestProductVendorMasterTest extends TestCase {
 
 		$this->assertSame(expected: ['products' => [], 'vendors' => []], actual: $maps);
 	}//end testAThrowingSupplierConfigReadIsLoggedAndSkipsTheVendor()
+
+	/**
+	 * A new supplier carries the vendor's payment term and lead time.
+	 *
+	 * @return void
+	 */
+	public function testANewSupplierCarriesPaymentTermAndLeadTime(): void {
+		$os = new FakeIngestObjectService();
+		$repair = $this->makeRepair($os);
+
+		$repair->ingest(
+			[
+				'products' => [],
+				'vendors' => [['ref' => 'v-1', 'id' => 'v-1', 'name' => 'Acme', 'kvkNumber' => '12345678', 'paymentTermDays' => '30', 'leadTimeDays' => '5']],
+			]
+		);
+
+		$suppliers = array_values(array_filter($os->store, static fn ($o) => isset($o['displayName'])));
+		$this->assertCount(1, $suppliers);
+		$this->assertSame(['paymentTermDays' => 30], $suppliers[0]['termsOfTrade']);
+		$this->assertSame(5, $suppliers[0]['leadTimeDays']);
+		$this->assertSame('goods', $suppliers[0]['category']);
+	}//end testANewSupplierCarriesPaymentTermAndLeadTime()
+
+	/**
+	 * A contacts manager that cannot be had is logged as a failed resolution, and the vendor as unresolved.
+	 *
+	 * @return void
+	 */
+	public function testAFailingContactsLookupIsLogged(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string
+				=> (['register' => 'reg-1', 'supplier_schema' => 'supp-schema'][$key] ?? $default)
+		);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) {
+				if ($id === 'OCP\Contacts\IManager') {
+					throw new \RuntimeException('contacts down');
+				}
+
+				return new FakeIngestObjectService();
+			}
+		);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('PVM ingest: contact resolution failed', ['exception' => 'contacts down']);
+		$logger->expects($this->atLeastOnce())->method('warning')
+			->with('PVM ingest: could not resolve/create contact', ['vendor' => 'Acme']);
+
+		$repair = new IngestProductVendorMaster(
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			appConfig: $appConfig,
+			contactVcardService: $this->createMock(originalClassName: ContactVcardService::class),
+			container: $container,
+			logger: $logger,
+		);
+
+		$repair->ingest(export: ['vendors' => [['ref' => 'v-1', 'name' => 'Acme']]]);
+	}//end testAFailingContactsLookupIsLogged()
 }//end class
