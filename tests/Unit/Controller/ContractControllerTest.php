@@ -363,11 +363,13 @@ class ContractControllerTest extends TestCase {
 	/**
 	 * Build the controller against the given object store.
 	 *
-	 * @param object $store The ObjectService double.
+	 * @param object                     $store  The ObjectService double.
+	 * @param array<string, string>|null $config The app config, or the configured register and schema.
 	 *
 	 * @return ContractController
 	 */
-	private function buildController(object $store): ContractController {
+	private function buildController(object $store, ?array $config = null): ContractController {
+		$config ??= ['register' => 'pipelinq', 'contract_schema' => 'salesContract'];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($store): object {
@@ -381,9 +383,8 @@ class ContractControllerTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
-				$map = ['register' => 'pipelinq', 'contract_schema' => 'salesContract'];
-				return ($map[$key] ?? $default);
+			static function (string $app, string $key, string $default = '') use ($config): string {
+				return ($config[$key] ?? $default);
 			}
 		);
 
@@ -637,4 +638,67 @@ class ContractControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testFiguresRequireAuthentication()
+
+	/**
+	 * A contract that does not exist is not found.
+	 *
+	 * @return void
+	 */
+	public function testFiguresOfAMissingContractAreNotFound(): void {
+		$this->signIn();
+
+		$response = $this->buildController($this->objects)->figures(id: 'c-missing');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testFiguresOfAMissingContractAreNotFound()
+
+	/**
+	 * Without a configured contract schema nothing is read and the contract is not found.
+	 *
+	 * @return void
+	 */
+	public function testFiguresWithoutAConfiguredSchemaAreNotFound(): void {
+		$this->signIn();
+		$this->objects->seed('c-9', 'salesContract', ['status' => 'active', 'ownerId' => 'owner-1']);
+
+		$response = $this->buildController($this->objects, ['register' => 'pipelinq'])->figures(id: 'c-9');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testFiguresWithoutAConfiguredSchemaAreNotFound()
+
+	/**
+	 * A contract the store answers as an entity is serialised before it is read.
+	 *
+	 * @return void
+	 */
+	public function testFiguresReadAContractEntity(): void {
+		$this->signIn();
+		$store = new class {
+			/**
+			 * Answer every contract as an entity.
+			 *
+			 * @param int|string             $id      The contract id.
+			 * @param ObjectFindOptions|null $options The find options.
+			 *
+			 * @return object The entity.
+			 */
+			public function find(int|string $id, ?ObjectFindOptions $options = null): object {
+				return new class {
+					/**
+					 * The contract.
+					 *
+					 * @return array<string, mixed>
+					 */
+					public function jsonSerialize(): array {
+						return ['id' => 'c-9', 'status' => 'active', 'ownerId' => 'owner-1', 'billingInterval' => 'monthly', 'valuePerInterval' => 250];
+					}
+				};
+			}
+		};
+
+		$response = $this->buildController($store)->figures(id: 'c-9');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(250.0, $response->getData()['monthlyValue']);
+	}//end testFiguresReadAContractEntity()
 }//end class

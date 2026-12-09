@@ -43,6 +43,7 @@ class LeadLineVariantCheckTest extends TestCase {
 			],
 		],
 		'p-plain' => ['id' => 'p-plain', 'name' => 'Koffie'],
+		'p-broken' => ['id' => 'p-broken', 'name' => 'Thee', 'variants' => 'WS-S'],
 	];
 
 	/**
@@ -96,6 +97,18 @@ class LeadLineVariantCheckTest extends TestCase {
 			actual: $this->check()->refusal(line: ['product' => 'p-plain', 'variantSku' => 'K-1'])
 		);
 	}//end testACodeOnAProductWithoutVariantsIsRefused()
+
+	/**
+	 * Variants that are not a list hold no code, so the code is refused.
+	 *
+	 * @return void
+	 */
+	public function testACodeOnMalformedVariantsIsRefused(): void {
+		$this->assertSame(
+			expected: 'This product has no variant with the code WS-S',
+			actual: $this->check()->refusal(line: ['product' => 'p-broken', 'variantSku' => 'WS-S'])
+		);
+	}//end testACodeOnMalformedVariantsIsRefused()
 
 	/**
 	 * No code, a blank code, no product, an unreadable product and a code that is not text pass.

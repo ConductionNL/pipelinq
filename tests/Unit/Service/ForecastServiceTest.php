@@ -119,4 +119,45 @@ class ForecastServiceTest extends TestCase {
 		$this->assertEqualsWithDelta(0.8875, $this->service->computeTrailingQuartersAccuracy([0.92, 0.88, 0.85, 0.90]), 0.0001);
 		$this->assertSame(0.0, $this->service->computeTrailingQuartersAccuracy([0.92, 0.88, 0.85]));
 	}//end testTrailingQuartersAverage()
+
+	/**
+	 * A score between the amber and green thresholds, the amber one included, is amber.
+	 *
+	 * @return void
+	 */
+	public function testAccuracyAmber(): void {
+		$this->assertSame('amber', $this->service->accuracyBand(0.80));
+		$this->assertSame('amber', $this->service->accuracyBand(0.75));
+		$this->assertSame('amber', $this->service->accuracyBand(0.90));
+	}//end testAccuracyAmber()
+
+	/**
+	 * Without a configured register the roll-up reads nothing and is all zeroes.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRollUpReadsNothing(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $a, string $k, string $d = ''): string => $d
+		);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+
+		$service = new ForecastService(
+			appConfig: $appConfig,
+			quotaService: $this->createMock(QuotaService::class),
+			rollup: new ForecastRollupService(exchangeRate: new ExchangeRateService(appConfig: $appConfig)),
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: $objects,
+		);
+
+		$rollUp = $service->computeRollUp(ownerId: 'rep-1', periodId: '2026-Q4', level: 'rep');
+
+		$this->assertSame('rep-1', $rollUp['owner_id']);
+		$this->assertSame(0.0, $rollUp['commit']);
+		$this->assertNull($rollUp['commit_override_id']);
+		$this->assertSame([], $rollUp['deal_snapshot_ids']);
+		$this->assertFalse($rollUp['partial']);
+	}//end testAnUnconfiguredRollUpReadsNothing()
 }//end class

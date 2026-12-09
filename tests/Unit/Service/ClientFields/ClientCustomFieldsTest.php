@@ -133,4 +133,20 @@ final class ClientCustomFieldsTest extends TestCase {
 			actual: $rules->fromStored(stored: $stored)
 		);
 	}//end testTheStoredListKeepsItsKeys()
+
+	/**
+	 * Options come from a comma list or an array, trimmed and without empties;
+	 * anything else gives none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 */
+	public function testTheOptions(): void {
+		$rules = new ClientCustomFields();
+		$this->assertSame(expected: ['Goud', 'Zilver'], actual: $rules->options(value: ' Goud, ,Zilver '));
+		$this->assertSame(expected: ['A', '1'], actual: $rules->options(value: ['A', '', 1]));
+		$this->assertSame(expected: [], actual: $rules->options(value: 42));
+		$this->assertSame(expected: [], actual: $rules->options(value: null));
+	}//end testTheOptions()
 }//end class

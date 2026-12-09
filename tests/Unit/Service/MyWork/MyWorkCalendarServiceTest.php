@@ -225,6 +225,39 @@ class MyWorkCalendarServiceTest extends TestCase {
 	}//end testAMeetingInTheShapeNextcloudReturns()
 
 	/**
+	 * A start or end that is not a date-time is passed on as its text, and a
+	 * title that is no scalar becomes empty.
+	 *
+	 * @return void
+	 */
+	public function testTextualMomentsAndAnObjectTitle(): void {
+		$service = $this->service(
+			calendars: [['personal', false]],
+			results: [
+				[
+					'objects' => [
+						[
+							'UID' => ['e3', []],
+							'SUMMARY' => [[new \stdClass(), []]],
+							'DTSTART' => ['20261126T130000Z', []],
+							'DESCRIPTION' => ['Zie /apps/pipelinq/clients/' . self::CLIENT, []],
+						],
+					],
+					'calendar-key' => '1',
+					'calendar-uri' => 'personal',
+				],
+			],
+			records: [self::CLIENT => ['name' => 'Bakkerij De Jong']]
+		);
+
+		$meetings = $service->upcoming(userId: 'daan');
+		$this->assertCount(expectedCount: 1, haystack: $meetings);
+		$this->assertSame(expected: '', actual: $meetings[0]['title']);
+		$this->assertSame(expected: '20261126T130000Z', actual: $meetings[0]['startsAt']);
+		$this->assertSame(expected: '', actual: $meetings[0]['endsAt']);
+	}//end testTextualMomentsAndAnObjectTitle()
+
+	/**
 	 * A calendar a colleague shares is not searched; without an own calendar nothing is.
 	 *
 	 * @return void
