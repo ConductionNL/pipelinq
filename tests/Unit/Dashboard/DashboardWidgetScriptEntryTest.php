@@ -45,10 +45,10 @@ use ReflectionMethod;
  * @covers \OCA\Pipelinq\Dashboard\DealsOverviewWidget
  * @covers \OCA\Pipelinq\Dashboard\FindClientWidget
  * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
+ * @covers \OCA\Pipelinq\Dashboard\MyRequestsWidget
+ * @covers \OCA\Pipelinq\Dashboard\OpenTasksWidget
  * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
  * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
- * @uses   \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @uses   \OCA\Pipelinq\Dashboard\OpenTasksWidget
  */
 class DashboardWidgetScriptEntryTest extends TestCase {
 

@@ -386,4 +386,40 @@ class CallbackServiceTest extends TestCase {
 		$this->assertSame(['eligible' => true, 'reason' => ''], $build($user)->validateClaim(['assigneeGroupId' => 'kcc']));
 		$this->assertSame([['agent-1', 'sales'], ['agent-1', 'kcc']], $asked);
 	}//end testClaimAnswersExactly()
+
+	/**
+	 * An unreadable schema declaration falls back to the documented transitions.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeclarationFallsBackToTheDocumentedGraph(): void {
+		$service = new CallbackService(
+			$this->groupManager,
+			$this->userSession,
+			$this->logger,
+			new \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph(settingsDir: __DIR__ . '/no-such-settings-dir'),
+		);
+
+		foreach (CallbackService::ALLOWED_TRANSITIONS as $from => $targets) {
+			foreach ($targets as $to) {
+				$this->assertTrue($service->validateStatusTransition($from, $to)['valid'], $from . ' -> ' . $to);
+			}
+		}
+
+		$this->assertFalse($service->validateStatusTransition('open', 'expired')['valid']);
+	}//end testAnUnreadableDeclarationFallsBackToTheDocumentedGraph()
+
+	/**
+	 * Without a signed-in user a claim changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testApplyClaimWithoutAUserLeavesTheTask(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$service = new CallbackService($this->groupManager, $session, $this->logger);
+		$task = ['status' => 'open', 'assigneeGroupId' => 'kcc'];
+
+		$this->assertSame($task, $service->applyClaim($task));
+	}//end testApplyClaimWithoutAUserLeavesTheTask()
 }//end class

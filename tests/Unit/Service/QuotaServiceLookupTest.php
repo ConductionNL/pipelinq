@@ -241,4 +241,15 @@ class QuotaServiceLookupTest extends TestCase {
 		self::assertTrue(condition: $this->service->isAtRisk(projected: 70.0, quota: 100.0, daysRemaining: 10));
 		self::assertFalse(condition: $this->service->isAtRisk(projected: 0.0, quota: 0.0, daysRemaining: 1));
 	}//end testAtRiskThresholdsAreConfigurable()
+
+	/**
+	 * A zero at-risk percentage falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testAZeroAtRiskPercentFallsBackToTheDefault(): void {
+		$this->appConfig->method('getValueInt')->willReturn(0);
+
+		self::assertSame(expected: QuotaService::AT_RISK_PERCENT_DEFAULT, actual: $this->service->getAtRiskPercent());
+	}//end testAZeroAtRiskPercentFallsBackToTheDefault()
 }//end class

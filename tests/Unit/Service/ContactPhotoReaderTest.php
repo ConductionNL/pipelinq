@@ -271,6 +271,39 @@ class ContactPhotoReaderTest extends TestCase {
 	}//end testANonFileIsAFailure()
 
 	/**
+	 * A temporary-folder path that holds a file is a failure; nothing is written or run.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhereTheFolderShouldBeIsAFailure(): void {
+		$this->available(available: true);
+		$this->home = $this->createMock(Folder::class);
+		$this->home->method('get')->willReturn($this->createMock(File::class));
+		$this->manager->expects($this->never())->method('runTask');
+
+		$this->assertSame(['status' => 'failed', 'text' => ''], $this->reader()->read(bytes: 'a', userId: 'rep'));
+	}//end testAFileWhereTheFolderShouldBeIsAFailure()
+
+	/**
+	 * A finished task that cannot be deleted still answers its text.
+	 *
+	 * @return void
+	 */
+	public function testATaskThatCannotBeDeletedStillAnswers(): void {
+		$this->available(available: true);
+		$this->manager->method('runTask')->willReturnCallback(function (Task $task): Task {
+			$task->setId(9);
+			$task->setStatus(Task::STATUS_SUCCESSFUL);
+			$task->setOutput(['output' => ['Text']]);
+			return $task;
+		});
+		$this->manager->expects($this->once())->method('deleteTask')->willThrowException(new RuntimeException('busy'));
+		$this->file->expects($this->once())->method('delete');
+
+		$this->assertSame(['status' => 'done', 'text' => 'Text'], $this->reader()->read(bytes: 'a', userId: 'rep'));
+	}//end testATaskThatCannotBeDeletedStillAnswers()
+
+	/**
 	 * A finished, successful task with an output.
 	 *
 	 * @param array<string, mixed> $output The output.

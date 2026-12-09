@@ -185,4 +185,19 @@ class BookingLinkLogTest extends TestCase {
 		);
 		$this->assertSame(expected: BookingLinkLog::CANCELLED, actual: $log->find(owner: 'daan', ref: $anna)['status']);
 	}//end testACancelledBookingStaysListedAsCancelled()
+
+
+	/**
+	 * A booking whose start cannot be read sorts after every dated one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStartSortsLast(): void {
+		$log = $this->log();
+		$log->record(owner: 'daan', booking: ['start' => 'some day', 'end' => '', 'name' => 'Undated']);
+		$log->record(owner: 'daan', booking: ['start' => '2026-01-05T10:00:00+01:00', 'end' => '', 'name' => 'Early']);
+		$log->record(owner: 'daan', booking: ['start' => '2026-03-05T10:00:00+01:00', 'end' => '', 'name' => 'Late']);
+
+		$this->assertSame(expected: ['Late', 'Early', 'Undated'], actual: array_column($log->recent(owner: 'daan'), 'name'));
+	}//end testAnUnreadableStartSortsLast()
 }//end class

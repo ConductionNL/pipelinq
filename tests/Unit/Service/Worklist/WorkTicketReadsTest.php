@@ -214,4 +214,18 @@ class WorkTicketReadsTest extends TestCase {
 
 		self::assertSame(expected: [TicketService::TYPE_REQUEST => [], TicketService::TYPE_COMPLAINT => []], actual: $grouped);
 	}//end testAFailedReadAnswersNoRows()
+
+
+	/**
+	 * A row that is neither an array nor an entity has no ticket type and joins no group.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRowJoinsNoGroup(): void {
+		$reads = $this->reads(static fn (array $config): array => [42, ['id' => 'r1', 'ticketType' => TicketService::TYPE_REQUEST]]);
+
+		$grouped = $reads->byTypes(ticketTypes: [TicketService::TYPE_REQUEST], extraFilters: [], limit: 5);
+
+		self::assertSame(expected: [TicketService::TYPE_REQUEST => ['r1']], actual: self::ids(grouped: $grouped));
+	}//end testAnUnreadableRowJoinsNoGroup()
 }//end class

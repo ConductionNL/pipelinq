@@ -69,6 +69,13 @@ class LeadRotationServiceTest extends TestCase {
 	private array $leadAges = [];
 
 	/**
+	 * Raw lead rows per assignee, answered instead of aged entities.
+	 *
+	 * @var array<string, array<int, mixed>>
+	 */
+	private array $rawLeads = [];
+
+	/**
 	 * The app config values.
 	 *
 	 * @var array<string, string>
@@ -121,6 +128,10 @@ class LeadRotationServiceTest extends TestCase {
 		$this->objects->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
 				$this->queries[] = $config;
+				if (isset($this->rawLeads[$config['filters']['assignee']]) === true) {
+					return $this->rawLeads[$config['filters']['assignee']];
+				}
+
 				$ages = ($this->leadAges[$config['filters']['assignee']] ?? []);
 				return array_map(static fn (int $days): ObjectEntity => self::lead(daysAgo: $days), $ages);
 			}
@@ -231,6 +242,29 @@ class LeadRotationServiceTest extends TestCase {
 			$this->queries[0]
 		);
 	}//end testTheFewestLeadsWins()
+
+	/**
+	 * A lead without a creation time, or with one that is no date, does not count.
+	 *
+	 * @return void
+	 */
+	public function testALeadWithoutAReadableCreationTimeDoesNotCount(): void {
+		$this->profiles = [self::profile('anna', ['leadCapPer30Days' => 10]), self::profile('bram', ['leadCapPer30Days' => 10])];
+		$this->leadAges = ['bram' => [1]];
+		$this->rawLeads = [
+			'anna' => [
+				['title' => 'No metadata'],
+				['@self' => ['created' => '']],
+				['@self' => ['created' => 'not a date at all']],
+				'not a lead',
+			],
+		];
+
+		$lead = $this->service()->assign(lead: ['title' => 'Roof', 'category' => 'solar', 'assignee' => '']);
+
+		$this->assertSame('anna', $lead['assignee']);
+		$this->assertSame('rotation: fewest leads in 30 days (0 of cap 10), skill Solar', $lead['assignmentReason']);
+	}//end testALeadWithoutAReadableCreationTimeDoesNotCount()
 
 	/**
 	 * A colleague at their cap is passed over.

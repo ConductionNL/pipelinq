@@ -321,4 +321,119 @@ class ShillinqInvoiceReaderTest extends TestCase {
 		$this->assertNull(actual: $handler->asked->userId);
 		$this->assertNull(actual: $handler->asked->object);
 	}//end testTheReadRightIsAskedAsAPermissionAskWhenTheHandlerTakesOne()
+	/**
+	 * Without shillinq's application class the real probe answers no, and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testTheRealProbeFindsNoShillinq(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$reader = new ShillinqInvoiceReader($container, $this->createMock(originalClassName: LoggerInterface::class));
+
+		$this->assertFalse(condition: $reader->isAvailable());
+		$this->assertSame(expected: [], actual: $reader->invoicesFor(customerRef: 'cust-1'));
+	}//end testTheRealProbeFindsNoShillinq()
+
+	/**
+	 * An unavailable OpenRegister reads nothing and says why in the log.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableObjectServiceReadsNothing(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('ShillinqInvoiceReader: OpenRegister unavailable', ['exception' => 'no openregister']);
+		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertSame(expected: [], actual: $reader->paidInvoicesFor(customerRef: 'cust-1', from: '', to: ''));
+	}//end testAnUnavailableObjectServiceReadsNothing()
+
+	/**
+	 * A paid row that carries no id of any kind is dropped, not counted under an empty id.
+	 *
+	 * @return void
+	 */
+	public function testAPaidRowWithoutAnIdIsDropped(): void {
+		$reader = $this->build(
+			rows: [
+				['lifecycleState' => 'paid', 'grossAmount' => 99, 'invoiceDate' => '2026-11-02'],
+				['uuid' => 'inv-9', 'lifecycleState' => 'paid', 'grossAmount' => 10, 'invoiceDate' => '2026-11-02'],
+			]
+		);
+
+		$invoices = $reader->paidInvoicesFor(customerRef: 'cust-1', from: '2026-10-01', to: '2026-11-30');
+
+		$this->assertSame(['inv-9'], array_column($invoices, 'id'));
+	}//end testAPaidRowWithoutAnIdIsDropped()
+
+	/**
+	 * A register without shillinq's invoice schema answers no read right.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheInvoiceSchemaTheCallerMayNotRead(): void {
+		$registers = new class {
+
+			/**
+			 * @param int|string $id            The id or slug.
+			 * @param bool       $_rbac         Access flag.
+			 * @param bool       $_multitenancy Access flag.
+			 *
+			 * @return object The register.
+			 */
+			public function find(int|string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				return new class {
+
+					/**
+					 * @return array<int, int>
+					 */
+					public function getSchemas(): array {
+						return [41];
+					}//end getSchemas()
+				};
+			}//end find()
+		};
+		$schemas = new class {
+
+			/**
+			 * @param string          $slug      The slug.
+			 * @param array<int, int> $schemaIds The register's schemas.
+			 *
+			 * @return object|null
+			 */
+			public function findBySlugInIds(string $slug, array $schemaIds): ?object {
+				return null;
+			}//end findBySlugInIds()
+		};
+		$services = [
+			'OCA\\OpenRegister\\Db\\RegisterMapper' => $registers,
+			'OCA\\OpenRegister\\Db\\SchemaMapper'   => $schemas,
+		];
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$reader = new class ($container, $logger) extends ShillinqInvoiceReader {
+
+			/**
+			 * @return bool
+			 */
+			protected function probe(): bool {
+				return true;
+			}//end probe()
+		};
+
+		$this->assertFalse(condition: $reader->callerMayRead());
+	}//end testWithoutTheInvoiceSchemaTheCallerMayNotRead()
 }//end class

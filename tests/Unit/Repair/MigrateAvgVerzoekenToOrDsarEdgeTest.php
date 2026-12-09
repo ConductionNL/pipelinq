@@ -350,6 +350,22 @@ final class MigrateAvgVerzoekenToOrDsarEdgeTest extends TestCase {
 		$this->assertArrayNotHasKey('extendedUntil', $case);
 	}//end testAnExtensionOnAnUnparseableDueDateKeepsOnlyTheReason()
 
+	/**
+	 * An extension on a verzoek without a due date keeps only its reason.
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionWithoutADueDateKeepsOnlyTheReason(): void {
+		$this->store = ['40' => [self::verzoek('v1') + ['verlengdMet' => 30, 'verlengingsgrond' => 'many files']]];
+
+		$this->step()->run($this->createStub(IOutput::class));
+
+		$case = $this->cases()[0];
+		$this->assertSame('many files', $case['extensionReason']);
+		$this->assertArrayNotHasKey('extendedUntil', $case);
+		$this->assertArrayNotHasKey('dueAt', $case);
+	}//end testAnExtensionWithoutADueDateKeepsOnlyTheReason()
+
 	public function testUnreadableOrphanedAndDuplicateSatellitesAreLeftOut(): void {
 		$this->store = [
 			'40' => [self::verzoek('v1')],

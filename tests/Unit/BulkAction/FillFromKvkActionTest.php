@@ -290,6 +290,9 @@ class FillFromKvkActionTest extends TestCase {
 		$this->assertSame(expected: 'Fill in from KvK', actual: $action->getLabel());
 		$this->assertFalse(condition: $action->requiresJustification());
 		$this->assertSame(expected: ['homogeneity'], actual: $action->getGuards());
+		$this->assertStringStartsWith(prefix: 'Looks each selected organisation up in the KvK', string: $action->getDescription());
+		$this->assertStringEndsWith(suffix: 'Fields that hold a value are never overwritten.', string: $action->getDescription());
+		$action->validateParameters(parameters: ['ignored' => true]);
 
 		$event = $this->createMock(originalClassName: BulkActionRegistrationEvent::class);
 		$event->expects($this->once())->method('registerAction')->with($action);
