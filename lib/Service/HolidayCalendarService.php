@@ -111,13 +111,22 @@ class HolidayCalendarService {
 
 	/**
 	 * Read a bundled calendar file, or an empty calendar of that name when
-	 * the file is missing or cannot be parsed.
+	 * the name is not a slug, or the file is missing or cannot be parsed.
 	 *
 	 * @param string $calendarName The calendar slug.
 	 *
 	 * @return array<string, mixed> The parsed calendar definition.
 	 */
 	private function readCalendar(string $calendarName): array {
+		// The name comes from an SLA policy or admin config; only a slug may become part of a path.
+		if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $calendarName) !== 1) {
+			$this->logger->warning(
+				'HolidayCalendarService: calendar name is not a slug, falling back to empty',
+				['calendar' => $calendarName]
+			);
+			return self::emptyCalendar(calendarName: $calendarName);
+		}
+
 		$path = __DIR__ . '/../Resources/holidays/nl/' . $calendarName . '.json';
 		if (file_exists($path) === false) {
 			return $this->missingCalendar(calendarName: $calendarName, path: $path);

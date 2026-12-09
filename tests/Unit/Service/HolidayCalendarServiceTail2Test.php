@@ -32,8 +32,8 @@ use Psr\Log\LoggerInterface;
  * falls back to an empty calendar with an error logged; a rule without a
  * date gives no holiday.
  *
- * The calendar files are fixtures in the temp directory, reached through a
- * relative calendar name, because the bundled directory is part of lib/.
+ * The calendar files are fixtures written into the bundled directory under a
+ * unique slug and removed after each test, since only a slug reaches a file.
  *
  * @covers \OCA\Pipelinq\Service\HolidayCalendarService
  * @uses   \OCA\Pipelinq\Service\CalendarYear
@@ -73,16 +73,14 @@ class HolidayCalendarServiceTail2Test extends TestCase {
 	 * @return string The calendar name.
 	 */
 	private function calendar(string $content): string {
-		$base = 'pq-holiday-tail2-' . str_replace('.', '', uniqid('', true));
-		$file = sys_get_temp_dir() . '/' . $base . '.json';
+		// Only a slug reaches a calendar file (a name with ../ is refused), so the fixture
+		// sits in the bundled directory under a unique name and is removed in tearDown().
+		$name = 'pq-holiday-tail2-' . str_replace('.', '', uniqid('', true));
+		$file = __DIR__ . '/../../../lib/Resources/holidays/nl/' . $name . '.json';
 		file_put_contents($file, $content);
 		$this->files[] = $file;
 
-		$bundled = realpath(__DIR__ . '/../../../lib/Resources/holidays/nl');
-		$this->assertIsString($bundled);
-		$depth = substr_count(trim($bundled, '/'), '/') + 1;
-
-		return str_repeat('../', $depth) . ltrim(sys_get_temp_dir(), '/') . '/' . $base;
+		return $name;
 	}//end calendar()
 
 	/**
