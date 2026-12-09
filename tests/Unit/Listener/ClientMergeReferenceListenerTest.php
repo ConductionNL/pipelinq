@@ -207,6 +207,22 @@ class ClientMergeReferenceListenerTest extends TestCase {
 	}//end testAMergeMovesTheReferencesAndListsThem()
 
 	/**
+	 * A reversal whose stored list is unreadable moves nothing back and still clears it.
+	 *
+	 * @return void
+	 */
+	public function testAReversalWithAnUnreadableListMovesNothing(): void {
+		$this->rows['lead-1'][1]['client'] = 'client-s';
+		$this->rows['client-a'][1][PartyReferences::LEDGER_FIELD] = 'not a list';
+		$this->logger->expects(self::never())->method('warning');
+
+		$this->listener->handle(event: self::merge(reversal: true));
+
+		self::assertSame('client-s', $this->rows['lead-1'][1]['client']);
+		self::assertSame([['client-a', [PartyReferences::LEDGER_FIELD => null]]], $this->patches);
+	}//end testAReversalWithAnUnreadableListMovesNothing()
+
+	/**
 	 * A reversal moves the listed rows back, skips the one changed in between, reports it and clears the list.
 	 *
 	 * @return void

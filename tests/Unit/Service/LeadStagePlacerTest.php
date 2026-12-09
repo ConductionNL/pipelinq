@@ -189,6 +189,20 @@ class LeadStagePlacerTest extends TestCase {
 	}//end testLeadOnALivePipelineOrNoneIsNotMoved()
 
 	/**
+	 * An orphaned lead stays put when no pipeline can take it.
+	 *
+	 * @return void
+	 */
+	public function testAnOrphanedLeadWithoutADefaultPipelineIsNotMoved(): void {
+		$patch = (new OrphanedLeadPlacer())->forOrphanedLead(
+			lead: ['pipeline' => 'p-gone', 'status' => 'open'],
+			pipelines: [['id' => '', 'stages' => [['name' => 'New', 'order' => 1]]]],
+		);
+
+		$this->assertSame([], $patch);
+	}//end testAnOrphanedLeadWithoutADefaultPipelineIsNotMoved()
+
+	/**
 	 * A stored lead on an unknown pipeline is left alone.
 	 *
 	 * @return void

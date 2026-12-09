@@ -75,6 +75,13 @@ class BackfillTicketReferencesTest extends TestCase {
 	private int $counter = 0;
 
 	/**
+	 * Whether every read throws.
+	 *
+	 * @var boolean
+	 */
+	private bool $readFails = false;
+
+	/**
 	 * The step over the store.
 	 *
 	 * @param array<string, string> $config     App config values.
@@ -99,6 +106,10 @@ class BackfillTicketReferencesTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->reads[] = [$config, $_rbac, $_multitenancy];
+				if ($this->readFails === true) {
+					throw new RuntimeException('register offline');
+				}
+
 				return array_slice(array_values($this->store), ($config['offset'] ?? 0), $config['limit']);
 			}
 		);
@@ -258,4 +269,21 @@ class BackfillTicketReferencesTest extends TestCase {
 	public function testItNamesWhatItDoes(): void {
 		$this->assertSame(expected: 'Give every request and complaint without one its reference number', actual: $this->step()->getName());
 	}//end testItNamesWhatItDoes()
+
+	/**
+	 * A failing read ends the walk with nothing numbered, and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadNumbersNothing(): void {
+		$this->store = ['t-1' => ['id' => 't-1', 'ticketType' => 'request']];
+		$this->readFails = true;
+		$lines = [];
+
+		$this->step()->run(output: $this->collectingOutput(lines: $lines));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->reads);
+		$this->assertSame(expected: [], actual: $this->saved);
+		$this->assertSame(expected: ['Ticket references: 0 numbered, 0 unchanged, 0 failed.'], actual: $lines);
+	}//end testAFailingReadNumbersNothing()
 }//end class

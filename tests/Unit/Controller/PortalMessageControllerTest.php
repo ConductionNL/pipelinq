@@ -171,6 +171,20 @@ class PortalMessageControllerTest extends TestCase {
 	}//end testTheReplyIsWrittenForTheClientInTheAssertion()
 
 	/**
+	 * A message id or text that is no string is sent as empty.
+	 *
+	 * @return void
+	 */
+	public function testANonStringParameterIsSentEmpty(): void {
+		$this->replies->expects($this->once())->method('reply')->with('client-wilma', '', 'Hallo', [])
+			->willReturn(['status' => 'sent', 'id' => 'reply-2', 'attachmentCount' => 0]);
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['message' => ['msg-kees'], 'text' => 'Hallo'])->reply();
+
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+	}//end testANonStringParameterIsSentEmpty()
+
+	/**
 	 * Scenario: another client's message: 404 and a rejected attempt.
 	 *
 	 * @return void

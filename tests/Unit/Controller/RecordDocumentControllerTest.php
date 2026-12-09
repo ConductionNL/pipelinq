@@ -305,6 +305,67 @@ class RecordDocumentControllerTest extends TestCase
     }//end testTemplateAvailability()
 
 
+    /**
+     * The availability says why when filinq is down, the template read fails or the template is blank.
+     *
+     * @return void
+     */
+    public function testTemplateUnavailableReasons(): void
+    {
+        $this->documents = $this->createMock(originalClassName: FilinqLetterAdapter::class);
+        $this->documents->method('unavailableReason')->willReturnOnConsecutiveCalls('filinq_not_installed', null);
+        $this->documents->method('findTemplate')->willThrowException(new RuntimeException('filinq_unreachable'));
+
+        $this->assertSame(
+            expected: ['available' => false, 'reason' => 'filinq_not_installed'],
+            actual: $this->controller()->template(schema: 'salesQuote')->getData()
+        );
+        $this->assertSame(
+            expected: ['available' => false, 'reason' => 'filinq_unreachable'],
+            actual: $this->controller()->template(schema: 'salesQuote')->getData()
+        );
+
+        $this->map = '{"salesQuote":{"template":"   "}}';
+        $this->assertSame(
+            expected: ['available' => false, 'reason' => 'no_template_configured'],
+            actual: $this->controller()->template(schema: 'salesQuote')->getData()
+        );
+
+    }//end testTemplateUnavailableReasons()
+
+
+    /**
+     * A configured list without schema, field or as is left out of the render.
+     *
+     * @return void
+     */
+    public function testIncompleteListsAreLeftOut(): void
+    {
+        $lists     = [
+            ['schema' => '', 'field' => 'quote', 'as' => 'lines'],
+            ['schema' => 'salesQuoteLine', 'field' => ' ', 'as' => 'lines'],
+            ['schema' => 'salesQuoteLine', 'field' => 'quote'],
+            ['schema' => 'salesQuoteLine', 'field' => 'quote', 'as' => 'lines'],
+        ];
+        $this->map = (string) json_encode(value: ['salesQuote' => ['template' => 'tpl-quote', 'lists' => $lists]]);
+        $this->reader->method('register')->willReturn('pipelinq');
+        $this->reader->method('readFromSchema')->willReturn(['number' => 'OFF-1', 'ownerId' => 'pieter']);
+        $this->policy->method('mayAccess')->with('pieter', $this->anything(), 'ownerId')->willReturn(true);
+        $this->documents->expects($this->once())->method('render')->with(
+            'tpl-quote',
+            $this->anything(),
+            $this->anything(),
+            'return',
+            [['register' => 'pipelinq', 'schema' => 'salesQuoteLine', 'filter' => ['quote' => self::QUOTE], 'as' => 'lines']]
+        )->willReturn(['content' => '%PDF-1.7', 'fileId' => null, 'path' => null, 'warnings' => []]);
+
+        $response = $this->controller()->document(schema: 'salesQuote', id: self::QUOTE);
+
+        $this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+
+    }//end testIncompleteListsAreLeftOut()
+
+
 
     /**
      * A template named by slug renders by the id it resolves to, with the configured lists of the record.
