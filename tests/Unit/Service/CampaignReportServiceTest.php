@@ -290,6 +290,49 @@ class CampaignReportServiceTest extends TestCase {
 	}//end testTheWindowDefaultsToTheCampaignDatesAndStopsAtToday()
 
 	/**
+	 * Without a start of its own the window opens ninety days before today.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAStartTheWindowOpensNinetyDaysBack(): void {
+		$seed = $this->seed();
+		unset($seed['campaign'][0]['startsAt']);
+
+		$report = $this->build(seed: $seed)->forCampaign(campaignId: 'camp-1');
+
+		$this->assertSame('2026-08-16', $report['window']['from']);
+	}//end testWithoutAStartTheWindowOpensNinetyDaysBack()
+
+	/**
+	 * A start after the end is pulled back to the end; an impossible date is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAStartAfterTheEndOrAnImpossibleDateIsCorrected(): void {
+		$inverted = $this->build()->forCampaign(campaignId: 'camp-1', from: '2026-11-12', to: '2026-10-20');
+		$this->assertSame(['from' => '2026-10-20', 'to' => '2026-10-20'], $inverted['window']);
+
+		$impossible = $this->build()->forCampaign(campaignId: 'camp-1', from: '2026-02-30', to: '2026-10-20');
+		$this->assertSame(['from' => '2026-10-01', 'to' => '2026-10-20'], $impossible['window']);
+	}//end testAStartAfterTheEndOrAnImpossibleDateIsCorrected()
+
+	/**
+	 * A cost entry that is no row or carries no amount is not recorded.
+	 *
+	 * @return void
+	 */
+	public function testACostEntryWithoutAnAmountIsLeftOut(): void {
+		$cost = $this->build()->cost(
+			campaign: ['costs' => ['junk', ['channel' => 'print'], ['channel' => 'radio', 'amountEur' => '40']], 'budgetEur' => 'n/a']
+		);
+
+		$this->assertSame(
+			['budgetEur' => null, 'recorded' => [['channel' => 'radio', 'amountEur' => 40.0, 'note' => '']], 'totalEur' => 40.0, 'currency' => 'EUR'],
+			$cost
+		);
+	}//end testACostEntryWithoutAnAmountIsLeftOut()
+
+	/**
 	 * Every channel row is exact: keys, order, reach, counts and distinct leads.
 	 *
 	 * @return void

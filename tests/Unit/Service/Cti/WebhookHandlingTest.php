@@ -85,6 +85,13 @@ class WebhookHandlingTest extends TestCase {
 	private PassThroughSystemAccount $account;
 
 	/**
+	 * Whether the container fails to hand out the system account.
+	 *
+	 * @var boolean
+	 */
+	private bool $accountUnavailable = false;
+
+	/**
 	 * A verified delivery with a raw body is checked against that body,
 	 * dispatched and logged.
 	 *
@@ -192,6 +199,29 @@ class WebhookHandlingTest extends TestCase {
 	}//end testAnUnparseablePayloadIsRefused()
 
 	/**
+	 * Without the system account the delivery is still recorded, as the
+	 * caller, and the missing account is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-screen-pop-incoming-call/tasks.md#task-3.2
+	 */
+	public function testWithoutTheSystemAccountTheDeliveryIsRecordedAsTheCaller(): void {
+		$this->accountUnavailable = true;
+		$service = $this->service(accepts: true, event: $this->event(type: 'unknown'));
+
+		$result = $service->handleWebhook('callvoip', ['a' => 1], '{"raw":true}', 'sig-1');
+
+		$this->assertSame(['logged' => true, 'valid' => true, 'interactionId' => null], $result);
+		$this->assertSame(expected: 0, actual: $this->account->runs);
+		$this->assertCount(expectedCount: 1, haystack: $this->eventLog);
+		$this->assertContains(
+			['warning', 'CTI webhook: the system account is not available', ['exception' => 'no system account']],
+			$this->logs
+		);
+	}//end testWithoutTheSystemAccountTheDeliveryIsRecordedAsTheCaller()
+
+	/**
 	 * The event log rows without their clock fields, which must be set.
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -278,6 +308,10 @@ class WebhookHandlingTest extends TestCase {
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($eventLog): object {
 				if ($id === SystemServiceAccount::class) {
+					if ($this->accountUnavailable === true) {
+						throw new RuntimeException('no system account');
+					}
+
 					return $this->account;
 				}
 

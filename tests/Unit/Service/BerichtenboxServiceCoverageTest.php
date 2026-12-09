@@ -237,6 +237,22 @@ class BerichtenboxServiceCoverageTest extends TestCase {
 	}//end testDispatchQueuedMessagesFiltersAndSurvivesFailures()
 
 	/**
+	 * A queued message without a usable nextRetryAt is due at once.
+	 *
+	 * @return void
+	 */
+	public function testDispatchQueuedMessagesWithoutARetryTimeIsDue(): void {
+		$this->objects->method('findAll')->willReturn([
+			['uuid' => 'fresh'],
+			['uuid' => 'numeric', 'nextRetryAt' => 1700000000],
+		]);
+		$this->resolver->expects($this->exactly(2))->method('resolve')
+			->willThrowException(new RuntimeException('resolver down'));
+
+		$this->assertSame(2, $this->service()->dispatchQueuedMessages(limit: 7));
+	}//end testDispatchQueuedMessagesWithoutARetryTimeIsDue()
+
+	/**
 	 * A failing lookup makes the dispatch pass a no-op.
 	 *
 	 * @return void

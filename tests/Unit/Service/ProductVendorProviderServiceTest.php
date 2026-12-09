@@ -167,6 +167,22 @@ class ProductVendorProviderServiceTest extends TestCase {
 	}//end testGetProductReturnsCostForAllowlistedConsumer()
 
 	/**
+	 * An anonymous consumer never sees cost, even when the allowlist holds an empty entry.
+	 *
+	 * @return void
+	 */
+	public function testGetProductMasksCostForAnAnonymousConsumer(): void {
+		$os = new FakePvmObjectService();
+		$os->rows = [['productId' => 'p-1', 'cost' => 4.0]];
+
+		$service = $this->makeService($os, ['product_vendor_cost_consumers' => 'foo, ,bar']);
+		$result = $service->getProduct('p-1', '', false);
+
+		$this->assertIsArray($result);
+		$this->assertArrayNotHasKey('cost', $result);
+	}//end testGetProductMasksCostForAnAnonymousConsumer()
+
+	/**
 	 * getProduct() returns null (graceful degradation) when the product is absent.
 	 *
 	 * @return void

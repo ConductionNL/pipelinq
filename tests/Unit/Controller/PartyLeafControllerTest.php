@@ -49,6 +49,13 @@ class PartyLeafControllerTest extends TestCase {
 	private PartyIndicatorService $indicators;
 
 	/**
+	 * The organisation tree double.
+	 *
+	 * @var PartyOrganisationTreeService
+	 */
+	private PartyOrganisationTreeService $tree;
+
+	/**
 	 * Build the controller over doubles.
 	 *
 	 * @return PartyLeafController The controller under test.
@@ -68,6 +75,7 @@ class PartyLeafControllerTest extends TestCase {
 			->disableOriginalConstructor()
 			->onlyMethods(['setParent'])
 			->getMock();
+		$this->tree = $tree;
 
 		return new PartyLeafController(
 			$this->createMock(IRequest::class),
@@ -182,4 +190,21 @@ class PartyLeafControllerTest extends TestCase {
 		$this->assertSame(404, $response->getStatus());
 		$this->assertArrayNotHasKey('status', $response->getData());
 	}//end testAcknowledgeCarriesTheServiceStatus()
+
+	/**
+	 * Moving an organisation passes both ids to the tree and carries its status onto the wire.
+	 *
+	 * @return void
+	 */
+	public function testSetParentCarriesTheTreesAnswer(): void {
+		$controller = $this->controller();
+		$this->tree->expects($this->once())->method('setParent')->with('org-child', 'org-parent')->willReturn(
+			['status' => 409, 'error' => 'That would make a cycle.']
+		);
+
+		$response = $controller->setParent(partyId: 'org-child', parentId: 'org-parent');
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['error' => 'That would make a cycle.'], $response->getData());
+	}//end testSetParentCarriesTheTreesAnswer()
 }//end class

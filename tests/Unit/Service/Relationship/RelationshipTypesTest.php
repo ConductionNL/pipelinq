@@ -93,5 +93,7 @@ class RelationshipTypesTest extends TestCase {
 		$this->assertFalse(RelationshipTypes::isStorable(raw: '[]'));
 		$this->assertFalse(RelationshipTypes::isStorable(raw: '[{"label":"no value"}]'));
 		$this->assertFalse(RelationshipTypes::isStorable(raw: '{"value":"buur"}'));
+		$this->assertFalse(RelationshipTypes::isStorable(raw: '[{"value":"buur"}, "ouder"]'));
+		$this->assertNull(RelationshipTypes::parse(raw: '["ouder"]'));
 	}//end testIsStorable()
 }//end class

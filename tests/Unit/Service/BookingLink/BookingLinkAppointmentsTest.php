@@ -69,6 +69,13 @@ class BookingLinkAppointmentsTest extends TestCase {
 	private string $now = '2026-11-23T08:00:00+01:00';
 
 	/**
+	 * Reads of the preferences left before another request cancels every booking; null for never.
+	 *
+	 * @var int|null
+	 */
+	private ?int $readsBeforeRace = null;
+
+	/**
 	 * The log over Daan's preferences.
 	 *
 	 * @return BookingLinkLog The log.
@@ -85,7 +92,16 @@ class BookingLinkAppointmentsTest extends TestCase {
 	private function config(): IConfig {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
-			fn (string $uid, string $app, string $key, string $default = ''): string => ($this->prefs[$key] ?? $default)
+			function (string $uid, string $app, string $key, string $default = ''): string {
+				if ($this->readsBeforeRace === 0) {
+					$this->prefs = str_replace('"status":"booked"', '"status":"cancelled"', $this->prefs);
+					$this->readsBeforeRace = null;
+				} elseif ($this->readsBeforeRace !== null) {
+					$this->readsBeforeRace--;
+				}
+
+				return ($this->prefs[$key] ?? $default);
+			}
 		);
 		$config->method('setUserValue')->willReturnCallback(
 			function (string $uid, string $app, string $key, string $value): void {
@@ -195,6 +211,20 @@ class BookingLinkAppointmentsTest extends TestCase {
 		$this->assertSame(expected: 'cancelled', actual: $this->log()->recent(owner: 'daan')[0]['status']);
 		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->find(token: self::TOKEN, ref: $ref)['state']);
 	}//end testCancellingTellsTheOwnerOnce()
+
+	/**
+	 * When another request cancels between the read and the write, it is cancelled and nobody is told twice.
+	 *
+	 * @return void
+	 */
+	public function testACancellationThatLosesTheRaceIsAlreadyCancelled(): void {
+		$ref = $this->sanneBooked();
+		$appointments = $this->appointments();
+		$this->readsBeforeRace = 1;
+
+		$this->assertSame(expected: BookingLinkAppointments::CANCELLED, actual: $appointments->cancel(token: self::TOKEN, ref: $ref));
+		$this->assertSame(expected: [], actual: $this->told);
+	}//end testACancellationThatLosesTheRaceIsAlreadyCancelled()
 
 	/**
 	 * An appointment that has started cannot be cancelled here, and nobody is told.

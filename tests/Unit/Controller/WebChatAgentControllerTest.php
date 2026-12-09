@@ -44,10 +44,11 @@ class WebChatAgentControllerTest extends TestCase {
 	 *
 	 * @param WebChatService       $chat   The chat service.
 	 * @param array<string, mixed> $params The body.
+	 * @param LoggerInterface|null $logger The logger, a mock when none.
 	 *
 	 * @return WebChatAgentController
 	 */
-	private function controller(WebChatService $chat, array $params=[]): WebChatAgentController {
+	private function controller(WebChatService $chat, array $params=[], ?LoggerInterface $logger=null): WebChatAgentController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -59,7 +60,7 @@ class WebChatAgentControllerTest extends TestCase {
 			request: $request,
 			chat: $chat,
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
 		);
 	}//end controller()
 
@@ -136,4 +137,36 @@ class WebChatAgentControllerTest extends TestCase {
 		$this->assertSame(expected: [200, ['status' => 'assigned']], actual: [$take->getStatus(), $take->getData()]);
 		$this->assertSame(expected: 200, actual: $reply->getStatus());
 	}//end testTakeAndReplyActAsTheColleague()
+
+	/**
+	 * A text that is no string is sent as an empty reply.
+	 *
+	 * @return void
+	 */
+	public function testANonStringTextRepliesEmpty(): void {
+		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat->expects($this->once())->method('reply')->with('c-1', 'anna', 'Anna de Vries', '')->willReturn(['status' => 'assigned']);
+
+		$response = $this->controller(chat: $chat, params: ['text' => ['Hoi']])->reply(id: 'c-1');
+
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testANonStringTextRepliesEmpty()
+
+	/**
+	 * A failure that is no refusal is logged and answered 503 without its detail.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsLoggedAnd503(): void {
+		$chat = $this->createMock(originalClassName: WebChatService::class);
+		$chat->method('end')->willThrowException(new \RuntimeException('store down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('Pipelinq web chat: a colleague request failed', ['exception' => 'store down']);
+
+		$response = $this->controller(chat: $chat, logger: $logger)->end(id: 'c-1');
+
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The chat could not be changed.'], actual: $response->getData());
+	}//end testAnUnexpectedFailureIsLoggedAnd503()
 }//end class

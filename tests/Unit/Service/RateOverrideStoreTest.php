@@ -85,4 +85,34 @@ class RateOverrideStoreTest extends TestCase {
 			$store->normaliseOverrides(input: [' usd ' => ['rate' => '0.9', 'reason' => ' bank '], 'GBP' => ['rate' => 1.3, 'reason' => 'x'], 'chf' => ['rate' => 1, 'reason' => 'y']])
 		);
 	}//end testEverySavedOverride()
+
+	/**
+	 * A submitted override with a bad code or a rate that is not above zero is refused.
+	 *
+	 * @param array  $input   The submitted overrides.
+	 * @param string $message The expected refusal.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider invalidOverrideProvider
+	 */
+	public function testAnInvalidSavedOverrideIsRefused(array $input, string $message): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+
+		$this->store('{}')->normaliseOverrides(input: $input);
+	}//end testAnInvalidSavedOverrideIsRefused()
+
+	/**
+	 * Submitted overrides that are refused, with the refusal.
+	 *
+	 * @return array<string, array{0: array, 1: string}>
+	 */
+	public static function invalidOverrideProvider(): array {
+		return [
+			'code not three letters' => [['EURO' => ['rate' => 1, 'reason' => 'x']], "'EURO' is not a three-letter currency code."],
+			'rate zero'              => [['usd' => ['rate' => 0, 'reason' => 'x']], 'The override for USD must be a number above zero.'],
+			'rate not numeric'       => [['usd' => ['rate' => 'abc', 'reason' => 'x']], 'The override for USD must be a number above zero.'],
+		];
+	}//end invalidOverrideProvider()
 }//end class

@@ -23,6 +23,7 @@ use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 require_once __DIR__ . '/FakeObjectStore.php';
 
@@ -603,4 +604,91 @@ class CallMirrorTest extends TestCase {
 			message: 'Control: the schema refuses a number on an Elsewhere match.'
 		);
 	}//end testTheCallersIdentifiersAreNotStoredAndElsewhereFitsTheSchema()
+
+
+	/**
+	 * Retention reads an entity row through its JSON form and skips a row that is
+	 * neither an entity nor an array.
+	 *
+	 * @return void
+	 */
+	public function testRetentionReadsEntityRowsAndSkipsUnreadableOnes(): void {
+		$old     = gmdate('Y-m-d\TH:i:s\Z', self::NOW - (31 * 86400));
+		$objects = new class ($old) {
+			/**
+			 * Ids deleted.
+			 *
+			 * @var list<string>
+			 */
+			public array $deleted = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param string $old An expired mirroredAt.
+			 */
+			public function __construct(private string $old) {
+			}
+
+			/**
+			 * One entity row and one unreadable row.
+			 *
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Access rules.
+			 * @param bool                 $_multitenancy Tenancy.
+			 *
+			 * @return list<mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$entity = new class ($this->old) implements \JsonSerializable {
+					/**
+					 * Constructor.
+					 *
+					 * @param string $old An expired mirroredAt.
+					 */
+					public function __construct(private string $old) {
+					}
+
+					/**
+					 * The row.
+					 *
+					 * @return array<string, string>
+					 */
+					public function jsonSerialize(): array {
+						return ['id' => 'entity-1', 'mirroredAt' => $this->old];
+					}
+				};
+
+				return [$entity, 'unreadable'];
+			}
+
+			/**
+			 * Remove a row.
+			 *
+			 * @param ObjectDeletion $deletion       The deletion.
+			 * @param bool           $_rbac          Access rules.
+			 * @param bool           $_multitenancy  Tenancy.
+			 * @param bool           $_retentionSweep Unused.
+			 *
+			 * @return bool
+			 */
+			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
+				$this->deleted[] = $deletion->uuid;
+				return true;
+			}
+		};
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objects);
+		$logger   = new NullLogger();
+		$resolver = new CallerResolver($appConfig, $container, new PhoneNormaliser($appConfig, $logger), $logger);
+		$mirror   = new CallMirror($appConfig, $container, $resolver, new MirroredCallRow(), $this->world->account, $logger);
+
+		$this->assertSame(1, $mirror->purgeExpired(now: self::NOW));
+		$this->assertSame(['entity-1'], $objects->deleted);
+	}//end testRetentionReadsEntityRowsAndSkipsUnreadableOnes()
 }//end class

@@ -239,6 +239,24 @@ class PipelineValueDropAlertTest extends TestCase {
 	}//end testWithoutYesterdaysValueOnlyTodayIsKept()
 
 	/**
+	 * A kept value that cannot be read counts as none: nobody is told and today's value replaces it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableKeptValueCountsAsNone(): void {
+		$this->store[PipelineValueDropAlert::CONFIG_KEY] = '20';
+		$this->current = 100.0;
+
+		foreach (['not json', '{"date":"2026-12-06","value":"lots"}', '{"date":20261206,"value":500000}'] as $kept) {
+			$this->store[PipelineValueDropAlert::SNAPSHOT_KEY] = $kept;
+			$this->assertFalse(condition: $this->alert()->check(today: new DateTimeImmutable('2026-12-07 07:00')));
+			$this->assertSame(expected: '{"date":"2026-12-07","value":100}', actual: $this->store[PipelineValueDropAlert::SNAPSHOT_KEY]);
+		}
+
+		$this->assertSame(expected: [], actual: $this->sent);
+	}//end testAnUnreadableKeptValueCountsAsNone()
+
+	/**
 	 * When the value cannot be read, nothing is kept and nobody is told.
 	 *
 	 * @return void

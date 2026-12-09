@@ -41,10 +41,11 @@ class MigrateContactMomentDirectionTest extends TestCase {
 	 * TicketService lacks can only ever pass.
 	 *
 	 * @param ObjectServiceInterface|null $objectService The object service to hand back.
+	 * @param LoggerInterface|null        $logger        The logger, a mock when none.
 	 *
 	 * @return array{0: MigrateContactMomentDirection, 1: TicketService} The step and its service double.
 	 */
-	private function build(?ObjectServiceInterface $objectService = null): array {
+	private function build(?ObjectServiceInterface $objectService = null, ?LoggerInterface $logger = null): array {
 		$ticketService = $this->getMockBuilder(TicketService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isConfigured', 'getObjectService', 'getRegisterId', 'getSchemaId', 'sanitizeForSave'])
@@ -65,7 +66,7 @@ class MigrateContactMomentDirectionTest extends TestCase {
 		$step = new MigrateContactMomentDirection(
 			$ticketService,
 			$groupManager,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 
 		return [$step, $ticketService];
@@ -246,4 +247,49 @@ class MigrateContactMomentDirectionTest extends TestCase {
 		$this->assertSame(['inbound', 'outbound'], array_column($saved, 'direction'));
 	}//end testRowsAreReadFromArraysAndJsonSerializableObjects()
 
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testItNamesWhatItDoes(): void {
+		[$step] = $this->build();
+
+		$this->assertSame('Fill the direction of contact moments written before the field existed', $step->getName());
+	}//end testItNamesWhatItDoes()
+
+	/**
+	 * A failed save is logged with the row's id and the walk goes on.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsLoggedAndTheWalkGoesOn(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn(
+			[
+				['id' => 'a1', 'channelMetadata' => ['richting' => 'inkomend']],
+				['id' => 'b2', 'channelMetadata' => ['richting' => 'uitgaand']],
+			]
+		);
+		$saved = [];
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved, $entity): object {
+				if ($object['id'] === 'a1') {
+					throw new \RuntimeException('locked');
+				}
+
+				$saved[] = $object['id'];
+				return $entity;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('MigrateContactMomentDirection: failed to save contact moment', ['uuid' => 'a1', 'exception' => 'locked']);
+
+		[$step] = $this->build(objectService: $objectService, logger: $logger);
+		$step->run($this->createMock(IOutput::class));
+
+		$this->assertSame(['b2'], $saved);
+	}//end testAFailedSaveIsLoggedAndTheWalkGoesOn()
 }//end class

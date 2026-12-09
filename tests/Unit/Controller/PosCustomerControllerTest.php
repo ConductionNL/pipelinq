@@ -274,6 +274,23 @@ class PosCustomerControllerTest extends TestCase {
 	}//end testAttachDefaultsMarketingConsentToFalse()
 
 	/**
+	 * A JSON boolean consent flag is taken as it is.
+	 *
+	 * @return void
+	 */
+	public function testAttachTakesABooleanConsentAsItIs(): void {
+		$this->loginAs();
+		$this->withParams(['customer' => 'c-1', 'marketingConsent' => true]);
+
+		$this->service->expects($this->once())
+			->method('attachCustomer')
+			->with('tx-1', 'c-1', true)
+			->willReturn(['id' => 'tx-1', 'customer' => 'c-1', 'marketingConsent' => true]);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->attach(id: 'tx-1')->getStatus());
+	}//end testAttachTakesABooleanConsentAsItIs()
+
+	/**
 	 * @return void
 	 */
 	public function testAttachMaps404WhenTransactionOrCustomerMissing(): void {

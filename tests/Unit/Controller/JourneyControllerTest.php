@@ -259,6 +259,51 @@ class JourneyControllerTest extends TestCase {
 	}//end testSetStatusAcceptsOnlyActiveAndPaused()
 
 	/**
+	 * A found journey is answered as-is; a failing read is a 502 that names the reason.
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersTheJourneyOrTheReadFailure(): void {
+		$this->journeys->method('find')->willReturnCallback(
+			static function (string $journeyId): array {
+				if ($journeyId === 'broken') {
+					throw new \RuntimeException('register offline');
+				}
+
+				return ['uuid' => $journeyId, 'name' => 'Win back'];
+			}
+		);
+
+		$found = $this->controller->show('journey-1');
+		$this->assertSame(Http::STATUS_OK, $found->getStatus());
+		$this->assertSame(['uuid' => 'journey-1', 'name' => 'Win back'], $found->getData());
+
+		$failed = $this->controller->show('broken');
+		$this->assertSame(Http::STATUS_BAD_GATEWAY, $failed->getStatus());
+		$this->assertSame(['error' => 'read_failed', 'reason' => 'register offline'], $failed->getData());
+	}//end testShowAnswersTheJourneyOrTheReadFailure()
+
+	/**
+	 * Compile and setStatus answer the journey the service returns, acting as the caller.
+	 *
+	 * @return void
+	 */
+	public function testCompileAndSetStatusAnswerTheJourney(): void {
+		$this->journeys->expects($this->once())->method('compile')->with('journey-1', 'marketeer')
+			->willReturn(['uuid' => 'journey-1', 'flowStatus' => 'compiled']);
+		$this->journeys->expects($this->once())->method('setStatus')->with('journey-1', 'paused', 'marketeer')
+			->willReturn(['uuid' => 'journey-1', 'status' => 'paused']);
+
+		$compiled = $this->controller->compile('journey-1');
+		$this->assertSame(Http::STATUS_OK, $compiled->getStatus());
+		$this->assertSame(['uuid' => 'journey-1', 'flowStatus' => 'compiled'], $compiled->getData());
+
+		$paused = $this->controller->setStatus(id: 'journey-1', status: 'paused');
+		$this->assertSame(Http::STATUS_OK, $paused->getStatus());
+		$this->assertSame(['uuid' => 'journey-1', 'status' => 'paused'], $paused->getData());
+	}//end testCompileAndSetStatusAnswerTheJourney()
+
+	/**
 	 * Point the shared session mock at a uid, or at nobody.
 	 *
 	 * @param string|null $uid The acting uid, or null for no session.
