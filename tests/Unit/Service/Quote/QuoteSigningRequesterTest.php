@@ -277,4 +277,64 @@ class QuoteSigningRequesterTest extends TestCase {
 		$this->assertSame(expected: '', actual: $this->requester(portal: '/portal/sign')->portalUrl());
 		$this->assertSame(expected: '', actual: $this->requester(portal: 'javascript:alert(1)')->portalUrl());
 	}//end testThePortalUrl()
+	/**
+	 * A recipient without a name signs under their email address.
+	 *
+	 * @return void
+	 */
+	public function testANamelessRecipientSignsUnderTheirEmail(): void {
+		$this->sender->method('recipientFor')->willReturn(['email' => 'ahmed@example.nl', 'name' => '  ', 'source' => 'client']);
+		$this->document->method('copyForSigning')->willReturn($this->pdf(id: 42));
+		$this->quotes->method('save')->willReturn([]);
+
+		$answer = $this->requester()->request(leadId: 'lead-1', lead: [], quote: ['id' => 'q-1', 'number' => 'OFF-2026-0141'], uid: 'joost');
+
+		$this->assertSame(expected: ['name' => 'ahmed@example.nl', 'email' => 'ahmed@example.nl'], actual: $answer['signer']);
+		$this->assertSame(expected: [['displayName' => 'ahmed@example.nl', 'email' => 'ahmed@example.nl']], actual: $this->raised[0]->signers);
+	}//end testANamelessRecipientSignsUnderTheirEmail()
+
+	/**
+	 * A dispatcher that throws is logged and the request is refused as not taken.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDispatchIsLoggedAndRefused(): void {
+		$this->sender->method('recipientFor')->willReturn(['email' => 'ahmed@example.nl', 'name' => 'Ahmed', 'source' => 'client']);
+		$this->document->method('copyForSigning')->willReturn($this->pdf(id: 42));
+		$this->quotes->expects($this->never())->method('save');
+
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willThrowException(new \RuntimeException('listener crashed'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$warnings = [];
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			}
+		);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+
+		$requester = new QuoteSigningRequester(
+			sender: $this->sender,
+			document: $this->document,
+			quotes: $this->quotes,
+			dispatcher: $dispatcher,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			l10n: $l10n,
+			logger: $logger
+		);
+
+		try {
+			$requester->request(leadId: 'lead-1', lead: [], quote: ['id' => 'q-1', 'number' => 'OFF-2026-0141'], uid: 'joost');
+			$this->fail('Expected a refusal');
+		} catch (QuoteRefusedException $e) {
+			$this->assertSame(expected: 502, actual: $e->getStatus());
+		}
+
+		$this->assertSame(
+			expected: ['Pipelinq: the signing request for a quote could not be raised', ['quote' => 'q-1', 'exception' => 'listener crashed']],
+			actual: $warnings[0]
+		);
+	}//end testAFailingDispatchIsLoggedAndRefused()
 }//end class

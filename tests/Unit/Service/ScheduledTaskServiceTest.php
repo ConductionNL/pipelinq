@@ -620,6 +620,92 @@ class ScheduledTaskServiceTest extends TestCase {
 		// Must not throw.
 		$service->applyAcceptLanguage(acceptLanguage: 'nl');
 	}//end testApplyAcceptLanguageSwallowsContainerException()
+
+	/**
+	 * A missing deadline is rejected before anything is stored.
+	 *
+	 * @return void
+	 */
+	public function testCreateRejectsMissingDeadline(): void {
+		$stub = $this->makeObjectServiceStub();
+		$service = $this->makeService(objectService: $stub);
+
+		try {
+			$service->createScheduledTask(['type' => 'callbackRequest', 'subject' => 'Bel terug']);
+			$this->fail('Expected InvalidArgumentException');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame('Invalid input', $e->getMessage());
+		}
+
+		$this->assertSame([], $stub->lastSaveArgs);
+	}//end testCreateRejectsMissingDeadline()
+
+	/**
+	 * A `to` bound without a `from` bound still builds a deadline window.
+	 *
+	 * @return void
+	 */
+	public function testListWithOnlyUpperDeadlineBound(): void {
+		$stub = $this->makeObjectServiceStub();
+		$seen = [];
+		$stub->findAllCallback = function (array $config) use (&$seen): array {
+			$seen[] = $config['filters'];
+			return [];
+		};
+
+		$this->makeService(objectService: $stub)->getScheduledTasks(['to' => '2026-02-01']);
+
+		$this->assertSame(['<=' => '2026-02-01'], $seen[0]['deadline']);
+	}//end testListWithOnlyUpperDeadlineBound()
+
+	/**
+	 * Found tasks normalise through toArray() when jsonSerialize() is absent or
+	 * not an array, and to an empty array when the object offers neither.
+	 *
+	 * @return void
+	 */
+	public function testPendingTasksNormaliseNonSerialisableObjects(): void {
+		$stub = $this->makeObjectServiceStub();
+		$stub->findAllReturn = [
+			new class {
+
+				/**
+				 * Array form.
+				 *
+				 * @return array<string, string> Row.
+				 */
+				public function toArray(): array {
+					return ['subject' => 'A'];
+				}//end toArray()
+			},
+			new class {
+
+				/**
+				 * Not an array.
+				 *
+				 * @return string Junk.
+				 */
+				public function jsonSerialize(): string {
+					return 'x';
+				}//end jsonSerialize()
+
+				/**
+				 * Not an array either.
+				 *
+				 * @return string Junk.
+				 */
+				public function toArray(): string {
+					return 'y';
+				}//end toArray()
+			},
+			new \stdClass(),
+		];
+
+		$items = $this->makeService(objectService: $stub)->getPendingTasks(60);
+
+		$this->assertSame([['subject' => 'A'], [], []], $items);
+	}//end testPendingTasksNormaliseNonSerialisableObjects()
+
 }//end class
 
 /**
