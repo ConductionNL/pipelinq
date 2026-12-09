@@ -264,4 +264,27 @@ class MockPipelineCleanupServiceTest extends TestCase {
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 	}//end service()
+
+	/**
+	 * A pipeline read as an entity is read through its serialisation.
+	 *
+	 * @return void
+	 */
+	public function testAPipelineEntityIsReadThroughItsSerialisation(): void {
+		$demo = new class implements \JsonSerializable {
+			/**
+			 * The pipeline as OpenRegister serialises it.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'p-demo', 'title' => '[Demo] Sales pipeline', 'description' => 'Demo pipeline: standard commercial stages.'];
+			}
+		};
+
+		$report = $this->service(pipelines: [$demo])->run();
+
+		$this->assertSame(expected: ['p-demo'], actual: array_column($report['removed'], 'id'));
+		$this->assertSame(expected: ['p-demo'], actual: $this->deleted);
+	}//end testAPipelineEntityIsReadThroughItsSerialisation()
 }//end class

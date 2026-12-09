@@ -81,6 +81,13 @@ class InboundTicketServiceTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	/**
+	 * Rows findAll answers ahead of the matching ones, whatever the thread.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $strays = [];
+
+	/**
 	 * The service over an in-memory ticket store.
 	 *
 	 * @param bool $lookupFails Whether the open-ticket lookup throws.
@@ -105,7 +112,7 @@ class InboundTicketServiceTest extends TestCase {
 					$rows = array_reverse($rows);
 				}
 
-				return array_slice($rows, 0, (int) ($config['limit'] ?? count($rows)));
+				return array_slice(array_merge($this->strays, $rows), 0, (int) ($config['limit'] ?? count($rows)));
 			}
 		);
 		$tickets = $this->createMock(TicketService::class);
@@ -278,6 +285,29 @@ class InboundTicketServiceTest extends TestCase {
 		$this->assertSame('complaint', $this->saves[0]['type']);
 		$this->assertSame(['Re: invoice'], array_column($this->store['t-9']['channelMetadata']['messages'], 'text'));
 	}//end testAFollowUpKeepsAnInProgressStatus()
+
+	/**
+	 * A row of another thread the lookup answers is passed over, and a message
+	 * list that is no list starts afresh.
+	 *
+	 * @return void
+	 */
+	public function testAnotherThreadsRowIsPassedOverAndABrokenMessageListRestarts(): void {
+		$this->strays = [['id' => 'stray', 'status' => 'new', 'inboundThreadKey' => 'mail:other']];
+		$this->store['t-9'] = [
+			'id' => 't-9',
+			'ticketType' => 'request',
+			'status' => 'new',
+			'inboundThreadKey' => 'mail:a:1',
+			'channelMetadata' => ['messages' => 'broken', 'subject' => 'Invoice'],
+		];
+
+		$result = $this->service()->receive(message: ['channel' => 'email', 'threadKey' => 'mail:a:1', 'text' => 'Re: invoice']);
+
+		$this->assertSame(['ticket' => 't-9', 'created' => false, 'status' => 'new'], $result);
+		$this->assertSame(['Re: invoice'], array_column($this->store['t-9']['channelMetadata']['messages'], 'text'));
+		$this->assertSame('Invoice', $this->store['t-9']['channelMetadata']['subject']);
+	}//end testAnotherThreadsRowIsPassedOverAndABrokenMessageListRestarts()
 
 	/**
 	 * A thread whose ticket is closed opens a new ticket.

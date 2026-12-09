@@ -212,6 +212,22 @@ class ContactCaptureServiceTest extends TestCase {
 	}//end testNumbersThatAreNotPhonesStayUnassigned()
 
 	/**
+	 * A line before the postcode that is no street stays unassigned, and a bare
+	 * number that starts with neither + nor 0 is not a phone.
+	 *
+	 * @return void
+	 */
+	public function testANonStreetBeforeThePostcodeAndABareNumberStayUnassigned(): void {
+		$text = "Acme Holding\n2500 AA Den Haag\n123 456 789";
+
+		$result = $this->service()->parse(text: $text);
+
+		$this->assertSame(['postalCode' => '2500 AA', 'city' => 'Den Haag'], $result['fields']);
+		$this->assertSame([], $result['phones']);
+		$this->assertSame(['Acme Holding', '123 456 789'], $result['unassigned']);
+	}//end testANonStreetBeforeThePostcodeAndABareNumberStayUnassigned()
+
+	/**
 	 * Hermiq can label a line but not invent one, and a broken or failing answer labels nothing.
 	 *
 	 * @return void

@@ -42,29 +42,40 @@ class OpenDealsControllerTest extends TestCase {
 	 *
 	 * @param array<string, string>  $params  Request parameters.
 	 * @param ObjectServiceInterface $objects The object service double.
+	 * @param array<string, string>  $config  App-config overrides.
+	 * @param bool                   $signedIn Whether a user is signed in.
 	 *
 	 * @return OpenDealsController The controller.
 	 */
-	private function controller(array $params, ObjectServiceInterface $objects): OpenDealsController {
+	private function controller(array $params, ObjectServiceInterface $objects, array $config = [], bool $signedIn = true): OpenDealsController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default
 		);
 
-		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => [
+		$values = array_merge(
+			[
 				'register' => '20',
 				'lead_schema' => '30',
 				'contact_schema' => '31',
 				'client_schema' => '32',
-			][$key] ?? $default
+			],
+			$config
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $values[$key] ?? $default
 		);
 
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createMock(IUser::class);
+		}
 
-		return new OpenDealsController($request, $config, $objects, $session);
+		$session->method('getUser')->willReturn($user);
+
+		return new OpenDealsController($request, $appConfig, $objects, $session);
 	}//end controller()
 
 	/**
@@ -121,4 +132,37 @@ class OpenDealsControllerTest extends TestCase {
 			$this->controller(['contact' => 'c-1', 'client' => 'k-1'], $objects)->index()->getStatus()
 		);
 	}//end testExactlyOnePartyIsRequired()
+
+	/**
+	 * Signed out answers 401; an unconfigured party schema or a lookup that
+	 * throws answers 404; a deals read that throws answers 503.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\OpenDealsController
+	 *
+	 * @return void
+	 */
+	public function testRefusalsAndFailures(): void {
+		$untouched = $this->createMock(ObjectServiceInterface::class);
+		$untouched->expects($this->never())->method('find');
+		$untouched->expects($this->never())->method('findAll');
+		$anonymous = $this->controller(['contact' => 'c-1'], $untouched, signedIn: false)->index();
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+		$this->assertSame(['error' => 'Authentication required'], $anonymous->getData());
+		$this->assertSame(
+			Http::STATUS_NOT_FOUND,
+			$this->controller(['client' => 'k-1'], $untouched, config: ['client_schema' => ''])->index()->getStatus()
+		);
+
+		$throwingFind = $this->createMock(ObjectServiceInterface::class);
+		$throwingFind->method('find')->willThrowException(new \RuntimeException('rbac'));
+		$throwingFind->expects($this->never())->method('findAll');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(['client' => 'k-1'], $throwingFind)->index()->getStatus());
+
+		$throwingFindAll = $this->createMock(ObjectServiceInterface::class);
+		$throwingFindAll->method('find')->willReturn(new ObjectEntity());
+		$throwingFindAll->method('findAll')->willThrowException(new \RuntimeException('down'));
+		$unavailable = $this->controller(['client' => 'k-1'], $throwingFindAll)->index();
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $unavailable->getStatus());
+		$this->assertSame(['error' => 'Deals unavailable'], $unavailable->getData());
+	}//end testRefusalsAndFailures()
 }//end class

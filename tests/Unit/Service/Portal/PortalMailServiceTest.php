@@ -152,4 +152,22 @@ class PortalMailServiceTest extends TestCase {
 
 		$this->assertTrue($this->service->sendTokenLink('a@b.test', '/portal/reset', 'a+b/c=', 'Reset', 'Click below.'));
 	}//end testSendTokenLink()
+
+	/**
+	 * A download link mail carries the intro and the absolute signed download route.
+	 *
+	 * @return void
+	 */
+	public function testSendDownloadLink(): void {
+		$this->urls->expects($this->once())->method('linkToRouteAbsolute')
+			->with('pipelinq.portalDocument.download', ['token' => 'tok-1'])
+			->willReturn('https://cloud.test/portal/doc?token=tok-1');
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->message->expects($this->once())->method('setTo')->with(['a@b.test']);
+		$this->message->expects($this->once())->method('setSubject')->with('Your document');
+		$this->message->expects($this->once())->method('setPlainBody')->with("Here it is.\n\nhttps://cloud.test/portal/doc?token=tok-1");
+		$this->mailer->method('send')->willReturn([]);
+
+		$this->assertTrue($this->service->sendDownloadLink('a@b.test', 'Your document', 'Here it is.', 'tok-1'));
+	}//end testSendDownloadLink()
 }//end class

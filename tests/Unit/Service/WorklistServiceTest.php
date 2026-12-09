@@ -1167,4 +1167,71 @@ class WorklistServiceTest extends TestCase {
 		self::assertCount(expectedCount: 3, haystack: $items);
 		self::assertSame(expected: ['c1', 'c2'], actual: $this->objectService->finds);
 	}//end testAFailedClientQueryReadsEachClientOnItsOwn()
+	/**
+	 * Call a private helper of the service.
+	 *
+	 * @param WorklistService $service The service.
+	 * @param string          $name    The method.
+	 * @param array           $args    Named arguments.
+	 *
+	 * @return mixed
+	 */
+	private function callPrivate(WorklistService $service, string $name, array $args): mixed {
+		return (new \ReflectionMethod($service, $name))->invokeArgs($service, $args);
+	}//end callPrivate()
+
+	/**
+	 * Due-date ordering: two unparseable dates keep their order, a row with a date sorts
+	 * before one without, and an unparseable string has no timestamp.
+	 *
+	 * @return void
+	 */
+	public function testDueDateOrderingEdgeCases(): void {
+		$service = $this->buildService();
+		$dated   = ['dueDate' => '2026-01-01', 'dueTimestamp' => 5];
+		$compare = fn (array $a, array $b): int => $this->callPrivate(service: $service, name: 'compareDueDates', args: ['a' => $a, 'b' => $b]);
+
+		self::assertSame(expected: 0, actual: $compare(['dueDate' => 'x', 'dueTimestamp' => null], $dated));
+		self::assertSame(expected: 1, actual: $compare(['dueDate' => ''], $dated));
+		self::assertSame(expected: -1, actual: $compare($dated, ['dueDate' => null]));
+		self::assertNull(actual: $this->callPrivate(service: $service, name: 'toTimestamp', args: ['value' => 'not a date']));
+		self::assertNull(actual: $this->callPrivate(service: $service, name: 'toTimestamp', args: ['value' => null]));
+	}//end testDueDateOrderingEdgeCases()
+
+	/**
+	 * Closed stage names skip pipelines without a stage list and stages that are not records.
+	 *
+	 * @return void
+	 */
+	public function testClosedStageNamesSkipMalformedPipelinesAndStages(): void {
+		$names = $this->callPrivate(
+			service: $this->buildService(),
+			name: 'getClosedStageNames',
+			args: ['pipelines' => [
+				['stages' => 'nope'],
+				['title' => 'no stages'],
+				['stages' => ['loose', ['name' => 'Won', 'isClosed' => true], ['name' => 'Open', 'isClosed' => false]]],
+				['stages' => [['name' => 'Won', 'isClosed' => 1], ['name' => 'Lost', 'isClosed' => true]]],
+			]]
+		);
+
+		self::assertSame(expected: ['Won', 'Lost'], actual: $names);
+	}//end testClosedStageNamesSkipMalformedPipelinesAndStages()
+
+	/**
+	 * A translated phrase that does not carry the count as digits is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testNumberWordLeavesAPhraseWithoutDigits(): void {
+		$service = $this->buildService();
+		$phrase  = fn (string $text, int $count): string => $this->callPrivate(
+			service: $service,
+			name: 'withNumberWord',
+			args: ['phrase' => $text, 'count' => $count]
+		);
+
+		self::assertSame(expected: 'a few tickets', actual: $phrase('a few tickets', 3));
+		self::assertSame(expected: '21 tickets', actual: $phrase('21 tickets', 21));
+	}//end testNumberWordLeavesAPhraseWithoutDigits()
 }

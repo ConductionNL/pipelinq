@@ -70,6 +70,13 @@ class BackfillTicketPhoneE164Test extends TestCase {
 	private array $reads = [];
 
 	/**
+	 * When true, the ticket read throws.
+	 *
+	 * @var bool
+	 */
+	private bool $readFails = false;
+
+	/**
 	 * The step over the store.
 	 *
 	 * @param array<string, string> $config App config values.
@@ -88,6 +95,10 @@ class BackfillTicketPhoneE164Test extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->reads[] = [$config, $_rbac, $_multitenancy];
+				if ($this->readFails === true) {
+					throw new RuntimeException('db down');
+				}
+
 				return array_slice(array_values($this->store), ($config['offset'] ?? 0), $config['limit']);
 			}
 		);
@@ -217,4 +228,21 @@ class BackfillTicketPhoneE164Test extends TestCase {
 	public function testItNamesWhatItDoes(): void {
 		$this->assertSame('Store the phone number of every ticket in E.164 for the phone search', $this->step()->getName());
 	}//end testItNamesWhatItDoes()
+
+	/**
+	 * A failed ticket read ends the walk with nothing written.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadEndsTheWalk(): void {
+		$this->store = ['t-1' => ['id' => 't-1', 'from_number' => '+31612345678']];
+		$this->readFails = true;
+		$lines = [];
+
+		$this->step()->run($this->collectingOutput($lines));
+
+		$this->assertCount(1, $this->reads);
+		$this->assertSame([], $this->saved);
+		$this->assertSame(['Ticket phone numbers: 0 stored in E.164, 0 unchanged.'], $lines);
+	}//end testAFailedReadEndsTheWalk()
 }//end class

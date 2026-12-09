@@ -184,6 +184,24 @@ class SocialAdapterRequestShapeTest extends TestCase {
 	}
 
 	/**
+	 * Mastodon's limits and its share intent carry the body with its link.
+	 *
+	 * @return void
+	 */
+	public function testMastodonLimitsAndComposerUrl(): void {
+		$adapter = new MastodonAdapter($this->readyGateway());
+		$request = $this->post(network: 'mastodon');
+
+		$this->assertSame(500, $adapter->bodyLimit());
+		$this->assertSame(4, $adapter->maxMedia());
+		$this->assertSame(
+			'https://mastodon.social/share?text=' . rawurlencode($request->bodyWithLink()),
+			$adapter->composerUrl(request: $request)
+		);
+		$this->assertStringContainsString(rawurlencode('https://conduction.nl/nieuws/'), $adapter->composerUrl(request: $request));
+	}
+
+	/**
 	 * Bluesky writes an `app.bsky.feed.post` record into the account's own
 	 * repository, addressed by its DID.
 	 *

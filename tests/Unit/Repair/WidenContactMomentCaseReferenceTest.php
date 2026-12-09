@@ -41,13 +41,17 @@ class WidenContactMomentCaseReferenceTest extends TestCase {
 	 *
 	 * @return WidenContactMomentCaseReference The step under test.
 	 */
-	private function build(?ObjectServiceInterface $objectService = null): WidenContactMomentCaseReference {
+	private function build(
+		?ObjectServiceInterface $objectService = null,
+		bool $configured = true,
+		?LoggerInterface $logger = null
+	): WidenContactMomentCaseReference {
 		$ticketService = $this->getMockBuilder(TicketService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isConfigured', 'getObjectService', 'getRegisterId', 'getSchemaId', 'sanitizeForSave'])
 			->getMock();
 
-		$ticketService->method('isConfigured')->willReturn(true);
+		$ticketService->method('isConfigured')->willReturn($configured);
 		$ticketService->method('getRegisterId')->willReturn('1');
 		$ticketService->method('getSchemaId')->willReturn('7');
 		$ticketService->method('sanitizeForSave')->willReturnArgument(0);
@@ -62,7 +66,7 @@ class WidenContactMomentCaseReferenceTest extends TestCase {
 		return new WidenContactMomentCaseReference(
 			$ticketService,
 			$groupManager,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end build()
 
@@ -141,4 +145,58 @@ class WidenContactMomentCaseReferenceTest extends TestCase {
 		$this->assertSame(['case-a'], $saved[0]['caseReferences']);
 		$this->assertSame('case-a', $saved[0]['primaryCaseReference']);
 	}//end testRunningTwiceWritesOnce()
+
+	/**
+	 * The step names itself.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame('Widen a contact moment\'s single case reference into a one-element set', $this->build()->getName());
+	}//end testName()
+
+	/**
+	 * Without a ticket surface the step reads nothing and says so.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredSurfaceIsSkipped(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects($this->never())->method('findAll');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Ticket surface not configured — skipping the case reference widening.');
+
+		$this->build(objectService: $objectService, configured: false)->run($output);
+	}//end testAnUnconfiguredSurfaceIsSkipped()
+
+	/**
+	 * A saved row counts as widened, a non-object row is skipped, and the counts are reported.
+	 *
+	 * @return void
+	 */
+	public function testWidenedRowsAreCounted(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn(
+			[
+				['id' => 'a1', 'caseReference' => 'case-a'],
+				'not-a-row',
+				['id' => 'b2', 'caseReferences' => ['case-b']],
+			]
+		);
+		$saved = [];
+		$objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				$saved[] = $object;
+				return $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Contact moment case sets: 1 widened, 1 already a set.');
+
+		$this->build(objectService: $objectService, logger: $logger)->run($output);
+
+		$this->assertSame(['case-a'], $saved[0]['caseReferences']);
+	}//end testWidenedRowsAreCounted()
 }//end class

@@ -279,6 +279,23 @@ class TrafficEventEmitterTest extends TestCase {
 	}//end testSkipsWhenIngestServiceIsNotInstalled()
 
 	/**
+	 * Without Portaliq's ingest class the real probe answers no and the container is never asked.
+	 *
+	 * @return void
+	 */
+	public function testTheRealProbeFindsNoPortaliq(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ([TrafficEventEmitter::PORTAL_CONFIG_KEY => 'portal-1'][$key] ?? $default)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$emitter = new TrafficEventEmitter($container, $appConfig, $this->createMock(ITimeFactory::class), $this->createMock(LoggerInterface::class));
+		$emitter->emitEmailEvent(kind: 'open', delivery: self::DELIVERY, blast: [], clickedUrl: null);
+	}//end testTheRealProbeFindsNoPortaliq()
+
+	/**
 	 * A throwing ingest is logged at warning and never escapes.
 	 *
 	 * @return void
