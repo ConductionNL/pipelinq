@@ -286,4 +286,27 @@ class CampaignLinkDecoratorTest extends TestCase {
 
 		$this->assertSame('linkedin', $utm['utm_source']);
 	}//end testACampaignValueIsLowercasedBeforeItIsStamped()
+	/**
+	 * A URL that already carries every parameter is left alone (null), however it is ordered.
+	 *
+	 * @return void
+	 */
+	public function testDecorateUrlLeavesAFullyTaggedUrlAlone(): void {
+		$utm = ['utm_source' => 'email', 'utm_medium' => 'email'];
+
+		$this->assertNull(actual: $this->build()->decorateUrl(url: 'https://example.org/?utm_medium=x&utm_source=y#top', utm: $utm));
+		$this->assertSame(
+			expected: 'https://example.org/?a=1&utm_source=email&utm_medium=email#top',
+			actual: $this->build()->decorateUrl(url: 'https://example.org/?a=1#top', utm: $utm)
+		);
+	}//end testDecorateUrlLeavesAFullyTaggedUrlAlone()
+
+	/**
+	 * Bytes that are not valid UTF-8 are dropped before slugging.
+	 *
+	 * @return void
+	 */
+	public function testSlugifyDropsInvalidUtf8Bytes(): void {
+		$this->assertSame(expected: 'caf-2026', actual: CampaignLinkDecorator::slugify("Caf\xE9 2026"));
+	}//end testSlugifyDropsInvalidUtf8Bytes()
 }//end class

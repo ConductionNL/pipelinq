@@ -159,4 +159,34 @@ class SurveyOptOutServiceTest extends TestCase {
 
 		$this->assertSame([], $this->written);
 	}//end testAReadFailureDoesNotEscape()
+
+	/**
+	 * Entity rows are serialised before flagging, non-array rows are dropped,
+	 * and a save that throws is logged rather than propagated.
+	 *
+	 * @covers \OCA\Pipelinq\Service\SurveyOptOutService
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreFlaggedAndASaveFailureIsLogged(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ([
+				'register' => 'reg-1',
+				'contact_schema' => 'sch-contact',
+			][$key] ?? $default)
+		);
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'contact-9', 'contactsUid' => 'uid-9']);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn([$entity, 'not-a-row']);
+		$objectService->expects($this->once())->method('saveObject')
+			->with(['id' => 'contact-9', 'contactsUid' => 'uid-9', 'surveyOptOut' => true])
+			->willThrowException(new RuntimeException('write refused'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('SurveyOptOutService: the opt-out could not be saved', ['exception' => 'write refused']);
+
+		(new SurveyOptOutService($appConfig, $objectService, $logger))->record(contactRef: 'uid-9');
+	}//end testEntityRowsAreFlaggedAndASaveFailureIsLogged()
 }//end class

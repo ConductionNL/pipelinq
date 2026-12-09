@@ -750,4 +750,90 @@ class BlastServiceCoverageTest extends TestCase {
 		$this->assertSame('unsubscribed-before-send', $this->objectService->saved[0]['object']['status']);
 		$this->assertSame('', $this->objectService->saved[1]['uuid']);
 	}//end testTransitionQueuedDeliveriesUsesSelfId()
+	/**
+	 * A compliance answer that is not an array fails closed: nobody is cleared.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayComplianceAnswerFailsClosed(): void {
+		$this->services['OCA\\Pipelinq\\Service\\ComplianceService'] = new class {
+
+			/**
+			 * Answer with a scalar instead of the documented array.
+			 *
+			 * @param string $segmentId Segment.
+			 * @param string $channel   Channel.
+			 *
+			 * @return string Junk.
+			 */
+			public function checkSegmentCompliance(string $segmentId, string $channel): string {
+				return 'not-an-array';
+			}//end checkSegmentCompliance()
+		};
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+
+			/**
+			 * Expose checkSegmentCompliance().
+			 *
+			 * @return array<string, mixed> Answer.
+			 */
+			public function compliance(): array {
+				return $this->checkSegmentCompliance(segmentId: 's1', channel: 'email');
+			}//end compliance()
+		};
+
+		$this->assertSame(
+			['compliant' => false, 'missingConsent' => [], 'missingCount' => 0, 'suppressed' => []],
+			$exposed->compliance()
+		);
+	}//end testNonArrayComplianceAnswerFailsClosed()
+
+	/**
+	 * Throttle sleeps for a positive duration and returns at once for zero.
+	 *
+	 * @return void
+	 */
+	public function testThrottleSleepsOnlyForAPositiveDuration(): void {
+		$exposed = new class($this->container, $this->appConfig, $this->segmentService, $this->mailTransport, $this->logger) extends BlastService {
+
+			/**
+			 * Expose throttle().
+			 *
+			 * @param float $seconds Seconds.
+			 *
+			 * @return void
+			 */
+			public function pause(float $seconds): void {
+				$this->throttle(seconds: $seconds);
+			}//end pause()
+		};
+
+		$start = hrtime(true);
+		$exposed->pause(seconds: 0.02);
+		$this->assertGreaterThanOrEqual(15_000_000, (hrtime(true) - $start));
+
+		$start = hrtime(true);
+		$exposed->pause(seconds: 0.0);
+		$this->assertLessThan(15_000_000, (hrtime(true) - $start));
+	}//end testThrottleSleepsOnlyForAPositiveDuration()
+
+	/**
+	 * A blast deleted while its audience resolves records no skip counts.
+	 *
+	 * @return void
+	 */
+	public function testSkipsAreNotRecordedOnABlastThatVanished(): void {
+		$this->seed('blast', 'b1', ['uuid' => 'b1', 'status' => 'draft', 'segmentId' => 's1', 'channel' => 'email']);
+		$this->segmentService->method('getMembersForBlast')->willReturnCallback(
+			function (): array {
+				unset($this->objectService->store['blast']['b1']);
+				return [];
+			}
+		);
+
+		$summary = $this->service->sendBlast(blastId: 'b1');
+
+		$this->assertSame([], $this->objectService->saved);
+		$this->assertSame(0, $summary['queued']);
+	}//end testSkipsAreNotRecordedOnABlastThatVanished()
 }//end class
