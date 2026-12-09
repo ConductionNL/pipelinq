@@ -358,5 +358,9 @@ class NaviConversationStoreTest extends TestCase {
 		$this->assertSame(['owner', 'conversationId', 'updatedAt', 'turns'], array_keys($record));
 		$this->assertSame(['alice', self::CONVERSATION_ID, $this->now], [$record['owner'], $record['conversationId'], $record['updatedAt']]);
 		$this->assertSame($record['turns'], $store->read(userId: 'alice', conversationId: self::CONVERSATION_ID));
+
+		$record['turns'] = 'not a list';
+		$this->rows['alice:' . NaviConversationStore::PREFERENCE_KEY] = (string)json_encode($record);
+		$this->assertSame([], $store->read(userId: 'alice', conversationId: self::CONVERSATION_ID), 'a record whose turns are not a list reads as fresh');
 	}
 }

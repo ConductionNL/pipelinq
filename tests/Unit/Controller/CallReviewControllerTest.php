@@ -61,10 +61,12 @@ class CallReviewControllerTest extends TestCase {
 	 *
 	 * @param string|null       $uid    The caller, null for nobody logged in.
 	 * @param array<string,mixed>|null $review The stored review, null for none.
+	 * @param string            $schema The configured call review schema.
+	 * @param bool              $findThrows Whether reading the review throws.
 	 *
 	 * @return CallReviewController
 	 */
-	private function controller(?string $uid, ?array $review): CallReviewController {
+	private function controller(?string $uid, ?array $review, string $schema = '42', bool $findThrows = false): CallReviewController {
 		$session = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
@@ -76,7 +78,7 @@ class CallReviewControllerTest extends TestCase {
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key): string => ['register' => '7', 'callReview_schema' => '42'][$key] ?? ''
+			static fn (string $app, string $key): string => ['register' => '7', 'callReview_schema' => $schema][$key] ?? ''
 		);
 
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
@@ -87,7 +89,11 @@ class CallReviewControllerTest extends TestCase {
 			$entity->setObject($review);
 		}
 
-		$this->objects->method('find')->willReturn($entity);
+		if ($findThrows === true) {
+			$this->objects->method('find')->willThrowException(new RuntimeException('not allowed'));
+		} else {
+			$this->objects->method('find')->willReturn($entity);
+		}
 
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturn(new DateTimeImmutable(self::NOW));
@@ -200,4 +206,22 @@ class CallReviewControllerTest extends TestCase {
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('The coaching point could not be agreed.', $response->getData()['message']);
 	}//end testARefusedWriteIsReported()
+
+	/**
+	 * A review that cannot be read, or without a configured schema, is not found and never written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrUnconfiguredReviewIsNotFound(): void {
+		$throwing = $this->controller(uid: 'sanne', review: self::review(), findThrows: true);
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->assertSame(404, $throwing->agree(id: 'r1', index: 0)->getStatus());
+
+		$unconfigured = $this->controller(uid: 'sanne', review: self::review(), schema: '');
+		$this->objects->expects($this->never())->method('find');
+		$this->objects->expects($this->never())->method('saveObject');
+		$response = $unconfigured->agree(id: 'r1', index: 0);
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame('This review was not found.', $response->getData()['message']);
+	}//end testAnUnreadableOrUnconfiguredReviewIsNotFound()
 }//end class

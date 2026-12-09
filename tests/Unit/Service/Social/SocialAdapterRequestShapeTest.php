@@ -562,4 +562,29 @@ class SocialAdapterRequestShapeTest extends TestCase {
 			$instagram->normaliseMetrics(payload: ['data' => [['name' => 'views', 'values' => [['value' => 7]]], ['name' => 'likes', 'values' => [['value' => 1]]], ['name' => 'likes', 'values' => [['value' => 2]]], ['name' => 'shares', 'values' => [['value' => 1.9]]]]])
 		);
 	}//end testEveryInsightsShape()
+
+
+	/**
+	 * Threads caps a post at 500 characters, refuses without a filed provider before
+	 * any call, and opens its composer with the text and the link.
+	 *
+	 * @return void
+	 */
+	public function testThreadsLimitRefusalAndComposer(): void {
+		$seen    = [];
+		$adapter = new ThreadsAdapter($this->recordingGateway(answers: [], seen: $seen, readiness: SocialBrokerGateway::NOT_CONFIGURED));
+
+		$this->assertSame(500, $adapter->bodyLimit());
+
+		$outcome = $adapter->publish(request: $this->post(network: 'threads'));
+		$this->assertFalse($outcome->accepted);
+		$this->assertSame(SocialGatewayResult::NOT_CONFIGURED, $outcome->failureCode);
+		$this->assertSame('scripted', $outcome->failureReason);
+		$this->assertSame([], $seen);
+
+		$this->assertSame(
+			'https://www.threads.net/intent/post?text=' . rawurlencode("OpenRegister 3.0 is uit.\n\nhttps://conduction.nl/nieuws/openregister-3-0-is-uit"),
+			$adapter->composerUrl(request: $this->post(network: 'threads'))
+		);
+	}
 }//end class

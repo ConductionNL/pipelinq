@@ -378,4 +378,44 @@ class RecentActivityServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['t1' => ['register' => '12', 'schema' => '34'], 't2' => []], actual: $filters);
 	}//end testTheTrailIsReadInTheItemsOwnTable()
+
+
+	/**
+	 * An item without a record is read without filters and sorts as undated;
+	 * a row that is neither an array nor JSON-serialisable is an empty entry.
+	 *
+	 * @return void
+	 */
+	public function testABareItemAndAScalarRow(): void {
+		$filters = [];
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('getLogs')->willReturnCallback(
+			static function (string $uuid, array $given=[]) use (&$filters): array {
+				$filters[$uuid] = $given;
+				return ['junk'];
+			}
+		);
+
+		$trail   = new ActivityTrail(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$dated   = self::item(uuid: 't1', kind: 'request', title: 'Dated', updated: '2026-11-21T07:00:00+00:00');
+		$entries = $trail->latest(items: [['id' => 't3', 'title' => 'Bare', 'kind' => 'request'], $dated]);
+
+		$this->assertSame(expected: ['t1' => [], 't3' => []], actual: $filters);
+		$this->assertSame(expected: ['t1', 't3'], actual: array_column($entries, 'recordId'));
+		$this->assertSame(
+			expected: [
+				'id'        => '',
+				'action'    => '',
+				'changes'   => '',
+				'user'      => '',
+				'userName'  => '',
+				'created'   => '',
+				'title'     => 'Bare',
+				'kind'      => 'request',
+				'routeName' => '',
+				'recordId'  => 't3',
+			],
+			actual: $entries[1]
+		);
+	}//end testABareItemAndAScalarRow()
 }//end class

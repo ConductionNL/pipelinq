@@ -153,6 +153,24 @@ class ContactsSyncCommandTest extends TestCase {
 	}//end testAnUnknownUserFails()
 
 	/**
+	 * Without --user, a session or any admin there is no account, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnyAdminTheCommandFails(): void {
+		$group = $this->createMock(originalClassName: IGroup::class);
+		$group->method('getUsers')->willReturn([]);
+		$this->groups->method('get')->with('admin')->willReturn($group);
+		$this->session->expects($this->never())->method('setUser');
+		$this->sync->expects($this->never())->method('run');
+
+		$tester = $this->tester();
+
+		$this->assertSame(expected: Command::FAILURE, actual: $tester->execute([]));
+		$this->assertStringContainsString(needle: 'No account to write the cards as', haystack: $tester->getDisplay());
+	}//end testWithoutAnyAdminTheCommandFails()
+
+	/**
 	 * A failed card, or a run that cannot start, fails the command.
 	 *
 	 * @return void

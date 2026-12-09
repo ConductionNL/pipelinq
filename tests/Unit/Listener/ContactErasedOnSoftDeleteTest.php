@@ -195,4 +195,16 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 
 		self::assertCount(1, $this->integriq->changeEvents);
 	}//end testAnUpdateWithoutAnOldObjectStillErasesWhenTheNewOneIsTrashed()
+
+
+	/**
+	 * Any other event erases nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventErasesNothing(): void {
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->integriq->changeEvents);
+	}//end testAnotherEventErasesNothing()
 }//end class
