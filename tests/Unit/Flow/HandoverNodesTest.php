@@ -219,4 +219,27 @@ class HandoverNodesTest extends TestCase {
 		self::assertFalse($node->isAvailableForScope(99));
 		$node->validateConfig(['anything' => true]);
 	}//end testWooRequestNodeDescribesItself()
+
+	/**
+	 * The convert-to-case node describes itself to the flow editor, in both
+	 * the admin and the user scope, and accepts any configuration.
+	 *
+	 * @return void
+	 */
+	public function testConvertNodeDescribesItself(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
+		$node = new ConvertRequestToCaseNode($this->handover, $this->privilege(), $l10n, $urls);
+
+		self::assertSame('pipelinq.convert-to-case', $node->getId());
+		self::assertSame('Convert a request to a case', $node->getDisplayName());
+		self::assertSame('Hand a request over to the case app as a new case, and note the case on the request.', $node->getDescription());
+		self::assertSame('/core/img/actions/external.svg', $node->getIcon());
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_ADMIN));
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_USER));
+		self::assertFalse($node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+	}//end testConvertNodeDescribesItself()
 }//end class

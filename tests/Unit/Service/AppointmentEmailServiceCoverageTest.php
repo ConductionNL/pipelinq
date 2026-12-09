@@ -602,4 +602,34 @@ class AppointmentEmailServiceCoverageTest extends TestCase {
 
 		self::assertTrue($this->service()->sendReminder('b-1'));
 	}//end testStampSaveFailureIsLogged()
+
+	/**
+	 * A reminder lookup that answers "does not exist" is reported as a missing booking.
+	 *
+	 * @return void
+	 */
+	public function testReminderLookupThatSaysNotFoundThrows(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->objectService = $objects;
+		$this->mailer->expects($this->never())->method('send');
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('No object b-1 in schema booking_schema');
+		$this->service()->sendReminder('b-1');
+	}//end testReminderLookupThatSaysNotFoundThrows()
+
+	/**
+	 * A booking without a start time renders an empty local time in the subject.
+	 *
+	 * @return void
+	 */
+	public function testReminderWithoutStartRendersEmptyTime(): void {
+		unset($this->rows['b-1']['startAt']);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->expects($this->once())->method('send')->willReturn([]);
+
+		self::assertTrue($this->service()->sendReminder('b-1'));
+		self::assertSame('Herinnering: Uw afspraak morgen om ', $this->messages[0]->subject);
+	}//end testReminderWithoutStartRendersEmptyTime()
 }//end class
