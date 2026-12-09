@@ -35,6 +35,7 @@ use RuntimeException;
  * Normalising query rows, and reading linked emails, events and notes.
  *
  * @covers \OCA\Pipelinq\Service\ActivityTimelineReader
+ * @uses   \OCA\Pipelinq\Service\RegisterSchema
  */
 class ActivityTimelineReaderTest extends TestCase {
 
