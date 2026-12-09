@@ -445,4 +445,38 @@ class QuoteControllerTest extends TestCase {
 		$this->assertSame(expected: 422, actual: $refused->getStatus());
 		$this->assertSame(expected: 'No PDF', actual: $refused->getData()['message']);
 	}//end testSigningGoesToTheRequester()
+	/**
+	 * The reminder accepts a lead stored as an object with an id, refuses a lead that is not an id,
+	 * and passes on a refusal from the sender with its status and details.
+	 *
+	 * @return void
+	 */
+	public function testTheReminderReadsTheLeadShapesAndKeepsARefusal(): void {
+		$this->leads['q-obj'] = ['number' => 'OFF-2026-0143', 'lead' => ['id' => self::LEAD], 'status' => 'sent'];
+		$this->leads['q-int'] = ['number' => 'OFF-2026-0144', 'lead' => 42, 'status' => 'sent'];
+		$this->sender->expects($this->once())->method('remind')
+			->willThrowException(new QuoteRefusedException(message: 'No mail', status: 502, details: ['reason' => 'smtp']));
+
+		$this->assertSame(expected: 404, actual: $this->controller(params: ['quoteId' => 'q-int'])->remind(id: self::LEAD)->getStatus());
+
+		$refused = $this->controller(params: ['quoteId' => 'q-obj'])->remind(id: self::LEAD);
+		$this->assertSame(expected: 502, actual: $refused->getStatus());
+		$this->assertSame(expected: ['message' => 'No mail', 'reason' => 'smtp'], actual: $refused->getData());
+	}//end testTheReminderReadsTheLeadShapesAndKeepsARefusal()
+
+	/**
+	 * When filinq cannot look up the template the send is a 502 with the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedTemplateLookupIs502(): void {
+		$this->letters->method('unavailableReason')->willReturn(null);
+		$this->letters->method('findTemplate')->willThrowException(new \RuntimeException('filinq down'));
+		$this->sender->expects($this->never())->method('send');
+
+		$response = $this->controller(params: ['templateId' => 'tpl-q'])->send(id: self::LEAD);
+
+		$this->assertSame(expected: 502, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'filinq could not look up the template.', 'reason' => 'filinq down'], actual: $response->getData());
+	}//end testAFailedTemplateLookupIs502()
 }//end class
