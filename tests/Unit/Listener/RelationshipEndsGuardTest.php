@@ -151,4 +151,53 @@ class RelationshipEndsGuardTest extends TestCase {
 		$guard->handle($event);
 		$this->assertFalse($event->isPropagationStopped());
 	}//end testWhatCannotBeJudgedPasses()
+
+	/**
+	 * A relationship in the relationship schema whose ends fit is written untouched.
+	 *
+	 * @return void
+	 */
+	public function testAFittingRelationshipInTheSchemaIsNotStopped(): void {
+		$event = new ObjectCreatingEvent($this->object(['fromContact' => 'p1', 'toContact' => 'p2', 'type' => 'collega']));
+
+		$this->guard()->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAFittingRelationshipInTheSchemaIsNotStopped()
+
+	/**
+	 * When the from end has the declared kind, the wrong end is toContact.
+	 *
+	 * @return void
+	 */
+	public function testAWrongToEndIsNamed(): void {
+		$refusal = $this->guard(['acme' => 'organization'])->refusalFor([
+			'fromContact' => 'acme', 'fromType' => 'client',
+			'toContact' => 'jan', 'toType' => 'contact', 'type' => 'moederorganisatie',
+		]);
+
+		$this->assertSame('toContact', $refusal['end']);
+		$this->assertStringContainsString('at toContact, not a person', $refusal['message']);
+	}//end testAWrongToEndIsNamed()
+
+	/**
+	 * A client end the store does not return (null) cannot be judged, so the relationship passes.
+	 *
+	 * @return void
+	 */
+	public function testAClientEndTheStoreDoesNotReturnPasses(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('find')->willReturn(null);
+		$guard = new RelationshipEndsGuard(
+			types: new RelationshipTypes(),
+			objectService: $objects,
+			appConfig: $this->createConfiguredMock(IAppConfig::class, ['getValueString' => '9']),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertNull(
+			$guard->refusalFor(['fromContact' => 'ghost', 'fromType' => 'client', 'toContact' => 'c', 'toType' => 'contact', 'type' => 'ouder'])
+		);
+	}//end testAClientEndTheStoreDoesNotReturnPasses()
 }//end class

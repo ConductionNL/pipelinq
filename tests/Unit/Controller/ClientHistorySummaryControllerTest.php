@@ -177,4 +177,20 @@ class ClientHistorySummaryControllerTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['message' => 'Operation failed'], $response->getData());
 	}//end testAFailingSummaryIsAServerError()
+
+	/**
+	 * A blank client id is not looked up: it is a server-side 500 before any read.
+	 *
+	 * @return void
+	 */
+	public function testABlankClientIdIsNotLookedUp(): void {
+		$controller = $this->controller();
+		$this->summary->expects($this->never())->method('summarise');
+
+		$response = $controller->show('');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'Operation failed'], $response->getData());
+		$this->assertSame([], $this->finds);
+	}//end testABlankClientIdIsNotLookedUp()
 }//end class

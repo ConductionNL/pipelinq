@@ -76,9 +76,12 @@ class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Build the importer over the real descriptor and fake OpenRegister services.
 	 *
+	 * @param string|null $actingUid      The signed-in uid.
+	 * @param bool        $oldOpenRegister Whether OpenRegister predates softDeleteAppImports().
+	 *
 	 * @return DemoRegisterImporter
 	 */
-	private function importer(?string $actingUid = null): DemoRegisterImporter {
+	private function importer(?string $actingUid = null, bool $oldOpenRegister = false): DemoRegisterImporter {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$appManager->method('getAppVersion')->willReturn('0.5.12');
@@ -107,6 +110,10 @@ class DemoRegisterImporterTest extends TestCase {
 				return ['softDeleted' => 2];
 			}
 		};
+
+		if ($oldOpenRegister === true) {
+			$configuration = $this->createMock(ConfigurationService::class);
+		}
 
 		// A Schema, not any object: the real SchemaMapper::find() is typed to
 		// return one, so a mock built from the real class throws a TypeError
@@ -323,6 +330,23 @@ class DemoRegisterImporterTest extends TestCase {
 		$this->assertSame([['deleteObject', 'uuid-cappuccino', '7', '42']], array_slice($this->calls, 1));
 		$this->assertSame(['removed' => 3, 'retained' => 0], $result);
 	}//end testRemoveDeletesOnlyUnchangedExampleRecords()
+
+	/**
+	 * On an OpenRegister without softDeleteAppImports() there are no recorded imports to
+	 * soft-delete; only the matching example records are removed.
+	 *
+	 * @return void
+	 */
+	public function testRemoveOnAnOlderOpenRegisterOnlySweeps(): void {
+		$this->stored['42'] = [
+			['id' => 'uuid-cappuccino', 'name' => 'Cappuccino', '@self' => ['slug' => 'product-cappuccino']],
+		];
+
+		$result = $this->importer(oldOpenRegister: true)->remove();
+
+		$this->assertSame([['deleteObject', 'uuid-cappuccino', '7', '42']], $this->calls);
+		$this->assertSame(['removed' => 1, 'retained' => 0], $result);
+	}//end testRemoveOnAnOlderOpenRegisterOnlySweeps()
 
 	/**
 	 * A re-run leaves the example records that are already stored out of the

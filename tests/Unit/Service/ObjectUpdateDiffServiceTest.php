@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ObjectUpdateDiffService.
+ *
+ * @covers \OCA\Pipelinq\Service\ObjectUpdateDiffService
  */
 class ObjectUpdateDiffServiceTest extends TestCase {
 	/**
@@ -253,4 +255,17 @@ class ObjectUpdateDiffServiceTest extends TestCase {
 			dispatcher: $this->dispatcher
 		);
 	}//end testSameStatusNoDispatch()
+
+	/**
+	 * A value delta at or above the epsilon counts as a change, a rounding-noise delta does not.
+	 *
+	 * @return void
+	 */
+	public function testHasValueChangedComparesWithEpsilon(): void {
+		$this->assertTrue($this->service->hasValueChanged(newData: ['value' => '100.50'], oldData: ['value' => 100]));
+		$this->assertTrue($this->service->hasValueChanged(newData: ['value' => 5], oldData: []));
+		$this->assertTrue($this->service->hasValueChanged(newData: ['value' => 1.0002], oldData: ['value' => 1.0]));
+		$this->assertFalse($this->service->hasValueChanged(newData: ['value' => 1.00001], oldData: ['value' => 1.0]));
+		$this->assertFalse($this->service->hasValueChanged(newData: [], oldData: ['value' => 0]));
+	}//end testHasValueChangedComparesWithEpsilon()
 }//end class

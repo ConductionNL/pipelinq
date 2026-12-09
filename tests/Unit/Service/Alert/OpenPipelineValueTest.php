@@ -102,4 +102,28 @@ class OpenPipelineValueTest extends TestCase {
 		$this->assertSame(expected: 0.0, actual: $this->reader(config: ['register' => '7'], rows: [['value' => 9]], query: $query)->total());
 		$this->assertSame(expected: [], actual: $query);
 	}//end testUnconfiguredIsZero()
+
+	/**
+	 * Rows that cannot be read as fields (a scalar, an object without jsonSerialize, a
+	 * serialisation that is not an array) count 0.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRowsCountZero(): void {
+		$scalarJson = new class {
+			/**
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return '{"value":99}';
+			}
+		};
+
+		$total = $this->reader(
+			config: ['register' => '7', 'lead_schema' => '12'],
+			rows: [['value' => 10], 'garbage', new \stdClass(), $scalarJson]
+		)->total();
+
+		$this->assertSame(expected: 10.0, actual: $total);
+	}//end testUnreadableRowsCountZero()
 }//end class

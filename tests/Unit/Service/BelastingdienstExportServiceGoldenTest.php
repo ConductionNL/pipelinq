@@ -167,4 +167,18 @@ class BelastingdienstExportServiceGoldenTest extends TestCase {
 		self::assertSame('invalid', $json['exportMetadata']['chainIntegrity']);
 		self::assertCount(6, $asked);
 	}//end testRenderingsComputeTheManifest()
+
+	/**
+	 * An entry the JSON encoder cannot write (invalid UTF-8) yields an empty object, not false.
+	 *
+	 * @covers \OCA\Pipelinq\Service\BelastingdienstExportService
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodableEntryRendersAnEmptyObject(): void {
+		$asked = [];
+		$json  = $this->exporter($asked)->exportAsJson([['id' => 'e1', 'description' => "caf\xE9"]], self::manifest(''));
+
+		self::assertSame('{}', $json);
+	}//end testAnUnencodableEntryRendersAnEmptyObject()
 }//end class

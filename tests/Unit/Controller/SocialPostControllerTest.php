@@ -413,6 +413,56 @@ class SocialPostControllerTest extends TestCase {
 	}
 
 	/**
+	 * GET /api/social-posts/{id} answers the post, or 404 when it is not there.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\SocialPostController
+	 * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
+	 * @uses   \OCA\Pipelinq\Controller\SocialAdvocacyController
+	 * @uses   \OCA\Pipelinq\Controller\Support\RequestFields
+	 *
+	 * @return void
+	 */
+	public function testShowAnswersThePostOrNotFound(): void {
+		$this->signIn(uid: 'marieke');
+		$this->policy->method('isPrivileged')->willReturn(true);
+		$this->posts->method('getPost')->willReturnMap([['post-1', ['id' => 'post-1']], ['gone', null]]);
+
+		$found = $this->controller->show(id: 'post-1');
+		$this->assertSame(Http::STATUS_OK, $found->getStatus());
+		$this->assertSame(['post' => ['id' => 'post-1']], $found->getData());
+
+		$missing = $this->controller->show(id: 'gone');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+		$this->assertSame(['error' => 'Not found'], $missing->getData());
+	}
+
+	/**
+	 * POST /api/social-posts answers 201 with the draft, or 400 with the service's error.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\SocialPostController
+	 * @uses   \OCA\Pipelinq\Controller\CrmUserGuard
+	 * @uses   \OCA\Pipelinq\Controller\SocialAdvocacyController
+	 * @uses   \OCA\Pipelinq\Controller\Support\RequestFields
+	 *
+	 * @return void
+	 */
+	public function testCreateAnswersCreatedOrTheError(): void {
+		$this->signIn(uid: 'marieke');
+		$this->policy->method('isPrivileged')->willReturn(true);
+		$this->posts->expects($this->exactly(2))->method('createPost')
+			->with($this->isType('array'), 'marieke')
+			->willReturnOnConsecutiveCalls(['post' => ['id' => 'post-9']], ['error' => 'Text is required']);
+
+		$created = $this->controller->create();
+		$this->assertSame(Http::STATUS_CREATED, $created->getStatus());
+		$this->assertSame(['post' => ['id' => 'post-9']], $created->getData());
+
+		$refused = $this->controller->create();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
+		$this->assertSame(['error' => 'Text is required'], $refused->getData());
+	}
+
+	/**
 	 * With no session, sharing refuses and the service is never reached.
 	 *
 	 * @return void

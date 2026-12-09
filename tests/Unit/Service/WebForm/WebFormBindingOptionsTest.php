@@ -114,6 +114,10 @@ class WebFormBindingOptionsTest extends TestCase {
 			 * @return object The schema.
 			 */
 			public function find(string $reference, ?bool $_multitenancy = null): object {
+				if ($reference === 'bare') {
+					return new \stdClass();
+				}
+
 				if ($reference !== 'ticket') {
 					throw new RuntimeException('Schema not found');
 				}
@@ -198,4 +202,15 @@ class WebFormBindingOptionsTest extends TestCase {
 		$this->assertNull(actual: $this->options()->properties(schemaRef: ''));
 		$this->assertNull(actual: $this->options(withMapper: false)->properties(schemaRef: 'ticket'));
 	}//end testAnUnknownDestinationIsNull()
+
+	/**
+	 * A schema entity that exposes no properties and no required list offers nothing, but is not null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-links-each-question-of-a-nextcloud-forms-form-to-a-field-of-the-destination
+	 */
+	public function testASchemaWithoutPropertyAccessorsOffersNothing(): void {
+		$this->assertSame(expected: [], actual: $this->options()->properties(schemaRef: 'bare'));
+	}//end testASchemaWithoutPropertyAccessorsOffersNothing()
 }//end class
