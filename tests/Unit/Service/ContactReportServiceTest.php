@@ -241,6 +241,39 @@ final class ContactReportServiceTest extends TestCase {
 	}//end testForecastReadsZeroOnClosedDays()
 
 	/**
+	 * History whose every day was closed has no open day to average over: the forecast reads zero.
+	 *
+	 * @return void
+	 */
+	public function testForecastReadsZeroWhenTheHistoryHadNoOpenDay(): void {
+		$day = new DateTimeImmutable('2026-10-01');
+		while ($day < new DateTimeImmutable('2026-11-15')) {
+			$this->holidays[] = $day->format('Y-m-d');
+			$day = $day->modify('+1 day');
+		}
+
+		$this->rows = [self::row(at: '2026-10-20T10:00:00+01:00'), self::row(at: '2026-11-10T10:00:00+01:00')];
+
+		$result = $this->service->forecast(filter: new ContactReportFilter());
+
+		$this->assertTrue($result['enoughHistory']);
+		$this->assertSame(0.0, $result['dailyAverage']);
+		$this->assertSame(0, $result['total']);
+	}//end testForecastReadsZeroWhenTheHistoryHadNoOpenDay()
+
+	/**
+	 * A period without contact moments reports a first-time rate of zero, not a division error.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPeriodHasAZeroFirstTimeRate(): void {
+		$pdf = $this->service->document(from: '2026-11-09', to: '2026-11-15', filter: new ContactReportFilter());
+
+		$this->assertMatchesRegularExpression('/\(Contacts\) Tj ET\n[^\n]*\(0\) Tj/', $pdf);
+		$this->assertMatchesRegularExpression('/\(Resolved first time \\\\\(%\\\\\)\) Tj ET\n[^\n]*\(0\) Tj/', $pdf);
+	}//end testAnEmptyPeriodHasAZeroFirstTimeRate()
+
+	/**
 	 * Fewer than two weeks of contact moments: the forecast says so and holds no figures.
 	 *
 	 * @return void

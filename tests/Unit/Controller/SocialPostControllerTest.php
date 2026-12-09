@@ -411,4 +411,18 @@ class SocialPostControllerTest extends TestCase {
 			$this->advocacyController->confirmShare(id: 'pub-1')->getStatus(),
 		);
 	}
+
+	/**
+	 * With no session, sharing refuses and the service is never reached.
+	 *
+	 * @return void
+	 */
+	public function testShareRefusesWithoutASession(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->advocacy->expects($this->never())->method('shareBundle');
+
+		$response = $this->advocacyController->share(id: 'pub-1');
+
+		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'Forbidden']], [$response->getStatus(), $response->getData()]);
+	}
 }//end class

@@ -142,4 +142,32 @@ class WebFormOverviewTest extends TestCase {
 		$this->assertSame(expected: 'check-failed', actual: $forms['f-melding']['findings'][0]['code']);
 		$this->assertFalse(condition: $forms['f-afspraak']['needsCheck']);
 	}//end testACheckThatCannotRunNeedsOne()
+
+	/**
+	 * A form without an id cannot be listed, counted or checked, and is skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/public-intake-forms/spec.md#requirement-the-intake-forms-list-shows-each-forms-submits-this-month-and-whether-it-needs-a-check
+	 */
+	public function testAFormWithoutAnIdIsSkipped(): void {
+		$finder = $this->createMock(originalClassName: WebFormFinder::class);
+		$finder->method('allPublished')->willReturn([['title' => 'Zonder id'], ['id' => 'f-1', 'title' => 'Met id']]);
+		$check = $this->createMock(originalClassName: WebFormBindingCheckInterface::class);
+		$check->expects($this->once())->method('findings')->willReturn([]);
+		$counts = $this->createMock(originalClassName: WebFormSubmissionCount::class);
+		$counts->expects($this->once())->method('thisMonth')->with('f-1')->willReturn(3);
+
+		$overview = new WebFormOverview(
+			finder: $finder,
+			check: $check,
+			counts: $counts,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$this->assertSame(
+			expected: ['f-1' => ['submissionsThisMonth' => 3, 'needsCheck' => false, 'findings' => []]],
+			actual: $overview->forms()
+		);
+	}//end testAFormWithoutAnIdIsSkipped()
 }//end class

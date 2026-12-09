@@ -1343,6 +1343,38 @@ class LoyaltyControllerTest extends TestCase {
 		$response = $controller->issueGiftCard();
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 	}//end testIssueGiftCardRequiresAuthentication()
+
+	/**
+	 * Activating a programme answers the activated programme, stamped with the acting user.
+	 *
+	 * @return void
+	 */
+	public function testActivateProgrammeReturnsTheProgramme(): void {
+		$programmes = $this->createMock(LoyaltyProgrammeService::class);
+		$programmes->expects($this->once())->method('activate')
+			->with('prog-1', 'mallory')
+			->willReturn(['id' => 'prog-1', 'status' => 'active']);
+
+		$response = $this->buildController(programmeService: $programmes)->activateProgramme(programmeId: 'prog-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['id' => 'prog-1', 'status' => 'active'], $response->getData());
+	}//end testActivateProgrammeReturnsTheProgramme()
+
+	/**
+	 * A programme that fails validation is answered 400 with the reason.
+	 *
+	 * @return void
+	 */
+	public function testActivateProgrammeRefusesAnInvalidProgramme(): void {
+		$programmes = $this->createMock(LoyaltyProgrammeService::class);
+		$programmes->method('activate')->willThrowException(new \RuntimeException('Programme not found.'));
+
+		$response = $this->buildController(programmeService: $programmes)->activateProgramme(programmeId: 'prog-x');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'Programme not found.'], $response->getData());
+	}//end testActivateProgrammeRefusesAnInvalidProgramme()
 }//end class
 
 /**
