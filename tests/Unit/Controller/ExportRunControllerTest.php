@@ -301,4 +301,40 @@ class ExportRunControllerTest extends TestCase {
 		}
 	}//end testGateAndErrorMappingAnswerExactly()
 
+
+	/**
+	 * Retrying an incremental run resumes from the last succeeded run's watermark.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAnIncrementalRunResumesFromTheWatermark(): void {
+		$this->authenticate('analyst');
+		$job = ['uuid' => 'job-2', 'mode' => 'incremental'];
+		$this->runs->method('getRun')->willReturn(['id' => 'r1', 'jobId' => 'job-2', 'status' => 'partial']);
+		$this->jobs->method('getJob')->willReturn($job);
+		$this->runs->expects($this->once())->method('lastSucceededRun')->with(jobId: 'job-2')
+			->willReturn(['watermarkTo' => '2026-12-01T00:00:00Z']);
+		$this->runs->expects($this->once())->method('createPendingRun')
+			->with(job: $job, watermarkFrom: '2026-12-01T00:00:00Z')
+			->willReturn(['id' => 'r2', 'status' => 'pending']);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->retryRun('r1')->getStatus());
+	}//end testRetryOfAnIncrementalRunResumesFromTheWatermark()
+
+	/**
+	 * An incremental run with no succeeded predecessor restarts from the beginning.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAFirstIncrementalRunHasNoWatermark(): void {
+		$this->authenticate('analyst');
+		$this->runs->method('getRun')->willReturn(['id' => 'r1', 'jobId' => 'job-3', 'status' => 'failed']);
+		$this->jobs->method('getJob')->willReturn(['id' => 'job-3', 'mode' => 'incremental']);
+		$this->runs->method('lastSucceededRun')->willReturn(null);
+		$this->runs->expects($this->once())->method('createPendingRun')
+			->with(job: ['id' => 'job-3', 'mode' => 'incremental'], watermarkFrom: null)
+			->willReturn(['id' => 'r2', 'status' => 'pending']);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->retryRun('r1')->getStatus());
+	}//end testRetryOfAFirstIncrementalRunHasNoWatermark()
 }//end class

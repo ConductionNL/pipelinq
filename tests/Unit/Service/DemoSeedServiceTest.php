@@ -1335,4 +1335,57 @@ class DemoSeedServiceTest extends TestCase {
 		self::assertSame(1, $counts['targets']);
 		self::assertSame(['demo-row', 'demo-target'], $deleted);
 	}//end testRemoveSearchDeletesOnlyTheDemoRowsAndTargets()
+
+
+	/**
+	 * Without OpenRegister's keep-states scope the seed still writes, unscoped.
+	 *
+	 * @return void
+	 */
+	public function testSeedWritesUnscopedWhenTheScopeIsAbsent(): void {
+		$this->provisionConfig();
+		$this->objectService->method('findAll')->willReturn([]);
+		(new \ReflectionProperty(DemoSeedService::class, 'keepStatesScope'))->setValue($this->service, 'OCA\Absent\NoScope');
+
+		$inside   = 0;
+		$sequence = 0;
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function () use (&$inside, &$sequence): object {
+				$sequence++;
+				if (KeepLifecycleStatesScope::isActive() === true) {
+					$inside++;
+				}
+
+				return self::savedEntity('uuid-' . $sequence);
+			}
+		);
+		$this->ticketService->method('save')->willReturnCallback(
+			function () use (&$sequence): object {
+				$sequence++;
+				return self::savedEntity('uuid-' . $sequence);
+			}
+		);
+
+		$result = $this->service->seed();
+
+		self::assertTrue($result['success']);
+		self::assertGreaterThan(0, $sequence);
+		self::assertSame(0, $inside, 'no write ran inside a scope that was never opened');
+	}//end testSeedWritesUnscopedWhenTheScopeIsAbsent()
+
+	/**
+	 * Rows the store cannot read as objects are never matched or deleted.
+	 *
+	 * @return void
+	 */
+	public function testRemoveIgnoresUnreadableRows(): void {
+		$this->provisionConfig();
+		$this->objectService->method('findAll')->willReturn(['not-a-row', 42]);
+		$this->objectService->expects(self::never())->method('deleteObject');
+
+		$result = $this->service->remove();
+
+		self::assertTrue($result['success']);
+		self::assertSame(0, array_sum($result['removed']));
+	}//end testRemoveIgnoresUnreadableRows()
 }//end class

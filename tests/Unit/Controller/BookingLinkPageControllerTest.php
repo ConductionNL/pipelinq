@@ -276,4 +276,21 @@ class BookingLinkPageControllerTest extends TestCase {
 			$this->assertCount(expectedCount: 1, haystack: $reflection->getAttributes(BruteForceProtection::class), message: $method);
 		}
 	}//end testTheRoutesArePublicAndLimited()
+
+
+	/**
+	 * A link whose week can no longer be read after the booking attempt shows that it does not work.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutAWeekAfterBookingIsInvalid(): void {
+		$controller = $this->controller();
+		$this->bookings->method('book')->willReturn(BookingLinkService::NOT_FREE);
+
+		$this->posted = ['start' => '2026-12-01T09:00:00+01:00', 'name' => 'Sanne', 'email' => 'sanne@example.org'];
+		$response     = $controller->book(token: 'good');
+
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
+		$this->assertSame(expected: 'invalid', actual: $response->getParams()['state']);
+	}//end testALinkWithoutAWeekAfterBookingIsInvalid()
 }//end class

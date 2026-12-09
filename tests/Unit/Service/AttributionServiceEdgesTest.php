@@ -421,4 +421,23 @@ class AttributionServiceEdgesTest extends TestCase {
 		$this->assertSame([], $this->objects->saves);
 
 	}//end testWithoutOpenRegisterNothingHappens()
+
+
+	/**
+	 * An empty deal id links with the defaults and never reads a deal.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDealIdIsNotRead(): void {
+		$this->config = ['currency' => 'gbp'];
+		$this->objects->store['blastDelivery/d-1'] = ['uuid' => 'd-1', 'blastId' => 'b-1', 'contactId' => 'c-1'];
+		$this->objects->store['lead/'] = ['amount' => 50, 'currency' => 'USD'];
+
+		$this->service()->linkBlastToDeal(blastDeliveryId: 'd-1', dealId: '');
+
+		$object = $this->objects->saves[0]['object'];
+		$this->assertSame('', $object['dealId']);
+		$this->assertSame(0.0, $object['attributedValue']);
+		$this->assertSame('GBP', $object['currency']);
+	}//end testAnEmptyDealIdIsNotRead()
 }//end class

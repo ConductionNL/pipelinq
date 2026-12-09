@@ -172,4 +172,20 @@ class EventAttendanceControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CONFLICT, $closed->add(id: 'ev-1', name: 'B', email: 'b@example.nl')->getStatus());
 		$this->assertSame([], $this->store->writes);
 	}//end testABadAddressOrAClosedEventIsRefused()
+
+
+	/**
+	 * A registration the caller may read but the store no longer holds is not found, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAVanishedRegistrationIsNotFound(): void {
+		$controller = $this->controller(readable: ['ev-1', 'r-gone']);
+
+		$response = $controller->attendance(id: 'r-gone');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['message' => 'Registration not found'], $response->getData());
+		$this->assertSame([], $this->store->writes);
+	}//end testAVanishedRegistrationIsNotFound()
 }//end class

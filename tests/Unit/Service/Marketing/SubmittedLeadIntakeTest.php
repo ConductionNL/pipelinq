@@ -213,4 +213,19 @@ class SubmittedLeadIntakeTest extends TestCase {
 		$this->assertFalse($intake->recordTouchpoint(leadId: '', lead: self::LEAD));
 		$this->assertSame(0, $this->store->countOf(schemaSlug: 'touchpoint'));
 	}//end testALeadWithoutANonceGetsNoTouchpoint()
+
+
+	/**
+	 * A translatable title that already names the visitor in every language is left alone.
+	 *
+	 * @return void
+	 */
+	public function testATranslatableTitleThatNamesTheVisitorIsLeftAlone(): void {
+		$lead = array_merge(self::LEAD, ['title' => ['nl' => 'Demo voor Jane Doe', 'en' => ' Jane Doe demo ']]);
+
+		$patch = $this->intake()->partiesFor(lead: $lead);
+
+		$this->assertArrayNotHasKey('title', $patch);
+		$this->assertArrayHasKey('contact', $patch);
+	}//end testATranslatableTitleThatNamesTheVisitorIsLeftAlone()
 }//end class

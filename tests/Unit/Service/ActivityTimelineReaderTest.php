@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Pipelinq\Service\ActivityTimelineReader;
 use OCA\Pipelinq\Service\NotesService;
 use OCP\IAppConfig;
@@ -90,11 +91,18 @@ class ActivityTimelineReaderTest extends TestCase {
 	/**
 	 * The reader under test.
 	 *
+	 * @param array<string, string> $config The app config values.
+	 *
 	 * @return ActivityTimelineReader
 	 */
-	private function reader(): ActivityTimelineReader {
+	private function reader(array $config = []): ActivityTimelineReader {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
+		);
+
 		return new ActivityTimelineReader(
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $appConfig,
 			objectService: $this->objects,
 			notesService: $this->notes,
 			container: $this->container,
@@ -308,4 +316,41 @@ class ActivityTimelineReaderTest extends TestCase {
 
 		$this->assertSame([], $this->reader()->linkedEvents(entityId: 'e-1'));
 	}//end testAFailingCalendarLeafIsLogged()
+
+	/**
+	 * Each booking carries its service's name, read once per service; a service
+	 * that fails to read or has no name gives null.
+	 *
+	 * @return void
+	 */
+	public function testBookingsCarryTheirServiceNames(): void {
+		$this->objects->method('findAll')->willReturn(
+			[
+				['id' => 'b1', 'serviceId' => 's-gone'],
+				['id' => 'b2', 'serviceId' => 's-blank'],
+				['id' => 'b3', 'serviceId' => 's-intake'],
+				['id' => 'b4', 'serviceId' => 's-gone'],
+			]
+		);
+		$asked = [];
+		$this->objects->method('find')->willReturnCallback(
+			static function (int|string $id) use (&$asked): ?ObjectEntity {
+				$asked[] = $id;
+				if ($id === 's-gone') {
+					throw new RuntimeException('deleted');
+				}
+
+				$names  = ['s-intake' => 'Intake', 's-blank' => ''];
+				$entity = new ObjectEntity();
+				$entity->setObject(['name' => $names[$id]]);
+				return $entity;
+			}
+		);
+
+		$bookings = $this->reader(config: ['booking_schema' => 'bk', 'service_schema' => 'sv'])
+			->bookings(entityType: 'client', entityId: 'c-1', registerId: 'r');
+
+		$this->assertSame([null, null, 'Intake', null], array_column($bookings, 'serviceName'));
+		$this->assertSame(['s-gone', 's-blank', 's-intake'], $asked);
+	}//end testBookingsCarryTheirServiceNames()
 }//end class
