@@ -47,8 +47,8 @@ use ReflectionMethod;
  * @covers \OCA\Pipelinq\Dashboard\MyLeadsWidget
  * @covers \OCA\Pipelinq\Dashboard\RecentActivitiesWidget
  * @covers \OCA\Pipelinq\Dashboard\StartRequestWidget
+ * @covers \OCA\Pipelinq\Dashboard\OpenTasksWidget
  * @uses   \OCA\Pipelinq\Dashboard\MyRequestsWidget
- * @uses   \OCA\Pipelinq\Dashboard\OpenTasksWidget
  */
 class DashboardWidgetScriptEntryTest extends TestCase {
 

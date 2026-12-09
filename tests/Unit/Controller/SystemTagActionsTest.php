@@ -115,4 +115,24 @@ class SystemTagActionsTest extends TestCase {
 		self::assertSame(500, $failed->getStatus());
 		self::assertSame(['success' => false, 'message' => 'An unexpected error occurred'], $failed->getData());
 	}//end testDelete()
+
+	/**
+	 * Deleting a tag that does not exist answers 404 and logs nothing.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\SystemTagActions
+	 * @uses   \OCA\Pipelinq\Controller\SystemTagKind
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnUnknownTagIsNotFound(): void {
+		$service = $this->createMock(SystemTagServiceInterface::class);
+		$service->method('removeTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException('no tag 42'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method('error');
+
+		$response = self::actions($service)->delete(id: '42', logger: $logger);
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['success' => false, 'message' => 'Not found'], $response->getData());
+	}//end testDeletingAnUnknownTagIsNotFound()
 }//end class
