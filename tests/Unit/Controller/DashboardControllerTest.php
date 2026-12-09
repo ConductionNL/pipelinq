@@ -399,4 +399,59 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame([], $this->manifestDeltaFor(stored: '{not json'));
 		$this->assertSame([], $this->manifestDeltaFor(stored: '[1,2]'));
 	}//end testPageCarriesAnEmptyDeltaForNothingUsable()
+
+	/**
+	 * The lazy initial states of a page built with the given readers.
+	 *
+	 * @param PreferencesController|null $preferences The preferences reader.
+	 *
+	 * @return array<string, \Closure> The lazy states by key.
+	 */
+	private function lazyStatesWith(?PreferencesController $preferences): array {
+		$lazy         = [];
+		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+
+		$controller = new DashboardController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			initialState: $initialState,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			menuStructure: new MenuStructure(),
+			appManager: $this->createMock(originalClassName: IAppManager::class),
+			handoffService: $this->createMock(originalClassName: SemanticHandoffService::class),
+			preferences: $preferences,
+		);
+		$controller->page();
+
+		return $lazy;
+	}//end lazyStatesWith()
+
+	/**
+	 * Without the preferences and settings readers every lazy state is null.
+	 *
+	 * @return void
+	 */
+	public function testWithoutReadersTheLazyStatesAreNull(): void {
+		$lazy = $this->lazyStatesWith(preferences: null);
+
+		$this->assertNull($lazy['walkthrough_preferences']());
+		$this->assertNull($lazy['user_preferences']());
+		$this->assertNull($lazy['settings']());
+	}//end testWithoutReadersTheLazyStatesAreNull()
+
+	/**
+	 * A failing stored-preferences read carries nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingPreferencesReadCarriesNothing(): void {
+		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences->expects($this->once())->method('storedPreferences')->willThrowException(new \RuntimeException('config down'));
+
+		$this->assertNull($this->lazyStatesWith(preferences: $preferences)['user_preferences']());
+	}//end testAFailingPreferencesReadCarriesNothing()
 }//end class

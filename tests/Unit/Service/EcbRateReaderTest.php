@@ -212,4 +212,91 @@ class EcbRateReaderTest extends TestCase {
 
 		$this->assertCount(1, $asked);
 	}//end testLookupsAreRemembered()
+
+	/**
+	 * A reader whose object service answers the given page verbatim.
+	 *
+	 * @param mixed $page What findAll() answers.
+	 *
+	 * @return EcbRateReader The reader.
+	 */
+	private function buildWithPage(mixed $page): EcbRateReader {
+		$service = new class ($page) {
+			/**
+			 * @param mixed $page The page.
+			 */
+			public function __construct(private mixed $page) {
+			}//end __construct()
+
+			/**
+			 * Answer the page.
+			 *
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Access flag.
+			 * @param bool                 $_multitenancy Access flag.
+			 *
+			 * @return mixed The page.
+			 */
+			public function findAll(array $config, bool $_rbac = true, bool $_multitenancy = true): mixed {
+				return $this->page;
+			}//end findAll()
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		return new EcbRateReader(container: $container, logger: $this->createMock(LoggerInterface::class));
+	}//end buildWithPage()
+
+	/**
+	 * A same-currency or blank pair has no rate.
+	 *
+	 * @return void
+	 */
+	public function testSameOrBlankCurrencyGivesNoRate(): void {
+		$asked = [];
+		$reader = $this->build(rows: [$this->row('USD', 1.10, '2026-10-30')], asked: $asked);
+
+		$this->assertNull($reader->rateFor('usd', 'USD', '2026-10-30'));
+		$this->assertNull($reader->rateFor(' ', 'USD', '2026-10-30'));
+		$this->assertNull($reader->rateFor('USD', '', '2026-10-30'));
+		$this->assertSame([], $asked);
+	}//end testSameOrBlankCurrencyGivesNoRate()
+
+	/**
+	 * A non-iterable page reads as no rows.
+	 *
+	 * @return void
+	 */
+	public function testNonIterablePageGivesNoRate(): void {
+		$this->assertNull($this->buildWithPage(page: 'not a page')->rateFor('USD', 'EUR', '2026-10-30'));
+	}//end testNonIterablePageGivesNoRate()
+
+	/**
+	 * Entity rows are serialised; rows that serialise to nothing are skipped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreSerialised(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['baseCurrency' => 'EUR', 'currency' => 'USD', 'rateDate' => '2026-10-29', 'rate' => 2.0, 'source' => 'ecb'];
+			}
+		};
+		$scalar = new class implements \JsonSerializable {
+			/**
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'scalar';
+			}
+		};
+
+		$rate = $this->buildWithPage(page: [$scalar, 'junk', $entity])->rateFor('USD', 'EUR', '2026-10-30');
+
+		$this->assertSame(['rate' => 0.5, 'date' => '2026-10-29'], $rate);
+	}//end testEntityRowsAreSerialised()
 }//end class

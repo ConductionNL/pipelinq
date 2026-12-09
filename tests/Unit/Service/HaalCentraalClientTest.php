@@ -375,6 +375,30 @@ class HaalCentraalClientTest extends TestCase {
 	}//end sampleRawPerson()
 
 	/**
+	 * Female and unknown gender codes map to the schema values; a land object reads its description.
+	 *
+	 * @return void
+	 */
+	public function testGenderCodesAndLandObjectsMap(): void {
+		$cases = [
+			['gender' => ['code' => 'V'], 'land' => ['omschrijving' => 'Nederland', 'code' => '6030'], 'want' => ['female', 'Nederland']],
+			['gender' => ['code' => 'f'], 'land' => ['code' => '5010'], 'want' => ['female', '5010']],
+			['gender' => ['code' => 'X'], 'land' => 'België', 'want' => ['unknown', 'België']],
+		];
+		foreach ($cases as $case) {
+			$raw = $this->sampleRawPerson();
+			$raw['gender'] = $case['gender'];
+			$raw['residence']['land'] = $case['land'];
+			$provider = $this->provider(answer: ['results' => [$raw], 'total' => 1]);
+
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$person = $this->buildClient(provider: $provider, logger: $logger)->lookupPersoon(self::DEMO_BSN);
+
+			self::assertSame($case['want'], [$person['gender'], $person['residence']['land']]);
+		}
+	}//end testGenderCodesAndLandObjectsMap()
+
+	/**
 	 * Build a client over the given BRP leaf, with or without integriq.
 	 *
 	 * @param BrpPersonProviderInterface|null $provider Optional leaf mock.
