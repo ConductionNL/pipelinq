@@ -205,4 +205,23 @@ class BlastTrackingControllerTest extends TestCase {
 		$this->assertInstanceOf(JSONResponse::class, $response);
 		$this->assertSame(Http::STATUS_GONE, $response->getStatus());
 	}//end testClickWithMissingTargetUrlReturns410()
+
+	/**
+	 * A failing click record is logged and the visitor is still redirected.
+	 *
+	 * @return void
+	 */
+	public function testClickStillRedirectsWhenRecordFails(): void {
+		$tracking = $this->createMock(TrackingLinkService::class);
+		$tracking->method('verifyToken')->willReturn(['d' => self::DELIVERY_ID, 'u' => 'https://pipelinq.nl/q4']);
+		$tracking->method('recordClick')->willThrowException(new \RuntimeException('db down'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('BlastTrackingController.click: record failed', ['exception' => 'db down']);
+
+		$controller = new BlastTrackingController($this->request, $tracking, $this->createMock(IThrottler::class), $this->logger);
+		$response = $controller->click('good-token');
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame('https://pipelinq.nl/q4', $response->getRedirectURL());
+	}//end testClickStillRedirectsWhenRecordFails()
 }//end class

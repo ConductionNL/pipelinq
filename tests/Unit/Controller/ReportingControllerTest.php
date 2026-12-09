@@ -34,6 +34,7 @@ use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Mcp\McpAnswer;
 use OCA\Pipelinq\Service\ReportingService;
+use OCA\Pipelinq\Kernel\Contracts\ReportingServiceInterface;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -629,4 +630,53 @@ class ReportingControllerTest extends TestCase {
 		$this->assertStringContainsString("\"'@here\"", $csv);
 		$this->assertStringContainsString('"alice"', $csv);
 	}//end testCsvWriterNeutralisesInjectionPrefixesAndQuotes()
+
+	/**
+	 * Every endpoint answers the generic 500 when the report cannot be built,
+	 * without leaking the failure.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\ReportingController
+	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 * @uses   \OCA\Pipelinq\Service\ContactReport\ContactReportFilter
+	 * @uses   \OCA\Pipelinq\Service\ReportingService
+	 * @uses   \OCA\Pipelinq\Service\TicketService
+	 *
+	 * @return void
+	 */
+	public function testFailingReportsAnswerTheGeneric500(): void {
+		$this->signIn();
+		$format = 'csv';
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null) use (&$format): mixed {
+				$params = ['from' => '2026-06-01', 'to' => '2026-06-30', 'format' => $format];
+				return ($params[$key] ?? $default);
+			}
+		);
+		$service = $this->createMock(ReportingServiceInterface::class);
+		$service->method('getAllSlaTargets')->willThrowException(new \RuntimeException('secret detail'));
+		$service->method('generateCsv')->willThrowException(new \RuntimeException('secret detail'));
+		$service->method('getAgentPerformance')->willReturn([]);
+		$service->method('getChannelDistribution')->willReturn([]);
+		$service->method('getChannelTrend')->willReturn([]);
+		$contactReport = $this->createMock(ContactReportServiceInterface::class);
+		$contactReport->method('workbook')->willThrowException(new \RuntimeException('secret detail'));
+		$policy = $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true]);
+		$controller = new ReportingController(
+			request: $this->request,
+			reportingService: $service,
+			privilege: new CrmPrivilegeCheck($this->userSession, $policy),
+			contactReport: $contactReport,
+		);
+
+		$responses = [$controller->getSla(), $controller->exportCsv()];
+		$format = 'xlsx';
+		$responses[] = $controller->exportCsv();
+
+		foreach ($responses as $response) {
+			$this->assertInstanceOf(JSONResponse::class, $response);
+			$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+			$this->assertSame(['message' => 'Operation failed'], $response->getData());
+		}
+	}//end testFailingReportsAnswerTheGeneric500()
 }//end class

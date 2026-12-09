@@ -47,6 +47,20 @@ use Psr\Log\NullLogger;
  */
 class MigrateConsentToIntegriqTest extends TestCase {
 
+	/**
+	 * A list consent record without an id.
+	 *
+	 * @var array<string, string>
+	 */
+	private const LIST_CONSENT = [
+		'contactId' => 'c-2',
+		'channel' => 'email',
+		'listId' => 'nieuws',
+		'lawfulBasis' => 'consent',
+		'consentSource' => 'double-opt-in',
+		'consentedAt' => '2026-09-01T00:00:00Z',
+	];
+
 	private FakeIntegriq $integriq;
 
 	private InMemoryObjectService $store;
@@ -208,4 +222,70 @@ class MigrateConsentToIntegriqTest extends TestCase {
 		self::assertSame('done', $this->migration()->run()['status']);
 		self::assertSame($cutoverAt, $this->config['consent.cutover_at'], 'a second run keeps the first cut-over moment');
 	}//end testEveryRunResultIsExact()
+
+	/**
+	 * Unreadable consent records are logged and migrate nothing; the run still cuts over.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableConsentRecordsAreLoggedAndSkipped(): void {
+		$this->integriq->changeMode = FakeIntegriq::MODE_ANSWER;
+		$broken = $this->createMock(ContainerInterface::class);
+		$broken->method('get')->willThrowException(new \RuntimeException('no object service'));
+		$quiet = new NullLogger();
+		$client = new IntegriqConsentClient(
+			$this->integriq,
+			$this->appConfig,
+			$this->createMock(IURLGenerator::class),
+			$quiet,
+			IntegriqConsentClient::DECISION_EVENT,
+			IntegriqConsentClient::CHANGE_EVENT
+		);
+		$addresses = new ContactAddressLookup($broken, $this->appConfig, $quiet);
+		$marketing = new IntegriqMarketingConsent($client, $addresses);
+		$consent = new ConsentService($broken, $this->appConfig, $quiet, $client, $addresses);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')
+			->with('Pipelinq consent migration: consentRecords unreadable', ['exception' => 'no object service']);
+
+		$migration = new ConsentMigrationService($client, $consent, $broken, $marketing, $addresses, $this->appConfig, $logger);
+
+		self::assertSame(
+			['status' => 'done', 'migrated' => 0, 'skippedBounce' => 0, 'skippedNoAddress' => 0, 'refused' => 0, 'store' => 'integriq'],
+			$migration->run()
+		);
+	}//end testUnreadableConsentRecordsAreLoggedAndSkipped()
+
+	/**
+	 * Blank register and schema settings fall back to pipelinq's own slugs.
+	 *
+	 * @return void
+	 */
+	public function testBlankSettingsFallBackToPipelinqSlugs(): void {
+		$this->integriq->changeMode = FakeIntegriq::MODE_ANSWER;
+		$this->store->put('consentRecord', ['uuid' => 'r-9'] + self::LIST_CONSENT);
+		$this->config['consent_record_schema'] = '';
+		$this->config['register'] = '';
+
+		$result = $this->migration()->run();
+
+		self::assertSame(1, $result['migrated']);
+		self::assertSame(['r-9:in'], array_column($this->integriq->rows, 'legacyRef'));
+	}//end testBlankSettingsFallBackToPipelinqSlugs()
+
+	/**
+	 * A consent record without any id is still handed over, with a blank reference.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutIdIsHandedOverWithoutReference(): void {
+		$this->integriq->changeMode = FakeIntegriq::MODE_ANSWER;
+		// Stored directly: put() would assign a uuid.
+		$this->store->rows['raw'] = ['schema' => 'consentRecord', 'row' => self::LIST_CONSENT];
+
+		$result = $this->migration()->run();
+
+		self::assertSame(1, $result['migrated']);
+		self::assertSame([':in'], array_column($this->integriq->rows, 'legacyRef'));
+	}//end testARecordWithoutIdIsHandedOverWithoutReference()
 }//end class

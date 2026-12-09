@@ -201,4 +201,53 @@ class LeadStagePlacerTest extends TestCase {
 
 		$this->assertSame([], $patch);
 	}//end testAnOrphanedLeadWithoutADefaultPipelineIsNotMoved()
+
+	/**
+	 * A stored lead on an unknown pipeline is left alone.
+	 *
+	 * @return void
+	 */
+	public function testStoredLeadOnAnUnknownPipelineIsLeftAlone(): void {
+		$this->assertSame([], (new LeadStagePlacer())->forStoredLead(lead: ['pipeline' => 'p-gone'], pipelines: [$this->sales()]));
+	}//end testStoredLeadOnAnUnknownPipelineIsLeftAlone()
+
+	/**
+	 * A stored lead placed on a stage is stamped with the given entry time.
+	 *
+	 * @return void
+	 */
+	public function testStoredLeadPlacedOnAStageIsStampedWithItsEntry(): void {
+		$patch = (new LeadStagePlacer())->forStoredLead(
+			lead: ['pipeline' => 'p-sales'],
+			pipelines: [$this->sales()],
+			enteredAt: '2026-01-02T03:04:05+00:00',
+		);
+
+		$this->assertSame(['stage' => 'New', 'stageOrder' => 1, 'stageEnteredAt' => '2026-01-02T03:04:05+00:00'], $patch);
+	}//end testStoredLeadPlacedOnAStageIsStampedWithItsEntry()
+
+	/**
+	 * A pipeline with only closed stages places no stage; the pipeline is still filled.
+	 *
+	 * @return void
+	 */
+	public function testAPipelineWithoutOpenStagesPlacesNoStage(): void {
+		$closedOnly = ['id' => 'p-closed', 'isDefault' => true, 'stages' => [['name' => 'Lost', 'order' => 1, 'isClosed' => true]]];
+
+		$this->assertSame(['pipeline' => 'p-closed'], (new LeadStagePlacer())->forStoredLead(lead: [], pipelines: [$closedOnly]));
+	}//end testAPipelineWithoutOpenStagesPlacesNoStage()
+
+	/**
+	 * A stage the pipeline does not know gets no order.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStageGetsNoOrder(): void {
+		$patch = (new LeadStagePlacer())->forStoredLead(
+			lead: ['pipeline' => 'p-sales', 'stage' => 'Mystery'],
+			pipelines: [$this->sales()],
+		);
+
+		$this->assertSame([], $patch);
+	}//end testAnUnknownStageGetsNoOrder()
 }//end class
