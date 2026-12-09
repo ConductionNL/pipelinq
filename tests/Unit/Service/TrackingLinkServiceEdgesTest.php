@@ -399,4 +399,64 @@ class TrackingLinkServiceEdgesTest extends TestCase {
 		$this->assertSame([], $this->objects->saves);
 
 	}//end testNothingIsReadWithoutOpenRegisterOrAnId()
+	/**
+	 * OpenRegister going away between the read and the save drops the save.
+	 *
+	 * @return void
+	 */
+	public function testNoSaveWhenOpenRegisterGoesAwayAfterTheRead(): void {
+		$flip = function (): void {
+			$this->noObjectService = true;
+		};
+		$this->objects->store['d-1'] = new class($flip) implements \JsonSerializable {
+			/**
+			 * @param \Closure $flip Called when the row is read.
+			 */
+			public function __construct(private \Closure $flip) {
+			}
+
+			/**
+			 * The row, switching OpenRegister off as it is read.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				($this->flip)();
+				return ['uuid' => 'd-1', 'status' => 'sent'];
+			}
+		};
+		$this->logger->expects($this->once())->method('warning')
+			->with('TrackingLinkService.getObjectService: OpenRegister unavailable', ['exception' => 'no OpenRegister']);
+
+		$this->service()->recordOpen(blastDeliveryId: 'd-1');
+
+		$this->assertSame([], $this->objects->saves);
+
+	}//end testNoSaveWhenOpenRegisterGoesAwayAfterTheRead()
+
+	/**
+	 * A link rewrite the regex engine gives up on still appends the pixel.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLinkRewriteStillAppendsThePixel(): void {
+		$this->logger->expects($this->once())->method('warning')
+			->with('TrackingLinkService.injectTracking: link rewrite failed — appending pixel only', ['blastDeliveryId' => 'd-1']);
+		$html = '<a class="x" href="https://example.test/' . str_repeat('a', 5000) . '">go</a>';
+
+		$limit = ini_get('pcre.backtrack_limit');
+		$jit = ini_get('pcre.jit');
+		ini_set('pcre.backtrack_limit', '1');
+		ini_set('pcre.jit', '0');
+		try {
+			$out = $this->service()->injectTracking(html: $html, blastDeliveryId: 'd-1');
+		} finally {
+			ini_set('pcre.backtrack_limit', (string)$limit);
+			ini_set('pcre.jit', (string)$jit);
+		}
+
+		$this->assertStringStartsWith($html, $out);
+		$this->assertStringContainsString('<img', substr($out, strlen($html)));
+
+	}//end testAFailedLinkRewriteStillAppendsThePixel()
 }//end class
