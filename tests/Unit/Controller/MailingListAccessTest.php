@@ -290,4 +290,53 @@ class MailingListAccessTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->softOptIn()->getStatus());
 	}//end testSoftOptInRefusesAnUnprivilegedSession()
+	/**
+	 * A privileged caller reads one list with its per-state counts.
+	 *
+	 * @return void
+	 */
+	public function testShowReturnsTheListWithItsCounts(): void {
+		$lists = $this->createMock(MailingListService::class);
+		$lists->method('getMailingListById')->with('list-1')->willReturn(['id' => 'list-1', 'name' => 'Nieuwsbrief']);
+		$queries = $this->createMock(SubscriptionQueryService::class);
+		$queries->expects($this->once())->method('countsForList')->with('list-1')->willReturn(['total' => 3]);
+
+		$controller = new MailingListController(
+			request: $this->request(),
+			lists: $lists,
+			queries: $queries,
+			userSession: $this->session('marketeer'),
+			policy: $this->policy(true),
+		);
+
+		$response = $controller->show(id: 'list-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['list' => ['id' => 'list-1', 'name' => 'Nieuwsbrief'], 'counts' => ['total' => 3]], $response->getData());
+	}//end testShowReturnsTheListWithItsCounts()
+
+	/**
+	 * A refused create is a 400 naming the error, and publicSignup arrives as a boolean.
+	 *
+	 * @return void
+	 */
+	public function testCreatePassesPublicSignupAsABooleanAndReportsARefusal(): void {
+		$lists = $this->createMock(MailingListService::class);
+		$lists->expects($this->once())->method('createMailingList')
+			->with(['name' => 'Nieuwsbrief', 'publicSignup' => false], 'marketeer')
+			->willReturn(['error' => 'senderEmail is required']);
+
+		$controller = new MailingListController(
+			request: $this->request(['name' => 'Nieuwsbrief', 'publicSignup' => '0']),
+			lists: $lists,
+			queries: $this->createMock(SubscriptionQueryService::class),
+			userSession: $this->session('marketeer'),
+			policy: $this->policy(true),
+		);
+
+		$response = $controller->create();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'senderEmail is required'], $response->getData());
+	}//end testCreatePassesPublicSignupAsABooleanAndReportsARefusal()
 }//end class

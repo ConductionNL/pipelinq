@@ -242,4 +242,31 @@ class HandoverNodesTest extends TestCase {
 		self::assertFalse($node->isAvailableForScope(99));
 		$node->validateConfig(['anything' => true]);
 	}//end testConvertNodeDescribesItself()
+
+	/**
+	 * The invoicing node describes itself to the flow editor in both scopes, accepts any
+	 * configuration, and fails a missing contract with not-found.
+	 *
+	 * @return void
+	 */
+	public function testInvoicingNodeDescribesItselfAndFailsAMissingContract(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
+		$this->handover->method('loadContract')->with('con-x')->willReturn(null);
+		$this->handover->expects(self::never())->method('invoice');
+		$node = new SendContractToInvoicingNode(handover: $this->handover, privilege: $this->privilege(), l10n: $l10n, urls: $urls);
+		$call = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'con-x']]]]);
+
+		self::assertSame(expected: SendContractToInvoicingNode::TYPE, actual: $node->getId());
+		self::assertSame(expected: 'Send a contract to invoicing', actual: $node->getDisplayName());
+		self::assertStringStartsWith(prefix: 'Hand a running contract over to the invoicing app', string: $node->getDescription());
+		self::assertSame(expected: '/core/img/actions/external.svg', actual: $node->getIcon());
+		self::assertTrue(condition: $node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_ADMIN));
+		self::assertTrue(condition: $node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_USER));
+		self::assertFalse(condition: $node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+		self::assertSame(expected: 'not-found', actual: $this->failure(call: fn () => $node->execute(call: $call)));
+	}//end testInvoicingNodeDescribesItselfAndFailsAMissingContract()
 }//end class
