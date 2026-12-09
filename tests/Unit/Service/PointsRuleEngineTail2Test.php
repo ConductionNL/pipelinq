@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
  * @uses   \OCA\Pipelinq\Util\EntityPayload
  * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
  *
  * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-002
  */
