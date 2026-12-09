@@ -37,6 +37,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Pipelinq\Controller\SlaPolicyController
+ * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyChange
+ * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
 class SlaPolicyControllerHistoryTest extends TestCase {
 
