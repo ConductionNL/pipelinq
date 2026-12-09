@@ -778,9 +778,13 @@ class AnalyticsService implements AnalyticsServiceInterface {
 		$posRevenue = $this->posRevenueTotal(pos: $this->revenueTransactionsWithin(pos: $records->pos, window: $window));
 		$closed = $this->closedDealsWithin(leads: $records->leads, window: $window);
 
+		// Revenue adds the won value as it is shown (rounded to cents), so the
+		// two figures stay consistent instead of drifting on float halves.
+		$wonValue = round($closed['wonValue'], 2);
+
 		return [
-			'revenue' => round(($posRevenue + $closed['wonValue']), 2),
-			'wonValue' => round($closed['wonValue'], 2),
+			'revenue' => round(($posRevenue + $wonValue), 2),
+			'wonValue' => $wonValue,
 			'winRate' => $this->winRate(closed: $closed),
 			'avgDealSize' => $this->avgDealSize(closed: $closed),
 			'wonCount' => $closed['wonCount'],
