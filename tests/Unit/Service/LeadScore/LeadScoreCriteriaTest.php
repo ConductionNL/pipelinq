@@ -146,6 +146,10 @@ final class LeadScoreCriteriaTest extends TestCase {
 			'criteria'       => [
 				['id' => 'value', 'enabled' => true, 'points' => 100],
 				['id' => 'client', 'enabled' => false, 'points' => 100],
+				['id' => 'largeValue', 'enabled' => false, 'points' => 20],
+				['id' => 'source', 'enabled' => false, 'points' => 15],
+				['id' => 'closeDateSoon', 'enabled' => false, 'points' => 10],
+				['id' => 'priority', 'enabled' => false, 'points' => 10],
 			],
 			'valueThreshold' => 0,
 			'qualifiedFrom'  => 0,
@@ -153,6 +157,35 @@ final class LeadScoreCriteriaTest extends TestCase {
 
 		$this->assertNull(actual: (new LeadScoreCriteria())->refusal(data: $data));
 	}//end testPointsOfCriteriaThatAreOffDoNotCount()
+
+	/**
+	 * A criterion left out keeps its default and counts toward the 100, so a set
+	 * that would be stored over 100 is refused (it used to be saved, and read back
+	 * as the defaults).
+	 *
+	 * @return void
+	 */
+	public function testCriteriaLeftOutCountWithTheirDefaults(): void {
+		$criteria = new LeadScoreCriteria();
+		$data = [
+			'criteria'       => [
+				['id' => 'value', 'enabled' => true, 'points' => 30],
+				['id' => 'longDescription', 'enabled' => true, 'points' => 5],
+			],
+			'valueThreshold' => 12345,
+			'qualifiedFrom'  => 40,
+		];
+
+		$this->assertSame(
+			expected: 'The criteria that are on add more than 100 points together.',
+			actual: $criteria->refusal(data: $data)
+		);
+
+		$data['criteria'][0]['points'] = 5;
+		$this->assertNull(actual: $criteria->refusal(data: $data));
+		$stored = (string) json_encode(value: $criteria->normalise(data: $data));
+		$this->assertSame(expected: 12345, actual: $criteria->fromStored(stored: $stored)['valueThreshold']);
+	}//end testCriteriaLeftOutCountWithTheirDefaults()
 
 	/**
 	 * The default expression sums one `if` per criterion that is on, with the threshold.
