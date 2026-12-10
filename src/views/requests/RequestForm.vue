@@ -737,7 +737,7 @@ export default {
 		 * Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
 		 *
 		 * @return {string} '' when the kind has no term (the note then says it in general).
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		termNote() {
 			if (!this.term) {
@@ -782,7 +782,7 @@ export default {
 		 * Read the term again when the kind changes.
 		 *
 		 * @param {string} ticketType The chosen kind.
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		'form.ticketType': function(ticketType) {
 			this.loadTerm(ticketType)
@@ -1045,7 +1045,7 @@ export default {
 		 *
 		 * @param {string} ticketType The kind.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		async loadTerm(ticketType) {
 			if (!this.boardLayout || this.request) {
