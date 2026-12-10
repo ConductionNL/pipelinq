@@ -6,8 +6,11 @@
  * Taaksjablonen and Verzoeksjablonen). A template is an OpenRegister record
  * template of one pipelinq schema: OpenRegister keeps it, a create form
  * offers it. Each kind of template names its schema and the fields it fills
- * (`{key, max?, allowed?, tooLong?, notAllowed?}`); these pure functions do
- * the rest, so the sections and their tests share one implementation.
+ * (`{key, max?, allowed?, tooLong?, notAllowed?, pattern?, invalid?, toForm?,
+ * toValue?}`); these pure functions do the rest, so the sections and their
+ * tests share one implementation. A field whose stored value is not what the
+ * admin types (a term kept as `@today+2wd`, typed as 2) names `toForm` and
+ * `toValue`.
  */
 
 import { generateUrl } from '@nextcloud/router'
@@ -61,15 +64,16 @@ export function templatesOf(data, source) {
  * The form for a template, or an empty one.
  *
  * @param {object|null} template A stored template, or null for a new one.
- * @param {Array<{key: string}>} fields The fields the kind of template fills.
+ * @param {Array<{key: string, toForm?: Function}>} fields The fields the kind of template fills.
  * @return {object} The form: the name and one string per field.
  * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function formOf(template, fields) {
 	const values = (template && typeof template.values === 'object' && template.values !== null) ? template.values : {}
 	const form = { name: String(template?.name ?? '') }
-	for (const { key } of fields) {
-		form[key] = typeof values[key] === 'string' ? values[key] : ''
+	for (const field of fields) {
+		const value = typeof values[field.key] === 'string' ? values[field.key] : ''
+		form[field.key] = field.toForm ? field.toForm(value) : value
 	}
 	return form
 }
@@ -78,16 +82,16 @@ export function formOf(template, fields) {
  * The values a form fills in: only the fields it gives.
  *
  * @param {object} form The form.
- * @param {Array<{key: string}>} fields The fields the kind of template fills.
+ * @param {Array<{key: string, toValue?: Function}>} fields The fields the kind of template fills.
  * @return {object} The values, keyed by property.
  * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function valuesOf(form, fields) {
 	const values = {}
-	for (const { key } of fields) {
-		const value = String(form?.[key] ?? '').trim()
+	for (const field of fields) {
+		const value = String(form?.[field.key] ?? '').trim()
 		if (value !== '') {
-			values[key] = value
+			values[field.key] = field.toValue ? field.toValue(value) : value
 		}
 	}
 	return values
@@ -114,6 +118,9 @@ export function templateProblem(form, fields) {
 		}
 		if (field.allowed && value !== '' && !field.allowed.includes(value)) {
 			return field.notAllowed
+		}
+		if (field.pattern && value !== '' && !field.pattern.test(value)) {
+			return field.invalid
 		}
 	}
 	if (Object.keys(valuesOf(form, fields)).length === 0) {

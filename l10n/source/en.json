@@ -11736,6 +11736,17 @@
         "What you filled in yourself stays.": "What you filled in yourself stays.",
         "The title becomes \"{title}\", fill in the {placeholder}.": "The title becomes \"{title}\", fill in the {placeholder}.",
         "The term follows from the kind: a request is answered within {term}, so by {date}.": "The term follows from the kind: a request is answered within {term}, so by {date}.",
-        "A conversation is also saved as a contact moment on this ticket.": "A conversation is also saved as a contact moment on this ticket."
+        "A conversation is also saved as a contact moment on this ticket.": "A conversation is also saved as a contact moment on this ticket.",
+        "Term in working days": "Term in working days",
+        "The term is a whole number of working days from 1 to 365.": "The term is a whole number of working days from 1 to 365.",
+        "_term %n working day_::_term %n working days_": [
+            "term %n working day",
+            "term %n working days"
+        ],
+        "term %n working day": [
+            "term %n working day",
+            "term %n working days"
+        ],
+        "term %n working days": "term %n working days"
     }
 }

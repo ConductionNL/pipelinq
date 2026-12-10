@@ -26,6 +26,7 @@ import {
 	TASK_TEMPLATE_FIELDS,
 	TASK_TEMPLATE_SOURCE,
 	TASK_TYPES,
+	termDays,
 } from '../../services/taskTemplateAdmin.js'
 
 /**
@@ -63,6 +64,7 @@ export default {
 				type: { label: t('pipelinq', 'Type'), options: TASK_TYPES.map((id) => ({ id, label: this.typeLabel(id) })) },
 				priority: { label: t('pipelinq', 'Priority'), options: TASK_PRIORITIES.map((id) => ({ id, label: this.priorityLabel(id) })) },
 				assigneeGroupId: { label: t('pipelinq', 'Group'), testid: 'group', options: this.groups.map((group) => ({ id: group.id, label: group.displayname || group.id })) },
+				deadline: { label: t('pipelinq', 'Term in working days'), testid: 'term' },
 				subject: { label: t('pipelinq', 'Subject') },
 				description: { label: t('pipelinq', 'Description') },
 			}
@@ -139,6 +141,10 @@ export default {
 				if (field === 'priority') {
 					return t('pipelinq', 'priority {priority}', { priority: this.priorityLabel(value) })
 				}
+				if (field === 'deadline') {
+					const days = Number(termDays(value))
+					return n('pipelinq', 'term %n working day', 'term %n working days', days)
+				}
 				if (field === 'assigneeGroupId') {
 					const group = this.groups.find((candidate) => candidate.id === value)
 					return group?.displayname || value
@@ -167,6 +173,7 @@ export default {
 				'The subject has at most 255 characters.': t('pipelinq', 'The subject has at most 255 characters.'),
 				'Choose a task type from the list.': t('pipelinq', 'Choose a task type from the list.'),
 				'Choose a priority from the list.': t('pipelinq', 'Choose a priority from the list.'),
+				'The term is a whole number of working days from 1 to 365.': t('pipelinq', 'The term is a whole number of working days from 1 to 365.'),
 			}
 			return texts[problem] ?? problem
 		},

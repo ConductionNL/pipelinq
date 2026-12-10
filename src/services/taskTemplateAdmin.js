@@ -24,11 +24,42 @@ export const TASK_PRIORITIES = Object.freeze(['low', 'normal', 'high'])
 /** The longest task subject the crmTask schema accepts. */
 export const SUBJECT_MAX = 255
 
+/** The longest term, in working days, a template can set. */
+export const TERM_MAX = 365
+
+/** A term as the template keeps it: working days from the day the template is picked. */
+const TERM_TOKEN = /^@today\+(\d+)wd$/
+
+/**
+ * The working days a stored term stands for, as the admin types them.
+ *
+ * @param {string} value A stored deadline value, e.g. `@today+2wd`.
+ * @return {string} The days ('' when the value is no term).
+ * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
+ */
+export function termDays(value) {
+	const match = TERM_TOKEN.exec(String(value ?? ''))
+	return match ? String(Number(match[1])) : ''
+}
+
+/**
+ * The deadline value a term keeps: the create dialog turns it into the date
+ * that many working days after the day the template is picked.
+ *
+ * @param {string} days The working days as typed.
+ * @return {string} The value, e.g. `@today+2wd`.
+ * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
+ */
+export function termValue(days) {
+	return `@today+${Number(days)}wd`
+}
+
 /** The task fields a template fills in, in the order the board names them, with their checks. */
 export const TASK_TEMPLATE_FIELDS = Object.freeze([
 	{ key: 'type', allowed: TASK_TYPES, notAllowed: 'Choose a task type from the list.' },
 	{ key: 'priority', allowed: TASK_PRIORITIES, notAllowed: 'Choose a priority from the list.' },
 	{ key: 'assigneeGroupId' },
+	{ key: 'deadline', pattern: /^(?:[1-9]\d?|[1-2]\d\d|3[0-5]\d|36[0-5])$/, invalid: 'The term is a whole number of working days from 1 to 365.', toForm: termDays, toValue: termValue },
 	{ key: 'subject', max: SUBJECT_MAX, tooLong: 'The subject has at most 255 characters.' },
 	{ key: 'description' },
 ])

@@ -34,3 +34,20 @@ The Tasks page's create dialog MUST offer the task templates the user may use. C
 - **GIVEN** the template "Terugbellen over vergunningsstatus"
 - **WHEN** an agent presses Plan a callback and chooses the template
 - **THEN** the form shows its subject, priority and group, and the agent can change them before saving
+
+### Requirement: A task template sets a term in working days (REQ-TTA-003)
+
+A task template MAY set a term: a whole number of working days from 1 to 365 (board PqAdmin, Taaksjablonen, "termijn 2 werkdagen"). The template SHALL keep it as the deadline value `@today+<n>wd`, and the create dialog SHALL fill the task's deadline with the moment that many working days (Monday to Friday) after the template is picked (nextcloud-vue CnFormDialog, form-dialog "A record template can hold a date relative to today"). The table SHALL name it as "term <n> working days" in Fills in. Any other term SHALL be refused with "The term is a whole number of working days from 1 to 365." and not saved.
+
+#### Scenario: A callback within two working days
+
+- **GIVEN** an admin adds the task template "Terugbellen over vergunningsstatus" with term 2
+- **THEN** OpenRegister keeps the template with `deadline: "@today+2wd"`
+- **AND** the table reads "term 2 working days" under Fills in
+- **WHEN** an agent picks the template on Thursday 10 December 2026 at 10:30
+- **THEN** the task's deadline reads Monday 14 December 2026, 10:30
+
+#### Scenario: A term of zero is refused
+
+- **WHEN** the admin types 0 as the term
+- **THEN** the form names "The term is a whole number of working days from 1 to 365." and does not save
