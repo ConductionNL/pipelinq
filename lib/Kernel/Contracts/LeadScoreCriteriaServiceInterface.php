@@ -42,7 +42,7 @@ interface LeadScoreCriteriaServiceInterface {
 	 *
 	 * @return array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float, qualifiedFrom: int}
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function current(): array;
 
@@ -58,7 +58,7 @@ interface LeadScoreCriteriaServiceInterface {
 	 * @throws LeadScoreCriteriaException When the set is invalid (400), needs an operator OpenRegister
 	 *                                    lacks (409) or the lead schema cannot be updated (503).
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function save(array $data, string $userId): array;
 }//end interface

@@ -471,6 +471,18 @@ class PosPaymentControllerTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testRefundRequiresAuthentication(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$this->service->expects($this->never())->method('refundPayment');
+
+		$response = $this->controller->refund(id: 'tx-1');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testRefundRequiresAuthentication()
+
+	/**
+	 * @return void
+	 */
 	public function testMethodsAnswersTheCashierReadableList(): void {
 		$methods = [['provider' => 'ccv', 'providerLabel' => 'CCV', 'type' => 'terminal', 'method' => 'card']];
 		$this->service->expects($this->once())->method('listPaymentMethods')->willReturn($methods);

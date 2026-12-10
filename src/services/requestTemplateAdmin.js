@@ -56,7 +56,7 @@ export const templateToSave = kind.templateToSave
  * @param {*} value The form's value now.
  * @param {*} start The value the form opened with.
  * @return {boolean}
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 function untouched(value, start) {
 	return value === null || value === undefined || value === '' || value === start
@@ -71,7 +71,7 @@ function untouched(value, start) {
  * @param {object} start The form as it opened (after its defaults).
  * @param {object} template The chosen template.
  * @return {{form: object, filled: Array<string>}} The new form and the fields the template filled.
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 export function applyTemplate(form, start, template) {
 	const values = valuesOf(formOf(template))
@@ -92,7 +92,7 @@ export function applyTemplate(form, start, template) {
  *
  * @param {string} title A template's title.
  * @return {string} The placeholder's name.
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 export function titlePlaceholder(title) {
 	const match = /\{([^{}]+)\}/.exec(String(title ?? ''))
@@ -104,7 +104,7 @@ export function titlePlaceholder(title) {
  * as OpenRegister lists them). A failed read offers none.
  *
  * @return {Promise<Array<object>>} The templates, by name.
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 export async function fetchRequestTemplates() {
 	try {
@@ -124,7 +124,7 @@ export async function fetchRequestTemplates() {
  * @param {Array<string>} words The words.
  * @param {string} [language] A BCP 47 language tag.
  * @return {string}
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 export function wordList(words, language = 'en') {
 	const lowered = words.map((word) => String(word).toLocaleLowerCase(language || undefined))

@@ -95,6 +95,40 @@ class ExportSchemaFieldsTest extends TestCase {
 	}//end testTheFieldsAreReadFromTheSchema()
 
 	/**
+	 * A mapper answer that is not a schema with properties gives no fields.
+	 *
+	 * @covers \OCA\Pipelinq\Service\Export\ExportSchemaFields
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithoutPropertiesGivesNoFields(): void {
+		foreach ([new \stdClass(), 'schema-166'] as $answer) {
+			$mapper = new class($answer) {
+				/**
+				 * @param mixed $answer What find answers.
+				 */
+				public function __construct(private mixed $answer) {
+				}
+
+				/**
+				 * @param string $id            The schema id.
+				 * @param bool   $_rbac         Access rules.
+				 * @param bool   $_multitenancy Organisation filter.
+				 *
+				 * @return mixed
+				 */
+				public function find(string $id, bool $_rbac = true, bool $_multitenancy = true): mixed {
+					return $this->answer;
+				}
+			};
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container->method('get')->willReturn($mapper);
+
+			$this->assertNull(actual: (new ExportSchemaFields(container: $container))->fieldsOf(schemaId: '166'));
+		}
+	}//end testAnAnswerWithoutPropertiesGivesNoFields()
+
+	/**
 	 * Scenario "A field is removed": the extract writes `legacy_field` empty,
 	 * leaves it out of the column definitions, and the comparison with the
 	 * previous snapshot records `removed: legacy_field`. "A field is added":

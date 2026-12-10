@@ -721,4 +721,39 @@ class SegmentServiceCoverageTest extends TestCase {
 		$this->config['segment_schema'] = 'audiences';
 		$this->assertSame('audiences', $this->service->getSegmentSchemaSlugPublic());
 	}//end testSegmentSchemaSlugPublicHonoursConfig()
+
+	/**
+	 * Without OpenRegister there is no save target, so a create is reported as failed and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testCreateSegmentWithoutOpenRegisterReportsFailure(): void {
+		unset($this->services['OCA\\OpenRegister\\Service\\ObjectService']);
+
+		$this->assertSame(
+			['error' => 'Could not create segment'],
+			$this->service->createSegment(payload: ['name' => 'N', 'entityType' => 'customer', 'rules' => $this->retail()], createdByUid: 'u')
+		);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testCreateSegmentWithoutOpenRegisterReportsFailure()
+
+	/**
+	 * The protected schema-map accessor hands back the injected helper.
+	 *
+	 * @return void
+	 */
+	public function testSchemaMapServiceAccessorReturnsTheInjectedHelper(): void {
+		$schemaMap = $this->createMock(SchemaMapService::class);
+		$service = new SegmentService(
+			$this->container,
+			$this->appConfig,
+			$schemaMap,
+			$this->cacheFactory,
+			$this->logger,
+			new CoverageSignalService(),
+		);
+
+		$accessor = new \ReflectionMethod(SegmentService::class, 'schemaMapService');
+		$this->assertSame($schemaMap, $accessor->invoke($service));
+	}//end testSchemaMapServiceAccessorReturnsTheInjectedHelper()
 }//end class

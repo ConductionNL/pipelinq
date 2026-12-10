@@ -234,4 +234,35 @@ class ElsewhereResolverTest extends TestCase {
 
 		$this->assertSame(expected: ['shillinq'], actual: array_column($matches, 'app'));
 	}//end testAFailingMatchAnswersNoMatchForThatNumber()
+
+	/**
+	 * A non-string or malformed name reads as no name; the match stays.
+	 *
+	 * @return void
+	 */
+	public function testANonStringOrMalformedNameIsBlank(): void {
+		$rows = [
+			['app' => 'dossiq', 'id' => 'id-1', 'displayName' => 42],
+			['app' => 'dossiq', 'id' => 'id-2', 'displayName' => "Anna\xff"],
+		];
+
+		$matches = $this->resolver(seam: $this->seamAnswering(rows: $rows))
+			->elsewhere(e164: '', identifiers: [['kind' => 'bsn', 'value' => self::BSN]]);
+
+		$this->assertSame(['id-1', 'id-2'], array_column($matches, 'id'));
+		$this->assertSame(['', ''], array_column($matches, 'name'));
+	}//end testANonStringOrMalformedNameIsBlank()
+
+	/**
+	 * A service without findByIdentifier() is no seam: nothing is matched.
+	 *
+	 * @return void
+	 */
+	public function testAServiceWithoutTheMatchMethodMatchesNothing(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->atLeastOnce())->method('get')->willReturn(new \stdClass());
+		$resolver = new ElsewhereResolver(container: $container, logger: new NullLogger());
+
+		$this->assertSame([], $resolver->elsewhere(e164: self::PHONE, identifiers: [['kind' => 'bsn', 'value' => self::BSN]]));
+	}//end testAServiceWithoutTheMatchMethodMatchesNothing()
 }//end class

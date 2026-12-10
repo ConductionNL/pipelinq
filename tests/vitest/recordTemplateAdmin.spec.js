@@ -6,7 +6,7 @@
  * (request-templates-admin): the list of one schema, the form, its checks
  * and the public body, also bound to one kind.
  *
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+ * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
  */
 
 import { describe, expect, it, vi } from 'vitest'

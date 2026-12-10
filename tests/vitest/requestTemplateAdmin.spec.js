@@ -6,7 +6,7 @@
  * checks, filling New request without touching what the agent changed, the
  * title placeholder and the list of words the note uses.
  *
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'

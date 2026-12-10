@@ -223,4 +223,36 @@ class EstimationScaleAdminTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $this->admin->pointsFrom(values: ''));
 	}//end testNumericLabelsWeighTheirNumber()
+
+	/**
+	 * A failed write answers 500; a blank id is not found without reading further.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteOrABlankIdIsSaid(): void {
+		$this->portfolio->method('read')->willReturn($this->boardSets());
+		$this->portfolio->expects($this->once())->method('write')->willReturn(false);
+
+		$this->assertSame(
+			expected: ['status' => 500, 'error' => 'The set could not be saved.'],
+			actual: $this->admin->setActive(id: 'fib', active: false)
+		);
+		$this->assertSame(expected: 404, actual: $this->admin->setActive(id: '  ', active: false)['status']);
+	}//end testAFailedWriteOrABlankIdIsSaid()
+
+	/**
+	 * A set without a scope cannot be switched on, and no other set is named as blocking it.
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutAScopeIsRefusedWithoutABlockingSet(): void {
+		$sets = $this->boardSets();
+		$sets[] = ['id' => 'loose', 'name' => 'Los', 'scope' => '', 'points' => [['label' => '1', 'weight' => 1]], 'active' => false];
+		$this->portfolio->method('read')->willReturn($sets);
+		$this->portfolio->expects($this->never())->method('write');
+
+		$answer = $this->admin->setActive(id: 'loose', active: true);
+
+		$this->assertSame(expected: ['status' => 409, 'error' => 'A scale needs a scope.', 'blocking' => ''], actual: $answer);
+	}//end testASetWithoutAScopeIsRefusedWithoutABlockingSet()
 }//end class

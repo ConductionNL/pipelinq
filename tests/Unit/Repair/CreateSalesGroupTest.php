@@ -143,4 +143,14 @@ class CreateSalesGroupTest extends TestCase {
 		);
 		$this->assertSame([CreateSalesGroup::GROUP_ID], array_keys($addressed));
 	}//end testEveryAddressedGroupIsCreated()
+
+	/**
+	 * The step names what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new CreateSalesGroup(groupManager: $this->createMock(IGroupManager::class), logger: $this->createMock(LoggerInterface::class));
+		$this->assertSame('Create the sales group the notification rules address', $step->getName());
+	}//end testTheStepNamesItself()
 }//end class

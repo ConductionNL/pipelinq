@@ -262,4 +262,24 @@ class MirroredCallReaderTest extends TestCase {
 		$this->assertSame([], $this->reader()->openCallsFor(agentId: 'piet', now: self::NOW));
 		$this->assertSame('r2', $this->reader()->openCallFor(agentId: 'noor', now: self::NOW)['id'], 'The card still gets the newest.');
 	}//end testThePanelGetsTheAgentsOpenCallsNewestFirstWithoutWhatPipelinqResolved()
+
+	/**
+	 * Case references and elsewhere matches that are no list, or entries without a reference, are left out.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableCaseReferencesAndMatchesAreLeftOut(): void {
+		$this->event(id: 'r1', callId: '41', kind: 'ringing', agentId: 'noor', ago: 60);
+		$this->event(id: 'r2', callId: '42', kind: 'ringing', agentId: 'noor', ago: 30);
+		$this->store->rows['r1']['openCases'] = 'ZAAK-2026-0001';
+		$this->store->rows['r1']['elsewhere'] = 'dossiq';
+		$this->store->rows['r2']['openCases'] = ['junk', ['reference' => ''], ['reference' => 42], ['reference' => 'ZAAK-2', 'source' => 'dossiq']];
+
+		$calls = $this->reader()->openCallsFor(agentId: 'noor', now: self::NOW);
+
+		$this->assertSame(['42', '41'], array_column($calls, 'callId'));
+		$this->assertSame([['reference' => 'ZAAK-2', 'source' => 'dossiq']], $calls[0]['openCases']);
+		$this->assertSame([], $calls[1]['openCases']);
+		$this->assertSame([], $calls[1]['elsewhere']);
+	}//end testUnreadableCaseReferencesAndMatchesAreLeftOut()
 }//end class

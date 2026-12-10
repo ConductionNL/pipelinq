@@ -94,16 +94,109 @@ class BusinessHoursCalculator {
 			return $start->add($duration);
 		}
 
-		$minutes = $this->intervalToMinutes(duration: $duration);
+		// A day or week part counts working days, an hour or minute part counts
+		// business hours (spec: a 24-hour target over a holiday lands on the next
+		// business day at the same time). A full week is 5 working days, so P3W is
+		// 15 working days, not 21 x 8 business hours (which made it 63 working days).
+		$calendar = new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar);
+		$days = $this->intervalToDays(duration: $duration);
+		$minutes = $this->intervalToMinutes(duration: $duration) - ($days * 24 * 60);
+
+		$cursor = $start;
+		if ($days > 0) {
+			$cursor = $this->advanceWorkingDays(calendar: $calendar, from: $start, days: self::workingDaysOf(days: $days));
+		}
+
 		if ($minutes <= 0) {
-			return $start;
+			return $cursor;
 		}
 
 		return $this->advanceWithinWindow(
-			calendar: new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar),
-			work: new RemainingMinutes(from: $start, minutes: $minutes)
+			calendar: $calendar,
+			work: new RemainingMinutes(from: $cursor, minutes: $minutes)
 		);
 	}//end addDuration()
+
+	/**
+	 * The whole days in a duration's date part (years, months, weeks and days).
+	 *
+	 * @param DateInterval $duration Duration.
+	 *
+	 * @return int Days.
+	 */
+	private function intervalToDays(DateInterval $duration): int {
+		$datePart = new DateInterval(sprintf('P%dY%dM%dD', $duration->y, $duration->m, $duration->d));
+		return (int)floor($this->intervalToMinutes(duration: $datePart) / (24 * 60));
+	}//end intervalToDays()
+
+	/**
+	 * The working days a date part of the given length stands for: each full
+	 * week (7 days; P3W arrives as 21 days) is 5 working days, the rest count
+	 * one each.
+	 *
+	 * @param int $days Calendar days of the date part.
+	 *
+	 * @return int Working days.
+	 */
+	private static function workingDaysOf(int $days): int {
+		return (intdiv($days, 7) * 5) + ($days % 7);
+	}//end workingDaysOf()
+
+	/**
+	 * Move forward a number of working days, keeping the time of day.
+	 *
+	 * The start is first brought into a business window (a start after closing
+	 * counts from the next opening). Each step goes to the next open day at the
+	 * same time, held inside that day's window.
+	 *
+	 * @param BusinessCalendar  $calendar The calendar.
+	 * @param DateTimeImmutable $from     Start instant.
+	 * @param int               $days     Working days to add.
+	 *
+	 * @return DateTimeImmutable The instant that many working days later.
+	 */
+	private function advanceWorkingDays(BusinessCalendar $calendar, DateTimeImmutable $from, int $days): DateTimeImmutable {
+		$cursor = $this->firstOpenInstant(calendar: $calendar, from: $from);
+		$maxLoops = 365 * 5;
+
+		while ($days > 0 && $maxLoops-- > 0) {
+			$next = $cursor->modify('+1 day');
+			assert($next !== false);
+			$cursor = $next;
+			[$winStart, $winEnd] = $this->dayWindow(calendar: $calendar, day: $cursor);
+			if ($winStart === null || $winEnd === null) {
+				continue;
+			}
+
+			$cursor = min(max($cursor, $winStart), $winEnd);
+			$days--;
+		}
+
+		return $cursor;
+	}//end advanceWorkingDays()
+
+	/**
+	 * The first instant at or after the start that lies inside a business window.
+	 *
+	 * @param BusinessCalendar  $calendar The calendar.
+	 * @param DateTimeImmutable $from     Start instant.
+	 *
+	 * @return DateTimeImmutable The instant.
+	 */
+	private function firstOpenInstant(BusinessCalendar $calendar, DateTimeImmutable $from): DateTimeImmutable {
+		$cursor = $from;
+		$maxLoops = 365;
+		while ($maxLoops-- > 0) {
+			$open = $this->openCursor(cursor: $cursor, window: $this->dayWindow(calendar: $calendar, day: $cursor));
+			if ($open !== null) {
+				return $open;
+			}
+
+			$cursor = $this->nextDayStart(day: $cursor);
+		}
+
+		return $from;
+	}//end firstOpenInstant()
 
 	/**
 	 * Convert a DateInterval to whole minutes (floored).

@@ -13,6 +13,7 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PosCartController;
 use OCA\Pipelinq\Service\PosCart\PosCartRepricer;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -56,4 +57,18 @@ class PosCartControllerTest extends TestCase {
 
 		$this->assertSame($status, $response->getStatus());
 	}//end testARefusalKeepsItsStatus()
+
+	/**
+	 * An unknown sale id is answered 404, without the mapper's own message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownSaleIsNotFound(): void {
+		$repricer = $this->createMock(PosCartRepricer::class);
+		$repricer->method('reprice')->willThrowException(new DoesNotExistException('row 42 missing in oc_x'));
+
+		$response = (new PosCartController($this->createMock(IRequest::class), $repricer))->recalculate(id: 'tx-404');
+
+		$this->assertSame([404, ['error' => 'Sale not found.']], [$response->getStatus(), $response->getData()]);
+	}//end testAnUnknownSaleIsNotFound()
 }//end class

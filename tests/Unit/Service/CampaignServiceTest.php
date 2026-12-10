@@ -190,4 +190,48 @@ class CampaignServiceTest extends TestCase {
 		$this->assertSame('/campagne/webinar', $saved['landingPage']['route']);
 		$this->assertSame('form-1', $saved['formRef']);
 	}//end testRecordLandingPageStoresTheRouteAndFormId()
+
+	/**
+	 * Unknown or blank ids find nothing and edit nothing; a vocabulary of only
+	 * separators falls back to the built-in one.
+	 *
+	 * @covers \OCA\Pipelinq\Service\CampaignService
+	 * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
+	 *
+	 * @return void
+	 */
+	public function testUnknownIdsAndAnEmptyVocabulary(): void {
+		$service = $this->build(config: ['campaign.utm_sources' => ' , ,']);
+
+		$this->assertNull($service->find('   '));
+		$this->assertSame(
+			['error' => 'not_found', 'value' => 'missing-1', 'allowed' => [], 'campaign' => null],
+			$service->save(payload: ['name' => 'Nieuw'], id: 'missing-1', uid: 'admin')
+		);
+		$this->assertNull($service->recordLandingPage('missing-1', ['route' => '/x'], 'form-1'));
+		$this->assertSame(0, $this->store->countOf(schemaSlug: 'campaign'));
+		$this->assertContains('email', $service->vocabularies()['sources']);
+	}//end testUnknownIdsAndAnEmptyVocabulary()
+
+	/**
+	 * A store that cannot write answers write_failed with the campaign name.
+	 *
+	 * @covers \OCA\Pipelinq\Service\CampaignService
+	 * @uses   \OCA\Pipelinq\Service\CampaignLinkDecorator
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteIsReported(): void {
+		$store = $this->createMock(\OCA\Pipelinq\Service\Marketing\ListObjectStore::class);
+		$store->method('schemaSlug')->willReturnArgument(1);
+		$store->expects($this->once())->method('save')->willReturn(null);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnArgument(2);
+		$service = new CampaignService($store, $appConfig, new CampaignLinkDecorator($appConfig));
+
+		$this->assertSame(
+			['error' => 'write_failed', 'value' => 'Beursactie', 'allowed' => [], 'campaign' => null],
+			$service->save(payload: ['name' => 'Beursactie'], uid: 'admin')
+		);
+	}//end testAFailedWriteIsReported()
 }//end class

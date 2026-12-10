@@ -237,4 +237,41 @@ class PortalQuestionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['error' => 'unavailable'], $response->getData());
 	}//end testAFailedSaveIsUnavailable()
+
+	/**
+	 * A failed reply save answers 503 without leaking the reason.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
+	 *
+	 * @return void
+	 */
+	public function testAFailedReplySaveIsUnavailable(): void {
+		$this->questions->expects($this->once())->method('reply')
+			->with(self::RESIDENT, 't-1', 'Dank u')
+			->willThrowException(new RuntimeException('Failed to persist object.'));
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['ticket' => 't-1', 'message' => 'Dank u'])->reply();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'unavailable'], $response->getData());
+	}//end testAFailedReplySaveIsUnavailable()
+
+	/**
+	 * A throttler that cannot count the attempt does not turn a refusal into an error.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerStillRefuses(): void {
+		$this->throttler->expects($this->once())->method('registerAttempt')
+			->willThrowException(new RuntimeException('cache down'));
+		$this->questions->expects($this->never())->method('ask');
+
+		$response = $this->controller(assertion: '', params: ['collectionId' => 'dossier-1', 'question' => 'Vraag'])->ask();
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testAFailingThrottlerStillRefuses()
 }//end class

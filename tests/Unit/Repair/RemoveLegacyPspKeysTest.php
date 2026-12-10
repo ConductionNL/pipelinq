@@ -110,4 +110,17 @@ final class RemoveLegacyPspKeysTest extends TestCase {
 	public function testNothingToRemove(): void {
 		$this->assertSame([['output.info', 'No legacy PSP keys stored; nothing to remove.']], $this->runStep(stored: []));
 	}//end testNothingToRemove()
+
+	/**
+	 * The repair step names what it removes.
+	 *
+	 * @covers \OCA\Pipelinq\Repair\RemoveLegacyPspKeys
+	 *
+	 * @return void
+	 */
+	public function testNameSaysWhatIsRemoved(): void {
+		$step = new RemoveLegacyPspKeys($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class));
+
+		$this->assertSame('Remove the legacy app-held PSP API keys (they live in the credential broker now)', $step->getName());
+	}//end testNameSaysWhatIsRemoved()
 }//end class

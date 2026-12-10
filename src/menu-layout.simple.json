@@ -1850,7 +1850,8 @@
 					"category": {
 						"order": 4,
 						"description": "",
-						"section": "The ticket"
+						"section": "The ticket",
+						"widget": "TicketCategoryField"
 					},
 					"priority": {
 						"order": 5,
@@ -1883,8 +1884,10 @@
 					},
 					"agent_skill": {
 						"order": 10,
+						"label": "Required skill",
 						"description": "",
-						"section": "People"
+						"section": "People",
+						"widget": "SkillField"
 					},
 					"occurredAt": {
 						"order": 11,

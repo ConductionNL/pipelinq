@@ -181,4 +181,20 @@ class SetupControllerDismissTest extends TestCase {
 		$this->assertNotSame('', $action, 'manifest.setup.dismissAction is not declared');
 		$this->assertSame(Http::STATUS_OK, $this->controller()->runAction($action)->getStatus());
 	}//end testTheManifestDismissActionIsAnActionTheControllerAnswers()
+
+	/**
+	 * An action id the controller does not know is answered 404 and changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownActionIsNotFoundAndWritesNothing(): void {
+		$response = $this->controller()->runAction('reticulate-splines');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(
+			['success' => false, 'message' => 'Unknown setup action: reticulate-splines'],
+			$response->getData()
+		);
+		$this->assertSame([], $this->written);
+	}//end testAnUnknownActionIsNotFoundAndWritesNothing()
 }//end class

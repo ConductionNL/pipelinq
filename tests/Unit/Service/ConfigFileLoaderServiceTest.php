@@ -137,7 +137,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function testTheStoredLeadScoreCriteriaSurviveAnImport(): void {
 		$set = (new LeadScoreCriteria())->defaults();
@@ -160,7 +160,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function testWithoutStoredCriteriaTheShippedExpressionStays(): void {
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
@@ -183,7 +183,7 @@ class ConfigFileLoaderServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testTheStoredClientFieldsSurviveAnImport(): void {
 		$fields = [

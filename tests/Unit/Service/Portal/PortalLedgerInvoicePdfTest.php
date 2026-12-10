@@ -94,6 +94,13 @@ class LedgerPdfFakeGenerator {
 	public ?RuntimeException $failure = null;
 
 	/**
+	 * A fixed answer of generatePdf, or null for the default.
+	 *
+	 * @var array<string, string>|null
+	 */
+	public ?array $made = null;
+
+	/**
 	 * The calls made.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -124,6 +131,10 @@ class LedgerPdfFakeGenerator {
 		}
 
 		$this->calls[] = ['invoice' => $invoice, 'lines' => $lines, 'context' => $context];
+		if ($this->made !== null) {
+			return $this->made;
+		}
+
 		return [
 			'filename' => 'invoice-' . $invoice['invoiceNumber'] . '.pdf',
 			'pdf' => '%PDF-1.7 ' . $invoice['invoiceNumber'],
@@ -276,4 +287,43 @@ class PortalLedgerInvoicePdfTest extends TestCase {
 
 		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-1'));
 	}//end testAFailingRenderAnswersNull()
+
+	/**
+	 * A render without a PDF body answers null.
+	 *
+	 * @return void
+	 */
+	public function testARenderWithoutABodyAnswersNull(): void {
+		$this->generator->made = ['filename' => 'x.pdf', 'pdf' => ''];
+
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-1'));
+		self::assertCount(expectedCount: 1, haystack: $this->generator->calls);
+	}//end testARenderWithoutABodyAnswersNull()
+
+	/**
+	 * Without a generated file name the invoice number names the file, made safe.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAFileNameTheInvoiceNumberNamesIt(): void {
+		$this->objects->rows['ar-2'] = ['id' => 'ar-2', 'invoiceNumber' => ' VF 2026/7 '];
+		$this->generator->made = ['filename' => ' ', 'pdf' => '%PDF'];
+
+		self::assertSame(
+			expected: ['filename' => 'invoice-VF_2026_7.pdf', 'pdf' => '%PDF'],
+			actual: $this->build()->pdfFor(invoiceId: 'ar-2')
+		);
+	}//end testWithoutAFileNameTheInvoiceNumberNamesIt()
+
+	/**
+	 * An invoice that reads as an empty row is no invoice.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyInvoiceRowHasNoPdf(): void {
+		$this->objects->rows['ar-3'] = [];
+
+		self::assertNull(actual: $this->build()->pdfFor(invoiceId: 'ar-3'));
+		self::assertSame(expected: [], actual: $this->generator->calls);
+	}//end testAnEmptyInvoiceRowHasNoPdf()
 }//end class

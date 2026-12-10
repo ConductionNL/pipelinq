@@ -697,4 +697,52 @@ class WebChatServiceTest extends TestCase {
 			$this->assertSame(expected: 503, actual: $e->getStatus());
 		}
 	}//end testWithoutTheMessagingAccountTheChatIsUnavailable()
+
+	/**
+	 * A visitor turn with no text, no address and no handover, or a blank colleague answer, is refused 400.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyMessageIsRefusedOnBothSides(): void {
+		$service = $this->service();
+		$id      = $this->started(service: $service);
+		$this->store->readable = [$id];
+
+		try {
+			$service->send(token: self::TOKEN, conversationId: $id, secret: 'the-visitor-secret', turn: ['text' => "  \n "]);
+			$this->fail(message: 'An empty visitor message must refuse.');
+		} catch (WebChatRefusal $e) {
+			$this->assertSame(expected: [400, 'Type a message first.'], actual: [$e->getStatus(), $e->getMessage()]);
+		}
+
+		try {
+			$service->reply(conversationId: $id, userId: 'anna', displayName: 'Anna de Vries', text: '   ');
+			$this->fail(message: 'An empty colleague answer must refuse.');
+		} catch (WebChatRefusal $e) {
+			$this->assertSame(expected: [400, 'Type a message first.'], actual: [$e->getStatus(), $e->getMessage()]);
+		}
+
+		$this->assertSame(expected: [], actual: $this->store->messages);
+	}//end testAnEmptyMessageIsRefusedOnBothSides()
+
+	/**
+	 * The colleague read check passes for a readable chat and refuses one the colleague may not read.
+	 *
+	 * @return void
+	 */
+	public function testRequireReadableChatFollowsTheAccessCheck(): void {
+		$service = $this->service();
+		$id      = $this->started(service: $service);
+
+		try {
+			$service->requireReadableChat(conversationId: $id);
+			$this->fail(message: 'An unreadable chat must refuse.');
+		} catch (WebChatRefusal $e) {
+			$this->assertSame(expected: 404, actual: $e->getStatus());
+		}
+
+		$this->store->readable = [$id];
+		$service->requireReadableChat(conversationId: $id);
+		$this->addToAssertionCount(1);
+	}//end testRequireReadableChatFollowsTheAccessCheck()
 }//end class

@@ -126,4 +126,31 @@ class OpenRegisterSyncCharacterisationTest extends TestCase {
 
 		return new OpenRegisterSyncService($repo, $logger);
 	}//end service()
+	/**
+	 * Demoting clears the master flag on the stored object; a missing object is left alone.
+	 *
+	 * @return void
+	 */
+	public function testDemoteRecord(): void {
+		$saved = [];
+		$repo  = $this->createMock(originalClassName: MdmObjectRepository::class);
+		$repo->method('find')->willReturnMap(
+			[
+				['client', 'o-1', ['name' => 'Acme', 'isMasterRecord' => true]],
+				['client', 'o-missing', null],
+			]
+		);
+		$repo->expects($this->once())->method('save')->willReturnCallback(
+			static function (string $schema, array $object, ?string $uuid = null) use (&$saved): array {
+				$saved[] = [$schema, $object, $uuid];
+				return $object;
+			}
+		);
+		$service = new OpenRegisterSyncService(repository: $repo, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$service->demoteRecord('client', 'o-missing');
+		$service->demoteRecord('client', 'o-1');
+
+		self::assertSame(expected: [['client', ['name' => 'Acme', 'isMasterRecord' => false], 'o-1']], actual: $saved);
+	}//end testDemoteRecord()
 }//end class

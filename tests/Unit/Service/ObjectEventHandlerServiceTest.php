@@ -181,6 +181,76 @@ class ObjectEventHandlerServiceTest extends TestCase {
 	}//end testHandleCreatedArrayTitleFallsBackToFirstScalar()
 
 	/**
+	 * Test handleCreated JSON-encodes an array title with no scalar member,
+	 * and falls back to an empty string when that encoding fails.
+	 *
+	 * @param array  $title    The non-scalar translatable title.
+	 * @param string $expected The display title that must be dispatched.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider nonScalarTitleProvider
+	 */
+	public function testHandleCreatedArrayTitleWithoutScalarMember(array $title, string $expected): void {
+		$this->schemaMapService->method('resolveEntityType')->willReturn('lead');
+
+		$entity = new class ($title) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array $title The title.
+			 */
+			public function __construct(private array $title) {
+			}
+
+			/**
+			 * The schema id.
+			 *
+			 * @return string
+			 */
+			public function getSchema(): string {
+				return '100';
+			}
+
+			/**
+			 * The object data.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function getObject(): array {
+				return ['title' => $this->title, 'assignee' => 'user1'];
+			}
+
+			/**
+			 * The object id.
+			 *
+			 * @return int
+			 */
+			public function getId(): int {
+				return 44;
+			}
+		};
+
+		$this->dispatcher->expects($this->once())
+			->method('dispatchCreated')
+			->with('lead', $expected, '44', 'user1');
+
+		$this->service->handleCreated($entity);
+	}//end testHandleCreatedArrayTitleWithoutScalarMember()
+
+	/**
+	 * Non-scalar titles and their expected display strings.
+	 *
+	 * @return array<string, array{0: array, 1: string}>
+	 */
+	public static function nonScalarTitleProvider(): array {
+		return [
+			'json-encoded'   => [['de' => ['x' => 1]], '{"de":{"x":1}}'],
+			'encoding fails' => [['de' => ["\xB1"]], ''],
+		];
+	}//end nonScalarTitleProvider()
+
+	/**
 	 * Test handleCreated skips null entity type.
 	 *
 	 * @return void

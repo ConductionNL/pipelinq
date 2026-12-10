@@ -324,4 +324,16 @@ class ArticleServiceTest extends TestCase {
 		);
 	}//end service()
 
+
+	/**
+	 * Entries that are not articles are skipped; a block of only those renders as nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntriesThatAreNotArticlesAreSkipped(): void {
+		$service = $this->service(installed: true);
+
+		$this->assertSame('', $service->renderArticlesBlock(articles: ['junk', 42], format: ArticleService::FORMAT_HTML));
+		$this->assertSame('', $service->renderArticlesBlock(articles: ['junk'], format: ArticleService::FORMAT_TEXT));
+	}//end testEntriesThatAreNotArticlesAreSkipped()
 }//end class

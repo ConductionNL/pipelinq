@@ -323,4 +323,22 @@ class AppointmentPaymentWebhookControllerTest extends TestCase {
 			$this->assertSame($calls, $seen, $name.' calls');
 		}
 	}//end testEveryAnswerIsExact()
+
+	/**
+	 * The real controller reads its raw body through RequestBody: with no php://input in a
+	 * test run, the request parameters as JSON.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\AppointmentPaymentWebhookController
+	 * @uses   \OCA\Pipelinq\Controller\RequestBody
+	 *
+	 * @return void
+	 */
+	public function testTheRawBodyIsReadThroughRequestBody(): void {
+		$this->request->method('getParams')->willReturn(['bookingId' => 'b-1', 'status' => 'paid']);
+		$controller = new AppointmentPaymentWebhookController($this->request, $this->appConfig, $this->deposit, $this->logger);
+
+		$read = new \ReflectionMethod($controller, 'readRawBody');
+
+		$this->assertSame('{"bookingId":"b-1","status":"paid"}', $read->invoke($controller));
+	}//end testTheRawBodyIsReadThroughRequestBody()
 }//end class

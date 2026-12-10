@@ -55,6 +55,27 @@ class PartyOrganisationTreeServiceTest extends TestCase {
 	private string $maxDepth = '6';
 
 	/**
+	 * When set, the findAll double throws this instead of answering.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $findAllFailure = null;
+
+	/**
+	 * Extra raw rows the findAll double appends (non-array rows included).
+	 *
+	 * @var array<int, mixed>
+	 */
+	private array $extraRows = [];
+
+	/**
+	 * The logger double the service was built with.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * Build the service over doubles.
 	 *
 	 * @return PartyOrganisationTreeService The service under test.
@@ -90,7 +111,11 @@ class PartyOrganisationTreeServiceTest extends TestCase {
 		);
 		$objectService->method('findAll')->willReturnCallback(
 			function (): array {
-				return array_values($this->organisations);
+				if ($this->findAllFailure !== null) {
+					throw $this->findAllFailure;
+				}
+
+				return array_merge(array_values($this->organisations), $this->extraRows);
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
@@ -108,10 +133,12 @@ class PartyOrganisationTreeServiceTest extends TestCase {
 			}
 		);
 
+		$this->logger = $this->createMock(LoggerInterface::class);
+
 		return new PartyOrganisationTreeService(
 			$appConfig,
 			$objectService,
-			$this->createMock(LoggerInterface::class),
+			$this->logger,
 		);
 	}//end service()
 
@@ -250,4 +277,67 @@ class PartyOrganisationTreeServiceTest extends TestCase {
 		$this->assertTrue($service->isOnPath(nodeId: 'a', path: '/a/b'));
 		$this->assertFalse($service->isOnPath(nodeId: 'c', path: '/a/b'));
 	}//end testThePathHelpersAnswerPlainly()
+
+	/**
+	 * A blank path has no nodes on it.
+	 *
+	 * @return void
+	 */
+	public function testNoNodeIsOnABlankPath(): void {
+		$service = $this->service();
+
+		$this->assertFalse($service->isOnPath(nodeId: 'a', path: '/'));
+		$this->assertFalse($service->isOnPath(nodeId: 'a', path: ''));
+	}//end testNoNodeIsOnABlankPath()
+
+	/**
+	 * A blank subtree path answers no descendants without reading.
+	 *
+	 * @return void
+	 */
+	public function testABlankSubtreePathHasNoDescendants(): void {
+		$this->seedChain();
+		$service = $this->service();
+
+		$this->assertSame([], $service->descendantsOf(path: '/'));
+	}//end testABlankSubtreePathHasNoDescendants()
+
+	/**
+	 * The descendants exclude the root itself and skip non-object rows.
+	 *
+	 * @return void
+	 */
+	public function testDescendantsSkipUnreadableRows(): void {
+		$this->seedChain();
+		$this->extraRows = ['not-an-object', 42];
+		$service = $this->service();
+
+		$ids = array_map(
+			static fn (array $row): string => (string)$row['id'],
+			$service->descendantsOf(path: '/root')
+		);
+		sort($ids);
+
+		$this->assertSame(['child', 'grandchild'], $ids);
+	}//end testDescendantsSkipUnreadableRows()
+
+	/**
+	 * A failed subtree read is logged and answers no descendants.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSubtreeReadIsLoggedAndEmpty(): void {
+		$this->seedChain();
+		$this->findAllFailure = new \RuntimeException('db down');
+		$service = $this->service();
+
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'PartyOrganisationTreeService: the subtree read failed',
+				['path' => '/root', 'exception' => 'db down']
+			);
+
+		$this->assertSame([], $service->descendantsOf(path: '/root'));
+	}//end testAFailedSubtreeReadIsLoggedAndEmpty()
 }//end class

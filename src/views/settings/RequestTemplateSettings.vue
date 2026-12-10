@@ -32,7 +32,7 @@ import { useRequestChannelsStore } from '../../store/modules/requestChannels.js'
  * is an OpenRegister record template of pipelinq's ticket, saved public; New
  * request offers them (board PqNewRequest, Sjabloon).
  *
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+ * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
  */
 export default {
 	name: 'RequestTemplateSettings',
@@ -45,7 +45,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<string>} The tenant's request channels.
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		channels() {
 			return useRequestChannelsStore().channelNames
@@ -55,7 +55,7 @@ export default {
 		 * The fields a request template fills, with their words and choices.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		fields() {
 			const labels = {
@@ -73,7 +73,7 @@ export default {
 		 * The board's columns after Naam: Titel, Categorie, and Prioriteit, kanaal, pijplijn.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		cells() {
 			return [
@@ -87,7 +87,7 @@ export default {
 	/**
 	 * Read the categories, channels and request pipelines for the selects.
 	 *
-	 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+	 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 	 */
 	mounted() {
 		this.loadChoices()
@@ -99,7 +99,7 @@ export default {
 		 * a stored value as it is.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		async loadChoices() {
 			const objectStore = useObjectStore()
@@ -117,7 +117,7 @@ export default {
 		 * @param {string} key A select field's key.
 		 * @param {string} value A stored value.
 		 * @return {string} The option's words, or the value itself.
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		optionLabel(key, value) {
 			if (!value) {
@@ -133,7 +133,7 @@ export default {
 		 *
 		 * @param {object} template A stored template.
 		 * @return {string}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		routingText(template) {
 			return ['priority', 'channel', 'pipeline']
@@ -145,7 +145,7 @@ export default {
 		/**
 		 * @param {string} name A template's name.
 		 * @return {string} The delete question.
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		deleteQuestion(name) {
 			return t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a request.', { name })
@@ -154,7 +154,7 @@ export default {
 		/**
 		 * @param {string} problem A request template problem as the checks name it.
 		 * @return {string} The problem in the reader's language.
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
 		 */
 		problemText(problem) {
 			const texts = {

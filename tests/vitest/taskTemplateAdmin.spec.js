@@ -6,7 +6,7 @@
  * (task-templates-admin): which rows are task templates, the form and its
  * problems, the body OpenRegister keeps, and what a template fills in.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 
 import { describe, expect, it, vi } from 'vitest'
@@ -23,6 +23,11 @@ const {
 	templateProblem,
 	templateToSave,
 	templatesUrl,
+	termDays,
+	termValue,
+	usesKey,
+	usesOf,
+	usesRequest,
 	valuesOf,
 } = await import('../../src/services/taskTemplateAdmin.js')
 
@@ -68,6 +73,7 @@ describe('taskTemplateAdmin', () => {
 			type: 'callbackRequest',
 			priority: 'normal',
 			assigneeGroupId: 'vergunningen',
+			deadline: '',
 			subject: 'Status vergunning',
 			description: '',
 		})
@@ -81,7 +87,7 @@ describe('taskTemplateAdmin', () => {
 	})
 
 	it('reads an empty form for a new template or a broken one', () => {
-		expect(formOf(null)).toEqual({ name: '', type: '', priority: '', assigneeGroupId: '', subject: '', description: '' })
+		expect(formOf(null)).toEqual({ name: '', type: '', priority: '', assigneeGroupId: '', deadline: '', subject: '', description: '' })
 		expect(formOf({ name: 'X', values: 'broken' }).subject).toBe('')
 		expect(formOf({ name: 'X', values: { priority: 3 } }).priority).toBe('')
 	})
@@ -97,6 +103,36 @@ describe('taskTemplateAdmin', () => {
 		expect(templateProblem({ ...formOf(null), name: 'Leeg' })).toBe('A template fills in at least one field.')
 	})
 
+	it('keeps a term as working days from the day the template is picked', () => {
+		const stored = { ...VERGUNNING, values: { ...VERGUNNING.values, deadline: '@today+2wd' } }
+		expect(formOf(stored).deadline).toBe('2')
+		expect(templateToSave({ ...formOf(stored), deadline: ' 3 ' }).values.deadline).toBe('@today+3wd')
+		expect(fillsOf(stored)).toContainEqual({ field: 'deadline', value: '@today+2wd' })
+		expect(termDays('2026-12-14T10:00:00+01:00')).toBe('')
+		expect(termValue('05')).toBe('@today+5wd')
+		expect(templateProblem({ ...formOf(VERGUNNING), deadline: '2' })).toBe('')
+		expect(templateProblem({ ...formOf(VERGUNNING), deadline: '365' })).toBe('')
+		for (const bad of ['0', '366', '1.5', '-2', 'twee']) {
+			expect(templateProblem({ ...formOf(VERGUNNING), deadline: bad })).toBe('The term is a whole number of working days from 1 to 365.')
+		}
+		expect(templateProblem({ ...formOf(null), name: 'Alleen termijn', deadline: '2' })).toBe('')
+	})
+
+	it('counts the tasks started from a template in the last 30 days', () => {
+		expect(usesRequest('a1', new Date(2026, 11, 10, 15, 0))).toEqual({
+			url: '/apps/openregister/api/objects/pipelinq/crmTask',
+			params: { recordTemplate: 'a1', '@self[created][gte]': '2026-11-10', _limit: 1 },
+		})
+		// nextcloud-vue writes the template's numeric id, so the count keys on it.
+		expect(usesKey({ id: 10, uuid: 'u' })).toBe('10')
+		expect(usesKey({ uuid: 'u' })).toBe('u')
+		expect(usesKey(null)).toBe('')
+		expect(usesOf({ total: 4, results: [{}] })).toBe(4)
+		expect(usesOf({ total: 0, results: [] })).toBe(0)
+		expect(usesOf({ results: [] })).toBeNull()
+		expect(usesOf(null)).toBeNull()
+	})
+
 	it('keeps only the fields a form fills', () => {
 		expect(valuesOf({ name: 'X', subject: ' Bel terug ', description: '' })).toEqual({ subject: 'Bel terug' })
 	})
@@ -108,6 +144,7 @@ describe('taskTemplateAdmin', () => {
 			{ field: 'assigneeGroupId', value: 'vergunningen' },
 			{ field: 'subject', value: 'Status vergunning' },
 		])
+		expect(fillsOf({ values: { deadline: '@today+2wd', subject: 'Bel' } }).map(({ field }) => field)).toEqual(['deadline', 'subject'])
 		expect(fillsOf({ values: { description: 'Alleen dit' } })).toEqual([])
 	})
 })

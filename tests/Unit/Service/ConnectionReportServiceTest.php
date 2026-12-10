@@ -180,6 +180,54 @@ class ConnectionReportServiceTest extends TestCase {
 	}//end testTheLookupAnswersNullForAnAbsentClass()
 
 	/**
+	 * A status class that is no event is not dispatched, and the report is not sent.
+	 *
+	 * @return void
+	 */
+	public function testAStatusClassThatIsNoEventSendsNothing(): void {
+		$notAnEvent = get_class(
+			new class ('', '', '', '') {
+				/**
+				 * Constructor.
+				 *
+				 * @param string $app     The app id.
+				 * @param string $key     The connection key.
+				 * @param string $status  The status.
+				 * @param string $message The message.
+				 */
+				public function __construct(public string $app, public string $key, public string $status, public string $message) {
+				}
+			}
+		);
+		$service = new class($this->dispatcher, $this->logger, $notAnEvent) extends ConnectionReportService {
+			/**
+			 * Constructor.
+			 *
+			 * @param IEventDispatcher $dispatcher The dispatcher.
+			 * @param LoggerInterface  $logger     The logger.
+			 * @param string           $class      The class every lookup answers.
+			 */
+			public function __construct(IEventDispatcher $dispatcher, LoggerInterface $logger, private string $class) {
+				parent::__construct(eventDispatcher: $dispatcher, logger: $logger);
+			}
+
+			/**
+			 * Every lookup answers the class that is no event.
+			 *
+			 * @param string $eventClass The class name asked for.
+			 *
+			 * @return string|null The class.
+			 */
+			protected function resolveEventClass(string $eventClass): ?string {
+				return $this->class;
+			}//end resolveEventClass()
+		};
+		$this->dispatcher->expects($this->never())->method('dispatchTyped');
+
+		$this->assertFalse(condition: $service->report(key: 'cti', status: 'configured'));
+	}//end testAStatusClassThatIsNoEventSendsNothing()
+
+	/**
 	 * Without integriq nothing is sent, nothing is logged and nothing throws.
 	 *
 	 * @return void

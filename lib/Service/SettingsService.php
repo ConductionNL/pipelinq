@@ -457,7 +457,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array The settings as key-value pairs.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+	 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 	 */
 	public function getSettings(): array {
 		$config = [];

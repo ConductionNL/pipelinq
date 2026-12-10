@@ -559,4 +559,55 @@ class SocialMetricsServiceTest extends TestCase {
 		$allowing->expects($this->once())->method('recordSend')->with('default', 'x', XAdapter::COST_PER_READ_EUR);
 		$this->assertTrue($this->service(budget: $allowing)->pullOne(publication: $this->publications->find(publicationId: $id)));
 	}//end testAChargedReadAsksTheBudgetFirstAndChargesOnce()
+	/**
+	 * A pull is refused without an external id, on a network with no adapter,
+	 * and on an account the adapter can read nothing for; nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAPullWithNothingToReadReportsNoUpdate(): void {
+		$service = $this->service();
+		$this->store->seed(
+			schemaSlug: SocialAccountService::SCHEMA,
+			id: 'acc-odd',
+			payload: ['network' => 'myspace', 'active' => true],
+		);
+		$this->store->seed(
+			schemaSlug: SocialAccountService::SCHEMA,
+			id: 'acc-bsky',
+			payload: ['network' => 'bluesky', 'active' => true, 'externalAccountId' => ''],
+		);
+
+		$this->assertFalse($service->pullOne(publication: ['externalId' => '  ', 'accountId' => 'acc-odd']));
+		$this->assertFalse($service->pullOne(publication: ['externalId' => 'e-1', 'accountId' => 'acc-odd']));
+		$this->assertFalse($service->pullOne(publication: ['externalId' => 'e-1', 'accountId' => 'acc-bsky']));
+	}
+
+	/**
+	 * The ranking limited to one network leaves the others out.
+	 *
+	 * @return void
+	 */
+	public function testTheRankingFiltersByNetwork(): void {
+		$this->seedPublished(network: 'mastodon', externalId: '109');
+
+		$this->assertSame([], $this->service()->ranking(network: 'linkedin'));
+		$this->assertCount(1, $this->service()->ranking(network: 'mastodon'));
+	}
+
+	/**
+	 * Metrics that are not an array count as none.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayMetricsCountAsNone(): void {
+		$row = $this->service()->rankRow(
+			publication: ['accountId' => 'acc-1', 'metrics' => 'garbage'],
+			followers: ['acc-1' => 100],
+		);
+
+		$this->assertSame([], $row['metrics']);
+		$this->assertSame(0, $row['engagement']);
+		$this->assertSame(0.0, $row['engagementRate']);
+	}
 }//end class

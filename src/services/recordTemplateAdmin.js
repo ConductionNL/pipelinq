@@ -6,8 +6,11 @@
  * Taaksjablonen and Verzoeksjablonen). A template is an OpenRegister record
  * template of one pipelinq schema: OpenRegister keeps it, a create form
  * offers it. Each kind of template names its schema and the fields it fills
- * (`{key, max?, allowed?, tooLong?, notAllowed?}`); these pure functions do
- * the rest, so the sections and their tests share one implementation.
+ * (`{key, max?, allowed?, tooLong?, notAllowed?, pattern?, invalid?, toForm?,
+ * toValue?}`); these pure functions do the rest, so the sections and their
+ * tests share one implementation. A field whose stored value is not what the
+ * admin types (a term kept as `@today+2wd`, typed as 2) names `toForm` and
+ * `toValue`.
  */
 
 import { generateUrl } from '@nextcloud/router'
@@ -20,7 +23,7 @@ export const NAME_MAX = 255
  *
  * @param {string} [id] A template's uuid; empty for the list.
  * @return {string} The URL.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templatesUrl(id = '') {
 	if (id) {
@@ -34,7 +37,7 @@ export function templatesUrl(id = '') {
  *
  * @param {object} template A record template.
  * @return {string} Its id ('' when it has none).
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templateId(template) {
 	return String(template?.uuid ?? template?.id ?? '')
@@ -46,7 +49,7 @@ export function templateId(template) {
  * @param {object|Array} data The answer of `GET /api/record-templates`.
  * @param {{register: string, schema: string}} source The register and schema.
  * @return {Array<object>} The templates, sorted by name.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templatesOf(data, source) {
 	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
@@ -61,15 +64,16 @@ export function templatesOf(data, source) {
  * The form for a template, or an empty one.
  *
  * @param {object|null} template A stored template, or null for a new one.
- * @param {Array<{key: string}>} fields The fields the kind of template fills.
+ * @param {Array<{key: string, toForm?: Function}>} fields The fields the kind of template fills.
  * @return {object} The form: the name and one string per field.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function formOf(template, fields) {
 	const values = (template && typeof template.values === 'object' && template.values !== null) ? template.values : {}
 	const form = { name: String(template?.name ?? '') }
-	for (const { key } of fields) {
-		form[key] = typeof values[key] === 'string' ? values[key] : ''
+	for (const field of fields) {
+		const value = typeof values[field.key] === 'string' ? values[field.key] : ''
+		form[field.key] = field.toForm ? field.toForm(value) : value
 	}
 	return form
 }
@@ -78,16 +82,16 @@ export function formOf(template, fields) {
  * The values a form fills in: only the fields it gives.
  *
  * @param {object} form The form.
- * @param {Array<{key: string}>} fields The fields the kind of template fills.
+ * @param {Array<{key: string, toValue?: Function}>} fields The fields the kind of template fills.
  * @return {object} The values, keyed by property.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function valuesOf(form, fields) {
 	const values = {}
-	for (const { key } of fields) {
-		const value = String(form?.[key] ?? '').trim()
+	for (const field of fields) {
+		const value = String(form?.[field.key] ?? '').trim()
 		if (value !== '') {
-			values[key] = value
+			values[field.key] = field.toValue ? field.toValue(value) : value
 		}
 	}
 	return values
@@ -100,7 +104,7 @@ export function valuesOf(form, fields) {
  * @param {object} form The form.
  * @param {Array<object>} fields The fields the kind of template fills.
  * @return {string} The problem.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templateProblem(form, fields) {
 	const name = String(form?.name ?? '').trim()
@@ -114,6 +118,9 @@ export function templateProblem(form, fields) {
 		}
 		if (field.allowed && value !== '' && !field.allowed.includes(value)) {
 			return field.notAllowed
+		}
+		if (field.pattern && value !== '' && !field.pattern.test(value)) {
+			return field.invalid
 		}
 	}
 	if (Object.keys(valuesOf(form, fields)).length === 0) {
@@ -130,7 +137,7 @@ export function templateProblem(form, fields) {
  * @param {{register: string, schema: string}} source The register and schema.
  * @param {Array<{key: string}>} fields The fields the kind of template fills.
  * @return {{name: string, register: string, schema: string, isPublic: boolean, values: object}} The body.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function templateToSave(form, source, fields) {
 	return {
@@ -149,7 +156,7 @@ export function templateToSave(form, source, fields) {
  * @param {{register: string, schema: string}} source The register and schema.
  * @param {Array<object>} fields The fields the kind of template fills.
  * @return {{templatesOf: Function, formOf: Function, valuesOf: Function, templateProblem: Function, templateToSave: Function}} The bound functions.
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+ * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
  */
 export function templateKind(source, fields) {
 	return {

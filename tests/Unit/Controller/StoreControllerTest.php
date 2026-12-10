@@ -149,6 +149,25 @@ class StoreControllerTest extends TestCase {
 	}//end testPublishableListsTheLocalObjectsOfAKind()
 
 	/**
+	 * Without a kind every publishable object is listed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pipelinq-store-surface/spec.md
+	 */
+	public function testPublishableWithoutAKindListsEveryKind(): void {
+		$assembler = $this->createMock(originalClassName: StoreTemplateAssembler::class);
+		$assembler->expects($this->once())->method('publishable')->with('')->willReturn([]);
+
+		$authorizer = $this->createMock(originalClassName: StoreActionAuthorizer::class);
+		$authorizer->method('canPublish')->willReturn(true);
+
+		$response = $this->controller(assembler: $assembler, authorizer: $authorizer, request: $this->requestWith(params: []))->publishable();
+
+		$this->assertSame(['objects' => []], $response->getData());
+	}//end testPublishableWithoutAKindListsEveryKind()
+
+	/**
 	 * Someone the publish groups do not admit gets 403, and nothing is sent.
 	 *
 	 * @return void

@@ -19,8 +19,10 @@ import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 const SRC = resolve(__dirname, '../../src')
-const KINDS = ['page', 'modal', 'widget', 'section', 'handler', 'create-override']
+const KINDS = ['page', 'modal', 'widget', 'section', 'handler', 'create-override', 'form-field']
 const REFERENCE_KEYS = /^(component|headerComponent|actionsComponent|moveHandler|moveTargetsHandler|createOverride|hintWidget)$/
+// A field `widget` that starts with a capital names a registered form-field component.
+const FIELD_WIDGET = /^[A-Z]/
 
 let registry
 
@@ -42,6 +44,9 @@ function manifestReferences() {
 		} else if (node && typeof node === 'object') {
 			for (const [key, value] of Object.entries(node)) {
 				if (REFERENCE_KEYS.test(key) && typeof value === 'string') {
+					refs.add(value)
+				}
+				if (key === 'widget' && typeof value === 'string' && FIELD_WIDGET.test(value)) {
 					refs.add(value)
 				}
 				// A condition-group field names its fields and operators functions.

@@ -830,4 +830,46 @@ class PortalAuthControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame('unauthenticated', $response->getData()['errorCode']);
 	}//end testMfaVerifyReturnsUnauthorizedWithoutASession()
+
+	/**
+	 * A live session is extended by its own id and answers the new expiry.
+	 *
+	 * @return void
+	 */
+	public function testExtendSessionExtendsTheCallersSession(): void {
+		$this->authenticate();
+		$this->sessions->expects($this->once())->method('extendSessionOrThrow')
+			->with(sessionId: 'sess-live')
+			->willReturn(['expiresAt' => '2026-12-09T12:00:00+00:00']);
+
+		$response = $this->build()->extendSession();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['expiresAt' => '2026-12-09T12:00:00+00:00'], $response->getData());
+	}//end testExtendSessionExtendsTheCallersSession()
+
+	/**
+	 * A verified pending secret is promoted to the live secret and the pending one dropped.
+	 *
+	 * @return void
+	 */
+	public function testMfaVerifyPromotesThePendingSecret(): void {
+		$this->authenticate(array_merge(self::ACCOUNT, ['mfaSecret' => 'enc:OLD', 'mfaPendingSecret' => 'enc:NEW']));
+		$this->mfa->expects($this->once())->method('verifyCode')->with('enc:NEW', '123456')->willReturn(true);
+		$written = null;
+		$this->repository->method('save')->willReturnCallback(
+			static function (string $schema, array $data, ?string $id = null) use (&$written): array {
+				$written = $data;
+				return $data;
+			}
+		);
+
+		$this->params = ['code' => '123456'];
+		$response = $this->build()->mfaVerify();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('enc:NEW', $written['mfaSecret']);
+		$this->assertArrayNotHasKey('mfaPendingSecret', $written);
+		$this->assertTrue($written['mfaEnabled']);
+	}//end testMfaVerifyPromotesThePendingSecret()
 }//end class
