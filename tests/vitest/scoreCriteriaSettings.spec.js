@@ -8,7 +8,7 @@
  * saves, sends numbers to PUT /api/settings/lead-score and says what saving
  * did, or why the server refused.
  *
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
