@@ -59,7 +59,7 @@ import {
  * carries (`config.lead_score_criteria`); the defaults when it has none.
  *
  * @return {object}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 export function criteriaInForce() {
 	try {
@@ -97,7 +97,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{matched: Array<object>, total: number}}
-		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+		 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 		 */
 		explanation() {
 			return explainScore(this.lead, this.criteriaSet)
@@ -107,7 +107,7 @@ export default {
 		 * True when the stored score reaches the admin's qualified-from score.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+		 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 		 */
 		qualified() {
 			const stored = normaliseScore(this.lead.qualificationScore)

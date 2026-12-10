@@ -108,7 +108,7 @@ import {
  * Scorecriteria). Saving rewrites the score calculation and queues the
  * recalculation of the open leads.
  *
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export default {
 	name: 'ScoreCriteriaSettings',
@@ -155,7 +155,7 @@ export default {
 		 * The problems per field and the first one to show.
 		 *
 		 * @return {{valueThreshold: string, qualifiedFrom: string, first: string}}
-		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+		 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 		 */
 		problems() {
 			return criteriaSetProblems(this.form)
@@ -218,7 +218,7 @@ export default {
 		 * Save the set; the server rewrites the calculation and queues the recalculation.
 		 *
 		 * @return {Promise<boolean>} Whether it was saved.
-		 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+		 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 		 */
 		async save() {
 			if (this.problem !== '') {

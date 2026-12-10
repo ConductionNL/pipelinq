@@ -211,6 +211,23 @@ class ExpenseApprovalListenerEdgesTest extends TestCase {
 	}//end testAnUnknownSchemaIsNoExpense()
 
 	/**
+	 * An object without a schema is no expense, and its schema is not looked up.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsNoExpense(): void {
+		$this->schemaMap->expects($this->never())->method('resolveEntityType');
+		$this->apService->method('shouldDispatch')->willReturn(true);
+		$this->deferral->expects($this->never())->method('defer');
+
+		$entity = new ObjectEntity();
+		$entity->setUuid('exp-1');
+		$entity->setObject(['status' => 'approved']);
+
+		$this->listener()->handle(event: new ObjectCreatedEvent(object: $entity));
+	}//end testAnObjectWithoutASchemaIsNoExpense()
+
+	/**
 	 * Deferred work for an expense that is gone dispatches nothing.
 	 *
 	 * @return void

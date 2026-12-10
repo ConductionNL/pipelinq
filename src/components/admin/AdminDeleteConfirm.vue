@@ -3,11 +3,11 @@
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<!-- The confirmation an admin section shows under its table before it
-	     deletes a row: what is deleted and what that costs, then Delete or
-	     Cancel (board PqAdmin: "Verwijderen vraagt om bevestiging, zoals elke
-	     verwijderknop op deze pagina"). -->
 	<div class="admin-delete-confirm" role="alertdialog" :aria-label="title">
+		<!-- The confirmation an admin section shows under its table before it
+		     deletes a row: what is deleted and what that costs, then Delete or
+		     Cancel (board PqAdmin: "Verwijderen vraagt om bevestiging, zoals elke
+		     verwijderknop op deze pagina"). -->
 		<strong>{{ title }}</strong>
 		<p>{{ question }}</p>
 		<div class="admin-delete-confirm__buttons">
@@ -32,7 +32,7 @@ import { NcButton } from '@nextcloud/vue'
  * Asks before an admin section deletes a row (board PqAdmin, every delete
  * button on the page). Used by Eigen klantvelden and Taaksjablonen.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export default {
 	name: 'AdminDeleteConfirm',

@@ -414,4 +414,35 @@ class BudgetServiceEdgesTest extends TestCase {
 		$this->assertSame([], $this->objects->saves);
 
 	}//end testResetPeriodsWithoutRows()
+
+	/**
+	 * When OpenRegister goes away between the read and the write, the record is not saved
+	 * and the loss is logged rather than thrown.
+	 *
+	 * @return void
+	 */
+	public function testOpenRegisterGoneBeforeTheWriteSavesNothing(): void {
+		$this->objects->rows = [['id' => 'b-1', 'currentPeriodMessages' => 1]];
+		$calls     = 0;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $id) use (&$calls): object {
+				$calls++;
+				if ($calls > 1) {
+					throw new RuntimeException('no OpenRegister');
+				}
+
+				return $this->objects;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$this->logger->expects($this->once())->method('warning')
+			->with('BudgetService.getObjectService: OpenRegister unavailable', ['exception' => 'no OpenRegister']);
+
+		(new BudgetService($container, $appConfig, $this->notifications, $this->logger))->recordSend(tenantId: 't', providerId: 'p');
+
+		$this->assertSame(2, $calls);
+		$this->assertSame([], $this->objects->saves);
+	}//end testOpenRegisterGoneBeforeTheWriteSavesNothing()
 }//end class

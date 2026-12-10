@@ -59,13 +59,14 @@ class ResidentViewControllerTest extends TestCase {
 	 *
 	 * @param bool $portaliq    Whether portaliq is installed.
 	 * @param bool $exposeName  Whether the default tenant shows the handler's name.
+	 * @param bool $configured Whether the ticket register is configured.
 	 *
 	 * @return ResidentViewController The controller.
 	 */
-	private function controller(bool $portaliq = false, bool $exposeName = false): ResidentViewController {
+	private function controller(bool $portaliq = false, bool $exposeName = false, bool $configured = true): ResidentViewController {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 		$tickets = $this->createMock(TicketService::class);
-		$tickets->method('isConfigured')->willReturn(true);
+		$tickets->method('isConfigured')->willReturn($configured);
 		$tickets->method('getRegisterId')->willReturn('20');
 		$tickets->method('getSchemaId')->willReturn('40');
 		$tickets->method('getObjectService')->willReturn($this->objects);
@@ -229,4 +230,37 @@ class ResidentViewControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertArrayNotHasKey('bespoke', $response->getData());
 	}//end testAnUnreadableTicketIsNotFound()
+
+	/**
+	 * Without a ticket register there is nothing to preview, and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredTicketsAre503(): void {
+		$controller = $this->controller(configured: false);
+		$this->objects->expects($this->never())->method('find');
+
+		$response = $controller->show(id: 't-1');
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'Tickets are not configured'], $response->getData());
+	}//end testUnconfiguredTicketsAre503()
+
+	/**
+	 * A client's ticket of a type no portal collection shows has no portaliq panel,
+	 * and empty fields are not internal.
+	 *
+	 * @return void
+	 */
+	public function testATicketTypeNoCollectionShowsHasNoPortaliqPanel(): void {
+		$controller = $this->controller(portaliq: true);
+		$this->objects->method('find')->willReturn(
+			$this->ticket(['ticketType' => 'internal-note', 'client' => 'acme', 'title' => 'Rude caller', 'notes' => '', 'tags' => [], 'priority' => null])
+		);
+
+		$data = $controller->show(id: 't-1')->getData();
+
+		$this->assertNull($data['portaliq']);
+		$this->assertSame(['client', 'title'], $data['internalFields']);
+	}//end testATicketTypeNoCollectionShowsHasNoPortaliqPanel()
 }//end class

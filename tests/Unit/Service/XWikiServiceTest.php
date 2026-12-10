@@ -389,4 +389,194 @@ class XWikiServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $result['results']);
 		$this->assertSame(expected: 0, actual: $result['total']);
 	}//end testSearchFallsBackOnNon200()
+
+	/**
+	 * Build the service with the xWiki app present in the container.
+	 *
+	 * @param \Closure $has   Answers the container's has() calls.
+	 * @param \Closure $get   Answers the container's get() calls.
+	 * @param ICache   $cache The cache the factory hands out.
+	 * @param string   $ttl   The configured cache TTL.
+	 * @param IClientService|null $clients The HTTP client service.
+	 * @param LoggerInterface|null $logger The logger.
+	 *
+	 * @return XWikiService
+	 */
+	private function appService(
+		\Closure $has,
+		\Closure $get,
+		ICache $cache,
+		string $ttl = '300',
+		?IClientService $clients = null,
+		?LoggerInterface $logger = null
+	): XWikiService {
+		if (class_exists('OCA\Xwiki\SettingsManager') === false) {
+			class_alias(get_class(new class {
+			}), 'OCA\Xwiki\SettingsManager');
+		}
+
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturnCallback($has);
+		$container->method('get')->willReturnCallback($get);
+		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($cache);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use ($ttl): string {
+				if ($key === 'xwiki_cache_ttl') {
+					return $ttl;
+				}
+
+				return $default;
+			}
+		);
+
+		return new XWikiService(
+			clientService: ($clients ?? $this->createMock(originalClassName: IClientService::class)),
+			appConfig: $appConfig,
+			cacheFactory: $cacheFactory,
+			container: $container,
+			xwikiLinks: $this->createMock(originalClassName: XwikiLinkServiceInterface::class),
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+		);
+	}//end appService()
+
+	/**
+	 * A manager double reporting a base URL.
+	 *
+	 * @param string $url The base URL.
+	 *
+	 * @return object
+	 */
+	private function manager(string $url): object {
+		return new class ($url) {
+			/**
+			 * @param string $url The base URL.
+			 */
+			public function __construct(private string $url) {
+			}
+
+			/**
+			 * @return string The base URL.
+			 */
+			public function getBaseUrl(): string {
+				return $this->url;
+			}
+		};
+	}//end manager()
+
+	/**
+	 * A cached page window is served from the cache without any fetch.
+	 *
+	 * @return void
+	 */
+	public function testGetPagesServesACachedWindow(): void {
+		$payload = ['results' => [['id' => 'K.A']], 'total' => 1, 'limit' => 10, 'offset' => 0];
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->expects($this->once())->method('get')->willReturn(json_encode($payload));
+		$cache->expects($this->never())->method('set');
+		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients->expects($this->never())->method('newClient');
+
+		$service = $this->appService(
+			has: static fn (): bool => true,
+			get: fn (): object => $this->manager(url: 'http://wiki'),
+			cache: $cache,
+			clients: $clients
+		);
+
+		$this->assertSame(expected: $payload, actual: $service->getPages('Kennisbank', 10, 0));
+	}//end testGetPagesServesACachedWindow()
+
+	/**
+	 * A non-positive configured TTL falls back to the default when caching.
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveTtlCachesWithTheDefault(): void {
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturn(null);
+		$cache->expects($this->once())->method('set')->with($this->isType('string'), $this->isType('string'), 300);
+		$response = $this->createMock(originalClassName: IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn('<pages></pages>');
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('get')->willReturn($response);
+		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+
+		$service = $this->appService(
+			has: static fn (): bool => true,
+			get: fn (): object => $this->manager(url: 'http://wiki/'),
+			cache: $cache,
+			ttl: '0',
+			clients: $clients
+		);
+
+		$result = $service->getPages('Kennisbank', 10, 0);
+		$this->assertSame(expected: 0, actual: $result['total']);
+	}//end testANonPositiveTtlCachesWithTheDefault()
+
+	/**
+	 * A failing SettingsManager lookup is logged and leaves xWiki unconfigured.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSettingsManagerIsLoggedAsUnavailable(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('xWiki SettingsManager unavailable', $this->arrayHasKey('exception'));
+
+		$service = $this->appService(
+			has: static fn (): bool => true,
+			get: static function (): object {
+				throw new \RuntimeException('container broken');
+			},
+			cache: $this->createMock(originalClassName: ICache::class),
+			logger: $logger
+		);
+
+		$this->assertSame(expected: 'unconfigured', actual: $service->getStatus()['source']);
+	}//end testAFailingSettingsManagerIsLoggedAsUnavailable()
+
+	/**
+	 * The source reads direct-url when the app vanishes or the probe throws.
+	 *
+	 * @return void
+	 */
+	public function testStatusSourceFallsBackToDirectUrl(): void {
+		foreach (['gone', 'throws'] as $mode) {
+			$calls = 0;
+			$service = $this->appService(
+				has: static function () use (&$calls, $mode): bool {
+					$calls++;
+					if ($calls === 1) {
+						return true;
+					}
+
+					if ($mode === 'throws') {
+						throw new \RuntimeException('has failed');
+					}
+
+					return false;
+				},
+				get: fn (): object => $this->manager(url: 'http://wiki/'),
+				cache: $this->createMock(originalClassName: ICache::class),
+				clients: $this->createMock(originalClassName: IClientService::class)
+			);
+
+			$status = $service->getStatus();
+			$this->assertSame(expected: 'direct-url', actual: $status['source'], message: $mode);
+			$this->assertSame(expected: 'http://wiki', actual: $status['baseUrl'], message: $mode);
+		}
+	}//end testStatusSourceFallsBackToDirectUrl()
+
+	/**
+	 * Sanitising an empty fragment answers an empty string.
+	 *
+	 * @return void
+	 */
+	public function testSanitiseEmptyHtml(): void {
+		$this->assertSame(expected: '', actual: $this->makeService()->sanitiseHtml(html: ''));
+	}//end testSanitiseEmptyHtml()
 }//end class

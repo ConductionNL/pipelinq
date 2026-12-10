@@ -6,7 +6,7 @@
  * The confirmation an admin section shows before it deletes a row (board
  * PqAdmin: every delete button asks first).
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 
 import { mount } from '@vue/test-utils'

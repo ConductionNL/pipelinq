@@ -571,4 +571,33 @@ class PortalRequestControllerTest extends TestCase {
 		$this->assertSame('missingFields', $response->getData()['errorCode']);
 		$this->assertSame([], $this->saved);
 	}//end testCreateRejectsMissingFields()
+
+	/**
+	 * The categories endpoint lists the open categories by name for a session.
+	 *
+	 * @return void
+	 */
+	public function testCategoriesListsTheOpenCategories(): void {
+		$this->authenticate();
+		$this->reader->method('hasSchema')->with('ticketCategory')->willReturn(true);
+		$this->reader->method('findAll')->willReturn(
+			[
+				['key' => 'parking', 'name' => 'Parkeren', 'exposeToCustomer' => true],
+				['key' => 'internal', 'name' => 'Intern', 'exposeToCustomer' => false],
+				['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers', 'exposeToCustomer' => true],
+			]
+		);
+
+		$response = $this->build()->categories();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(
+			['categories' => [
+				['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers'],
+				['key' => 'parking', 'name' => 'Parkeren', 'description' => ''],
+			],
+			],
+			$response->getData()
+		);
+	}//end testCategoriesListsTheOpenCategories()
 }//end class

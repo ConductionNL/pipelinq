@@ -260,4 +260,32 @@ class DataDeletionServiceTest extends TestCase {
 
 		$this->assertSame(['bookings' => 0, 'held' => 0], $summary);
 	}//end testOrAbsentDegradesToEmptySummary()
+
+	/**
+	 * An OR erase that throws is logged and degrades to an empty summary.
+	 *
+	 * @covers \OCA\Pipelinq\Service\DataDeletionService
+	 *
+	 * @return void
+	 */
+	public function testThrowingOrEraseIsLoggedAndDegrades(): void {
+		$failing = new class extends FakeBookingErase {
+			/**
+			 * Fail the erase.
+			 *
+			 * @param ErasureRequest $request The request.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function erase(ErasureRequest $request): array {
+				throw new \RuntimeException('OR is down');
+			}//end erase()
+		};
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Pipelinq AVG: OR erase failed', ['exception' => 'OR is down']);
+		$service = new DataDeletionService(container: self::containerResolving($failing), logger: $logger);
+
+		$this->assertSame(['bookings' => 0, 'held' => 0], $service->pseudonymizeCustomerBookings('cust-7'));
+	}//end testThrowingOrEraseIsLoggedAndDegrades()
 }//end class

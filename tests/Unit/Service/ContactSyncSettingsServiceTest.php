@@ -104,6 +104,19 @@ class ContactSyncSettingsServiceTest extends TestCase {
 	}//end testWriteBackIsOnUntilTurnedOff()
 
 	/**
+	 * Turning write-back on again stores it as on.
+	 *
+	 * @return void
+	 */
+	public function testWriteBackCanBeTurnedOnAgain(): void {
+		$service = $this->service();
+		$service->saveWriteBack(userId: 'pieter', writeBack: false);
+		$service->saveWriteBack(userId: 'pieter', writeBack: true);
+		$this->assertContains('1', $this->stored);
+		$this->assertTrue($service->writesBack(userId: 'pieter'));
+	}//end testWriteBackCanBeTurnedOnAgain()
+
+	/**
 	 * The status counts linked records only and names the addressbook.
 	 *
 	 * @return void

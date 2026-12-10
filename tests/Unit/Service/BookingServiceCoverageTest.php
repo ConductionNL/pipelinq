@@ -634,4 +634,66 @@ class BookingServiceCoverageTest extends TestCase {
 		self::assertSame([null, 'b-1'], array_column($this->saved, 0));
 		self::assertSame('new-1', $newId);
 	}//end testRescheduleKeepsAnUnreadableEndTime()
+
+
+	/**
+	 * A new booking keeps only the array assignments; a non-list becomes none.
+	 *
+	 * @return void
+	 */
+	public function testCreateBookingNormalisesTheAssignments(): void {
+		$this->objects = ['svc-1' => ['durationMinutes' => 30]];
+		$request       = [
+			'customerId' => 'cust-1',
+			'serviceId'  => 'svc-1',
+			'startAt'    => self::inHours(2),
+			'endAt'      => self::inHours(3),
+		];
+
+		$service = $this->service();
+		$service->createBooking(
+			data: $request + ['resourceAssignments' => ['not an assignment', ['stepIndex' => 1, 'resourceId' => 'res-1']]],
+			source: 'admin'
+		);
+		$service->createBooking(data: $request + ['resourceAssignments' => 'res-1'], source: 'admin');
+
+		$payloads = array_column($this->saved, 1);
+		self::assertCount(1, $payloads[0]['resourceAssignments']);
+		self::assertSame('res-1', $payloads[0]['resourceAssignments'][0]['resourceId']);
+		self::assertSame([], $payloads[1]['resourceAssignments']);
+	}//end testCreateBookingNormalisesTheAssignments()
+
+	/**
+	 * Without a booking schema a booking cannot be saved, and the caller is told so.
+	 *
+	 * @return void
+	 */
+	public function testCreateBookingWithoutABookingSchemaFails(): void {
+		$this->config['booking_schema'] = '';
+		$this->objects = ['svc-1' => ['durationMinutes' => 30]];
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Booking register/schema not configured');
+
+		$this->service()->createBooking(
+			data: ['customerId' => 'cust-1', 'serviceId' => 'svc-1', 'startAt' => self::inHours(2), 'endAt' => self::inHours(3)],
+			source: 'admin'
+		);
+	}//end testCreateBookingWithoutABookingSchemaFails()
+
+	/**
+	 * An empty new start is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testRescheduleRefusesAnEmptyStart(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('newStartAt must be an ISO-8601 timestamp');
+
+		try {
+			$this->service()->rescheduleBooking(bookingId: 'b-1', newStartAt: '');
+		} finally {
+			self::assertSame([], $this->saved);
+		}
+	}//end testRescheduleRefusesAnEmptyStart()
 }//end class

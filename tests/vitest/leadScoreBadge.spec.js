@@ -10,7 +10,7 @@
  * the board table sorts by score, so the badge is actually rendered.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 
 import { mount } from '@vue/test-utils'

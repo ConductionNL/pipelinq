@@ -4,12 +4,14 @@
 /**
  * Task templates on the admin page (board PqAdmin, Algemeen > Taaksjablonen;
  * task-templates-admin). A task template is an OpenRegister record template
- * of register `pipelinq`, schema `crmTask`: OpenRegister keeps it, and the
- * Tasks page's create dialog offers it. Pure functions, so the section and
- * its tests share one implementation.
+ * of register `pipelinq`, schema `crmTask`; the Tasks page's create dialog
+ * offers it. The shared record-template logic is in recordTemplateAdmin.js.
  */
 
 import { generateUrl } from '@nextcloud/router'
+import * as records from './recordTemplateAdmin.js'
+
+export { templateId, templatesUrl } from './recordTemplateAdmin.js'
 
 /** The register and schema a task template belongs to. */
 export const TASK_TEMPLATE_SOURCE = Object.freeze({ register: 'pipelinq', schema: 'crmTask' })
@@ -20,134 +22,68 @@ export const TASK_TYPES = Object.freeze(['callbackRequest', 'followUpTask', 'inf
 /** The priorities a template can set, in the schema's order. */
 export const TASK_PRIORITIES = Object.freeze(['low', 'normal', 'high'])
 
-/** The task fields a template fills in, in the order the board names them. */
-export const TEMPLATE_FIELDS = Object.freeze(['type', 'priority', 'assigneeGroupId', 'subject', 'description'])
-
-/** The longest name OpenRegister keeps for a record template. */
-export const NAME_MAX = 255
-
 /** The longest task subject the crmTask schema accepts. */
 export const SUBJECT_MAX = 255
 
+/** The longest term, in working days, a template can set. */
+export const TERM_MAX = 365
+
+/** A term as the template keeps it: working days from the day the template is picked. */
+const TERM_TOKEN = /^@today\+(\d+)wd$/
+
 /**
- * The record-template address, for the list, one template or its change.
+ * The working days a stored term stands for, as the admin types them.
  *
- * @param {string} [id] A template's uuid; empty for the list.
- * @return {string} The URL.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @param {string} value A stored deadline value, e.g. `@today+2wd`.
+ * @return {string} The days ('' when the value is no term).
+ * @spec openspec/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
  */
-export function templatesUrl(id = '') {
-	if (id) {
-		return generateUrl('/apps/openregister/api/record-templates/{id}', { id })
-	}
-	return generateUrl('/apps/openregister/api/record-templates')
+export function termDays(value) {
+	const match = TERM_TOKEN.exec(String(value ?? ''))
+	return match ? String(Number(match[1])) : ''
 }
 
 /**
- * A template's id, whichever of uuid or id OpenRegister answers with.
+ * The deadline value a term keeps: the create dialog turns it into the date
+ * that many working days after the day the template is picked.
  *
- * @param {object} template A record template.
- * @return {string} Its id ('' when it has none).
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @param {string} days The working days as typed.
+ * @return {string} The value, e.g. `@today+2wd`.
+ * @spec openspec/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
  */
-export function templateId(template) {
-	return String(template?.uuid ?? template?.id ?? '')
+export function termValue(days) {
+	return `@today+${Number(days)}wd`
 }
 
-/**
- * The task templates out of an OpenRegister list answer, by name.
- *
- * @param {object|Array} data The answer of `GET /api/record-templates`.
- * @return {Array<object>} The crmTask templates of pipelinq, sorted by name.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function taskTemplatesOf(data) {
-	const rows = Array.isArray(data) ? data : (Array.isArray(data?.results) ? data.results : [])
-	return rows
-		.filter((row) => row && typeof row === 'object' && templateId(row) !== '')
-		.filter((row) => row.register === TASK_TEMPLATE_SOURCE.register && row.schema === TASK_TEMPLATE_SOURCE.schema)
-		.slice()
-		.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
-}
+/** The task fields a template fills in, in the order the board names them, with their checks. */
+export const TASK_TEMPLATE_FIELDS = Object.freeze([
+	{ key: 'type', allowed: TASK_TYPES, notAllowed: 'Choose a task type from the list.' },
+	{ key: 'priority', allowed: TASK_PRIORITIES, notAllowed: 'Choose a priority from the list.' },
+	{ key: 'assigneeGroupId' },
+	{ key: 'deadline', pattern: /^(?:[1-9]\d?|[1-2]\d\d|3[0-5]\d|36[0-5])$/, invalid: 'The term is a whole number of working days from 1 to 365.', toForm: termDays, toValue: termValue },
+	{ key: 'subject', max: SUBJECT_MAX, tooLong: 'The subject has at most 255 characters.' },
+	{ key: 'description' },
+])
 
-/**
- * The form for a template, or an empty one.
- *
- * @param {object|null} template A stored template, or null for a new one.
- * @return {{name: string, type: string, priority: string, assigneeGroupId: string, subject: string, description: string}} The form.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function formOf(template) {
-	const values = (template && typeof template.values === 'object' && template.values !== null) ? template.values : {}
-	const form = { name: String(template?.name ?? '') }
-	for (const field of TEMPLATE_FIELDS) {
-		form[field] = typeof values[field] === 'string' ? values[field] : ''
-	}
-	return form
-}
+/** The keys of the task fields a template fills in. */
+export const TEMPLATE_FIELDS = Object.freeze(TASK_TEMPLATE_FIELDS.map((field) => field.key))
 
-/**
- * The first problem with the form, untranslated ('' when it can be saved).
- *
- * @param {object} form The form.
- * @return {string} The problem.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function templateProblem(form) {
-	const name = String(form?.name ?? '').trim()
-	if (name === '' || name.length > NAME_MAX) {
-		return 'Give the template a name of at most 255 characters.'
-	}
-	if (String(form?.subject ?? '').trim().length > SUBJECT_MAX) {
-		return 'The subject has at most 255 characters.'
-	}
-	if (form?.type && !TASK_TYPES.includes(form.type)) {
-		return 'Choose a task type from the list.'
-	}
-	if (form?.priority && !TASK_PRIORITIES.includes(form.priority)) {
-		return 'Choose a priority from the list.'
-	}
-	if (Object.keys(valuesOf(form)).length === 0) {
-		return 'A template fills in at least one field.'
-	}
-	return ''
-}
+const kind = records.templateKind(TASK_TEMPLATE_SOURCE, TASK_TEMPLATE_FIELDS)
 
-/**
- * The task values a form fills in: only the fields it gives.
- *
- * @param {object} form The form.
- * @return {object} The values, keyed by crmTask property.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function valuesOf(form) {
-	const values = {}
-	for (const field of TEMPLATE_FIELDS) {
-		const value = String(form?.[field] ?? '').trim()
-		if (value !== '') {
-			values[field] = value
-		}
-	}
-	return values
-}
+/** The crmTask templates of pipelinq out of an OpenRegister list answer, by name. */
+export const taskTemplatesOf = kind.templatesOf
 
-/**
- * The body OpenRegister keeps for the form: a public template of
- * pipelinq's crmTask, so every user who may create tasks is offered it.
- *
- * @param {object} form The form.
- * @return {{name: string, register: string, schema: string, isPublic: boolean, values: object}} The body.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
- */
-export function templateToSave(form) {
-	return {
-		name: String(form?.name ?? '').trim(),
-		register: TASK_TEMPLATE_SOURCE.register,
-		schema: TASK_TEMPLATE_SOURCE.schema,
-		isPublic: true,
-		values: valuesOf(form),
-	}
-}
+/** The form for a task template, or an empty one. */
+export const formOf = kind.formOf
+
+/** The first problem with a task template form, untranslated ('' when none). */
+export const templateProblem = kind.templateProblem
+
+/** The task values a form fills in. */
+export const valuesOf = kind.valuesOf
+
+/** The public crmTask template OpenRegister keeps for a form. */
+export const templateToSave = kind.templateToSave
 
 /**
  * What a template fills in, as parts the section puts in words (board
@@ -155,11 +91,62 @@ export function templateToSave(form) {
  *
  * @param {object} template A stored template.
  * @return {Array<{field: string, value: string}>} The filled fields, in board order.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function fillsOf(template) {
 	const values = valuesOf(formOf(template))
 	return TEMPLATE_FIELDS
 		.filter((field) => field !== 'description' && values[field] !== undefined)
 		.map((field) => ({ field, value: values[field] }))
+}
+
+/** The days a template's use is counted over (board column Gebruikt, 30 dagen). */
+export const USE_DAYS = 30
+
+/**
+ * The request that counts the tasks started from a template in the last
+ * USE_DAYS days: OpenRegister's crmTask list, one row, filtered on the
+ * `recordTemplate` the create dialog writes; the count is the answer's total.
+ *
+ * @param {string} id The template's id.
+ * @param {Date} [now] Today.
+ * @return {{url: string, params: object}} The request.
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesRequest(id, now = new Date()) {
+	const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - USE_DAYS)
+	const pad = (value) => String(value).padStart(2, '0')
+	return {
+		url: generateUrl('/apps/openregister/api/objects/{register}/{schema}', TASK_TEMPLATE_SOURCE),
+		params: {
+			recordTemplate: id,
+			'@self[created][gte]': `${since.getFullYear()}-${pad(since.getMonth() + 1)}-${pad(since.getDate())}`,
+			_limit: 1,
+		},
+	}
+}
+
+/**
+ * The key a task records for the template it started from: nextcloud-vue's
+ * create dialog writes the template's `id` (OpenRegister's numeric id), not its
+ * uuid, so the count filters on that; the uuid only when there is no id.
+ *
+ * @param {object} template A stored template.
+ * @return {string} The key.
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesKey(template) {
+	return String(template?.id ?? template?.uuid ?? '')
+}
+
+/**
+ * The number of uses in an OpenRegister list answer, or null when it has no total.
+ *
+ * @param {object} data The answer.
+ * @return {number|null} The count.
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesOf(data) {
+	const total = Number(data?.total)
+	return data && data.total !== undefined && data.total !== null && Number.isFinite(total) ? total : null
 }

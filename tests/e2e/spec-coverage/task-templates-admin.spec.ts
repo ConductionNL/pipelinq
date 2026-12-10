@@ -74,12 +74,19 @@ test('a template added on the admin page is listed with what it fills in', async
 	await page.goto('/settings/admin/pipelinq')
 	const section = page.locator('.task-templates')
 	await expect(section).toBeVisible({ timeout: 20000 })
-	await page.getByTestId('task-template-name').locator('input').fill(name)
-	await page.getByTestId('task-template-subject').locator('input').fill('Status van uw vergunning')
+	await page.getByTestId('task-template-name').fill(name)
+	await page.getByTestId('task-template-subject').fill('Status van uw vergunning')
 	await page.getByTestId('task-template-submit').click()
 	const row = section.locator('tbody tr', { hasText: name })
 	await expect(row).toBeVisible({ timeout: 20000 })
 	await expect(row).toContainText(/Status van uw vergunning/)
+	// The settings page sets white-space: nowrap; the table must still wrap
+	// inside its card so Edit and Delete stay on it.
+	const overflow = await section.evaluate((el) => {
+		const table = el.querySelector('table')
+		return table?.parentElement ? table.scrollWidth - table.parentElement.clientWidth : 0
+	})
+	expect(overflow).toBeLessThanOrEqual(1)
 
 	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
 	const kept = (list.json?.results ?? []).find((template: any) => template.name === name)
@@ -91,8 +98,8 @@ test('a template added on the admin page is listed with what it fills in', async
 test('a template that fills in nothing cannot be saved', async ({ page }) => {
 	await page.goto('/settings/admin/pipelinq')
 	await expect(page.locator('.task-templates')).toBeVisible({ timeout: 20000 })
-	await page.getByTestId('task-template-name').locator('input').fill(`Leeg ${stamp}`)
-	await expect(page.locator('.task-templates__problem')).toContainText(/at least one field|minstens één veld/)
+	await page.getByTestId('task-template-name').fill(`Leeg ${stamp}`)
+	await expect(page.locator('.task-templates .record-templates__problem')).toContainText(/at least one field|minstens één veld/)
 	await expect(page.getByTestId('task-template-submit')).toBeDisabled()
 })
 
@@ -107,7 +114,9 @@ test('Plan a callback offers the template and fills the form', async ({ page }) 
 	const picker = page.getByTestId('cn-form-dialog-templates')
 	await expect(picker).toBeVisible({ timeout: 20000 })
 	await picker.locator('input').fill(name)
-	await page.getByRole('option', { name }).click()
+	// NcSelect splits a long label over two spans for its middle ellipsis, so
+	// the option's accessible name is not the template name; its title is.
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
 	await expect(page.getByRole('dialog').getByLabel(/^(Subject|Onderwerp)/).first()).toHaveValue(`Melding ${stamp}`)
 })
 
@@ -121,7 +130,67 @@ test('deleting a template asks first', async ({ page }) => {
 	const row = page.locator('.task-templates tbody tr', { hasText: name })
 	await expect(row).toBeVisible({ timeout: 20000 })
 	await row.getByRole('button', { name: /Delete|Verwijderen/ }).click()
-	await expect(page.locator('.task-templates__confirm')).toContainText(name)
+	// The section asks through the shared AdminDeleteConfirm (role alertdialog).
+	await expect(page.locator('.task-templates .admin-delete-confirm')).toContainText(name)
 	await page.getByTestId('task-template-confirm-delete').click()
 	await expect(row).toHaveCount(0)
+})
+
+/** Today plus n working days (Monday to Friday), as yyyy-mm-dd in local time. */
+function workingDaysAhead(days: number, from = new Date()): string {
+	const date = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+	let left = days
+	while (left > 0) {
+		date.setDate(date.getDate() + 1)
+		if (date.getDay() !== 0 && date.getDay() !== 6) {
+			left -= 1
+		}
+	}
+	const pad = (value: number) => String(value).padStart(2, '0')
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+// @e2e callback-management::a-callback-within-two-working-days
+// @e2e callback-management::a-template-in-use
+test('a template term fills the deadline, and the task it starts is counted', async ({ page }) => {
+	await gotoAppRoute(page, '/')
+	const name = `Terugbellen binnen termijn ${stamp}`
+	const subject = `Termijn ${stamp}`
+	await keepTemplate(page, name, { subject, deadline: '@today+2wd' })
+	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
+	// The create dialog records the template's numeric id, not its uuid.
+	const id = String((list.json?.results ?? []).find((template: any) => template.name === name)?.id ?? '')
+	expect(id).not.toBe('')
+
+	await page.goto('/settings/admin/pipelinq')
+	const before = page.locator('.task-templates tbody tr', { hasText: name })
+	await expect(before).toContainText(/0 times, still needed\?|0 keer, nog nodig\?/, { timeout: 20000 })
+
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	const picker = page.getByTestId('cn-form-dialog-templates')
+	await expect(picker).toBeVisible({ timeout: 20000 })
+	await picker.locator('input').fill(name)
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
+	const dialog = page.getByRole('dialog')
+	await expect(dialog.getByLabel(/^(Subject|Onderwerp)/).first()).toHaveValue(subject)
+	const deadline = dialog.getByLabel(/^(Deadline)/).first()
+	await expect(deadline).toHaveValue(new RegExp(`^${workingDaysAhead(2)}`))
+
+	await dialog.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan|Plan)/ }).last().click()
+	await expect(dialog).toHaveCount(0, { timeout: 20000 })
+	const tasks = await api(page, 'GET', `/index.php/apps/openregister/api/objects/pipelinq/crmTask?recordTemplate=${id}&_limit=5`)
+	const task = (tasks.json?.results ?? []).find((row: any) => row.subject === subject)
+	expect(task, tasks.text).toBeTruthy()
+	expect(String(task.recordTemplate)).toBe(id)
+	expect(String(task.deadline)).toMatch(new RegExp(`^${workingDaysAhead(2)}`))
+
+	await page.goto('/settings/admin/pipelinq')
+	const after = page.locator('.task-templates tbody tr', { hasText: name })
+	await expect(after).toContainText(/\b1 (time|keer)(?!s)/, { timeout: 20000 })
+
+	const uuid = String(task['@self']?.id || task.id || task.uuid || '')
+	if (uuid) {
+		await api(page, 'DELETE', `/index.php/apps/openregister/api/objects/pipelinq/crmTask/${uuid}`)
+	}
 })

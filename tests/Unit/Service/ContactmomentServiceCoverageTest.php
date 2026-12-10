@@ -331,4 +331,34 @@ class ContactmomentServiceCoverageTest extends TestCase {
 
 		$service->delete(id: 'cm-1', currentUserId: 'agent-1');
 	}//end testDeleteThrowsWhenUnconfigured()
+	/**
+	 * A found row reads as itself, through jsonSerialize() when it has no
+	 * array getObject(), and as empty when it has no array shape at all.
+	 *
+	 * @return void
+	 */
+	public function testEntityToArrayShapes(): void {
+		$method = new \ReflectionMethod(ContactmomentService::class, 'entityToArray');
+		$serialisable = new class implements \JsonSerializable {
+			/**
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'json'];
+			}
+		};
+		$unshaped = new class implements \JsonSerializable {
+			/**
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'scalar';
+			}
+		};
+
+		$this->assertSame(['id' => 'raw'], $method->invoke($this->service, ['id' => 'raw']));
+		$this->assertSame(['id' => 'json'], $method->invoke($this->service, $serialisable));
+		$this->assertSame([], $method->invoke($this->service, $unshaped));
+		$this->assertSame([], $method->invoke($this->service, 'junk'));
+	}//end testEntityToArrayShapes()
 }//end class

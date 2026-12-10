@@ -38,13 +38,17 @@
 					<td><strong>{{ field.label }}</strong></td>
 					<td>{{ typeLabel(field.type) }}</td>
 					<td>{{ detailsOf(field) }}</td>
-					<td class="client-fields__actions">
-						<NcButton variant="tertiary" :disabled="saving" @click="startEdit(field)">
-							{{ t('pipelinq', 'Edit') }}
-						</NcButton>
-						<NcButton variant="tertiary" :disabled="saving" @click="askRemove(field)">
-							{{ t('pipelinq', 'Delete') }}
-						</NcButton>
+					<td>
+						<!-- The flex box sits inside the cell: a flex td drops out of
+						     the table layout and its border floats mid-row. -->
+						<div class="client-fields__actions">
+							<NcButton variant="tertiary" :disabled="saving" @click="startEdit(field)">
+								{{ t('pipelinq', 'Edit') }}
+							</NcButton>
+							<NcButton variant="tertiary" :disabled="saving" @click="askRemove(field)">
+								{{ t('pipelinq', 'Delete') }}
+							</NcButton>
+						</div>
 					</td>
 				</tr>
 			</tbody>
@@ -132,7 +136,7 @@ import { FIELD_TYPES, fieldProblem, fieldsUrl, fieldToSave, formOf } from '../..
  * Each field is a property of the client schema in OpenRegister; the client
  * pages show it from there.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export default {
 	name: 'ClientCustomFieldSettings',
@@ -161,7 +165,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{id: string, label: string}>} The types in the reader's language.
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		typeOptions() {
 			return FIELD_TYPES.map((type) => ({ id: type.id, label: this.typeLabel(type.id) }))
@@ -169,7 +173,7 @@ export default {
 
 		/**
 		 * @return {string} The first problem with the form, untranslated ('' when none).
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		problem() {
 			return fieldProblem(this.form)
@@ -177,7 +181,7 @@ export default {
 
 		/**
 		 * @return {string} The delete question with the number of clients.
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+		 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 		 */
 		removeQuestion() {
 			if (this.removing.count === null) {
@@ -202,7 +206,7 @@ export default {
 		 * Read the fields.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		async load() {
 			this.loading = true
@@ -219,7 +223,7 @@ export default {
 		/**
 		 * @param {string} type A type id.
 		 * @return {string} Its label in the reader's language.
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		typeLabel(type) {
 			const labels = {
@@ -236,7 +240,7 @@ export default {
 		 *
 		 * @param {object} field A stored field.
 		 * @return {string}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		detailsOf(field) {
 			if (field.type === 'choice') {
@@ -254,7 +258,7 @@ export default {
 		/**
 		 * @param {string} problem A problem as the checks name it.
 		 * @return {string} The problem in the reader's language.
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		problemText(problem) {
 			const texts = {
@@ -277,7 +281,7 @@ export default {
 		/**
 		 * @param {Error} e A failed request.
 		 * @return {string} The server's reason in the reader's language, or a general one.
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		errorOf(e) {
 			const reason = e?.response?.data?.error
@@ -288,7 +292,7 @@ export default {
 		 * Empty the form for a new field and put the cursor in the label.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		startAdding() {
 			this.editing = null
@@ -301,7 +305,7 @@ export default {
 		 *
 		 * @param {object} field A stored field.
 		 * @return {void}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		startEdit(field) {
 			this.editing = field.key
@@ -314,7 +318,7 @@ export default {
 		 * Add or save the field in the form.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+		 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 		 */
 		async submit() {
 			if (this.problem !== '' || this.saving) {
@@ -346,7 +350,7 @@ export default {
 		 *
 		 * @param {object} field A stored field.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+		 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 		 */
 		async askRemove(field) {
 			this.removing = { field, count: null }
@@ -366,7 +370,7 @@ export default {
 		 * Delete the field the confirmation names.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+		 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 		 */
 		async remove() {
 			const { field } = this.removing
@@ -391,10 +395,18 @@ export default {
 </script>
 
 <style scoped>
+/* The settings page around it sets white-space: nowrap; without wrapping a
+   choice's options push the table past its card and the Edit and Delete
+   buttons end up under the next card. */
 .client-fields__table {
 	width: 100%;
 	border-collapse: collapse;
 	margin-bottom: 16px;
+	white-space: normal;
+}
+
+.client-fields__table td {
+	overflow-wrap: anywhere;
 }
 
 .client-fields__table th,

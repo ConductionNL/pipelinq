@@ -219,4 +219,54 @@ class HandoverNodesTest extends TestCase {
 		self::assertFalse($node->isAvailableForScope(99));
 		$node->validateConfig(['anything' => true]);
 	}//end testWooRequestNodeDescribesItself()
+
+	/**
+	 * The convert-to-case node describes itself to the flow editor, in both
+	 * the admin and the user scope, and accepts any configuration.
+	 *
+	 * @return void
+	 */
+	public function testConvertNodeDescribesItself(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
+		$node = new ConvertRequestToCaseNode($this->handover, $this->privilege(), $l10n, $urls);
+
+		self::assertSame('pipelinq.convert-to-case', $node->getId());
+		self::assertSame('Convert a request to a case', $node->getDisplayName());
+		self::assertSame('Hand a request over to the case app as a new case, and note the case on the request.', $node->getDescription());
+		self::assertSame('/core/img/actions/external.svg', $node->getIcon());
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_ADMIN));
+		self::assertTrue($node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_USER));
+		self::assertFalse($node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+	}//end testConvertNodeDescribesItself()
+
+	/**
+	 * The invoicing node describes itself to the flow editor in both scopes, accepts any
+	 * configuration, and fails a missing contract with not-found.
+	 *
+	 * @return void
+	 */
+	public function testInvoicingNodeDescribesItselfAndFailsAMissingContract(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls->method('imagePath')->with('core', 'actions/external.svg')->willReturn('/core/img/actions/external.svg');
+		$this->handover->method('loadContract')->with('con-x')->willReturn(null);
+		$this->handover->expects(self::never())->method('invoice');
+		$node = new SendContractToInvoicingNode(handover: $this->handover, privilege: $this->privilege(), l10n: $l10n, urls: $urls);
+		$call = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'con-x']]]]);
+
+		self::assertSame(expected: SendContractToInvoicingNode::TYPE, actual: $node->getId());
+		self::assertSame(expected: 'Send a contract to invoicing', actual: $node->getDisplayName());
+		self::assertStringStartsWith(prefix: 'Hand a running contract over to the invoicing app', string: $node->getDescription());
+		self::assertSame(expected: '/core/img/actions/external.svg', actual: $node->getIcon());
+		self::assertTrue(condition: $node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_ADMIN));
+		self::assertTrue(condition: $node->isAvailableForScope(\OCP\WorkflowEngine\IManager::SCOPE_USER));
+		self::assertFalse(condition: $node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+		self::assertSame(expected: 'not-found', actual: $this->failure(call: fn () => $node->execute(call: $call)));
+	}//end testInvoicingNodeDescribesItselfAndFailsAMissingContract()
 }//end class

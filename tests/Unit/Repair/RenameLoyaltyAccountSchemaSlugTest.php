@@ -304,4 +304,12 @@ final class RenameLoyaltyAccountSchemaSlugTest extends TestCase {
 		return $calls;
 	}//end recordOutcome()
 
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testItNamesWhatItDoes(): void {
+		$this->assertSame('Rename the pipelinq loyalty-account schema slug to English', $this->step->getName());
+	}//end testItNamesWhatItDoes()
 }//end class

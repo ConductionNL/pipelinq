@@ -21,7 +21,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Stores the criteria, writes the score calculation and queues the recalculation.
  *
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 
@@ -98,7 +98,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 * @param ContainerInterface $container Resolves OpenRegister's services.
 	 * @param LoggerInterface    $logger    The logger.
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -113,7 +113,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 *
 	 * @return array{criteria: array<int, array{id: string, enabled: bool, points: int}>, valueThreshold: int|float, qualifiedFrom: int}
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function current(): array {
 		return $this->criteria->fromStored(
@@ -134,7 +134,7 @@ class LeadScoreCriteriaService implements LeadScoreCriteriaServiceInterface {
 	 *
 	 * @throws LeadScoreCriteriaException When refused.
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	public function save(array $data, string $userId): array {
 		$reason = $this->criteria->refusal(data: $data);

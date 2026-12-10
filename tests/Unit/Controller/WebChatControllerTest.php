@@ -229,6 +229,26 @@ class WebChatControllerTest extends TestCase {
 	}//end testStartAndSendPassTheBody()
 
 	/**
+	 * A locale the window does not speak falls back to Dutch.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownLocaleFallsBackToDutch(): void {
+		$this->chat = $this->createMock(originalClassName: WebChatService::class);
+		$this->chat->expects($this->exactly(2))->method('send')->with(
+			'abcdefghijklmnop1234',
+			'c-1',
+			's',
+			$this->callback(static fn (array $turn): bool => $turn['locale'] === 'nl')
+		)->willReturn(['state' => 'open', 'messages' => []]);
+
+		$this->controller(params: ['conversation' => 'c-1', 'secret' => 's', 'text' => 'Hoi', 'locale' => 'fr-FR'])
+			->send(channelToken: 'abcdefghijklmnop1234');
+		$this->controller(params: ['conversation' => 'c-1', 'secret' => 's', 'text' => 'Hoi'])
+			->send(channelToken: 'abcdefghijklmnop1234');
+	}//end testAnUnknownLocaleFallsBackToDutch()
+
+	/**
 	 * A refusal answers its status and message; anything else answers 503 without detail.
 	 *
 	 * @return void

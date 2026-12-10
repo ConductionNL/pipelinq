@@ -335,4 +335,18 @@ class FullExportServiceTest extends TestCase {
 		}
 	}//end testAnArchivePathInAMissingDirectoryFailsTheExport()
 
+	/**
+	 * An archive path that names a directory cannot be opened as a zip, so the export fails before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAnArchivePathThatIsADirectoryFailsTheExport(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+		$service = $this->service(loader: $this->loader([]), objects: $objects);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The export archive could not be created.');
+		$service->writeArchive(path: sys_get_temp_dir(), exportedAt: 'now');
+	}//end testAnArchivePathThatIsADirectoryFailsTheExport()
 }//end class

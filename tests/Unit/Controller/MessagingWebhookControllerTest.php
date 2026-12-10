@@ -594,4 +594,29 @@ class MessagingWebhookControllerTest extends TestCase {
 			$this->assertSame(['error' => 'serviceUnavailable'], $response->getData());
 		}
 	}//end testBothWebhooksAnswer503WhenTheServiceAccountIsUnusable()
+
+	/**
+	 * A received delivery is answered 200 with the adapter's result, and a missing
+	 * messaging service account 503 without the reason.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\MessagingWebhookController
+	 *
+	 * @return void
+	 */
+	public function testAReceivedDeliveryIs200AndNoServiceAccountIs503(): void {
+		$whatsApp = $this->createMock(WhatsAppAdapter::class);
+		$whatsApp->method('handleInboundWebhook')->willReturn(['status' => 'received', 'messageId' => 'm-1']);
+		$sms = $this->createMock(SmsAdapter::class);
+		$sms->method('handleInboundWebhook')->willReturn(['status' => 'serviceUnavailable', 'reason' => 'no account']);
+
+		$controller = new MessagingWebhookController($this->request(), $whatsApp, $sms, $this->createMock(LoggerInterface::class));
+
+		$received = $controller->whatsapp('provider-1');
+		$this->assertSame(Http::STATUS_OK, $received->getStatus());
+		$this->assertSame(['status' => 'received', 'messageId' => 'm-1'], $received->getData());
+
+		$unavailable = $controller->sms('provider-1');
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $unavailable->getStatus());
+		$this->assertSame(['error' => 'serviceUnavailable'], $unavailable->getData());
+	}//end testAReceivedDeliveryIs200AndNoServiceAccountIs503()
 }//end class

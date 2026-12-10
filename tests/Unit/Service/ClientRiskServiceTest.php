@@ -290,6 +290,20 @@ class ClientRiskServiceTest extends TestCase {
 	}//end testABreachedSlaCountsOnce()
 
 	/**
+	 * A churned contract whose end date cannot be parsed is not counted as churn.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparseableEndDateIsNotChurn(): void {
+		$this->rows = [
+			'ticket'   => [$this->recentContact()],
+			'contract' => [['id' => 'k-1', 'clientRef' => 'c-1', 'status' => 'churned', 'endDate' => 'not a date']],
+		];
+
+		$this->assertSame([], $this->assess()['reasons']);
+	}//end testAnUnparseableEndDateIsNotChurn()
+
+	/**
 	 * No contact for more than 90 days adds 20 and names the last contact; a client with no dates is not judged.
 	 *
 	 * @return void

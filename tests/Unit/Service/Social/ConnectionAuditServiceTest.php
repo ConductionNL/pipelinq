@@ -351,4 +351,91 @@ class ConnectionAuditServiceTest extends TestCase {
 		$this->assertSame('The instance mastodon.nl did not answer the account lookup.', $pair(' @conduction@mastodon.nl')['reason']);
 		$this->assertSame([['https://mastodon.nl/api/v1/accounts/lookup', ['query' => ['acct' => 'conduction@mastodon.nl']]], ['https://mastodon.nl/api/v1/accounts/lookup', ['query' => ['acct' => 'conduction@mastodon.nl']]]], $calls);
 	}//end testMastodonLookupReasons()
+
+	/**
+	 * The stored rows are read from the audit collection.
+	 *
+	 * @return void
+	 */
+	public function testRowsReadTheAuditCollection(): void {
+		$this->store->expects($this->once())->method('findAll')
+			->with(ConnectionAuditService::SCHEMA_SLUG)
+			->willReturn([['id' => 'row-1']]);
+
+		$this->assertSame([['id' => 'row-1']], $this->audit->rows());
+	}//end testRowsReadTheAuditCollection()
+
+	/**
+	 * A readable Mastodon pair is counted as answered and replaces the
+	 * previously stored row for the same pair; malformed profiles are skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnAnsweredPairReplacesTheStoredRow(): void {
+		$this->store->method('findAll')->willReturnCallback(
+			static function (string $schemaSlug, array $filters = []): array {
+				if ($schemaSlug === 'socialAccount') {
+					return [['id' => 'acct-1', 'network' => 'mastodon', 'handle' => 'conduction@mastodon.nl']];
+				}
+
+				if ($schemaSlug === 'client') {
+					return [
+						['id' => 'client-0', 'socialProfiles' => 'not-a-list'],
+						[
+							'id' => 'client-1',
+							'socialProfiles' => [
+								'junk',
+								['network' => 'mastodon', 'handle' => ''],
+								['network' => 'mastodon', 'handle' => 'voorbeeld@mastodon.example.org'],
+							],
+						],
+					];
+				}
+
+				return [['id' => 'stored-7'], ['id' => 'stored-8']];
+			}
+		);
+		$this->egress->method('readUrl')->willReturnCallback(
+			static function (string $configKey, string $url): EgressResult {
+				if (str_contains($url, '/lookup') === true) {
+					return EgressResult::success(body: '{"id":"42"}');
+				}
+
+				return EgressResult::success(body: '[{"acct":"voorbeeld@mastodon.example.org"}]');
+			}
+		);
+		$this->store->expects($this->once())->method('save')->with(
+			ConnectionAuditService::SCHEMA_SLUG,
+			$this->callback(static fn (array $row): bool => $row['weFollowThem'] === 'yes' && $row['clientId'] === 'client-1'),
+			'stored-7'
+		);
+
+		$this->assertSame(['pairs' => 1, 'answered' => 1, 'unknown' => 0], $this->audit->run());
+	}//end testAnAnsweredPairReplacesTheStoredRow()
+
+	/**
+	 * A Mastodon lookup that answers but whose list is refused names the instance.
+	 *
+	 * @return void
+	 */
+	public function testAMastodonListThatIsNotPublishedNamesTheInstance(): void {
+		$this->egress->method('readUrl')->willReturnCallback(
+			static function (string $configKey, string $url): EgressResult {
+				if (str_contains($url, '/lookup') === true) {
+					return EgressResult::success(body: '{"id":"42"}');
+				}
+
+				return EgressResult::failed(failure: EgressResult::REFUSED, reason: 'answered 403', status: 403);
+			}
+		);
+
+		$row = $this->audit->audit(
+			account: ['id' => 'acct-1', 'network' => 'mastodon', 'handle' => 'conduction@mastodon.nl'],
+			client: ['id' => 'client-1'],
+			profile: ['network' => 'mastodon', 'handle' => 'v@x.org', 'url' => '']
+		);
+
+		$this->assertSame('The instance mastodon.nl does not publish this list.', $row['reason']);
+		$this->assertSame('unknown', $row['theyFollowUs']);
+	}//end testAMastodonListThatIsNotPublishedNamesTheInstance()
 }//end class

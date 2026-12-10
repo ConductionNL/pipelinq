@@ -95,4 +95,14 @@ class FiscalPeriodServiceTest extends TestCase {
 		$this->assertSame(0, $this->service->daysRemaining('bad'));
 		$this->assertFalse($this->service->isClosed('bad'));
 	}//end testMalformedPeriod()
+
+	/**
+	 * The current period is the period of the given moment, or of now.
+	 *
+	 * @return void
+	 */
+	public function testCurrentPeriodIdUsesTheGivenMomentOrNow(): void {
+		$this->assertSame('Q3-2026', $this->service->currentPeriodId(new DateTimeImmutable('2026-08-14')));
+		$this->assertSame($this->service->periodIdFor(new DateTimeImmutable()), $this->service->currentPeriodId());
+	}//end testCurrentPeriodIdUsesTheGivenMomentOrNow()
 }//end class

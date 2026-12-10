@@ -370,4 +370,35 @@ final class BookingFiguresServiceTest extends TestCase {
 		self::assertSame(['bookingsThisWeek' => 0, 'noShowsThisMonth' => 0], $this->service()->serviceFigures(serviceId: 'svc-passport'));
 		self::assertNull($this->service()->resourceFigures(resourceId: 'res-fatma')['bookedShare']);
 	}//end testWithoutARegisterNothingIsRead()
+
+	/**
+	 * Malformed vacations, assignment lists and assignment times add nothing
+	 * and break nothing.
+	 *
+	 * @covers \OCA\Pipelinq\Service\BookingFiguresService
+	 *
+	 * @return void
+	 */
+	public function testMalformedVacationsAndAssignmentsAreIgnored(): void {
+		$resource = new ObjectEntity();
+		$resource->setObject(['name' => 'Fatma Yildiz', 'workingHours' => self::mondayToThursday(), 'vacations' => 'none']);
+		$this->objects->method('find')->willReturn($resource);
+		$notAList = new ObjectEntity();
+		$notAList->setObject(['startAt' => '2026-11-10T09:00:00+01:00', 'status' => 'confirmed', 'resourceAssignments' => 'res-fatma']);
+		$this->objects->method('findAll')->willReturn(
+			[
+				$notAList,
+				self::booking(
+					startAt: '2026-11-10T09:00:00+01:00',
+					endAt: '2026-11-10T10:00:00+01:00',
+					assignments: [['resourceId' => 'res-fatma', 'startAt' => 'not a moment at all', 'endAt' => '2026-11-10T10:00:00+01:00']]
+				),
+			]
+		);
+
+		self::assertSame(
+			['bookingsThisWeek' => 1, 'bookedMinutes' => 0, 'bookableMinutes' => 1920, 'bookedShare' => 0],
+			$this->service()->resourceFigures(resourceId: 'res-fatma')
+		);
+	}//end testMalformedVacationsAndAssignmentsAreIgnored()
 }//end class

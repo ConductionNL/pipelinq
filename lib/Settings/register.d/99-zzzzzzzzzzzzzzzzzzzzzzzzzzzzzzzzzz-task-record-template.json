@@ -1,0 +1,21 @@
+{
+  "_note": "Board zuiddrecht/PqAdmin, Algemeen > Taaksjablonen, column Gebruikt, 30 dagen (task-templates-admin 4.2): a task remembers the record template it was started from. nextcloud-vue's create dialog writes the picked template's id into the property marked x-openregister-record-template (nextcloud-vue#3445); the admin page counts the tasks per template created in the last 30 days. Hidden on forms and pages. Named to merge after the last crmTask fragment so its version wins: crmTask 1.3.0 -> 1.4.0.",
+  "components": {
+    "schemas": {
+      "crmTask": {
+        "slug": "crmTask",
+        "version": "1.4.0",
+        "properties": {
+          "recordTemplate": {
+            "type": "string",
+            "title": "Started from template",
+            "description": "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.",
+            "visible": false,
+            "facetable": true,
+            "x-openregister-record-template": true
+          }
+        }
+      }
+    }
+  }
+}

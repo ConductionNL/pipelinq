@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Pipelinq\Service\ClientFields;
 /**
  * Pure rules: no storage, no OpenRegister.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 class ClientCustomFields {
 
@@ -82,7 +82,7 @@ class ClientCustomFields {
 	 *
 	 * @return array<int, array<string, mixed>> The fields, each normalised.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function fromStored(string $stored): array {
 		$decoded = json_decode($stored, true);
@@ -114,7 +114,7 @@ class ClientCustomFields {
 	 *
 	 * @return string The key; empty when the label holds no letter.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function keyOf(string $label): string {
 		$ascii = $this->ascii(text: $label);
@@ -138,7 +138,7 @@ class ClientCustomFields {
 	 *
 	 * @return string|null The reason, in English; the page translates it.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function refusal(array $data): ?string {
 		$label = trim((string) ($data['label'] ?? ''));
@@ -169,7 +169,7 @@ class ClientCustomFields {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function normalise(array $data): array {
 		$label = trim((string) $data['label']);
@@ -192,7 +192,7 @@ class ClientCustomFields {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function property(array $field): array {
 		$property = ['type' => 'string', 'title' => (string) $field['label']];
@@ -225,7 +225,7 @@ class ClientCustomFields {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function withFields(array $properties, array $fields): array {
 		foreach ($fields as $field) {
@@ -242,7 +242,7 @@ class ClientCustomFields {
 	 *
 	 * @return string[]
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function options(mixed $value): array {
 		if (is_string($value) === true) {

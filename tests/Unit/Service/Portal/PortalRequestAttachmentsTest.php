@@ -221,6 +221,19 @@ class PortalRequestAttachmentsTest extends TestCase {
 	}//end testANameAlreadyOnTheRequestGetsANumber()
 
 	/**
+	 * A file listed as a row is read by its title, else its name.
+	 *
+	 * @return void
+	 */
+	public function testAFileListedAsARowIsReadByTitleThenName(): void {
+		$pdf    = $this->upload(name: 'besluit.pdf', content: self::PDF);
+		$result = $this->build(ticket: [], onTicket: [['title' => 'besluit.pdf', 'name' => 'x.pdf'], ['name' => 'besluit (2).pdf']])
+			->attach(self::ACCOUNT, 'req-own', $pdf);
+
+		$this->assertSame(expected: 'besluit (3).pdf', actual: $result['name']);
+	}//end testAFileListedAsARowIsReadByTitleThenName()
+
+	/**
 	 * The stored name has no path, no control characters and no trailing dots,
 	 * and keeps its extension when shortened.
 	 *
@@ -286,7 +299,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 	 * @param array<string, mixed> $ticket     The ticket the reader holds.
 	 * @param bool                 $visible    Whether the account may see it.
 	 * @param bool                 $storeFails Whether OpenRegister's file service throws.
-	 * @param array<int, string>   $onTicket   The names of the files already on the ticket.
+	 * @param array<int, mixed>    $onTicket   The names of the files already on the ticket (or rows as arrays).
 	 *
 	 * @return PortalRequestAttachments
 	 */
@@ -316,7 +329,7 @@ class PortalRequestAttachmentsTest extends TestCase {
 			/**
 			 * @param PortalRequestAttachmentsTest $test  The test, which records the calls.
 			 * @param bool                         $fails Whether to throw.
-			 * @param array<int, string>           $names The names already on the object.
+			 * @param array<int, mixed>            $names The names (or file rows) already on the object.
 			 */
 			public function __construct(private PortalRequestAttachmentsTest $test, private bool $fails, private array $names) {
 			}
@@ -326,23 +339,29 @@ class PortalRequestAttachmentsTest extends TestCase {
 			 *
 			 * @param string $object The object id.
 			 *
-			 * @return array<int, object> The files.
+			 * @return array<int, object|array<string, string>> The files.
 			 */
 			public function getFiles(string $object): array {
 				return array_map(
-					static fn (string $name): object => new class($name) {
-						/**
-						 * @param string $name The name.
-						 */
-						public function __construct(private string $name) {
+					static function (string|array $name): object|array {
+						if (is_array($name) === true) {
+							return $name;
 						}
 
-						/**
-						 * @return string The name.
-						 */
-						public function getName(): string {
-							return $this->name;
-						}
+						return new class($name) {
+							/**
+							 * @param string $name The name.
+							 */
+							public function __construct(private string $name) {
+							}
+
+							/**
+							 * @return string The name.
+							 */
+							public function getName(): string {
+								return $this->name;
+							}
+						};
 					},
 					$this->names
 				);

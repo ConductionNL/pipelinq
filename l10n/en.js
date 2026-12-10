@@ -441,7 +441,11 @@ OC.L10N.register(
         "_%n working day_::_%n working days_": ["%n working day","%n working days"],
         "_%n working hour_::_%n working hours_": ["%n working hour","%n working hours"],
         "Delete field \"{label}\"? %n client has a value here; it will be lost.": ["Delete field \"{label}\"? %n client has a value here; it will be lost.","Delete field \"{label}\"? %n clients have a value here; it will be lost."],
-        "At most %n character; on the form, detail page and CSV export": ["At most %n character; on the form, detail page and CSV export","At most %n characters; on the form, detail page and CSV export"]
+        "At most %n character; on the form, detail page and CSV export": ["At most %n character; on the form, detail page and CSV export","At most %n characters; on the form, detail page and CSV export"],
+        "_term %n working day_::_term %n working days_": ["term %n working day","term %n working days"],
+        "term %n working day": ["term %n working day","term %n working days"],
+        "%n time": ["%n time","%n times"],
+        "_%n time_::_%n times_": ["%n time","%n times"]
     },
     "nplurals=2; plural=(n != 1);"
 )

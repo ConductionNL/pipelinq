@@ -143,4 +143,36 @@ class TicketWooRequestControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->convert(id: 't-9')->getStatus());
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->availability(id: 't-9')->getStatus());
 	}//end testAnUnreachableRegisterIsUnavailable()
+
+	/**
+	 * A conversion service failure on a readable ticket answers 503 with a static status.
+	 *
+	 * @return void
+	 */
+	public function testAConversionFailureIsUnavailable(): void {
+		$session = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('kcc-anna');
+		$session->method('getUser')->willReturn($user);
+		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn(true);
+		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets->method('findAsCaller')->willReturn(['id' => 't-9']);
+		$conversion = $this->createMock(WooRequestConversionService::class);
+		$conversion->expects($this->once())->method('convert')->with('t-9', ['id' => 't-9'])
+			->willThrowException(new \RuntimeException('OpenRegister down'));
+		$conversion->expects($this->once())->method('availability')->willThrowException(new \RuntimeException('OpenRegister down'));
+
+		$controller = new TicketWooRequestController(
+			request: $this->createMock(IRequest::class),
+			conversion: $conversion,
+			tickets: $tickets,
+			privilege: new CrmPrivilegeCheck($session, $policy)
+		);
+
+		foreach ([$controller->convert(id: 't-9'), $controller->availability(id: 't-9')] as $response) {
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+			$this->assertSame(['status' => 'unavailable'], $response->getData());
+		}
+	}//end testAConversionFailureIsUnavailable()
 }//end class
