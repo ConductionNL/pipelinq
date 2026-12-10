@@ -67,7 +67,7 @@
     "vuedraggable": "^4.1.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.22.9",
+    "@babel/core": "^7.29.17",
     "@babel/preset-env": "^7.22.9",
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@nextcloud/browserslist-config": "^3.0.1",
