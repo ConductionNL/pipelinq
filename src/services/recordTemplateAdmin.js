@@ -149,7 +149,7 @@ export function templateToSave(form, source, fields) {
  * @param {{register: string, schema: string}} source The register and schema.
  * @param {Array<object>} fields The fields the kind of template fills.
  * @return {{templatesOf: Function, formOf: Function, valuesOf: Function, templateProblem: Function, templateToSave: Function}} The bound functions.
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+ * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
  */
 export function templateKind(source, fields) {
 	return {
