@@ -152,7 +152,7 @@ class ZuidwaardExampleSetTest extends TestCase {
 			self::assertEqualsWithDelta(expected: $quote['subtotal'] + $quote['vatAmount'], actual: $quote['total'], delta: 0.001, message: $key);
 		}
 
-		self::assertSame(expected: 9, actual: $quotes);
+		self::assertSame(expected: 10, actual: $quotes);
 		self::assertSame(expected: 0, actual: $objects['zw-quote-ahmed']['data']['vatRate']);
 		self::assertEqualsWithDelta(expected: 4750.0, actual: $objects['zw-quote-ahmed']['data']['total'], delta: 0.001);
 	}//end testAQuoteAddsUp()
@@ -178,7 +178,7 @@ class ZuidwaardExampleSetTest extends TestCase {
 				'zw-quote-ahmed'     => [4750.0, '{{date:-6}}', '{{date:24}}'],
 				'zw-quote-deboer'    => [14850.0, '{{date:-20}}', '{{date:1}}'],
 				'zw-quote-korenveld' => [24600.0, '{{date:-4}}', '{{date:26}}'],
-				'zw-quote-parkzicht' => [27965.52, '{{date:-9}}', '{{date:21}}'],
+				'zw-quote-parkzicht-warmtepomp' => [212000.0, '{{date:-12}}', '{{date:16}}'],
 				'zw-quote-smit'      => [21296.0, '{{date:-6}}', '{{date:24}}'],
 				'zw-quote-vandam'    => [7950.0, '{{date:-14}}', '{{date:2}}'],
 			],
@@ -191,6 +191,44 @@ class ZuidwaardExampleSetTest extends TestCase {
 			self::assertSame(expected: $objects[$lead]['data']['client'], actual: $objects[$key]['data']['client'], message: $key);
 		}
 	}//end testTheSalesStartPageListsSixQuotesWaitingForAnAnswer()
+
+	/**
+	 * The boards LpSales, LpOwner, LpPlanner and LpFinance tell one VvE Parkzicht story: the solar roof (60 panels,
+	 * EUR 29.800, won in November; the planner's job this week and the 30% instalment of EUR 8.940 follow from it)
+	 * and a sent quote for one collective heat pump for 24 apartments (EUR 212.000, sent 20 Nov, valid until
+	 * 18 Dec, board's today 2 Dec) with an open task: the board decides on Thursday.
+	 *
+	 * @return void
+	 */
+	public function testParkzichtHasAWonSolarRoofAndASentHeatPumpQuote(): void {
+		$objects = $this->objects();
+
+		$roof = $objects['zw-lead-parkzicht-dak']['data'];
+		self::assertSame(expected: 'won', actual: $roof['status']);
+		self::assertEqualsWithDelta(expected: 29800.0, actual: $roof['value'], delta: 0.001);
+		self::assertSame(expected: '{{datetime:-16 20:45}}', actual: $roof['stageEnteredAt']);
+		$panels = array_values(array_filter(
+			self::children(objects: $objects, schema: 'leadProduct', field: 'lead', parent: 'zw-lead-parkzicht-dak'),
+			static fn (array $l): bool => $l['data']['product'] === '{{object:zw-product-paneel.id}}'
+		));
+		self::assertSame(expected: 60, actual: $panels[0]['data']['quantity']);
+
+		$roofQuote = $objects['zw-quote-parkzicht']['data'];
+		self::assertSame(expected: 'accepted', actual: $roofQuote['status']);
+		self::assertSame(expected: 0, actual: $roofQuote['vatRate']);
+		self::assertEqualsWithDelta(expected: 8940.0, actual: round($roofQuote['total'] * 0.3, 2), delta: 0.001);
+
+		$quote = $objects['zw-quote-parkzicht-warmtepomp']['data'];
+		self::assertSame(expected: '{{object:zw-lead-parkzicht-warmtepomp.id}}', actual: $quote['lead']);
+		self::assertSame(expected: 'sent', actual: $quote['status']);
+		self::assertEqualsWithDelta(expected: 212000.0, actual: $quote['total'], delta: 0.001);
+		self::assertSame(expected: ['{{date:-12}}', '{{date:16}}'], actual: [$quote['sentAt'], $quote['expiresAt']]);
+
+		$tasks = self::children(objects: $objects, schema: 'crmTask', field: 'leadId', parent: 'zw-lead-parkzicht-warmtepomp');
+		self::assertCount(expectedCount: 1, haystack: $tasks);
+		self::assertSame(expected: 'open', actual: $tasks[0]['data']['status']);
+		self::assertSame(expected: 'Bestuur beslist donderdag', actual: $tasks[0]['data']['subject']);
+	}//end testParkzichtHasAWonSolarRoofAndASentHeatPumpQuote()
 
 	/**
 	 * Board zuidwaard/PqLead: Ahmed Benali opened his quote in Mijn Zuidwaard the day after it was sent and has not accepted it yet.

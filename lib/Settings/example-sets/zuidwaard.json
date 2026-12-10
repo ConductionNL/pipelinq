@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Eight households and four organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn, Bakkerij Het Korenveld) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds twelve leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); nine quotes with their lines (six sent and waiting for an answer, three accepted; the six are the list on board zuidwaard/LpSales) and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast, except four clients only sales sees (Ingrid de Boer, Frank van Dam, Esther Smit and Bakkerij Het Korenveld, each with a lead and a sent quote), which are written here; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron). Wilma Brands' messages in Mijn Zuidwaard (boards zuidwaard/PtMessages and PtOverview) are six portal interactions on her record, the newest of each conversation: technician Kees Rozendaal today about the meter cupboard and adviser Joost Hermans yesterday about the ISDE amounts (both unread, so her badge reads 2), the planning confirming the installation, Femke Stam about invoice 2026-0944, the planning about the survey visit, and her own question about the side wall, answered by Joost. The first three were portaliq portalMessages until pipelinq became their source. manifest_delta gives the lead page the tab strip of board PqLead: Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie; the fleet's other tabs go under Meer, and Contacten shows there only when the lead's client is an organisation (a private lead is one person). Ahmed's lead carries the two free-text lines of board PqLead's Signalen card (stock at Zonnehandel Delta, the home battery in the price list); the delta names Mijn Zuidwaard in the card's quote line.",
+	"$comment": "pipelinq's part of the Zuidwaard example set: the sales of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region. Eight households and four organisations (Woonstichting De Waard, VvE Parkzicht, Garage Van Rijn, Bakkerij Het Korenveld) are clients, with the organisations' contacts. The pipeline Verkoop installaties holds thirteen leads, from a website request for a hybrid heat pump to the won order of 24 heat pumps for De Waard's Havenkwartier and Wilma Brands' heat pump at Dijkweg 14 (won on 4 November for 16,400 euro including VAT; the boards zuidwaard/PtOverview and PtProject follow her installation); ten quotes with their lines (six sent and waiting for an answer, four accepted; the six are the list on board zuidwaard/LpSales). VvE Parkzicht tells the story of the boards LpSales, LpOwner, LpPlanner and LpFinance: its solar roof (60 panels, 29,800 euro at 0% VAT) was won on 16 November and goes on the roof this week, and its quote for one collective heat pump for 24 apartments (212,000 euro including VAT, sent 20 November, valid until 18 December) waits for the board's decision on Thursday and six follow-up tasks for sales adviser Joost Hermans and sales office Lotte Bakkum. Ahmed Benali's lead Twaalf zonnepanelen Molenstraat 3 is drawn as board zuidwaard/PqLead: what he wants, quote OFF-2026-0141, three tasks, five contact moments, from the website request to this morning's open question in Mijn Zuidwaard (channel portal), and three files on the lead (the quote PDF, the yield calculation and a picture of the roof, from zuidwaard/). The catalogue has heat pumps, solar panels and maintenance. Everything comes from OpenRegister's cast, except four clients only sales sees (Ingrid de Boer, Frank van Dam, Esther Smit and Bakkerij Het Korenveld, each with a lead and a sent quote), which are written here; days are offsets. appConfig makes the sales team the CRM group and keeps the setup wizard and the tour out of the way. Owner Marloes Verbrugge is in pipelinq's staff group sales as well, so her start page shows the requests and quotes; the sales team gets access through the CRM group zuidwaard-verkoop, which pipelinq grants when its access sync runs (after the install, from cron). Wilma Brands' messages in Mijn Zuidwaard (boards zuidwaard/PtMessages and PtOverview) are six portal interactions on her record, the newest of each conversation: technician Kees Rozendaal today about the meter cupboard and adviser Joost Hermans yesterday about the ISDE amounts (both unread, so her badge reads 2), the planning confirming the installation, Femke Stam about invoice 2026-0944, the planning about the survey visit, and her own question about the side wall, answered by Joost. The first three were portaliq portalMessages until pipelinq became their source. manifest_delta gives the lead page the tab strip of board PqLead: Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie; the fleet's other tabs go under Meer, and Contacten shows there only when the lead's client is an organisation (a private lead is one person). Ahmed's lead carries the two free-text lines of board PqLead's Signalen card (stock at Zonnehandel Delta, the home battery in the price list); the delta names Mijn Zuidwaard in the card's quote line.",
 	"groups": [
 		{
 			"group": "sales",
@@ -812,21 +812,21 @@
 			"register": "pipelinq",
 			"schema": "lead",
 			"data": {
-				"title": "64 zonnepanelen op het dak van Parkzicht",
+				"title": "Zonnedak 60 panelen Parklaan 40",
 				"client": "{{object:zw-client-parkzicht.id}}",
 				"source": "doorverwijzing",
 				"pipeline": "{{object:zw-pipeline.id}}",
-				"stage": "Offerte verstuurd",
-				"stageOrder": 3,
-				"status": "open",
+				"stage": "Gewonnen",
+				"stageOrder": 5,
+				"status": "won",
 				"priority": "high",
-				"probability": 50,
-				"value": 23800,
+				"probability": 100,
+				"value": 29800,
 				"currency": "EUR",
 				"assignee": "{{cast:joost.uid}}",
-				"stageEnteredAt": "{{datetime:-9 16:20}}",
+				"stageEnteredAt": "{{datetime:-16 20:45}}",
 				"category": "Zonnepanelen",
-				"expectedCloseDate": "{{date:10}}",
+				"expectedCloseDate": "{{date:-16}}",
 				"contact": "{{object:zw-contact-rob.id}}"
 			}
 		},
@@ -838,10 +838,11 @@
 				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
 				"product": "{{object:zw-product-paneel.id}}",
 				"name": "Zonnepaneel 430 Wp",
-				"quantity": 64,
+				"quantity": 60,
 				"unitPrice": 215,
 				"discount": 0,
-				"total": 13760.0
+				"total": 12900.0,
+				"vatRate": 0
 			}
 		},
 		{
@@ -852,10 +853,11 @@
 				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
 				"product": "{{object:zw-product-omvormer.id}}",
 				"name": "Omvormer 5 kW",
-				"quantity": 4,
+				"quantity": 6,
 				"unitPrice": 1150,
 				"discount": 0,
-				"total": 4600.0
+				"total": 6900.0,
+				"vatRate": 0
 			}
 		},
 		{
@@ -866,10 +868,50 @@
 				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
 				"product": "{{object:zw-product-montage-paneel.id}}",
 				"name": "Montage per paneel",
-				"quantity": 64,
+				"quantity": 60,
 				"unitPrice": 85,
 				"discount": 0,
-				"total": 5440.0
+				"total": 5100.0,
+				"vatRate": 0
+			}
+		},
+		{
+			"key": "zw-leadline-parkzicht-dak-ballast",
+			"register": "pipelinq",
+			"schema": "leadProduct",
+			"data": {
+				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
+				"product": "{{object:zw-product-montage-paneel.id}}",
+				"name": "Montagesysteem plat dak met ballast",
+				"quantity": 1,
+				"unitPrice": 4900,
+				"discount": 0,
+				"total": 4900.0,
+				"vatRate": 0
+			}
+		},
+		{
+			"key": "zw-lead-parkzicht-warmtepomp",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Collectieve warmtepomp, 24 appartementen",
+				"client": "{{object:zw-client-parkzicht.id}}",
+				"source": "doorverwijzing",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Offerte verstuurd",
+				"stageOrder": 3,
+				"status": "open",
+				"priority": "high",
+				"probability": 50,
+				"value": 175206.61,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-12 14:30}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:1}}",
+				"contact": "{{object:zw-contact-rob.id}}",
+				"description": "Na het zonnedak wil de VvE van het gas af: één collectieve warmtepomp voor alle 24 appartementen. Het bestuur beslist donderdag."
 			}
 		},
 		{
@@ -1168,21 +1210,22 @@
 			"schema": "salesQuote",
 			"data": {
 				"number": "OFF-2026-0144",
-				"title": "Zonnepanelen VvE Parkzicht",
+				"title": "Zonnedak VvE Parkzicht, 60 panelen",
 				"lead": "{{object:zw-lead-parkzicht-dak.id}}",
 				"client": "{{object:zw-client-parkzicht.id}}",
-				"status": "sent",
+				"status": "accepted",
 				"version": 1,
 				"assignee": "{{cast:joost.uid}}",
-				"paymentTerm": "30% bij opdracht, 70% na oplevering",
+				"paymentTerm": "30% na montage, 70% na oplevering",
 				"currency": "EUR",
-				"vatRate": 21,
-				"subtotal": 23112.0,
-				"vatAmount": 4853.52,
-				"total": 27965.52,
+				"vatRate": 0,
+				"subtotal": 29800.0,
+				"vatAmount": 0.0,
+				"total": 29800.0,
 				"contact": "{{object:zw-contact-rob.id}}",
-				"sentAt": "{{date:-9}}",
-				"expiresAt": "{{date:21}}"
+				"sentAt": "{{date:-27}}",
+				"expiresAt": "{{date:3}}",
+				"notes": "Akkoord van de ledenvergadering op 16 november. Btw 0%: zonnepanelen op woningen."
 			}
 		},
 		{
@@ -1195,10 +1238,10 @@
 				"kind": "catalogue",
 				"name": "Zonnepaneel 430 Wp",
 				"description": "Zwart paneel, 25 jaar productgarantie.",
-				"quantity": 64,
+				"quantity": 60,
 				"unitPrice": 215,
-				"discount": 5,
-				"total": 13072.0,
+				"discount": 0,
+				"total": 12900.0,
 				"sortOrder": 1
 			}
 		},
@@ -1212,10 +1255,10 @@
 				"kind": "catalogue",
 				"name": "Omvormer 5 kW",
 				"description": "Met app voor de opbrengst.",
-				"quantity": 4,
+				"quantity": 6,
 				"unitPrice": 1150,
 				"discount": 0,
-				"total": 4600.0,
+				"total": 6900.0,
 				"sortOrder": 2
 			}
 		},
@@ -1229,11 +1272,115 @@
 				"kind": "catalogue",
 				"name": "Montage per paneel",
 				"description": "Montage op een schuin of plat dak, inclusief bekabeling.",
-				"quantity": 64,
+				"quantity": 60,
 				"unitPrice": 85,
 				"discount": 0,
-				"total": 5440.0,
+				"total": 5100.0,
 				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-4",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht.id}}",
+				"kind": "own",
+				"name": "Montagesysteem plat dak met ballast",
+				"description": "Zonder boren in de dakbedekking, met randbeveiliging.",
+				"quantity": 1,
+				"unitPrice": 4900,
+				"discount": 0,
+				"total": 4900.0,
+				"sortOrder": 4
+			}
+		},
+		{
+			"key": "zw-quote-parkzicht-warmtepomp",
+			"register": "pipelinq",
+			"schema": "salesQuote",
+			"data": {
+				"number": "OFF-2026-0428",
+				"title": "Collectieve warmtepomp VvE Parkzicht",
+				"lead": "{{object:zw-lead-parkzicht-warmtepomp.id}}",
+				"client": "{{object:zw-client-parkzicht.id}}",
+				"status": "sent",
+				"version": 2,
+				"assignee": "{{cast:joost.uid}}",
+				"paymentTerm": "30% bij opdracht, 40% na montage, 30% na oplevering",
+				"currency": "EUR",
+				"vatRate": 21,
+				"subtotal": 175206.61,
+				"vatAmount": 36793.39,
+				"total": 212000.0,
+				"contact": "{{object:zw-contact-rob.id}}",
+				"sentAt": "{{date:-12}}",
+				"expiresAt": "{{date:16}}",
+				"notes": "Versie 2 na de vragen van het bestuur. Het bestuur beslist donderdag."
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-warmtepomp-1",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht-warmtepomp.id}}",
+				"kind": "own",
+				"name": "Collectieve lucht-water warmtepomp 60 kW",
+				"description": "Twee units in cascade op het dak, met geluidsscherm.",
+				"quantity": 2,
+				"unitPrice": 41500.0,
+				"discount": 0,
+				"total": 83000.0,
+				"sortOrder": 1
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-warmtepomp-2",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht-warmtepomp.id}}",
+				"kind": "own",
+				"name": "Afleverset per appartement",
+				"description": "Met warmtemeter, voor verwarming en warm water.",
+				"quantity": 24,
+				"unitPrice": 1850.0,
+				"discount": 0,
+				"total": 44400.0,
+				"sortOrder": 2
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-warmtepomp-3",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht-warmtepomp.id}}",
+				"kind": "own",
+				"name": "Buffervaten, leidingwerk en stijgleidingen",
+				"description": "Twee buffervaten van 1.000 liter in de technische ruimte.",
+				"quantity": 1,
+				"unitPrice": 28600.0,
+				"discount": 0,
+				"total": 28600.0,
+				"sortOrder": 3
+			}
+		},
+		{
+			"key": "zw-quoteline-parkzicht-warmtepomp-4",
+			"register": "pipelinq",
+			"schema": "salesQuoteLine",
+			"data": {
+				"quote": "{{object:zw-quote-parkzicht-warmtepomp.id}}",
+				"kind": "own",
+				"name": "Montage, inregeling en inbedrijfstelling",
+				"description": "Inclusief uitleg aan het bestuur en de bewoners.",
+				"quantity": 1,
+				"unitPrice": 19206.61,
+				"discount": 0,
+				"total": 19206.61,
+				"sortOrder": 4
 			}
 		},
 		{
@@ -1429,7 +1576,7 @@
 			"register": "pipelinq",
 			"schema": "salesQuote",
 			"data": {
-				"number": "OFF-2026-0412",
+				"number": "OFF-2026-0431",
 				"title": "Warmtepomp en zonnepanelen Schoolstraat 22",
 				"lead": "{{object:zw-lead-deboer-warmtepomp.id}}",
 				"client": "{{object:zw-client-deboer.id}}",
@@ -1789,16 +1936,16 @@
 			"schema": "crmTask",
 			"data": {
 				"type": "followUpTask",
-				"subject": "Offerte navragen bij de VvE",
+				"subject": "Bestuur beslist donderdag",
 				"status": "open",
-				"priority": "normal",
-				"deadline": "{{datetime:2 12:00}}",
+				"priority": "high",
+				"deadline": "{{datetime:1 17:00}}",
 				"assigneeUserId": "{{cast:joost.uid}}",
 				"assigneeGroupId": "{{cast:verkoop.gid}}",
 				"clientId": "{{object:zw-client-parkzicht.id}}",
-				"leadId": "{{object:zw-lead-parkzicht-dak.id}}",
+				"leadId": "{{object:zw-lead-parkzicht-warmtepomp.id}}",
 				"createdBy": "{{cast:joost.uid}}",
-				"description": "De ledenvergadering is volgende week. Vraag Rob of ze nog vragen hebben."
+				"description": "Vandaag om 13:00 de definitieve versie doornemen met Marloes. Na het besluit van donderdag Rob bellen."
 			}
 		},
 		{
