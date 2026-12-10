@@ -95,10 +95,12 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'emailSync#getAccounts', 'url' => '/api/sync/email/accounts', 'verb' => 'GET'],
 
         // Entity notes
+        // Before notes#deleteAll: /api/notes/{objectType}/{objectId} also matches
+        // /api/notes/single/{noteId}, so declared after it this route was never reached.
+        ['name' => 'notes#deleteSingle', 'url' => '/api/notes/single/{noteId}', 'verb' => 'DELETE'],
         ['name' => 'notes#list', 'url' => '/api/notes/{objectType}/{objectId}', 'verb' => 'GET'],
         ['name' => 'notes#create', 'url' => '/api/notes/{objectType}/{objectId}', 'verb' => 'POST'],
         ['name' => 'notes#deleteAll', 'url' => '/api/notes/{objectType}/{objectId}', 'verb' => 'DELETE'],
-        ['name' => 'notes#deleteSingle', 'url' => '/api/notes/single/{noteId}', 'verb' => 'DELETE'],
 
         // Entity activity feed — per-entity contactmoment + note REST aggregation
         // (entity-notes change). camelCase slug matches EntityActivityController

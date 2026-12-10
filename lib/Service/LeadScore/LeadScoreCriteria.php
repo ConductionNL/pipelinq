@@ -151,15 +151,20 @@ class LeadScoreCriteria {
 			return 'The criteria are not a list.';
 		}
 
-		$total = 0;
 		foreach ($criteria as $criterion) {
 			$reason = $this->criterionRefusal(criterion: $criterion);
 			if ($reason !== null) {
 				return $reason;
 			}
+		}
 
+		// Count the set that is stored: a criterion left out keeps its default
+		// (normalise()), so it counts too. Counting only the submitted ones let a
+		// set over 100 be saved, and fromStored() then read it back as the defaults.
+		$total = 0;
+		foreach ($this->normalise(data: $data)['criteria'] as $criterion) {
 			if ($criterion['enabled'] === true) {
-				$total += (int) $criterion['points'];
+				$total += $criterion['points'];
 			}
 		}
 
