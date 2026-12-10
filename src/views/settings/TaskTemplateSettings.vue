@@ -27,8 +27,8 @@ import {
 	TASK_TEMPLATE_FIELDS,
 	TASK_TEMPLATE_SOURCE,
 	TASK_TYPES,
-	templateId,
 	termDays,
+	usesKey,
 	usesOf,
 	usesRequest,
 } from '../../services/taskTemplateAdmin.js'
@@ -117,7 +117,7 @@ export default {
 		async loadUses(templates) {
 			const now = new Date()
 			const counts = await Promise.all(templates.map(async (template) => {
-				const id = templateId(template)
+				const id = usesKey(template)
 				const { url, params } = usesRequest(id, now)
 				try {
 					const { data } = await axios.get(url, { params })
@@ -139,7 +139,7 @@ export default {
 		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
 		 */
 		usedText(template) {
-			const count = this.uses[templateId(template)]
+			const count = this.uses[usesKey(template)]
 			if (count === undefined || count === null) {
 				return ''
 			}

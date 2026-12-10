@@ -25,6 +25,7 @@ const {
 	templatesUrl,
 	termDays,
 	termValue,
+	usesKey,
 	usesOf,
 	usesRequest,
 	valuesOf,
@@ -122,6 +123,10 @@ describe('taskTemplateAdmin', () => {
 			url: '/apps/openregister/api/objects/pipelinq/crmTask',
 			params: { recordTemplate: 'a1', '@self[created][gte]': '2026-11-10', _limit: 1 },
 		})
+		// nextcloud-vue writes the template's numeric id, so the count keys on it.
+		expect(usesKey({ id: 10, uuid: 'u' })).toBe('10')
+		expect(usesKey({ uuid: 'u' })).toBe('u')
+		expect(usesKey(null)).toBe('')
 		expect(usesOf({ total: 4, results: [{}] })).toBe(4)
 		expect(usesOf({ total: 0, results: [] })).toBe(0)
 		expect(usesOf({ results: [] })).toBeNull()

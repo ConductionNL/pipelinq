@@ -166,11 +166,11 @@ describe('TaskTemplateSettings', () => {
 				}
 				return Promise.resolve({ data: { total: config.params.recordTemplate === 'a1' ? 0 : 3 } })
 			}
-			return Promise.resolve({ data: { results: [...TEMPLATES, { ...TEMPLATES[0], uuid: 'e5', name: 'Zelden' }], total: 4 } })
+			return Promise.resolve({ data: { results: [...TEMPLATES, { ...TEMPLATES[0], id: 77, uuid: 'e5', name: 'Zelden' }], total: 4 } })
 		})
 		const w = await mountIt()
 		const objectCalls = http.get.mock.calls.filter(([url]) => url.includes('/api/objects/'))
-		expect(objectCalls.map(([, config]) => config.params.recordTemplate).sort()).toEqual(['a1', 'b2', 'e5'])
+		expect(objectCalls.map(([, config]) => config.params.recordTemplate).sort()).toEqual(['77', 'a1', 'b2'])
 		expect(objectCalls[0][1].params._limit).toBe(1)
 		expect(objectCalls[0][1].params['@self[created][gte]']).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 		const rows = w.findAll('tbody tr')

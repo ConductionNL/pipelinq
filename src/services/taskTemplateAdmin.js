@@ -127,6 +127,19 @@ export function usesRequest(id, now = new Date()) {
 }
 
 /**
+ * The key a task records for the template it started from: nextcloud-vue's
+ * create dialog writes the template's `id` (OpenRegister's numeric id), not its
+ * uuid, so the count filters on that; the uuid only when there is no id.
+ *
+ * @param {object} template A stored template.
+ * @return {string} The key.
+ * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesKey(template) {
+	return String(template?.id ?? template?.uuid ?? '')
+}
+
+/**
  * The number of uses in an OpenRegister list answer, or null when it has no total.
  *
  * @param {object} data The answer.
