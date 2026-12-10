@@ -23,6 +23,8 @@ const {
 	templateProblem,
 	templateToSave,
 	templatesUrl,
+	termDays,
+	termValue,
 	valuesOf,
 } = await import('../../src/services/taskTemplateAdmin.js')
 
@@ -68,6 +70,7 @@ describe('taskTemplateAdmin', () => {
 			type: 'callbackRequest',
 			priority: 'normal',
 			assigneeGroupId: 'vergunningen',
+			deadline: '',
 			subject: 'Status vergunning',
 			description: '',
 		})
@@ -81,7 +84,7 @@ describe('taskTemplateAdmin', () => {
 	})
 
 	it('reads an empty form for a new template or a broken one', () => {
-		expect(formOf(null)).toEqual({ name: '', type: '', priority: '', assigneeGroupId: '', subject: '', description: '' })
+		expect(formOf(null)).toEqual({ name: '', type: '', priority: '', assigneeGroupId: '', deadline: '', subject: '', description: '' })
 		expect(formOf({ name: 'X', values: 'broken' }).subject).toBe('')
 		expect(formOf({ name: 'X', values: { priority: 3 } }).priority).toBe('')
 	})
@@ -97,6 +100,21 @@ describe('taskTemplateAdmin', () => {
 		expect(templateProblem({ ...formOf(null), name: 'Leeg' })).toBe('A template fills in at least one field.')
 	})
 
+	it('keeps a term as working days from the day the template is picked', () => {
+		const stored = { ...VERGUNNING, values: { ...VERGUNNING.values, deadline: '@today+2wd' } }
+		expect(formOf(stored).deadline).toBe('2')
+		expect(templateToSave({ ...formOf(stored), deadline: ' 3 ' }).values.deadline).toBe('@today+3wd')
+		expect(fillsOf(stored)).toContainEqual({ field: 'deadline', value: '@today+2wd' })
+		expect(termDays('2026-12-14T10:00:00+01:00')).toBe('')
+		expect(termValue('05')).toBe('@today+5wd')
+		expect(templateProblem({ ...formOf(VERGUNNING), deadline: '2' })).toBe('')
+		expect(templateProblem({ ...formOf(VERGUNNING), deadline: '365' })).toBe('')
+		for (const bad of ['0', '366', '1.5', '-2', 'twee']) {
+			expect(templateProblem({ ...formOf(VERGUNNING), deadline: bad })).toBe('The term is a whole number of working days from 1 to 365.')
+		}
+		expect(templateProblem({ ...formOf(null), name: 'Alleen termijn', deadline: '2' })).toBe('')
+	})
+
 	it('keeps only the fields a form fills', () => {
 		expect(valuesOf({ name: 'X', subject: ' Bel terug ', description: '' })).toEqual({ subject: 'Bel terug' })
 	})
@@ -108,6 +126,7 @@ describe('taskTemplateAdmin', () => {
 			{ field: 'assigneeGroupId', value: 'vergunningen' },
 			{ field: 'subject', value: 'Status vergunning' },
 		])
+		expect(fillsOf({ values: { deadline: '@today+2wd', subject: 'Bel' } }).map(({ field }) => field)).toEqual(['deadline', 'subject'])
 		expect(fillsOf({ values: { description: 'Alleen dit' } })).toEqual([])
 	})
 })

@@ -139,6 +139,22 @@ describe('TaskTemplateSettings', () => {
 		expect(w.text()).toContain('Template "Terugbellen over vergunningsstatus" saved.')
 	})
 
+	it('keeps a term in working days and names it in the table', async () => {
+		http.post.mockResolvedValue({ data: { uuid: 'd5' } })
+		const w = await mountIt()
+		await w.find('[data-testid="task-template-name"]').setValue('Terugbellen binnen termijn')
+		await w.find('[data-testid="task-template-term"]').setValue('2')
+		await w.find('[data-testid="task-template-submit"]').trigger('click')
+		await flushPromises()
+		expect(http.post.mock.calls[0][1].values).toEqual({ deadline: '@today+2wd' })
+
+		await w.find('[data-testid="task-template-name"]').setValue('Te kort')
+		await w.find('[data-testid="task-template-term"]').setValue('0')
+		expect(w.text()).toContain('The term is a whole number of working days from 1 to 365.')
+
+		expect(w.vm.fillsText({ values: { deadline: '@today+2wd', priority: 'high' } })).toBe('priority High · term 2 working days')
+	})
+
 	it('names a problem and does not save', async () => {
 		const w = await mountIt()
 		await w.find('[data-testid="task-template-name"]').setValue('Leeg sjabloon')

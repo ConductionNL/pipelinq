@@ -11343,7 +11343,12 @@ OC.L10N.register(
         "What you filled in yourself stays.": "Wat je zelf al invulde blijft staan.",
         "The title becomes \"{title}\", fill in the {placeholder}.": "De titel wordt \"{title}\", vul de {placeholder} in.",
         "The term follows from the kind: a request is answered within {term}, so by {date}.": "De termijn volgt uit de soort: een verzoek wordt binnen {term} beantwoord, dus uiterlijk {date}.",
-        "A conversation is also saved as a contact moment on this ticket.": "Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
+        "A conversation is also saved as a contact moment on this ticket.": "Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen.",
+        "Term in working days": "Termijn in werkdagen",
+        "The term is a whole number of working days from 1 to 365.": "De termijn is een heel aantal werkdagen van 1 tot 365.",
+        "_term %n working day_::_term %n working days_": ["termijn %n werkdag","termijn %n werkdagen"],
+        "term %n working day": ["termijn %n werkdag","termijn %n werkdagen"],
+        "term %n working days": "termijn %n werkdagen"
     },
     "nplurals=2; plural=(n != 1);"
 )
