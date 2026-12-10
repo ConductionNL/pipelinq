@@ -97,7 +97,7 @@ class ConfigFileLoaderService {
 	 *
 	 * @return array The configuration.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	private function withStoredClientFields(array $data): array {
 		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '') ?? '');

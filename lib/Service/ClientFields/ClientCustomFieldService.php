@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Lists, adds, edits and deletes the fields; counts and clears their values.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	use SerialisedToArray;
@@ -104,7 +104,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 * @param IJobList           $jobList   Queues the clearing of a deleted field.
 	 * @param LoggerInterface    $logger    The logger.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -120,7 +120,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function fields(): array {
 		return $this->rules->fromStored(
@@ -137,7 +137,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When refused (400, 409) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function add(array $data): array {
 		$field = $this->checked(data: $data);
@@ -164,7 +164,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404), refused (400) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function update(string $key, array $data): array {
 		$fields = $this->fields();
@@ -188,7 +188,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404) or OpenRegister is missing (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function usage(string $key): int {
 		$this->indexOf(fields: $this->fields(), key: $key);
@@ -205,7 +205,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function remove(string $key, string $userId): array {
 		$fields = $this->fields();
@@ -232,7 +232,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @return integer How many clients were cleared.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function purge(string $key): int {
 		foreach ($this->fields() as $field) {
