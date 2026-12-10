@@ -5,7 +5,7 @@
  * The term New request names (request-term-note): the server's term read,
  * an ISO duration in words on a business or a plain calendar, and the due day.
  *
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

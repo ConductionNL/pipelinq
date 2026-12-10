@@ -413,4 +413,12 @@ final class RenameCollidingSchemaSlugsTest extends TestCase {
 		return $calls;
 	}//end recordOutcome()
 
+	/**
+	 * The step names what it does in the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$this->assertSame('Namespace the pipelinq schema slugs that collided with another app', $this->step->getName());
+	}//end testTheStepNamesItself()
 }//end class

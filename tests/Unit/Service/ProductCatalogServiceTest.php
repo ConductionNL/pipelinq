@@ -123,6 +123,19 @@ class ProductCatalogServiceTest extends TestCase {
 	}//end testSortPriceTiersSortsAndCleans()
 
 	/**
+	 * A tier that is not an array is dropped instead of breaking the sort.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ProductCatalogService
+	 *
+	 * @return void
+	 */
+	public function testSortPriceTiersDropsNonArrayTiers(): void {
+		$sorted = $this->service->sortPriceTiers(['5 for 4.75', null, ['minQuantity' => '2', 'unitPrice' => 5.0]]);
+
+		$this->assertSame([['minQuantity' => 2, 'unitPrice' => 5.0]], $sorted);
+	}//end testSortPriceTiersDropsNonArrayTiers()
+
+	/**
 	 * resolveTier selects the highest tier at or below the quantity.
 	 *
 	 * @return void

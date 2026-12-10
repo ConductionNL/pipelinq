@@ -252,4 +252,32 @@ class TouchpointServiceTest extends TestCase {
 		self::assertArrayNotHasKey('lastTouch', $this->store->find('contact', 'ct-1'));
 		self::assertArrayNotHasKey('contact', $this->store->writes);
 	}//end testNoContactOrNoTouchpointWritesNoTouches()
+
+	/**
+	 * A blank campaign has no touchpoints.
+	 *
+	 * @return void
+	 */
+	public function testABlankCampaignHasNoTouchpoints(): void {
+		$service = $this->build(touchpoints: [['uuid' => 'tp-1', 'campaignId' => '', 'kind' => 'click', 'occurredAt' => '2026-01-01T00:00:00+00:00']]);
+
+		self::assertSame([], $service->forCampaign(campaignId: '  '));
+	}//end testABlankCampaignHasNoTouchpoints()
+
+	/**
+	 * A submission whose utm is not a map leaves a touch with blank utm fields.
+	 *
+	 * @return void
+	 */
+	public function testANonMapUtmLeavesBlankTouchFields(): void {
+		$this->store = new InMemoryListObjectStore(['contact' => [['uuid' => 'ct-1', 'name' => 'Jane']]]);
+		$service = new TouchpointService($this->store);
+		$submission = self::submission(contactId: 'ct-1', source: 'x', at: '2026-03-01T10:00:00+00:00');
+		$submission['utm'] = 'utm_source=x';
+
+		self::assertNotNull($service->recordSubmission(touchpoint: $submission, landingPage: 'p'));
+
+		$touch = $this->store->find('contact', 'ct-1')['firstTouch'];
+		self::assertSame(['', '', '', '', ''], [$touch['campaign'], $touch['source'], $touch['medium'], $touch['term'], $touch['content']]);
+	}//end testANonMapUtmLeavesBlankTouchFields()
 }//end class

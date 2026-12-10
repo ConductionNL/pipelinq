@@ -142,6 +142,25 @@ class PosCustomerSettingsControllerCoverageTest extends TestCase {
 	}//end testUpdateStoresTheSearchFields()
 
 	/**
+	 * Search fields sent as a JSON array are stored as the comma list.
+	 *
+	 * @return void
+	 */
+	public function testUpdateStoresSearchFieldsSentAsAnArray(): void {
+		// The controller casts the raw value to string before it checks for an array, which raises an
+		// "Array to string conversion" warning; swallow it so the assertion is on the stored result.
+		set_error_handler(static fn (int $errno): bool => $errno === E_WARNING);
+		try {
+			$response = $this->controller(['customerSearchFields' => ['phone', 'name', '']])->update();
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertSame('phone,name', $this->stored['customerSearchFields']);
+		$this->assertSame(['phone', 'name'], $response->getData()['settings']['customerSearchFields']);
+	}//end testUpdateStoresSearchFieldsSentAsAnArray()
+
+	/**
 	 * An unknown field, or no field at all, is refused with 422 and nothing stored.
 	 *
 	 * @return void

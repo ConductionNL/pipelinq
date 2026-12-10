@@ -7,7 +7,7 @@
  * request-templates-admin): the ticket templates with the board's columns,
  * add and edit as public ticket record templates, and a delete that asks.
  *
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
+ * @spec openspec/specs/request-management/spec.md#requirement-an-admin-keeps-the-request-templates-on-the-admin-page-req-rta-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

@@ -217,6 +217,24 @@ class NotesServiceTest extends TestCase {
 	}//end testDeleteNoteThrowsWhenNotAuthor()
 
 	/**
+	 * The author deletes their own note.
+	 *
+	 * @return void
+	 */
+	public function testDeleteNoteDeletesTheAuthorsOwnNote(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$comment = $this->createMock(IComment::class);
+		$comment->method('getActorId')->willReturn('admin');
+		$this->commentsManager->method('get')->with('7')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('delete')->with('7');
+
+		$this->service->deleteNote(7);
+	}//end testDeleteNoteDeletesTheAuthorsOwnNote()
+
+	/**
 	 * Test deleteNote throws without authentication.
 	 *
 	 * @return void

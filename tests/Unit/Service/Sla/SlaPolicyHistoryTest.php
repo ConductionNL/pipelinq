@@ -116,6 +116,21 @@ class SlaPolicyHistoryTest extends TestCase {
 	}//end testAMissingNameKeepsTheStoredName()
 
 	/**
+	 * A name that is no text reads as empty, so replacing it is a rename from ''.
+	 *
+	 * @return void
+	 */
+	public function testANameThatIsNoTextReadsAsEmpty(): void {
+		$before = $this->policy();
+		$before['name'] = ['nl' => 'Standaard'];
+
+		$this->assertSame(
+			expected: [['field' => 'name', 'from' => '', 'to' => 'Standaard']],
+			actual: (new SlaPolicyHistory())->changes(before: $before, after: $this->policy())
+		);
+	}//end testANameThatIsNoTextReadsAsEmpty()
+
+	/**
 	 * The new entry is appended after the stored ones with who, when, why and what.
 	 *
 	 * @return void

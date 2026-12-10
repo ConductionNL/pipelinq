@@ -200,4 +200,48 @@ class HumaniqBookingRequestTest extends TestCase {
 		);
 		self::assertNull(actual: $this->sent);
 	}//end testWithoutAnAnswerTheBookingIsUnavailable()
+	/**
+	 * Without humaniq installed the real service builds no command and dispatches nothing;
+	 * a line with neither description nor title asks for no description.
+	 *
+	 * @return void
+	 */
+	public function testWithoutHumaniqNothingIsDispatched(): void {
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects($this->never())->method('dispatchTyped');
+		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		self::assertFalse(condition: $service->isAvailable());
+		self::assertSame(
+			expected: ['status' => 'unavailable', 'entryId' => '', 'reason' => ''],
+			actual: $service->bookingFor(lineId: 'l', line: ['hours' => 1, 'title' => '  '])
+		);
+	}//end testWithoutHumaniqNothingIsDispatched()
+
+	/**
+	 * With humaniq's command class present the real service builds it from pipelinq's request.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState  disabled
+	 *
+	 * @return void
+	 */
+	public function testWithHumaniqTheRealCommandIsBuilt(): void {
+		require_once __DIR__ . '/FakeTimeEntryRequestedEvent.php';
+		class_alias(FakeTimeEntryRequestedEvent::class, HumaniqBookingRequest::EVENT_CLASS);
+		$sent       = null;
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			static function (FakeTimeEntryRequestedEvent $event) use (&$sent): void {
+				$sent = $event;
+				$event->setAnswer(['entry' => ['id' => 'te-3']]);
+			}
+		);
+		$service = new HumaniqBookingRequest(dispatcher: $dispatcher, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		self::assertTrue(condition: $service->isAvailable());
+		self::assertSame(expected: 'te-3', actual: $service->bookingFor(lineId: 'line-2', line: self::LINE)['entryId']);
+		self::assertSame(expected: 'pipelinq', actual: $sent?->sourceApp);
+		self::assertSame(expected: 'line-2', actual: $sent?->request['domainObjectRef']);
+	}//end testWithHumaniqTheRealCommandIsBuilt()
 }//end class

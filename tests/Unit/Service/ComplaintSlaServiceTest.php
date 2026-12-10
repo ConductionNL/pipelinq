@@ -167,6 +167,17 @@ class ComplaintSlaServiceTest extends TestCase {
 	}//end testIsOverdueReturnsTrueForPastDeadline()
 
 	/**
+	 * An open complaint whose deadline cannot be read is not overdue.
+	 *
+	 * @return void
+	 */
+	public function testIsOverdueReturnsFalseForAnUnreadableDeadline(): void {
+		$complaint = ['slaDeadline' => 'when pigs fly', 'status' => 'new'];
+
+		$this->assertFalse($this->service->isOverdue($complaint, new \DateTimeImmutable('2026-03-25T12:00:00+00:00')));
+	}//end testIsOverdueReturnsFalseForAnUnreadableDeadline()
+
+	/**
 	 * Test isOverdue returns false for future deadline.
 	 *
 	 * @return void

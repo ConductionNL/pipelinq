@@ -236,6 +236,38 @@ class SubscriptionQueryServiceTest extends TestCase {
 	}//end testAContactsMembershipsSpanListsAndABlankContactHasNone()
 
 	/**
+	 * Memberships without an id cannot be de-duplicated, so each one counts on its own.
+	 *
+	 * @return void
+	 */
+	public function testMembershipsWithoutAnIdAreEachCounted(): void {
+		// A store whose rows carry no id it will name: idOf() reads only `id`.
+		$this->store = new class(seed: [
+			'subscription' => [
+				['listId' => 'list-x', 'email' => 'a@example.org', 'state' => 'confirmed'],
+				['listId' => 'list-x', 'email' => 'b@example.org', 'state' => 'pending'],
+				['id' => 's-x', 'listId' => 'list-x', 'email' => 'c@example.org', 'state' => 'confirmed'],
+			],
+		]) extends InMemoryListObjectStore {
+			/**
+			 * The row's `id`, '' without one.
+			 *
+			 * @param array<string, mixed>|null $payload The row.
+			 *
+			 * @return string
+			 */
+			public function idOf(?array $payload): string {
+				return (string)($payload['id'] ?? '');
+			}
+		};
+
+		$this->assertSame(
+			['pending' => 1, 'confirmed' => 2, 'unsubscribed' => 0, 'bounced' => 0, 'total' => 3],
+			$this->service()->countsForList(listId: 'list-x')
+		);
+	}//end testMembershipsWithoutAnIdAreEachCounted()
+
+	/**
 	 * The service over the doubles.
 	 *
 	 * @return SubscriptionQueryService

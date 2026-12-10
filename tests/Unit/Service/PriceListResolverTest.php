@@ -188,4 +188,15 @@ class PriceListResolverTest extends TestCase {
 		self::assertSame('be', self::pick([$list], ['country' => 'be'])['priceListId']);
 		self::assertNull(self::pick([$list], ['country' => 'NL']));
 	}//end testMatchesTheCountry()
+
+	/**
+	 * A segment or country that is no text matches nothing.
+	 *
+	 * @return void
+	 */
+	public function testASegmentOrCountryThatIsNoTextMatchesNothing(): void {
+		$country = ['id' => 'be', 'title' => 'België', 'currency' => 'EUR', 'countries' => ['BE'], 'entries' => [['product' => 'p-1', 'unitPrice' => 11]]];
+
+		self::assertNull(self::pick([self::segmentList('a'), $country], ['segment' => ['public-sector'], 'country' => 32]));
+	}//end testASegmentOrCountryThatIsNoTextMatchesNothing()
 }//end class

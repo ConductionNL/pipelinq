@@ -189,8 +189,10 @@ final class QuoteSettingsTest extends TestCase {
 		$this->assertSame(expected: 'Choose a VAT rate', actual: QuoteSettings::refusal(data: ['quote_default_vat_class' => 'zero']));
 
 		$folder = 'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}';
-		foreach (['Pipelinq/../x', 'Pipelinq//x', 'Pipelinq/Offertes:2026', '/'] as $value) {
+		foreach (['Pipelinq/../x', 'Pipelinq//x', 'Pipelinq/Offertes:2026', '/', '/' . str_repeat('a', 120)] as $value) {
 			$this->assertSame(expected: $folder, actual: QuoteSettings::refusal(data: ['quote_pdf_folder' => $value]), message: $value);
 		}
+
+		$this->assertNull(actual: QuoteSettings::refusal(data: ['quote_pdf_folder' => '/' . str_repeat('a', 119)]), message: 'at the limit');
 	}//end testBreakingValuesAreRefused()
 }//end class

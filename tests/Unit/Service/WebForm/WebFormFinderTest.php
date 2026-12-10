@@ -253,4 +253,25 @@ class WebFormFinderTest extends TestCase {
 		$this->expectExceptionMessage('Pipelinq: the webForm register or schema is not configured.');
 		(new WebFormFinder($registerOnly, $contract))->publishedByKey(key: 'k');
 	}//end testEveryWayAPublishedLookupEnds()
+
+	/**
+	 * Every published form, read in one bounded query without a key filter, drafts left out.
+	 *
+	 * @covers \OCA\Pipelinq\Service\WebForm\WebFormFinder
+	 *
+	 * @return void
+	 */
+	public function testAllPublishedListsEveryPublishedForm(): void {
+		$finder = $this->finder(
+			[
+				['@self' => ['id' => 'f-1'], 'key' => 'a', 'status' => 'published'],
+				['@self' => ['id' => 'f-2'], 'key' => 'b', 'status' => 'draft'],
+				['@self' => ['id' => 'f-3'], 'key' => 'c', 'status' => 'published'],
+			]
+		);
+
+		$this->assertSame(['f-1', 'f-3'], array_column($finder->allPublished(), 'id'));
+		$this->assertSame(['register' => '20', 'schema' => '40', 'status' => 'published'], $this->store->queries[0]['filters']);
+		$this->assertSame(200, $this->store->queries[0]['limit']);
+	}//end testAllPublishedListsEveryPublishedForm()
 }//end class

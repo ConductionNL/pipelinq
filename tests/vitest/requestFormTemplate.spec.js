@@ -7,7 +7,7 @@
  * only when a template is offered, No template first, and a template fills
  * what the agent did not change, saying what it filled.
  *
- * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+ * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

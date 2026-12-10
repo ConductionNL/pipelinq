@@ -18,7 +18,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
  * The term a new ticket of a kind gets now, resolved and computed by the
  * SLA engine as it does for a ticket it tracks.
  *
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 class SlaTerm {
 
@@ -70,7 +70,7 @@ class SlaTerm {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
 	public function termFor(string $ticketType): ?array {
 		$slaType = $this->slaTypeOf(ticketType: $ticketType);
@@ -94,7 +94,7 @@ class SlaTerm {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
 	public function slaTypeOf(string $ticketType): ?string {
 		return self::TRACKED[$ticketType] ?? null;
@@ -109,7 +109,7 @@ class SlaTerm {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+	 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 	 */
 	public function termOf(array $policy, array $targets): ?array {
 		$target = $this->answerTarget(targets: $targets);

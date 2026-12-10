@@ -173,4 +173,54 @@ class PosStaffReportGoldenTest extends TestCase {
 			aggregationRunner: $runner,
 		);
 	}//end service()
+	/**
+	 * When aggregation fails and the transactions cannot be read either, the report is empty
+	 * and the read failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testFallbackReadFailureGivesAnEmptyReport(): void {
+		$runner = new class([]) extends FakeAggregationRunner {
+			/**
+			 * @param string           $registerRef The register ref.
+			 * @param string           $schemaRef   The schema ref.
+			 * @param AggregationQuery $query       The query.
+			 * @param bool             $bypassRbac  Unused.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
+				throw new \RuntimeException('no aggregation');
+			}
+		};
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('findAll')->willThrowException(new \RuntimeException('store down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->atLeastOnce())->method('warning')->willReturnCallback(
+			function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+		$logged    = [];
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'register' => 'reg',
+				default => $key,
+			}
+		);
+		$service = new PosStaffReportService(
+			appConfig: $appConfig,
+			posStaffService: $this->createMock(originalClassName: PosStaffService::class),
+			logger: $logger,
+			objectService: $objects,
+			aggregationRunner: $runner,
+		);
+
+		$this->assertSame(expected: [], actual: $service->staffSalesReport());
+		$this->assertContains(
+			needle: ['Pipelinq: staff-sales report failed to load transactions', ['exception' => 'store down']],
+			haystack: $logged
+		);
+	}//end testFallbackReadFailureGivesAnEmptyReport()
 }//end class

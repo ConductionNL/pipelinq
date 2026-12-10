@@ -68,6 +68,9 @@ class ProductStockControllerTest extends TestCase {
 			/** @var int */
 			public int $stockReads = 0;
 
+			/** @var ObjectFindOptions|null */
+			public ?ObjectFindOptions $lastOptions = null;
+
 			/**
 			 * OR's find(): null for an object the caller may not read.
 			 *
@@ -78,8 +81,7 @@ class ProductStockControllerTest extends TestCase {
 			 * @return array<string, mixed>|null
 			 */
 			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
-				$register = $options?->register;
-				$schema = $options?->schema;
+				$this->lastOptions = $options;
 				return ($this->products[$id] ?? null);
 			}
 
@@ -110,9 +112,13 @@ class ProductStockControllerTest extends TestCase {
 	 *
 	 * @return ProductStockController
 	 */
-	private function controller(bool $shillinq = true): ProductStockController {
+	private function controller(bool $shillinq = true, bool $signedIn = true, string $slug = '', bool $brokenContainer = false): ProductStockController {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($this->store);
+		if ($brokenContainer === true) {
+			$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
+		} else {
+			$container->method('get')->willReturn($this->store);
+		}
 		$reader = new class ($shillinq, $container, $this->createMock(LoggerInterface::class)) extends ShillinqStockReader {
 			/**
 			 * Constructor.
@@ -135,9 +141,14 @@ class ProductStockControllerTest extends TestCase {
 			}
 		};
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->method('getValueString')->willReturn($slug);
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$user = null;
+		if ($signedIn === true) {
+			$user = $this->createMock(IUser::class);
+		}
+
+		$session->method('getUser')->willReturn($user);
 
 		return new ProductStockController($this->createMock(IRequest::class), $reader, $container, $appConfig, $session);
 	}//end controller()
@@ -204,4 +215,57 @@ class ProductStockControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(0, $this->store->stockReads);
 	}//end testAnUnreadableProductIsNotFound()
+
+	/**
+	 * An anonymous caller is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsUnauthorized(): void {
+		$response = $this->controller(signedIn: false)->show(id: 'p-1');
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['state' => 'unauthorized'], $response->getData());
+		$this->assertNull($this->store->lastOptions);
+	}//end testAnAnonymousCallerIsUnauthorized()
+
+	/**
+	 * A blank id is not found without a read.
+	 *
+	 * @return void
+	 */
+	public function testABlankIdIsNotFound(): void {
+		$response = $this->controller()->show(id: '');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertNull($this->store->lastOptions);
+	}//end testABlankIdIsNotFound()
+
+	/**
+	 * An unavailable OpenRegister reads as not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnavailableObjectServiceIsNotFound(): void {
+		$response = $this->controller(brokenContainer: true)->show(id: 'p-1');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['state' => 'not-found'], $response->getData());
+	}//end testAnUnavailableObjectServiceIsNotFound()
+
+	/**
+	 * Configured slugs replace the built-in register and schema.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredSlugsAreUsed(): void {
+		$this->controller(slug: 'custom')->show(id: 'p-2');
+
+		$this->assertSame('custom', $this->store->lastOptions->register);
+		$this->assertSame('custom', $this->store->lastOptions->schema);
+
+		$this->controller()->show(id: 'p-2');
+		$this->assertSame('pipelinq', $this->store->lastOptions->register);
+		$this->assertSame('product', $this->store->lastOptions->schema);
+	}//end testConfiguredSlugsAreUsed()
 }//end class

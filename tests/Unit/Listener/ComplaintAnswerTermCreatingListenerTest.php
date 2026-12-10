@@ -131,4 +131,23 @@ class ComplaintAnswerTermCreatingListenerTest extends TestCase {
 		$this->listener()->handle($other);
 		$this->assertSame(expected: [], actual: $other->getModifiedData());
 	}//end testOnlyComplaintsAreStamped()
+
+	/**
+	 * An unreadable receipt date counts from now, and another event is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableReceiptCountsFromNowAndOtherEventsAreIgnored(): void {
+		$event  = $this->event(schema: '40', data: ['ticketType' => 'complaint', 'occurredAt' => 'yesterday-ish?!']);
+		$before = new \DateTimeImmutable('+6 weeks');
+
+		$this->listener()->handle($event);
+
+		$deadline = new \DateTimeImmutable($event->getModifiedData()['slaDeadline']);
+		$this->assertGreaterThanOrEqual($before->getTimestamp() - 1, $deadline->getTimestamp());
+		$this->assertLessThanOrEqual((new \DateTimeImmutable('+6 weeks'))->getTimestamp() + 1, $deadline->getTimestamp());
+
+		$this->listener()->handle(new \OCP\EventDispatcher\Event());
+		$this->addToAssertionCount(1);
+	}//end testAnUnreadableReceiptCountsFromNowAndOtherEventsAreIgnored()
 }//end class

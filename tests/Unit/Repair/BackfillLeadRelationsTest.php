@@ -626,4 +626,16 @@ class BackfillLeadRelationsTest extends TestCase {
 		$this->assertStringContainsString('1 lead(s) backfilled, 1 already complete, 0 still unresolved', $infos[0]);
 		$this->assertSame([], $warnings);
 	}//end testReadsEntityRowsAndPassesOverUnusableOnes()
+
+	/**
+	 * The repair step names what it backfills.
+	 *
+	 * @return void
+	 */
+	public function testNameSaysWhatIsBackfilled(): void {
+		$this->assertSame(
+			'Backfill the pipeline and stage every lead requires',
+			$this->makeStepAround(objectService: null, config: [])->getName()
+		);
+	}//end testNameSaysWhatIsBackfilled()
 }//end class

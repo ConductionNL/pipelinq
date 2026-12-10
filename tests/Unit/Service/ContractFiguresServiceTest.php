@@ -106,4 +106,34 @@ class ContractFiguresServiceTest extends TestCase {
 		$this->assertSame(3000.0, $figures['invoicedThisYear']);
 		$this->assertNull($figures['noticeDate']);
 	}//end testContractFiguresCountsThePeriodsInTheYear()
+
+	/**
+	 * A one-off contract's annual value is its single amount, due once in its start year.
+	 *
+	 * @return void
+	 */
+	public function testAOneOffContractIsDueOnceInItsStartYear(): void {
+		$contract = ['billingInterval' => 'one-off', 'value' => 5000, 'startDate' => '2026-03-01', 'endDate' => 'not a date'];
+
+		$figures = $this->figures->figures(contract: $contract, today: new \DateTimeImmutable('2026-10-07'));
+
+		$this->assertSame(5000.0, $figures['annualValue']);
+		$this->assertSame(1, $figures['invoicesDue']);
+		$this->assertNull($figures['daysToEnd']);
+		$this->assertSame(0, $this->figures->figures(contract: $contract, today: new \DateTimeImmutable('2027-01-07'))['invoicesDue']);
+	}//end testAOneOffContractIsDueOnceInItsStartYear()
+
+	/**
+	 * Without a start date nothing is due.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAStartNothingIsDue(): void {
+		$figures = $this->figures->figures(
+			contract: ['billingInterval' => 'monthly', 'valuePerInterval' => 10],
+			today: new \DateTimeImmutable('2026-10-07')
+		);
+
+		$this->assertSame(0, $figures['invoicesDue']);
+	}//end testWithoutAStartNothingIsDue()
 }//end class

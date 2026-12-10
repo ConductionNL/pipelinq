@@ -568,4 +568,51 @@ class LeadServiceTest extends TestCase {
 			$this->assertFalse(condition: $attribute->readOnlyHint, message: $method);
 		}
 	}//end testNewLeadToolsDeclareScopeReachAndHints()
+
+	/**
+	 * updateLead() on an unconfigured install is not_configured and reads nothing.
+	 *
+	 * @covers \OCA\Pipelinq\Service\LeadService
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 * @uses   \OCA\Pipelinq\Mcp\McpRecordUpdate
+	 *
+	 * @return void
+	 */
+	public function testUpdateLeadWithoutConfigIsNotConfigured(): void {
+		$this->stubAppConfig(values: []);
+		$this->container->expects($this->never())->method('get');
+
+		$result = $this->buildService()->updateLead(id: self::NIL_UUID, title: 'Portal');
+
+		$this->assertSame(expected: 'not_configured', actual: $result['error']['code']);
+	}//end testUpdateLeadWithoutConfigIsNotConfigured()
+
+	/**
+	 * pipelineForecast() answers internal_error, and logs the operation, when
+	 * the lead read throws or OpenRegister cannot be resolved at all.
+	 *
+	 * @covers \OCA\Pipelinq\Service\LeadService
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 *
+	 * @return void
+	 */
+	public function testPipelineForecastReadFailuresAreInternalErrors(): void {
+		$this->stubAppConfig(values: ['register' => 'reg-1', 'lead_schema' => 'sch-lead']);
+		$this->logger->expects($this->exactly(2))->method('error')->with(
+			'Pipelinq MCP: failed to compute pipeline forecast',
+			$this->callback(
+				static fn (array $context): bool => in_array($context['exception'], ['index down', 'OpenRegister service is not available.'], true)
+			)
+		);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('index down'));
+		$this->container->method('get')->willReturnOnConsecutiveCalls(
+			$objectService,
+			$this->throwException(new \RuntimeException('no container entry'))
+		);
+		$expected = ['error' => ['code' => 'internal_error', 'message' => 'Failed to compute pipeline forecast. See server log for details.']];
+
+		$this->assertSame(expected: $expected, actual: $this->buildService()->pipelineForecast());
+		$this->assertSame(expected: $expected, actual: $this->buildService()->pipelineForecast());
+	}//end testPipelineForecastReadFailuresAreInternalErrors()
 }//end class

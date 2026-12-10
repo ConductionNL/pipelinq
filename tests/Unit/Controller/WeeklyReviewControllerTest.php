@@ -119,6 +119,21 @@ class WeeklyReviewControllerTest extends TestCase {
 	}//end testGenerateAnswersBadGatewayOnAFailedWrite()
 
 	/**
+	 * A generated review is answered as stored, for the asked week.
+	 *
+	 * @return void
+	 */
+	public function testGenerateAnswersTheStoredReview(): void {
+		$this->reviews->expects($this->once())->method('generate')->with('2026-08-24')
+			->willReturn(['weekStarting' => '2026-08-24', 'leads' => 3]);
+
+		$response = $this->controller()->generate('2026-08-24');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['weekStarting' => '2026-08-24', 'leads' => 3], $response->getData());
+	}//end testGenerateAnswersTheStoredReview()
+
+	/**
 	 * The review carries campaign and customer numbers, so it takes the same
 	 * privilege check the campaign report takes.
 	 *

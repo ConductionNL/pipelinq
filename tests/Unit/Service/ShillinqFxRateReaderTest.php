@@ -137,6 +137,43 @@ class ShillinqFxRateReaderTest extends TestCase {
 	}//end testObjectServiceMissingGivesNoRate()
 
 	/**
+	 * Same date: a known source beats one shillinq does not rank.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownSourceRanksLast(): void {
+		$reader = $this->build(
+			rows: [
+				$this->row('USD', 'EUR', 0.97, '2026-10-30', 'scraped'),
+				$this->row('USD', 'EUR', 0.95, '2026-10-30', 'manual'),
+			]
+		);
+
+		$this->assertSame(['rate' => 0.95, 'date' => '2026-10-30', 'origin' => 'manual'], $reader->rateFor('USD', 'EUR'));
+
+		$reversed = $this->build(
+			rows: [
+				$this->row('USD', 'EUR', 0.95, '2026-10-30', 'manual'),
+				$this->row('USD', 'EUR', 0.97, '2026-10-30', 'scraped'),
+			]
+		);
+		$this->assertSame('manual', $reversed->rateFor('USD', 'EUR')['origin']);
+	}//end testAnUnknownSourceRanksLast()
+
+	/**
+	 * Without shillinq's application class the real probe answers no, and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testTheRealProbeFindsNoShillinq(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$reader = new ShillinqFxRateReader($container, $this->createMock(\Psr\Log\LoggerInterface::class));
+
+		$this->assertNull($reader->rateFor('USD', 'EUR'));
+	}//end testTheRealProbeFindsNoShillinq()
+
+	/**
 	 * Same date: ecb beats bank-feed beats manual.
 	 *
 	 * @return void

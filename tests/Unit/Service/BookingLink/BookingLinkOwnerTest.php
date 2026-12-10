@@ -56,8 +56,10 @@ class BookingLinkOwnerTest extends TestCase {
 		$config->method('getSystemValueString')->willReturn($serverZone);
 
 		$daan = $this->createMock(originalClassName: IUser::class);
+		$daan->method('getEMailAddress')->willReturn(' daan@example.nl ');
 		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturnMap([['daan', $daan]]);
+		$users->method('getDisplayName')->willReturnMap([['daan', ' Daan de Wit '], ['ghost', null]]);
 
 		return new BookingLinkOwner(
 			config: $config,
@@ -95,4 +97,18 @@ class BookingLinkOwnerTest extends TestCase {
 
 		$this->assertSame(expected: $translations, actual: $this->owner(userZone: '', serverZone: 'UTC', l10n: $factory)->translations(owner: 'daan'));
 	}//end testTheTranslationsAreInTheOwnersLanguage()
+
+	/**
+	 * The owner shows their display name, else their uid; their address is trimmed, '' without an account.
+	 *
+	 * @return void
+	 */
+	public function testTheNameAndAddressOfTheOwner(): void {
+		$owner = $this->owner(userZone: '', serverZone: 'UTC');
+
+		$this->assertSame(expected: 'Daan de Wit', actual: $owner->displayName(owner: 'daan'));
+		$this->assertSame(expected: 'ghost', actual: $owner->displayName(owner: 'ghost'));
+		$this->assertSame(expected: 'daan@example.nl', actual: $owner->email(owner: 'daan'));
+		$this->assertSame(expected: '', actual: $owner->email(owner: 'ghost'));
+	}//end testTheNameAndAddressOfTheOwner()
 }//end class

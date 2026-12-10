@@ -180,4 +180,51 @@ class QuoteSigningConcludedListenerTest extends TestCase {
 		$this->assertFalse(condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'pending', signedAt: null, signedDocumentRef: null));
 		$this->assertFalse(condition: $listener->record(quoteId: 'q-missing', requestId: 'sr-1', status: 'signed', signedAt: null, signedDocumentRef: null));
 	}//end testOtherConclusionsAreIgnored()
+	/**
+	 * A failure while recording is logged with the quote id and swallowed.
+	 *
+	 * @return void
+	 */
+	public function testARecordingFailureIsLogged(): void {
+		$quotes = $this->createMock(originalClassName: MainRegisterReader::class);
+		$quotes->method('find')->willThrowException(new \RuntimeException('store down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Pipelinq: a signing outcome could not be recorded on the quote',
+			['quote' => 'q-1', 'exception' => 'store down']
+		);
+		$listener = new QuoteSigningConcludedListener(
+			quotes: $quotes,
+			document: $this->document,
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $logger
+		);
+
+		$listener->handle(event: self::conclusion(status: 'signed'));
+	}//end testARecordingFailureIsLogged()
+
+	/**
+	 * An unreadable or missing signing moment falls back to now; no document ref stores no copy.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableMomentFallsBackToNow(): void {
+		$this->document->expects($this->never())->method('storeSigned');
+		$listener = $this->listener();
+		$before   = time();
+
+		$this->assertTrue(
+			condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'signed', signedAt: 'not a date at all', signedDocumentRef: null)
+		);
+		$this->assertTrue(condition: $listener->record(quoteId: 'q-1', requestId: 'sr-1', status: 'signed', signedAt: null, signedDocumentRef: ''));
+
+		foreach ($this->saved as $saved) {
+			$moment = strtotime($saved['signedAt']);
+			$this->assertGreaterThanOrEqual(expected: $before, actual: $moment);
+			$this->assertLessThanOrEqual(expected: time() + 1, actual: $moment);
+			$this->assertArrayNotHasKey(key: 'signedDocument', array: $saved);
+		}
+
+		$this->assertCount(expectedCount: 2, haystack: $this->saved);
+	}//end testAnUnreadableMomentFallsBackToNow()
 }//end class

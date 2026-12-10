@@ -300,4 +300,17 @@ class BackfillContactChannelArraysTest extends TestCase {
 			$saved['phones'] ?? null
 		);
 	}//end testSeedsOnlyTheMissingArray()
+
+
+	/**
+	 * The step names itself for the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$this->assertSame(
+			'Backfill client/contact emails[] and phones[] from the legacy email/phone fields (idempotent, non-destructive)',
+			$this->makeStep(clients: [], contacts: [])->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

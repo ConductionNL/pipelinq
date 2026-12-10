@@ -5,7 +5,7 @@
  * The Tasks page's create dialog offers the task templates
  * (task-templates-admin REQ-TTA-002).
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-agent-starts-a-task-from-a-template-req-tta-002
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-agent-starts-a-task-from-a-template-req-tta-002
  */
 
 import { describe, expect, it } from 'vitest'

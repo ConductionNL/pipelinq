@@ -177,6 +177,22 @@ final class ContactReportControllerTest extends TestCase {
 	}//end testOccupancyNeedsAValidPeriod()
 
 	/**
+	 * Occupancy is read for a valid period with the filters and answered as the report gives it.
+	 *
+	 * @return void
+	 */
+	public function testOccupancyPassesThePeriodAndFilters(): void {
+		$this->report->expects($this->once())->method('occupancy')
+			->with('2026-11-09', '2026-11-15', new ContactReportFilter(team: 'burgerzaken', channel: '', employee: ''))
+			->willReturn(['employees' => [['employee' => 'alice', 'hours' => []]]]);
+
+		$response = $this->controller(caller: 'crm-user', query: ['from' => '2026-11-09', 'to' => '2026-11-15', 'team' => 'burgerzaken'])->occupancy();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['employees' => [['employee' => 'alice', 'hours' => []]]], $response->getData());
+	}//end testOccupancyPassesThePeriodAndFilters()
+
+	/**
 	 * The forecast is read with the filters and needs no period; a failure is a generic 500.
 	 *
 	 * @return void

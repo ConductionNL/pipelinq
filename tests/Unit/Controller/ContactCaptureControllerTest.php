@@ -310,6 +310,23 @@ class ContactCaptureControllerTest extends TestCase {
 	}//end testABadUploadIsNeverRead()
 
 	/**
+	 * A file larger than the limit is a 413 even when the upload under-reports its size.
+	 *
+	 * @return void
+	 */
+	public function testAFileLargerThanItsReportedSizeIs413(): void {
+		$this->capture->expects($this->never())->method('parse');
+
+		$file = $this->upload(bytes: str_repeat('x', (ContactPhotoReaderInterface::MAX_BYTES + 1)));
+		$file['size'] = 10;
+
+		$response = $this->photoController(file: $file, photos: $this->reader(read: null))->parse();
+
+		$this->assertSame(Http::STATUS_REQUEST_ENTITY_TOO_LARGE, $response->getStatus());
+		$this->assertSame(['error' => 'The photo is too large.'], $response->getData());
+	}//end testAFileLargerThanItsReportedSizeIs413()
+
+	/**
 	 * Without a signed-in user a photo is not read either.
 	 *
 	 * @return void

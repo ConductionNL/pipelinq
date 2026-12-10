@@ -162,4 +162,17 @@ class WatchChangeNotifierTest extends TestCase {
 		$this->assertSame(1, $service->runOne(watch: self::pageWatch())['events']);
 		$this->assertSame(0, $service->runOne(watch: self::pageWatch(['fingerprint' => 'f-new']))['events']);
 	}
-}
+
+	/**
+	 * A watch without a competitor still notifies, with an empty name and no store lookup.
+	 *
+	 * @return void
+	 */
+	public function testAWatchWithoutACompetitorIsNamedEmptyWithoutALookup(): void {
+		$this->store->expects($this->never())->method('find');
+		$this->notifications->expects($this->once())->method('sendNotification')
+			->with('sanne', 'competitor_page_changed', ['competitor' => '', 'page' => 'https://acme.example/pricing'], 'competitor', '');
+
+		$this->assertTrue($this->notifier->notifyChange(watch: self::pageWatch(['competitorId' => '  ']), created: 1));
+	}//end testAWatchWithoutACompetitorIsNamedEmptyWithoutALookup()
+}//end class

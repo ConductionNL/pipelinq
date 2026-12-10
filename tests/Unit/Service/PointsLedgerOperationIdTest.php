@@ -90,6 +90,13 @@ class PointsLedgerOperationIdTest extends TestCase {
 	private ?\Closure $duringSave = null;
 
 	/**
+	 * The configured ledger schema id ('' = unprovisioned).
+	 *
+	 * @var string
+	 */
+	private string $ledgerSchema = 'schema-ledger';
+
+	/**
 	 * The service over an in-memory ledger.
 	 *
 	 * The object service answers as OpenRegister does: saveObject returns an
@@ -105,9 +112,9 @@ class PointsLedgerOperationIdTest extends TestCase {
 		];
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+			fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'register' => 'reg-1',
-				'pointsLedgerEntry_schema' => 'schema-ledger',
+				'pointsLedgerEntry_schema' => $this->ledgerSchema,
 				default => $default,
 			}
 		);
@@ -437,4 +444,37 @@ class PointsLedgerOperationIdTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->entries);
 		$this->assertSame(expected: [], actual: $this->balanceUpdates);
 	}//end testAnIdThatCannotBeCheckedWritesNothing()
+
+	/**
+	 * Without a configured ledger schema an id cannot be checked, so nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnIdOnAnUnprovisionedLedgerWritesNothing(): void {
+		$ledger = $this->service();
+		$this->ledgerSchema = '';
+
+		try {
+			$this->credit(ledger: $ledger, id: 'pos:TX-2002');
+			$this->fail(message: 'An unprovisioned ledger must refuse a movement with an id.');
+		} catch (RuntimeException $e) {
+			$this->assertSame(expected: 'PointsLedgerEntry schema is not configured.', actual: $e->getMessage());
+		}
+
+		$this->assertSame(expected: [], actual: $this->queries);
+		$this->assertSame(expected: [], actual: $this->entries);
+	}//end testAnIdOnAnUnprovisionedLedgerWritesNothing()
+
+	/**
+	 * A ledger history whose read fails is empty, not an error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingHistoryReadIsEmpty(): void {
+		$ledger = $this->service();
+		$this->queryThrows = true;
+
+		$this->assertSame(expected: [], actual: $ledger->getLedgerHistory(accountId: 'anna'));
+		$this->assertSame(expected: 'anna', actual: $this->queries[0]['filters']['accountId']);
+	}//end testAFailingHistoryReadIsEmpty()
 }//end class

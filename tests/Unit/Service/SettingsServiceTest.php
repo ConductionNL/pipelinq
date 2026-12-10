@@ -54,6 +54,20 @@ class SettingsServiceTest extends TestCase {
 	private IConfig $config;
 
 	/**
+	 * Mock pipeline seeder.
+	 *
+	 * @var DefaultPipelineService&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private DefaultPipelineService $pipelineService;
+
+	/**
+	 * Mock skill seeder.
+	 *
+	 * @var DefaultSkillService&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private DefaultSkillService $skillService;
+
+	/**
 	 * Set up the test.
 	 *
 	 * @return void
@@ -64,6 +78,8 @@ class SettingsServiceTest extends TestCase {
 		$settingsLoadService = $this->createMock(originalClassName: SettingsLoadService::class);
 		$pipelineService = $this->createMock(originalClassName: DefaultPipelineService::class);
 		$skillService = $this->createMock(originalClassName: DefaultSkillService::class);
+		$this->pipelineService = $pipelineService;
+		$this->skillService = $skillService;
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$this->service = new SettingsService(
@@ -148,4 +164,55 @@ class SettingsServiceTest extends TestCase {
 
 		$this->assertSame(expected: 'myval', actual: $this->service->getConfigValue(key: 'register'));
 	}//end testGetConfigValueDelegates()
+
+	/**
+	 * The default seeders are delegated to.
+	 *
+	 * @return void
+	 */
+	public function testDefaultSeedersAreDelegated(): void {
+		$this->pipelineService->expects($this->once())->method('createDefaultPipelines');
+		$this->skillService->expects($this->once())->method('createDefaultSkills');
+
+		$this->service->createDefaultPipelines();
+		$this->service->createDefaultSkills();
+	}//end testDefaultSeedersAreDelegated()
+
+	/**
+	 * A true user setting is stored as the string `true`, a non-true as `false`.
+	 *
+	 * @return void
+	 */
+	public function testUpdateUserSettingsStoresTrueAndFalse(): void {
+		$stored = [];
+		$this->config->method('setUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, mixed $value) use (&$stored): void {
+				$stored[$key] = [$userId, $appName, $value];
+			}
+		);
+		$this->config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, mixed $default = '') use (&$stored): string {
+				return ($stored[$key][2] ?? $default);
+			}
+		);
+
+		$result = $this->service->updateUserSettings('anna', ['notify_assignments' => true, 'notify_notes' => 'yes']);
+
+		$this->assertSame(
+			['notify_assignments' => ['anna', 'pipelinq', 'true'], 'notify_notes' => ['anna', 'pipelinq', 'false']],
+			$stored
+		);
+		$this->assertSame(['notify_assignments' => true, 'notify_stage_status' => true, 'notify_notes' => false], $result);
+	}//end testUpdateUserSettingsStoresTrueAndFalse()
+
+	/**
+	 * setConfigValue writes the app config.
+	 *
+	 * @return void
+	 */
+	public function testSetConfigValueWrites(): void {
+		$this->appConfig->expects($this->once())->method('setValueString')->with('pipelinq', 'register', '9');
+
+		$this->service->setConfigValue(key: 'register', value: '9');
+	}//end testSetConfigValueWrites()
 }//end class

@@ -268,4 +268,27 @@ class PortalMessageReplyTest extends TestCase {
 			uploads: [['name' => 'virus.exe', 'tmp_name' => '/tmp/x', 'error' => 0, 'size' => 1]]
 		);
 	}//end testARefusedFileWritesNothing()
+
+	/**
+	 * A saved reply without any id cannot carry files: none is stored and the id is empty.
+	 *
+	 * @covers \OCA\Pipelinq\Service\Portal\PortalMessageReply
+	 *
+	 * @return void
+	 */
+	public function testASavedReplyWithoutAnIdStoresNoFiles(): void {
+		$this->reader->method('find')->willReturn($this->keesMessage());
+		$this->attachments->method('checkedFile')->willReturn(['meterkast.jpg', 'jpeg-bytes']);
+		$this->attachments->expects($this->never())->method('storeOn');
+		$this->reader->expects($this->once())->method('save')->willReturn(['title' => 'Re: x', '@self' => ['id' => '']]);
+
+		$result = $this->service()->reply(
+			clientRef: 'client-wilma',
+			messageId: 'msg-kees',
+			text: 'Foto erbij',
+			uploads: [['name' => 'meterkast.jpg', 'tmp_name' => '/tmp/u1', 'error' => 0, 'size' => 10]]
+		);
+
+		$this->assertSame(expected: ['status' => 'sent', 'id' => '', 'attachmentCount' => 1], actual: $result);
+	}//end testASavedReplyWithoutAnIdStoresNoFiles()
 }//end class

@@ -263,4 +263,33 @@ class LeadLinePricerTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->pricer()->figures(line: ['lead' => 'l-1', 'quantity' => 1], old: null));
 		$this->assertSame(expected: [], actual: $this->pricer()->figures(line: ['lead' => 'l-1', 'product' => 'gone', 'quantity' => 1], old: null));
 	}//end testALineWithoutAProductOrWithAnUnreadableOneIsLeftAlone()
+
+	/**
+	 * A typed price on a product that cannot be read is not the product's own price, so it is kept by hand.
+	 *
+	 * @return void
+	 */
+	public function testATypedPriceOnAnUnreadableProductIsSetByHand(): void {
+		$this->catalog->expects($this->never())->method('resolveEffectivePrice');
+
+		$this->assertSame(
+			expected: ['priceSource' => 'manual', 'priceListTitle' => null],
+			actual: $this->pricer()->figures(line: ['lead' => 'l-1', 'product' => 'gone', 'unitPrice' => 50], old: null)
+		);
+	}//end testATypedPriceOnAnUnreadableProductIsSetByHand()
+
+	/**
+	 * A price that is not a number never equals the product's price, so it is kept by hand.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericPriceIsNeverTheProductsOwnPrice(): void {
+		$this->catalog->expects($this->once())->method('resolveEffectivePrice')
+			->willReturn(['unitPrice' => 120.0, 'source' => 'base']);
+
+		$this->assertSame(
+			expected: ['priceSource' => 'manual', 'priceListTitle' => null],
+			actual: $this->pricer()->figures(line: ['lead' => 'l-1', 'product' => 'p-1', 'unitPrice' => 'op aanvraag'], old: null)
+		);
+	}//end testANonNumericPriceIsNeverTheProductsOwnPrice()
 }//end class
