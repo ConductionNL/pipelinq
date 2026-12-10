@@ -12,7 +12,10 @@
 
 ## 2. Follow-up
 
-- [ ] 2.1 Fase as a select of the chosen pipeline's stages: needs nextcloud-vue to hand a registered field component the form's values (`formData`)
+- [x] 2.1 Fase as a select of the chosen pipeline's stages (`PipelineStageField`), writing `stageOrder` beside the stage; nextcloud-vue#3457 hands a registered field component the form's values (`formData`) and its `set-field`
+  - Spec ref: specs/request-management/spec.md (REQ-ETS-002)
+  - Files: src/components/fields/PipelineStageField.vue, src/services/pipelineStages.js, src/registry.js, src/menu-layout.simple.json
+  - Test: tests/vitest/editTicketSelects.spec.js, tests/vitest/registryContract.spec.js
 
 ## 3. Tests and checks
 
