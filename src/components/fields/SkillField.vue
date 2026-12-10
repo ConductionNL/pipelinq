@@ -2,13 +2,8 @@
   - SPDX-License-Identifier: EUPL-1.2
   - SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
-<template>
-	<OptionListField v-bind="control" :choices="choices" @update:modelValue="(value) => $emit('update:modelValue', value)" />
-</template>
-
 <script>
-import OptionListField from './OptionListField.vue'
-import fieldWidgetMixin from '../../mixins/fieldWidgetMixin.js'
+import optionListWidgetMixin from '../../mixins/optionListWidgetMixin.js'
 import { useSkillsStore } from '../../store/modules/skills.js'
 
 /**
@@ -20,9 +15,8 @@ import { useSkillsStore } from '../../store/modules/skills.js'
  */
 export default {
 	name: 'SkillField',
-	components: { OptionListField },
 
-	mixins: [fieldWidgetMixin],
+	mixins: [optionListWidgetMixin],
 
 	computed: {
 		/**
