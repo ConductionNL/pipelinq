@@ -7,7 +7,7 @@
  * custom-client-fields-admin): the fields in words, add and edit, and a
  * delete that names how many clients lose their value.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

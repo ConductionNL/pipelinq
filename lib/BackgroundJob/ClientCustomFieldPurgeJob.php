@@ -18,7 +18,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+ * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IUserSession;
  * Queued once by ClientCustomFieldService::remove(). A failed run is logged
  * by Nextcloud's job runner; the service logs each client it could not clear.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+ * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
 class ClientCustomFieldPurgeJob extends QueuedJob {
 	/**
@@ -46,7 +46,7 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 	 * @param IUserManager                      $userManager Finds the administrator.
 	 * @param IUserSession                      $userSession Carries the administrator for OpenRegister's access check.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -64,7 +64,7 @@ class ClientCustomFieldPurgeJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	protected function run(mixed $argument): void {
 		$args = (array) $argument;

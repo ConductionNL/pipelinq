@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Saving writes the client schema first; deleting counts, removes and queues the clearing.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 final class ClientCustomFieldServiceTest extends TestCase {
 
@@ -257,7 +257,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAddingWritesTheSchemaAndStoresTheField(): void {
 		$field = $this->service()->add(data: ['label' => 'Contractnummer', 'type' => 'text', 'maxLength' => 50]);
@@ -276,7 +276,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAKeyTheSchemaUsesIsRefused(): void {
 		try {
@@ -295,7 +295,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAnInvalidFieldIsRefused(): void {
 		$this->expectException(exception: ClientCustomFieldException::class);
@@ -308,7 +308,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testARefusedSchemaSaveStoresNothing(): void {
 		$this->mapperFails = true;
@@ -327,7 +327,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAnUnconfiguredSchemaAnswers503(): void {
 		$this->store = [];
@@ -341,7 +341,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testEditingKeepsTheKey(): void {
 		$this->service()->add(data: ['label' => 'Accountniveau', 'type' => 'choice', 'options' => 'Brons, Zilver']);
@@ -359,7 +359,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testAnUnknownFieldAnswers404(): void {
 		$this->expectException(exception: ClientCustomFieldException::class);
@@ -372,7 +372,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testUsageCountsTheClientsWithAValue(): void {
 		$this->service()->add(data: ['label' => 'Oud ID', 'type' => 'text']);
@@ -386,7 +386,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testDeletingRemovesAndQueuesTheClearing(): void {
 		$this->service()->add(data: ['label' => 'Oud ID', 'type' => 'text']);
@@ -403,7 +403,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testThePurgeEmptiesTheField(): void {
 		$this->seedClients(count: 450, everyNth: 15);
@@ -419,7 +419,7 @@ final class ClientCustomFieldServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testAFieldAddedBackKeepsItsValues(): void {
 		$this->service()->add(data: ['label' => 'Oud ID', 'type' => 'text']);
