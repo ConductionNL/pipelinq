@@ -128,7 +128,7 @@ class ConfigFileLoaderService {
 	 *
 	 * @return array The configuration.
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	private function withStoredLeadScore(array $data): array {
 		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '') ?? '');
