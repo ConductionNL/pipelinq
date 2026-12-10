@@ -7,7 +7,7 @@
  * request-term-note), reads it again when the kind changes, and names none
  * on the edit form.
  *
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'
