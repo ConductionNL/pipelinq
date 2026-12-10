@@ -31,4 +31,9 @@
   - Test: tests/vitest/taskTemplateAdmin.spec.js, tests/vitest/taskTemplateSettings.spec.js
   - Ticked once pipelinq runs on a nextcloud-vue -dev release that carries #3444 (an older one would put the literal token in the deadline field)
 - [ ] 4.2 "Gebruikt, 30 dagen" and the "0 keer, nog nodig?" label: the create dialog records which template a record started from (nextcloud-vue + OpenRegister), pipelinq counts per template
+  - Spec ref: specs/callback-management/spec.md (REQ-TTA-004)
+  - nextcloud-vue#3445: a property marked `x-openregister-record-template` receives the picked template's id (OpenRegister needs nothing: the count is a crmTask list search)
+  - Files: lib/Settings/register.d/99-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-task-record-template.json (crmTask 1.3.0 -> 1.4.0, recordTemplate), src/services/taskTemplateAdmin.js (usesRequest, usesOf), src/components/admin/RecordTemplateSection.vue (loaded event), src/views/settings/TaskTemplateSettings.vue (Used, 30 days), l10n/source/en.json, l10n/source/nl.json (+ generated l10n/nl.js)
+  - Test: tests/vitest/taskTemplateAdmin.spec.js, tests/vitest/taskTemplateSettings.spec.js
+  - Ticked once pipelinq runs on a nextcloud-vue -dev release that carries #3445, checked live (a task started from a template counts)
 - [x] 4.3 Live check on the admin page against board PqAdmin Taaksjablonen (live lane): add a template, pick it on Plan a callback, delete it. Found live: the table overflowed its card (Edit/Delete outside it); fixed, with a fit check in the spec

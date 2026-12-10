@@ -8,6 +8,7 @@
  * offers it. The shared record-template logic is in recordTemplateAdmin.js.
  */
 
+import { generateUrl } from '@nextcloud/router'
 import * as records from './recordTemplateAdmin.js'
 
 export { templateId, templatesUrl } from './recordTemplateAdmin.js'
@@ -97,4 +98,42 @@ export function fillsOf(template) {
 	return TEMPLATE_FIELDS
 		.filter((field) => field !== 'description' && values[field] !== undefined)
 		.map((field) => ({ field, value: values[field] }))
+}
+
+/** The days a template's use is counted over (board column Gebruikt, 30 dagen). */
+export const USE_DAYS = 30
+
+/**
+ * The request that counts the tasks started from a template in the last
+ * USE_DAYS days: OpenRegister's crmTask list, one row, filtered on the
+ * `recordTemplate` the create dialog writes; the count is the answer's total.
+ *
+ * @param {string} id The template's id.
+ * @param {Date} [now] Today.
+ * @return {{url: string, params: object}} The request.
+ * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesRequest(id, now = new Date()) {
+	const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - USE_DAYS)
+	const pad = (value) => String(value).padStart(2, '0')
+	return {
+		url: generateUrl('/apps/openregister/api/objects/{register}/{schema}', TASK_TEMPLATE_SOURCE),
+		params: {
+			recordTemplate: id,
+			'@self[created][gte]': `${since.getFullYear()}-${pad(since.getMonth() + 1)}-${pad(since.getDate())}`,
+			_limit: 1,
+		},
+	}
+}
+
+/**
+ * The number of uses in an OpenRegister list answer, or null when it has no total.
+ *
+ * @param {object} data The answer.
+ * @return {number|null} The count.
+ * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ */
+export function usesOf(data) {
+	const total = Number(data?.total)
+	return data && data.total !== undefined && data.total !== null && Number.isFinite(total) ? total : null
 }

@@ -11348,7 +11348,14 @@ OC.L10N.register(
         "The term is a whole number of working days from 1 to 365.": "De termijn is een heel aantal werkdagen van 1 tot 365.",
         "_term %n working day_::_term %n working days_": ["termijn %n werkdag","termijn %n werkdagen"],
         "term %n working day": ["termijn %n werkdag","termijn %n werkdagen"],
-        "term %n working days": "termijn %n werkdagen"
+        "term %n working days": "termijn %n werkdagen",
+        "Used, 30 days": "Gebruikt, 30 dagen",
+        "0 times, still needed?": "0 keer, nog nodig?",
+        "%n time": ["%n keer","%n keer"],
+        "%n times": "%n keer",
+        "_%n time_::_%n times_": ["%n keer","%n keer"],
+        "Started from template": "Gestart vanuit sjabloon",
+        "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "Het id van het recordsjabloon waarmee de taak is gestart. Gezet door het aanmaakvenster; de beheerpagina telt het."
     },
     "nplurals=2; plural=(n != 1);"
 )
