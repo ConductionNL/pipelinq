@@ -11329,6 +11329,7 @@ OC.L10N.register(
         "The task template could not be saved.": "Het taaksjabloon kon niet worden opgeslagen.",
         "Template \"{name}\" deleted.": "Sjabloon \"{name}\" verwijderd.",
         "The task template could not be deleted.": "Het taaksjabloon kon niet worden verwijderd.",
+        "Required skill": "Benodigde vaardigheid",
         "The templates could not be read.": "De sjablonen konden niet worden gelezen.",
         "The template could not be saved.": "Het sjabloon kon niet worden opgeslagen.",
         "The template could not be deleted.": "Het sjabloon kon niet worden verwijderd.",

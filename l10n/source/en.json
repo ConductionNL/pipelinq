@@ -11722,6 +11722,7 @@
         "The task template could not be saved.": "The task template could not be saved.",
         "Template \"{name}\" deleted.": "Template \"{name}\" deleted.",
         "The task template could not be deleted.": "The task template could not be deleted.",
+        "Required skill": "Required skill",
         "The templates could not be read.": "The templates could not be read.",
         "The template could not be saved.": "The template could not be saved.",
         "The template could not be deleted.": "The template could not be deleted.",
