@@ -1915,7 +1915,8 @@
 					"stage": {
 						"order": 15,
 						"description": "",
-						"section": "Dates and links"
+						"section": "Dates and links",
+						"widget": "PipelineStageField"
 					},
 					"contract": {
 						"order": 16,

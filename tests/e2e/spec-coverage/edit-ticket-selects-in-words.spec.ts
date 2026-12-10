@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Edit ticket picks Categorie and Benodigde vaardigheid by their words (board
- * PqEditTicket; edit-ticket-selects-in-words). The category, skill and ticket
- * the run makes are removed afterwards.
+ * Edit ticket picks Categorie, Benodigde vaardigheid and Fase by their words
+ * (board PqEditTicket; edit-ticket-selects-in-words). The category, skill,
+ * pipeline and tickets the run makes are removed afterwards.
  */
 
 import type { Page } from '@playwright/test'
@@ -135,4 +135,39 @@ test('Edit ticket offers the active skills by title', async ({ page }) => {
 	const skill = page.getByRole('dialog').getByRole('combobox', { name: /^(Required skill|Benodigde vaardigheid)/ })
 	await skill.fill(title)
 	await expect(page.getByRole('option').filter({ has: page.locator(`[title="${title}"]`) })).toBeVisible()
+})
+
+// @e2e request-management::agent-moves-a-ticket-to-another-stage-of-its-pipeline
+test('Edit ticket picks the stage from the ticket\'s pipeline and stores its order', async ({ page }) => {
+	await gotoAppRoute(page, '/')
+	const pipelineId = await make(page, 'pipeline', {
+		title: `Vergunningen ${stamp}`,
+		propertyMappings: [{ schemaSlug: 'request', columnProperty: 'stage' }],
+		stages: [
+			{ name: `Nieuw ${stamp}`, order: 1 },
+			{ name: `In behandeling ${stamp}`, order: 2 },
+			{ name: `Afgerond ${stamp}`, order: 3, isClosed: true },
+		],
+	})
+	const ticketId = await make(page, 'ticket', {
+		title: `Fase ${stamp}`,
+		ticketType: 'request',
+		status: 'new',
+		pipeline: pipelineId,
+		stage: `Nieuw ${stamp}`,
+		stageOrder: 1,
+	})
+
+	await openEdit(page, ticketId)
+	const stage = page.getByRole('dialog').getByRole('combobox', { name: /^(Stage|Fase)/ })
+	await stage.click()
+	const offered = page.getByRole('option')
+	await expect(offered.filter({ has: page.locator(`[title="Afgerond ${stamp}"]`) })).toBeVisible()
+	await offered.filter({ has: page.locator(`[title="In behandeling ${stamp}"]`) }).click()
+	await page.getByRole('dialog').getByRole('button', { name: /^(Save|Opslaan|Save changes|Wijzigingen opslaan)$/ }).click()
+
+	await expect.poll(async () => {
+		const row = (await api(page, 'GET', `${OR}/ticket/${ticketId}`)).json
+		return `${row?.stage}|${row?.stageOrder}`
+	}, { timeout: 20000 }).toBe(`In behandeling ${stamp}|2`)
 })

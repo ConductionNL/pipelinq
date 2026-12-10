@@ -11,7 +11,7 @@ import { useSkillsStore } from '../../store/modules/skills.js'
  * (board PqEditTicket, Benodigde vaardigheid); the ticket stores the skill's
  * title, as a call's skill tag does.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 export default {
 	name: 'SkillField',
@@ -21,7 +21,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The label when the field gives none.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		defaultLabel() {
 			return t('pipelinq', 'Required skill')
@@ -29,7 +29,7 @@ export default {
 
 		/**
 		 * @return {Array<{value: string, label: string}>} The active skills by title.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		choices() {
 			return useSkillsStore().activeSkills
@@ -42,7 +42,7 @@ export default {
 	/**
 	 * Read the skills when the field opens.
 	 *
-	 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+	 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 	 */
 	mounted() {
 		useSkillsStore().fetchSkills()

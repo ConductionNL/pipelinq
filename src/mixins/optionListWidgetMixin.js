@@ -11,14 +11,14 @@ import fieldWidgetMixin from './fieldWidgetMixin.js'
  * with the form's props (fieldWidgetMixin) and writes back with
  * `update:modelValue`.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 export default {
 	mixins: [fieldWidgetMixin],
 
 	/**
 	 * @return {object} The OptionListField for this field.
-	 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+	 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 	 */
 	render() {
 		return h(OptionListField, {

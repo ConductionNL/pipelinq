@@ -12,10 +12,13 @@
 
 ## 2. Follow-up
 
-- [ ] 2.1 Fase as a select of the chosen pipeline's stages: needs nextcloud-vue to hand a registered field component the form's values (`formData`)
+- [x] 2.1 Fase as a select of the chosen pipeline's stages (`PipelineStageField`), writing `stageOrder` beside the stage; nextcloud-vue#3457 hands a registered field component the form's values (`formData`) and its `set-field`
+  - Spec ref: specs/request-management/spec.md (REQ-ETS-002)
+  - Files: src/components/fields/PipelineStageField.vue, src/services/pipelineStages.js, src/registry.js, src/menu-layout.simple.json
+  - Test: tests/vitest/editTicketSelects.spec.js, tests/vitest/registryContract.spec.js
 
 ## 3. Tests and checks
 
-- [x] 3.1 e2e spec from the scenarios: 2/2 green live on PostgreSQL (4/4 with --repeat-each=2; on sqlite the save hits 'database is locked', a sandbox artefact), live lane
+- [x] 3.1 e2e spec from the scenarios: 3/3 green live on PostgreSQL (6/6 with --repeat-each=2; the Fase scenario added with 2.1, NC 34.0.7 + PG16, OpenRegister main; on sqlite the save hits 'database is locked', a sandbox artefact), live lane
   - Files: tests/e2e/spec-coverage/edit-ticket-selects-in-words.spec.ts
 - [x] 3.2 Live check against board PqEditTicket (live lane), on the simple structure: Categorie and Benodigde vaardigheid ('Required skill') are selects by their words. Found live: the select drew its own label under the form's (two labels) and sat narrower than its column; fixed

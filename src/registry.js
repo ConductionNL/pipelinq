@@ -261,6 +261,7 @@ const TemplateFormDialog = lazyComponent(() => import('./dialogs/TemplateFormDia
 const TicketAnswerDialog = lazyComponent(() => import('./dialogs/TicketAnswerDialog.vue'), 'TicketAnswerDialog')
 const TicketCategoryField = lazyComponent(() => import('./components/fields/TicketCategoryField.vue'), 'TicketCategoryField')
 const SkillField = lazyComponent(() => import('./components/fields/SkillField.vue'), 'SkillField')
+const PipelineStageField = lazyComponent(() => import('./components/fields/PipelineStageField.vue'), 'PipelineStageField')
 const BulkChangeFieldModal = lazyComponent(() => import('./modals/BulkChangeFieldModal.vue'), 'BulkChangeFieldModal')
 const BulkFillFromKvkModal = lazyComponent(() => import('./modals/BulkFillFromKvkModal.vue'), 'BulkFillFromKvkModal')
 const ContactCaptureModal = lazyComponent(() => import('./modals/ContactCaptureModal.vue'), 'ContactCaptureModal')
@@ -1516,6 +1517,14 @@ const registry = {
 		appliesTo: ['ticket.agent_skill'],
 		propsSchema: null,
 		_note: 'The skill a ticket needs, picked from the active skills by title.',
+	},
+
+	PipelineStageField: {
+		kind: 'form-field',
+		component: PipelineStageField,
+		appliesTo: ['ticket.stage'],
+		propsSchema: null,
+		_note: 'A ticket stage picked by name from the chosen pipeline\'s stages; writes stageOrder beside it.',
 	},
 
 	RequestCreateDialog: {
