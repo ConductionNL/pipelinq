@@ -16,6 +16,6 @@
 
 ## 3. Tests and checks
 
-- [ ] 3.1 e2e spec from the scenarios: written, runs in nightly (not run here)
+- [x] 3.1 e2e spec from the scenarios: 2/2 green live on PostgreSQL (4/4 with --repeat-each=2; on sqlite the save hits 'database is locked', a sandbox artefact), live lane
   - Files: tests/e2e/spec-coverage/edit-ticket-selects-in-words.spec.ts
-- [ ] 3.2 Live check against board PqEditTicket (live lane)
+- [x] 3.2 Live check against board PqEditTicket (live lane), on the simple structure: Categorie and Benodigde vaardigheid ('Required skill') are selects by their words. Found live: the select drew its own label under the form's (two labels) and sat narrower than its column; fixed

@@ -11,15 +11,21 @@
 			v-if="options.length > 0"
 			:modelValue="selected"
 			:options="options"
+			:inputId="inputId"
 			:inputLabel="label"
+			:ariaLabelCombobox="label"
+			:labelOutside="labelOutside"
 			label="label"
 			:disabled="disabled"
 			:clearable="true"
 			@update:modelValue="(option) => $emit('update:modelValue', option ? option.value : '')" />
 		<NcTextField
 			v-else
+			:id="inputId"
 			:modelValue="modelValue || ''"
 			:label="label"
+			:aria-label="label"
+			:labelOutside="labelOutside"
 			:disabled="disabled"
 			:error="error !== ''"
 			:helperText="error"
@@ -52,6 +58,10 @@ export default {
 		error: { type: String, default: '' },
 		/** Whether the field is read-only. */
 		disabled: { type: Boolean, default: false },
+		/** The id of the input, for a label the form draws outside it. */
+		inputId: { type: String, default: undefined },
+		/** Whether the form draws the label outside (board look); the control then draws none. */
+		labelOutside: { type: Boolean, default: false },
 	},
 
 	emits: ['update:modelValue'],
@@ -79,3 +89,18 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* Lay the control out as the form's own selects are (CnFormDialog's
+   select wrapper): full width of its column, no extra offset. */
+.option-list-field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.option-list-field :deep(.v-select.select) {
+	width: 100%;
+	margin: 0;
+}
+</style>

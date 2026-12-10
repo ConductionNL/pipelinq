@@ -71,8 +71,35 @@ async function make(page: Page, schema: string, body: Record<string, unknown>): 
 	return id
 }
 
+/**
+ * Serve the app pages on the simple structure, the default a customer gets
+ * (board PqEditTicket is drawn on it). ci-seed puts the instance on the full
+ * structure, whose ticket page keeps the generic schema form, so the run
+ * rewrites the served initial state instead of changing the setting, the way
+ * simple-structure-menu.spec.ts does.
+ */
+async function onSimpleStructure(page: Page): Promise<void> {
+	await page.route(/\/apps\/pipelinq(\/|$)/, async (route) => {
+		if (route.request().resourceType() !== 'document') {
+			await route.fallback()
+			return
+		}
+		const response = await route.fetch()
+		let body = await response.text()
+		for (const [key, value] of Object.entries({ menu_structure: 'simple', menu_modules: '' })) {
+			const input = new RegExp(`(<input[^>]*id="initial-state-pipelinq-${key}"[^>]*value=")[^"]*(")`)
+			if (!input.test(body)) {
+				throw new Error(`The served page carries no initial state "${key}".`)
+			}
+			body = body.replace(input, `$1${Buffer.from(JSON.stringify(value)).toString('base64')}$2`)
+		}
+		await route.fulfill({ response, body })
+	})
+}
+
 /** Open Edit ticket on a ticket's page. */
 async function openEdit(page: Page, ticketId: string): Promise<void> {
+	await onSimpleStructure(page)
 	await gotoAppRoute(page, `/tickets/${ticketId}`)
 	await page.getByRole('button', { name: /^(Edit|Bewerken)$/ }).first().click()
 	await expect(page.getByRole('dialog')).toBeVisible({ timeout: 20000 })
@@ -89,7 +116,9 @@ test('Edit ticket picks the category by name and stores its key', async ({ page 
 	await openEdit(page, ticketId)
 	const category = page.getByRole('dialog').getByRole('combobox', { name: /^(Category|Categorie)/ })
 	await category.fill(name)
-	await page.getByRole('option', { name }).click()
+	// NcSelect splits a long label over two spans for its middle ellipsis, so
+	// the option's accessible name is not the category name; its title is.
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
 	await page.getByRole('dialog').getByRole('button', { name: /^(Save|Opslaan|Save changes|Wijzigingen opslaan)$/ }).click()
 
 	await expect.poll(async () => (await api(page, 'GET', `${OR}/ticket/${ticketId}`)).json?.category, { timeout: 20000 }).toBe(key)
@@ -105,5 +134,5 @@ test('Edit ticket offers the active skills by title', async ({ page }) => {
 	await openEdit(page, ticketId)
 	const skill = page.getByRole('dialog').getByRole('combobox', { name: /^(Required skill|Benodigde vaardigheid)/ })
 	await skill.fill(title)
-	await expect(page.getByRole('option', { name: title })).toBeVisible()
+	await expect(page.getByRole('option').filter({ has: page.locator(`[title="${title}"]`) })).toBeVisible()
 })
