@@ -36,7 +36,7 @@ const TERM_TOKEN = /^@today\+(\d+)wd$/
  *
  * @param {string} value A stored deadline value, e.g. `@today+2wd`.
  * @return {string} The days ('' when the value is no term).
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
+ * @spec openspec/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
  */
 export function termDays(value) {
 	const match = TERM_TOKEN.exec(String(value ?? ''))
@@ -49,7 +49,7 @@ export function termDays(value) {
  *
  * @param {string} days The working days as typed.
  * @return {string} The value, e.g. `@today+2wd`.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
+ * @spec openspec/specs/callback-management/spec.md#requirement-a-task-template-sets-a-term-in-working-days-req-tta-003
  */
 export function termValue(days) {
 	return `@today+${Number(days)}wd`
@@ -91,7 +91,7 @@ export const templateToSave = kind.templateToSave
  *
  * @param {object} template A stored template.
  * @return {Array<{field: string, value: string}>} The filled fields, in board order.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export function fillsOf(template) {
 	const values = valuesOf(formOf(template))
@@ -111,7 +111,7 @@ export const USE_DAYS = 30
  * @param {string} id The template's id.
  * @param {Date} [now] Today.
  * @return {{url: string, params: object}} The request.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
  */
 export function usesRequest(id, now = new Date()) {
 	const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - USE_DAYS)
@@ -133,7 +133,7 @@ export function usesRequest(id, now = new Date()) {
  *
  * @param {object} template A stored template.
  * @return {string} The key.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
  */
 export function usesKey(template) {
 	return String(template?.id ?? template?.uuid ?? '')
@@ -144,7 +144,7 @@ export function usesKey(template) {
  *
  * @param {object} data The answer.
  * @return {number|null} The count.
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+ * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
  */
 export function usesOf(data) {
 	const total = Number(data?.total)

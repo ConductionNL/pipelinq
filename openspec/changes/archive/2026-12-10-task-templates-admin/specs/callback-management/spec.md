@@ -54,7 +54,7 @@ A task template MAY set a term: a whole number of working days from 1 to 365 (bo
 
 ### Requirement: The task templates say how often they were used (REQ-TTA-004)
 
-A task SHALL remember the template it was started from in `recordTemplate`, a crmTask property hidden on forms and pages and marked `x-openregister-record-template`, which nextcloud-vue's create dialog fills with the picked template's id (form-dialog "A record remembers the template it started from"). The Taaksjablonen table SHALL carry a column "Used, 30 days" (board: Gebruikt, 30 dagen) with the number of tasks started from each template whose creation lies in the last 30 days, counted by OpenRegister (the crmTask list filtered on `recordTemplate` and `@self[created][gte]`, its total). A template used 0 times SHALL read "0 times, still needed?". A count that cannot be read SHALL leave the cell empty.
+A task SHALL remember the template it was started from in `recordTemplate`, a crmTask property hidden on forms and pages and marked `x-openregister-record-template`, which nextcloud-vue's create dialog fills with the picked template's id, OpenRegister's numeric `id` and not its uuid, so the count filters on that id (form-dialog "A record remembers the template it started from"). The Taaksjablonen table SHALL carry a column "Used, 30 days" (board: Gebruikt, 30 dagen) with the number of tasks started from each template whose creation lies in the last 30 days, counted by OpenRegister (the crmTask list filtered on `recordTemplate` and `@self[created][gte]`, its total). A template used 0 times SHALL read "0 times, still needed?". A count that cannot be read SHALL leave the cell empty.
 
 #### Scenario: A template nobody used
 

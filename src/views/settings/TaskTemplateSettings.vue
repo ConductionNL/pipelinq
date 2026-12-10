@@ -38,7 +38,7 @@ import {
  * OpenRegister record template of pipelinq's crmTask, saved public; the Tasks
  * page's create dialog offers them.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export default {
 	name: 'TaskTemplateSettings',
@@ -52,7 +52,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The board's Vult in column.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		cells() {
 			return [
@@ -65,7 +65,7 @@ export default {
 		 * The fields a task template fills, with their words and choices.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		fields() {
 			const labels = {
@@ -83,7 +83,7 @@ export default {
 	/**
 	 * Read the Nextcloud groups for the group select when the section opens.
 	 *
-	 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+	 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 	 */
 	mounted() {
 		this.loadGroups()
@@ -94,7 +94,7 @@ export default {
 		 * Read the Nextcloud groups. A failed read leaves a group as its id.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		async loadGroups() {
 			try {
@@ -112,7 +112,7 @@ export default {
 		 *
 		 * @param {Array<object>} templates The templates the section read.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+		 * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
 		 */
 		async loadUses(templates) {
 			const now = new Date()
@@ -136,7 +136,7 @@ export default {
 		 *
 		 * @param {object} template A stored template.
 		 * @return {string}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+		 * @spec openspec/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
 		 */
 		usedText(template) {
 			const count = this.uses[usesKey(template)]
@@ -152,7 +152,7 @@ export default {
 		/**
 		 * @param {string} type A task type.
 		 * @return {string} Its label in the reader's language.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		typeLabel(type) {
 			const labels = {
@@ -166,7 +166,7 @@ export default {
 		/**
 		 * @param {string} priority A priority.
 		 * @return {string} Its label in the reader's language.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		priorityLabel(priority) {
 			const labels = {
@@ -182,7 +182,7 @@ export default {
 		 *
 		 * @param {object} template A stored template.
 		 * @return {string}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		fillsText(template) {
 			const words = fillsOf(template).map(({ field, value }) => {
@@ -208,7 +208,7 @@ export default {
 		/**
 		 * @param {string} name A template's name.
 		 * @return {string} The delete question.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		deleteQuestion(name) {
 			return t('pipelinq', 'Delete template "{name}"? Agents are no longer offered it when they create a task.', { name })
@@ -217,7 +217,7 @@ export default {
 		/**
 		 * @param {string} problem A task template problem as the checks name it.
 		 * @return {string} The problem in the reader's language.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		problemText(problem) {
 			const texts = {
