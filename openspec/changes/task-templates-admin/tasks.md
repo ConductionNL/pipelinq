@@ -29,7 +29,7 @@
   - nextcloud-vue#3444: a template value `@today±Nd` / `@today±Nwd` becomes a date on a date/datetime field when picked (OpenRegister needs nothing: record template `values` is free JSON)
   - Files: src/services/recordTemplateAdmin.js (toForm/toValue/pattern per field), src/services/taskTemplateAdmin.js (deadline as term), src/views/settings/TaskTemplateSettings.vue, l10n/source/en.json, l10n/source/nl.json (+ generated l10n/nl.js)
   - Test: tests/vitest/taskTemplateAdmin.spec.js, tests/vitest/taskTemplateSettings.spec.js
-  - Ticked once pipelinq runs on a nextcloud-vue -dev release that carries #3444 (an older one would put the literal token in the deadline field)
+  - pipelinq pins @conduction/nextcloud-vue 2.312.0-dev.101 (carries #3444; exact pin, a caret range resolves to the older stable 2.312.2). Live check of the filled deadline is done with 4.2's
 - [ ] 4.2 "Gebruikt, 30 dagen" and the "0 keer, nog nodig?" label: the create dialog records which template a record started from (nextcloud-vue + OpenRegister), pipelinq counts per template
   - Spec ref: specs/callback-management/spec.md (REQ-TTA-004)
   - nextcloud-vue#3445: a property marked `x-openregister-record-template` receives the picked template's id (OpenRegister needs nothing: the count is a crmTask list search)
