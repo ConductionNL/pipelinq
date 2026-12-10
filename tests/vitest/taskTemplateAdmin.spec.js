@@ -25,6 +25,9 @@ const {
 	templatesUrl,
 	termDays,
 	termValue,
+	usesKey,
+	usesOf,
+	usesRequest,
 	valuesOf,
 } = await import('../../src/services/taskTemplateAdmin.js')
 
@@ -113,6 +116,21 @@ describe('taskTemplateAdmin', () => {
 			expect(templateProblem({ ...formOf(VERGUNNING), deadline: bad })).toBe('The term is a whole number of working days from 1 to 365.')
 		}
 		expect(templateProblem({ ...formOf(null), name: 'Alleen termijn', deadline: '2' })).toBe('')
+	})
+
+	it('counts the tasks started from a template in the last 30 days', () => {
+		expect(usesRequest('a1', new Date(2026, 11, 10, 15, 0))).toEqual({
+			url: '/apps/openregister/api/objects/pipelinq/crmTask',
+			params: { recordTemplate: 'a1', '@self[created][gte]': '2026-11-10', _limit: 1 },
+		})
+		// nextcloud-vue writes the template's numeric id, so the count keys on it.
+		expect(usesKey({ id: 10, uuid: 'u' })).toBe('10')
+		expect(usesKey({ uuid: 'u' })).toBe('u')
+		expect(usesKey(null)).toBe('')
+		expect(usesOf({ total: 4, results: [{}] })).toBe(4)
+		expect(usesOf({ total: 0, results: [] })).toBe(0)
+		expect(usesOf({ results: [] })).toBeNull()
+		expect(usesOf(null)).toBeNull()
 	})
 
 	it('keeps only the fields a form fills', () => {

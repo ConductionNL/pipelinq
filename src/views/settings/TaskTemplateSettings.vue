@@ -13,7 +13,8 @@
 		:cells="cells"
 		:deleteQuestion="deleteQuestion"
 		:translateProblem="problemText"
-		testidPrefix="task-template" />
+		testidPrefix="task-template"
+		@loaded="loadUses" />
 </template>
 
 <script>
@@ -27,6 +28,9 @@ import {
 	TASK_TEMPLATE_SOURCE,
 	TASK_TYPES,
 	termDays,
+	usesKey,
+	usesOf,
+	usesRequest,
 } from '../../services/taskTemplateAdmin.js'
 
 /**
@@ -41,7 +45,8 @@ export default {
 	components: { RecordTemplateSection },
 
 	data() {
-		return { source: TASK_TEMPLATE_SOURCE, groups: [] }
+		// uses: tasks started from each template in the last 30 days, by template id.
+		return { source: TASK_TEMPLATE_SOURCE, groups: [], uses: {} }
 	},
 
 	computed: {
@@ -50,7 +55,10 @@ export default {
 		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		cells() {
-			return [{ id: 'fills', label: t('pipelinq', 'Fills in'), text: this.fillsText }]
+			return [
+				{ id: 'fills', label: t('pipelinq', 'Fills in'), text: this.fillsText },
+				{ id: 'used', label: t('pipelinq', 'Used, 30 days'), text: this.usedText },
+			]
 		},
 
 		/**
@@ -96,6 +104,49 @@ export default {
 			} catch {
 				this.groups = []
 			}
+		},
+
+		/**
+		 * Count, per template, the tasks started from it in the last 30 days.
+		 * A failed count leaves the cell empty.
+		 *
+		 * @param {Array<object>} templates The templates the section read.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+		 */
+		async loadUses(templates) {
+			const now = new Date()
+			const counts = await Promise.all(templates.map(async (template) => {
+				const id = usesKey(template)
+				const { url, params } = usesRequest(id, now)
+				try {
+					const { data } = await axios.get(url, { params })
+					return [id, usesOf(data)]
+				} catch {
+					return [id, null]
+				}
+			}))
+			this.uses = Object.fromEntries(counts)
+		},
+
+		/**
+		 * How often a template was used in the last 30 days, in words (board
+		 * column Gebruikt, 30 dagen); a template nobody used asks whether it is
+		 * still needed.
+		 *
+		 * @param {object} template A stored template.
+		 * @return {string}
+		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-the-task-templates-say-how-often-they-were-used-req-tta-004
+		 */
+		usedText(template) {
+			const count = this.uses[usesKey(template)]
+			if (count === undefined || count === null) {
+				return ''
+			}
+			if (count === 0) {
+				return t('pipelinq', '0 times, still needed?')
+			}
+			return n('pipelinq', '%n time', '%n times', count)
 		},
 
 		/**

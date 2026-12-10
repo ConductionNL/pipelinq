@@ -150,7 +150,8 @@ export default {
 		source: { type: Object, required: true },
 		/**
 		 * The fields a template fills: `{key, label, options?, testid?, max?,
-		 * tooLong?, allowed?, notAllowed?}`; with options a select, else text.
+		 * tooLong?, allowed?, notAllowed?, pattern?, invalid?, toForm?, toValue?}`;
+		 * with options a select, else text.
 		 */
 		fields: { type: Array, required: true },
 		/**
@@ -167,6 +168,8 @@ export default {
 		/** The start of every data-testid in the section. */
 		testidPrefix: { type: String, default: 'record-template' },
 	},
+
+	emits: ['loaded'],
 
 	data() {
 		// What OpenRegister answered, the form, and its state.
@@ -227,6 +230,8 @@ export default {
 			try {
 				const { data } = await axios.get(records.templatesUrl(), { params: { register: this.source.register, schema: this.source.schema } })
 				this.templates = records.templatesOf(data, this.source)
+				/** @event loaded The templates as read, so a kind can add what it counts per template. */
+				this.$emit('loaded', this.templates)
 			} catch {
 				this.error = t('pipelinq', 'The templates could not be read.')
 			} finally {

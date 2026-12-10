@@ -155,6 +155,31 @@ describe('TaskTemplateSettings', () => {
 		expect(w.vm.fillsText({ values: { deadline: '@today+2wd', priority: 'high' } })).toBe('priority High · term 2 working days')
 	})
 
+	it('says how often each template was used in the last 30 days', async () => {
+		http.get.mockImplementation((url, config) => {
+			if (url.includes('cloud/groups')) {
+				return Promise.resolve({ data: { ocs: { data: { groups: GROUPS } } } })
+			}
+			if (url.includes('/api/objects/pipelinq/crmTask')) {
+				if (config.params.recordTemplate === 'b2') {
+					return Promise.reject(new Error('down'))
+				}
+				return Promise.resolve({ data: { total: config.params.recordTemplate === 'a1' ? 0 : 3 } })
+			}
+			return Promise.resolve({ data: { results: [...TEMPLATES, { ...TEMPLATES[0], id: 77, uuid: 'e5', name: 'Zelden' }], total: 4 } })
+		})
+		const w = await mountIt()
+		const objectCalls = http.get.mock.calls.filter(([url]) => url.includes('/api/objects/'))
+		expect(objectCalls.map(([, config]) => config.params.recordTemplate).sort()).toEqual(['77', 'a1', 'b2'])
+		expect(objectCalls[0][1].params._limit).toBe(1)
+		expect(objectCalls[0][1].params['@self[created][gte]']).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+		const rows = w.findAll('tbody tr')
+		expect(w.find('thead').text()).toContain('Used, 30 days')
+		expect(rows[0].text()).toContain('0 times, still needed?')
+		expect(rows[2].text()).toContain('3 times')
+		expect(w.vm.usedText({ uuid: 'b2' })).toBe('')
+	})
+
 	it('names a problem and does not save', async () => {
 		const w = await mountIt()
 		await w.find('[data-testid="task-template-name"]').setValue('Leeg sjabloon')
