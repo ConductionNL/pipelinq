@@ -5377,8 +5377,9 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"DELETE /api/notes/single/{noteId} as admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"pm.test(\"DELETE /api/notes/single/{noteId} as admin answers 403 for a made-up note\", function () {",
+									"    pm.response.to.have.status(403);",
+									"    pm.expect(pm.response.json().error).to.include(\"note not found\");",
 									"});"
 								]
 							}
