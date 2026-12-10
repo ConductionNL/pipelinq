@@ -150,8 +150,8 @@ function workingDaysAhead(days: number, from = new Date()): string {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-// @e2e callback-management::a-template-sets-a-term-in-working-days
-// @e2e callback-management::the-admin-page-counts-the-tasks-started-from-a-template
+// @e2e callback-management::a-callback-within-two-working-days
+// @e2e callback-management::a-template-in-use
 test('a template term fills the deadline, and the task it starts is counted', async ({ page }) => {
 	await gotoAppRoute(page, '/')
 	const name = `Terugbellen binnen termijn ${stamp}`

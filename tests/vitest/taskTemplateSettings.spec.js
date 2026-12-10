@@ -7,7 +7,7 @@
  * task-templates-admin): the templates and what they fill in, in words, add
  * and edit as public crmTask record templates, and a delete that asks first.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

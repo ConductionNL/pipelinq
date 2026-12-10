@@ -6,7 +6,7 @@
  * (task-templates-admin): which rows are task templates, the form and its
  * problems, the body OpenRegister keeps, and what a template fills in.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 
 import { describe, expect, it, vi } from 'vitest'
