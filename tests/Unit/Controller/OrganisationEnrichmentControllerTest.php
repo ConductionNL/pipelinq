@@ -103,4 +103,26 @@ class OrganisationEnrichmentControllerTest extends TestCase {
 
 		$this->assertSame(['proposals' => [], 'notFound' => []], $response->getData());
 	}//end testTheSelectionReachesTheService()
+
+	/**
+	 * The accepted changes reach the service and its answer is returned; no list is a 400.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\OrganisationEnrichmentController
+	 * @uses   \OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck
+	 *
+	 * @return void
+	 */
+	public function testApplyWritesTheAcceptedChanges(): void {
+		$changes = [['clientId' => 'c1', 'field' => 'website', 'value' => 'https://acme.example']];
+		$service = $this->createMock(OrganisationEnrichmentService::class);
+		$service->expects($this->once())->method('apply')->with($changes)->willReturn(['updated' => 1]);
+
+		$response = $this->controller(service: $service, privileged: true, param: $changes)->apply();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['updated' => 1], $response->getData());
+
+		$refused = $this->controller(service: $this->createMock(OrganisationEnrichmentService::class), privileged: true, param: 'c1')->apply();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
+		$this->assertSame(['error' => 'No changes to write'], $refused->getData());
+	}//end testApplyWritesTheAcceptedChanges()
 }//end class

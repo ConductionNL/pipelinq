@@ -338,4 +338,36 @@ class CampaignAttributionServiceTest extends TestCase {
 			$service->closeFor(lead: ['status' => 'open', 'client' => 'client-2'], from: '', to: '')
 		);
 	}//end testEveryCloseIsExact()
+
+	/**
+	 * A touchpoint's lead outside the campaign tag is still read; an anonymous
+	 * touchpoint attributes nothing; a missing client falls back to the won lead.
+	 *
+	 * @return void
+	 */
+	public function testUntaggedLeadsAnonymousTouchpointsAndMissingClients(): void {
+		$service = $this->build(
+			seed: [
+				'touchpoint' => [
+					['uuid' => 'tp-1', 'campaignId' => 'camp-1', 'leadId' => '', 'kind' => 'visit', 'channel' => 'web', 'occurredAt' => '2026-10-14T10:00:00+00:00'],
+					['uuid' => 'tp-2', 'campaignId' => 'camp-1', 'leadId' => 'lead-2', 'kind' => 'submit', 'channel' => 'email',
+						'occurredAt' => '2026-10-15T10:00:00+00:00',
+					],
+					['uuid' => 'tp-3', 'campaignId' => 'camp-1', 'leadId' => 'lead-ghost', 'kind' => 'submit', 'channel' => 'email',
+						'occurredAt' => '2026-10-16T10:00:00+00:00',
+					],
+				],
+				'lead' => [['uuid' => 'lead-2', 'status' => 'won', 'value' => 700, 'client' => 'client-gone']],
+			],
+			shillinq: true
+		);
+
+		$record = $service->forCampaign(campaignId: 'camp-1');
+
+		$this->assertCount(1, $record['leads']);
+		$this->assertSame('won_lead', $record['leads'][0]['basis']);
+		$this->assertSame(700.0, $record['leads'][0]['value']);
+		$this->assertSame(['tp-2' => 700.0], $record['models']['first']['byTouchpoint']);
+		$this->assertSame(['tp-2' => 700.0], $record['models']['linear']['byTouchpoint']);
+	}//end testUntaggedLeadsAnonymousTouchpointsAndMissingClients()
 }//end class

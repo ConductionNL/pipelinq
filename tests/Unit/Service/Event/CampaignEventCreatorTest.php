@@ -249,4 +249,65 @@ class CampaignEventCreatorTest extends TestCase
         $this->assertFalse($this->creator(campaign: null)->campaignExists(campaignId: 'camp-1'));
 
     }//end testTheCampaignIsReadAsTheCaller()
+
+    /**
+     * An online event without a join link carries no place; an integer seat count is taken as
+     * typed; a non-scalar flag reads as no.
+     *
+     * @return void
+     */
+    public function testOnlineWithoutALinkAndAnIntegerCapacity(): void
+    {
+        $payload = $this->creator()->payload(
+            campaignId: 'camp-1',
+            input: [
+                'title'    => 'Webinar',
+                'startAt'  => '2026-11-12T14:00:00+00:00',
+                'online'   => true,
+                'joinUrl'  => '  ',
+                'capacity' => 40,
+                'openNow'  => ['yes'],
+            ]
+        );
+
+        $this->assertTrue(condition: $payload['online']);
+        $this->assertSame(expected: 40, actual: $payload['capacity']);
+        $this->assertSame(expected: 'draft', actual: $payload['signupStatus']);
+        $this->assertArrayNotHasKey(key: 'joinUrl', array: $payload);
+        $this->assertArrayNotHasKey(key: 'venue', array: $payload);
+    }//end testOnlineWithoutALinkAndAnIntegerCapacity()
+
+    /**
+     * A title that is not text counts as no title.
+     *
+     * @return void
+     */
+    public function testATitleThatIsNotTextIsRefused(): void
+    {
+        $this->expectException(exception: InvalidArgumentException::class);
+        $this->expectExceptionMessage(message: 'Give the event a title.');
+
+        $this->creator()->payload(campaignId: 'camp-1', input: ['title' => ['Webinar'], 'startAt' => '2026-11-12T14:00']);
+    }//end testATitleThatIsNotTextIsRefused()
+
+    /**
+     * When Nextcloud cannot name the caller's zone a local time is read as UTC.
+     *
+     * @return void
+     */
+    public function testALocalTimeFallsBackToUtcWithoutAZone(): void
+    {
+        $zone = $this->createMock(originalClassName: IDateTimeZone::class);
+        $zone->method('getTimeZone')->willThrowException(new \RuntimeException('no zone'));
+        $creator = new CampaignEventCreator(
+            objectService: $this->createMock(originalClassName: ObjectServiceInterface::class),
+            reader: $this->createMock(originalClassName: CallerObjectReaderInterface::class),
+            appConfig: $this->createMock(originalClassName: IAppConfig::class),
+            timeZone: $zone
+        );
+
+        $payload = $creator->payload(campaignId: 'camp-1', input: ['title' => 'Webinar', 'startAt' => '2026-11-12T14:00']);
+
+        $this->assertSame(expected: '2026-11-12T14:00:00+00:00', actual: $payload['startAt']);
+    }//end testALocalTimeFallsBackToUtcWithoutAZone()
 }//end class

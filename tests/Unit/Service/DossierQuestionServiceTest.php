@@ -406,4 +406,59 @@ class DossierQuestionServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
 	}//end testAFailedSaveThrows()
+
+	/**
+	 * An empty organisation leaves the active one, odd items are skipped, an
+	 * item with nothing but a publication id is titled by that id, a
+	 * publication whose read throws is logged and unlinked, and a save that
+	 * returns no id answers an empty id.
+	 *
+	 * @covers \OCA\Pipelinq\Service\DossierQuestionService
+	 *
+	 * @return void
+	 */
+	public function testEdgeItemsUnreadablePublicationsAndAnIdlessSave(): void {
+		$dossier = self::dossier();
+		$dossier['items'] = ['junk', ['publication' => 'p-boom']];
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn($dossier);
+		$entity->method('getOrganisation')->willReturn('');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function (int|string $id) use ($entity): ObjectEntityInterface {
+				if ($id === 'p-boom') {
+					throw new RuntimeException('kapot');
+				}
+
+				return $entity;
+			}
+		);
+		$saved = [];
+		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets->method('save')->willReturnCallback(
+			static function (string $schemaKey, array $data, ?string $id = null, ?string $organisation = null) use (&$saved): array {
+				$saved[] = ['data' => $data, 'organisation' => $organisation];
+				return ['status' => 'new', 'id' => '', '@self' => ['id' => 42]];
+			}
+		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-09-30T10:00:00+00:00'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with(
+			'Pipelinq: dossier object not readable',
+			['schema' => 'publication', 'reason' => 'kapot']
+		);
+
+		$service = new DossierQuestionService(
+			tickets: $tickets,
+			objectService: $objects,
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			time: $time,
+			logger: $logger
+		);
+
+		$this->assertSame(['id' => '', 'status' => 'new'], $service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag'));
+		$this->assertNull($saved[0]['organisation']);
+		$this->assertSame([['title' => 'p-boom', 'url' => '']], $saved[0]['data']['subjectReference']['items']);
+	}//end testEdgeItemsUnreadablePublicationsAndAnIdlessSave()
 }//end class

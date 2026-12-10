@@ -383,4 +383,33 @@ class ContactDataBuilderTest extends TestCase {
 			actual: $result['socialProfiles']
 		);
 	}//end testSocialProfileEdgeCasesAreExact()
+
+	/**
+	 * A single `{type, value}` pair is one entry, and blank entries are skipped so the
+	 * first real one is primary.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ContactDataBuilder
+	 *
+	 * @return void
+	 */
+	public function testASinglePairIsOneEntryAndBlankEntriesAreSkipped(): void {
+		$result = $this->builder->buildClientImportData(
+			[
+				'FN' => 'John Doe',
+				'EMAIL' => ['type' => 'WORK', 'value' => 'john@work.example'],
+				'TEL' => ['', ['type' => 'CELL', 'value' => ''], '+31611111111'],
+			],
+			'uid-pair'
+		);
+
+		$this->assertSame(
+			expected: [['kind' => 'work', 'value' => 'john@work.example', 'primary' => true, 'verified' => false]],
+			actual: $result['emails']
+		);
+		$this->assertSame(
+			expected: [['kind' => 'other', 'value' => '+31611111111', 'primary' => true, 'verified' => false]],
+			actual: $result['phones']
+		);
+		$this->assertSame(expected: '+31611111111', actual: $result['phone']);
+	}//end testASinglePairIsOneEntryAndBlankEntriesAreSkipped()
 }//end class

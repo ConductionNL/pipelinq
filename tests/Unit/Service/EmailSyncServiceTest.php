@@ -107,6 +107,17 @@ class EmailSyncServiceTest extends TestCase {
 	}//end testGetSyncAccountsReturnsStoredIds()
 
 	/**
+	 * A stored value that is no JSON list reads as no accounts.
+	 *
+	 * @return void
+	 */
+	public function testGetSyncAccountsReturnsEmptyForAnUnreadableValue(): void {
+		$this->config->method('getUserValue')->willReturn('not json');
+
+		$this->assertSame([], $this->service->getSyncAccounts(userId: 'user1'));
+	}//end testGetSyncAccountsReturnsEmptyForAnUnreadableValue()
+
+	/**
 	 * Test getSyncAccounts returns empty array when no accounts stored.
 	 *
 	 * @return void

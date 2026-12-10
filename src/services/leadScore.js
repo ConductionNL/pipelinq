@@ -112,7 +112,7 @@ export const CRITERION_DEFINITIONS = [
  * qualified from 60. Mirrors LeadScoreCriteria::defaults().
  *
  * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function defaultCriteriaSet() {
 	const points = { value: 10, largeValue: 20, client: 15, source: 15, closeDateSoon: 10, priority: 10, longDescription: 5 }
@@ -134,7 +134,7 @@ export function defaultCriteriaSet() {
  *
  * @param {(string|object|null|undefined)} stored The stored set.
  * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function criteriaSetFrom(stored) {
 	let data = stored
@@ -182,7 +182,7 @@ function isWholeUpTo(value, max) {
  *
  * @param {{criteria: Array<{id: string, enabled: boolean, points: (string|number)}>, valueThreshold: (string|number), qualifiedFrom: (string|number)}} form The form.
  * @return {{valueThreshold: string, qualifiedFrom: string, first: string}}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function criteriaSetProblems(form) {
 	let criteria = ''
@@ -204,7 +204,7 @@ export function criteriaSetProblems(form) {
  *
  * @param {{criteria: Array<{id: string, enabled: boolean, points: (string|number)}>, valueThreshold: (string|number), qualifiedFrom: (string|number)}} form The form.
  * @return {{criteria: Array<{id: string, enabled: boolean, points: number}>, valueThreshold: number, qualifiedFrom: number}}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+ * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function criteriaSetToSave(form) {
 	return {
@@ -220,7 +220,7 @@ export function criteriaSetToSave(form) {
  *
  * @param {object} [set] A criteria set; the defaults when left out.
  * @return {Array<{id: string, label: string, points: number, test: function(object, object, number): boolean}>}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 export function scoreCriteria(set = defaultCriteriaSet()) {
 	const byId = Object.fromEntries(set.criteria.map((c) => [c.id, c]))
@@ -279,7 +279,7 @@ export function scoreBand(value) {
  * @param {object} [set] The criteria set in force; the defaults when left out.
  * @param {number} [now] The current time in milliseconds.
  * @return {{matched: Array<{id: string, label: string, points: number}>, total: number}}
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 export function explainScore(lead, set = defaultCriteriaSet(), now = Date.now()) {
 	const matched = scoreCriteria(set)

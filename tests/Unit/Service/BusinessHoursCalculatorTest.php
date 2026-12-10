@@ -187,4 +187,45 @@ class BusinessHoursCalculatorTest extends TestCase {
 		$this->assertSame('09:00', $window['start']);
 		$this->assertSame('17:00', $window['end']);
 	}//end testBusinessHoursWindowDefaults()
+
+	/**
+	 * A malformed configured window falls back to 09:00-17:00.
+	 *
+	 * @covers \OCA\Pipelinq\Service\BusinessHoursCalculator
+	 *
+	 * @return void
+	 */
+	public function testMalformedBusinessHoursWindowFallsBackToDefaults(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnMap([
+			['pipelinq', 'sla_business_hours_start', '09:00', '8am'],
+			['pipelinq', 'sla_business_hours_end', '17:00', '5:30'],
+		]);
+		$calc = new BusinessHoursCalculator($this->holidays, $appConfig, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(['start' => '09:00', 'end' => '17:00'], $calc->getBusinessHoursWindow());
+	}//end testMalformedBusinessHoursWindowFallsBackToDefaults()
+
+	/**
+	 * When no day within a year is open, the search for an opening gives up and the
+	 * working-day walk runs to its five-year bound instead of looping forever.
+	 *
+	 * @covers \OCA\Pipelinq\Service\BusinessHoursCalculator
+	 * @uses   \OCA\Pipelinq\Service\BusinessCalendar
+	 *
+	 * @return void
+	 */
+	public function testACalendarWithNoOpenDayStopsAtItsBound(): void {
+		$holidays = $this->createMock(HolidayCalendarService::class);
+		$holidays->method('isHoliday')->willReturn(true);
+		$calc  = new BusinessHoursCalculator($holidays, $this->appConfig, $this->createMock(LoggerInterface::class));
+		$start = new DateTimeImmutable('2026-05-12T10:00:00Z');
+
+		$end = $calc->addDuration(BusinessHoursCalculator::CALENDAR_BUSINESS, $start, new DateInterval('P1D'), 'nl');
+
+		$this->assertSame(
+			$start->modify('+' . (365 * 5) . ' days')->format(DateTimeImmutable::ATOM),
+			$end->format(DateTimeImmutable::ATOM)
+		);
+	}//end testACalendarWithNoOpenDayStopsAtItsBound()
 }//end class

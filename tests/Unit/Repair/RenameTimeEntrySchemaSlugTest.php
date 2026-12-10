@@ -304,4 +304,12 @@ final class RenameTimeEntrySchemaSlugTest extends TestCase {
 		return $calls;
 	}//end recordOutcome()
 
+	/**
+	 * The step names itself for the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$this->assertSame('Namespace the pipelinq time-entry schema slug', $this->step->getName());
+	}//end testTheStepNamesItself()
 }//end class

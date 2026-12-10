@@ -124,6 +124,20 @@ class MyWorkControllerTest extends TestCase {
 	}//end testReturnsTheSessionUsersWeek()
 
 	/**
+	 * Without a scope parameter the session user's own week is asked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyScopeMeansMine(): void {
+		$this->service->expects($this->once())->method('getWeekStats')
+			->with('pieter', 'mine')->willReturn(['answered' => 1]);
+
+		$response = $this->controller(uid: 'pieter', scope: '')->weekStats();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testAnEmptyScopeMeansMine()
+
+	/**
 	 * Without a session the service is not asked.
 	 *
 	 * @return void

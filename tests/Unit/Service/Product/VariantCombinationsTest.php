@@ -100,6 +100,7 @@ class VariantCombinationsTest extends TestCase {
 
 		$this->assertNull(actual: $check->duplicateSku(variants: [['sku' => 'WS-S'], ['sku' => 'WS-M'], ['sku' => ''], []]));
 		$this->assertSame(expected: 'WS-S', actual: $check->duplicateSku(variants: [['sku' => 'WS-S'], ['sku' => 'ws-s ']]));
+		$this->assertSame(expected: 'WS-M', actual: $check->duplicateSku(variants: ['WS-M', ['sku' => 'WS-M'], null, ['sku' => 'WS-M']]));
 	}//end testTheSameCodeTwiceIsNamed()
 
 	/**

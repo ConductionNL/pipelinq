@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingsMapBuilder.
+ *
+ * @covers \OCA\Pipelinq\Service\SettingsMapBuilder
  */
 class SettingsMapBuilderTest extends TestCase {
 	/**
@@ -156,4 +158,36 @@ class SettingsMapBuilderTest extends TestCase {
 	public function testFindDefaultViewIdEmptyReturnsNull(): void {
 		$this->assertNull($this->builder->findDefaultViewId([]));
 	}//end testFindDefaultViewIdEmptyReturnsNull()
+
+	/**
+	 * Non-normalizable entries are skipped and JsonSerializable entities are read.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayEntriesAreSkippedAndEntitiesSerialized(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The serialized entity.
+			 *
+			 * @return array<string, string>
+			 */
+			public function jsonSerialize(): array {
+				return ['slug' => 'pipelinq', 'id' => 'reg-9', 'isDefault' => true];
+			}//end jsonSerialize()
+		};
+
+		$this->assertSame(['pipelinq' => 'reg-9'], $this->builder->buildSchemaSlugMap(['junk', 42, $entity]));
+		$this->assertSame('reg-9', $this->builder->findRegisterIdBySlug(['junk', ['id' => 'no-slug'], $entity]));
+		$this->assertNull($this->builder->findRegisterIdBySlug(['junk', ['id' => 'no-slug']]));
+		$this->assertSame('reg-9', $this->builder->findDefaultViewId(['junk', $entity]));
+	}//end testNonArrayEntriesAreSkippedAndEntitiesSerialized()
+
+	/**
+	 * A first view that cannot be normalized yields no default view.
+	 *
+	 * @return void
+	 */
+	public function testFindDefaultViewIdWithUnreadableFirstViewIsNull(): void {
+		$this->assertNull($this->builder->findDefaultViewId(['junk', ['id' => 'v-2']]));
+	}//end testFindDefaultViewIdWithUnreadableFirstViewIsNull()
 }//end class

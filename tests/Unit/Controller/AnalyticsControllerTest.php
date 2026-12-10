@@ -633,4 +633,93 @@ class AnalyticsControllerTest extends TestCase {
 		$this->assertSame(4000.0, $data['wonValue']);
 		$this->assertSame(4000.0, $data['revenue']);
 	}
+
+	/**
+	 * Sign a user in.
+	 *
+	 * @return void
+	 */
+	private function signIn(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('test-user');
+		$this->userSession->method('getUser')->willReturn($user);
+	}//end signIn()
+
+	/**
+	 * An invalid period the service refuses maps to a static 400 on overview.
+	 *
+	 * @return void
+	 */
+	public function testOverviewMapsAServiceRefusalToBadRequest(): void {
+		$this->signIn();
+		$this->request->method('getParam')->willReturn('month');
+		$this->service->method('getOverview')->willThrowException(new InvalidArgumentException('whatever'));
+
+		$response = $this->buildController()->overview();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'Invalid period'], $response->getData());
+	}//end testOverviewMapsAServiceRefusalToBadRequest()
+
+	/**
+	 * An invalid trends period maps to the static `Invalid period` label.
+	 *
+	 * @return void
+	 */
+	public function testTrendsMapsAnInvalidPeriod(): void {
+		$this->signIn();
+		$this->request->method('getParam')->willReturn('decade');
+		$this->service->method('getTrends')->willThrowException(new InvalidArgumentException('Invalid period'));
+
+		$response = $this->buildController()->trends();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'Invalid period'], $response->getData());
+	}//end testTrendsMapsAnInvalidPeriod()
+
+	/**
+	 * A trends or funnels backend failure is a static 500 and is logged.
+	 *
+	 * @return void
+	 */
+	public function testTrendsAndFunnelsFailuresAreStaticServerErrors(): void {
+		$this->signIn();
+		$this->request->method('getParam')->willReturn('leads');
+		$this->service->method('getTrends')->willThrowException(new \RuntimeException('secret-trends'));
+		$this->service->method('getFunnels')->willThrowException(new \RuntimeException('secret-funnels'));
+		$logged = [];
+		$this->logger->expects($this->exactly(2))->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		foreach (['trends', 'funnels'] as $action) {
+			$response = $this->buildController()->$action();
+			$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus(), $action);
+			$this->assertSame('Analytics unavailable', $response->getData()['message'], $action);
+		}
+
+		$this->assertSame(
+			[
+				['[AnalyticsController] trends failed', ['error' => 'secret-trends']],
+				['[AnalyticsController] funnels failed', ['error' => 'secret-funnels']],
+			],
+			$logged
+		);
+	}//end testTrendsAndFunnelsFailuresAreStaticServerErrors()
+
+	/**
+	 * Trends and funnels refuse an anonymous caller.
+	 *
+	 * @return void
+	 */
+	public function testTrendsAndFunnelsRefuseAnonymousCallers(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->service->expects($this->never())->method('getTrends');
+		$this->service->expects($this->never())->method('getFunnels');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->trends()->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->buildController()->funnels()->getStatus());
+	}//end testTrendsAndFunnelsFailuresAreStaticServerErrors()
 }

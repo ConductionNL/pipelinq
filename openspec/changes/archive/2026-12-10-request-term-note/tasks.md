@@ -21,6 +21,6 @@
 
 ## 3. Tests and checks
 
-- [ ] 3.1 e2e spec from the scenarios: written, runs in nightly (not run here)
+- [x] 3.1 e2e spec from the scenarios: 2/2 green live (4/4 with --repeat-each=2), live lane
   - Files: tests/e2e/spec-coverage/request-term-note.spec.ts
-- [ ] 3.2 Live check against board PqNewRequest with an example-set SLA policy (live lane)
+- [x] 3.2 Live check against board PqNewRequest with an example-set SLA policy (live lane): with the seeded 'Standaard request-SLA' the note reads "a request is answered within 3 weeks, so by March 9"; a complaint keeps the general sentence. The date is the SLA engine's own deadline (BusinessHoursCalculator counts P3W as 504 business hours); that engine finding is filed separately, the note itself is right

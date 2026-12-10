@@ -87,16 +87,17 @@ class PreferencesControllerTest extends TestCase {
 	 * A controller whose app config answers the walkthrough autostart setting.
 	 *
 	 * @param string $autostart The stored `walkthrough_autostart` value.
+	 * @param string $version   The installed app version.
 	 *
 	 * @return PreferencesController The controller.
 	 */
-	private function controllerWithAutostart(string $autostart): PreferencesController {
+	private function controllerWithAutostart(string $autostart, string $version = '1.4.2'): PreferencesController {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')
 			->with('pipelinq', 'walkthrough_autostart', 'true')
 			->willReturn($autostart);
 		$appManager = $this->createMock(IAppManager::class);
-		$appManager->method('getAppVersion')->willReturn('1.4.2');
+		$appManager->method('getAppVersion')->willReturn($version);
 
 		return new PreferencesController($this->createMock(IRequest::class),
 			$this->config,
@@ -186,6 +187,20 @@ class PreferencesControllerTest extends TestCase {
 
 		$this->assertNull($response->getData()['value']);
 	}//end testWalkthroughSeenStaysNullWhenAutostartIsOn()
+
+	/**
+	 * With autostart off but no installed version known, the tour starts as usual.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenStaysNullWithoutAnInstalledVersion(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+
+		$response = $this->controllerWithAutostart(autostart: 'false', version: '')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertNull($response->getData()['value']);
+	}//end testWalkthroughSeenStaysNullWithoutAnInstalledVersion()
 
 	/**
 	 * A stored seen version wins over the setting, and other keys never read it.

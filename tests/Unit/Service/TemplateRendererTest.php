@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for TemplateRenderer.
+ *
+ * @covers \OCA\Pipelinq\Service\TemplateRenderer
  */
 class TemplateRendererTest extends TestCase {
 	/**
@@ -246,4 +248,50 @@ class TemplateRendererTest extends TestCase {
 		$this->assertSame('News for ', $rendered['subject']);
 		$this->assertSame('<p>[][]</p>', $rendered['body']);
 	}//end testAVariableWithoutAValueRendersEmpty()
+
+	/**
+	 * A deepLinkBase that already carries a query string is extended with `&`, not a second `?`.
+	 *
+	 * @return void
+	 */
+	public function testDeepLinkBaseWithQueryIsExtendedWithAmpersand(): void {
+		$rendered = $this->buildRenderer()->render(
+			[
+				'requiresDeepLink' => true,
+				'deepLinkBase' => 'https://burgerportaal.gemeente.nl/zaak?lang=nl',
+				'subject' => 'x',
+				'body' => '<p>x</p>',
+			],
+			['caseId' => 'Z-1', 'status' => 'open', 'messageId' => 'm-1']
+		);
+
+		$this->assertSame(
+			'https://burgerportaal.gemeente.nl/zaak?lang=nl&zaakId=Z-1&status=open&ref=m-1',
+			$rendered['deepLink']
+		);
+	}//end testDeepLinkBaseWithQueryIsExtendedWithAmpersand()
+
+	/**
+	 * When the substitution regex fails (PCRE limit), the source is kept rather than emptied.
+	 *
+	 * @return void
+	 */
+	public function testARegexFailureKeepsTheSourceText(): void {
+		$jit       = ini_get('pcre.jit');
+		$backtrack = ini_get('pcre.backtrack_limit');
+		ini_set('pcre.jit', '0');
+		ini_set('pcre.backtrack_limit', '1');
+		try {
+			$rendered = $this->buildRenderer()->render(
+				['subject' => 'Zaak {{{   caseId }} {{ caseId }}', 'body' => '<p>x</p>'],
+				['caseId' => 'Z-1']
+			);
+		} finally {
+			ini_set('pcre.jit', (string)$jit);
+			ini_set('pcre.backtrack_limit', (string)$backtrack);
+		}
+
+		$this->assertSame('Zaak {{{   caseId }} {{ caseId }}', $rendered['subject']);
+		$this->assertSame('<p>x</p>', $rendered['body']);
+	}//end testARegexFailureKeepsTheSourceText()
 }//end class

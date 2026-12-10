@@ -94,4 +94,38 @@ final class IntegriqConsentChangeRequestTest extends TestCase {
 			$consent->changeRequestFor([], 'r-3')
 		);
 	}//end testEveryRecordMapsExactly()
+
+
+	/**
+	 * A channel-wide withdrawal is handed over with channel scope, and record()
+	 * passes a prepared request through unchanged.
+	 *
+	 * @return void
+	 */
+	public function testAChannelWithdrawalAndAPreparedRecordAreHandedOver(): void {
+		$addresses = $this->createMock(ContactAddressLookup::class);
+		$addresses->method('addressFor')->willReturn('+31612345678');
+		$outcome = ['recorded' => true, 'recordId' => 4, 'code' => '', 'reason' => ''];
+		$client  = $this->createMock(IntegriqConsentClient::class);
+		$calls   = 0;
+		$client->expects($this->exactly(2))->method('record')->willReturnCallback(
+			function (array $request) use ($outcome, &$calls): array {
+				$calls++;
+				if ($calls === 1) {
+					$this->assertSame('channel', $request['scope']);
+					$this->assertSame('', $request['ref']);
+					$this->assertSame('c-1', $request['contactRef']);
+					$this->assertSame('opted-out', $request['state']);
+				} else {
+					$this->assertSame(['legacyRef' => 'r-9'], $request);
+				}
+
+				return $outcome;
+			}
+		);
+		$consent = new IntegriqMarketingConsent($client, $addresses);
+
+		$this->assertTrue($consent->recordWithdrawal(contactId: 'c-1', channel: 'sms', reason: 'keyword-stop', listId: ''));
+		$this->assertSame($outcome, $consent->record(request: ['legacyRef' => 'r-9']));
+	}//end testAChannelWithdrawalAndAPreparedRecordAreHandedOver()
 }//end class

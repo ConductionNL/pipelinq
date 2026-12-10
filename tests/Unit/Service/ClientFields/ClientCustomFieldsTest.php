@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The field rules.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+ * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 final class ClientCustomFieldsTest extends TestCase {
 
@@ -37,7 +37,7 @@ final class ClientCustomFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testALabelMakesItsKey(): void {
 		$rules = new ClientCustomFields();
@@ -54,7 +54,7 @@ final class ClientCustomFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testRefusals(): void {
 		$rules = new ClientCustomFields();
@@ -86,7 +86,7 @@ final class ClientCustomFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testEachTypeBecomesItsProperty(): void {
 		$rules = new ClientCustomFields();
@@ -116,7 +116,7 @@ final class ClientCustomFieldsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function testTheStoredListKeepsItsKeys(): void {
 		$rules = new ClientCustomFields();
@@ -133,4 +133,20 @@ final class ClientCustomFieldsTest extends TestCase {
 			actual: $rules->fromStored(stored: $stored)
 		);
 	}//end testTheStoredListKeepsItsKeys()
+
+	/**
+	 * Options come from a comma list or an array, trimmed and without empties;
+	 * anything else gives none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 */
+	public function testTheOptions(): void {
+		$rules = new ClientCustomFields();
+		$this->assertSame(expected: ['Goud', 'Zilver'], actual: $rules->options(value: ' Goud, ,Zilver '));
+		$this->assertSame(expected: ['A', '1'], actual: $rules->options(value: ['A', '', 1]));
+		$this->assertSame(expected: [], actual: $rules->options(value: 42));
+		$this->assertSame(expected: [], actual: $rules->options(value: null));
+	}//end testTheOptions()
 }//end class

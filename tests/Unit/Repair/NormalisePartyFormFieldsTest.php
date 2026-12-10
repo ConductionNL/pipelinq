@@ -292,4 +292,24 @@ class NormalisePartyFormFieldsTest extends TestCase {
 
 		$this->assertSame([], $service->saved);
 	}//end testAnUnreadableSchemaIsLoggedAndNothingIsSaved()
+
+
+	/**
+	 * The step names itself for the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$step = new NormalisePartyFormFields(
+			$this->createMock(IAppConfig::class),
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(IGroupManager::class),
+			new NullLogger()
+		);
+
+		$this->assertSame(
+			'Copy a party language into correspondenceLanguage and wrap client industry into a list (idempotent)',
+			$step->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

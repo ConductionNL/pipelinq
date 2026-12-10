@@ -39,6 +39,7 @@ use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
  *
  * @covers \OCA\Pipelinq\Controller\SlaPolicyController
  * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyChange
+ * @uses \OCA\Pipelinq\Service\Sla\SlaPolicyHistory
  */
 class SlaPolicyControllerTest extends TestCase {
 

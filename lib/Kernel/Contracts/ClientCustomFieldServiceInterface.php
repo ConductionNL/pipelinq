@@ -42,7 +42,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function fields(): array;
 
@@ -55,7 +55,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When refused (400, 409) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function add(array $data): array;
 
@@ -69,7 +69,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404), refused (400) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	public function update(string $key, array $data): array;
 
@@ -82,7 +82,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404) or OpenRegister is missing (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function usage(string $key): int;
 
@@ -96,7 +96,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @throws ClientCustomFieldException When unknown (404) or the schema cannot be saved (503).
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function remove(string $key, string $userId): array;
 
@@ -107,7 +107,7 @@ interface ClientCustomFieldServiceInterface {
 	 *
 	 * @return integer How many clients were cleared.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function purge(string $key): int;
 }//end interface

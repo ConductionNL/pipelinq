@@ -149,4 +149,34 @@ class MarketingConnectorSiteVisitsTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 		$this->assertSame(expected: [], actual: $this->windows);
 	}//end testWithoutASessionNothingIsRead()
+
+	/**
+	 * A Matomo report whose start lies after its end is read for the end day alone.
+	 *
+	 * @return void
+	 */
+	public function testAReversedMatomoWindowCollapsesToItsEndDay(): void {
+		$matomo = $this->createMock(MatomoReportServiceInterface::class);
+		$matomo->expects($this->once())->method('report')->with('2026-10-10', '2026-10-10')->willReturn(['connected' => true]);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(strtotime('2026-10-15T09:30:00Z'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('daan.verbeek');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$controller = new MarketingConnectorController(
+			appName: 'pipelinq',
+			request: $this->createMock(IRequest::class),
+			matomo: $matomo,
+			audit: $this->createMock(ConnectionAuditServiceInterface::class),
+			time: $time,
+			privilege: new CrmPrivilegeCheck(
+				$session,
+				$this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['isPrivileged' => true, 'mayAccess' => true])
+			),
+		);
+
+		$this->assertSame(['connected' => true], $controller->matomo(from: '2026-10-20', to: '2026-10-10')->getData());
+	}//end testAReversedMatomoWindowCollapsesToItsEndDay()
 }//end class
