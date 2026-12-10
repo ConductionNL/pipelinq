@@ -116,6 +116,7 @@ class NoteTemplatesTest extends TestCase {
 		$this->assertTrue(NoteTemplates::isStorable(raw: '[]'));
 		$this->assertTrue(NoteTemplates::isStorable(raw: (string) json_encode(value: NoteTemplates::DEFAULTS)));
 		$this->assertFalse(NoteTemplates::isStorable(raw: '{"id":"a"}'));
+		$this->assertFalse(NoteTemplates::isStorable(raw: '["a template as plain text"]'));
 		$this->assertFalse(NoteTemplates::isStorable(raw: '[{"id":"a","name":"A","for":"lead","kind":"call","body":" "}]'));
 		$this->assertFalse(NoteTemplates::isStorable(raw: '[{"id":"a","name":"A","for":"case","kind":"call","body":"x"}]'));
 		$this->assertFalse(NoteTemplates::isStorable(raw: '[{"id":"a","name":"A","for":"lead","kind":"fax","body":"x"}]'));

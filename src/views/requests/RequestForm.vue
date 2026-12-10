@@ -694,7 +694,7 @@ export default {
 		 * "No template" and the request templates, as the board's Sjabloon select.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
 		 */
 		templateChoices() {
 			return [{ uuid: '', name: t('pipelinq', 'No template') }, ...this.requestTemplates]
@@ -706,7 +706,7 @@ export default {
 		 * blijft staan. De titel wordt "Melding: {locatie}", vul de locatie in."
 		 *
 		 * @return {string} '' when no template was chosen.
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
 		 */
 		templateHint() {
 			if (!this.chosenTemplate || !this.chosenTemplate.uuid) {
@@ -737,7 +737,7 @@ export default {
 		 * Het gesprek wordt ook als contactmoment bij dit verzoek opgeslagen."
 		 *
 		 * @return {string} '' when the kind has no term (the note then says it in general).
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		termNote() {
 			if (!this.term) {
@@ -782,7 +782,7 @@ export default {
 		 * Read the term again when the kind changes.
 		 *
 		 * @param {string} ticketType The chosen kind.
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		'form.ticketType': function(ticketType) {
 			this.loadTerm(ticketType)
@@ -1025,7 +1025,7 @@ export default {
 		 *
 		 * @param {object|null} template The chosen template.
 		 * @return {void}
-		 * @spec openspec/changes/request-templates-admin/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-new-request-starts-from-a-request-template-req-rta-002
 		 */
 		chooseTemplate(template) {
 			this.chosenTemplate = template
@@ -1045,7 +1045,7 @@ export default {
 		 *
 		 * @param {string} ticketType The kind.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+		 * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
 		 */
 		async loadTerm(ticketType) {
 			if (!this.boardLayout || this.request) {

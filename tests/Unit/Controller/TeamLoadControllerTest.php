@@ -32,6 +32,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * The team load is read by a privileged, signed-in user only.
@@ -92,4 +93,36 @@ class TeamLoadControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(uid: null, privileged: true)->index()->getStatus());
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(uid: 'pieter', privileged: false)->index()->getStatus());
 	}//end testRefusesWithoutSessionOrPrivilege()
+
+
+	/**
+	 * A failing team-load read is logged and answered 500 without its detail.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsLoggedAndAnswered500(): void {
+		$session = $this->createMock(IUserSession::class);
+		$user    = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('pieter');
+		$session->method('getUser')->willReturn($user);
+		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn(true);
+
+		$failure = new RuntimeException('register down');
+		$service = $this->createMock(TeamLoadService::class);
+		$service->method('getTeamLoad')->willThrowException($failure);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('TeamLoadController: getTeamLoad failed', ['exception' => $failure]);
+
+		$response = (new TeamLoadController(
+			request: $this->createMock(IRequest::class),
+			teamLoad: $service,
+			privilege: new CrmPrivilegeCheck($session, $policy),
+			logger: $logger
+		))->index();
+
+		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Operation failed'], actual: $response->getData());
+	}//end testAFailingReadIsLoggedAndAnswered500()
 }//end class

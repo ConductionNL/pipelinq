@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+ * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use ReflectionMethod;
 /**
  * The job clears as the administrator and then leaves the session empty.
  *
- * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+ * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
  */
 final class ClientCustomFieldPurgeJobTest extends TestCase {
 
@@ -55,7 +55,7 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testItClearsAsTheAdministrator(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
@@ -86,7 +86,7 @@ final class ClientCustomFieldPurgeJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function testWithoutTheAdministratorNothingIsCleared(): void {
 		$users = $this->createMock(originalClassName: IUserManager::class);

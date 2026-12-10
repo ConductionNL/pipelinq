@@ -155,4 +155,18 @@ class ChatAssistantTest extends TestCase {
 			));
 		}
 	}//end testNoAnswerIsNull()
+
+	/**
+	 * Sources that are not a list read as no sources, and a new token from hermiq replaces the old one.
+	 *
+	 * @return void
+	 */
+	public function testSourcesThatAreNotAListAreNone(): void {
+		$reply = ['answer' => 'Ja.', 'sources' => 'https://www.gemeente.nl/a', 'conversationToken' => ' new '];
+
+		$this->assertSame(
+			expected: ['answer' => 'Ja.', 'sources' => [], 'token' => 'new', 'disclosure' => ''],
+			actual: $this->assistant(entryPoint: $this->entryPoint(reply: $reply))->ask(channelId: 'c', question: 'q', locale: 'nl', token: 'old')
+		);
+	}//end testSourcesThatAreNotAListAreNone()
 }//end class

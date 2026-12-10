@@ -234,6 +234,20 @@ class ExchangeRateServiceTest extends TestCase {
 	}//end testStaleAtTheBoundaryDay()
 
 	/**
+	 * A rate whose date cannot be read is not flagged stale.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRateDateIsNotStale(): void {
+		$svc = $this->resolving(values: [], fleet: ['rate' => 0.9, 'date' => 'the other day', 'origin' => 'ecb']);
+
+		$resolved = $svc->resolve('USD');
+
+		$this->assertSame('the other day', $resolved['rateDate']);
+		$this->assertFalse($resolved['stale']);
+	}//end testAnUnreadableRateDateIsNotStale()
+
+	/**
 	 * The stale limit follows the app setting and defaults to 7 days.
 	 *
 	 * @return void

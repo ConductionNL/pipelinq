@@ -19,7 +19,7 @@ const DURATION = /^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/
  *
  * @param {string} ticketType The kind of ticket.
  * @return {Promise<object|null>} `{policy, kind, duration, calendar, dueAt}` or null.
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 export async function fetchTerm(ticketType) {
 	if (!ticketType) {
@@ -41,7 +41,7 @@ export async function fetchTerm(ticketType) {
  *
  * @param {string} duration The duration.
  * @return {{weeks: number, days: number, hours: number, minutes: number}|null}
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 export function durationParts(duration) {
 	const match = DURATION.exec(String(duration || ''))
@@ -59,7 +59,7 @@ export function durationParts(duration) {
  * @param {string} duration The ISO 8601 duration.
  * @param {string} calendar The target's calendar (`business` or another).
  * @return {string}
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 export function termWords(duration, calendar) {
 	const parts = durationParts(duration)
@@ -93,7 +93,7 @@ export function termWords(duration, calendar) {
  * @param {string} dueAt An ISO 8601 instant.
  * @param {string} [language] A BCP 47 language tag.
  * @return {string}
- * @spec openspec/changes/request-term-note/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
+ * @spec openspec/specs/sla-engine-and-escalation/spec.md#requirement-new-request-names-the-term-the-kind-gets-req-rtn-001
  */
 export function dueDayWords(dueAt, language = 'en') {
 	const date = new Date(dueAt)

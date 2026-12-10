@@ -464,6 +464,26 @@ class RedemptionServiceCoverageTest extends TestCase {
 	}//end testDebitFailureRollsBackAndRethrows()
 
 	/**
+	 * A saved redemption without an id cannot be rolled back, so nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testADebitFailureOnAnIdlessRedemptionDeletesNothing(): void {
+		$this->accounts->method('getAccount')->willReturn($this->account());
+		$this->stubOption(option: ['costInPoints' => 10]);
+		$this->objects->method('saveObject')->willReturnCallback(
+			fn (array $object): ObjectEntityInterface => $this->entity(payload: array_merge($object, ['@self' => ['id' => '']]))
+		);
+		$this->ledger->method('forOperation')->willReturnSelf();
+		$this->ledger->method('debitPoints')->willThrowException(new RuntimeException('ledger locked'));
+		$this->objects->expects($this->never())->method('deleteObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Debit failed: ledger locked');
+		$this->service()->initiateRedemption(accountId: 'acc-1', optionId: 'opt-1');
+	}//end testADebitFailureOnAnIdlessRedemptionDeletesNothing()
+
+	/**
 	 * A failing rollback delete is logged, and the debit error still surfaces.
 	 *
 	 * @return void

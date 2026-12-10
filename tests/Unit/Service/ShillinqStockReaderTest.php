@@ -275,4 +275,21 @@ class ShillinqStockReaderTest extends TestCase {
 			}
 		};
 	}//end installed()
+
+	/**
+	 * The real probe asks whether shillinq's application class loads; in this suite it does not,
+	 * so an unprobed reader says shillinq is missing and reads nothing.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ShillinqStockReader
+	 *
+	 * @return void
+	 */
+	public function testTheRealProbeFindsNoShillinqHere(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$reader = new ShillinqStockReader($container, $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse(class_exists(ShillinqStockReader::SHILLINQ_PROBE_CLASS));
+		$this->assertSame('no-shillinq', $reader->stockFor('P-1')['state']);
+	}//end testTheRealProbeFindsNoShillinqHere()
 }//end class

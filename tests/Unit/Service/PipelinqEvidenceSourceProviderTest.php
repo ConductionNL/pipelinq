@@ -318,4 +318,91 @@ final class PipelinqEvidenceSourceProviderTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('');
 		self::assertSame([], $this->provider->harvest('case-1', ['subjectId' => 'subject-1']));
 	}//end testHarvestUnprovisionedReturnsNothing()
+
+	/**
+	 * A provider over the given container, reusing the test's ticket resolver.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return PipelinqEvidenceSourceProvider
+	 */
+	private function providerOver(ContainerInterface $container): PipelinqEvidenceSourceProvider {
+		return new PipelinqEvidenceSourceProvider(
+			appConfig: $this->appConfig,
+			container: $container,
+			logger: new NullLogger(),
+			ticketService: new TicketService(
+				appConfig: $this->appConfig,
+				logger: new NullLogger(),
+				objectService: $this->objectService,
+				mcp: new McpAnswer(new NullLogger()),
+			),
+		);
+	}//end providerOver()
+
+	/**
+	 * One unprovisioned subject schema disables the source.
+	 *
+	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\TicketService
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 *
+	 * @return void
+	 */
+	public function testDisabledWhenOneSubjectSchemaIsMissing(): void {
+		$ids = array_merge(self::SCHEMA_IDS, ['lead_schema' => '']);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $ids[$key] ?? $default
+		);
+
+		self::assertFalse($this->provider->isEnabled());
+	}//end testDisabledWhenOneSubjectSchemaIsMissing()
+
+	/**
+	 * An OpenRegister that cannot be resolved disables the source.
+	 *
+	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\TicketService
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 *
+	 * @return void
+	 */
+	public function testDisabledWhenOpenRegisterIsUnavailable(): void {
+		$this->provision();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no OpenRegister'));
+
+		self::assertFalse($this->providerOver($container)->isEnabled());
+		self::assertSame([], $this->providerOver($container)->harvest('case-1', ['subjectId' => 'subject-1']));
+	}//end testDisabledWhenOpenRegisterIsUnavailable()
+
+	/**
+	 * A read that answers something other than a list harvests nothing.
+	 *
+	 * @covers \OCA\Pipelinq\Service\PipelinqEvidenceSourceProvider
+	 * @uses   \OCA\Pipelinq\Service\TicketService
+	 * @uses   \OCA\Pipelinq\Mcp\McpAnswer
+	 * @uses   \OCA\Pipelinq\Service\EvidenceHarvest
+	 *
+	 * @return void
+	 */
+	public function testANonListReadHarvestsNothing(): void {
+		$this->provision();
+		$odd = new class {
+			/**
+			 * Answer a non-list.
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return mixed
+			 */
+			public function findAll(array $config): mixed {
+				return new \ArrayIterator([['id' => 'subject-1']]);
+			}//end findAll()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($odd);
+
+		self::assertSame([], $this->providerOver($container)->harvest('case-1', ['subjectId' => 'subject-1']));
+	}//end testANonListReadHarvestsNothing()
 }//end class

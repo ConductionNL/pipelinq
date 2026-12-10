@@ -88,6 +88,7 @@ class NaviServiceTest extends TestCase {
 	 * @param bool $configMissing Force the register/schema config blank.
 	 * @param IConfig|null $preferences Preference backend; the shared
 	 *                                  in-memory one when omitted.
+	 * @param \Throwable|null $findAllFailure Thrown by every findAll() when set.
 	 *
 	 * @return NaviService
 	 */
@@ -95,6 +96,7 @@ class NaviServiceTest extends TestCase {
 		array $byCollection = [],
 		bool $configMissing = false,
 		?IConfig $preferences = null,
+		?\Throwable $findAllFailure = null,
 	): NaviService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -116,7 +118,11 @@ class NaviServiceTest extends TestCase {
 		// cannot drift from it.
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturnCallback(
-			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection): array {
+			static function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($byCollection, $findAllFailure): array {
+				if ($findAllFailure !== null) {
+					throw $findAllFailure;
+				}
+
 				$filters = ($config['filters'] ?? []);
 				$key = (string)($filters['schema'] ?? '');
 				if (isset($filters['ticketType']) === true) {
@@ -724,5 +730,27 @@ class NaviServiceTest extends TestCase {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * A findAll() that throws mid-query surfaces as the Navi query failure,
+	 * carrying the original cause.
+	 *
+	 * @covers \OCA\Pipelinq\Service\NaviService
+	 * @uses   \OCA\Pipelinq\Service\NaviConversationStore
+	 *
+	 * @return void
+	 */
+	public function testFindObjectsWrapsAnUnreachableStore(): void {
+		$cause = new \RuntimeException('OpenRegister unreachable');
+		$method = new \ReflectionMethod(NaviService::class, 'findObjects');
+
+		try {
+			$method->invoke($this->buildService(findAllFailure: $cause), 'lead_schema');
+			$this->fail('A failing findAll() must not read as an empty result.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('Navi query failed', $e->getMessage());
+			$this->assertSame($cause, $e->getPrevious());
+		}
 	}
 }

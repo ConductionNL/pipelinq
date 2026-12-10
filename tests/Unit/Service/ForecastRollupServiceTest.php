@@ -167,4 +167,33 @@ class ForecastRollupServiceTest extends TestCase {
 			)
 		);
 	}//end testBucketDealsIsExact()
+	/**
+	 * A deal's id comes from its @self uuid first; a deal without a string id still counts but lists no id.
+	 *
+	 * @return void
+	 */
+	public function testDealIdsPreferTheSelfMetadata(): void {
+		$result = $this->service->bucketDeals(
+			[
+				['forecast_category' => 'commit', 'value' => 10, '@self' => ['uuid' => 'self-1'], 'uuid' => 'flat-1'],
+				['forecast_category' => 'commit', 'value' => 10, '@self' => ['slug' => 'deal-slug']],
+				['forecast_category' => 'commit', 'value' => 10, 'id' => 7],
+			]
+		);
+
+		$this->assertSame(expected: ['self-1', 'deal-slug'], actual: $result['deal_ids']);
+		$this->assertSame(expected: 30.0, actual: $result['totals']['commit_amount']);
+	}//end testDealIdsPreferTheSelfMetadata()
+
+	/**
+	 * The four amounts are read from a snapshot as floats, missing ones as zero.
+	 *
+	 * @return void
+	 */
+	public function testTotalsFromSnapshot(): void {
+		$this->assertSame(
+			expected: ['commit_amount' => 100.5, 'best_case_amount' => 20.0, 'pipeline_amount' => 0.0, 'closed_won_amount' => 0.0],
+			actual: $this->service->totalsFromSnapshot(snapshot: ['commit_amount' => '100.5', 'best_case_amount' => 20, 'other' => 99])
+		);
+	}//end testTotalsFromSnapshot()
 }//end class

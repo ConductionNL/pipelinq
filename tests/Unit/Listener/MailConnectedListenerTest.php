@@ -62,15 +62,22 @@ class MailConnectedListenerTest extends TestCase {
 	/**
 	 * A listener with ticket schema 68, lead schema 44 and the given user.
 	 *
-	 * @param ConnectedMailFiler $filer The filer.
-	 * @param string|null        $uid   The signed-in user, or null.
+	 * @param ConnectedMailFiler    $filer   The filer.
+	 * @param string|null           $uid     The signed-in user, or null.
+	 * @param LoggerInterface|null  $logger  The logger, or a mock.
+	 * @param array<string, string> $schemas The configured schema ids.
 	 *
 	 * @return MailConnectedListener
 	 */
-	private function listener(ConnectedMailFiler $filer, ?string $uid = 'anna'): MailConnectedListener {
+	private function listener(
+		ConnectedMailFiler $filer,
+		?string $uid = 'anna',
+		?LoggerInterface $logger = null,
+		array $schemas = ['ticket_schema' => '68', 'lead_schema' => '44'],
+	): MailConnectedListener {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key): string => ['ticket_schema' => '68', 'lead_schema' => '44'][$key] ?? ''
+			static fn (string $app, string $key): string => $schemas[$key] ?? ''
 		);
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
@@ -81,7 +88,12 @@ class MailConnectedListenerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new MailConnectedListener(filer: $filer, appConfig: $config, userSession: $session, logger: $this->createMock(LoggerInterface::class));
+		return new MailConnectedListener(
+			filer: $filer,
+			appConfig: $config,
+			userSession: $session,
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
+		);
 	}//end listener()
 
 	/**
@@ -129,4 +141,37 @@ class MailConnectedListenerTest extends TestCase {
 		$this->listener(filer: $filer)->handle(event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null));
 		$this->addToAssertionCount(count: 1);
 	}//end testAFailureDoesNotThrow()
+
+	/**
+	 * A mail the filer declines is logged with its reason, never thrown.
+	 *
+	 * @return void
+	 */
+	public function testANotFiledMailIsLoggedWithItsReason(): void {
+		$filer = $this->createMock(ConnectedMailFiler::class);
+		$filer->method('file')->willReturn(['filed' => false, 'reason' => 'no_account', 'files' => []]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'Pipelinq: a connected mail was not filed',
+			['object' => 'u-1', 'mail' => '1/3', 'reason' => 'no_account']
+		);
+
+		$this->listener(filer: $filer, logger: $logger)->handle(
+			event: new ObjectUpdatedEvent(newObject: self::object(schema: '68', links: ['1/3']), oldObject: null)
+		);
+	}//end testANotFiledMailIsLoggedWithItsReason()
+
+	/**
+	 * An object without a schema is never a ticket or lead, even when a schema key is unset.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsNotFiled(): void {
+		$filer = $this->createMock(ConnectedMailFiler::class);
+		$filer->expects($this->never())->method('file');
+
+		$this->listener(filer: $filer, schemas: ['ticket_schema' => '68'])->handle(
+			event: new ObjectUpdatedEvent(newObject: self::object(schema: '', links: ['1/3']), oldObject: null)
+		);
+	}//end testAnObjectWithoutASchemaIsNotFiled()
 }//end class

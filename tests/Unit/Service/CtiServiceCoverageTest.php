@@ -808,6 +808,23 @@ class CtiServiceCoverageTest extends TestCase {
 	}//end testFailingUpdateIsLogged()
 
 	/**
+	 * Without a configured ticket store a known call is answered but its contactmoment is not written.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredTicketStoreSkipsTheUpdate(): void {
+		$tickets = $this->createMock(TicketService::class);
+		$tickets->method('isConfigured')->willReturn(false);
+		$tickets->method('findByType')->willReturn([['id' => 'cm-9']]);
+		$tickets->expects($this->never())->method('save');
+		$this->tickets = $tickets;
+		$this->adapterParsing(new CtiWebhookResult(eventType: 'ringing', externalCallId: 'call-9'));
+
+		$this->assertSame('cm-9', $this->service()->handleWebhook('callvoip', [], '{}', 'sig')['interactionId']);
+		$this->assertSame([], $this->logs);
+	}//end testUnconfiguredTicketStoreSkipsTheUpdate()
+
+	/**
 	 * A failing event-log write is logged and the webhook still answers.
 	 *
 	 * @return void

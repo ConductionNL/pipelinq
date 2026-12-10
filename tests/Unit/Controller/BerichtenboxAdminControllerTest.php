@@ -394,4 +394,25 @@ class BerichtenboxAdminControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		self::assertSame(['error' => 'Message not found: gone'], $response->getData());
 	}//end testRetryLookupFailureIsA404()
+
+	/**
+	 * A row that is neither an array nor an entity is skipped, not counted.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\BerichtenboxAdminController
+	 * @uses   \OCA\Pipelinq\Util\OptionalPayloadToArray
+	 * @uses   \OCA\Pipelinq\Util\EntityPayload
+	 * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+	 *
+	 * @return void
+	 */
+	public function testStatsSkipsUnreadableRows(): void {
+		$this->objectService->method('findAll')->willReturn(['garbage', 42, $this->message(['deliveryStatus' => 'sent'])]);
+
+		$response = $this->controller()->stats();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(1, $response->getData()['counters']['sent']);
+		self::assertSame(1, $response->getData()['unread']);
+		self::assertSame(1, array_sum($response->getData()['counters']));
+	}//end testStatsSkipsUnreadableRows()
 }//end class

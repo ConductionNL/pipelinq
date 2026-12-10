@@ -748,4 +748,58 @@ class LetterControllerTest extends TestCase
 
     }//end testAFailedPreviewIs502()
 
+
+
+    /**
+     * The template list needs a signed-in user.
+     *
+     * @return void
+     */
+    public function testTemplatesWithoutAUserIs401(): void
+    {
+        $this->letters->expects($this->never())->method('unavailableReason');
+
+        $response = $this->controller(uid: null)->templates();
+
+        $this->assertSame(401, $response->getStatus());
+        $this->assertSame(['message' => 'Authentication required'], $response->getData());
+
+    }//end testTemplatesWithoutAUserIs401()
+
+
+    /**
+     * A failing template list is reported as unavailable with filinq's reason.
+     *
+     * @return void
+     */
+    public function testAFailingTemplateListSaysUnavailable(): void
+    {
+        $this->letters->method('unavailableReason')->willReturn(null);
+        $this->letters->method('listTemplates')->willThrowException(new RuntimeException('filinq_error: timeout'));
+
+        $response = $this->controller()->templates();
+
+        $this->assertSame(200, $response->getStatus());
+        $this->assertSame(['available' => false, 'reason' => 'filinq_error: timeout', 'templates' => []], $response->getData());
+
+    }//end testAFailingTemplateListSaysUnavailable()
+
+
+    /**
+     * An unreadable contact is 404 naming the contact, and filinq is never asked.
+     *
+     * @return void
+     */
+    public function testAnUnreadableContactIs404(): void
+    {
+        $this->filinqPresent();
+        unset($this->readable[self::CONTACT]);
+        $this->letters->expects($this->never())->method('render');
+
+        $response = $this->controller(params: ['templateId' => 'tpl-1', 'contactId' => self::CONTACT])->create(id: self::CLIENT);
+
+        $this->assertSame(404, $response->getStatus());
+        $this->assertSame('Contact not found', $response->getData()['message']);
+
+    }//end testAnUnreadableContactIs404()
 }//end class

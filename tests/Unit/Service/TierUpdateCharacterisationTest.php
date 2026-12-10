@@ -85,6 +85,7 @@ class TierUpdateCharacterisationTest extends TestCase {
 			'downgrade end of quarter' => [$account('gold', 120), self::rules('none', 'end_of_quarter'), false, ['from' => 'gold', 'to' => 'gold', 'changed' => false], [['acc', 'gold', null, $endOfQuarter]]],
 			'downgrade immediately' => [$account('gold', 120), self::rules('end_of_year', 'none'), false, ['from' => 'gold', 'to' => 'silver', 'changed' => true], [['acc', 'silver', 'NOW', null]]],
 			'downgrade unknown current' => [$account('ghost', 120), self::rules('none', 'end_of_year'), false, ['from' => 'ghost', 'to' => 'silver', 'changed' => true], [['acc', 'silver', 'NOW', null]]],
+			'downgrade to a rule without id' => [$account('gold', 10), [['name' => 'Anon', 'sequence' => 1, 'thresholdValue' => 0]], false, ['from' => 'gold', 'to' => null, 'changed' => true], [['acc', null, 'NOW', null]]],
 			'downgrade without policy key' => [$account('gold', 0), [['@self' => ['id' => 'gold'], 'sequence' => 3, 'thresholdValue' => 500], ['tierId' => 'bronze', 'sequence' => 1, 'thresholdValue' => 0]], false, ['from' => 'gold', 'to' => 'bronze', 'changed' => true], [['acc', 'bronze', 'NOW', null]]],
 		];
 	}//end scenarios()

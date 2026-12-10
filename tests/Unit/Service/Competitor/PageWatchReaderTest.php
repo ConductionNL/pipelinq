@@ -283,4 +283,58 @@ class PageWatchReaderTest extends TestCase {
 		);
 		$this->assertSame(['fingerprint', 'lineFingerprints'], array_keys($outcome->state));
 	}//end testTheChangedItemIsExact()
+
+	/**
+	 * A failed fetch is reported with the egress failure and reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedFetchIsReportedAsIs(): void {
+		$this->egress->method('readUrl')->willReturn(
+			EgressResult::failed(failure: EgressResult::REFUSED, reason: 'Host not allowed.')
+		);
+
+		$outcome = $this->reader->read(
+			url: 'https://example.org/nieuws',
+			selector: '#news',
+			fingerprint: '',
+			lineFingerprints: []
+		);
+
+		$this->assertFalse($outcome->succeeded());
+		$this->assertSame(EgressResult::REFUSED, $outcome->outcome);
+		$this->assertSame('Host not allowed.', $outcome->reason);
+	}//end testAFailedFetchIsReportedAsIs()
+
+	/**
+	 * A fragment whose lines only moved is changed without lines added or removed.
+	 *
+	 * @return void
+	 */
+	public function testReorderedLinesSayTheFragmentChanged(): void {
+		$first  = $this->reader->diff(fingerprint: '', lineFingerprints: [], fragment: 'Eerste regel. Tweede regel.');
+		$second = $this->reader->diff(
+			fingerprint: $first['fingerprint'],
+			lineFingerprints: $first['lineFingerprints'],
+			fragment: 'Tweede regel. Eerste regel.'
+		);
+
+		$this->assertTrue($second['changed']);
+		$this->assertSame([], $second['added']);
+		$this->assertSame(0, $second['removed']);
+		$this->assertSame('The watched fragment changed.', $second['summary']);
+	}//end testReorderedLinesSayTheFragmentChanged()
+
+	/**
+	 * A fragment that is not valid UTF-8 cannot be split and yields no lines.
+	 *
+	 * @return void
+	 */
+	public function testInvalidUtf8FragmentHasNoLines(): void {
+		$diff = $this->reader->diff(fingerprint: '', lineFingerprints: [], fragment: "Nieuws \xB1. Meer.");
+
+		$this->assertTrue($diff['changed']);
+		$this->assertSame([], $diff['lineFingerprints']);
+		$this->assertSame([], $diff['added']);
+	}//end testInvalidUtf8FragmentHasNoLines()
 }//end class

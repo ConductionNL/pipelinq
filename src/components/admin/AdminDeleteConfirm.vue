@@ -32,7 +32,7 @@ import { NcButton } from '@nextcloud/vue'
  * Asks before an admin section deletes a row (board PqAdmin, every delete
  * button on the page). Used by Eigen klantvelden and Taaksjablonen.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export default {
 	name: 'AdminDeleteConfirm',

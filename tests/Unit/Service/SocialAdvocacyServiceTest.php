@@ -331,4 +331,88 @@ class SocialAdvocacyServiceTest extends TestCase {
 		$this->assertSame(SocialPublicationStore::AWAITING_SHARE, $saved['status']);
 		$this->assertSame([], $sent);
 	}//end testEveryWayAShareRequestEnds()
+
+
+	/**
+	 * An unknown publication, or one whose account is gone, cannot be shared or confirmed.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPublicationOrAccountIsRefused(): void {
+		$service = $this->service();
+		$this->assertSame(['error' => 'That publication does not exist.'], $service->confirmShare(publicationId: 'nope', uid: 'ruben'));
+
+		$orphan = $this->publications->open(postId: 'post-2', accountId: 'acc-gone', network: 'instagram');
+		$this->assertSame(
+			['error' => 'That publication has no account.'],
+			$service->shareBundle(publicationId: $this->publications->idOf(publication: $orphan), uid: 'ruben')
+		);
+	}//end testAMissingPublicationOrAccountIsRefused()
+
+	/**
+	 * Prepared media that is not a list is shared as no media.
+	 *
+	 * @return void
+	 */
+	public function testMalformedPreparedMediaIsSharedAsNone(): void {
+		$row = $this->pending();
+		$row['preparedMedia'] = 'not-a-list';
+		$row['preparedBody']  = 'Tekst';
+		$this->publications->save(publication: $row);
+
+		$bundle = $this->service()->shareBundle(publicationId: $this->publications->idOf(publication: $row), uid: 'ruben');
+
+		$this->assertSame([], $bundle['share']['media']);
+		$this->assertSame('Tekst', $bundle['share']['body']);
+	}//end testMalformedPreparedMediaIsSharedAsNone()
+
+	/**
+	 * A share whose record cannot be saved says so.
+	 *
+	 * @return void
+	 */
+	public function testAShareThatCannotBeRecordedSaysSo(): void {
+		$store = new class (
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(IAppConfig::class),
+			$this->createMock(LoggerInterface::class),
+		) extends InMemoryObjectStore {
+			/**
+			 * Whether saves fail.
+			 *
+			 * @var bool
+			 */
+			public bool $failSaves = false;
+
+			/**
+			 * Store a row, or fail.
+			 *
+			 * @param string               $schemaSlug The schema.
+			 * @param array<string, mixed> $payload    The payload.
+			 * @param string|null          $id         The existing id.
+			 *
+			 * @return array<string, mixed>|null
+			 */
+			public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
+				if ($this->failSaves === true) {
+					return null;
+				}
+
+				return parent::save(schemaSlug: $schemaSlug, payload: $payload, id: $id);
+			}//end save()
+		};
+		$store->rows        = $this->store->rows;
+		$this->store        = $store;
+		$this->publications = new SocialPublicationStore($store);
+
+		$row = $this->pending();
+		$row['status'] = SocialPublicationStore::AWAITING_SHARE;
+		$this->publications->save(publication: $row);
+		$store->failSaves = true;
+
+		$this->assertSame(
+			['error' => 'The share could not be recorded.'],
+			$this->service()->confirmShare(publicationId: $this->publications->idOf(publication: $row), uid: 'ruben')
+		);
+	}//end testAShareThatCannotBeRecordedSaysSo()
 }//end class

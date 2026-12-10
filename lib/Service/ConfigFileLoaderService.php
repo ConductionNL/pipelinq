@@ -97,7 +97,7 @@ class ConfigFileLoaderService {
 	 *
 	 * @return array The configuration.
 	 *
-	 * @spec openspec/changes/custom-client-fields-admin/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
+	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
 	private function withStoredClientFields(array $data): array {
 		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '') ?? '');
@@ -128,7 +128,7 @@ class ConfigFileLoaderService {
 	 *
 	 * @return array The configuration.
 	 *
-	 * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
+	 * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
 	 */
 	private function withStoredLeadScore(array $data): array {
 		$stored = ($this->appConfig?->getValueString(AppIdentity::APP_ID, LeadScoreCriteria::KEY, '') ?? '');

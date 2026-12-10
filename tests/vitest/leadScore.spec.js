@@ -12,7 +12,7 @@
  * the register and not in src/services/leadScore.js, this fails.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
- * @spec openspec/changes/score-criteria-admin/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 
 import { readdirSync, readFileSync } from 'node:fs'

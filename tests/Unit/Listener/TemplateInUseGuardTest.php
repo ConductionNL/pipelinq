@@ -231,4 +231,21 @@ class TemplateInUseGuardTest extends TestCase {
 
 		$this->assertSame([], $this->asked);
 	}//end testOtherEventsAreIgnored()
+
+	/**
+	 * A template without an id is not looked up, and its delete goes ahead.
+	 *
+	 * @return void
+	 */
+	public function testATemplateWithoutAnIdIsNotLookedUp(): void {
+		$guard = $this->guard([['name' => 'X', 'templateId' => '', 'status' => 'scheduled']]);
+		$template = new ObjectEntity();
+		$template->setSchema('s-template');
+		$event = new ObjectDeletingEvent($template);
+
+		$guard->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $this->asked);
+	}//end testATemplateWithoutAnIdIsNotLookedUp()
 }//end class

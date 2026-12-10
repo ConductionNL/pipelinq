@@ -112,6 +112,10 @@ class LoyaltyReportingServiceTest extends TestCase {
 			$files = $options?->files ?? false;
 			$register = $options?->register;
 			$schema = $options?->schema;
+			if ((string)$id === 'unreadable') {
+				throw new \RuntimeException('find failed');
+			}
+
 			$payload = ($this->objects[(string)$schema][(string)$id] ?? null);
 			if ($payload === null) {
 				return null;
@@ -207,6 +211,26 @@ class LoyaltyReportingServiceTest extends TestCase {
 		// Cost 2.5 + 2.5 + 7.5 + 7.5 = 20; sales pos-1 (40, once) + pos-2 (60) = 100.
 		self::assertSame(20.0, $this->service()->getKpis(programmeId: 'prog-1')['programmeCostPercent']);
 	}//end testProgrammeCostIsCostOverAssociatedSales()
+
+	/**
+	 * A sale that cannot be read counts as no sale rather than failing the KPIs.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSaleCountsAsNoSale(): void {
+		$this->objects['redemption_schema-id'] = [
+			'red-1' => ['posTransactionId' => 'pos-1'],
+			'red-2' => ['posTransactionId' => 'unreadable'],
+		];
+		$this->objects['posTransaction_schema-id'] = ['pos-1' => ['total' => 40.0]];
+		$this->entries['debit'] = [
+			['count' => -100, 'sourceDocument' => ['optionId' => 'opt-coffee', 'redemptionId' => 'red-1']],
+			['count' => -100, 'sourceDocument' => ['optionId' => 'opt-coffee', 'redemptionId' => 'red-2']],
+		];
+
+		// Cost 2.5 + 2.5 = 5 over the one readable sale of 40.
+		self::assertSame(12.5, $this->service()->getKpis(programmeId: 'prog-1')['programmeCostPercent']);
+	}//end testAnUnreadableSaleCountsAsNoSale()
 
 	/**
 	 * The spec's worked example: 100 redemptions of a 5 EUR option in 5000 EUR of sales cost 10%.

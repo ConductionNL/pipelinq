@@ -313,4 +313,51 @@ class SemanticHandoffServiceTest extends TestCase {
 			$this->assertSame($envelope, $service->handoff('pipelinq', 'request', 'req-1', 'convert-to-case'));
 		}
 	}//end testEveryEngineAnswerEnvelope()
+
+	/**
+	 * An empty kind URI has no implementer, even when the resolver would answer.
+	 *
+	 * @return void
+	 */
+	public function testHasImplementerFalseForEmptyKind(): void {
+		$service = $this->make([self::RESOLVER => $this->resolverStub(schema: (object)['slug' => 'case'])]);
+		$this->assertFalse($service->hasImplementer(''));
+	}//end testHasImplementerFalseForEmptyKind()
+
+	/**
+	 * A registered resolver without the resolve method counts as absent.
+	 *
+	 * @return void
+	 */
+	public function testHasImplementerFalseWhenResolverLacksMethod(): void {
+		$service = $this->make([self::RESOLVER => new \stdClass()]);
+		$this->assertFalse($service->hasImplementer('https://openregister.app/ns#Case'));
+	}//end testHasImplementerFalseWhenResolverLacksMethod()
+
+	/**
+	 * A non-array engine answer degrades to ok:false.
+	 *
+	 * @return void
+	 */
+	public function testHandoffFailsOnNonArrayEngineAnswer(): void {
+		$engine  = new class {
+			/**
+			 * Answer a string instead of an envelope.
+			 *
+			 * @param string $register  The register.
+			 * @param string $schema    The schema.
+			 * @param string $id        The object id.
+			 * @param string $handoffId The handoff id.
+			 *
+			 * @return string
+			 */
+			public function execute(string $register, string $schema, string $id, string $handoffId): string {
+				return 'done';
+			}
+		};
+		$service = $this->make([self::ENGINE => $engine]);
+		$result  = $service->handoff('pipelinq', 'request', 'req-1', 'convert-to-case');
+		$this->assertFalse($result['ok']);
+		$this->assertSame('handoff-failed', $result['reason']);
+	}//end testHandoffFailsOnNonArrayEngineAnswer()
 }//end class

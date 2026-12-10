@@ -350,4 +350,27 @@ class KassakoppelingSignatureServiceTest extends TestCase {
 
 	}//end testGetSecretKeyThrowsWhenNoMaterialAvailable()
 
+	/**
+	 * Arrays and objects render as empty and booleans as true / false in the
+	 * canonical message.
+	 *
+	 * @return void
+	 */
+	public function testNonScalarAndBooleanValuesCanonicalise(): void {
+		$entry = [
+			'operatorId' => ['nested'],
+			'registerNumber' => new \stdClass(),
+			'action' => true,
+			'amount' => false,
+			'taxAmount' => 870,
+			'timestamp' => '2026-05-20T08:15:30+00:00',
+			'previousHash' => '0',
+		];
+
+		$this->assertSame(
+			hash_hmac('sha256', '||true|false|870|2026-05-20T08:15:30+00:00|0', 'unit-test-secret'),
+			$this->service->generateSignature(entryData: $entry)
+		);
+
+	}//end testNonScalarAndBooleanValuesCanonicalise()
 }//end class

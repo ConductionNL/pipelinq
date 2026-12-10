@@ -460,4 +460,20 @@ class KassakoppelingAuditControllerTest extends TestCase {
 		$controller = new KassakoppelingAuditController($request, $service, $session, $groups, $l10n, $logger);
 		return [$controller, $service, $lines];
 	}//end exportController()
+
+	/**
+	 * index, show and verify return 401 without a session and ask the service nothing.
+	 *
+	 * @return void
+	 */
+	public function testReadActionsRequireAuthentication(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->service->expects($this->never())->method('listEntries');
+		$this->service->expects($this->never())->method('getEntry');
+		$this->service->expects($this->never())->method('verifyEntry');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->index()->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->show('e-1')->getStatus());
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller->verify('e-1')->getStatus());
+	}//end testReadActionsRequireAuthentication()
 }//end class

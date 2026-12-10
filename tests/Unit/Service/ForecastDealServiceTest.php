@@ -282,4 +282,50 @@ class ForecastDealServiceTest extends TestCase {
 		$this->assertNull($this->service->applySlip($old, ['slip_reason' => ''] + $new, $now), 'refused');
 		$this->assertNull($this->service->applySlip($old, ['expectedCloseDate' => '2026-06-01'] + $new, $now), 'no slip');
 	}//end testAValidSlipIsRecordedOnce()
+
+	/**
+	 * A zero or negative configured threshold falls back to the default.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ForecastDealService
+	 * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
+	 * @uses   \OCA\Pipelinq\Service\ForecastSlipRule
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveThresholdFallsBackToTheDefault(): void {
+		foreach ([0, -5] as $configured) {
+			$appConfig = $this->createMock(IAppConfig::class);
+			$appConfig->method('getValueInt')->willReturn($configured);
+
+			$this->assertSame(
+				ForecastDealService::COMMIT_THRESHOLD_DEFAULT,
+				(new ForecastDealService(appConfig: $appConfig))->getCommitThreshold()
+			);
+		}
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->willReturn(250);
+		$this->assertSame(250, (new ForecastDealService(appConfig: $appConfig))->getCommitThreshold());
+	}//end testANonPositiveThresholdFallsBackToTheDefault()
+
+	/**
+	 * A reopened deal whose category is already open needs no reset.
+	 *
+	 * @covers \OCA\Pipelinq\Service\ForecastDealService
+	 * @uses   \OCA\Pipelinq\Service\Lifecycle\SchemaLifecycleGraph
+	 * @uses   \OCA\Pipelinq\Service\ForecastSlipRule
+	 *
+	 * @return void
+	 */
+	public function testApplyReopenResetNoopWhenCategoryIsOpen(): void {
+		$this->assertNull(
+			$this->service->applyReopenReset(
+				oldData: ['status' => 'won', 'forecast_category' => 'closed_won'],
+				newData: ['status' => 'open', 'forecast_category' => 'commit']
+			)
+		);
+		$this->assertNull(
+			$this->service->applyReopenReset(oldData: ['status' => 'won'], newData: ['status' => 'open'])
+		);
+	}//end testApplyReopenResetNoopWhenCategoryIsOpen()
 }//end class

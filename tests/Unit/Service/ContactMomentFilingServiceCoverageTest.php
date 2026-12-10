@@ -129,4 +129,19 @@ class ContactMomentFilingServiceCoverageTest extends TestCase {
 		$this->assertSame(['case-a', 'case-b'], $result['contactMoment']['caseReferences']);
 		$this->assertSame('', $result['contactMoment']['caseFilings'][0]['by']);
 	}//end testFilingAnswersTheWrittenMomentWhenTheSavedEntityDoesNotSerialise()
+
+	/**
+	 * A blank contact moment id is not read at all: 404.
+	 *
+	 * @return void
+	 */
+	public function testFilingABlankMomentIdIs404WithoutARead(): void {
+		$this->objects->expects($this->never())->method('find');
+		$this->tickets->expects($this->never())->method('save');
+
+		$this->assertSame(
+			['status' => 404, 'error' => 'That contact moment could not be read.'],
+			$this->service()->fileOnAlsoCase('   ', 'case-b')
+		);
+	}//end testFilingABlankMomentIdIs404WithoutARead()
 }//end class

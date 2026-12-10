@@ -280,6 +280,28 @@ class HolidayCalendarServiceTest extends TestCase {
 	}//end testMissingCalendarFallsBackOnceAndIsCached()
 
 	/**
+	 * A calendar name that is not a slug never reaches the file system: a
+	 * name with ../ cannot read another .json on the server.
+	 *
+	 * @return void
+	 */
+	public function testANameThatIsNotASlugReadsNoFile(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->exactly(3))->method('warning')->with(
+			'HolidayCalendarService: calendar name is not a slug, falling back to empty',
+			$this->callback(static fn (array $context): bool => array_key_exists('path', $context) === false)
+		);
+		$logger->expects($this->never())->method('error');
+		$service = new HolidayCalendarService($this->appConfig, $logger);
+
+		foreach (['../nl/nl-feestdagen-rijksoverheid', '../../../../composer', 'NL Feestdagen'] as $name) {
+			$this->assertSame(['name' => $name, 'rules' => [], 'computed' => []], $service->loadCalendar($name));
+		}
+
+		$this->assertFalse($service->isHoliday('../nl/nl-feestdagen-rijksoverheid', new DateTimeImmutable('2026-04-27')));
+	}//end testANameThatIsNotASlugReadsNoFile()
+
+	/**
 	 * An own closing day under '*' is skipped by every calendar except none.
 	 *
 	 * @return void

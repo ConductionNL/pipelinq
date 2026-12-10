@@ -126,7 +126,7 @@ import * as records from '../../services/recordTemplateAdmin.js'
  * template, saved public, which the schema's create form offers. The kind of
  * template gives its words and its fields.
  *
- * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+ * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
  */
 export default {
 	name: 'RecordTemplateSection',
@@ -150,7 +150,8 @@ export default {
 		source: { type: Object, required: true },
 		/**
 		 * The fields a template fills: `{key, label, options?, testid?, max?,
-		 * tooLong?, allowed?, notAllowed?}`; with options a select, else text.
+		 * tooLong?, allowed?, notAllowed?, pattern?, invalid?, toForm?, toValue?}`;
+		 * with options a select, else text.
 		 */
 		fields: { type: Array, required: true },
 		/**
@@ -168,6 +169,8 @@ export default {
 		testidPrefix: { type: String, default: 'record-template' },
 	},
 
+	emits: ['loaded'],
+
 	data() {
 		// What OpenRegister answered, the form, and its state.
 		return { templates: [], form: records.formOf(null, this.fields), editing: null, removing: null, loading: true, saving: false, message: '', error: '' }
@@ -176,7 +179,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{id: string, label: string, hidden: boolean}>} The table's columns, as board PqAdmin draws them.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		columns() {
 			return [
@@ -188,7 +191,7 @@ export default {
 
 		/**
 		 * @return {Array<{id: string, label: string, run: Function}>} Edit and Delete on a row.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		rowActions() {
 			return [
@@ -199,7 +202,7 @@ export default {
 
 		/**
 		 * @return {string} The first problem with the form, untranslated ('' when none).
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		problem() {
 			return records.templateProblem(this.form, this.fields)
@@ -209,7 +212,7 @@ export default {
 	/**
 	 * Read the templates when the section opens.
 	 *
-	 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+	 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 	 */
 	mounted() {
 		this.load()
@@ -220,13 +223,15 @@ export default {
 		 * Read the templates of the section's register and schema.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		async load() {
 			this.loading = true
 			try {
 				const { data } = await axios.get(records.templatesUrl(), { params: { register: this.source.register, schema: this.source.schema } })
 				this.templates = records.templatesOf(data, this.source)
+				/** @event loaded The templates as read, so a kind can add what it counts per template. */
+				this.$emit('loaded', this.templates)
 			} catch {
 				this.error = t('pipelinq', 'The templates could not be read.')
 			} finally {
@@ -237,7 +242,7 @@ export default {
 		/**
 		 * @param {object} template A stored template.
 		 * @return {string} Its id.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		idOf(template) {
 			return records.templateId(template)
@@ -246,7 +251,7 @@ export default {
 		/**
 		 * @param {string} problem A problem as the checks name it.
 		 * @return {string} The problem in the reader's language.
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		problemText(problem) {
 			const texts = {
@@ -260,7 +265,7 @@ export default {
 		 * Empty the form for a new template and put the cursor in the name.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		startAdding() {
 			this.editing = null
@@ -273,7 +278,7 @@ export default {
 		 *
 		 * @param {object} template A stored template.
 		 * @return {void}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		startEdit(template) {
 			this.editing = records.templateId(template)
@@ -286,7 +291,7 @@ export default {
 		 * Add or save the template in the form.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		async submit() {
 			if (this.problem !== '' || this.saving) {
@@ -317,7 +322,7 @@ export default {
 		 *
 		 * @param {object} template A stored template.
 		 * @return {void}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		askRemove(template) {
 			this.removing = template
@@ -328,7 +333,7 @@ export default {
 		 * Delete the template the confirmation names.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/task-templates-admin/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
+		 * @spec openspec/specs/callback-management/spec.md#requirement-an-admin-keeps-the-task-templates-on-the-admin-page-req-tta-001
 		 */
 		async remove() {
 			const template = this.removing

@@ -80,4 +80,45 @@ class LeadRelatedSummaryControllerTest extends TestCase {
 		self::assertSame(['earlier' => '2 earlier deals, both won', 'hours' => '14.5'], $ok->getData());
 		self::assertSame(403, $this->controller(mayAccess: false)->show(id: 'l1')->getStatus());
 	}//end testOnlyAReaderOfTheLeadGetsTheSummary()
+
+	/**
+	 * Signed out is 401; a lead that cannot be read, or does not exist, is 404
+	 * and no summary is built.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\LeadRelatedSummaryController
+	 *
+	 * @return void
+	 */
+	public function testSignedOutAndUnreadableLeads(): void {
+		$summary = $this->createMock(LeadRelatedSummary::class);
+		$summary->expects($this->never())->method('forLead');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnOnConsecutiveCalls(
+			$this->throwException(new \RuntimeException('db down')),
+			null
+		);
+		$build = function (?IUser $user) use ($summary, $objects): LeadRelatedSummaryController {
+			$session = $this->createMock(IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+
+			return new LeadRelatedSummaryController(
+				request: $this->createMock(IRequest::class),
+				userSession: $session,
+				policy: $this->createConfiguredMock(ObjectOwnerAccessPolicy::class, ['mayAccess' => true]),
+				appConfig: $this->createMock(IAppConfig::class),
+				objectService: $objects,
+				summary: $summary,
+			);
+		};
+
+		$anonymous = $build(null)->show(id: 'l1');
+		self::assertSame(401, $anonymous->getStatus());
+		self::assertSame(['message' => 'Unauthorized'], $anonymous->getData());
+
+		$controller = $build($this->createMock(IUser::class));
+		foreach ([$controller->show(id: 'l1'), $controller->show(id: 'l2')] as $response) {
+			self::assertSame(404, $response->getStatus());
+			self::assertSame(['message' => 'Not found'], $response->getData());
+		}
+	}//end testSignedOutAndUnreadableLeads()
 }//end class

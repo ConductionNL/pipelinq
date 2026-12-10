@@ -327,4 +327,35 @@ final class DrainMdmSyncQueueTest extends TestCase {
 		(new DrainMdmSyncQueue($repo, $this->createStub(ContainerInterface::class), new NullLogger()))->run($this->recordingOutput(lines: $lines));
 		$this->assertSame([['info', 'Pipelinq MDM sync-queue drain: no queue schema present, nothing to drain (no such schema).']], $lines->getArrayCopy());
 	}//end testNothingToDrainLines()
+
+	/**
+	 * The repair step names what it does.
+	 *
+	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
+	 *
+	 * @return void
+	 */
+	public function testNameSaysWhatIsDrained(): void {
+		$this->assertSame(
+			'Drain in-flight Pipelinq MDM sync-queue rows through OpenRegister WebhookService (retire-mdm-sync-queue)',
+			$this->buildStepOrAbsent()->getName()
+		);
+	}//end testNameSaysWhatIsDrained()
+
+	/**
+	 * A row without an id is dispatched and saved as sent under a fresh id, not under ''.
+	 *
+	 * @covers \OCA\Pipelinq\Repair\DrainMdmSyncQueue
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnIdIsSavedUnderAFreshId(): void {
+		$this->repo->store['syncQueueItem']['k'] = ['status' => 'queued', 'targetSystem' => 'shillinq', 'changeType' => 'merge'];
+
+		$this->buildStep()->run($this->createStub(IOutput::class));
+
+		$this->assertCount(1, $this->dispatched);
+		$this->assertArrayNotHasKey('', $this->repo->store['syncQueueItem']);
+		$this->assertSame('sent', $this->repo->store['syncQueueItem']['uuid-0001']['status']);
+	}//end testARowWithoutAnIdIsSavedUnderAFreshId()
 }//end class
