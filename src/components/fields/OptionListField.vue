@@ -41,7 +41,7 @@ import { NcSelect, NcTextField } from '@nextcloud/vue'
  * value the list names; a stored value the list does not name is kept as its
  * own option, so saving never drops it.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 export default {
 	name: 'OptionListField',
@@ -69,7 +69,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{value: string, label: string}>} The choices, with a stored value the list does not name.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		options() {
 			const current = this.modelValue || ''
@@ -81,7 +81,7 @@ export default {
 
 		/**
 		 * @return {{value: string, label: string}|null} The option of the stored value.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		selected() {
 			return this.options.find((option) => option.value === this.modelValue) || null

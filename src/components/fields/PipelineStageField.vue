@@ -14,7 +14,7 @@ import { fetchPipeline, pipelineIdOf, stageOptions } from '../../services/pipeli
  * the stage's name, and its order goes with it (`stageOrder`). Without a
  * pipeline, or one without stages, it stays the free-text field it was.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
  */
 export default {
 	name: 'PipelineStageField',
@@ -35,7 +35,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The label when the field gives none.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 		 */
 		defaultLabel() {
 			return t('pipelinq', 'Stage')
@@ -43,7 +43,7 @@ export default {
 
 		/**
 		 * @return {string} The id of the pipeline the form has chosen.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 		 */
 		pipelineId() {
 			return pipelineIdOf(this.formData?.pipeline)
@@ -57,7 +57,7 @@ export default {
 			 * Read the chosen pipeline's stages; a later answer wins.
 			 *
 			 * @param {string} id The pipeline's id.
-			 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+			 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 			 */
 			async handler(id) {
 				const stages = id ? stageOptions(await fetchPipeline(id)) : []
@@ -73,7 +73,7 @@ export default {
 		 * Write the stage, and its order beside it.
 		 *
 		 * @param {string} value The stage's name.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 		 */
 		pick(value) {
 			this.$emit('update:modelValue', value)
@@ -86,7 +86,7 @@ export default {
 
 	/**
 	 * @return {object} The OptionListField for this field.
-	 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+	 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 	 */
 	render() {
 		return h(OptionListField, {

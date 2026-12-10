@@ -11,7 +11,7 @@ import { categoryOptions, fetchTicketCategories } from '../../services/ticketCat
  * categories by name (board PqEditTicket, Categorie); the ticket stores the
  * category's key, as New request does.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 export default {
 	name: 'TicketCategoryField',
@@ -25,7 +25,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The label when the field gives none.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		defaultLabel() {
 			return t('pipelinq', 'Category')
@@ -35,7 +35,7 @@ export default {
 	/**
 	 * Read the tenant's categories when the field opens.
 	 *
-	 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+	 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 	 */
 	async mounted() {
 		this.choices = categoryOptions(await fetchTicketCategories())

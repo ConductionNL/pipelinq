@@ -8,7 +8,7 @@
  * name storing the key, the active skills by title, a stored value the list
  * does not name kept, and free text while there is nothing to offer.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

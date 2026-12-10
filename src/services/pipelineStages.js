@@ -14,7 +14,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {string|object|null} value The form's `pipeline` answer.
  * @return {string} The id, or '' when there is none.
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
  */
 export function pipelineIdOf(value) {
 	if (typeof value === 'string') {
@@ -32,7 +32,7 @@ export function pipelineIdOf(value) {
  *
  * @param {string} id The pipeline's id.
  * @return {Promise<object|null>} The pipeline object.
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
  */
 export async function fetchPipeline(id) {
 	if (!id) {
@@ -53,7 +53,7 @@ export async function fetchPipeline(id) {
  *
  * @param {object|null} pipeline The pipeline object.
  * @return {Array<{value: string, label: string, order: number}>} The options.
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
  */
 export function stageOptions(pipeline) {
 	const stages = Array.isArray(pipeline?.stages) ? pipeline.stages : []

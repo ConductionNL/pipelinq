@@ -8,7 +8,7 @@
  * (`defaultLabel`). In the board look the form's own label names the control
  * (`inputId`, `labelOutside`). Writes back with `update:modelValue`.
  *
- * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+ * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
  */
 export default {
 	inject: {
@@ -28,7 +28,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{modelValue: string, label: string, error: string, disabled: boolean}} The props for the control.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		control() {
 			return {
@@ -46,7 +46,7 @@ export default {
 		 * and points it at `cn-form-<key>`, so the control draws none of its own.
 		 *
 		 * @return {boolean} Whether the app runs in the board look.
-		 * @spec openspec/changes/edit-ticket-selects-in-words/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
+		 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-category-and-required-skill-by-their-words-req-ets-001
 		 */
 		boardLook() {
 			const look = this.cnLook && typeof this.cnLook === 'object' && 'value' in this.cnLook ? this.cnLook.value : this.cnLook
