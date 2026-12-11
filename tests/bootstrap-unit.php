@@ -272,6 +272,12 @@ if (class_exists(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class) ==
 // Integriq event and OpenRegister helper stubs, shared with the other bootstraps.
 require_once __DIR__ . '/bootstrap-cross-app-stubs.php';
 
+// Namespaced pass-through shadows of tempnam(), file_get_contents() and friends,
+// so a test can reach a lib class's failure branch for a call that cannot fail
+// on a healthy disk. They must exist before any lib class makes its first call.
+require_once __DIR__ . '/Unit/Support/FunctionShadow.php';
+require_once __DIR__ . '/Unit/Support/function-shadows.php';
+
 // Portal test helpers.
 if (file_exists(__DIR__ . '/Unit/Service/Portal/FakePortalObjectRepository.php') === true) {
 	require_once __DIR__ . '/Unit/Service/Portal/FakePortalObjectRepository.php';
