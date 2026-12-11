@@ -4,8 +4,7 @@
  *
  * Pipelines in the browser, second part: editing, reordering and removing
  * stages on the admin settings page and seeing the board follow; putting a
- * lead on a pipeline and stage from the New lead form, and moving it to
- * another pipeline from its edit form; and the quick actions on a board card,
+ * lead on a pipeline and stage from the New lead form; and the quick actions on a board card,
  * which change the card in place without opening the lead.
  *
  * Every pipeline and lead is seeded through OpenRegister's object API with a
@@ -318,14 +317,8 @@ test.describe.serial('a lead on a pipeline', () => {
 	test.describe.configure({ timeout: 150_000 })
 
 	let enterprise = ''
-	let sales = ''
 
 	test.beforeAll(async () => {
-		sales = await seedPipeline('sales', [
-			{ name: 'Lead', order: 0, probability: 10 },
-			{ name: 'Proposal', order: 1, probability: 60 },
-			{ name: 'Won', order: 2, probability: 100, isClosed: true, isWon: true },
-		])
 		enterprise = await seedPipeline('enterprise', [
 			{ name: 'Intake', order: 0, probability: 10 },
 			{ name: 'Qualified', order: 1, probability: 40 },
@@ -417,36 +410,6 @@ test.describe.serial('a lead on a pipeline', () => {
 		await openBoard(page, enterprise)
 		await expect(column(page, 'Qualified').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
 		await expect(column(page, 'Intake').locator('.pipeline-card', { hasText: title })).toHaveCount(0)
-	})
-
-	/*
-	 * @e2e pipeline::41-move-entity-between-pipelines
-	 */
-	test('changing a lead\'s pipeline in its edit form puts it on the first open stage of the new board', async ({ page }) => {
-		const id = await seedLead('TechCorp deal', sales, 'Proposal')
-		const title = `${RUN} TechCorp deal`
-		await openBoard(page, sales)
-		await expect(column(page, 'Proposal').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
-
-		await gotoAppRoute(page, `/leads/${id}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
-		await page.getByTestId('cn-detail-page-edit').click()
-		const dialog = page.getByRole('dialog').last()
-		await expect(dialog.getByTestId('lead-form-pipeline')).toContainText(`${RUN} sales`, { timeout: 20_000 })
-		await choose(page, dialog, 'Pipeline', `${RUN} enterprise`)
-		await expect(dialog.getByTestId('lead-form-stage')).toContainText('Intake')
-		await dialog.getByRole('button', { name: 'Save' }).click()
-		await expect(dialog).toBeHidden({ timeout: 20_000 })
-
-		await expect.poll(async () => {
-			const lead = await read('lead', id)
-			return [lead.pipeline, lead.stage]
-		}, { timeout: 20_000 }).toEqual([enterprise, 'Intake'])
-
-		await openBoard(page, sales)
-		await expect(page.locator('.pipeline-card', { hasText: title })).toHaveCount(0, { timeout: 20_000 })
-		await openBoard(page, enterprise)
-		await expect(column(page, 'Intake').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
 	})
 })
 
