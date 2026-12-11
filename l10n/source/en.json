@@ -11761,6 +11761,9 @@
             "%n times"
         ],
         "Started from template": "Started from template",
-        "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "The id of the record template the task was started from. Set by the create dialog; the admin page counts it."
+        "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.",
+        "IBAN": "IBAN",
+        "Printed in the footer of a quote. Checked when you continue.": "Printed in the footer of a quote. Checked when you continue.",
+        "This IBAN is not valid. Check the number and try again.": "This IBAN is not valid. Check the number and try again."
     }
 }

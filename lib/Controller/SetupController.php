@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\DemoRegisterImporterInterface;
 use OCA\Pipelinq\Kernel\Contracts\DemoSeedServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Service\SettingsValueGuard;
 use OCA\Pipelinq\Settings\AdminSettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
@@ -42,6 +43,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
+use UnexpectedValueException;
 
 /**
  * First-time setup status + actions for the abstract setup wizard.
@@ -263,6 +265,14 @@ class SetupController extends Controller {
 		$refusal = $this->refuseUnknownDataset(dataset: $this->request->getParam(self::DATASET_KEY));
 		if ($refusal !== null) {
 			return $refusal;
+		}
+
+		// The organisation step posts the IBAN the quote prints: the same
+		// mod-97 refusal as the admin settings, before anything is stored.
+		try {
+			(new SettingsValueGuard())->refuse(data: $this->request->getParams());
+		} catch (UnexpectedValueException $e) {
+			return new DataResponse(['success' => false, 'message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		foreach ($this->request->getParams() as $key => $value) {

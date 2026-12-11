@@ -11356,7 +11356,10 @@ OC.L10N.register(
         "%n times": "%n keer",
         "_%n time_::_%n times_": ["%n keer","%n keer"],
         "Started from template": "Gestart vanuit sjabloon",
-        "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "Het id van het recordsjabloon waarmee de taak is gestart. Gezet door het aanmaakvenster; de beheerpagina telt het."
+        "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "Het id van het recordsjabloon waarmee de taak is gestart. Gezet door het aanmaakvenster; de beheerpagina telt het.",
+        "IBAN": "IBAN",
+        "Printed in the footer of a quote. Checked when you continue.": "Staat onderaan op een offerte. Wordt gecontroleerd als je verdergaat.",
+        "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )

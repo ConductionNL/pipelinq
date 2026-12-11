@@ -76,42 +76,48 @@
 							"title": "VAT number",
 							"order": 3
 						},
+						"receipt_company_iban": {
+							"type": "string",
+							"title": "IBAN",
+							"description": "Printed in the footer of a quote. Checked when you continue.",
+							"order": 4
+						},
 						"receipt_company_street": {
 							"type": "string",
 							"title": "Street and number",
-							"order": 4
+							"order": 5
 						},
 						"receipt_company_postcode": {
 							"type": "string",
 							"title": "Postcode",
-							"order": 5
+							"order": 6
 						},
 						"receipt_company_city": {
 							"type": "string",
 							"title": "City",
-							"order": 6
+							"order": 7
 						},
 						"receipt_company_country": {
 							"type": "string",
 							"title": "Country",
-							"order": 7
+							"order": 8
 						},
 						"receipt_company_email": {
 							"type": "string",
 							"format": "email",
 							"title": "Email address",
-							"order": 8
+							"order": 9
 						},
 						"receipt_company_phone": {
 							"type": "string",
 							"title": "Phone number",
-							"order": 9
+							"order": 10
 						},
 						"receipt_company_website": {
 							"type": "string",
 							"format": "uri",
 							"title": "Website",
-							"order": 10
+							"order": 11
 						}
 					}
 				}

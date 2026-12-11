@@ -4,8 +4,8 @@
  * Pipelinq SettingsValueGuard.
  *
  * Refuses settings values that must never be stored: a Matomo token where a
- * credential reference belongs, and an export failure threshold outside 1 to
- * 10. SettingsService asks it before it writes anything, so a refused write
+ * credential reference belongs, an export failure threshold outside 1 to
+ * 10, and an organisation IBAN that fails the mod-97 check. SettingsService asks it before it writes anything, so a refused write
  * leaves every stored value as it was.
  *
  * @category Service
@@ -34,12 +34,19 @@ use UnexpectedValueException;
 /**
  * Refuses settings values that must never be stored.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) `MatomoReportService::looksLikeAToken()`
- *  and `ExportJobService::isValidThreshold()` are pure predicates over a
+ * @SuppressWarnings(PHPMD.StaticAccess) `MatomoReportService::looksLikeAToken()`,
+ *  `ExportJobService::isValidThreshold()` and `Iban::isValid()` are pure predicates over a
  *  string; keeping them on the classes that depend on them means the rule and
  *  its user cannot drift, and there is no state an injected instance could hold.
  */
 class SettingsValueGuard {
+	/**
+	 * The organisation's IBAN, printed in the footer of a quote.
+	 *
+	 * @var string
+	 */
+	public const IBAN_KEY = 'receipt_company_iban';
+
 	/**
 	 * Refuse the settings data when one of its values must not be stored.
 	 *
@@ -55,6 +62,7 @@ class SettingsValueGuard {
 	public function refuse(array $data): void {
 		$this->refuseAMatomoToken(data: $data);
 		$this->refuseAnExportThresholdOutOfRange(data: $data);
+		$this->refuseAnInvalidIban(data: $data);
 	}//end refuse()
 
 	/**
@@ -113,4 +121,26 @@ class SettingsValueGuard {
 
 		throw new UnexpectedValueException('Enter a number from 1 to 10');
 	}//end refuseAnExportThresholdOutOfRange()
+
+	/**
+	 * Refuse an organisation IBAN that fails the mod-97 check, so a mistyped
+	 * number never reaches the footer of a quote. Empty is allowed: no IBAN
+	 * means the quote prints no IBAN label.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the IBAN is not valid.
+	 *
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
+	 */
+	private function refuseAnInvalidIban(array $data): void {
+		$value = trim((string)($data[self::IBAN_KEY] ?? ''));
+		if ($value === '' || Iban::isValid(value: $value) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('This IBAN is not valid. Check the number and try again.');
+	}//end refuseAnInvalidIban()
 }//end class

@@ -674,6 +674,7 @@
         "The client schema is not configured yet.": "Het klantschema is nog niet ingesteld.",
         "The client schema cannot be found in OpenRegister.": "Het klantschema is niet te vinden in OpenRegister.",
         "The client schema could not be updated.": "Het klantschema kon niet worden bijgewerkt.",
-        "OpenRegister is not available.": "OpenRegister is niet beschikbaar."
+        "OpenRegister is not available.": "OpenRegister is niet beschikbaar.",
+        "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw."
     }
 }

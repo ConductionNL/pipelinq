@@ -39,6 +39,7 @@ use UnexpectedValueException;
  * @covers \OCA\Pipelinq\Service\SettingsValueGuard
  * @uses   \OCA\Pipelinq\Service\Export\ExportJobService
  * @uses   \OCA\Pipelinq\Service\Matomo\MatomoReportService
+ * @uses   \OCA\Pipelinq\Service\Iban
  */
 class SettingsValueGuardTest extends TestCase {
 
@@ -54,6 +55,8 @@ class SettingsValueGuardTest extends TestCase {
 			'empty reference'  => [[MatomoReportService::CREDENTIAL_KEY => '  ']],
 			'threshold 1'      => [[ExportJobService::FAILURE_THRESHOLD_KEY => '1']],
 			'threshold 10'     => [[ExportJobService::FAILURE_THRESHOLD_KEY => '10']],
+			'no iban'          => [[SettingsValueGuard::IBAN_KEY => '']],
+			'valid iban'       => [[SettingsValueGuard::IBAN_KEY => 'NL91 ABNA 0417 1643 00']],
 		];
 	}//end acceptedData()
 
@@ -110,4 +113,16 @@ class SettingsValueGuardTest extends TestCase {
 
 		(new SettingsValueGuard())->refuse(data: [ExportJobService::FAILURE_THRESHOLD_KEY => $value]);
 	}//end testThresholdOutOfRangeIsRefused()
+
+	/**
+	 * An IBAN whose check digits do not add up is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidIbanIsRefused(): void {
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'This IBAN is not valid');
+
+		(new SettingsValueGuard())->refuse(data: [SettingsValueGuard::IBAN_KEY => 'NL92ABNA0417164300']);
+	}//end testAnInvalidIbanIsRefused()
 }//end class
