@@ -1,0 +1,552 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Lead management in the browser: the New lead form, its validation, the
+ * leads list (search, sort, row delete, CSV download) and the lead page
+ * (deal facts, stage bars, client card, edit, close as won or lost).
+ *
+ * Leads the tests read are seeded through OpenRegister's object API on the
+ * instance's own pipelines, with a run tag in every title so a search finds
+ * only them; leads the tests create go through the form. Everything is
+ * removed afterwards.
+ *
+ * @spec openspec/specs/lead-management/spec.md
+ */
+import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, request, test } from '@playwright/test'
+import { resolveBaseUrl } from './base-url.ts'
+import { gotoAppRoute } from './helpers/pipelinq.ts'
+
+const BASE_URL = resolveBaseUrl()
+const RUN = `e2e${Date.now().toString(36)}`
+const OR = '/index.php/apps/openregister/api/objects/pipelinq'
+const ADMIN = {
+	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+}
+
+type Stage = { name?: string; title?: string; isClosed?: boolean; isWon?: boolean }
+type Pipeline = { id: string; title: string; stages: Stage[] }
+
+let api: APIRequestContext
+let pipeline: Pipeline
+const made = new Set<string>()
+
+/**
+ * The name a stage carries.
+ *
+ * @param stage The stage.
+ * @return Its name.
+ */
+function stageName(stage: Stage): string {
+	return String(stage.name ?? stage.title ?? '')
+}
+
+/**
+ * Seed one lead on the test pipeline.
+ *
+ * @param data The lead's own fields; title gets the run tag.
+ * @return The new lead's id.
+ */
+async function seedLead(data: Record<string, unknown>): Promise<string> {
+	const first = pipeline.stages[0]
+	const response = await api.post(`${OR}/lead`, {
+		data: {
+			pipeline: pipeline.id,
+			stage: stageName(first),
+			stageOrder: 1,
+			status: 'open',
+			priority: 'normal',
+			...data,
+			title: `${RUN} ${data.title}`,
+		},
+	})
+	expect(response.ok(), `seeding a lead: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const body = await response.json()
+	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
+	made.add(id)
+	return id
+}
+
+/**
+ * Read a lead back through the API.
+ *
+ * @param id The lead.
+ * @return The stored object, or null when it is gone.
+ */
+async function readLead(id: string): Promise<Record<string, unknown> | null> {
+	const response = await api.get(`${OR}/lead/${id}`)
+	if (response.status() === 404) {
+		return null
+	}
+	expect(response.ok(), `reading lead ${id}: ${response.status()}`).toBeTruthy()
+	return response.json()
+}
+
+/**
+ * Find a lead by its exact title.
+ *
+ * @param title The full title.
+ * @return The stored object, or undefined.
+ */
+async function findLead(title: string): Promise<Record<string, unknown> | undefined> {
+	const response = await api.get(`${OR}/lead`, { params: { _search: title, _limit: '20' } })
+	expect(response.ok()).toBeTruthy()
+	const lead = ((await response.json()).results ?? []).find((r: Record<string, unknown>) => r.title === title)
+	if (lead) {
+		made.add(String(lead.id ?? lead['@self']?.id))
+	}
+	return lead
+}
+
+/**
+ * Open the leads list with no filter chips and a search for this run.
+ *
+ * @param page The page.
+ * @param term What to search for (defaults to the run tag).
+ */
+async function openLeadList(page: Page, term = RUN): Promise<void> {
+	await gotoAppRoute(page, '/leads')
+	await expect(page.getByTestId('cn-object-list')).toBeVisible({ timeout: 30_000 })
+	const clear = page.getByTestId('cn-actions-bar-clear-all')
+	if (await clear.isVisible().catch(() => false)) {
+		await clear.click()
+	}
+	const all = page.getByRole('button', { name: /^All\b/ })
+	if (await all.first().isVisible().catch(() => false)) {
+		await all.first().click()
+	}
+	await page.getByPlaceholder('Filter by title or client').fill(term)
+}
+
+/**
+ * The row of one lead on the list.
+ *
+ * @param page The page.
+ * @param title The full title.
+ * @return The row.
+ */
+function row(page: Page, title: string) {
+	return page.getByTestId('cn-object-row').filter({ hasText: title })
+}
+
+/**
+ * Open the New lead dialog from the leads list.
+ *
+ * @param page The page.
+ * @return The dialog.
+ */
+async function openNewLead(page: Page) {
+	await gotoAppRoute(page, '/leads')
+	await page.getByTestId('cn-index-header-button-add').click()
+	const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('lead-create-save') })
+	await expect(dialog).toBeVisible({ timeout: 20_000 })
+	return dialog
+}
+
+/**
+ * Pick an option in one of the form's selects.
+ *
+ * @param page The page.
+ * @param name The select's accessible name.
+ * @param option The option text.
+ */
+async function pick(page: Page, name: string, option: string | RegExp): Promise<void> {
+	await page.getByRole('dialog').last().getByRole('combobox', { name }).click()
+	await page.getByRole('option', { name: option }).first().click()
+}
+
+/**
+ * A closed lead is out of the Open view and in its own closed view.
+ *
+ * @param page The page.
+ * @param title The full title.
+ * @param view Won or Lost.
+ */
+async function closedView(page: Page, title: string, view: 'Won' | 'Lost'): Promise<void> {
+	await gotoAppRoute(page, '/leads')
+	await expect(page.getByTestId('cn-object-list')).toBeVisible({ timeout: 30_000 })
+	const clear = page.getByTestId('cn-actions-bar-clear-all')
+	if (await clear.isVisible().catch(() => false)) {
+		await clear.click()
+	}
+	await page.getByPlaceholder('Filter by title or client').fill(title)
+	await expect(row(page, title)).toHaveCount(0, { timeout: 20_000 })
+	await page.getByRole('button', { name: new RegExp(`^${view}\\b`) }).first().click()
+	await expect(row(page, title)).toHaveCount(1, { timeout: 20_000 })
+}
+
+/**
+ * Open a lead's page.
+ *
+ * @param page The page.
+ * @param id The lead.
+ */
+async function openLead(page: Page, id: string): Promise<void> {
+	await gotoAppRoute(page, `/leads/${id}`)
+	await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+}
+
+test.describe('lead management', () => {
+	test.beforeAll(async () => {
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		})
+		const response = await api.get(`${OR}/pipeline`, { params: { _limit: '50' } })
+		expect(response.ok(), `reading the pipelines: ${response.status()}`).toBeTruthy()
+		const pipelines: Pipeline[] = (await response.json()).results ?? []
+		// A pipeline whose stages run New, Contacted, Qualified, Proposal, Won, Lost
+		// when the demo set is there; otherwise any pipeline with a won stage.
+		const withWon = pipelines.filter((p) => (p.stages ?? []).some((s) => s.isWon) && (p.stages ?? []).length >= 4)
+		pipeline = withWon.find((p) => (p.stages ?? []).some((s) => stageName(s) === 'Qualified')) ?? withWon[0]
+		expect(pipeline, 'the instance has a pipeline with a won stage').toBeTruthy()
+	})
+
+	test.afterAll(async () => {
+		for (const id of made) {
+			await api.delete(`${OR}/lead/${id}`)
+		}
+		await api.dispose()
+	})
+
+	/*
+	 * @e2e lead-management::1-create-a-minimal-lead
+	 * @e2e lead-management::1b-create-a-lead-without-a-client
+	 * @e2e lead-management::43-default-priority
+	 */
+	test('a lead made with only a title lands on the first stage, priority normal, no client', async ({ page }) => {
+		const title = `${RUN} Website redesign project`
+		const dialog = await openNewLead(page)
+
+		// The client may stay empty, and the form says so.
+		await expect(dialog.getByTestId('lead-form-client-hint')).toHaveText(/Leave empty to save the lead without a client/)
+		await expect(dialog.getByTestId('lead-form-client')).not.toContainText('*')
+		// Priority starts at Normal and the pipeline is already chosen.
+		await expect(dialog.getByRole('combobox', { name: 'Priority' }).locator('xpath=ancestor::div[contains(@class,"v-select")]')).toContainText('Normal')
+		await expect(dialog.getByTestId('lead-form-stage')).not.toContainText('Select pipeline first')
+
+		await dialog.getByLabel('Title').fill(title)
+		await dialog.getByTestId('lead-create-save').click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		const lead = await findLead(title)
+		expect(lead, 'the lead was stored').toBeTruthy()
+		expect(lead!.priority).toBe('normal')
+		expect(lead!.client ?? null).toBeNull()
+		expect(lead!.pipeline).toBeTruthy()
+		expect(lead!.stage).toBeTruthy()
+		expect(lead!.status ?? 'open').toBe('open')
+
+		// The list shows it with an empty client.
+		await openLeadList(page, title)
+		await expect(row(page, title)).toHaveCount(1, { timeout: 20_000 })
+		// No client and no source: the row carries no client line under the title.
+		await expect(row(page, title).getByTestId('cn-cell-secondary')).toHaveCount(0)
+	})
+
+	/*
+	 * @e2e lead-management::2-create-a-lead-with-full-sales-fields
+	 * @e2e lead-management::26-set-lead-source-on-creation
+	 * @e2e lead-management::40-set-expected-close-date
+	 * @e2e lead-management::42-set-priority-on-creation
+	 */
+	test('a lead made with all its sales fields stores them and shows them', async ({ page }) => {
+		const title = `${RUN} Gemeente ABC digital transformation`
+		const dialog = await openNewLead(page)
+
+		await dialog.getByLabel('Title').fill(title)
+		await dialog.getByLabel('Category').fill('Consulting')
+		await dialog.getByLabel('Value').fill('25000')
+		await dialog.getByLabel('Currency').fill('EUR')
+		await pick(page, 'Source', 'Referral')
+		await pick(page, 'Priority', 'Urgent')
+		await dialog.locator('input[type="date"]').fill('2027-06-01')
+		await dialog.getByTestId('lead-create-save').click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		const lead = await findLead(title)
+		expect(lead, 'the lead was stored').toBeTruthy()
+		expect(Number(lead!.value)).toBe(25000)
+		expect(lead!.currency ?? 'EUR').toBe('EUR')
+		expect(lead!.source).toBe('referral')
+		expect(lead!.priority).toBe('urgent')
+		expect(String(lead!.expectedCloseDate)).toContain('2027-06-01')
+
+		await openLeadList(page, title)
+		const line = row(page, title)
+		await expect(line).toHaveCount(1, { timeout: 20_000 })
+		await expect(line).toContainText('25,000')
+		await expect(line).toContainText('Urgent')
+		await expect(line).toContainText(/Jun 1/)
+
+		await line.getByText(title).click()
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-detail-page')).toContainText('Referral')
+		await expect(page.getByTestId('cn-detail-page')).toContainText('June 1, 2027')
+	})
+
+	/*
+	 * @e2e lead-management::7-reject-lead-without-title
+	 * @e2e lead-management::8-reject-negative-value
+	 */
+	test('the form refuses an empty title and a negative value', async ({ page }) => {
+		const dialog = await openNewLead(page)
+		const save = dialog.getByTestId('lead-create-save')
+
+		const titleField = dialog.getByLabel('Title')
+		await titleField.fill('x')
+		await titleField.fill('')
+		await titleField.blur()
+		await expect(dialog).toContainText('Title is required')
+		await expect(save).toBeDisabled()
+
+		await titleField.fill(`${RUN} never saved`)
+		const value = dialog.getByLabel('Value')
+		await value.fill('-5000')
+		await value.blur()
+		await expect(dialog).toContainText('Value must be non-negative')
+		await expect(save).toBeDisabled()
+
+		await value.fill('5000')
+		await expect(dialog).not.toContainText('Value must be non-negative')
+		await expect(save).toBeEnabled()
+		await dialog.getByTestId('lead-create-cancel').click()
+		await expect(dialog).toBeHidden()
+		expect(await findLead(`${RUN} never saved`)).toBeUndefined()
+	})
+
+	/*
+	 * @e2e lead-management::27-source-dropdown-shows-all-options
+	 */
+	test('the source field offers every configured source', async ({ page }) => {
+		await openNewLead(page)
+		await page.getByRole('dialog').last().getByRole('combobox', { name: 'Source' }).click()
+		const options = page.getByRole('option')
+		for (const label of ['Website', 'Email', 'Phone', 'Referral', 'Partner', 'Campaign', 'Other']) {
+			await expect(options.filter({ hasText: label }).first()).toBeVisible()
+		}
+		await expect(options.filter({ hasText: /Social\s*media/ })).toHaveCount(1)
+		await expect(options.filter({ hasText: /Event/ })).toHaveCount(1)
+	})
+
+	/*
+	 * @e2e lead-management::13-search-leads-by-title-and-description
+	 */
+	test('a search narrows the list to the matching lead', async ({ page }) => {
+		await seedLead({ title: 'Gemeente ABC deal', description: 'Digital transformation consulting' })
+		await seedLead({ title: 'TechCorp website', description: 'New corporate website' })
+
+		await openLeadList(page, `${RUN} gemeente abc`)
+		await expect(row(page, `${RUN} Gemeente ABC deal`)).toHaveCount(1, { timeout: 20_000 })
+		await expect(row(page, `${RUN} TechCorp website`)).toHaveCount(0)
+
+		await page.getByPlaceholder('Filter by title or client').fill(`${RUN} TECHCORP`)
+		await expect(row(page, `${RUN} TechCorp website`)).toHaveCount(1, { timeout: 20_000 })
+		await expect(row(page, `${RUN} Gemeente ABC deal`)).toHaveCount(0)
+	})
+
+	/*
+	 * @e2e lead-management::17-sort-leads-by-value-descending
+	 */
+	test('sorting on value puts the biggest deal first', async ({ page }) => {
+		await seedLead({ title: 'sort five', value: 5000 })
+		await seedLead({ title: 'sort twentyfive', value: 25000 })
+		await seedLead({ title: 'sort twelve', value: 12000 })
+
+		await openLeadList(page, `${RUN} sort`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(3, { timeout: 20_000 })
+
+		const header = page.getByRole('columnheader', { name: /Value/ }).getByTestId('cn-table-header-sort')
+		const order = async () => (await page.getByTestId('cn-object-row').allInnerTexts())
+			.map((t) => (t.match(/sort (five|twentyfive|twelve)/) ?? [])[1])
+		await header.click()
+		await expect.poll(order, { timeout: 15_000 }).toEqual(expect.arrayContaining(['five', 'twelve', 'twentyfive']))
+		if ((await order())[0] !== 'twentyfive') {
+			await header.click()
+		}
+		await expect.poll(order, { timeout: 15_000 }).toEqual(['twentyfive', 'twelve', 'five'])
+	})
+
+	/*
+	 * @e2e lead-management::21-view-lead-detail-core-information
+	 * @e2e lead-management::37-display-value-with-currency
+	 */
+	test('the lead page shows the deal facts formatted', async ({ page }) => {
+		const id = await seedLead({
+			title: 'Acme Corp deal', value: 5000, currency: 'EUR', source: 'website', priority: 'normal', category: 'Consulting', expectedCloseDate: '2027-03-05',
+		})
+		await openLead(page, id)
+		const detail = page.getByTestId('cn-detail-page')
+		await expect(detail).toContainText(`${RUN} Acme Corp deal`)
+		await expect(detail).toContainText('€5,000')
+		await expect(detail).toContainText('Normal')
+		await expect(detail).toContainText('Website')
+		await expect(detail).toContainText('March 5, 2027')
+	})
+
+	/*
+	 * @e2e lead-management::38-lead-with-zero-value
+	 */
+	test('a lead worth nothing shows a zero amount, not a dash', async ({ page }) => {
+		const id = await seedLead({ title: 'Free pilot', value: 0, currency: 'EUR' })
+		expect(Number((await readLead(id))!.value)).toBe(0)
+		await openLeadList(page, `${RUN} Free pilot`)
+		await expect(row(page, `${RUN} Free pilot`)).toContainText('€0', { timeout: 20_000 })
+		await openLead(page, id)
+		await expect(page.getByTestId('cn-detail-page')).toContainText('€0')
+	})
+
+	/*
+	 * @e2e lead-management::22-view-lead-detail-pipeline-progress-indicator
+	 */
+	test('the stage bars mark the stages done, the current one, and those still to come', async ({ page }) => {
+		const stages = pipeline.stages.filter((s) => !s.isClosed)
+		test.skip(stages.length < 3, 'the pipeline needs three open stages')
+		const current = stages[2]
+		const id = await seedLead({ title: 'Stage progress', stage: stageName(current), stageOrder: 3 })
+		await openLead(page, id)
+
+		const bar = (s: Stage) => page.getByTestId(`cn-stages-widget-bar-${stageName(s)}`)
+		await expect(bar(stages[0])).toHaveClass(/--done/, { timeout: 20_000 })
+		await expect(bar(stages[1])).toHaveClass(/--done/)
+		await expect(bar(current)).toHaveClass(/--current/)
+		await expect(bar(current)).toHaveAttribute('aria-current', 'step')
+		if (stages[3]) {
+			await expect(bar(stages[3])).not.toHaveClass(/--done|--current/)
+		}
+		await expect(page.getByTestId('cn-detail-page-next-step')).toContainText(/Stage 3 of \d+/)
+	})
+
+	/*
+	 * @e2e lead-management::23-view-lead-detail-client-and-contact-links
+	 */
+	test('the client card names the client and links to its page', async ({ page }) => {
+		const clients = await api.get(`${OR}/client`, { params: { _limit: '20' } })
+		expect(clients.ok()).toBeTruthy()
+		const client = ((await clients.json()).results ?? []).find((c: Record<string, unknown>) => c.name || c.title)
+		test.skip(!client, 'the instance has no client to link')
+		const clientId = String(client.id ?? client['@self']?.id)
+		const id = await seedLead({ title: 'Linked to a client', client: clientId })
+		await openLead(page, id)
+
+		const card = page.getByTestId('cn-detail-page-side-side-client')
+		await expect(card).toContainText(String(client.name ?? client.title), { timeout: 20_000 })
+		await card.getByTestId('cn-facts-link').click()
+		await expect(page).toHaveURL(new RegExp(`/clients/${clientId}`), { timeout: 20_000 })
+	})
+
+	/*
+	 * @e2e lead-management::4-update-a-lead
+	 */
+	test('editing the value and priority shows the new values on the page and the list', async ({ page }) => {
+		const id = await seedLead({ title: 'Update me', value: 25000, currency: 'EUR', priority: 'normal' })
+		await openLead(page, id)
+		await page.getByTestId('cn-detail-page-edit').click()
+		const dialog = page.getByRole('dialog').last()
+		await expect(dialog).toBeVisible({ timeout: 20_000 })
+
+		const valueField = dialog.locator('input[type="number"]').first()
+		await valueField.fill('30000')
+		const priority = dialog.getByRole('combobox', { name: /Priority/ })
+		await priority.click()
+		await page.getByRole('option', { name: /^High$/ }).first().click()
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		await expect.poll(async () => {
+			const lead = await readLead(id)
+			return [Number(lead!.value), lead!.priority]
+		}, { timeout: 15_000 }).toEqual([30000, 'high'])
+		await expect(page.getByTestId('cn-detail-page')).toContainText('€30,000', { timeout: 20_000 })
+		await expect(page.getByTestId('cn-detail-page')).toContainText('High')
+
+		await openLeadList(page, `${RUN} Update me`)
+		await expect(row(page, `${RUN} Update me`)).toContainText('€30,000', { timeout: 20_000 })
+		await expect(row(page, `${RUN} Update me`)).toContainText('High')
+	})
+
+	/*
+	 * @e2e lead-management::33-move-lead-to-won-stage
+	 */
+	test('closing a lead as won after confirming marks it won', async ({ page }) => {
+		const id = await seedLead({ title: 'Gemeente ABC won deal', value: 25000, currency: 'EUR' })
+		await openLead(page, id)
+		await page.getByTestId('cn-detail-page-quick-close-won').click()
+		await expect(page.getByTestId('cn-confirm-sentence')).toBeVisible()
+		await page.getByTestId('cn-confirm-dialog-confirm').click()
+
+		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('won')
+		// A closed lead offers no close actions any more.
+		await expect(page.getByTestId('cn-detail-page-quick-close-won')).toHaveCount(0, { timeout: 20_000 })
+		await expect(page.getByTestId('cn-detail-page-quick-close-lost')).toHaveCount(0)
+
+		// It leaves the Open view and shows under Won.
+		await closedView(page, `${RUN} Gemeente ABC won deal`, 'Won')
+	})
+
+	/*
+	 * @e2e lead-management::34-move-lead-to-lost-stage
+	 */
+	test('closing a lead as lost after confirming marks it lost', async ({ page }) => {
+		const id = await seedLead({ title: 'Failed deal', value: 10000, currency: 'EUR' })
+		await openLead(page, id)
+		await page.getByTestId('cn-detail-page-quick-close-lost').click()
+		const confirm = page.getByTestId('cn-confirm-dialog-confirm')
+		await expect(confirm).toBeVisible()
+		// A lost lead may ask for a reason first.
+		const reason = page.getByRole('dialog').last().locator('textarea, input[type="text"]').first()
+		if (await reason.isVisible().catch(() => false)) {
+			await reason.fill('Budget went elsewhere')
+		}
+		await confirm.click()
+
+		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('lost')
+		await expect(page.getByTestId('cn-detail-page-quick-close-lost')).toHaveCount(0, { timeout: 20_000 })
+		await expect(page.getByTestId('cn-detail-page-quick-close-won')).toHaveCount(0)
+		await closedView(page, `${RUN} Failed deal`, 'Lost')
+	})
+
+	/*
+	 * @e2e lead-management::5-delete-a-lead
+	 */
+	test('deleting a lead from its row removes it from the list', async ({ page }) => {
+		const id = await seedLead({ title: 'Cancelled project' })
+		await openLeadList(page, `${RUN} Cancelled project`)
+		const line = row(page, `${RUN} Cancelled project`)
+		await expect(line).toHaveCount(1, { timeout: 20_000 })
+		await line.getByTestId('cn-row-actions').click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
+		const dialog = page.getByRole('dialog').last()
+		await dialog.getByRole('button', { name: /^(Delete|Confirm)$/ }).click()
+
+		await expect(line).toHaveCount(0, { timeout: 20_000 })
+		await expect.poll(async () => readLead(id), { timeout: 15_000 }).toBeNull()
+		made.delete(id)
+	})
+
+	/*
+	 * @e2e lead-management::52-export-current-lead-list-to-csv
+	 */
+	test('Download gives a CSV of the leads with their columns', async ({ page }) => {
+		await seedLead({ title: 'Export me', value: 4200, currency: 'EUR', source: 'website' })
+		await openLeadList(page, `${RUN} Export me`)
+		await expect(row(page, `${RUN} Export me`)).toHaveCount(1, { timeout: 20_000 })
+
+		const [download] = await Promise.all([
+			page.waitForEvent('download', { timeout: 30_000 }),
+			page.getByTestId('cn-index-header-button-export').click(),
+		])
+		expect(download.suggestedFilename()).toMatch(/\.csv$/)
+		const path = await download.path()
+		const csv = (await import('fs')).readFileSync(path!, 'utf8')
+		const header = csv.split(/\r?\n/)[0].toLowerCase()
+		for (const column of ['title', 'value', 'stage', 'priority']) {
+			expect(header).toContain(column)
+		}
+		expect(csv.split(/\r?\n/).filter((l) => l.trim()).length).toBeGreaterThan(1)
+	})
+})
