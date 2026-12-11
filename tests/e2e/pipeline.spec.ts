@@ -180,6 +180,8 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+	// Deleting a dozen objects one by one can outlast the default hook budget.
+	test.setTimeout(180_000)
 	for (const id of leads) {
 		await api.delete(`${OR}/lead/${id}`).catch(() => undefined)
 	}
