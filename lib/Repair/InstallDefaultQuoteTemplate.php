@@ -16,6 +16,13 @@
  * It is a repair step and not a register fragment because filinq is an
  * optional peer: without filinq the step reports that and writes nothing.
  *
+ * It writes the template through OpenRegister as the system, into filinq's
+ * `template` schema, as an example set does. filinq's own createTemplate()
+ * checks the acting user's rights, and a repair step has no user: on a live
+ * install that was refused ("User 'Anonymous' does not have permission to
+ * 'create' objects in schema 'Document Template'"). A template without a
+ * status counts as published in filinq, so users can pick it at once.
+ *
  * @category Repair
  * @package  OCA\Pipelinq\Repair
  *
@@ -37,6 +44,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCP\App\IAppManager;
@@ -49,8 +58,8 @@ use Throwable;
 /**
  * Installs the default quote template in filinq once.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId resolves filinq's services
- *  across its rename; it holds no state an injected instance could carry.
+ * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId finds filinq across its
+ *  rename; it holds no state an injected instance could carry.
  *
  * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
@@ -64,6 +73,20 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	public const SLUG = 'quote-default';
 
 	/**
+	 * filinq's register slug.
+	 *
+	 * @var string
+	 */
+	public const FILINQ_REGISTER = 'filinq';
+
+	/**
+	 * filinq's template schema slug.
+	 *
+	 * @var string
+	 */
+	public const TEMPLATE_SCHEMA = 'template';
+
+	/**
 	 * The template source, relative to the app root.
 	 *
 	 * @var string
@@ -74,7 +97,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param IAppManager        $appManager The app manager.
-	 * @param ContainerInterface $container  Resolves filinq's services.
+	 * @param ContainerInterface $container  Resolves OpenRegister's object service.
 	 * @param LoggerInterface    $logger     Logger.
 	 * @param string|null        $source     The template file; the shipped one when null.
 	 */
@@ -98,7 +121,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	}//end getName()
 
 	/**
-	 * Create and publish the template unless filinq is absent or already has it.
+	 * Write the template unless filinq is absent or already has it.
 	 *
 	 * @param IOutput $output The repair output.
 	 *
@@ -112,25 +135,25 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 			return;
 		}
 
-		$templates = FleetAppId::getService(container: $this->container, canonical: 'filinq', relative: 'Service\TemplateService');
-		$resolver  = FleetAppId::getService(container: $this->container, canonical: 'filinq', relative: 'Service\TemplateSlugResolver');
-		if ($templates === null || $resolver === null) {
-			$output->warning('filinq\'s template services are unavailable, so no default quote template was installed.');
+		try {
+			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
+		} catch (Throwable $e) {
+			$output->warning('OpenRegister is unavailable, so no default quote template was installed.');
 			return;
 		}
 
 		try {
-			if ($this->exists(resolver: $resolver) === true) {
+			if ($this->exists(objectService: $objectService) === true) {
 				$output->info('The default quote template is already in filinq; it is kept as it is.');
 				return;
 			}
 
-			$created = (array) $templates->createTemplate($this->template());
-			$id      = (string) ($created['id'] ?? ($created['uuid'] ?? ($created['@self']['id'] ?? '')));
-			if ($id !== '') {
-				$templates->publishTemplate($id);
-			}
-
+			$objectService->saveObject(
+				object: $this->template(),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::FILINQ_REGISTER, schema: self::TEMPLATE_SCHEMA)),
+				_rbac: false,
+				_multitenancy: false
+			);
 			$output->info('Installed the default quote template in filinq.');
 		} catch (Throwable $e) {
 			$output->warning('Could not install the default quote template: '.$e->getMessage());
@@ -142,30 +165,32 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	}//end run()
 
 	/**
-	 * Whether filinq has the template; a lookup error other than not-found is rethrown.
+	 * Whether filinq holds a template with this slug in pipelinq's namespace, read as the system.
 	 *
-	 * @param object $resolver filinq's TemplateSlugResolver.
+	 * @param object $objectService OpenRegister's ObjectService.
 	 *
 	 * @return bool True when the template exists.
-	 *
-	 * @throws Throwable When the lookup fails for another reason than not-found.
 	 */
-	private function exists(object $resolver): bool {
-		try {
-			$resolver->resolve(FilinqLetterAdapter::TEMPLATE_NAMESPACE, self::SLUG);
-		} catch (Throwable $e) {
-			if ((int) $e->getCode() === 404) {
-				return false;
-			}
+	private function exists(object $objectService): bool {
+		$rows = $objectService->findAll(
+			config: [
+				'filters' => [
+					'register'  => self::FILINQ_REGISTER,
+					'schema'    => self::TEMPLATE_SCHEMA,
+					'namespace' => FilinqLetterAdapter::TEMPLATE_NAMESPACE,
+					'slug'      => self::SLUG,
+				],
+				'limit'   => 1,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
 
-			throw $e;
-		}
-
-		return true;
+		return (is_array($rows) === true && $rows !== []);
 	}//end exists()
 
 	/**
-	 * The template as filinq creates it, from the shipped source.
+	 * The template as filinq stores it, from the shipped source.
 	 *
 	 * @return array<string, mixed> The template data.
 	 *
