@@ -13,7 +13,7 @@
  *
  * @spec openspec/specs/lead-management/spec.md
  */
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
@@ -156,6 +156,27 @@ async function openNewLead(page: Page) {
 async function pick(page: Page, name: string, option: string | RegExp): Promise<void> {
 	await page.getByRole('dialog').last().getByRole('combobox', { name }).click()
 	await page.getByRole('option', { name: option }).first().click()
+}
+
+/**
+ * Click a sortable column header until the rows come in the wanted order
+ * (a header cycles through its directions), and fail when no click gives it.
+ *
+ * @param header The header's sort button.
+ * @param order Reads the current row order.
+ * @param wanted The order the scenario asks for.
+ */
+async function sortUntil(header: Locator, order: () => Promise<unknown[]>, wanted: string[]): Promise<void> {
+	for (let click = 0; click < 3; click++) {
+		await header.click()
+		try {
+			await expect.poll(order, { timeout: 5_000 }).toEqual(wanted)
+			return
+		} catch {
+			// the next direction
+		}
+	}
+	await expect.poll(order, { timeout: 1_000 }).toEqual(wanted)
 }
 
 /**
@@ -363,12 +384,7 @@ test.describe('lead management', () => {
 		const header = page.getByRole('columnheader', { name: /Value/ }).getByTestId('cn-table-header-sort')
 		const order = async () => (await page.getByTestId('cn-object-row').allInnerTexts())
 			.map((t) => (t.match(/sort (five|twentyfive|twelve)/) ?? [])[1])
-		await header.click()
-		await expect.poll(order, { timeout: 15_000 }).toEqual(expect.arrayContaining(['five', 'twelve', 'twentyfive']))
-		if ((await order())[0] !== 'twentyfive') {
-			await header.click()
-		}
-		await expect.poll(order, { timeout: 15_000 }).toEqual(['twentyfive', 'twelve', 'five'])
+		await sortUntil(header, order, ['twentyfive', 'twelve', 'five'])
 	})
 
 	/*
@@ -526,6 +542,52 @@ test.describe('lead management', () => {
 		await expect(line).toHaveCount(0, { timeout: 20_000 })
 		await expect.poll(async () => readLead(id), { timeout: 15_000 }).toBeNull()
 		made.delete(id)
+	})
+
+	/*
+	 * @e2e lead-management::12-display-lead-list-with-key-columns
+	 */
+	test('the leads list shows its key columns and a row opens the lead', async ({ page }) => {
+		const id = await seedLead({ title: 'Columns', value: 7000, currency: 'EUR', priority: 'high', expectedCloseDate: '2027-04-10' })
+		await openLeadList(page, `${RUN} Columns`)
+		for (const column of ['Lead', 'Stage', 'Value', 'Expected close', 'Priority', 'Owner']) {
+			await expect(page.getByRole('columnheader', { name: new RegExp(column) }).first()).toBeVisible()
+		}
+		const line = row(page, `${RUN} Columns`)
+		await expect(line).toContainText('€7,000', { timeout: 20_000 })
+		await expect(line).toContainText('High')
+		await expect(line).toContainText('Apr 10')
+		await expect(page.getByTestId('cn-pagination')).toBeVisible()
+		await line.getByText(`${RUN} Columns`).click()
+		await expect(page).toHaveURL(new RegExp(`/leads/${id}`), { timeout: 20_000 })
+	})
+
+	/*
+	 * @e2e lead-management::18-sort-leads-by-expected-close-date
+	 */
+	test('sorting on expected close puts the soonest date first', async ({ page }) => {
+		await seedLead({ title: 'close march', expectedCloseDate: '2027-03-01' })
+		await seedLead({ title: 'close june', expectedCloseDate: '2027-06-15' })
+		await seedLead({ title: 'close february', expectedCloseDate: '2027-02-20' })
+		await openLeadList(page, `${RUN} close`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(3, { timeout: 20_000 })
+
+		const header = page.getByRole('columnheader', { name: /Expected close/ }).getByTestId('cn-table-header-sort')
+		const order = async () => (await page.getByTestId('cn-object-row').allInnerTexts())
+			.map((t) => (t.match(/close (march|june|february)/) ?? [])[1])
+		await sortUntil(header, order, ['february', 'march', 'june'])
+	})
+
+	/*
+	 * @e2e lead-management::41-overdue-lead-indicator
+	 */
+	test('an open lead past its close date is in the Out of date view', async ({ page }) => {
+		await seedLead({ title: 'Overdue deal', expectedCloseDate: '2026-02-20' })
+		await seedLead({ title: 'Future deal', expectedCloseDate: '2027-12-20' })
+		await openLeadList(page, `${RUN}`)
+		await page.getByRole('button', { name: /^Out of date\b/ }).first().click()
+		await expect(row(page, `${RUN} Overdue deal`)).toHaveCount(1, { timeout: 20_000 })
+		await expect(row(page, `${RUN} Future deal`)).toHaveCount(0)
 	})
 
 	/*
