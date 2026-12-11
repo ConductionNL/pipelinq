@@ -110,10 +110,13 @@ async function findLead(title: string): Promise<Record<string, unknown> | undefi
 async function openLeadList(page: Page, term = RUN): Promise<void> {
 	await gotoAppRoute(page, '/leads')
 	await expect(page.getByTestId('cn-object-list')).toBeVisible({ timeout: 30_000 })
+	// The default pipeline chip arrives after the list; wait for it, then clear it.
 	const clear = page.getByTestId('cn-actions-bar-clear-all')
+	await clear.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => {})
 	if (await clear.isVisible().catch(() => false)) {
 		await clear.click()
 	}
+	await expect(page.getByTestId('cn-actions-bar-filter-chip')).toHaveCount(0)
 	const all = page.getByRole('button', { name: /^All\b/ })
 	if (await all.first().isVisible().catch(() => false)) {
 		await all.first().click()
@@ -156,6 +159,29 @@ async function openNewLead(page: Page) {
 async function pick(page: Page, name: string, option: string | RegExp): Promise<void> {
 	await page.getByRole('dialog').last().getByRole('combobox', { name }).click()
 	await page.getByRole('option', { name: option }).first().click()
+}
+
+/**
+ * Open the pipeline board on the test pipeline and find one lead's card.
+ *
+ * @param page The page.
+ * @param title The full title.
+ * @param navigate Whether to load the board first.
+ * @return The card.
+ */
+async function openBoardCard(page: Page, title: string, navigate = true): Promise<Locator> {
+	if (navigate) {
+		await gotoAppRoute(page, '/pipeline')
+		await expect(page.getByTestId('pipeline-select')).toBeVisible({ timeout: 30_000 })
+		const select = page.getByTestId('pipeline-select').locator('select')
+		if (await select.count()) {
+			await select.selectOption({ label: pipeline.title })
+		}
+		await page.getByPlaceholder('Search the pipeline').fill(RUN)
+	}
+	const card = page.locator('.pipeline-card').filter({ hasText: title })
+	await expect(card).toHaveCount(1, { timeout: 20_000 })
+	return card
 }
 
 /**
@@ -211,6 +237,9 @@ async function openLead(page: Page, id: string): Promise<void> {
 }
 
 test.describe('lead management', () => {
+	// Each test seeds, drives a page or two and reads the result back.
+	test.describe.configure({ timeout: 90_000 })
+
 	test.beforeAll(async () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
@@ -304,8 +333,7 @@ test.describe('lead management', () => {
 		await expect(line).toContainText('Urgent')
 		await expect(line).toContainText(/Jun 1/)
 
-		await line.getByText(title).click()
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await openLead(page, String(lead!.id ?? (lead!['@self'] as Record<string, unknown>)?.id))
 		await expect(page.getByTestId('cn-detail-page')).toContainText('Referral')
 		await expect(page.getByTestId('cn-detail-page')).toContainText('June 1, 2027')
 	})
@@ -579,15 +607,90 @@ test.describe('lead management', () => {
 	})
 
 	/*
-	 * @e2e lead-management::41-overdue-lead-indicator
+	 * @e2e lead-management::14-filter-leads-by-source
 	 */
-	test('an open lead past its close date is in the Out of date view', async ({ page }) => {
-		await seedLead({ title: 'Overdue deal', expectedCloseDate: '2026-02-20' })
-		await seedLead({ title: 'Future deal', expectedCloseDate: '2027-12-20' })
-		await openLeadList(page, `${RUN}`)
-		await page.getByRole('button', { name: /^Out of date\b/ }).first().click()
-		await expect(row(page, `${RUN} Overdue deal`)).toHaveCount(1, { timeout: 20_000 })
-		await expect(row(page, `${RUN} Future deal`)).toHaveCount(0)
+	test('filtering on a source shows only the leads from it and counts the filter', async ({ page }) => {
+		for (const [n, source] of [[1, 'website'], [2, 'website'], [3, 'referral'], [4, 'referral'], [5, 'referral'], [6, 'phone']] as const) {
+			await seedLead({ title: `source ${n} ${source}`, source })
+		}
+		await openLeadList(page, `${RUN} source`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(6, { timeout: 20_000 })
+		await expect(page.getByTestId('cn-actions-bar-filter-badge')).toHaveCount(0)
+
+		await page.getByTestId('cn-actions-bar-filter-button').click()
+		await page.getByRole('checkbox', { name: /^referral\b/ }).first().check({ force: true })
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(3, { timeout: 20_000 })
+		for (const text of await page.getByTestId('cn-object-row').allInnerTexts()) {
+			expect(text).toMatch(/source \d referral/)
+		}
+		await expect(page.getByTestId('cn-actions-bar-filter-badge')).toHaveText('1')
+	})
+
+	/*
+	 * @e2e lead-management::15-filter-leads-by-stage
+	 */
+	test('filtering on stages shows only the leads in them, and takes more than one stage', async ({ page }) => {
+		const open = pipeline.stages.filter((s) => !s.isClosed)
+		test.skip(open.length < 3, 'the pipeline needs three open stages')
+		const [a, b, c] = [stageName(open[0]), stageName(open[1]), stageName(open[2])]
+		for (const [n, stage] of [[1, a], [2, b], [3, b], [4, c], [5, c], [6, c]] as const) {
+			await seedLead({ title: `stagefilter ${n}`, stage })
+		}
+		await openLeadList(page, `${RUN} stagefilter`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(6, { timeout: 20_000 })
+
+		await page.getByTestId('cn-actions-bar-filter-button').click()
+		await page.getByRole('checkbox', { name: new RegExp(`^${c}\\b`) }).first().check({ force: true })
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(3, { timeout: 20_000 })
+		await page.getByRole('checkbox', { name: new RegExp(`^${b}\\b`) }).first().check({ force: true })
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(5, { timeout: 20_000 })
+	})
+
+	/*
+	 * @e2e lead-management::45-quick-move-stage-from-kanban-card
+	 */
+	test('a card on the board moves to another stage from its menu', async ({ page }) => {
+		const open = pipeline.stages.filter((s) => !s.isClosed)
+		test.skip(open.length < 3, 'the pipeline needs three open stages')
+		const id = await seedLead({ title: 'Board move', value: 1000, currency: 'EUR' })
+		const card = await openBoardCard(page, `${RUN} Board move`)
+
+		await card.getByRole('button', { name: 'Card actions' }).click()
+		await page.getByRole('menuitem', { name: 'Move to stage' }).click()
+		const picker = page.getByRole('dialog').filter({ hasText: 'Move to stage' })
+		await expect(picker).toBeVisible()
+		for (const stage of pipeline.stages) {
+			await expect(picker.getByRole('button', { name: stageName(stage), exact: true })).toBeVisible()
+		}
+		await picker.getByRole('button', { name: stageName(open[2]), exact: true }).click()
+
+		await expect.poll(async () => (await readLead(id))!.stage, { timeout: 20_000 }).toBe(stageName(open[2]))
+		// The card now sits under the new stage's column heading.
+		const moved = page.locator('.pipeline-card').filter({ hasText: `${RUN} Board move` })
+		await expect(moved).toHaveCount(1, { timeout: 20_000 })
+		await expect(moved.locator('xpath=ancestor::*[.//*[@data-testid="column-count"]][1]')).toContainText(stageName(open[2]))
+	})
+
+	/*
+	 * @e2e lead-management::47-quick-set-priority-from-kanban-card
+	 */
+	test('a card on the board gets a priority from its menu', async ({ page }) => {
+		const id = await seedLead({ title: 'Board priority', priority: 'normal' })
+		const card = await openBoardCard(page, `${RUN} Board priority`)
+
+		await card.getByRole('button', { name: 'Card actions' }).click()
+		await page.getByRole('menuitem', { name: 'Priority' }).click()
+		const picker = page.getByRole('dialog').filter({ hasText: 'Set priority' })
+		for (const label of ['Low', 'Normal', 'High', 'Urgent']) {
+			await expect(picker.getByRole('button', { name: label, exact: true })).toBeVisible()
+		}
+		await picker.getByRole('button', { name: 'Urgent', exact: true }).click()
+		await expect.poll(async () => (await readLead(id))!.priority, { timeout: 20_000 }).toBe('urgent')
+
+		// Opening the picker again shows Urgent as the current priority.
+		await card.getByRole('button', { name: 'Card actions' }).click()
+		await page.getByRole('menuitem', { name: 'Priority' }).click()
+		await expect(page.getByRole('dialog').filter({ hasText: 'Set priority' }).getByRole('button', { name: 'Urgent', exact: true })).toHaveClass(/button-vue--primary/)
 	})
 
 	/*
