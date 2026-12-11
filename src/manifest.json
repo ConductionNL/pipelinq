@@ -7638,7 +7638,7 @@
 						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged.",
+				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged. Under More too: Reopen on a won or lost lead (lead-management 35, the lifecycle reopen) and Delete (lead-management 6), which on a won lead warns that it is won; both stay out of quickActions, which the page caps at three before visibleWhen.",
 				"quickActions": [
 					"log-contact",
 					"close-won",
