@@ -35,6 +35,7 @@ vi.mock('@nextcloud/vue', () => ({
 vi.mock('@nextcloud/event-bus', () => ({ emit: (name, payload) => bus.push([name, payload]), subscribe: vi.fn(), unsubscribe: vi.fn() }))
 vi.mock('vuedraggable', () => ({ default: stub('Draggable') }))
 vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn() }))
+vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }) }))
 vi.mock('../../src/services/campaignsApi.js', () => ({ fetchCampaignVocabularies: vi.fn(), saveCampaign: vi.fn() }))
 
 const views = await import('../../src/services/viewService.js')

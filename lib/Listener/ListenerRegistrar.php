@@ -123,6 +123,8 @@ class ListenerRegistrar {
 		// (pipeline-stage-limit).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: StageLimitGuard::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: StageLimitGuard::class);
+		// A lead moved to a stage with a probability takes it (pipeline 43-45).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LeadStageProbabilityListener::class);
 		// Two variants of one product never share their values or their code,
 		// from any screen (specify-capability-rows 29.1).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ProductVariantGuard::class);

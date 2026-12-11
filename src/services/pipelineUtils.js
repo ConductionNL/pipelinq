@@ -95,6 +95,34 @@ export function defaultPipelineFor(pipelines, slug) {
 }
 
 /**
+ * The plural name of each entity slug a pipeline can carry.
+ */
+const ENTITY_TYPE_LABELS = {
+	lead: () => t('pipelinq', 'Leads'),
+	request: () => t('pipelinq', 'Requests'),
+	ticket: () => t('pipelinq', 'Tickets'),
+	complaint: () => t('pipelinq', 'Complaints'),
+	interaction: () => t('pipelinq', 'Contact moments'),
+}
+
+/**
+ * A pipeline as the pipeline dropdown names it: its title and the entity
+ * types it carries, as "Sales (Leads)" or "Mixed (Leads, Requests)". A
+ * pipeline that declares no entity type shows its title alone.
+ *
+ * @param {object} pipeline The stored pipeline object.
+ * @return {string} The option label.
+ * @spec openspec/specs/pipeline/spec.md
+ */
+export function pipelineOptionLabel(pipeline) {
+	const title = pipeline?.title || ''
+	const slugs = pipelineEntitySlugs(pipeline)
+	if (!slugs) return title
+	const types = [...new Set(slugs)].map((slug) => ENTITY_TYPE_LABELS[slug]?.() ?? slug)
+	return t('pipelinq', '{pipeline} ({types})', { pipeline: title, types: types.join(', ') }, undefined, { escape: false })
+}
+
+/**
  * Days since an item was last modified (0 when it carries no timestamp).
  *
  * @param {object} item The object, carrying `_dateModified`.

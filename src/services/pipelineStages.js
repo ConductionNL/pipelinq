@@ -66,3 +66,20 @@ export function stageOptions(pipeline) {
 		}))
 		.sort((a, b) => a.order - b.order)
 }
+
+/**
+ * The name of the pipeline's first stage that is not closed, in its order.
+ *
+ * @param {object|null} pipeline The pipeline object.
+ * @return {string|null} The stage's name, or null when every stage is closed.
+ * @spec openspec/specs/pipeline/spec.md
+ */
+export function firstOpenStage(pipeline) {
+	const closed = new Set(
+		(Array.isArray(pipeline?.stages) ? pipeline.stages : [])
+			.filter((stage) => stage?.isClosed)
+			.map((stage) => stage.name),
+	)
+	const open = stageOptions(pipeline).find((option) => !closed.has(option.value))
+	return open ? open.value : null
+}

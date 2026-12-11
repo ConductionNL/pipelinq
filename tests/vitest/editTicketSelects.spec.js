@@ -164,4 +164,21 @@ describe('Edit ticket selects in words', () => {
 		expect(free.find('select').exists()).toBe(false)
 		expect(free.find('input').element.value).toBe('Iets')
 	})
+
+	it('puts the record on the first open stage of a pipeline the form picks after it opened (pipeline 41)', async () => {
+		pipelines.byId = {
+			'p-sales': { stages: [{ name: 'Lead', order: 0 }, { name: 'Proposal', order: 1 }] },
+			'p-ent': { stages: [{ name: 'Gewonnen', order: 3, isClosed: true }, { name: 'Gesloten', order: 0, isClosed: true }, { name: 'Intake', order: 1 }, { name: 'Pitch', order: 2 }] },
+			'p-done': { stages: [{ name: 'Klaar', order: 1, isClosed: true }] },
+		}
+		const w = await mountIt(PipelineStageField, { modelValue: 'Proposal', field: {}, formData: { pipeline: 'p-sales' } })
+		expect(w.emitted('update:modelValue')).toBeUndefined()
+		await w.setProps({ formData: { pipeline: 'p-ent' } })
+		await flushPromises()
+		expect(w.emitted('update:modelValue')).toEqual([['Intake']])
+		expect(w.emitted('setField')).toEqual([[{ key: 'stageOrder', value: 1 }]])
+		await w.setProps({ formData: { pipeline: 'p-done' } })
+		await flushPromises()
+		expect(w.emitted('update:modelValue')).toEqual([['Intake']])
+	})
 })

@@ -67,6 +67,7 @@ vi.mock('vuedraggable', () => ({
 	},
 }))
 vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn() }))
+vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }) }))
 
 const views = await import('../../src/services/viewService.js')
 const { default: PipelineFormDialog } = await import('../../src/dialogs/PipelineFormDialog.vue')

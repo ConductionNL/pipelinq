@@ -1472,7 +1472,6 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 **Not yet implemented:**
 - **REQ-PIPE-005 (Stage Validation):** No client-side or server-side validation for: unique order within pipeline, at least one non-closed stage, isWon requires isClosed, probability range 0-100. (Validation relies on OpenRegister schema constraints only.)
 - **REQ-PIPE-009 (Add Entity from Stage Column):** No "+ Add" button within stage columns.
-- **REQ-PIPE-011 (Stage Probability Mapping):** No auto-population of lead probability from stage probability on drag-and-drop. Stage probability values exist on default pipelines but are not applied to leads.
 - **REQ-PIPE-012 (Pipeline Analytics):** Not implemented. No conversion rate calculations, no average time per stage analysis.
 - **REQ-PIPE-013 (Pipeline Funnel Visualization):** Not implemented. No funnel chart on dashboard.
 - **REQ-PIPE-014 (Stage Revenue Summary) - Pipeline-wide footer:** No footer showing total pipeline value or weighted pipeline value.
@@ -1491,6 +1490,7 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 - **List view footer:** No "Showing N items - Total value: EUR X - Weighted: EUR Y" footer in list view.
 
 **Partial implementations:**
+- **REQ-PIPE-011 (Stage Probability Mapping):** Implemented server-side (December 2026): a lead that enters a stage carrying a probability takes it on every write path (board drag, edit form, API), via `LeadStageProbabilityListener`; a stage without one leaves the lead's value. The audit line is OpenRegister's own change record, not the 'auto-set from stage' wording of Scenario 43.
 - Stage data model uses embedded arrays within pipeline objects (simpler) rather than separate OpenRegister objects (as some parts of this spec describe). The spec has an internal contradiction between the "embedded array" model in openregister-integration spec and the "separate OpenRegister objects" model here.
 
 ### Standards & References
@@ -1505,7 +1505,7 @@ See DESIGN-REFERENCES.md Section 3.7 for the admin settings wireframe showing:
 - **Key contradiction:** Stages as embedded arrays (openregister-integration spec) vs. stages as separate OpenRegister objects (this spec's REQ-PIPE-004). The implementation uses embedded arrays. This needs resolution.
 - **Missing:** No specification for pipeline permissions (who can create/edit/delete pipelines -- admins only? any user?). REQ-PIPE-023 now addresses this at V1 tier.
 - **Open questions:**
-  - Should the pipeline selector show entity type labels? (Spec says yes in Scenario 59, implementation does not currently.)
+  - Should the pipeline selector show entity type labels? Settled: yes (Scenario 59); the board's pipeline selector shows them since December 2026.
   - How should the "propertyMappings" approach (current implementation) relate to the "entityTypes" array (spec)? The implementation has evolved beyond the spec.
   - What happens when a lead is dragged to a closed stage (Won/Lost)? REQ-PIPE-027 now specifies win/loss tracking with reason prompts.
 

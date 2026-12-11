@@ -618,6 +618,7 @@ import {
 	getDaysAge,
 	isStale,
 	pipelineEntitySlugs,
+	pipelineOptionLabel,
 	resolveObjectType,
 } from '../../services/pipelineUtils.js'
 import { jsonRequestHeaders } from '../../services/requestHeaders.js'
@@ -780,7 +781,7 @@ export default {
 		pipelineSelectOptions() {
 			return this.pipelines.map((p) => ({
 				value: p.id,
-				label: p.title,
+				label: pipelineOptionLabel(p),
 			}))
 		},
 
