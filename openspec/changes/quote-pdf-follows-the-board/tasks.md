@@ -21,9 +21,9 @@
   - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-003)
   - Files: lib/Service/Quote/QuoteSender.php (or a small QuoteSenderBlock), lib/Service/ReceiptService.php (reuse its address composition)
   - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
-- [ ] 2.2 New setting `receipt_company_iban` (mod-97 checked on save, refused otherwise), in the organisation block beside KVK and btw-nummer
-  - Files: lib/Service/SettingsService.php, the organisation settings component in src/, l10n (en + every finished locale per the l10n rules)
-  - Test: tests/Unit/Service/SettingsService*Test.php, a vitest for the field
+- [x] 2.2 New setting `receipt_company_iban` (mod-97 checked on save, refused otherwise), in the organisation block beside KVK and btw-nummer
+  - Files: lib/Service/Iban.php (new), lib/Service/SettingsValueGuard.php (admin settings save), lib/Controller/SetupController.php (setup wizard save), lib/Service/SettingsService.php, src/manifest.json (setup step `organisation`, the only place the organisation block is edited), l10n source en + nl
+  - Test: tests/Unit/Service/IbanTest.php, tests/Unit/Service/SettingsValueGuardTest.php, tests/Unit/Controller/SetupControllerDismissTest.php, tests/vitest/setupOrganisationIban.spec.js
 
 ## 3. Templates (configuration)
 

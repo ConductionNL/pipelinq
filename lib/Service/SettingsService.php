@@ -237,6 +237,9 @@ class SettingsService implements SettingsServiceInterface {
 		'receipt_company_phone' => '',
 		'receipt_company_vat' => '',
 		'receipt_company_kvk' => '',
+		// The IBAN in the footer of a quote (quote-pdf-follows-the-board D4),
+		// mod-97 checked on save by SettingsValueGuard.
+		'receipt_company_iban' => '',
 		// The organisation step's address and contact details
 		// (pipelinq-setup-wizard-review). `receipt_company_address` stays the
 		// one-line override; when it is empty the receipt composes these.

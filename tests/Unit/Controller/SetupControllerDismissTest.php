@@ -197,4 +197,33 @@ class SetupControllerDismissTest extends TestCase {
 		);
 		$this->assertSame([], $this->written);
 	}//end testAnUnknownActionIsNotFoundAndWritesNothing()
+
+	/**
+	 * The organisation step's IBAN is refused when its check digits do not add
+	 * up, and nothing of that post is stored.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidIbanFromTheOrganisationStepIsRefusedAndNothingIsStored(): void {
+		$response = $this->controller(
+			params: ['receipt_company_name' => 'Zonnewerk Zuidwaard', 'receipt_company_iban' => 'NL92ABNA0417164300']
+		)->saveConfig();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['success']);
+		$this->assertStringContainsString(needle: 'This IBAN is not valid', haystack: $response->getData()['message']);
+		$this->assertSame(expected: [], actual: $this->written);
+	}//end testAnInvalidIbanFromTheOrganisationStepIsRefusedAndNothingIsStored()
+
+	/**
+	 * A valid IBAN is stored as entered.
+	 *
+	 * @return void
+	 */
+	public function testAValidIbanFromTheOrganisationStepIsStored(): void {
+		$response = $this->controller(params: ['receipt_company_iban' => 'NL91 ABNA 0417 1643 00'])->saveConfig();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'NL91 ABNA 0417 1643 00', actual: $this->written['receipt_company_iban']);
+	}//end testAValidIbanFromTheOrganisationStepIsStored()
 }//end class
