@@ -2,22 +2,22 @@
 
 ## 1. Template data
 
-- [ ] 1.1 `QuoteSender::templateData` carries `quote.title`, `quote.version`, `quote.adviser`, `recipient.salutationName`, `recipient.address`, the lines' `description`, and a VAT label per rate (D2, D6)
+- [x] 1.1 `QuoteSender::templateData` carries `quote.title`, `quote.version`, `quote.adviser`, `recipient.salutationName`, `recipient.address`, the lines' `description`, and a VAT label per rate (D2, D6)
   - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-001)
-  - Files: lib/Service/Quote/QuoteSender.php
-  - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
+  - Files: lib/Service/Quote/QuoteSender.php, lib/Service/Quote/QuoteDocumentData.php (new)
+  - Test: tests/Unit/Service/Quote/QuoteSenderTest.php, tests/Unit/Service/Quote/QuoteDocumentDataTest.php
 - [x] 1.2 Instalments: parse `paymentTerm` into `{percent, moment, amount}` adding up to the total; anything else gives no instalments (D3)
   - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-002)
   - Files: lib/Service/Quote/PaymentInstalments.php (new)
   - Test: tests/Unit/Service/Quote/PaymentInstalmentsTest.php (30/70 on 4.750 -> 1.425 + 3.325; 30/40/30; 33,33/33,33/33,34 rounding; words, sum != 100 and a part without % -> none)
-- [ ] 1.3 `templateData` carries `instalments` (PaymentInstalments on the salesQuote's `paymentTerm`) and `paymentTermText` (the term as written), after 1.1 reads the salesQuote
+- [x] 1.3 `templateData` carries `instalments` (PaymentInstalments on the salesQuote's `paymentTerm`) and `paymentTermText` (the term as written), after 1.1 reads the salesQuote
   - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-002)
   - Files: lib/Service/Quote/QuoteSender.php
   - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
 
 ## 2. Sender from the administration's settings
 
-- [ ] 2.1 `sender` block from `receipt_company_*`; empty keys omitted; one-line address override wins (D4)
+- [x] 2.1 `sender` block from `receipt_company_*`; empty keys omitted; one-line address override wins (D4)
   - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-003)
   - Files: lib/Service/Quote/QuoteSender.php (or a small QuoteSenderBlock), lib/Service/ReceiptService.php (reuse its address composition)
   - Test: tests/Unit/Service/Quote/QuoteSenderTest.php

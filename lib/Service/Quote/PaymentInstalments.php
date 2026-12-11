@@ -49,7 +49,7 @@ final class PaymentInstalments {
 	 *
 	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
 	 */
-	public static function parse(string $term, float $total): array {
+	public function parse(string $term, float $total): array {
 		$parts = self::parts(term: $term);
 		if ($parts === []) {
 			return [];

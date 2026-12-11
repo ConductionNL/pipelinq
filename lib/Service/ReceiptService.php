@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Service;
 
 use DateTimeImmutable;
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Service\Quote\QuoteDocumentData;
 use OCP\IAppConfig;
 use OCP\IL10N;
 
@@ -460,19 +461,7 @@ class ReceiptService {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function companyAddress(): string {
-		$oneLine = $this->appConfig->getValueString(AppIdentity::APP_ID, 'receipt_company_address', '');
-		if (trim($oneLine) !== '') {
-			return $oneLine;
-		}
-
-		$read = fn (string $key): string => trim($this->appConfig->getValueString(AppIdentity::APP_ID, $key, ''));
-		$town = trim($read('receipt_company_postcode') . ' ' . $read('receipt_company_city'));
-		$parts = array_filter(
-			[$read('receipt_company_street'), $town, $read('receipt_company_country')],
-			static fn (string $part): bool => $part !== ''
-		);
-
-		return implode(', ', $parts);
+		return (new QuoteDocumentData())->companyAddress(appConfig: $this->appConfig);
 	}//end companyAddress()
 
 	/**

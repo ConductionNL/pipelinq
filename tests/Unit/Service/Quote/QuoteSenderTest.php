@@ -38,6 +38,7 @@ use OCA\Pipelinq\Service\QuoteService;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -126,6 +127,20 @@ class QuoteSenderTest extends TestCase {
 	private bool $arrayRows = false;
 
 	/**
+	 * The lead's salesQuotes.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $salesQuotes = [];
+
+	/**
+	 * The organisation settings (receipt_company_*).
+	 *
+	 * @var array<string, string>
+	 */
+	private array $company = [];
+
+	/**
 	 * A lead with a contact and a client, two lines at 21 and 9 percent.
 	 *
 	 * @return void
@@ -154,8 +169,9 @@ class QuoteSenderTest extends TestCase {
 	 * @return QuoteSender
 	 */
 	private function sender(): QuoteSender {
-		$folder = $this->folder;
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$folder  = $this->folder;
+		$company = $this->company;
+		$config  = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'quote_pdf_folder' => $folder,
@@ -164,7 +180,8 @@ class QuoteSenderTest extends TestCase {
 				'contact_schema' => '12',
 				'product_schema' => '15',
 				'leadProduct_schema' => '16',
-				default => $default,
+				'salesQuote_schema' => '17',
+				default => ($company[$key] ?? $default),
 			}
 		);
 
@@ -184,6 +201,17 @@ class QuoteSenderTest extends TestCase {
 		);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
+				if (($config['filters']['schema'] ?? '') === '17') {
+					return array_map(
+						static function (array $quote): ObjectEntity {
+							$entity = new ObjectEntity();
+							$entity->setObject($quote);
+							return $entity;
+						},
+						$this->salesQuotes
+					);
+				}
+
 				$this->lineQueries[] = $config;
 				if ($this->arrayRows === true) {
 					return $this->lines;
@@ -216,6 +244,11 @@ class QuoteSenderTest extends TestCase {
 			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
 		);
 
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('getDisplayName')->willReturnCallback(
+			static fn (string $uid): ?string => (['joost' => 'Joost Hermans'][$uid] ?? null)
+		);
+
 		return new QuoteSender(
 			quotes: $quotes,
 			letters: $this->letters,
@@ -225,7 +258,8 @@ class QuoteSenderTest extends TestCase {
 			objectService: $objectService,
 			appConfig: $config,
 			l10n: $l10n,
-			logger: $logger
+			logger: $logger,
+			users: $users
 		);
 	}//end sender()
 
@@ -353,8 +387,8 @@ class QuoteSenderTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				'rates'        => [
-					['rate' => 21, 'net' => 1000.0, 'vat' => 210.0, 'gross' => 1210.0],
-					['rate' => 9, 'net' => 500.0, 'vat' => 45.0, 'gross' => 545.0],
+					['rate' => 21, 'net' => 1000.0, 'vat' => 210.0, 'gross' => 1210.0, 'label' => '21%'],
+					['rate' => 9, 'net' => 500.0, 'vat' => 45.0, 'gross' => 545.0, 'label' => '9%'],
 				],
 				'totalExclVat' => 1500.0,
 				'totalVat'     => 255.0,
@@ -709,4 +743,131 @@ class QuoteSenderTest extends TestCase {
 		$this->assertSame(expected: 'contact', actual: $result['recipient']['source']);
 		$this->assertNull($result['contactMomentId']);
 	}//end testAnUnreadableClientAndAProductlessLine()
+	/**
+	 * Ahmed's quote as board DocOfferte prints it: the open salesQuote's title, version, adviser and
+	 * 30/70 term become quote metadata and two instalments; the person client's first name greets;
+	 * the address and the sender come along, and an empty IBAN is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 */
+	public function testTheTemplateGetsWhatTheBoardPrints(): void {
+		$this->readable[self::CLIENT] = [
+			'name'    => 'Ahmed Benali',
+			'type'    => 'person',
+			'email'   => 'ahmed@example.nl',
+			'address' => 'Molenstraat 3, 1234 AB Zuidwaard',
+		];
+		unset($this->readable[self::CONTACT]);
+		$this->readable[self::ADVICE]['vatClass'] = 'zero';
+		$this->lines       = [
+			['name' => 'Zonnepaneel 430 Wp', 'product' => self::ADVICE, 'quantity' => 12, 'unitPrice' => 215, 'vatRate' => 0, 'total' => 2580, 'notes' => 'Full black'],
+			['name' => 'Omvormer 5 kW', 'quantity' => 1, 'unitPrice' => 1150, 'vatRate' => 0, 'total' => 1150],
+			['name' => 'Montage per paneel', 'quantity' => 12, 'unitPrice' => 85, 'vatRate' => 0, 'total' => 1020],
+		];
+		$this->salesQuotes = [
+			['title' => 'Oud voorstel', 'status' => 'rejected', 'version' => 3, 'assignee' => 'sanne'],
+			['title' => 'Zonnepanelen Molenstraat 3', 'status' => 'sent', 'version' => 1, 'assignee' => 'joost', 'paymentTerm' => '30% bij opdracht, 70% na oplevering'],
+		];
+		$this->company     = [
+			'receipt_company_name'     => 'Zuidwaard Installatietechniek',
+			'receipt_company_street'   => 'Havenweg 12',
+			'receipt_company_postcode' => '1234 ZW',
+			'receipt_company_city'     => 'Zuidwaard',
+			'receipt_company_kvk'      => '90614233',
+			'receipt_company_vat'      => 'NL000000000B01',
+			'receipt_company_iban'     => '',
+		];
+		$this->numbers->method('next')->willReturn('OFF-2026-0141');
+		$this->mailer->method('send')->willReturn(true);
+		$this->tickets->method('save')->willReturn(new ObjectEntity());
+
+		$data = null;
+		$this->letters->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$data): array {
+				$data = $output['adHocData'];
+				return ['content' => '%PDF-1.7 quote', 'fileId' => 1, 'path' => '/x.pdf', 'warnings' => []];
+			}
+		);
+
+		$lead = ['id' => self::LEAD, 'title' => 'Twaalf zonnepanelen Molenstraat 3', 'client' => self::CLIENT, 'assignee' => 'sanne'];
+		$this->sender()->send(leadId: self::LEAD, lead: $lead, templateId: 'quote-zuidwaard', validUntil: '2027-01-04');
+
+		$this->assertSame(expected: 'Zonnepanelen Molenstraat 3', actual: $data['quote']['title']);
+		$this->assertSame(expected: 1, actual: $data['quote']['version']);
+		$this->assertSame(expected: 'Joost Hermans', actual: $data['quote']['adviser']);
+		$this->assertSame(expected: 'Ahmed', actual: $data['quote']['recipient']['salutationName']);
+		$this->assertSame(expected: ['Molenstraat 3', '1234 AB Zuidwaard'], actual: $data['quote']['recipient']['address']);
+		$this->assertSame(expected: 'ahmed@example.nl', actual: $data['quote']['recipient']['email']);
+		$this->assertSame(expected: ['Full black', '', ''], actual: array_column($data['lines'], 'description'));
+		$this->assertSame(expected: 4750.0, actual: $data['totals']['totalInclVat']);
+		$this->assertSame(expected: ['0%'], actual: array_column($data['totals']['rates'], 'label'));
+		$this->assertSame(
+			expected: [
+				['percent' => 30.0, 'moment' => 'bij opdracht', 'amount' => 1425.0],
+				['percent' => 70.0, 'moment' => 'na oplevering', 'amount' => 3325.0],
+			],
+			actual: $data['instalments']
+		);
+		$this->assertSame(expected: '30% bij opdracht, 70% na oplevering', actual: $data['paymentTermText']);
+		$this->assertSame(
+			expected: [
+				'name'         => 'Zuidwaard Installatietechniek',
+				'kvk'          => '90614233',
+				'vatNumber'    => 'NL000000000B01',
+				'address'      => 'Havenweg 12, 1234 ZW Zuidwaard',
+				'street'       => 'Havenweg 12',
+				'postcodeCity' => '1234 ZW Zuidwaard',
+			],
+			actual: $data['sender']
+		);
+	}//end testTheTemplateGetsWhatTheBoardPrints()
+
+	/**
+	 * Without a salesQuote the lead's title, version 1 and the lead's assignee (by id when unknown)
+	 * fill in; the contact's first name greets; a term in words gives no instalments; the admin's
+	 * one-line address wins and an IBAN is passed on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 */
+	public function testWithoutASalesQuoteTheLeadFillsIn(): void {
+		$this->salesQuotes = [['title' => 'Akkoord', 'status' => 'accepted', 'paymentTerm' => '50% nu, 50% later']];
+		$this->company     = [
+			'receipt_company_name'    => 'Bakkerij Advies',
+			'receipt_company_address' => 'Postbus 1, 9999 AA Ergens',
+			'receipt_company_street'  => 'ignored 1',
+			'receipt_company_iban'    => 'NL91ABNA0417164300',
+		];
+		$this->numbers->method('next')->willReturn('OFF-2026-0042');
+		$this->mailer->method('send')->willReturn(true);
+		$this->tickets->method('save')->willReturn(new ObjectEntity());
+
+		$data = null;
+		$this->letters->method('renderInto')->willReturnCallback(
+			static function (string $templateId, array $dataRefs, array $output) use (&$data): array {
+				$data = $output['adHocData'];
+				return ['content' => '%PDF-1.7 quote', 'fileId' => 1, 'path' => '/x.pdf', 'warnings' => []];
+			}
+		);
+
+		$this->sender()->send(leadId: self::LEAD, lead: self::lead(), templateId: 'tpl-q', validUntil: '2026-12-17');
+
+		$this->assertSame(expected: 'Nieuw kantoor', actual: $data['quote']['title']);
+		$this->assertSame(expected: 1, actual: $data['quote']['version']);
+		$this->assertSame(expected: 'sanne', actual: $data['quote']['adviser']);
+		$this->assertSame(expected: 'Kees', actual: $data['quote']['recipient']['salutationName']);
+		$this->assertSame(expected: [], actual: $data['quote']['recipient']['address']);
+		$this->assertSame(expected: [], actual: $data['instalments']);
+		$this->assertSame(expected: '', actual: $data['paymentTermText']);
+		$this->assertSame(
+			expected: ['name' => 'Bakkerij Advies', 'iban' => 'NL91ABNA0417164300', 'address' => 'Postbus 1, 9999 AA Ergens'],
+			actual: $data['sender']
+		);
+	}//end testWithoutASalesQuoteTheLeadFillsIn()
 }//end class
