@@ -36,6 +36,7 @@ use OCA\Pipelinq\Service\TicketService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -84,6 +85,7 @@ class QuoteSender {
 	 * @param IAppConfig                   $appConfig     The register and schema ids.
 	 * @param IL10N                        $l10n          The app's translations.
 	 * @param LoggerInterface              $logger        Logger.
+	 * @param IUserManager                 $users         The adviser's display name.
 	 */
 	public function __construct(
 		private readonly QuoteService $quotes,
@@ -95,6 +97,7 @@ class QuoteSender {
 		private readonly IAppConfig $appConfig,
 		private readonly IL10N $l10n,
 		private readonly LoggerInterface $logger,
+		private readonly IUserManager $users,
 	) {
 	}//end __construct()
 
@@ -148,7 +151,14 @@ class QuoteSender {
 		$quote  = $this->render(
 			templateId: $templateId,
 			dataRefs: $this->dataRefs(leadId: $leadId, parties: $parties),
-			adHocData: self::templateData(number: $number, validUntil: $validUntil, totals: $totals, lines: $lines, recipient: $recipient),
+			adHocData: self::templateData(
+				number: $number,
+				validUntil: $validUntil,
+				totals: $totals,
+				lines: $lines,
+				recipient: $recipient,
+				document: $this->document(leadId: $leadId, lead: $lead, parties: $parties)
+			),
 			filename: self::filename(number: $number, title: (string) ($lead['title'] ?? ''))
 		);
 
@@ -332,30 +342,110 @@ class QuoteSender {
 	}//end contactMomentPayload()
 
 	/**
-	 * What the template reads beside the records: the quote, its totals and the lines it was made from.
+	 * What the template reads beside the records: the quote, its totals, the lines it was made from,
+	 * the payment instalments and the sender (board zuidwaard/DocOfferte).
+	 *
+	 * `quote.title`, `quote.version` and `quote.adviser` come from `$document` (see document()), as do
+	 * `recipient.salutationName`, `recipient.address`, `paymentTermText` and `sender`. A payment term in
+	 * percentages becomes `instalments` adding up to the total; any other term gives none.
 	 *
 	 * @param string                                             $number     The quote number.
 	 * @param string                                             $validUntil The last day it holds.
 	 * @param array<string, mixed>                               $totals     The totals per VAT rate.
 	 * @param list<array<string, mixed>>                         $lines      The lines.
 	 * @param array{email: string, name: string, source: string} $recipient  Who it goes to.
+	 * @param array<string, mixed>                               $document   Title, version, adviser, payment term, salutation name, address and sender.
 	 *
 	 * @return array<string, mixed> The template data.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-the-quote-shows-vat-per-rate-req-qslice-003
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
 	 */
-	public static function templateData(string $number, string $validUntil, array $totals, array $lines, array $recipient): array {
+	public static function templateData(
+		string $number,
+		string $validUntil,
+		array $totals,
+		array $lines,
+		array $recipient,
+		array $document=[]
+	): array {
+		$term = trim((string) ($document['paymentTerm'] ?? ''));
+		$data = new QuoteDocumentData();
+
 		return [
-			'quote'  => [
+			'quote'           => [
 				'number'     => $number,
+				'title'      => (string) ($document['title'] ?? ''),
+				'version'    => (int) ($document['version'] ?? 1),
+				'adviser'    => (string) ($document['adviser'] ?? ''),
 				'date'       => (new DateTimeImmutable())->format('Y-m-d'),
 				'validUntil' => $validUntil,
-				'recipient'  => $recipient,
+				'recipient'  => $recipient + [
+					'salutationName' => (string) ($document['salutationName'] ?? ''),
+					'address'        => (array) ($document['address'] ?? []),
+				],
 			],
-			'totals' => $totals,
-			'lines'  => $lines,
+			'totals'          => $data->labelledTotals(totals: $totals),
+			'lines'           => $data->describedLines(lines: $lines),
+			'instalments'     => (new PaymentInstalments())->parse(term: $term, total: (float) ($totals['totalInclVat'] ?? 0)),
+			'paymentTermText' => $term,
+			'sender'          => (array) ($document['sender'] ?? []),
 		];
 	}//end templateData()
+
+	/**
+	 * The quote's metadata, the recipient's salutation name and address, and the sender.
+	 *
+	 * Title, version, adviser and payment term come from the lead's open salesQuote (QuoteDocumentData::openQuote),
+	 * else from the lead; the adviser is named by display name.
+	 *
+	 * @param string               $leadId  The lead id.
+	 * @param array<string, mixed> $lead    The lead.
+	 * @param array<string, mixed> $parties The lead's readable contact and client (see parties()).
+	 *
+	 * @return array<string, mixed> The document data for templateData().
+	 *
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 */
+	private function document(string $leadId, array $lead, array $parties): array {
+		$data    = new QuoteDocumentData();
+		$meta    = $data->metadata(lead: $lead, quote: $data->openQuote(quotes: $this->salesQuotesOf(leadId: $leadId)));
+		$adviser = $meta['adviser'];
+		if ($adviser !== '') {
+			$adviser = ($this->users->getDisplayName($adviser) ?? $adviser);
+		}
+
+		return [
+			'title'          => $meta['title'],
+			'version'        => $meta['version'],
+			'adviser'        => $adviser,
+			'paymentTerm'    => $meta['paymentTerm'],
+			'salutationName' => $data->salutationName(contact: $parties['contact'], client: $parties['client']),
+			'address'        => $data->address(contact: $parties['contact'], client: $parties['client']),
+			'sender'         => $data->sender(appConfig: $this->appConfig),
+		];
+	}//end document()
+
+	/**
+	 * The lead's salesQuotes as the caller may read them; none when the schema is not configured.
+	 *
+	 * @param string $leadId The lead id.
+	 *
+	 * @return list<array<string, mixed>> The quotes.
+	 */
+	private function salesQuotesOf(string $leadId): array {
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		if ($schema === '') {
+			return [];
+		}
+
+		$filters = ['register' => $this->reader->register(), 'schema' => $schema, 'lead' => $leadId];
+		$rows    = (array) $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 50]);
+
+		return array_map(static fn (mixed $row): array => self::rowData(row: $row), array_values($rows));
+	}//end salesQuotesOf()
 
 	/**
 	 * The PDF's file name without extension: the number, then the lead's title, without path characters.

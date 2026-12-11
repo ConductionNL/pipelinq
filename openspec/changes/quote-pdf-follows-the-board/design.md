@@ -11,7 +11,7 @@
 
 **D1. Data, not layout, lives in pipelinq.** pipelinq only widens `adHocData`; the layout and the prose are the filinq template's. A deployment that wants other prose edits the template, not code (procedures are configuration).
 
-**D2. The lead's open salesQuote feeds the metadata.** When the lead has a salesQuote in status `concept` (the newest one if several), Versturen reads `title`, `version` (default 1), `paymentTerm` and `assignee` from it; without one, title = the lead's title, version 1, no term, adviser = the lead's assignee. Lines and totals keep coming from the lead's lines as today (REQ-QSLICE-002/003 unchanged).
+**D2. The lead's open salesQuote feeds the metadata.** When the lead has a salesQuote in status `draft` (the board's "Concept"; the highest version if several), else one in status `sent` (sending again, as on Ahmed's lead in the zuidwaard set), Versturen reads `title`, `version` (default 1), `paymentTerm` and `assignee` from it; without one, title = the lead's title, version 1, no term, adviser = the lead's assignee. Lines and totals keep coming from the lead's lines as today (REQ-QSLICE-002/003 unchanged).
 
 **D3. Instalments are parsed, not stored.** `paymentTerm` is free text on the schema. A term matching `N% <moment>` items separated by `,` or ` en `, with percentages adding up to 100, becomes `instalments: [{percent, moment, amount}]`, amounts in cents rounded half-up, the last one taking the remainder so they add up to `totals.totalInclVat`. Anything else: `instalments: []` and `paymentTermText` carries the text, so the template prints it as a sentence.
 
