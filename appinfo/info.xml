@@ -288,6 +288,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\SeedTrustConfigurationRows</step>
             <!-- Hermiq is an optional peer: the step is a silent no-op without it. -->
             <step>OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate</step>
+            <!-- filinq is an optional peer: without it nothing is written; an existing (edited) quote-default is kept. -->
+            <step>OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate</step>
             <step>OCA\Pipelinq\Repair\RemoveRetiredAvgJobs</step>
             <!-- brp-monitor-moves-to-integriq: the monitor jobs and their reports go; integriq monitors the source. -->
             <step>OCA\Pipelinq\Repair\RemoveBrpMonitorState</step>
@@ -370,6 +372,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <step>OCA\Pipelinq\Repair\SeedPartyKinds</step>
             <!-- Hermiq is an optional peer: the step is a silent no-op without it. -->
             <step>OCA\Pipelinq\Repair\SeedWeeklyReviewAgentTemplate</step>
+            <!-- filinq is an optional peer: without it nothing is written; an existing (edited) quote-default is kept. -->
+            <step>OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate</step>
             <step>OCA\Pipelinq\Repair\CreatePortalServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateMessagingServiceGroup</step>
             <step>OCA\Pipelinq\Repair\CreateBackgroundServiceGroup</step>

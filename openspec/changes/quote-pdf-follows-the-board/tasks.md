@@ -27,9 +27,9 @@
 
 ## 3. Templates (configuration)
 
-- [ ] 3.1 Default quote template `quote-default` in the DocOfferte layout, installed in filinq's `pipelinq` namespace when filinq is present; an edited copy is never overwritten (D5)
-  - Files: lib/Settings/ (template source), the install/repair step that registers it
-  - Test: unit test of the install step (installs once, keeps an edited copy)
+- [x] 3.1 Default quote template `quote-default` in the DocOfferte layout, installed in filinq's `pipelinq` namespace when filinq is present; an edited copy is never overwritten (D5)
+  - Files: lib/Settings/quote-templates/quote-default.json (template source, mPDF-safe tables, page footer with page x of y), lib/Repair/InstallDefaultQuoteTemplate.php (post-migration + install; creates and publishes only when filinq has no `quote-default`, a lookup error creates nothing)
+  - Test: tests/Unit/Repair/InstallDefaultQuoteTemplateTest.php (installs once, keeps an edited copy, no filinq / lookup error writes nothing, only sandbox-allowed tags). Rendered offline through filinq's Twig sandbox policy and mPDF 8.3.2 (filinq's lock): two A4 pages, footer KVK / VAT / IBAN, no IBAN label without one.
 - [ ] 3.2 zuidwaard set: `quote-zuidwaard` with the board's prose, logo with wordmark on page 1, emblem on page 2, theme accent line, Source Sans 3; the set's default quote template
   - Files: lib/Settings/example-sets/zuidwaard.json, lib/Settings/example-sets/zuidwaard/
   - Test: tests/Unit/.../ZuidwaardExampleSetTest.php
