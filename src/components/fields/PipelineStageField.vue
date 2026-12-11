@@ -6,7 +6,7 @@
 import { h } from 'vue'
 import OptionListField from './OptionListField.vue'
 import fieldWidgetMixin from '../../mixins/fieldWidgetMixin.js'
-import { fetchPipeline, pipelineIdOf, stageOptions } from '../../services/pipelineStages.js'
+import { fetchPipeline, firstOpenStage, pipelineIdOf, stageOptions } from '../../services/pipelineStages.js'
 
 /**
  * A ticket's stage on the edit form, picked by name from the stages of the
@@ -54,21 +54,43 @@ export default {
 		pipelineId: {
 			immediate: true,
 			/**
-			 * Read the chosen pipeline's stages; a later answer wins.
+			 * Read the chosen pipeline's stages; a later answer wins. A pipeline
+			 * the form picks after it opened puts the record on its first open
+			 * stage (pipeline scenario 41).
 			 *
 			 * @param {string} id The pipeline's id.
+			 * @param {string|undefined} previousId The pipeline before, undefined when the form opens.
 			 * @spec openspec/specs/request-management/spec.md#requirement-edit-ticket-picks-the-stage-from-the-chosen-pipeline-req-ets-002
 			 */
-			async handler(id) {
-				const stages = id ? stageOptions(await fetchPipeline(id)) : []
-				if (id === this.pipelineId) {
-					this.stages = stages
+			async handler(id, previousId) {
+				const pipeline = id ? await fetchPipeline(id) : null
+				if (id !== this.pipelineId) {
+					return
+				}
+				this.stages = stageOptions(pipeline)
+				if (id && previousId !== undefined) {
+					this.placeOnFirstOpenStage(pipeline)
 				}
 			},
 		},
 	},
 
 	methods: {
+		/**
+		 * A newly chosen pipeline puts the record on its first stage that is
+		 * not closed, so it lands in a column of the new board instead of
+		 * keeping a stage name the pipeline does not have.
+		 *
+		 * @param {object|null} pipeline The chosen pipeline.
+		 * @spec openspec/specs/pipeline/spec.md
+		 */
+		placeOnFirstOpenStage(pipeline) {
+			const firstOpen = firstOpenStage(pipeline)
+			if (firstOpen !== null) {
+				this.pick(firstOpen)
+			}
+		},
+
 		/**
 		 * Write the stage, and its order beside it.
 		 *

@@ -121,7 +121,7 @@ describe('stages and items', () => {
 		expect(b.sortedStages.map((s) => s.name)).toEqual(['New', 'Offer', 'Won'])
 		expect([b.openStages.map((s) => s.name), b.closedStages.map((s) => s.name)]).toEqual([['New', 'Offer'], ['Won']])
 		expect([b.hasMultipleSchemas, b.hasTotals]).toEqual([true, true])
-		expect(b.pipelineSelectOptions).toEqual([{ value: 'p1', label: 'Sales' }])
+		expect(b.pipelineSelectOptions).toEqual([{ value: 'p1', label: 'Sales (Leads, Requests)' }])
 		expect(board().sortedStages).toEqual([])
 	})
 

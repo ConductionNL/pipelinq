@@ -34,7 +34,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 	CnFormDialog: {
 		name: 'CnFormDialog',
-		props: ['schema', 'item', 'register'],
+		props: ['schema', 'item', 'register', 'fieldOverrides'],
 		emits: ['confirm', 'close'],
 		methods: {
 			setResult(result) {
@@ -279,6 +279,11 @@ describe('LeadEditDialog', () => {
 		})
 		return { wrapper, confirm, close }
 	}
+
+	it('picks the stage from the chosen pipeline, so a pipeline change moves the lead (pipeline 41)', () => {
+		const { wrapper } = mountDialog()
+		expect(wrapper.findComponent({ name: 'CnFormDialog' }).props('fieldOverrides')).toEqual({ stage: { widget: 'PipelineStageField' } })
+	})
 
 	it('renders nothing while the page keeps it closed', () => {
 		const { wrapper } = mountDialog({ show: false })

@@ -14,6 +14,7 @@ vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: {} }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcSelect: {}, NcTextField: {}, NcTextArea: {} }))
 vi.mock('vuedraggable', () => ({ default: {} }))
 vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn() }))
+vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }) }))
 
 let dialog
 

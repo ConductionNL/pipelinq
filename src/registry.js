@@ -1522,9 +1522,9 @@ const registry = {
 	PipelineStageField: {
 		kind: 'form-field',
 		component: PipelineStageField,
-		appliesTo: ['ticket.stage'],
+		appliesTo: ['ticket.stage', 'lead.stage'],
 		propsSchema: null,
-		_note: 'A ticket stage picked by name from the chosen pipeline\'s stages; writes stageOrder beside it.',
+		_note: 'A ticket or lead stage picked by name from the chosen pipeline\'s stages; writes stageOrder beside it, and a newly chosen pipeline puts the record on its first open stage.',
 	},
 
 	RequestCreateDialog: {

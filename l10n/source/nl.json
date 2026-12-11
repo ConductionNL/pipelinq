@@ -11769,6 +11769,18 @@
         "The id of the record template the task was started from. Set by the create dialog; the admin page counts it.": "Het id van het recordsjabloon waarmee de taak is gestart. Gezet door het aanmaakvenster; de beheerpagina telt het.",
         "IBAN": "IBAN",
         "Printed in the footer of a quote. Checked when you continue.": "Staat onderaan op een offerte. Wordt gecontroleerd als je verdergaat.",
-        "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw."
+        "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw.",
+        "{pipeline} ({types})": "{pipeline} ({types})",
+        "Keep stage": "Fase behouden",
+        "Remove stage": "Fase verwijderen",
+        "The items of stage {stage} could not be moved; the pipeline is not saved.": "De items van fase {stage} konden niet worden verplaatst; de pipeline is niet opgeslagen.",
+        "_This stage has %n item. It will be moved to the new first stage ({stage})._::_This stage has %n items. They will be moved to the new first stage ({stage})._": [
+            "Deze fase heeft %n item. Het wordt verplaatst naar de nieuwe eerste fase ({stage}).",
+            "Deze fase heeft %n items. Ze worden verplaatst naar de nieuwe eerste fase ({stage})."
+        ],
+        "_This stage has %n item. It will be moved to the previous stage ({stage})._::_This stage has %n items. They will be moved to the previous stage ({stage})._": [
+            "Deze fase heeft %n item. Het wordt verplaatst naar de vorige fase ({stage}).",
+            "Deze fase heeft %n items. Ze worden verplaatst naar de vorige fase ({stage})."
+        ]
     }
 }
