@@ -694,6 +694,65 @@ test.describe('lead management', () => {
 	})
 
 	/*
+	 * @e2e lead-management::46-quick-assign-from-kanban-card
+	 * @e2e lead-management::29-assign-lead-to-a-user
+	 * @e2e lead-management::30-reassign-lead-to-a-different-user
+	 * @e2e lead-management::31-unassign-a-lead
+	 */
+	test('a card on the board is assigned, reassigned and unassigned from its menu', async ({ page }) => {
+		const users = [`${RUN}maria`, `${RUN}pieter`]
+		const ocs = { 'OCS-APIRequest': 'true' }
+		for (const uid of users) {
+			const made = await api.post('/ocs/v2.php/cloud/users', {
+				headers: ocs,
+				form: { userid: uid, password: `Pw-${RUN}-x9!Long`, displayName: uid },
+			})
+			expect(made.ok(), `creating user ${uid}: ${made.status()}`).toBeTruthy()
+		}
+		try {
+			const id = await seedLead({ title: 'Board assign' })
+			const card = await openBoardCard(page, `${RUN} Board assign`)
+
+			/**
+			 * Pick an assignee (or clear it) in the card's Assign dialog.
+			 *
+			 * @param uid The user, or null to clear.
+			 */
+			const pick = async (uid: string | null): Promise<void> => {
+				await card.getByRole('button', { name: 'Card actions' }).click()
+				await page.getByRole('menuitem', { name: 'Assign' }).click()
+				const dialog = page.getByRole('dialog').filter({ hasText: 'Assign user' })
+				await expect(dialog).toBeVisible()
+				if (uid === null) {
+					await dialog.getByRole('button', { name: /Clear selected/ }).click()
+				} else {
+					await dialog.getByRole('combobox').click()
+					await dialog.getByRole('combobox').fill(uid)
+					await page.locator('.vs__dropdown-option', { hasText: new RegExp(`^\\s*${uid}\\s*$`) }).first().click()
+				}
+				await dialog.getByRole('button', { name: 'Assign', exact: true }).click()
+				await expect(dialog).toHaveCount(0, { timeout: 15_000 })
+			}
+
+			await pick(users[0])
+			await expect.poll(async () => (await readLead(id))!.assignee, { timeout: 20_000 }).toBe(users[0])
+			await expect(card.getByTestId('pipeline-card-owner')).toHaveAttribute('title', users[0], { timeout: 15_000 })
+
+			await pick(users[1])
+			await expect.poll(async () => (await readLead(id))!.assignee, { timeout: 20_000 }).toBe(users[1])
+			await expect(card.getByTestId('pipeline-card-owner')).toHaveAttribute('title', users[1], { timeout: 15_000 })
+
+			await pick(null)
+			await expect.poll(async () => (await readLead(id))!.assignee || null, { timeout: 20_000 }).toBeNull()
+			await expect(card.getByTestId('pipeline-card-owner')).toHaveCount(0)
+		} finally {
+			for (const uid of users) {
+				await api.delete(`/ocs/v2.php/cloud/users/${uid}`, { headers: ocs }).catch(() => undefined)
+			}
+		}
+	})
+
+	/*
 	 * @e2e lead-management::52-export-current-lead-list-to-csv
 	 */
 	test('Download gives a CSV of the leads with their columns', async ({ page }) => {
