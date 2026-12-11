@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `synchronize` — a push to an open PR — was missing. Without it the quality
     # suite runs ONCE, when the PR is opened, and every commit after that merges
@@ -49,7 +49,7 @@ on:
     # check here described code that no longer existed. opencatalogi and
     # openregister fixed the identical defect on their copies of this workflow.
     types: [opened, reopened, synchronize]
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
   # Weekly smoke-test cron (pipelinq-quality-phpstan-burndown, Phase 5). A
   # scheduled run always uses the default branch's workflow file and ref
@@ -165,7 +165,7 @@ jobs:
     # when it ran nothing at all.
     if: >-
       (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+      && (github.event_name != 'pull_request')
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: pipelinq
@@ -399,7 +399,7 @@ jobs:
       # objects endpoint answers 404, and all six tests in
       # `tests/e2e/integrations-page.spec.ts` fail. `app` is `integriq`, the id
       # in its appinfo/info.xml on `development`.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"},{"repo":"ConductionNL/planix","app":"planninq","ref":"development"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/planix","app":"planninq","ref":"development"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
       # The old seed was `php occ app:disable pipelinq && php occ app:enable
       # pipelinq`. It reported success on every run and provisioned nothing
       # reliable: the repair step it triggers runs with NO user session (OR RBAC
