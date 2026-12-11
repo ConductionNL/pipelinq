@@ -162,6 +162,8 @@ export default {
 					widget: 'avatar',
 					// The Pq boards draw the owner as a 28px grey chip.
 					widgetProps: { user: true, tone: 'neutral', size: 28 },
+					// lead-management 16: the header filter also offers the leads nobody owns (assignee[isnull]=true).
+					filterEmpty: t('pipelinq', 'Unassigned'),
 				},
 			],
 

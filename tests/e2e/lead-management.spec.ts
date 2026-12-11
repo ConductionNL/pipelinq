@@ -928,3 +928,63 @@ test.describe('forecast category on the lead page', () => {
 		await expect(card.locator('.lead-forecast-tab__history')).toContainText('admin')
 	})
 })
+
+test.describe('the leads list Owner filter', () => {
+	test.describe.configure({ timeout: 90_000 })
+
+	let ownerApi: APIRequestContext
+	const ownerLeads = new Set<string>()
+
+	test.beforeAll(async () => {
+		ownerApi = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		})
+	})
+
+	test.afterAll(async () => {
+		for (const id of ownerLeads) {
+			await ownerApi.delete(`${OR}/lead/${id}`)
+		}
+		await ownerApi.dispose()
+	})
+
+	/*
+	 * @e2e lead-management::16-filter-leads-by-assignee
+	 */
+	test('the Owner header filter finds an owner by name and offers Unassigned', async ({ page }) => {
+		const pipelines = await ownerApi.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const first = ((await pipelines.json()).results ?? [])[0] as Pipeline
+		for (const [title, assignee] of [['owned', ADMIN.username], ['nobody', null]] as const) {
+			const made = await ownerApi.post(`${OR}/lead`, {
+				data: { title: `${RUN} Owner ${title}`, pipeline: first.id, stage: stageName(first.stages[0]), status: 'open', assignee },
+			})
+			expect(made.ok()).toBeTruthy()
+			ownerLeads.add(String((await made.json()).id))
+		}
+
+		await gotoAppRoute(page, '/leads')
+		await page.getByPlaceholder('Filter by title or client').fill(`${RUN} Owner`)
+		const owned = row(page, `${RUN} Owner owned`)
+		const nobody = row(page, `${RUN} Owner nobody`)
+		await expect(owned).toHaveCount(1, { timeout: 30_000 })
+		await expect(nobody).toHaveCount(1)
+
+		const header = page.getByRole('button', { name: /^Filter by Owner/ })
+		await header.click()
+		const panel = page.getByTestId('cn-column-filter')
+		await panel.getByTestId('cn-column-filter-text').fill(ADMIN.username)
+		await panel.getByTestId('cn-column-filter-apply').click()
+		await expect(nobody).toHaveCount(0, { timeout: 20_000 })
+		await expect(owned).toHaveCount(1)
+
+		await header.click()
+		await expect(panel.getByText('Unassigned')).toBeVisible()
+		await panel.getByTestId('cn-column-filter-empty').check()
+		await expect(panel.getByTestId('cn-column-filter-text')).toBeDisabled()
+		await panel.getByTestId('cn-column-filter-apply').click()
+		await expect(owned).toHaveCount(0, { timeout: 20_000 })
+		await expect(nobody).toHaveCount(1)
+	})
+})
