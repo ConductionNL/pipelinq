@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
+const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const path = require('path')
 const webpack = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
@@ -361,6 +362,41 @@ if (!isDev) {
 // loads. The library's plugin copies the file '@conduction/nextcloud-vue/css/index.css'
 // @imports, the same file the copy that lived here wrote.
 webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// Component styles go to stylesheets instead of the <style> tags that
+// style-loader inserted on every page load (pipelinq-main plus the shared
+// chunk: ~180 KB of css carried as JS strings): a linked sheet stays parsed
+// between loads. The initial chunks' sheets land in css/ as pipelinq-<entry>.css
+// and pipelinq-shared-nc-vue.css, which the templates link after
+// nextcloud-vue; an on-demand chunk's sheet loads with the chunk. The order
+// notes are between independent, scoped component sheets lazy chunks share.
+for (const rule of webpackConfig.module.rules) {
+	if (Array.isArray(rule.use)) {
+		rule.use = rule.use.map((loader) => ((loader === 'style-loader' || loader?.loader === 'style-loader')
+			? MiniCssExtractPlugin.loader
+			: loader))
+	}
+}
+webpackConfig.plugins.push(new MiniCssExtractPlugin({
+	filename: ({ chunk }) => '../css/' + (chunk.name.startsWith(appId + '-') ? chunk.name : appId + '-' + chunk.name) + '.css',
+	chunkFilename: appId + '-[name].css?v=[contenthash]',
+	ignoreOrder: true,
+}))
+
+// The sheets the templates link (index, settings/admin, portal, mail-add-in):
+// a build that would leave a page linking a missing file fails here instead.
+const LINKED_STYLES = ['main', 'adminSettings', 'portal', 'mailAddIn', 'shared-nc-vue'].map((name) => '../css/' + appId + '-' + name + '.css')
+webpackConfig.plugins.push({
+	apply(compiler) {
+		compiler.hooks.afterEmit.tap('LinkedStylesEmitted', (compilation) => {
+			for (const file of LINKED_STYLES) {
+				if (!compilation.getAsset(file)) {
+					compilation.errors.push(new Error(file + ' was not emitted, but a page template links it.'))
+				}
+			}
+		})
+	},
+})
 
 // Applied last, after the rules and splitChunks above (PERF-HANDOFF pipelinq
 // main bundle). It narrows every cache group that would also take async chunks
