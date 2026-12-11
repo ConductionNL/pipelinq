@@ -357,8 +357,9 @@ class ZuidwaardExampleSetTest extends TestCase {
 
 	/**
 	 * Board zuidwaard/PqLead: the set's manifest_delta gives the lead page the board's tab strip,
-	 * Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie; the other tabs go under Meer,
-	 * and Contacten shows only for a lead whose client is an organisation.
+	 * Overzicht, Offerte, Contactmomenten, Taken, Bestanden, Historie, drawn as the header card's last
+	 * row (tabsInHeader); the other tabs go under Meer, and Contacten shows only for a lead whose
+	 * client is an organisation.
 	 *
 	 * @return void
 	 */
@@ -369,6 +370,8 @@ class ZuidwaardExampleSetTest extends TestCase {
 
 		$delta = json_decode($found[0]['value'], true);
 		self::assertSame(expected: 'LeadDetail', actual: $delta['pages'][0]['id']);
+		// The strip is the header card's last row, across the full main width, no Acties beside it.
+		self::assertTrue(condition: $delta['pages'][0]['config']['tabsInHeader']);
 		$widget = $delta['pages'][0]['config']['widgets'][0];
 		self::assertSame(expected: 'lead-panels', actual: $widget['id']);
 
