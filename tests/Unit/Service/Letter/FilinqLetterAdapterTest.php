@@ -297,6 +297,34 @@ class FilinqLetterAdapterTest extends TestCase
 
 
     /**
+     * A template's slug is listed when filinq has one, so Send quote can pick the configured default.
+     *
+     * @return void
+     */
+    public function testListsTheSlugWhenTheTemplateHasOne(): void
+    {
+        $adapter = $this->adapter(
+            templates: $this->templates(
+                rows: [
+                    ['id' => 't-1', 'name' => 'Offerte Zuidwaard', 'namespace' => 'pipelinq', 'slug' => 'quote-zuidwaard'],
+                    ['id' => 't-2', 'name' => 'Quote', 'namespace' => 'pipelinq', 'slug' => ' '],
+                ]
+            ),
+            documents: $this->documents(result: [])
+        );
+
+        $this->assertSame(
+            expected: [
+                ['id' => 't-1', 'name' => 'Offerte Zuidwaard', 'description' => '', 'slug' => 'quote-zuidwaard'],
+                ['id' => 't-2', 'name' => 'Quote', 'description' => ''],
+            ],
+            actual: $adapter->listTemplates()
+        );
+
+    }//end testListsTheSlugWhenTheTemplateHasOne()
+
+
+    /**
      * filinq answers OpenRegister entities, not arrays: their fields are read
      * through jsonSerialize(), so the templates are listed (Zuiddrecht's two
      * pipelinq templates read as none before).

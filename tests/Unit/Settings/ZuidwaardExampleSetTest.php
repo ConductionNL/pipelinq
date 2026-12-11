@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Settings;
 
+use OCA\Pipelinq\Service\Iban;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -494,4 +495,32 @@ class ZuidwaardExampleSetTest extends TestCase {
 
 		self::assertSame(expected: 'completed', actual: $objects['zw-taak-gijs-afspraak']['data']['status']);
 	}//end testJoostHasElevenOpenLeadsThreeWithAnAdviceVisit()
+
+	/**
+	 * The set ships board DocOfferte's quote template in filinq, names it as Send quote's default,
+	 * and gives the administration the board's sender with an IBAN the organisation step accepts.
+	 *
+	 * @return void
+	 */
+	public function testTheQuoteTemplateFollowsDocOfferteAndIsTheDefault(): void {
+		$set      = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$template = $this->objects()['sjabloon-pipelinq-quote-zuidwaard'];
+
+		self::assertSame(expected: ['filinq', 'template', true, ['content']], actual: [$template['register'], $template['schema'], $template['optional'], $template['verbatimFields']]);
+		self::assertSame(expected: ['quote-zuidwaard', 'pipelinq', 'A4'], actual: [$template['data']['slug'], $template['data']['namespace'], $template['data']['format']]);
+
+		$content = $template['data']['content'];
+		foreach (['data:image/svg+xml;base64,', 'Wat je krijgt', 'Betalen in', 'Zo gaat het na je akkoord', 'Garantie en voorwaarden', 'sender.iban', 'pagina {PAGENO} van {nbpg}', 'html_zw-p2'] as $needle) {
+			self::assertStringContainsString(needle: $needle, haystack: $content, message: $needle);
+		}
+
+		preg_match_all('/\{%-?\s*(\w+)/', $content, $tags);
+		$allowed = ['if', 'elseif', 'else', 'endif', 'for', 'endfor', 'set', 'macro', 'endmacro'];
+		self::assertSame(expected: [], actual: array_values(array_diff(array_unique($tags[1]), $allowed)));
+
+		$config = array_column($set['appConfig'], 'value', 'key');
+		self::assertSame(expected: 'quote-zuidwaard', actual: $config['quote_default_template']);
+		self::assertSame(expected: 'Zuidwaard Installatietechniek B.V.', actual: $config['receipt_company_name']);
+		self::assertTrue(condition: Iban::isValid(value: $config['receipt_company_iban']));
+	}//end testTheQuoteTemplateFollowsDocOfferteAndIsTheDefault()
 }//end class

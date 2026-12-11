@@ -107,8 +107,21 @@ import { NcButton, NcDateTimePickerNative, NcSelect } from '@nextcloud/vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
 import { fetchLetterTemplates } from '../services/letters.js'
 import { defaultValidUntil, fetchQuoteRecipient, isoDate, sendQuote } from '../services/quotes.js'
-import { quoteValidDays } from '../services/quoteSettings.js'
+import { preselectedQuoteTemplate, quoteValidDays } from '../services/quoteSettings.js'
 import { useSettingsStore } from '../store/modules/settings.js'
+
+/**
+ * The loaded app settings, or null when the store is not there.
+ *
+ * @return {object|null} The settings.
+ */
+function configuredSettings() {
+	try {
+		return useSettingsStore().config
+	} catch {
+		return null
+	}
+}
 
 /**
  * How many days a quote holds by default (Algemeen > Offertes); thirty when
@@ -118,11 +131,7 @@ import { useSettingsStore } from '../store/modules/settings.js'
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-an-admin-sets-how-quotes-are-numbered-how-long-they-hold-their-default-vat-rate-and-where-the-pdf-goes-req-qset-001
  */
 function configuredValidDays() {
-	try {
-		return quoteValidDays(useSettingsStore().config)
-	} catch {
-		return quoteValidDays(null)
-	}
+	return quoteValidDays(configuredSettings())
 }
 
 export default {
@@ -210,9 +219,7 @@ export default {
 				this.available = templates.available
 				this.templates = templates.templates
 				this.recipient = recipient
-				if (this.templates.length === 1) {
-					this.templateId = this.templates[0].id
-				}
+				this.templateId = preselectedQuoteTemplate(this.templates, configuredSettings())
 			} catch (e) {
 				this.error = e?.response?.data?.message || t('pipelinq', 'The quote could not be prepared.')
 			} finally {

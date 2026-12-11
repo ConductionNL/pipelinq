@@ -113,7 +113,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
     /**
      * The letter templates that belong to pipelinq, as id, name and description.
      *
-     * @return list<array{id: string, name: string, description: string}> The templates, by name.
+     * @return list<array{id: string, name: string, description: string, slug?: string}> The templates, by name.
      *
      * @throws RuntimeException When filinq is absent or refuses the listing.
      *
@@ -156,7 +156,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @param string $templateId The filinq template id.
      *
-     * @return array{id: string, name: string, description: string}|null The template.
+     * @return array{id: string, name: string, description: string, slug?: string}|null The template.
      *
      * @throws RuntimeException When filinq is absent.
      *
@@ -492,7 +492,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @param array<string, mixed> $row The template object.
      *
-     * @return array{id: string, name: string, description: string}|null The summary, or null without an id.
+     * @return array{id: string, name: string, description: string, slug?: string}|null The summary, or null without an id.
      */
     private function summarise(array $row): ?array
     {
@@ -507,11 +507,19 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
             $name = $id;
         }
 
-        return [
+        $summary = [
             'id'          => $id,
             'name'        => $name,
             'description' => (string) ($row['description'] ?? ''),
         ];
+
+        // The slug lets Send quote pick the configured default template.
+        $slug = trim((string) ($row['slug'] ?? ''));
+        if ($slug !== '') {
+            $summary['slug'] = $slug;
+        }
+
+        return $summary;
 
     }//end summarise()
 
@@ -557,7 +565,7 @@ class FilinqLetterAdapter implements FilinqLetterAdapterInterface
      *
      * @param string $slug The template's slug.
      *
-     * @return array{id: string, name: string, description: string}|null The template.
+     * @return array{id: string, name: string, description: string, slug?: string}|null The template.
      *
      * @spec openspec/specs/record-documents/spec.md#requirement-a-configured-record-type-has-a-document
      */
