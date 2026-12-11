@@ -15,7 +15,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The open quote, salutation, address, line descriptions, VAT labels and sender.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 class QuoteDocumentDataTest extends TestCase {
 
@@ -102,7 +102,7 @@ class QuoteDocumentDataTest extends TestCase {
 	/**
 	 * With nothing set the sender is empty, so the template prints no labels.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
+	 * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administration-s-settings-req-qpdf-003
 	 *
 	 * @return void
 	 */

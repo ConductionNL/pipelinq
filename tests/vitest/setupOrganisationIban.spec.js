@@ -5,7 +5,7 @@
  * The setup wizard's organisation step asks for the IBAN a quote prints,
  * beside the KvK and VAT numbers, in the board's words in Dutch.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
  */
 
 import { describe, expect, it } from 'vitest'

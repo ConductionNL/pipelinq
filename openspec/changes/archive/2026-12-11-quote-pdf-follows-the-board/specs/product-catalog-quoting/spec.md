@@ -1,6 +1,6 @@
 # product-catalog-quoting Delta: quote-pdf-follows-the-board
 
-**Status**: proposed 2026-12-11
+**Status**: archived 2026-12-11 (synced into openspec/specs/product-catalog-quoting)
 **Scope**: the PDF made on Versturen follows board zuidwaard/DocOfferte: pipelinq hands filinq the data the board prints; layout and prose are the quote template's configuration.
 
 ## ADDED Requirements
