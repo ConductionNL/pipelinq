@@ -42,6 +42,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * In-memory fake of the OR ObjectService.
@@ -54,9 +56,22 @@ class BillingHandoffFakeObjectService {
 	public array $store = [];
 
 	/**
+	 * The methods that throw.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $throwOn = [];
+
+	/**
 	 * @return array<string, mixed>|null
 	 */
-	public function find(string $id, string $register, string $schema): ?array {
+	public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+		if (in_array('find', $this->throwOn, true) === true) {
+			throw new \RuntimeException('find failed');
+		}
+
+		$register = $options?->register;
+		$schema = $options?->schema;
 		return $this->store[$schema][$id] ?? null;
 	}//end find()
 
@@ -66,6 +81,10 @@ class BillingHandoffFakeObjectService {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function findAll(array $config): array {
+		if (in_array('findAll', $this->throwOn, true) === true) {
+			throw new \RuntimeException('findAll failed');
+		}
+
 		$filters = $config['filters'] ?? [];
 		$schema = (string)($filters['schema'] ?? '');
 		return array_values($this->store[$schema] ?? []);
@@ -76,7 +95,15 @@ class BillingHandoffFakeObjectService {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function saveObject(array $object, array $extend, string $register, string $schema, string $uuid): array {
+	public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+		if (in_array('saveObject', $this->throwOn, true) === true) {
+			throw new \RuntimeException('save failed');
+		}
+
+		$extend = $options->extend;
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
 		$object['id'] = $uuid;
 		$this->store[$schema][$uuid] = $object;
 		return $object;
@@ -143,10 +170,21 @@ class BillingHandoffFakeIntakeService {
 class BillingHandoffFakeAdministrationContextService {
 
 	/**
+	 * The active administration; null makes buildContext throw.
+	 *
+	 * @var string|null
+	 */
+	public ?string $administrationId = 'admin-tenant-1';
+
+	/**
 	 * @return array<string, mixed>
 	 */
 	public function buildContext(): array {
-		return ['activeAdministrationId' => 'admin-tenant-1'];
+		if ($this->administrationId === null) {
+			throw new \RuntimeException('no administration');
+		}
+
+		return ['activeAdministrationId' => $this->administrationId];
 	}//end buildContext()
 }//end class
 
@@ -189,6 +227,48 @@ class TimeBillingHandoffServiceTest extends TestCase {
 	 */
 	private bool $intakeResolvable = true;
 
+	/**
+	 * What the container hands out for the ObjectService: 'ok', 'throw' or 'scalar'.
+	 *
+	 * @var string
+	 */
+	private string $objectServiceMode = 'ok';
+
+	/**
+	 * How many more ObjectService lookups succeed; null is unlimited.
+	 *
+	 * @var int|null
+	 */
+	private ?int $objectServiceLookupsLeft = null;
+
+	/**
+	 * What the container hands out for the intake: null for the fake, else this object.
+	 *
+	 * @var object|null
+	 */
+	private ?object $intakeOverride = null;
+
+	/**
+	 * Whether the app-enabled check throws.
+	 *
+	 * @var boolean
+	 */
+	private bool $enabledCheckThrows = false;
+
+	/**
+	 * Whether there is no session user.
+	 *
+	 * @var boolean
+	 */
+	private bool $noUser = false;
+
+	/**
+	 * The logger double.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
 	protected function setUp(): void {
 		$this->objects = new BillingHandoffFakeObjectService();
 		$this->intake = new BillingHandoffFakeIntakeService();
@@ -203,22 +283,44 @@ class TimeBillingHandoffServiceTest extends TestCase {
 
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturnCallback(
-			fn (string $appId): bool => $appId === 'shillinq'
+			function (string $appId): bool {
+				if ($this->enabledCheckThrows === true) {
+					throw new \RuntimeException('app manager broken');
+				}
+
+				return $appId === 'shillinq';
+			}
 		);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$userSession = $this->createMock(IUserSession::class);
-		$userSession->method('getUser')->willReturn($user);
+		$userSession->method('getUser')->willReturnCallback(fn (): ?IUser => ($this->noUser === true ? null : $user));
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
-					return $this->objects;
+					if ($this->objectServiceLookupsLeft !== null) {
+						if ($this->objectServiceLookupsLeft <= 0) {
+							throw new \RuntimeException('OpenRegister is gone');
+						}
+
+						$this->objectServiceLookupsLeft--;
+					}
+
+					return match ($this->objectServiceMode) {
+						'throw' => throw new \RuntimeException('OpenRegister is not installed'),
+						'scalar' => 'not a service',
+						default => $this->objects,
+					};
 				}
 
 				if ($id === 'OCA\Shillinq\Service\TimeIntakeService') {
+					if ($this->intakeOverride !== null) {
+						return $this->intakeOverride;
+					}
+
 					if ($this->intakeResolvable === false) {
 						throw new \RuntimeException('shillinq not installed');
 					}
@@ -241,7 +343,7 @@ class TimeBillingHandoffServiceTest extends TestCase {
 			$userSession,
 			$container,
 			$this->notifier,
-			$this->createMock(LoggerInterface::class),
+			$this->logger = $this->createMock(LoggerInterface::class),
 		);
 
 		$this->seedClient();
@@ -623,4 +725,152 @@ class TimeBillingHandoffServiceTest extends TestCase {
 
 		$this->assertSame(['batch-a'], $notified);
 	}//end testNotifyPendingFailuresGroupsByBatchIdOnce()
+
+	/**
+	 * A failing app-enabled check means no handoff.
+	 *
+	 * @return void
+	 */
+	public function testAFailingEnabledCheckMeansNoHandoff(): void {
+		$this->enabledCheckThrows = true;
+
+		$this->assertFalse($this->service->handoffAvailable());
+	}//end testAFailingEnabledCheckMeansNoHandoff()
+
+	/**
+	 * Without a client, OpenRegister or a readable store nothing is selected.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsSelectedWithoutAClientOrAStore(): void {
+		$this->seedTwoApprovedEntries();
+		$this->assertSame([], $this->service->selectBatch(clientId: '', periodStart: '2026-06-01', periodEnd: '2026-06-30'));
+
+		$this->objectServiceMode = 'throw';
+		$this->assertSame([], $this->service->selectBatch(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30'));
+		$this->assertSame([], $this->service->notifyPendingFailures());
+
+		$this->objectServiceMode = 'scalar';
+		$this->assertSame([], $this->service->selectBatch(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30'));
+
+		$this->objectServiceMode = 'ok';
+		$this->appConfigStore['timeEntry_schema'] = '';
+		$this->assertSame([], $this->service->selectBatch(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30'));
+	}//end testNothingIsSelectedWithoutAClientOrAStore()
+
+	/**
+	 * A failing read selects nothing and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadSelectsNothingAndIsLogged(): void {
+		$this->seedTwoApprovedEntries();
+		$this->objects->throwOn = ['findAll'];
+		$this->logger->expects($this->once())->method('warning')
+			->with('TimeBillingHandoffService: failed to read time entries', ['exception' => 'findAll failed']);
+
+		$this->assertSame([], $this->service->selectBatch(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30'));
+	}//end testAFailingReadSelectsNothingAndIsLogged()
+
+	/**
+	 * A failed entry without a batch id or a client is not re-notified.
+	 *
+	 * @return void
+	 */
+	public function testAFailedEntryWithoutBatchOrClientIsNotReNotified(): void {
+		$this->objects->store['timeEntry_schema']['e-1'] = ['id' => 'e-1', 'client' => self::CLIENT_ID, 'billingSyncStatus' => 'failed', 'billingBatchId' => ''];
+		$this->objects->store['timeEntry_schema']['e-2'] = ['id' => 'e-2', 'client' => '', 'billingSyncStatus' => 'failed', 'billingBatchId' => 'batch-c'];
+		$this->notifier->expects($this->never())->method('notifyFailure');
+
+		$this->assertSame([], $this->service->notifyPendingFailures());
+	}//end testAFailedEntryWithoutBatchOrClientIsNotReNotified()
+
+	/**
+	 * A client that cannot be read, or is not found, is named by its id and has no organisationRef.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableClientIsNamedByItsId(): void {
+		$this->seedTwoApprovedEntries();
+		$this->objects->throwOn = ['find'];
+
+		$this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertSame('', $this->intake->calls[0]['body']['organisationRef']);
+
+		$this->objects->throwOn = [];
+		unset($this->objects->store['client_schema'][self::CLIENT_ID]);
+		$this->objects->store['timeEntry_schema']['entry-1']['billingInvoiceId'] = '';
+		$this->objects->store['timeEntry_schema']['entry-2']['billingInvoiceId'] = '';
+		$this->intake->outcome = 'unmapped';
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertStringContainsString('(client: ' . self::CLIENT_ID . ')', $result['message']);
+
+		$this->appConfigStore['client_schema'] = '';
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertStringContainsString('(client: ' . self::CLIENT_ID . ')', $result['message']);
+	}//end testAnUnreadableClientIsNamedByItsId()
+
+	/**
+	 * An entry without an id, or without OpenRegister at write time, is not persisted; a failing save is logged.
+	 *
+	 * @return void
+	 */
+	public function testEntriesThatCannotBePersistedAreSkippedOrLogged(): void {
+		$this->objects->store['timeEntry_schema']['no-id'] = ['hours' => 1.0, 'date' => '2026-06-10', 'status' => 'approved', 'client' => self::CLIENT_ID];
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertSame('synced', $result['status']);
+		$this->assertArrayNotHasKey('billingSyncStatus', $this->objects->store['timeEntry_schema']['no-id']);
+
+		unset($this->objects->store['timeEntry_schema']['no-id']);
+		$this->seedTwoApprovedEntries();
+		$this->objectServiceLookupsLeft = 2;
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertSame('synced', $result['status']);
+		$this->assertArrayNotHasKey('billingSyncStatus', $this->objects->store['timeEntry_schema']['entry-1']);
+
+		$this->objectServiceLookupsLeft = null;
+		$this->objects->throwOn = ['saveObject'];
+		$this->logger->expects($this->atLeastOnce())->method('warning')
+			->with('TimeBillingHandoffService: failed to persist time entry billing status', $this->arrayHasKey('uuid'));
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertSame('synced', $result['status']);
+	}//end testEntriesThatCannotBePersistedAreSkippedOrLogged()
+
+	/**
+	 * An intake service without ingest() counts as unresolvable.
+	 *
+	 * @return void
+	 */
+	public function testAnIntakeWithoutIngestIsUnresolvable(): void {
+		$this->seedTwoApprovedEntries();
+		$this->intakeOverride = new \stdClass();
+		$this->notifier->expects($this->once())->method('notifyFailure');
+
+		$result = $this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+
+		$this->assertSame('failed', $result['status']);
+		$this->assertSame('The shillinq time-intake service could not be resolved.', $result['message']);
+	}//end testAnIntakeWithoutIngestIsUnresolvable()
+
+	/**
+	 * Without an active administration the default is used; without a user the person is empty.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultAdministrationAndNoUser(): void {
+		$this->seedTwoApprovedEntries();
+		$this->administrationContext->administrationId = '';
+		$this->noUser = true;
+
+		$this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+
+		$this->assertSame('default', $this->intake->calls[0]['administrationId']);
+		$this->assertSame('', $this->intake->calls[0]['personId']);
+
+		$this->seedTwoApprovedEntries();
+		$this->administrationContext->administrationId = null;
+		$this->intake->outcome = 'conflict';
+		$this->service->sendToBilling(clientId: self::CLIENT_ID, periodStart: '2026-06-01', periodEnd: '2026-06-30');
+		$this->assertSame('default', $this->intake->calls[1]['administrationId']);
+	}//end testTheDefaultAdministrationAndNoUser()
 }//end class

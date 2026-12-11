@@ -156,7 +156,7 @@ class SocialAccountControllerTest extends TestCase {
 	 * Listing the accounts reports each network's readiness to integriq, and
 	 * the list answers exactly what the service returned.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
+	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ class SocialAccountControllerTest extends TestCase {
 	/**
 	 * A refused caller triggers no report: the readiness was never read.
 	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
+	 * @spec openspec/changes/archive/2026-11-28-adopt-connection-registry/specs/admin-settings/spec.md#requirement-req-as-132-pipelinq-reports-what-its-own-checks-observe
 	 *
 	 * @return void
 	 */
@@ -291,5 +291,53 @@ class SocialAccountControllerTest extends TestCase {
 			->willReturn(['account' => ['id' => 'acc-1']]);
 
 		$this->assertSame(Http::STATUS_OK, $this->controller->attach(id: 'acc-1')->getStatus());
+	}
+	/**
+	 * A marketer creates an account from the client-writable fields; the
+	 * service's refusal is a 400.
+	 *
+	 * @return void
+	 */
+	public function testAMarketerCreatesAnAccount(): void {
+		$this->signIn(uid: 'ruben');
+		$this->policy->method('isPrivileged')->willReturn(true);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => match ($key) {
+				'network' => 'mastodon',
+				'handle' => '@conduction',
+				'ownerUserId' => 'forged',
+				default => $default,
+			}
+		);
+		$this->accounts->expects($this->exactly(2))->method('createAccount')
+			->with($this->callback(static fn (array $payload): bool => ($payload['network'] ?? null) === 'mastodon'
+				&& ($payload['handle'] ?? null) === '@conduction'
+				&& array_key_exists('ownerUserId', $payload) === false), 'ruben')
+			->willReturnOnConsecutiveCalls(['id' => 'acc-9'], ['error' => 'Unknown network.']);
+
+		$created = $this->controller->create();
+		$this->assertSame(Http::STATUS_CREATED, $created->getStatus());
+		$this->assertSame(['id' => 'acc-9'], $created->getData());
+
+		$refused = $this->controller->create();
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $refused->getStatus());
+		$this->assertSame(['error' => 'Unknown network.'], $refused->getData());
+	}
+
+	/**
+	 * Syncing an actable account answers the service's refreshed status.
+	 *
+	 * @return void
+	 */
+	public function testSyncAnswersTheRefreshedAccount(): void {
+		$this->signIn(uid: 'ruben');
+		$this->accounts->method('getAccount')->willReturn(['ownerUserId' => 'ruben']);
+		$this->accounts->method('mayActOn')->willReturn(true);
+		$this->accounts->expects($this->once())->method('syncStatus')->with('acc-1')->willReturn(['status' => 'active']);
+
+		$response = $this->controller->sync(id: 'acc-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['account' => ['status' => 'active']], $response->getData());
 	}
 }//end class

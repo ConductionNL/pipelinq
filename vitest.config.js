@@ -67,6 +67,8 @@ module.exports = {
 		environment: 'node',
 		globals: false,
 		include: ['tests/vitest/**/*.spec.{js,ts}'],
+		// p-queue 10 under jsdom: see the file's header.
+		setupFiles: ['tests/vitest/setupNodeEvents.js', 'tests/vitest/setupTranslatePlural.js'],
 		// Run the two component-library scopes through Vite instead of handing
 		// them to Node. Their built modules import their own `.css` files,
 		// which Node cannot load, so a spec that mounts a real library page
@@ -84,5 +86,9 @@ module.exports = {
 	},
 	resolve: {
 		alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
+		// The library keeps its own nested @nextcloud/dialogs while the app is
+		// on a newer major; one copy in the specs lets a vi.mock of the toasts
+		// reach the library components the specs mount.
+		dedupe: ['@nextcloud/dialogs'],
 	},
 }

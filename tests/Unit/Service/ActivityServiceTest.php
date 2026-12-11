@@ -240,4 +240,48 @@ class ActivityServiceTest extends TestCase {
 		// Should not throw.
 		$this->service->publishCreated('lead', 'Test', '123');
 	}//end testPublishHandlesException()
+
+	/**
+	 * A contact has no pipelinq created activity: it used to publish
+	 * `lead_created` with an empty name (round-5 cloud check, item 1).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notifications-activity/spec.md#requirement-each-object-type-publishes-its-own-created-activity
+	 */
+	public function testPublishCreatedForContactPublishesNothing(): void {
+		$this->activityManager->expects($this->never())->method('generateEvent');
+		$this->activityManager->expects($this->never())->method('publish');
+
+		$this->service->publishCreated('contact', 'Jan Jansen', '789');
+	}//end testPublishCreatedForContactPublishesNothing()
+	/**
+	 * Assigning a request publishes request_assigned, addressed to the new assignee.
+	 *
+	 * @return void
+	 */
+	public function testPublishAssignedForRequest(): void {
+		$event = $this->setupEventExpectation();
+		$event->expects($this->once())->method('setSubject')
+			->with('request_assigned', ['title' => 'Vraag', 'entityType' => 'request', 'assignee' => 'user3']);
+		$event->expects($this->once())->method('setAffectedUser')->with('user3');
+		$this->activityManager->expects($this->once())->method('publish');
+
+		$this->service->publishAssigned('request', 'Vraag', 'user3', '790');
+	}//end testPublishAssignedForRequest()
+
+	/**
+	 * A won deal publishes lead_won with its title and value.
+	 *
+	 * @return void
+	 */
+	public function testPublishDealWon(): void {
+		$event = $this->setupEventExpectation();
+		$event->expects($this->once())->method('setSubject')
+			->with('lead_won', ['title' => 'Won Deal', 'value' => '1200']);
+		$event->expects($this->once())->method('setAffectedUser')->with('sales-1');
+		$this->activityManager->expects($this->once())->method('publish');
+
+		$this->service->publishDealWon(title: 'Won Deal', value: '1200', objectId: '43', affectedUser: 'sales-1');
+	}//end testPublishDealWon()
 }//end class

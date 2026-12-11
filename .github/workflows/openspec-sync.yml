@@ -2,12 +2,18 @@ name: OpenSpec Sync
 
 on:
   push:
-    branches: [development]
+    branches: [main]
     paths: ['openspec/**']
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   sync:
+    permissions:
+      issues: write
+      contents: read
     uses: ConductionNL/.github/.github/workflows/openspec-sync.yml@main
     with:
       app-name: pipelinq

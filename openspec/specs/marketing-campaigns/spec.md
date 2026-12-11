@@ -75,33 +75,41 @@ On success the campaign MUST record the returned `pageId`, `route`, `publicUrl` 
 - **WHEN** the action runs on an instance without portaliq
 - **THEN** the response's `error` is `portaliq_missing` and the campaign is not modified
 
-### Requirement: A landing-page submission becomes a contact, a lead and a touchpoint
+### Requirement: A landing-page form submits into a lead, with its contact and touchpoint
 
-Pipelinq MUST declare `OCA\Pipelinq\Event\LandingPageFormSubmittedEvent` with the constructor portaliq's dispatch listener calls, and MUST register a listener for it.
+A campaign's landing-page form SHALL declare `lead` as its destination, checked by OpenRegister's validator when the page is provisioned. The landing-page request SHALL carry that declaration as `form.destination`: the register, the schema, which answer writes which lead property, and the values every submit writes (title, source, campaign). A submit SHALL create the lead in the request. The lead SHALL keep what the visitor typed (`submitterName`, `submitterEmail`, `submitterOrganisation`) and what the page knew (`nonce`, `submittedAt`, `pageId`, `referrer`), so it is answerable before anyone matched a contact. pipelinq's lead-create listener SHALL match a contact by email, case-insensitively, or create one, SHALL match or create a client only when the visitor named an organisation, and SHALL append a `submit` touchpoint with the campaign, channel, UTM block, submission moment and nonce. The listener SHALL be idempotent on the nonce, SHALL act on any lead that carries those properties whichever form made it, and SHALL never block the lead. A submit with no usable email SHALL be refused on the email field.
 
-The listener MUST be idempotent on the submission's `nonce`: when a `submit` touchpoint already carries that nonce it MUST return without writing anything. A redelivered submission therefore creates no second contact, no second lead and no second touchpoint.
-
-Otherwise the listener MUST match a contact by the submitted email address, case-insensitively, and create one when none matches, following the app's existing contact conventions. It MUST write a `lead` carrying the campaign, the contact, the submitted values, and `firstTouch` and `lastTouch` UTM blocks taken from `utmFirstTouch` and `utmLastTouch`. It MUST append a `touchpoint` of kind `submit` carrying the campaign, the contact, the lead, the channel resolved from `utmLastTouch.medium`, the UTM block, the submission moment and the nonce. It MUST then call `setLeadId()` with the lead's id and `setHandled(true)`.
-
-A submission that carries no usable email address MUST still write the touchpoint, so the campaign's submission count is right, and MUST NOT create a contact or a lead.
+A form made before forms named a destination SHALL get `lead` as its destination once, by a repair step that writes the same declaration a new form carries. The step SHALL leave a form that already names a destination alone, and SHALL touch only forms pipelinq asked for.
 
 #### Scenario: A first submission creates a contact, a lead and a touchpoint
-
-@e2e exclude portaliq is absent on the CI instance, so nothing dispatches this event; dispatching it from a browser is impossible and constructing it in a seed would test the constructor, not the listener. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testCreatesTheContactLeadAndTouchpoint, testWritesFirstAndLastTouchOnTheLead).
-- **WHEN** a submission arrives for an unknown email address
-- **THEN** a contact, a lead with `firstTouch` and `lastTouch`, and a `submit` touchpoint exist, and the event carries the lead's id and `handled`
+- **WHEN** a landing-page form is submitted for an unknown email address
+- **THEN** a lead with `firstTouch` and `lastTouch`, a contact and a `submit` touchpoint exist before the response returns
 
 #### Scenario: A redelivered submission creates nothing twice
-
-@e2e exclude same reason. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testARedeliveredSubmissionWritesNothing).
-- **WHEN** the same submission is dispatched a second time with the same `nonce`
-- **THEN** no object is written and the counts are unchanged
+- **WHEN** the same submit arrives a second time with the same nonce as idempotency key
+- **THEN** the response repeats the first lead's reference and no object is written
 
 #### Scenario: A known contact gets a lead, not a duplicate contact
-
-@e2e exclude same reason. Asserted by tests/Unit/Listener/LandingPageFormSubmittedListenerTest.php (testMatchesAnExistingContactCaseInsensitively).
 - **WHEN** a submission arrives for `JANE.DOE@EXAMPLE.COM` and a contact exists for `jane.doe@example.com`
 - **THEN** that contact is reused and only a lead and a touchpoint are written
+
+#### Scenario: A new landing page names its destination
+- **WHEN** a campaign asks for its landing page
+- **THEN** the request's form carries `destination` with register `pipelinq`, schema `lead`, a property for every form field, and the campaign as a fixed value
+
+#### Scenario: An existing form gets its destination once
+- **GIVEN** a hosted form pipelinq asked for that names no destination, and one an administrator pointed at `ticket`
+- **WHEN** the repair step runs, and runs again
+- **THEN** the first form submits into `lead` with its campaign fixed, the second still submits into `ticket`, and the second run changes nothing
+
+#### Scenario: A visitor who names no organisation gets no client
+- **WHEN** a landing-page form is submitted without an organisation
+- **THEN** the lead has a contact and no client, and no client is created
+
+#### Scenario: An administrator is told when the account public forms write as has no addressbook
+- **GIVEN** the background service account an anonymous submit writes as is usable but has never signed in, so it owns no addressbook
+- **WHEN** an administrator opens the Pipelinq settings or the administration overview
+- **THEN** both name the account, say that public forms save leads without their contact, and say to sign in as it once; an account that owns an addressbook, or one whose addressbook cannot be read, shows no such warning
 
 ### Requirement: Attribution is computed at report time in three models
 
@@ -170,3 +178,69 @@ The report MUST be reachable as a card on the Reports page and MUST NOT have a n
 #### Scenario: An unknown cost is absent, not zero
 - **WHEN** the campaign records no spend for a channel
 - **THEN** the cost cell reads "Not recorded" rather than "0"
+
+### Requirement: A campaign holds events people register for
+
+pipelinq SHALL keep a `campaignEvent` schema (an event of a campaign with its places) and an `eventRegistration`
+schema (one sign-up with its status: confirmed, waiting list or cancelled). The campaign page SHALL list the
+campaign's events, each opening its event page.
+
+#### Scenario: The events of a campaign
+
+- **GIVEN** the campaign Warmtenet Oost 2026 holds the event Informatieavond warmtenet Oost
+- **WHEN** the marketer opens the campaign
+- **THEN** its Overview tab lists the event with its date and venue, and a click opens the event page
+
+### Requirement: The event page counts its registrations
+
+The event page SHALL show the confirmed registrations against the places, the waiting list, the registrations from
+the newsletter and the registrations that were new in pipelinq, each counted from the event's registrations. It SHALL
+show the registrations in a tab, and the sign-up form, the location and the history beside the tabs.
+
+#### Scenario: An event with a waiting list
+
+- **GIVEN** an event with 80 places, 64 confirmed and 9 waiting registrations
+- **WHEN** the marketer opens it
+- **THEN** the page reads Registered 64 of 80 places and Waiting list 9
+
+### Requirement: A campaign names how much it holds
+
+The campaign page's "In this campaign" card SHALL list the campaign's newsletters, social posts and leads, each
+counted for that campaign and named in its line, and the page's article.
+
+#### Scenario: Two newsletters
+
+- **GIVEN** a campaign with two newsletters
+- **WHEN** a user opens the campaign in Dutch
+- **THEN** the card SHALL read "2 nieuwsbrieven" as a link to the newsletters
+
+### Requirement: The campaign page cards read as the board
+
+On a campaign's page the details card SHALL write the status as a pill in the campaigns list tones, the start and end
+dates with day, short month and year, and the budget in whole euros. The landing page SHALL be a titled card whether or
+not the campaign has a landing page. The report card SHALL keep its five tiles in one row where they fit, name the
+attribution model beside its picker, write its period in short dates with the year once, and frame the channel table
+at 8px.
+
+#### Scenario: A running campaign
+
+- **GIVEN** a running campaign from 28 September to 11 October 2026 with a budget of 2500
+- **WHEN** the reader opens the campaign
+- **THEN** the details card SHALL show a green "Bezig" pill, "28 sep 2026", "11 okt 2026" and "€ 2.500"
+
+#### Scenario: A campaign without a landing page
+
+- **GIVEN** a campaign without a landing page
+- **WHEN** the reader opens the campaign
+- **THEN** the landing page block SHALL sit in a card titled "Landingspagina"
+
+### Requirement: The campaign page draws its report as a card
+
+On a campaign's page the campaign report SHALL render as a card of its own, with the tiles and the channel table inside
+its padding. A tile SHALL widen to fit its figure rather than clip it.
+
+#### Scenario: A campaign without recorded costs
+
+- **GIVEN** a campaign with no recorded costs
+- **WHEN** the reader opens the campaign
+- **THEN** the report card SHALL show the Kosten tile reading "Niet vastgelegd" in full

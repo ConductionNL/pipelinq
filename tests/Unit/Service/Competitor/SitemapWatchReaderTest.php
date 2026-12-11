@@ -29,7 +29,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Pipelinq\Service\Competitor\SitemapWatchReader
  * @uses \OCA\Pipelinq\Service\Competitor\WatchOutcome
+ * @uses \OCA\Pipelinq\Service\Competitor\QuietXmlParser
  * @uses \OCA\Pipelinq\Service\Egress\EgressResult
+ * @uses \OCA\Pipelinq\Service\Competitor\SitemapHop
  */
 class SitemapWatchReaderTest extends TestCase {
 
@@ -241,4 +243,57 @@ class SitemapWatchReaderTest extends TestCase {
 		$this->assertTrue($outcome->succeeded());
 		$this->assertSame([], $outcome->items);
 	}//end testASecondReadOverAnUnchangedSitemapProducesNothing()
+
+	/**
+	 * A `<url>` without a `<loc>` is skipped, and a sitemap stops at MAX_LOCATIONS entries.
+	 *
+	 * @return void
+	 */
+	public function testParseSkipsEmptyLocationsAndCapsTheCount(): void {
+		$locations = ['' => ''];
+		for ($i = 0; $i <= SitemapWatchReader::MAX_LOCATIONS; $i++) {
+			$locations['https://example.org/p' . $i] = '';
+		}
+
+		$parsed = $this->reader->parse(document: $this->sitemap($locations));
+
+		$this->assertIsArray($parsed);
+		$this->assertCount(SitemapWatchReader::MAX_LOCATIONS, $parsed['locations']);
+		$this->assertArrayNotHasKey('', $parsed['locations']);
+		$this->assertArrayHasKey('https://example.org/p0', $parsed['locations']);
+		$this->assertArrayNotHasKey('https://example.org/p' . SitemapWatchReader::MAX_LOCATIONS, $parsed['locations']);
+	}//end testParseSkipsEmptyLocationsAndCapsTheCount()
+
+	/**
+	 * An index stops following child sitemaps once the merged locations reach MAX_LOCATIONS.
+	 *
+	 * @return void
+	 */
+	public function testAnIndexStopsReadingChildrenAtTheCap(): void {
+		$full = [];
+		for ($i = 0; $i < SitemapWatchReader::MAX_LOCATIONS; $i++) {
+			$full['https://example.org/p' . $i] = '';
+		}
+
+		$index = '<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+			. '<sitemap><loc>https://example.org/s1.xml</loc></sitemap>'
+			. '<sitemap><loc>https://example.org/s2.xml</loc></sitemap></sitemapindex>';
+		$bodies = [
+			'https://example.org/index.xml' => $index,
+			'https://example.org/s1.xml' => $this->sitemap($full),
+		];
+		$read = [];
+		$this->egress->method('readUrl')->willReturnCallback(
+			function (string $configKey, string $url) use ($bodies, &$read): EgressResult {
+				$read[] = $url;
+				return EgressResult::success(body: ($bodies[$url] ?? $this->sitemap(['https://example.org/late' => ''])));
+			}
+		);
+
+		$outcome = $this->reader->read(url: 'https://example.org/index.xml', previous: []);
+
+		$this->assertTrue($outcome->succeeded());
+		$this->assertSame(['https://example.org/index.xml', 'https://example.org/s1.xml'], $read);
+		$this->assertCount(SitemapWatchReader::MAX_LOCATIONS, $outcome->state['locations']);
+	}//end testAnIndexStopsReadingChildrenAtTheCap()
 }//end class

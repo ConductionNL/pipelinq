@@ -199,7 +199,7 @@ All metrics MUST strictly comply with the Prometheus text exposition format and 
 - **THEN** the response body MUST end with a trailing newline character (`\n`)
 
 ### Requirement: Alerting Threshold Configuration
-The system MUST support configurable alerting thresholds that generate Nextcloud notifications when CRM-specific operational bounds are exceeded. These thresholds help operations teams detect anomalies in CRM usage patterns.
+The system MUST support configurable alerting thresholds that generate Nextcloud notifications when CRM-specific operational bounds are exceeded. These thresholds help operations teams detect anomalies in CRM usage patterns. An administrator SHALL set them on the admin page's Algemeen tab, section Waarschuwingsdrempels (board PqAdmin). The pipeline value drop threshold SHALL be stored as app-config `alert_pipeline_drop_percent`, a whole percentage from 1 to 100; empty SHALL mean no alert.
 
 #### Scenario: Error rate threshold notification
 - **GIVEN** the admin has configured an error rate threshold of 5% over 5 minutes
@@ -211,6 +211,21 @@ The system MUST support configurable alerting thresholds that generate Nextcloud
 - **GIVEN** the admin has configured a pipeline value drop threshold of 20% day-over-day
 - **WHEN** the total pipeline value drops from EUR 500,000 to EUR 380,000
 - **THEN** a Nextcloud notification SHOULD be sent to admin users with the percentage drop
+
+#### Scenario: The drop is checked once a day against yesterday
+- **GIVEN** a pipeline value drop threshold is set
+- **WHEN** the background job runs for the first time on a day
+- **THEN** the summed value of the open leads MUST be compared with the value kept the day before, and today's value kept
+- **AND** later runs that day MUST NOT read or notify again
+- **AND** without a value from yesterday nobody SHALL be notified
+
+#### Scenario: The notification reads as the board's sample
+- **WHEN** the value fell 23% from 412,000 to 317,000
+- **THEN** each admin MUST receive "Pipelinq: de pijplijnwaarde daalde 23% ten opzichte van gisteren (van 412.000 naar 317.000 euro)." in Dutch, and the notification SHALL open the pipeline page
+
+#### Scenario: A threshold out of range is refused
+- **WHEN** the admin saves 0, 101 or 2.5 as the drop threshold
+- **THEN** the save MUST be refused with "Enter a number from 1 to 100, or leave it empty" and the stored threshold MUST stay as it was
 
 ### Requirement: Metrics Retention and Storage
 Since PHP is request-scoped, counter and histogram data MUST be persisted across requests. For Pipelinq's current scope (gauge-only CRM metrics queried from OpenRegister), this is achieved by live database queries. Future counter/histogram metrics MUST use a durable storage mechanism.
@@ -277,7 +292,8 @@ The system MUST provide a Grafana dashboard JSON template that can be imported t
 - **Not implemented -- conversion rate metric**: No `pipelinq_conversion_rate` gauge is computed or exposed.
 - **Not implemented -- HTTP request counters and histograms**: No middleware tracks per-request duration as histogram data or increments request counters with method/endpoint/status labels.
 - **Not implemented -- error counters**: No `pipelinq_errors_total` counter by error type.
-- **Not implemented -- alerting thresholds**: No configurable threshold system with Nextcloud notifications.
+- **Implemented -- pipeline value drop alert** (pipeline-value-drop-alert): `PipelineValueDropAlert` + `PipelineValueDropJob` compare the open pipeline value with yesterday's once a day and notify the admins; threshold `alert_pipeline_drop_percent` on Algemeen > Waarschuwingsdrempels.
+- **Not implemented -- error rate threshold**: needs the request/error counters (API Latency and Request Tracking) first.
 - **Not implemented -- Nextcloud dashboard widget**: No `IAPIWidget` registration for CRM metrics on the Nextcloud dashboard.
 - **Not implemented -- Grafana dashboard template**: No JSON template provided in the repository.
 - **Not implemented -- multi-tenant instance labels**: No configurable instance identifier on metrics.
@@ -295,3 +311,16 @@ The system MUST provide a Grafana dashboard JSON template that can be imported t
 
 ## Specificity Assessment
 Highly specific -- metric names, types, labels, and endpoint contracts are fully defined. Implementation is partially complete with MetricsController, MetricsRepository, MetricsFormatter, and HealthController already in place. Remaining work focuses on conversion rate calculation, request/error counters, OpenRegister dependency health, authentication options, and dashboard integration.
+
+### Requirement: One check reports the state of every configured connection
+
+The system SHALL offer one health check that lists each configured connection, says whether it answers, and gives the reason when it does not.
+
+#### Scenario: One connection refuses its token
+
+- GIVEN OpenRegister, mail and a Matomo source are configured
+- AND the Matomo source refuses its token
+- WHEN an administrator runs the connection health check
+- THEN every configured connection is listed
+- AND Matomo is marked failing with the refusal as its reason
+- AND the other connections are marked working

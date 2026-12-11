@@ -48,7 +48,7 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 #### Scenario: Empty notes state
 - **GIVEN** an entity has no notes
 - **WHEN** the user views the entity detail page
-- **THEN** a "No notes yet" message MUST be displayed
+- **THEN** a "Nog geen notities" message MUST be displayed
 - **AND** the notes input MUST still be available for creating the first note
 
 #### Scenario: Notes on all four entity types
@@ -271,25 +271,30 @@ Users MUST be able to pin important notes to the top of the notes list so that c
 
 ### Requirement: Note Templates [Enterprise]
 
-The system MUST provide predefined note templates for common CRM interaction patterns, reducing data entry time and ensuring consistent note quality.
+The system MUST provide predefined note templates for common CRM interaction patterns, reducing data entry time and ensuring consistent note quality. The templates SHALL be stored as one app-config value `note_templates` (a JSON list; each template has `id`, `name`, `for` = `all`, `client` or `lead`, `kind` = `note`, `call`, `email` or `meeting`, and `body`). An empty value SHALL mean the shipped templates; an empty JSON list SHALL mean no templates. A list that is not a JSON list of complete templates with unique ids SHALL be refused on save, leaving the stored list unchanged. `GET /api/note-templates?for=<kind>` SHALL answer a CRM user the templates whose `for` is `all` or that kind, and refuse anyone else with 403.
 
 #### Scenario: Select a note template
-- **GIVEN** the user is composing a new note
-- **WHEN** the user clicks a "Templates" button next to the note type selector
-- **THEN** a dropdown MUST appear showing available templates (e.g., "Initial Contact", "Follow-up Call", "Complaint Resolution", "Proposal Discussion")
-- **AND** selecting a template MUST populate the note textarea with the template text including placeholder markers (e.g., `[client name]`, `[issue description]`)
+- **GIVEN** the user is composing a new note on a lead or a client
+- **WHEN** the user opens "Start from a template" above the note box
+- **THEN** the templates for that record and the generic ones MUST be listed by name
+- **AND** selecting a template MUST fill the empty note with the template text including its placeholder markers (e.g., `[naam]`, `[omschrijving van de klacht]`)
 
 #### Scenario: Template content varies by entity type
 - **GIVEN** the user is on a lead detail page
-- **WHEN** the user opens the templates dropdown
-- **THEN** lead-specific templates MUST be shown (e.g., "Qualification Call", "Demo Scheduled", "Proposal Sent")
-- **AND** generic templates (applicable to all entity types) MUST also be shown
+- **WHEN** the user opens the templates list
+- **THEN** lead templates MUST be shown (Kwalificatiegesprek, Voorstel verstuurd)
+- **AND** generic templates (Eerste contact, Terugbelgesprek) MUST also be shown
+- **AND** client templates (Klachtafhandeling) MUST NOT be shown
+
+#### Scenario: Shipped templates
+- **GIVEN** no admin has saved note templates
+- **THEN** Eerste contact (all, call), Terugbelgesprek (all, call), Klachtafhandeling (client, note), Kwalificatiegesprek (lead, call) and Voorstel verstuurd (lead, email) MUST be available
 
 #### Scenario: Custom templates managed by admin
-- **GIVEN** an admin user navigates to Pipelinq settings
-- **WHEN** the admin opens the "Note Templates" configuration section
-- **THEN** the admin MUST be able to create, edit, and delete note templates
-- **AND** each template MUST have: name, entity type (or "all"), note type (comment/call_log/email_log/meeting_note), and template body
+- **GIVEN** an admin user opens the Algemeen tab of the Pipelinq admin page
+- **THEN** the "Note templates" section MUST list every template with its name, for which record (All, Client, Lead) and kind of note
+- **AND** the admin MUST be able to add a template (name, for, kind of note, text), edit one (its id stays) and delete one after confirming
+- **AND** a template without a name or text, or with a name already in use, MUST NOT be saved
 
 ### Requirement: Note Visibility (Private vs Shared) [V1]
 
@@ -436,7 +441,7 @@ Implemented:
   - Notes list in reverse chronological order showing author name, relative timestamp, and message.
   - Delete button visible only on own notes.
   - Loading state via `NcLoadingIcon`.
-  - "No notes yet" empty state.
+  - "Nog geen notities" empty state.
   - Watches `objectId` prop to re-fetch notes when entity changes.
   - Uses plain `fetch()` for API calls with `requesttoken` and `OCS-APIREQUEST` headers.
 - **Integration with detail views**: `ClientDetail.vue` shows a static `notes` field from entity data. The `EntityNotes` component is available for embedding via `CnDetailPage` with `object-type` prop.
@@ -449,7 +454,6 @@ NOT implemented:
 - Note search -- no search/filter UI
 - Note file attachments -- no file upload on notes
 - Note pinning -- no pin functionality
-- Note templates -- no template system
 - Note visibility (private vs shared) -- all notes visible to all users
 - Note export -- no export functionality
 - Inline editing -- only create and delete, no update

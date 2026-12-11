@@ -14,7 +14,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/loyalty-program/specs.md#REQ-LOY-003
+ * @spec openspec/specs/loyalty-program/spec.md#REQ-LOY-003
  */
 
 declare(strict_types=1);
@@ -60,6 +60,66 @@ class TierServiceTest extends TestCase {
 			0.001
 		);
 	}//end testApplyTierBenefitsRejectsMalformedBenefits()
+
+	/**
+	 * Build a TierService over a configured register and the given object service.
+	 *
+	 * @param ObjectServiceInterface $objects The object service.
+	 *
+	 * @return TierService
+	 */
+	private function configuredService(ObjectServiceInterface $objects): TierService {
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key): string => 'id-'.$key);
+
+		return new TierService(
+			appConfig: $appConfig,
+			accountService: $this->createMock(\OCA\Pipelinq\Service\LoyaltyAccountService::class),
+			eventDispatcher: $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			objectService: $objects,
+		);
+	}//end configuredService()
+
+	/**
+	 * A blank programme reads no rules and asks nothing of OpenRegister.
+	 *
+	 * @return void
+	 */
+	public function testGetTierRulesWithoutProgrammeIsEmpty(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+
+		$this->assertSame([], $this->configuredService(objects: $objects)->getTierRules(programmeId: ''));
+	}//end testGetTierRulesWithoutProgrammeIsEmpty()
+
+	/**
+	 * A failing read answers no rules.
+	 *
+	 * @return void
+	 */
+	public function testGetTierRulesSwallowsAFailedRead(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')->willThrowException(new \RuntimeException('down'));
+
+		$this->assertSame([], $this->configuredService(objects: $objects)->getTierRules(programmeId: 'p1'));
+	}//end testGetTierRulesSwallowsAFailedRead()
+
+	/**
+	 * The rules are read for the programme, scoped, and sorted by sequence.
+	 *
+	 * @return void
+	 */
+	public function testGetTierRulesQueriesAndSorts(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('findAll')
+			->with(['filters' => ['programmeId' => 'p1', 'register' => 'id-register', 'schema' => 'id-tierRule_schema'], 'limit' => 100])
+			->willReturn(['b' => ['name' => 'Goud', 'sequence' => 3], 'a' => ['name' => 'Brons', 'sequence' => 1]]);
+
+		$rules = $this->configuredService(objects: $objects)->getTierRules(programmeId: 'p1');
+
+		$this->assertSame(['Brons', 'Goud'], array_column($rules, 'name'));
+	}//end testGetTierRulesQueriesAndSorts()
 
 	/**
 	 * Construct a TierService with mocked collaborators.

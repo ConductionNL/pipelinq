@@ -1,0 +1,41 @@
+{
+    "$comment": "specify-capability-rows 29.1: a lead line and a quote line choose their product's variant from a drop-down of the product's own variants instead of typing the code. nextcloud-vue CnChildRecordsField addFrom.choices (nextcloud-vue#2459, change child-records-row-choices) draws the variantSku cell as a select of the picked product's variants (sku stored, name shown); choosing one asks resolve-price again (variantSku is in when). A library without addFrom.choices ignores the key and the cell stays typed. lead 1.10.0 -> 1.11.0, salesQuote 1.3.0 -> 1.4.0.",
+    "components": {
+        "schemas": {
+            "lead": {
+                "slug": "lead",
+                "version": "1.11.0",
+                "properties": {
+                    "lines": {
+                        "addFrom": {
+                            "choices": {
+                                "variantSku": {
+                                    "path": "variants",
+                                    "value": "sku",
+                                    "label": "name"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "salesQuote": {
+                "slug": "salesQuote",
+                "version": "1.4.0",
+                "properties": {
+                    "lines": {
+                        "addFrom": {
+                            "choices": {
+                                "variantSku": {
+                                    "path": "variants",
+                                    "value": "sku",
+                                    "label": "name"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

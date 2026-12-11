@@ -47,11 +47,13 @@ import * as path from 'path'
 import {
 	assertNoHardError,
 	clickHeaderAction,
+	detailTabLabels,
 	dismissSupportDialog,
 	dismissWalkthrough,
 	openApp,
+	openDetailTab,
 } from '../helpers/pipelinq.ts'
-import { FixtureSession, TEST_PREFIX } from '../workflows/helpers/fixtures.ts'
+import { FixtureSession } from '../workflows/helpers/fixtures.ts'
 
 /** App root — tests/e2e/spec-coverage/ is three levels down from it. */
 const APP_ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -207,9 +209,13 @@ async function clickFirstRowAction(page: Page, labelSlug: string): Promise<void>
  */
 async function expectDeclarativeIndex(page: Page, heading: string): Promise<void> {
 	const content = page.locator('#content-vue')
-	await expect(
-		content.getByRole('heading', { name: heading }).first(),
-	).toBeVisible({ timeout: 20000 })
+	// The page's <h1> carries the manifest title. CnIndexPage keeps it in the
+	// accessibility tree but clips it out of view unless the page sets
+	// `showTitle` (the board draws a page head), so read its text rather than
+	// require it on screen.
+	await expect(content.getByTestId('cn-page-title').first()).toHaveText(heading, {
+		timeout: 20000,
+	})
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible({
 		timeout: 20000,
 	})
@@ -227,7 +233,7 @@ async function expectDeclarativeIndex(page: Page, heading: string): Promise<void
  * `cnTranslate` is wired by pipelinq to `t('pipelinq', key)` in src/App.vue
  * (`translateForApp`). Several declared labels are Dutch source strings that
  * pipelinq's own catalogues translate, so the visible text can differ from the
- * declaration: `l10n/en.json` maps `"Datum"` → `"Date"`. That is why run
+ * declaration: `l10n/source/en.json` maps `"Datum"` → `"Date"`. That is why run
  * 31473685688 found no `Datum` header on the ZReports index while the table
  * itself was rendering — the header said "Date". Resolving through the SHIPPED
  * catalogue keeps the assertion exact (it is still one specific string, derived
@@ -240,7 +246,7 @@ async function expectDeclarativeIndex(page: Page, heading: string): Promise<void
 function renderedLabel(label: string, lang: string): string {
 	const candidates = [lang, lang.split(/[-_]/)[0], 'en']
 	for (const code of candidates) {
-		const file = path.join(APP_ROOT, 'l10n', `${code}.json`)
+		const file = path.join(APP_ROOT, 'l10n', 'source', `${code}.json`)
 		if (!fs.existsSync(file)) continue
 		const translations =
 			JSON.parse(fs.readFileSync(file, 'utf8')).translations || {}
@@ -321,17 +327,17 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	// Asserted as it RENDERS, not as the manifest spells it. Since
 	// @conduction/nextcloud-vue 2.12 (#734) the library routes manifest page
 	// chrome through the host translate function, so `title` is a translation
-	// key. l10n/en.json maps "Boekhoudkundige Afhandeling" -> "Bookkeeping
+	// key. l10n/source/en.json maps "Boekhoudkundige Afhandeling" -> "Bookkeeping
 	// settlement" and this suite runs in English, so that is the heading on
 	// screen. The Dutch source only rendered while the title went untranslated.
-	await expectDeclarativeIndex(page, 'Bookkeeping settlement')
+	await expectDeclarativeIndex(page, 'Z reports')
 
 	// The manifest `config.columns[]`, addressed by the labels the manifest
 	// declares (`reportDate` → "Datum", `createdAt` → "Aangemaakt"); the
 	// unlabelled entries fall back to their property key. expectColumn resolves
 	// each declared label through pipelinq's own l10n catalogue first, because
 	// CnDataTable render-translates column labels — see renderedColumnLabel().
-	for (const col of ['Datum', 'Status', 'Aangemaakt']) {
+	for (const col of ['Date', 'Status', 'Created']) {
 		await expectColumn(page, col)
 	}
 
@@ -350,7 +356,7 @@ test('ZReports renders from a type:"index" manifest page, badge column and all',
 	).toBe(false)
 
 	// The one declared row action (`handler: "navigate"`, route ZReportDetail).
-	await clickFirstRowAction(page, 'openen')
+	await clickFirstRowAction(page, 'open')
 	await expect(page).toHaveURL(/\/pos\/z-reports\/[^/]+$/, { timeout: 15000 })
 })
 
@@ -360,10 +366,10 @@ test('Bookings renders as a VIEW-ONLY declarative index — no create control', 
 }) => {
 	await gotoPage(page, '/bookings')
 
-	await expectDeclarativeIndex(page, 'Bookings')
+	await expectDeclarativeIndex(page, 'Appointments')
 	// `startAt` is declared with `format: "date-time"` under the label
-	// "Datum/tijd"; `status` carries the colour map.
-	await expectColumn(page, 'Datum/tijd')
+	// "When"; `status` carries the colour map.
+	await expectColumn(page, 'When')
 	await expectColumn(page, 'Status')
 	await expect(
 		page.locator('#content-vue table tbody .cn-status-badge').first(),
@@ -402,7 +408,7 @@ test('Services renders declaratively with currency + duration columns and a crea
 }) => {
 	await gotoPage(page, '/services')
 
-	await expectDeclarativeIndex(page, 'Services')
+	await expectDeclarativeIndex(page, 'Services and resources')
 	// The two format-bearing columns the requirement singles out.
 	await expectColumn(page, 'Duration')
 	await expectColumn(page, 'Price')
@@ -541,7 +547,7 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 	let fx: FixtureSession
 	let clientId = ''
 	let contactId = ''
-	const LEAD_TITLE = `${TEST_PREFIX}-Client360 related lead`
+	let contactClientName = ''
 
 	test.beforeAll(async ({ browser }) => {
 		fxPage = await browser.newPage()
@@ -583,12 +589,15 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		).toBeTruthy()
 		clientId = String(populated.id || populated['@self']?.id)
 
-		const contacts = await fx.list('contact', { _limit: 1 })
+		// A contact person of the client above, so the contact page has a
+		// client to show by name.
+		const contacts = await fx.list('contact', { client: clientId, _limit: 1 })
 		expect(
 			contacts.length,
-			'ci-seed.sh must have seeded at least one contact',
+			'ci-seed.sh must have seeded a contact person for the client under test',
 		).toBeGreaterThan(0)
 		contactId = String(contacts[0].id || contacts[0]['@self']?.id)
+		contactClientName = String(populated.name)
 	})
 
 	test.afterAll(async () => {
@@ -616,107 +625,69 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 		const content = page.locator('#content-vue')
 
 		/*
-		 * The identity fields, rendered by the default object data widget.
-		 *
-		 * ASSERTED ON THE FIELDS, NOT ON THE CARD TITLE — and that is a product
-		 * finding, not a convenience. The manifest declares the widget as
-		 * `{ id: "client-identity", type: "data", title: "Identity" }`, but
-		 * CnDetailPage.widgetDisplayTitle() returns `content.title || undefined`
-		 * for any widget type whose registry entry sets `ownsTitle`, and `data`
-		 * is registered exactly that way (CnObjectDataWidget/
-		 * dashboardRegistration.js, imported by CnDetailPage itself). Neither
-		 * `client-identity` nor `client-commercial` carries a `content.title`, so
-		 * the resolved title is undefined and CnWidgetWrapper paints its literal
-		 * default "Widget" — which is why run 31473685688 found no "Identity"
-		 * anywhere in `#content-vue`. Reported upstream; the widget-level title
-		 * being dropped is the bug, so this test does not encode "Widget" as the
-		 * expected chrome. What the scenario is actually about — the identity
-		 * fields render declaratively from the schema, with no ClientDetail.vue —
-		 * is asserted on the field labels the data widget emits.
-		 *
-		 * `client-commercial` ("Account") is deliberately NOT asserted on: its
-		 * `content.include` names `type` / `industry` / `notes`, none of which
-		 * the `client` schema declares (lib/Settings/register.d/
-		 * 15-unify-client-contact.json), so that widget resolves zero fields and
-		 * renders its empty state. Also reported.
+		 * The page follows boards PqCustomer / PqOrganisation (live-pipelinq-2,
+		 * 30 Nov 2026; the assertions below used to name the retired Identity
+		 * data widget, the Sales stats-block and a Records strip). The subject
+		 * picked above is "[Demo] Bakkerij De Gouden Korst", an organisation, so
+		 * PqOrganisation applies: the Organisation facts card on the Overview tab,
+		 * label above value, rendered declaratively from the manifest with no
+		 * ClientDetail.vue. The card leaves out fields the client does not carry,
+		 * so only the two the seed fills are asserted.
 		 */
-		const identityLabels = content.locator('.cn-object-data-widget__label')
-		await expect(identityLabels.first()).toBeVisible({ timeout: 25000 })
+		const factLabels = content.locator('.cn-facts-widget__label')
+		await expect(factLabels.first()).toBeVisible({ timeout: 25000 })
 		const lang = await pageLanguage(page)
-		// The `client` schema's property titles for the widget's FULL `include`
-		// set. All five are asserted to render.
-		//
-		// HISTORY, because this assertion has been inverted once and the reason
-		// matters. The manifest's Identity widget declares
-		//   include: [name, email, phone, address, website]
-		// and `lib/Settings/register.d/15-unify-client-contact.json` used to mark
-		// two of those five `"visible": false`. The renderer's own filter runs
-		// `if (prop.visible === false) return false` BEFORE the include
-		// whitelist, so an `include` could not re-admit a hidden property, and
-		// `address`/`website` could never render whatever the object held.
-		//
-		// Four CI runs showed exactly that — run 31478695902 failed on
-		// "Website", runs 31481319464 and 31483593863 on "Address", and
-		// Name/Email/Phone passed every time. It was never about which client
-		// was picked, and never about unpopulated Nextcloud-Contact mirrors (all
-		// five are `readOnly` denormalised mirrors, including the three that
-		// rendered fine). Reported as pipelinq#775 rather than papered over.
-		//
-		// #775 is now FIXED on `development` (merged 3621e45a7): the schema sets
-		// `"visible": true`, so all five render. ⚠️ The fix is `visible: true`,
-		// NOT deleting the key — `deepMergeConfig()` iterates only the override's
-		// keys, so it can add or replace but never delete, and the base monolith
-		// declares `visible: false` independently. Removing the key from the
-		// fragment is a measured NO-OP (hidden property count stayed at 83).
-		//
-		// So this asserts the shipped contract: every field the widget declares
-		// in `include` renders. It fails if #775 regresses, if a `visible` flag
-		// is flipped back, or if the include set changes.
-		for (const field of ['Name', 'Email', 'Phone', 'Address', 'Website']) {
-			const expected = renderedLabel(field, lang)
+		for (const field of ['Trade name', 'Address']) {
 			await expect(
-				identityLabels.filter({ hasText: expected }).first(),
-				`the Identity data widget must render the "${field}" field`,
+				factLabels.filter({ hasText: renderedLabel(field, lang) }).first(),
+				`the Organisation card must render the "${field}" field`,
 			).toBeVisible({ timeout: 15000 })
 		}
 
-		// The cross-schema KPI figures the scenario calls "chips" (now
-		// stats-block widgets, see the note above), all @objectId-scoped.
-		for (const kpi of ['Open leads', 'Won leads', 'New requests']) {
+		// The cross-schema KPI figures the scenario calls "chips": the band of
+		// stat tiles PqCustomer draws under the contact strip, all @objectId-scoped.
+		for (const kpi of [
+			'Open matters',
+			'New requests',
+			'Term passed',
+			'Term at risk',
+			'Open leads',
+			'Last activity',
+		]) {
 			await expect(
-				content.getByText(kpi, { exact: true }).first(),
+				content.locator('.cn-kpi-card__title').filter({ hasText: renderedLabel(kpi, lang) }).first(),
+				`the band must show the "${kpi}" tile`,
 			).toBeVisible({ timeout: 15000 })
 		}
 
-		// The related lists (FK `client`) sit behind the Records tab strip, one
-		// list at a time, so each is asserted as a tab rather than as a list.
-		// Projects reads PLANNINQ's register and declares `requiredApp:
-		// planninq` (#1757); CI installs planninq, so its tab is there too.
+		// The related lists (FK `client`) sit behind the tab strip PqOrganisation
+		// draws, one panel at a time. A tab with a count carries it in its name
+		// ("Tickets 1"), so the name is matched from its start. Sales (leads,
+		// contracts, projects) is a resident-only tab and is absent here. Tabs
+		// that do not fit the strip fold under its "More" menu, so the labels
+		// are read from the strip and that menu together.
+		const offered = await detailTabLabels(content)
 		for (const label of [
-			'Contacts',
-			'Requests',
-			'Leads',
+			'Overview',
+			'Cases',
+			'Tickets',
+			'Contact persons',
 			'Contact moments',
-			'Complaints',
-			'Contracts',
-			'Projects',
+			'Documents',
+			'Client room',
+			'History',
 		]) {
-			await expect(
-				content.getByRole('tab', { name: label, exact: true }),
-				`the Records strip must offer a "${label}" tab`,
-			).toHaveCount(1, { timeout: 15000 })
+			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(
+				renderedLabel(label, lang),
+			)
 		}
+		expect(offered).not.toContain('Sales')
 
-		// The sub-features live IN THE PAGE BODY as `bodyWidgets`, not in the
-		// sidebar. CnBodySections stamps each with its manifest id.
-		for (const id of [
-			'relationships',
-			'channels',
-			'activity',
-			'bookings',
-			'messaging-conversation',
-			'contactmoment-quick-log',
-		]) {
+		// The sub-features that stay IN THE PAGE BODY as `bodyWidgets`.
+		// CnBodySections stamps each with its manifest id. (Relationships and
+		// contact channels moved to the side column, activity to the Overview
+		// tab, as the boards draw them.)
+		for (const id of ['client-identifiers', 'bookings', 'messaging-conversation']) {
 			await expect(page.locator(`[data-section-id="${id}"]`)).toHaveCount(1)
 		}
 		// An unresolvable section degrades to an inline error card instead of
@@ -737,114 +708,82 @@ test.describe('Declarative detail pages (client 360 + contact)', () => {
 	test("Client 360: clicking a related row navigates to that object's detail route", async ({
 		page,
 	}) => {
-		// Seeded here, not in beforeAll, so the row this test clicks is one whose
-		// destination it knows. `client` is the FK the manifest scopes the Leads
-		// collection by.
-		//
-		// `pipeline` is REQUIRED on lead since "a lead belongs to a pipeline and
-		// a client". Without it the create returns 400 "The required property
-		// (pipeline) is missing", which surfaces as a fixture error rather than
-		// as anything about the view system this spec exists to test.
-		//
-		// Read from the seed rather than created, matching how this suite gets
-		// its client: lib/Settings/demo_seed_data.json seeds two pipelines.
-		const pipelines = await fx.list('pipeline', { _limit: 1 })
+		// PqOrganisation draws an organisation's related lists as tabs; its leads
+		// sit in the resident-only Sales tab, so the row clicked here is one of
+		// the organisation's contact persons (`rowRoute: "ContactDetail"` on
+		// client-quick-contacts). Read from the seed, which gives this client two
+		// contact persons: a contact needs a Nextcloud Contacts uid to be
+		// created, which is not what this scenario is about.
+		const persons = await fx.list('contact', { client: clientId, _limit: 5 })
 		expect(
-			pipelines.length,
-			'ci-seed.sh must have seeded at least one pipeline — `lead` requires it',
+			persons.length,
+			'ci-seed.sh must have seeded a contact person for the client under test',
 		).toBeGreaterThan(0)
-		const pipelineId = String(pipelines[0].id || pipelines[0]['@self']?.id)
-
-		const lead = await fx.create('lead', {
-			title: LEAD_TITLE,
-			client: clientId,
-			pipeline: pipelineId,
-			status: 'open',
-			value: 4200,
-		})
-		const leadId = String(lead.id || lead['@self']?.id)
+		const person = persons[0]
+		const personId = String(person.id || person['@self']?.id)
 
 		await gotoPage(page, `/clients/${clientId}`)
-		// Leads is a tab of the Records strip; its panel mounts when opened.
-		await page
+		// Contact persons is a tab of the strip (or of its "More" menu); its
+		// panel mounts when opened.
+		await openDetailTab(page.locator('#content-vue'), /^\s*Contact persons\b/)
+		const row = page
 			.locator('#content-vue')
-			.getByRole('tab', { name: 'Leads', exact: true })
-			.click()
-		const row = page.locator('#content-vue').getByText(LEAD_TITLE).first()
+			.getByRole('tabpanel')
+			.getByText(String(person.name), { exact: true })
+			.first()
 		await expect(row).toBeVisible({ timeout: 25000 })
 		await row.click()
 
-		// `rowRoute: "LeadDetail"` on the client-leads list widget.
-		await expect(page).toHaveURL(new RegExp(`/leads/${leadId}$`), {
+		await expect(page).toHaveURL(new RegExp(`/contacts/${personId}$`), {
 			timeout: 15000,
 		})
 	})
 
-	// @e2e openspec/specs/declarative-view-system/spec.md#contact-renders-the-relation-link-and-in-body-sections
-	test('Contact renders its fields, the relation-link action and its in-body sections', async ({
+	// @e2e openspec/specs/declarative-view-system/spec.md#contact-renders-its-fields-and-its-panels
+	test('Contact renders its fields and its panels', async ({
 		page,
 	}) => {
 		await gotoPage(page, `/contacts/${contactId}`)
 		const content = page.locator('#content-vue')
 
-		// role / email / phone / client render through the default data widget.
-		//
-		// ASSERTED BY FIELD LABEL, NOT BY WIDGET TITLE (run 31487636093). The
-		// manifest does title this widget "Contact details", but that string was
-		// not found on the page: a `type: "data"` widget's title is chrome the
-		// host may or may not paint, and nothing in the scenario depends on it.
-		// The Client 360 test above asserts the same kind of widget through
-		// `.cn-object-data-widget__label` and passes, so that is the handle used
-		// here too — it also asserts the thing the scenario actually names, which
-		// is that the contact's FIELDS render.
-		//
-		// `contact-data` declares `content: { columns: 2 }` with no `include`, so
-		// it auto-renders the schema's visible properties. The two client/contact
-		// schema fragments disagree on titles — 15-unify-client-contact.json says
-		// "Email"/"Phone" while pipelinq_register.json says "Email Address"/
-		// "Phone Number" — so the labels are matched with an optional suffix
-		// rather than pinned to whichever fragment won the merge.
+		// The page follows board PqContactPerson (live-pipelinq-2, 30 Nov 2026):
+		// the Overview tab holds the contact details (the default data widget,
+		// label above value) with the client as one of its fields, and every
+		// other list and panel is a tab of the strip. The board draws no
+		// separate "Link to Organisation" action: the client is changed through
+		// Edit like every other field.
 		const contactLabels = content.locator('.cn-object-data-widget__label')
 		await expect(contactLabels.first()).toBeVisible({ timeout: 25000 })
-		await expect(
-			contactLabels.filter({ hasText: /^Name$/ }),
-			'the contact data widget must render the Name field',
-		).not.toHaveCount(0)
-		await expect(
-			contactLabels.filter({ hasText: /^Email( Address)?$/ }),
-			'the contact data widget must render the Email field',
-		).not.toHaveCount(0)
-		await expect(
-			contactLabels.filter({ hasText: /^Phone( Number)?$/ }),
-			'the contact data widget must render the Phone field',
-		).not.toHaveCount(0)
+		for (const label of [/^Name$/, /^Client$/, /^Email( Address)?$/, /^Phone( Number)?$/]) {
+			await expect(
+				contactLabels.filter({ hasText: label }),
+				`the contact details must render the ${label} field`,
+			).not.toHaveCount(0)
+		}
 
-		// BSN/BRP, Relationships and Communication history are page-BODY
-		// sections, each resolved from the component registry.
-		for (const id of [
-			'relationships',
-			'channels',
-			'brp',
-			'messaging-conversation',
-		]) {
-			await expect(page.locator(`[data-section-id="${id}"]`)).toHaveCount(1)
+		// The client is shown by its name. The page reads the contact with
+		// `_extend[]=client`, so the field holds the client object inline; the
+		// data widget printed that object as JSON until nextcloud-vue#2579.
+		const values = content.locator('.cn-object-data-widget__value')
+		await expect(
+			values.filter({ hasText: contactClientName }).first(),
+			'the Client field must read the client\'s name',
+		).toBeVisible({ timeout: 15000 })
+		await expect(values.filter({ hasText: '"@self"' })).toHaveCount(0)
+
+		// BSN/BRP, Relationships, Channels and Messages are tabs of the strip,
+		// each reading the current contact; Relationships and Channels are also
+		// headed sections of the Overview card.
+		const offered = await detailTabLabels(content)
+		for (const label of ['Overview', 'Relationships', 'BSN and BRP', 'Channels', 'Messages', 'History']) {
+			expect(offered, `the tab strip must offer a "${label}" tab`).toContain(label)
 		}
 		await expect(
 			page.locator('[data-testid^="cn-body-section-error-"]'),
 		).toHaveCount(0)
-
-		// The parent-organisation relation link: CnDetailPage renders one button
-		// per `config.relationLinks[]` entry, indexed, and clicking it opens
-		// CnRelationLinkModal — the search-and-link modal that patches the FK.
-		const relationLink = page.locator(
-			'[data-testid="cn-detail-relation-link-0"]',
-		)
-		await expect(relationLink).toBeVisible({ timeout: 15000 })
-		await expect(relationLink).toContainText('Link to Organisation')
-		await relationLink.click()
 		await expect(
-			page.locator('.modal-container, [role="dialog"]').first(),
-		).toBeVisible({ timeout: 15000 })
+			content.getByRole('button', { name: 'Edit', exact: true }).first(),
+		).toBeVisible()
 
 		expect(
 			fs.existsSync(path.join(APP_ROOT, 'src', 'views', 'ContactDetail.vue')),
@@ -1001,7 +940,8 @@ test('Channel analytics: a body-hosted comparison table driven by BOTH pageFilte
 	await expect(
 		page.locator('[data-testid^="cn-body-section-error-"]'),
 	).toHaveCount(0)
-	await expect(content.getByText('Channel Comparison').first()).toBeVisible({
+	// The section's heading as board PqChannelAnalysis words it (#4784).
+	await expect(content.getByText('Per channel, versus the period before').first()).toBeVisible({
 		timeout: 15000,
 	})
 
@@ -1280,7 +1220,6 @@ const KEPT_CUSTOM_PAGES: Array<{ doc: string; id: string }> = [
 	{ doc: 'src/manifest.json', id: 'Pipeline' },
 	{ doc: 'src/manifest.d/50-forecast.json', id: 'Forecast' },
 	{ doc: 'src/manifest.d/50-forecast.json', id: 'ForecastTrend' },
-	{ doc: 'src/manifest.d/70-loyalty-program.json', id: 'LoyaltyReporting' },
 	{ doc: 'src/manifest.d/75-marketing-blasts.json', id: 'BlastPerformance' },
 ]
 

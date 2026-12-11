@@ -26,8 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Service;
 
-use OCA\Pipelinq\AppInfo\Application;
-use OCA\Pipelinq\Service\Matomo\MatomoReportService;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\SettingsServiceInterface;
+use OCA\Pipelinq\Service\Access\RegisterAccessSync;
+use OCA\Pipelinq\Service\Alert\PipelineValueDropAlert;
+use OCA\Pipelinq\Service\Quote\QuoteSettings;
+use OCA\Pipelinq\Service\Note\NoteTemplates;
+use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
@@ -36,17 +41,21 @@ use UnexpectedValueException;
 /**
  * Service for managing Pipelinq settings.
  *
- * @spec openspec/changes/migrate-kennisbank-to-xwiki-leaf/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-06-14-migrate-kennisbank-to-xwiki-leaf/tasks.md#task-1.2
  *
- * @SuppressWarnings(PHPMD.StaticAccess) `MatomoReportService::looksLikeAToken()`
- *  is a pure predicate over a string shape. It is a static on that class
- *  rather than a constant here so the rule and the service that depends on
- *  it cannot drift, and there is no state an injected instance could hold.
+ * @SuppressWarnings(PHPMD.StaticAccess) `RelationshipTypes::isStorable()`,
+ *  `QuoteSettings::refusal()` and `PipelineValueDropAlert::isValidThreshold()`
+ *  are pure predicates over the written data. They are statics on those
+ *  classes so the rule and the service that depends on it cannot drift, and
+ *  there is no state an injected instance could hold.
  */
-class SettingsService {
+class SettingsService implements SettingsServiceInterface {
 	private const CONFIG_KEYS = [
 		'register',
 		'currency',
+		// The client "See an example" opens on the contact dashboard (an
+		// example set's sample resident); unset, the link is not drawn.
+		'example_client',
 		'client_schema',
 		'contact_schema',
 		'lead_schema',
@@ -217,7 +226,7 @@ class SettingsService {
 		'task_expiry.poll_interval_seconds' => '900',
 		'task_expiry.escalation_threshold_seconds' => '14400',
 		'task_expiry.in_progress_grace_seconds' => '86400',
-		'task_escalation.threshold_hours' => '4',
+		'task_expiry.escalation_group' => '',
 		'task.business_hour_start' => '8',
 		'task.business_hour_end' => '17',
 		'prospect_discovery.cache_ttl_seconds' => '3600',
@@ -228,6 +237,9 @@ class SettingsService {
 		'receipt_company_phone' => '',
 		'receipt_company_vat' => '',
 		'receipt_company_kvk' => '',
+		// The IBAN in the footer of a quote (quote-pdf-follows-the-board D4),
+		// mod-97 checked on save by SettingsValueGuard.
+		'receipt_company_iban' => '',
 		// The organisation step's address and contact details
 		// (pipelinq-setup-wizard-review). `receipt_company_address` stays the
 		// one-line override; when it is empty the receipt composes these.
@@ -244,14 +256,8 @@ class SettingsService {
 		'receipt_printer_host' => '',
 		'receipt_printer_port' => '9100',
 		'receipt_default_template' => '',
-		// No Shillinq WIP or AP webhook URL: both hand-offs follow the detected
+		// No Shillinq WIP, AP or journal webhook URL: the hand-offs follow the detected
 		// Shillinq app (IntegrationDetector, pipelinq-audit-admin-forms-pos).
-		// Shillinq journal-entry registry endpoint for the POS-day journal raise
-		// (pipelinq-bookkeeping-to-shillinq / REQ-PBTS-001). The ADR-019 integration
-		// registry resolves the shillinq.JournalEntry.raise dispatch through this
-		// webhook URL; empty or non-HTTPS disables the integration. Replaces the
-		// retired hard-coded pos_eod.shillinq_endpoint POST to /api/JournalEntry.
-		'shillinq_journal_webhook_url' => '',
 		// Gates the real shillinq time-intake emit (time-billing-handoff-emit).
 		// Default off: an unconfigured install keeps the deep-link-only handoff
 		// to the detected Shillinq app (IntegrationDetector). The manager group allowed to
@@ -262,18 +268,37 @@ class SettingsService {
 		// Default mirrors REQ-LM-002 (14 days). Tenant-tunable through admin settings.
 		// spec: openspec/changes/lead-management/specs/lead-management/spec.md#REQ-LM-002.
 		'lead_stale_threshold_days' => '14',
+		// Assign new leads without an assignee in turn (pipeline-lead-rotation,
+		// LeadRotationService). Default off: a handler assigns from the suggestion.
+		'lead_rotation_enabled' => 'false',
+		// Notify the admins when the open pipeline value fell this many percent
+		// since yesterday (pipeline-value-drop-alert, PipelineValueDropAlert).
+		// Empty: no alert.
+		PipelineValueDropAlert::CONFIG_KEY => '',
+		// The groups whose members see their team's work on My work (my-work-roadmap
+		// REQ-MW-180, WorkScope). Group ids, comma separated. Empty: nobody has a team scope.
+		'my_work_manager_groups' => '',
+		// Transcribe a recorded call after the platform attaches it (contact-moments-call-review
+		// D1, CallTranscriptionService). Default off: the audio leaves for the speech-to-text app.
+		'call_transcription_enabled' => 'false',
 		// BI export + data-warehouse sink — admin settings (bi-export-and-data-warehouse-sink#14.1).
 		'export.retention_days' => '365',
 		'export.default_compression' => 'none',
 		'export.failure_notification_email' => '',
 		'export.at_risk_warning_hours' => '24',
+		// Failed export runs in a row that switch a job off, 1 to 10
+		// (exports-switch-off-after-repeated-failure, ExportJobService::failureThreshold).
+		'export_failure_threshold' => '3',
 		// POS end-of-day Z-report generation + alerting (pos-end-of-day-bookkeeping-post).
-		// The journal raise itself now delegates to shillinq via shillinq_journal_webhook_url
+		// The journal raise itself goes to the detected shillinq app
 		// (pipelinq-bookkeeping-to-shillinq); these keys only tune the operational
 		// Z-report close and the failure alert.
 		'pos_eod.z_report_time' => '23:59',
 		'pos_eod.alert_email' => '',
 		'pos_eod.max_retry_attempts' => '5',
+		// POS refund limit in euros (pos-refund-limit, REQ-PLG-007): a refund at or
+		// below it needs no manager. Empty means every refund needs a manager.
+		'pos.refund_limit' => '',
 		// XWiki integration (xwiki-integration). The XWiki base URL is detected,
 		// never typed (IntegrationDetector, pipelinq-setup-wizard-review).
 		'xwiki_default_space' => '',
@@ -307,6 +332,26 @@ class SettingsService {
 		// built-in PRIVILEGED_GROUPS = ['admin', 'sales']; empty means only
 		// those two, like every other group key here.
 		'crm_group' => '',
+		// A group that READS the parties and contact moments other apps show
+		// as the signed-in user (dossiq's party panel), without any CRM write
+		// right. RegisterAccessSync grants it read and export on exactly
+		// those schemas (close-pipelinq-register-to-staff). Empty = nobody.
+		'crm_read_group' => '',
+		// The relationship types an admin configured on Algemeen > Relatietypen,
+		// as a JSON list; empty = the shipped types (relationship-types-admin).
+		RelationshipTypes::CONFIG_KEY => '',
+		// The note templates an admin configured on Algemeen > Notitiesjablonen,
+		// as a JSON list; empty = the shipped templates (note-templates-admin).
+		NoteTemplates::CONFIG_KEY => '',
+		// The quote settings on Algemeen > Offertes (quote-settings-admin):
+		// number format, days a quote holds, default VAT class, PDF folder.
+		QuoteSettings::FORMAT_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FORMAT_KEY],
+		QuoteSettings::VALID_DAYS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VALID_DAYS_KEY],
+		QuoteSettings::VAT_CLASS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VAT_CLASS_KEY],
+		QuoteSettings::FOLDER_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FOLDER_KEY],
+		// The slug of the quote template Send quote picks first; an example set
+		// names its own (zuidwaard: quote-zuidwaard). Empty = none.
+		QuoteSettings::DEFAULT_TEMPLATE_KEY => '',
 		// First-party marketing-email open/click tracking
 		// (marketing-email-open-click-tracking) — off by default so today's
 		// provider-webhook-only render path is unchanged until an admin
@@ -399,6 +444,7 @@ class SettingsService {
 	 * @param DefaultPipelineService $pipelineService The default pipeline service.
 	 * @param DefaultSkillService $skillService The default skill service.
 	 * @param LoggerInterface $logger The logger.
+	 * @param RegisterAccessSync|null $registerAccess Writes the CRM group into the registers' access rules.
 	 */
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -407,6 +453,7 @@ class SettingsService {
 		private DefaultPipelineService $pipelineService,
 		private DefaultSkillService $skillService,
 		private LoggerInterface $logger,
+		private ?RegisterAccessSync $registerAccess=null,
 	) {
 	}//end __construct()
 
@@ -416,23 +463,33 @@ class SettingsService {
 	 * @return array The settings as key-value pairs.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
 	 */
 	public function getSettings(): array {
 		$config = [];
 		foreach (self::CONFIG_KEYS as $key) {
-			$config[$key] = $this->appConfig->getValueString(Application::APP_ID, $key, '');
+			$config[$key] = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
 		}
 
 		foreach (self::TUNABLE_DEFAULTS as $key => $default) {
-			$config[$key] = $this->appConfig->getValueString(Application::APP_ID, $key, $default);
+			$config[$key] = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
 		}
 
 		foreach (self::SECRET_KEYS as $key) {
 			$config[$key . '_set'] = 'false';
-			if ($this->appConfig->getValueString(Application::APP_ID, $key, '') !== '') {
+			if ($this->appConfig->getValueString(AppIdentity::APP_ID, $key, '') !== '') {
 				$config[$key . '_set'] = 'true';
 			}
 		}
+
+		// Read only: the counter the next quote gets, for the Offertes preview.
+		$quoteSettings = new QuoteSettings(appConfig: $this->appConfig);
+		$config[QuoteSettings::NEXT_SEQUENCE_KEY] = (string) $quoteSettings->nextSequence();
+
+		// Read only: the lead score criteria an admin stored (empty = the
+		// defaults), so the score explanation lists what the calculation
+		// counts (score-criteria-admin; read by src/services/leadScore.js).
+		$config['lead_score_criteria'] = $this->appConfig->getValueString(AppIdentity::APP_ID, 'lead_score_criteria', '');
 
 		return $config;
 	}//end getSettings()
@@ -445,70 +502,157 @@ class SettingsService {
 	 * @return array The updated settings.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md
+	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
+	 * @spec openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-a-configured-read-group-reads-the-parties-and-contact-moments-and-writes-nothing
 	 */
 	public function updateSettings(array $data): array {
-		$this->refuseAMatomoToken(data: $data);
+		(new SettingsValueGuard())->refuse(data: $data);
+		$this->refuseMalformedRelationshipTypes(data: $data);
+		$this->refuseMalformedNoteTemplates(data: $data);
+		$this->refuseBrokenQuoteSettings(data: $data);
+		$this->refuseADropThresholdOutOfRange(data: $data);
 
-		foreach (self::CONFIG_KEYS as $key) {
-			if (isset($data[$key]) === true) {
-				$this->appConfig->setValueString(Application::APP_ID, $key, (string)$data[$key]);
-			}
-		}
-
-		foreach (array_keys(array: self::TUNABLE_DEFAULTS) as $key) {
-			if (isset($data[$key]) === true) {
-				$this->appConfig->setValueString(Application::APP_ID, $key, (string)$data[$key]);
-			}
-		}
-
-		foreach (self::SECRET_KEYS as $key) {
-			if ((string)($data[$key . '_clear'] ?? '') === 'true') {
-				$this->appConfig->deleteKey(Application::APP_ID, $key);
-				continue;
-			}
-
-			$value = trim((string)($data[$key] ?? ''));
-			if ($value !== '') {
-				$this->appConfig->setValueString(Application::APP_ID, $key, $value, false, true);
-			}
-		}
+		$this->writePlainKeys(data: $data, keys: self::CONFIG_KEYS);
+		$this->writePlainKeys(data: $data, keys: array_keys(array: self::TUNABLE_DEFAULTS));
+		$this->writeSecretKeys(data: $data);
 
 		$this->logger->info('Pipelinq settings updated', ['keys' => array_keys($data)]);
+		$this->registerAccess?->sync();
 
 		return $this->getSettings();
 	}//end updateSettings()
 
 	/**
-	 * Refuse a raw Matomo token written into the credential REFERENCE field.
+	 * Store each given key present in the data as a plain string.
 	 *
-	 * Rule 2 of the marketing architecture and ADR-064 say a token lives in
-	 * the credential broker and never in a setting. `matomo.credential_ref`
-	 * holds a credential UUID, and the single most likely way that rule gets
-	 * broken is somebody pasting the `token_auth` from Matomo's own settings
-	 * page into a field that accepts any string. Matomo's token is 32
-	 * hexadecimal characters, which is recognisable, so it is recognised and
-	 * refused rather than stored and quietly logged.
+	 * @param array<string, mixed> $data The submitted settings.
+	 * @param array<int, string> $keys The keys to store.
+	 *
+	 * @return void
+	 */
+	private function writePlainKeys(array $data, array $keys): void {
+		foreach ($keys as $key) {
+			if (isset($data[$key]) === true) {
+				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
+			}
+		}
+	}//end writePlainKeys()
+
+	/**
+	 * Clear or store (as sensitive) each secret key; an empty value keeps the stored secret.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 */
+	private function writeSecretKeys(array $data): void {
+		foreach (self::SECRET_KEYS as $key) {
+			if ((string)($data[$key . '_clear'] ?? '') === 'true') {
+				$this->appConfig->deleteKey(AppIdentity::APP_ID, $key);
+				continue;
+			}
+
+			$value = trim((string)($data[$key] ?? ''));
+			if ($value !== '') {
+				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $value, false, true);
+			}
+		}
+	}//end writeSecretKeys()
+
+	/**
+	 * Refuse a relationship-type list that is not a JSON list of types with a
+	 * value, so the stored list stays as it was.
 	 *
 	 * @param array $data The settings data being written.
 	 *
 	 * @return void
 	 *
-	 * @throws UnexpectedValueException When the reference field carries a token.
+	 * @throws UnexpectedValueException When the list is malformed.
 	 *
-	 * @spec openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#requirement-matomo-is-read-through-a-source-with-the-token-as-a-credential-reference
+	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-types-v1
 	 */
-	private function refuseAMatomoToken(array $data): void {
-		$value = trim((string)($data[MatomoReportService::CREDENTIAL_KEY] ?? ''));
-		if ($value === '' || MatomoReportService::looksLikeAToken(value: $value) === false) {
+	private function refuseMalformedRelationshipTypes(array $data): void {
+		if (isset($data[RelationshipTypes::CONFIG_KEY]) === false) {
 			return;
 		}
 
-		throw new UnexpectedValueException(
-			'That looks like a Matomo token rather than a credential reference. '
-			. 'Store the token in the credential broker and put the credential\'s id here, '
-			. 'so Pipelinq never holds the secret.'
-		);
-	}//end refuseAMatomoToken()
+		if (RelationshipTypes::isStorable(raw: (string) $data[RelationshipTypes::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The relationship types are not a list of types with a value');
+	}//end refuseMalformedRelationshipTypes()
+
+	/**
+	 * Refuse a note-template list that is not a JSON list of complete templates,
+	 * so the stored list stays as it was. An empty value (the shipped list) passes.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the list is malformed.
+	 *
+	 * @spec openspec/specs/entity-notes/spec.md#requirement-note-templates-enterprise
+	 */
+	private function refuseMalformedNoteTemplates(array $data): void {
+		if (isset($data[NoteTemplates::CONFIG_KEY]) === false || trim((string) $data[NoteTemplates::CONFIG_KEY]) === '') {
+			return;
+		}
+
+		if (NoteTemplates::isStorable(raw: (string) $data[NoteTemplates::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('The note templates are not a list of templates with a name, a text and a known kind');
+	}//end refuseMalformedNoteTemplates()
+
+	/**
+	 * Refuse quote settings that would break quotes (a number format without
+	 * the year and counter once each, days outside 1 to 365, an unknown VAT
+	 * class, a folder that is not a folder in Files), so the stored value
+	 * stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When a quote setting cannot be stored.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-setting-that-would-break-quotes-is-refused-req-qset-002
+	 */
+	private function refuseBrokenQuoteSettings(array $data): void {
+		$reason = QuoteSettings::refusal(data: $data);
+		if ($reason === null) {
+			return;
+		}
+
+		throw new UnexpectedValueException($reason);
+	}//end refuseBrokenQuoteSettings()
+
+	/**
+	 * Refuse a pipeline value drop threshold that is not empty and not a whole
+	 * number from 1 to 100, so the stored threshold stays as it was.
+	 *
+	 * @param array $data The settings data being written.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the threshold is out of range.
+	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#requirement-alerting-threshold-configuration
+	 */
+	private function refuseADropThresholdOutOfRange(array $data): void {
+		if (isset($data[PipelineValueDropAlert::CONFIG_KEY]) === false) {
+			return;
+		}
+
+		if (PipelineValueDropAlert::isValidThreshold(value: (string) $data[PipelineValueDropAlert::CONFIG_KEY]) === true) {
+			return;
+		}
+
+		throw new UnexpectedValueException('Enter a number from 1 to 100, or leave it empty');
+	}//end refuseADropThresholdOutOfRange()
 
 	/**
 	 * Load settings by importing the register JSON via ConfigurationService.
@@ -519,10 +663,17 @@ class SettingsService {
 	 * @return array The import result.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) — $force is a simple re-import toggle
-	 * @spec                                        openspec/changes/reverse-2026-05-26-be-settings/tasks.md#task-16
+	 * @spec                                        openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-16
+	 * @spec                                        openspec/changes/close-pipelinq-register-to-staff/specs/register-access/spec.md#requirement-the-configured-crm-group-is-granted-wherever-the-staff-group-is
 	 */
 	public function loadSettings(bool $force = false): array {
-		return $this->settingsLoadService->loadSettings(force: $force);
+		$result = $this->settingsLoadService->loadSettings(force: $force);
+
+		// The import writes the file's access rules back, which name `sales`
+		// but not the deployment's CRM group or CRM read group: grant them again.
+		$this->registerAccess?->sync(force: true);
+
+		return $result;
 	}//end loadSettings()
 
 	/**
@@ -555,14 +706,14 @@ class SettingsService {
 	 * @param string $userId The user ID.
 	 *
 	 * @return array The user settings as key-boolean pairs.
-	 * @spec   openspec/changes/reverse-2026-05-26-be-settings/tasks.md#task-15
+	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-15
 	 */
 	public function getUserSettings(string $userId): array {
 		$settings = [];
 		foreach (self::USER_SETTING_DEFAULTS as $key => $default) {
 			$settings[$key] = $this->config->getUserValue(
 				userId: $userId,
-				appName: Application::APP_ID,
+				appName: AppIdentity::APP_ID,
 				key: $key,
 				default: $default
 			) === 'true';
@@ -578,7 +729,7 @@ class SettingsService {
 	 * @param array $data The settings data to update.
 	 *
 	 * @return array The updated user settings.
-	 * @spec   openspec/changes/reverse-2026-05-26-be-settings/tasks.md#task-17
+	 * @spec   openspec/changes/archive/2026-06-14-reverse-2026-05-26-be-settings/tasks.md#task-17
 	 */
 	public function updateUserSettings(string $userId, array $data): array {
 		foreach (array_keys(array: self::USER_SETTING_DEFAULTS) as $key) {
@@ -590,7 +741,7 @@ class SettingsService {
 
 				$this->config->setUserValue(
 					userId: $userId,
-					appName: Application::APP_ID,
+					appName: AppIdentity::APP_ID,
 					key: $key,
 					value: $value
 				);
@@ -611,7 +762,7 @@ class SettingsService {
 	 * @spec openspec/changes/archive/retrofit-2026-05-24-admin-settings/tasks.md#task-1
 	 */
 	public function getConfigValue(string $key, string $default = ''): string {
-		return $this->appConfig->getValueString(Application::APP_ID, $key, $default);
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
 	}//end getConfigValue()
 
 	/**
@@ -625,7 +776,7 @@ class SettingsService {
 	 * @spec openspec/changes/archive/retrofit-2026-05-24-admin-settings/tasks.md#task-1
 	 */
 	public function setConfigValue(string $key, string $value): void {
-		$this->appConfig->setValueString(Application::APP_ID, $key, $value);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, $value);
 	}//end setConfigValue()
 
 	/**
@@ -644,7 +795,7 @@ class SettingsService {
 	 * @spec openspec/specs/pipelinq-or-adoption/spec.md
 	 */
 	public function getIntValue(string $key, int $default): int {
-		return $this->appConfig->getValueInt(Application::APP_ID, $key, $default);
+		return $this->appConfig->getValueInt(AppIdentity::APP_ID, $key, $default);
 	}//end getIntValue()
 
 	/**
@@ -663,6 +814,6 @@ class SettingsService {
 	 * @spec openspec/specs/pipelinq-or-adoption/spec.md
 	 */
 	public function getStringValue(string $key, string $default): string {
-		return $this->appConfig->getValueString(Application::APP_ID, $key, $default);
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, $key, $default);
 	}//end getStringValue()
 }//end class

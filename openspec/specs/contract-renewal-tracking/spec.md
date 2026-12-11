@@ -7,7 +7,9 @@
 ## Purpose
 
 Track customer contracts and their renewal lifecycle in Pipelinq: register a `contract` schema linked to existing clients and catalog line items, surface a Contracts tab on the client, and drive renewal pipelines and recurring-revenue metrics (MRR/ARR/churn) without duplicating client identity.
+
 ## Requirements
+
 ### Requirement: Contract Schema Registration
 
 The system MUST register a `contract` schema in the pipelinq register with contractNumber, clientRef (existing `client` object — client identity is never duplicated into the contract), title, lineItems referencing the existing product/service catalog, billingInterval (`monthly`, `quarterly`, `annual`, `one-off`), valuePerInterval, currency, startDate, endDate, autoRenew, noticePeriodDays, lifecycle status (`draft`, `active`, `expiring`, `renewed`, `churned`, `cancelled`), ownerId, renewalLeadRef, and predecessorContractRef. The field names `contractNumber`, `startDate`, `endDate`, `value`, and `status` MUST be readable by the customer-portal contract reader without mapping. The schema MUST additionally declare that it implements the semantic kind `https://openregister.app/ns#Contract` per the ADR-051 declaration dialect (form governed by the hydra `semantic-object-handoff` contract), so downstream apps can discover pipelinq contracts by kind rather than by app id.
@@ -93,6 +95,19 @@ On the `active → expiring` transition the system MUST create exactly one renew
 - THEN the contract MUST become `renewed`
 - AND a successor contract MUST exist with status `draft`, startDate 2027-07-01, and predecessorContractRef pointing at the renewed contract
 
+#### Scenario: Renewing from the action list drafts the successor once
+
+- GIVEN an `expiring` contract whose renewal lead is won
+- WHEN a colleague runs the `renew` move from OpenRegister's action list, or the engine reconciles it
+- THEN the contract MUST become `renewed`
+- AND exactly one successor contract MUST name it as predecessorContractRef, however many of those paths ran
+
+#### Scenario: Renew and cancel keep their conditions in the lifecycle
+
+- GIVEN a contract whose renewal lead is not won, or a cancel without a cancellationReason
+- WHEN the `renew` or `cancel` move is run through OpenRegister
+- THEN the move MUST be refused with the lifecycle's message, and nothing MUST be drafted
+
 #### Scenario: Lost renewal churns the contract
 
 - GIVEN an `expiring` contract whose renewal lead is marked lost
@@ -129,7 +144,7 @@ Renewal notifications MUST be declared as schema rules in the x-openregister-not
 
 ### Requirement: Recurring Revenue Roll-Up
 
-The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the dashboard, the client view, and a recurring-revenue block in pipeline insights.
+The system MUST compute recurring-revenue metrics from `active` and `expiring` contracts: MRR (monthly = value, quarterly = value/3, annual = value/12, one-off excluded), ARR (MRR × 12), per-client recurring value, and per-period renewal rate (renewed ÷ (renewed + churned) among contracts whose window closed in the period) and churned MRR. Metrics MUST be exposed to the client view and a recurring-revenue block in pipeline insights. The dashboard tile does not use this roll-up: it reads the run-rate from shillinq (see MRR KPI Card; dashboard leg removed by change recurring-revenue-runrate-widget).
 
 **Feature tier**: MVP
 
@@ -156,61 +171,115 @@ The system MUST compute recurring-revenue metrics from `active` and `expiring` c
 
 ### Requirement: MRR KPI Card
 
-The main dashboard MUST include an MRR KPI card showing current MRR and ARR, computed by the recurring-revenue roll-up over active + expiring contracts.
+The main dashboard MUST include a recurring-revenue KPI tile that shows the recurring **run-rate**
+— the point-in-time sum of the monthly-normalized value of every active recurring sales order line
+— read directly from OpenRegister as a plain `type: "stat"` aggregation, NOT a local run-rate
+roll-up over pipelinq `contract` objects. The tile's `source` MUST be the standard OpenRegister
+aggregation shape `{ register: "shillinq", schema: "SalesOrderLine", metric: "sum", field:
+"monthValue", filter: { nature: "RECURRING" } }`, where `monthValue` is shillinq's declarative
+monthly-normalized recurring amount (0 for one-off lines). The tile MUST keep
+`requiresApp: "shillinq"` and show the "Install shillinq" call-to-action when shillinq is absent.
+The tile MUST NOT depend on any bespoke pipelinq widget component or on
+`src/services/recurringRevenue.js`, and MUST NOT call any custom recognition endpoint — the figure
+is a plain cross-app OpenRegister read.
 
 **Feature tier**: MVP
+
+#### Scenario: Tile shows the recurring run-rate from shillinq's order lines
+
+- GIVEN shillinq is installed and its register (with recurring `SalesOrderLine` rows) is imported
+- WHEN the commercial dashboard loads
+- THEN the recurring-revenue tile MUST aggregate `SUM(monthValue)` over `SalesOrderLine` filtered
+  to `nature == "RECURRING"` from the `shillinq` OpenRegister register
+- AND MUST display that run-rate formatted as EUR currency
+
+#### Scenario: shillinq absent shows the install CTA
+
+- GIVEN shillinq is not installed
+- WHEN the dashboard loads
+- THEN the recurring-revenue tile MUST show the "Install shillinq" call-to-action
+- AND MUST NOT display a locally-computed run-rate number
+
+#### Scenario: No recurring order lines yet shows an empty figure
+
+- GIVEN shillinq is installed but no recurring `SalesOrderLine` rows exist in its register
+- WHEN the dashboard loads
+- THEN the tile MUST display €0 (the true aggregate)
+- AND MUST NOT fall back to a locally-computed `contract`-based number
 
 #### Scenario: MRR card reflects contract changes
 
-- GIVEN a dashboard showing MRR €2,000
-- WHEN a new €500/month contract is activated
-- THEN the MRR card MUST show €2,500 on next load
+- GIVEN the recurring-revenue tile shows a run-rate of €2,000
+- WHEN a new recurring contract of €500 per month becomes active as a recurring `SalesOrderLine` in shillinq
+- THEN the tile MUST show €2,500 on next load
 
 ---
 
-### Requirement: Renewals Due Widget
-
-The main dashboard MUST include a "Renewals due" widget listing `expiring` contracts ordered by endDate, each deep-linking to the contract detail view, with an empty state when no contracts are in their renewal window.
-
-**Feature tier**: MVP
-
-#### Scenario: Expiring contracts listed by urgency
-
-- GIVEN three `expiring` contracts with different end dates
-- WHEN the dashboard loads
-- THEN the widget MUST list them ordered by soonest endDate first
-- AND clicking an entry MUST open that contract's detail view
-
-#### Scenario: Renewals widget empty state
-
-- GIVEN no contracts in their renewal window
-- WHEN the dashboard loads
-- THEN the widget MUST show an explanatory empty state instead of an empty list
-
 ### Requirement: Contract-to-Invoicing Handoff Emit
 
-The system MUST provide a "Send to invoicing" action on an `active` contract that emits it to whichever installed app implements `https://openregister.app/ns#Invoice` (shillinq's abstract-order-primitive today), via OR's `SemanticTypeResolver` + the `x-openregister-handoff` dialect with field mappings per the hydra contract (lineItems→lines, valuePerInterval+billingInterval→amount/interval, currency, clientRef→customer, contractNumber + uuid→provenance). The emit path MUST be kind-addressed with no hard-coded app id. When no implementer is installed the action MUST be hidden and the endpoint MUST refuse cleanly. Handoff failure MUST NOT mutate the contract.
-
-**Feature tier**: V1
+The system MUST provide a "Send to invoicing" action on a running contract (status `active` or `expiring`) that emits it to whichever installed app implements `https://openregister.app/ns#Invoice`, via OR's `SemanticTypeResolver` and the `x-openregister-handoff` dialect with the declared field mappings. The emit path MUST be kind-addressed, with no hard-coded app id. When no implementer is installed, the action MUST be hidden and the endpoint MUST refuse cleanly. A handoff failure MUST NOT change the contract. A successful handoff MUST record the invoice reference, when the contract was sent (`invoicedAt`) and who sent it (`invoicedBy`).
 
 #### Scenario: Active contract handed to the invoice implementer
+- GIVEN an active or expiring contract and an installed invoice implementer
+- WHEN the owner triggers "Send to invoicing"
+- THEN the invoice is created through OR's handoff engine
+- AND the contract records the invoice reference, invoicedAt and invoicedBy
 
-- GIVEN an installed app implementing `ns#Invoice`
-- WHEN the user triggers "Send to invoicing" on an `active` contract
-- THEN the target invoice object MUST be created through OR's handoff engine with the mapped fields
-- AND the contract MUST record the handoff provenance link
+#### Scenario: A draft contract is not sent
+- GIVEN a draft contract
+- WHEN "Send to invoicing" is called
+- THEN it is refused with invalid-status and nothing is handed off
 
 #### Scenario: Hidden without an invoice implementer
-
 - GIVEN no installed app implements `ns#Invoice`
 - WHEN the user views an `active` contract
 - THEN the "Send to invoicing" action MUST NOT be rendered
 - AND a direct endpoint call MUST be refused with a not-available error
 
 #### Scenario: Failed handoff leaves the contract untouched
-
-- @e2e exclude fault injection — the GIVEN is "an implementer whose target creation fails", and there is no way to make the handoff engine throw from a browser against a live instance without breaking the instance for every other spec in the suite. Covered by `SemanticHandoffServiceTest::testHandoffFailsOnEngineThrow` (the engine raises mid-handoff) and `::testHandoffFailsWhenEngineAbsent` (no implementer bound at all); both were opened and confirmed. The rollback invariant they assert — the contract row is left unchanged — is a service-layer property with no distinct UI surface beyond the generic error the user sees.
+- @e2e exclude fault injection — the GIVEN is "an implementer whose target creation fails", and there is no way to make the handoff engine throw from a browser against a live instance without breaking the instance for every other spec in the suite.
 - GIVEN an implementer whose target creation fails
 - WHEN the handoff is triggered
 - THEN the contract MUST remain unchanged and the failure MUST be reported to the user
 
+### Requirement: A contract page reads its figures
+
+The app SHALL answer a contract's figures to a user who may access the contract: the monthly and annual value, the notice date and the days to the end date, and for the current year the amount sent to invoicing, the number of sends and the number of billing periods that start within the year and the contract's term. Every send to invoicing SHALL be added to the contract's invoice history.
+
+#### Scenario: PqContract CON-2026-0031
+
+- **GIVEN** an annual contract of € 42.000 from 1 January to 31 December 2026, 60 days' notice, sent to invoicing on 2 January 2026
+- **WHEN** the page is read on 7 October 2026
+- **THEN** the tiles read € 3.500 per month from € 42.000 a year, 85 days with notice date 1 November, and € 42.000 invoiced this year, 1 of 1 invoices sent
+
+### Requirement: The contract page shows its billing as drawn
+
+The contract's Overview SHALL show the billing fields (period, value per period, value, currency), the invoice reference with a copy button and the line "On {date} sent to invoicing by {user}", and the line items as a table of product, description, quantity and unit value.
+
+#### Scenario: a contract that went to invoicing
+- GIVEN CON-2026-0031 with invoice reference INV-2026-0187, sent on 2 January 2026 by Pieter Jansen
+- WHEN its page opens
+- THEN Facturering shows INV-2026-0187 with a copy button and "Op 2 januari 2026 naar facturering gestuurd door Pieter Jansen"
+
+### Requirement: A won lead can be turned into a numbered contract
+
+The system SHALL let a user create a contract from a won lead, carrying over the lead's client and value and giving the contract a contract number of its own.
+
+#### Scenario: Creating a contract from a won deal
+
+- GIVEN a lead in a won stage
+- WHEN a user chooses Create contract on it
+- THEN a draft contract exists with the lead's client and value
+- AND it has a new unique contract number and refers to the lead
+
+### Requirement: Marking a contract renewed drafts next term's contract
+
+When a user moves a contract to `renewed`, the system SHALL draft the successor contract in the same step. The draft SHALL have the same client, lines, interval and value, start the day after the current contract ends, and point back to it.
+
+#### Scenario: Renewing a yearly contract
+- GIVEN contract C-2026-004 for client Acme ends on 31 December 2026
+- WHEN the account manager moves it to Renewed
+- THEN a draft contract for Acme exists that starts on 1 January 2027
+- AND it has the same lines, interval and value as C-2026-004
+- AND it names C-2026-004 as its predecessor
+- @e2e exclude covered by PHPUnit `ContractServiceTest` over the successor draft

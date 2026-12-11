@@ -25,6 +25,7 @@ use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ListTokenService;
 use OCA\Pipelinq\Service\MailingListService;
 use OCA\Pipelinq\Service\Marketing\ListObjectStore;
+use OCA\Pipelinq\Service\Marketing\RecipientNameReader;
 use OCA\Pipelinq\Service\Marketing\SubscriptionQueryService;
 use OCA\Pipelinq\Service\SubscriptionService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -148,10 +149,16 @@ class SubscriptionServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
+		$names = $this->createMock(originalClassName: RecipientNameReader::class);
+		$names->method('fullName')->willReturnCallback(
+			fn (string $id): string => (['contact-1' => 'Bakkerij De Graaf'][$id] ?? '')
+		);
+
 		$this->queries = new SubscriptionQueryService(
 			store: $this->store,
 			compliance: $this->compliance,
 			tokens: $this->tokens,
+			names: $names,
 		);
 
 		$this->seedList(slug: 'list-news', optInMode: 'double', publicSignup: true);
@@ -168,7 +175,7 @@ class SubscriptionServiceTest extends TestCase {
 
 		$this->assertSame('accepted', $result['status']);
 		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['listId' => 'list-news']);
-		$this->assertCount(1, $rows);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
 		$this->assertSame('pending', $rows[0]['state']);
 		$this->assertSame('public-signup', $rows[0]['source']);
 		$this->assertCount(1, $this->sent);
@@ -363,6 +370,28 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testSoftOptInRecordsItsGround()
 
 	/**
+	 * A list added from the preference centre creates a confirmed membership,
+	 * through a pending create because the lifecycle starts every row there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
+	 */
+	public function testPreferenceCentreAddsANewConfirmedMembership(): void {
+		$added = $this->service->confirmForContact(
+			listId: 'list-news',
+			contactId: 'contact-new',
+			email: 'nieuw@utrecht.nl',
+		);
+
+		$this->assertTrue(condition: $added);
+		$rows = $this->store->findAll(schemaSlug: 'subscription', filters: ['contactId' => 'contact-new']);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: 'confirmed', actual: $rows[0]['state']);
+		$this->assertSame(expected: 'preference-centre', actual: $rows[0]['source']);
+	}//end testPreferenceCentreAddsANewConfirmedMembership()
+
+	/**
 	 * A soft opt-in without the objection recorded is refused outright.
 	 *
 	 * @return void
@@ -461,6 +490,38 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testEveryAudienceMemberCarriesItsOwnUnsubscribeLink()
 
 	/**
+	 * Every way an audience row ends: an empty list id reads nothing; a
+	 * membership without a contact is keyed and consent-checked on its
+	 * email; a missing state is skipped; skipped and queued keep the list's
+	 * order; a member carries exactly its contact, email, id and link.
+	 *
+	 * @return void
+	 */
+	public function testEveryWayAnAudienceRowEnds(): void {
+		$this->assertSame(['members' => [], 'skipped' => []], $this->queries->getBlastAudienceForList(listId: ''));
+
+		$first = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'a@a.nl');
+		$this->store->save(schemaSlug: 'subscription', payload: ['listId' => 'list-news', 'contactId' => 'contact-2', 'email' => 'b@a.nl']);
+		$byMail = $this->seedSubscription(listId: 'list-news', contactId: '', email: 'm@a.nl', state: 'confirmed');
+		$this->seedSubscription(listId: 'list-news', contactId: '', email: 'n@a.nl', state: 'confirmed');
+		$this->listConsent['m@a.nl|list-news'] = true;
+		$this->seedSubscription(listId: 'list-other', contactId: 'contact-9', email: 'z@a.nl', state: 'confirmed');
+
+		$audience = $this->queries->getBlastAudienceForList(listId: 'list-news');
+
+		$this->assertSame(['contact-2', 'n@a.nl'], $audience['skipped']);
+		$this->assertSame(['contact-1', 'm@a.nl'], array_column($audience['members'], 'contactId'));
+		$this->assertSame(['contactId', 'email', 'subscriptionId', 'unsubscribeUrl'], array_keys($audience['members'][0]));
+		$this->assertSame('a@a.nl', $audience['members'][0]['email']);
+		$this->assertSame($first, $audience['members'][0]['subscriptionId']);
+		$this->assertSame($byMail, $audience['members'][1]['subscriptionId']);
+		$this->assertSame(
+			$this->queries->unsubscribeUrlFor(subscriptionId: $byMail, contactId: 'm@a.nl'),
+			$audience['members'][1]['unsubscribeUrl']
+		);
+	}//end testEveryWayAnAudienceRowEnds()
+
+	/**
 	 * A membership with no id gets no link rather than a link that names
 	 * nothing: a signed token for an empty subscription would verify and
 	 * then resolve to no row, which reads to a subscriber as a broken page.
@@ -493,6 +554,148 @@ class SubscriptionServiceTest extends TestCase {
 	}//end testCountsNameEveryStateEvenAtZero()
 
 	/**
+	 * A list's subscriber rows carry their contact's name; a signup with no
+	 * contact, or a contact that names no record, keeps its address alone.
+	 *
+	 * @return void
+	 */
+	public function testListRowsCarryTheContactsName(): void {
+		$this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'info@bakkerij.nl');
+		$this->seedSubscription(listId: 'list-news', contactId: 'contact-9', email: 'b@a.nl', state: 'pending');
+		$this->seedSubscription(listId: 'list-news', contactId: '', email: 'c@a.nl', state: 'pending');
+
+		$rows = $this->queries->listSubscriptionsForList(listId: 'list-news', page: 1, limit: 25)['data'];
+		$names = [];
+		foreach ($rows as $row) {
+			$names[$row['email']] = ($row['name'] ?? null);
+		}
+
+		$this->assertSame(
+			expected: ['info@bakkerij.nl' => 'Bakkerij De Graaf', 'b@a.nl' => null, 'c@a.nl' => null],
+			actual: $names
+		);
+	}//end testListRowsCarryTheContactsName()
+
+	/**
+	 * Peeking at an unsubscribe link names the list and the state, and
+	 * changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testPeekUnsubscribeTokenNamesTheListWithoutClosing(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$peek = $this->service->peekUnsubscribeToken(token: $token);
+
+		$this->assertSame('confirmed', $peek['state']);
+		$this->assertSame('List-news', $peek['list']['name']);
+		$this->assertArrayNotHasKey('senderEmail', $peek['list']);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+		$this->assertSame([], $this->withdrawals);
+	}//end testPeekUnsubscribeTokenNamesTheListWithoutClosing()
+
+	/**
+	 * A peek answers null for a bad token and for a membership whose list is gone.
+	 *
+	 * @return void
+	 */
+	public function testPeekUnsubscribeTokenIsNullForBadTokenOrMissingList(): void {
+		$this->assertNull($this->service->peekUnsubscribeToken(token: 'not-a-token'));
+
+		$id = $this->seedConfirmed(listId: 'list-gone', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$this->assertNull($this->service->peekUnsubscribeToken(token: $token));
+	}//end testPeekUnsubscribeTokenIsNullForBadTokenOrMissingList()
+
+	/**
+	 * An unsigned or tampered unsubscribe token is invalid and closes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeByTokenRefusesAnInvalidToken(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$result = $this->service->unsubscribeByToken(token: $token . 'x');
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $result);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+	}//end testUnsubscribeByTokenRefusesAnInvalidToken()
+
+	/**
+	 * A membership in a state with no unsubscribe transition is not closed.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeByTokenRefusesAStateThatCannotTransition(): void {
+		$id = $this->seedSubscription(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl', state: 'erased');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $this->service->unsubscribeByToken(token: $token));
+		$this->assertSame('erased', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+		$this->assertSame([], $this->withdrawals);
+	}//end testUnsubscribeByTokenRefusesAStateThatCannotTransition()
+
+	/**
+	 * A refused write leaves the membership open and records no withdrawal.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeRecordsNoWithdrawalWhenTheWriteFails(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$token = $this->tokens->signUnsubscribeToken(subscriptionId: $id, contactId: 'contact-1');
+		$this->store->failSaves = true;
+
+		$this->assertSame(['status' => 'invalid', 'count' => 0], $this->service->unsubscribeByToken(token: $token));
+		$this->assertSame([], $this->withdrawals);
+	}//end testUnsubscribeRecordsNoWithdrawalWhenTheWriteFails()
+
+	/**
+	 * Unsubscribing from one list closes that membership only, and reports
+	 * false when the contact holds none there.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeFromListClosesOnlyThatList(): void {
+		$news = $this->seedConfirmed(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl');
+		$updates = $this->seedConfirmed(listId: 'list-updates', contactId: 'contact-1', email: 'p@a.nl');
+
+		$this->assertTrue($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-1', reason: 'too many'));
+		$this->assertSame('unsubscribed', $this->store->find(schemaSlug: 'subscription', id: $news)['state']);
+		$this->assertSame('too many', $this->store->find(schemaSlug: 'subscription', id: $news)['reason']);
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $updates)['state']);
+
+		$this->assertFalse($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-2'));
+	}//end testUnsubscribeFromListClosesOnlyThatList()
+
+	/**
+	 * Unsubscribing from a list where every membership refuses the
+	 * transition reports false.
+	 *
+	 * @return void
+	 */
+	public function testUnsubscribeFromListIsFalseWhenNothingCloses(): void {
+		$this->seedSubscription(listId: 'list-news', contactId: 'contact-1', email: 'p@a.nl', state: 'erased');
+
+		$this->assertFalse($this->service->unsubscribeFromList(listId: 'list-news', contactId: 'contact-1'));
+	}//end testUnsubscribeFromListIsFalseWhenNothingCloses()
+
+	/**
+	 * A global unsubscribe without a contact id closes nothing, rather than
+	 * every membership that carries no contact.
+	 *
+	 * @return void
+	 */
+	public function testGlobalUnsubscribeWithoutAContactClosesNothing(): void {
+		$id = $this->seedConfirmed(listId: 'list-news', contactId: '', email: 'p@a.nl');
+
+		$this->assertSame(0, $this->service->globalUnsubscribe(contactId: ''));
+		$this->assertSame('confirmed', $this->store->find(schemaSlug: 'subscription', id: $id)['state']);
+	}//end testGlobalUnsubscribeWithoutAContactClosesNothing()
+
+	/**
 	 * A store backed by a plain array, so each step reads what the last wrote.
 	 *
 	 * @return ListObjectStore The in-memory store.
@@ -508,6 +711,9 @@ class SubscriptionServiceTest extends TestCase {
 
 			/** @var int */
 			private int $seq = 0;
+
+			/** @var bool When true every save fails, as a refused OpenRegister write does. */
+			public bool $failSaves = false;
 
 			/**
 			 * @param string $configKey Ignored.
@@ -552,8 +758,15 @@ class SubscriptionServiceTest extends TestCase {
 			 * @return array<string, mixed>|null The saved row.
 			 */
 			public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
+				if ($this->failSaves === true) {
+					return null;
+				}
 				$key = $id;
 				if ($key === null || $key === '') {
+					// OpenRegister's declared lifecycle: a new membership starts pending.
+					if ($schemaSlug === 'subscription' && (string)($payload['state'] ?? 'pending') !== 'pending') {
+						return null;
+					}
 					$this->seq++;
 					$key = $schemaSlug . '-' . $this->seq;
 				}
@@ -771,6 +984,8 @@ class SubscriptionServiceTest extends TestCase {
 				'source' => 'seed',
 				'lawfulBasis' => 'consent',
 			],
+			// An existing row: written with its id, so the store's pending-on-create rule does not apply.
+			id: 'seed-' . $listId . '-' . $contactId . '-' . $email,
 		);
 
 		return $this->store->idOf($saved);

@@ -18,7 +18,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/burgerportaal-mijnoverheid-bridge/specs/berichtenbox/spec.md#req-audit-009
+ * @spec openspec/specs/berichtenbox/spec.md#REQ-AUDIT-009
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for DeliveryAuditLogger.
@@ -47,13 +48,17 @@ class DeliveryAuditLoggerTest extends TestCase {
 	/**
 	 * Build the logger with a captured ObjectService::saveObject.
 	 *
+	 * @param array<string, string> $config App config values that override the defaults.
+	 * @param LoggerInterface|null  $log    The Nextcloud logger, or a mock.
+	 *
 	 * @return DeliveryAuditLogger
 	 */
-	private function buildLogger(): DeliveryAuditLogger {
+	private function buildLogger(array $config = [], ?LoggerInterface $log = null): DeliveryAuditLogger {
 		$this->captured = [];
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('saveObject')->willReturnCallback(
 			function (...$args) {
+				$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				foreach ($args as $arg) {
 					if (is_array($arg) === true && isset($arg['event']) === true) {
 						$this->captured[] = $arg;
@@ -69,7 +74,11 @@ class DeliveryAuditLoggerTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
+			static function (string $app, string $key, string $default = '') use ($config): string {
+				if (array_key_exists($key, $config) === true) {
+					return $config[$key];
+				}
+
 				return match ($key) {
 					'register' => 'reg-1',
 					'deliveryAuditLog_schema' => 'sch-audit',
@@ -80,7 +89,7 @@ class DeliveryAuditLoggerTest extends TestCase {
 		);
 
 		return new DeliveryAuditLogger($appConfig,
-			$this->createMock(LoggerInterface::class),
+			$log ?? $this->createMock(LoggerInterface::class),
 			objectService: $objectService,
 		);
 	}//end buildLogger()
@@ -175,4 +184,32 @@ class DeliveryAuditLoggerTest extends TestCase {
 		$h = $logger->hashPayload('<p>body</p>');
 		$this->assertSame(64, strlen($h));
 	}//end testHashPayload()
+
+	/**
+	 * A non-positive selectielijst period falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveRetentionFallsBackToTheDefault(): void {
+		$logger = $this->buildLogger(config: ['selectielijst.paspoort' => '0']);
+		$until  = $logger->calculateRetentionUntil('paspoort', new DateTimeImmutable('2026-01-01'));
+		$this->assertSame('2036-01-01', $until->format('Y-m-d'));
+	}//end testANonPositiveRetentionFallsBackToTheDefault()
+
+	/**
+	 * Without an audit schema the write is logged as failed and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredSchemaLogsTheFailedWrite(): void {
+		$log = $this->createMock(LoggerInterface::class);
+		$log->expects($this->once())->method('error')->with(
+			'DeliveryAuditLogger write failed.',
+			['exception' => 'DeliveryAuditLog register or schema not configured.', 'event' => 'queued', 'messageId' => 'msg-1']
+		);
+
+		$this->buildLogger(config: ['deliveryAuditLog_schema' => ''], log: $log)->logQueued('msg-1', 'hash-1');
+
+		$this->assertSame([], $this->captured);
+	}//end testAnUnconfiguredSchemaLogsTheFailedWrite()
 }//end class

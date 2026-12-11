@@ -88,6 +88,20 @@ class OpenRegisterAutoloaderTest extends TestCase {
 
 	}//end testReturnsFalseWhenDisabled()
 
+	/**
+	 * An app path without a lib directory registers nothing.
+	 *
+	 * @return void
+	 */
+	public function testReturnsFalseWhenTheAppHasNoLibDirectory(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->willReturn(true);
+		$appManager->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Nc35Fake');
+
+		$this->assertFalse(OpenRegisterAutoloader::register(appManager: $appManager));
+
+	}//end testReturnsFalseWhenTheAppHasNoLibDirectory()
+
 	public function testNeverThrows(): void {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForAnyone')->willThrowException(new \RuntimeException('boom'));

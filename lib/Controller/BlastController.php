@@ -20,18 +20,18 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+ * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Controller;
 
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\AttributionServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\BlastServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\CampaignPerformanceServiceInterface;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
-use OCA\Pipelinq\Service\AttributionService;
-use OCA\Pipelinq\Service\BlastService;
-use OCA\Pipelinq\Service\CampaignPerformanceService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -46,28 +46,28 @@ use OCP\IUserSession;
  * not admin settings — and resolves the acting user via IUserSession so
  * the `createdBy` field is always server-authoritative.
  *
- * @spec openspec/changes/marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
+ * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-06-rest-controllers/tasks.md#blastcontroller-task-2.6-of-giant
  */
 class BlastController extends Controller {
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
-	 * @param BlastService $blastService Blast orchestration service.
-	 * @param AttributionService $attributionService Attribution roll-up service (member 04).
+	 * @param BlastServiceInterface $blastService Blast orchestration service.
+	 * @param AttributionServiceInterface $attributionService Attribution roll-up service (member 04).
 	 * @param IUserSession $userSession Current user session.
 	 * @param ObjectOwnerAccessPolicy $policy Per-object owner access policy.
-	 * @param CampaignPerformanceService $performanceService Mailbox plus site numbers per blast (marketing-campaign-attribution).
+	 * @param CampaignPerformanceServiceInterface $performanceService Mailbox plus site numbers per blast (marketing-campaign-attribution).
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly BlastService $blastService,
-		private readonly AttributionService $attributionService,
+		private readonly BlastServiceInterface $blastService,
+		private readonly AttributionServiceInterface $attributionService,
 		private readonly IUserSession $userSession,
 		private readonly ObjectOwnerAccessPolicy $policy,
-		private readonly CampaignPerformanceService $performanceService,
+		private readonly CampaignPerformanceServiceInterface $performanceService,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -83,16 +83,12 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function index(?string $status = null, int $page = 1, int $limit = 20): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$envelope = $this->blastService->listBlasts(status: $status, page: $page, limit: $limit);
@@ -108,9 +104,9 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
-		$user = $this->requireUser();
-		if ($user === null) {
-			return $this->unauthorized();
+		$user = $this->crmGate()->privilegedUserId();
+		if ($user instanceof JSONResponse) {
+			return $user;
 		}
 
 		$payload = $this->collectBlastBody();
@@ -129,16 +125,12 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$blast = $this->blastService->getBlastById(blastId: $id);
@@ -160,16 +152,12 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$name = trim((string)$this->request->getParam('name', ''));
@@ -190,26 +178,22 @@ class BlastController extends Controller {
 	 *
 	 * @param string $id Blast UUID or slug.
 	 *
-	 * @return JSONResponse 200 with the send-summary envelope.
+	 * @return JSONResponse 200 with the send-summary envelope, 404 for an unknown blast.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
 	 */
 	#[NoAdminRequired]
 	public function send(string $id): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$summary = $this->blastService->sendBlast(blastId: $id);
-		return new JSONResponse($summary);
+		return $this->summaryResponse(summary: $summary);
 	}//end send()
 
 	/**
@@ -217,27 +201,38 @@ class BlastController extends Controller {
 	 *
 	 * @param string $id Blast UUID or slug.
 	 *
-	 * @return JSONResponse 200 with the cancel summary.
+	 * @return JSONResponse 200 with the cancel summary, 404 for an unknown blast.
 	 *
 	 * @spec openspec/specs/marketing-api/spec.md
 	 */
 	#[NoAdminRequired]
 	public function cancel(string $id): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$summary = $this->blastService->cancelBlast(blastId: $id);
-		return new JSONResponse($summary);
+		return $this->summaryResponse(summary: $summary);
 	}//end cancel()
+
+	/**
+	 * A send or cancel summary as a response: 404 when the blast does not exist, 200 otherwise.
+	 *
+	 * @param array<string, mixed> $summary The summary from BlastService.
+	 *
+	 * @return JSONResponse
+	 */
+	private function summaryResponse(array $summary): JSONResponse {
+		if (($summary['status'] ?? null) === 'not-found') {
+			return new JSONResponse($summary, Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse($summary);
+	}//end summaryResponse()
 
 	/**
 	 * GET /api/blasts/:id/deliveries — paginated BlastDelivery rows.
@@ -252,16 +247,12 @@ class BlastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function deliveries(string $id, int $page = 1, int $limit = 20): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$envelope = $this->blastService->listDeliveriesForBlast(blastId: $id, page: $page, limit: $limit);
@@ -277,20 +268,16 @@ class BlastController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{blastId, dealCount, attributedValue, currency}`, 404 on unknown Blast.
 	 *
-	 * @spec openspec/changes/marketing-segmentation-and-blast-08-performance-dashboard/tasks.md#performancedashboard-vue-task-3-4-of-giant
+	 * @spec openspec/changes/archive/2026-06-14-marketing-segmentation-and-blast-08-performance-dashboard/tasks.md#performancedashboard-vue-task-3-4-of-giant
 	 */
 	#[NoAdminRequired]
 	public function attribution(string $id): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Authentication is not authorization. Blasts reach customer contact
 		// data and send on the organisation's behalf — a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$blast = $this->blastService->getBlastById(blastId: $id);
@@ -314,19 +301,15 @@ class BlastController extends Controller {
 	 *
 	 * @return JSONResponse The performance record, or 401/403/404.
 	 *
-	 * @spec openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#requirement-campaign-performance-joins-site-sessions-to-a-blast
+	 * @spec openspec/specs/marketing-campaign-attribution/spec.md#requirement-campaign-performance-joins-site-sessions-to-a-blast
 	 */
 	#[NoAdminRequired]
 	public function performance(string $id, ?string $from = null, ?string $to = null): JSONResponse {
-		$uid = $this->requireUser();
-		if ($uid === null) {
-			return $this->unauthorized();
-		}
-
 		// Same posture as attribution(): blasts are a CRM capability.
 		// Admins bypass via the policy.
-		if ($this->policy->isPrivileged(uid: $uid) === false) {
-			return $this->forbidden();
+		$uid = $this->crmGate()->privilegedUserId();
+		if ($uid instanceof JSONResponse) {
+			return $uid;
 		}
 
 		$record = $this->performanceService->forBlast(blastId: $id, from: $from, to: $to);
@@ -336,29 +319,6 @@ class BlastController extends Controller {
 
 		return new JSONResponse($record);
 	}//end performance()
-
-	/**
-	 * Return the authenticated user id, or null when unauthenticated.
-	 *
-	 * @return string|null UID or null.
-	 */
-	private function requireUser(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end requireUser()
-
-	/**
-	 * Deny a caller who is authenticated but not a CRM user.
-	 *
-	 * @return JSONResponse The 403 response.
-	 */
-	private function forbidden(): JSONResponse {
-		return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-	}//end forbidden()
 
 	/**
 	 * Collect a sanitised draft-blast body from the request.
@@ -395,15 +355,6 @@ class BlastController extends Controller {
 	}//end renderCreate()
 
 	/**
-	 * Generic 401 response.
-	 *
-	 * @return JSONResponse
-	 */
-	private function unauthorized(): JSONResponse {
-		return new JSONResponse(['error' => 'Authentication required'], Http::STATUS_UNAUTHORIZED);
-	}//end unauthorized()
-
-	/**
 	 * Generic 404 response.
 	 *
 	 * @return JSONResponse
@@ -411,4 +362,13 @@ class BlastController extends Controller {
 	private function notFound(): JSONResponse {
 		return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 	}//end notFound()
+
+	/**
+	 * The caller check shared by the marketing controllers.
+	 *
+	 * @return CrmCallerGate The gate.
+	 */
+	private function crmGate(): CrmCallerGate {
+		return new CrmCallerGate(userSession: $this->userSession, policy: $this->policy);
+	}//end crmGate()
 }//end class

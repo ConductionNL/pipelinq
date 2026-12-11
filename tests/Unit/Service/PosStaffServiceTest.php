@@ -25,15 +25,24 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Pipelinq\Service\PosRoleService;
 use OCA\Pipelinq\Service\PosStaffService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\IAppConfig;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
+use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 
 /**
  * In-memory object service stub for the staff + role tests.
@@ -70,15 +79,16 @@ class StaffFakeObjectService extends ObjectService {
 	 */
 	public function find(
 		int|string $id,
-		?array $_extend = [],
-		bool $files = false,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectFindOptions|PublishedObjectFindOptions|null $options = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $_render = true,
-		bool $_audit = true,
+		bool $_multitenancy = true
 	): ?ObjectEntityInterface {
+		$_extend = $options?->extend ?? [];
+		$files = $options?->files ?? false;
+		$register = $options?->register;
+		$schema = $options?->schema;
+		$_render = $options?->render ?? true;
+		$_audit = $options?->audit ?? true;
 		$row = ($this->store[(string)$schema][(string)$id] ?? null);
 		if ($row === null) {
 			return null;
@@ -159,19 +169,23 @@ class StaffFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Parent signature.
 	 */
 	public function saveObject(
-		array $object,
-		?array $extend = [],
-		string|int|null $register = null,
-		string|int|null $schema = null,
-		?string $uuid = null,
+		array|ObjectEntity $object,
+		ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $silent = false,
-		bool $_validation = true,
-		?array $uploadedFiles = null,
-		?IUser $currentUser = null,
-		bool $failIfExists = false,
+		bool $_multitenancy = true
 	): ObjectEntityInterface {
+		$extend = $options->extend ?? [];
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
+		$silent = $options->policy->silent ?? false;
+		$_validation = $options->policy->validation ?? true;
+		$uploadedFiles = $options->uploadedFiles;
+		$currentUser = $options->actor->currentUser;
+		$failIfExists = $options->policy->failIfExists ?? false;
+		$_unowned = $options->actor->unowned ?? false;
+		$_dedupOverride = $options->policy->dedupOverride ?? false;
+		$_owner = $options->actor->owner;
 		$key = (string)$uuid;
 		$object['id'] = $key;
 		$this->store[(string)$schema][$key] = $object;
@@ -197,15 +211,16 @@ class StaffFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parent signature.
 	 */
 	public function deleteObject(
-		string $uuid,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectDeletion|PublishedObjectDeletion $deletion,
 		bool $_rbac = true,
 		bool $_multitenancy = true,
-		bool $_retentionSweep = false,
-		?IUser $currentUser = null,
-		bool $permanent = false,
+		bool $_retentionSweep = false
 	): bool {
+		$uuid = $deletion->uuid;
+		$register = $deletion->target->register;
+		$schema = $deletion->target->schema;
+		$currentUser = $deletion->currentUser;
+		$permanent = $deletion->permanent ?? false;
 		unset($this->store[(string)$schema][$uuid]);
 
 		return true;
@@ -262,12 +277,13 @@ class PosStaffServiceTest extends TestCase {
 
 		// Both services read the SAME in-memory store: the staff service looks
 		// its role up through the role service, so handing either of them an
-		// unprogrammed mock makes every lookup return null ("POS-rol niet
-		// gevonden") rather than exercising the behaviour under test.
+		// unprogrammed mock makes every lookup return null ("POS role not
+		// found") rather than exercising the behaviour under test.
 		$this->roleService = new PosRoleService(
 			appConfig: $this->appConfig,
 			logger: $logger,
 			objectService: $this->os,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
 		);
 
 		$this->service = new PosStaffService(
@@ -497,4 +513,210 @@ class PosStaffServiceTest extends TestCase {
 			]
 		);
 	}//end testMaxDiscountPercentBoundsAreEnforced()
+	/**
+	 * Swap in an object service whose writes throw, keeping the seeded store.
+	 *
+	 * @param bool $failSave   Throw from saveObject.
+	 * @param bool $failDelete Throw from deleteObject.
+	 *
+	 * @return void
+	 */
+	private function useFailingWrites(bool $failSave, bool $failDelete): void {
+		$failing = new class ($failSave, $failDelete) extends StaffFakeObjectService {
+			public function __construct(private bool $failSave, private bool $failDelete) {
+			}
+
+			public function saveObject(
+				array|ObjectEntity $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ObjectEntityInterface {
+				if ($this->failSave === true) {
+					throw new \RuntimeException('save down');
+				}
+
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+
+			public function deleteObject(
+				ObjectDeletion|PublishedObjectDeletion $deletion,
+				bool $_rbac = true,
+				bool $_multitenancy = true,
+				bool $_retentionSweep = false
+			): bool {
+				if ($this->failDelete === true) {
+					throw new \RuntimeException('delete down');
+				}
+
+				return parent::deleteObject($deletion, $_rbac, $_multitenancy, $_retentionSweep);
+			}
+		};
+		$failing->store = $this->os->store;
+		$this->os = $failing;
+		$logger = $this->createMock(LoggerInterface::class);
+		$this->roleService = new PosRoleService(
+			appConfig: $this->appConfig,
+			logger: $logger,
+			objectService: $this->os,
+			l10n: \OCA\Pipelinq\Tests\Unit\Support\SourceL10n::for(test: $this),
+		);
+		$this->service = new PosStaffService(
+			appConfig: $this->appConfig,
+			posRoleService: $this->roleService,
+			logger: $logger,
+			objectService: $this->os,
+		);
+	}//end useFailingWrites()
+
+	/**
+	 * Seed a staff row directly.
+	 *
+	 * @param string $id  The row key.
+	 * @param array<string, mixed> $row Fields.
+	 *
+	 * @return void
+	 */
+	private function seedStaff(string $id, array $row): void {
+		$this->os->store['sch-posStaff'][$id] = $row + [
+			'displayName' => 'Seeded',
+			'posRole' => $this->roleId,
+			'pinHash' => password_hash('1234', PASSWORD_BCRYPT, ['cost' => 4]),
+			'isActive' => true,
+		];
+	}//end seedStaff()
+
+	public function testGetStaffStripsHashAndCarriesId(): void {
+		$this->seedStaff('s-1', []);
+		$staff = $this->service->getStaff(id: 's-1');
+
+		$this->assertSame('Seeded', $staff['displayName']);
+		$this->assertArrayNotHasKey('pinHash', $staff);
+	}//end testGetStaffStripsHashAndCarriesId()
+
+	public function testGetStaffThrowsNotFound(): void {
+		$this->expectException(OCSNotFoundException::class);
+		$this->expectExceptionMessage('Medewerker niet gevonden.');
+		$this->service->getStaff(id: 'missing');
+	}//end testGetStaffThrowsNotFound()
+
+	public function testSaveStaffRequiresAName(): void {
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Naam is verplicht.');
+		$this->service->saveStaff(data: ['displayName' => '  ', 'posRole' => $this->roleId, 'pin' => '1234']);
+	}//end testSaveStaffRequiresAName()
+
+	public function testSaveStaffRequiresARole(): void {
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('Rol is verplicht.');
+		$this->service->saveStaff(data: ['displayName' => 'Anna', 'pin' => '1234']);
+	}//end testSaveStaffRequiresARole()
+
+	public function testSaveStaffWithAnUnknownIdCreatesAndThenNeedsAPin(): void {
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('PIN is verplicht bij het aanmaken van een medewerker.');
+		$this->service->saveStaff(data: ['displayName' => 'Anna', 'posRole' => $this->roleId], id: 'gone');
+	}//end testSaveStaffWithAnUnknownIdCreatesAndThenNeedsAPin()
+
+	public function testSaveStaffWithAnUnknownIdAndAPinCreatesUnderThatId(): void {
+		$saved = $this->service->saveStaff(data: ['displayName' => 'Anna', 'posRole' => $this->roleId, 'pin' => '4321'], id: 'gone');
+
+		$this->assertSame('gone', $saved['id']);
+		$this->assertSame(0, $saved['failedPinAttempts']);
+		$this->assertTrue($saved['isActive']);
+	}//end testSaveStaffWithAnUnknownIdAndAPinCreatesUnderThatId()
+
+	public function testEditKeepsLockAndLastLoginFromTheStoredRow(): void {
+		$this->seedStaff('s-1', [
+			'userId' => 'anna',
+			'isActive' => false,
+			'failedPinAttempts' => 3,
+			'lockedUntil' => '2099-01-01T00:00:00+00:00',
+			'lastLoginAt' => '2026-01-01T00:00:00+00:00',
+		]);
+
+		$this->service->saveStaff(data: ['displayName' => 'Anna', 'posRole' => $this->roleId], id: 's-1');
+		$row = $this->os->store['sch-posStaff']['s-1'];
+
+		$this->assertSame('anna', $row['userId']);
+		$this->assertFalse($row['isActive']);
+		$this->assertSame(3, $row['failedPinAttempts']);
+		$this->assertSame('2099-01-01T00:00:00+00:00', $row['lockedUntil']);
+		$this->assertSame('2026-01-01T00:00:00+00:00', $row['lastLoginAt']);
+	}//end testEditKeepsLockAndLastLoginFromTheStoredRow()
+
+	public function testDeleteStaffWrapsAStoreFailureAsNotFound(): void {
+		$this->seedStaff('s-1', []);
+		$this->useFailingWrites(failSave: false, failDelete: true);
+
+		$this->expectException(OCSNotFoundException::class);
+		$this->expectExceptionMessage('Medewerker kon niet worden verwijderd.');
+		$this->service->deleteStaff(id: 's-1');
+	}//end testDeleteStaffWrapsAStoreFailureAsNotFound()
+
+	public function testValidatePinRejectsAMalformedPinBeforeLookingUp(): void {
+		$this->expectException(OCSForbiddenException::class);
+		$this->expectExceptionMessage('PIN onjuist.');
+		$this->service->validatePin(staffId: 'missing', pin: '12ab');
+	}//end testValidatePinRejectsAMalformedPinBeforeLookingUp()
+
+	public function testValidatePinIgnoresAnUnparseableLock(): void {
+		$this->seedStaff('s-1', ['lockedUntil' => 'not a date']);
+		$session = $this->service->validatePin(staffId: 's-1', pin: '1234');
+
+		$this->assertSame('s-1', $session['staffId']);
+		$this->assertSame('', $this->os->store['sch-posStaff']['s-1']['lockedUntil']);
+	}//end testValidatePinIgnoresAnUnparseableLock()
+
+	public function testValidatePinGivesEmptyPermissionsForARoleThatIsGone(): void {
+		$this->seedStaff('s-1', ['posRole' => 'deleted-role']);
+		$session = $this->service->validatePin(staffId: 's-1', pin: '1234');
+
+		$this->assertSame(
+			['canVoid' => false, 'maxDiscountPercent' => 0, 'canRefund' => false, 'canNoSale' => false, 'roleId' => '', 'roleName' => ''],
+			$session['permissions']
+		);
+	}//end testValidatePinGivesEmptyPermissionsForARoleThatIsGone()
+
+	public function testValidatePinStillSucceedsWhenTheLoginStampFails(): void {
+		$this->seedStaff('s-1', []);
+		$this->useFailingWrites(failSave: true, failDelete: false);
+
+		$session = $this->service->validatePin(staffId: 's-1', pin: '1234');
+		$this->assertSame('Seeded', $session['displayName']);
+	}//end testValidatePinStillSucceedsWhenTheLoginStampFails()
+
+	public function testGetPermissionsResolvesTheRoleOrNothing(): void {
+		$this->seedStaff('s-1', []);
+		$this->seedStaff('s-2', ['posRole' => '']);
+
+		$perms = $this->service->getPermissions(staffId: 's-1');
+		$this->assertSame(15, $perms['maxDiscountPercent']);
+		$this->assertTrue($perms['canRefund']);
+		$this->assertSame('Supervisor', $perms['roleName']);
+		$this->assertSame($this->roleId, $perms['roleId']);
+
+		$this->assertSame('', $this->service->getPermissions(staffId: 's-2')['roleId']);
+	}//end testGetPermissionsResolvesTheRoleOrNothing()
+
+	public function testAuthorizeStaffReturnsTheFullRow(): void {
+		$this->seedStaff('s-1', []);
+		$staff = $this->service->authorizeStaff(staffId: 's-1', userId: 'admin');
+
+		$this->assertSame('s-1', $staff['id']);
+		$this->assertArrayHasKey('pinHash', $staff);
+	}//end testAuthorizeStaffReturnsTheFullRow()
+	public function testAFailedPinOnARowWithoutAnIdWritesNothing(): void {
+		$this->seedStaff('', []);
+		$before = $this->os->store['sch-posStaff'][''];
+
+		try {
+			$this->service->validatePin(staffId: '', pin: '9999');
+			$this->fail('A wrong PIN must be refused.');
+		} catch (OCSForbiddenException $e) {
+			$this->assertSame('PIN onjuist.', $e->getMessage());
+		}
+
+		$this->assertSame($before, $this->os->store['sch-posStaff']['']);
+	}//end testAFailedPinOnARowWithoutAnIdWritesNothing()
 }//end class

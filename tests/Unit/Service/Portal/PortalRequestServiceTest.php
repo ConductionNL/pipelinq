@@ -166,6 +166,53 @@ class PortalRequestServiceTest extends TestCase {
 	}//end testHandlerMessageShownAndInternalNotesHidden()
 
 	/**
+	 * Every answer the handler sent reaches the resident, oldest first with
+	 * its date, the latest is not shown twice, and the internal note stays
+	 * internal (two notes for the client, one internal: two shown).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/customer-portal/spec.md#requirement-a-client-files-a-request-in-the-portal-and-follows-it
+	 */
+	public function testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r1', [
+			'ticketType' => 'request',
+			'contact' => 'contact-a',
+			'title' => 'Mine',
+			'notes' => 'internal: check the permit first',
+			'customerMessage' => 'Your permit is ready.',
+			'portalAnswers' => [
+				['message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['message' => '  ', 'createdAt' => '2026-05-02T09:00:00Z'],
+				['message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+		]);
+
+		$notes = self::callDetailNotes(service: $this->service, account: $account);
+
+		self::assertSame(
+			expected: [
+				['author' => 'handler', 'message' => 'We received your request.', 'createdAt' => '2026-05-01T09:00:00Z'],
+				['author' => 'handler', 'message' => 'Your permit is ready.', 'createdAt' => '2026-05-03T09:00:00Z'],
+			],
+			actual: $notes
+		);
+	}//end testEveryAnswerToTheClientIsShownAndTheInternalNoteIsNot()
+
+	/**
+	 * The notes of request r1 as the account reads them.
+	 *
+	 * @param PortalRequestService $service The service.
+	 * @param array<string, mixed> $account The account.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private static function callDetailNotes(PortalRequestService $service, array $account): array {
+		return $service->getDetailForAccount($account, 'r1', false)['notes'];
+	}//end callDetailNotes()
+
+	/**
 	 * The assignee is hidden unless the tenant exposes it.
 	 *
 	 * @return void
@@ -195,7 +242,47 @@ class PortalRequestServiceTest extends TestCase {
 		$this->assertSame('new', $stored['status']);
 		$this->assertSame('contact-a', $stored['contact']);
 		$this->assertSame(['f1'], $stored['attachmentIds']);
+		$this->assertSame($result['requestId'], $result['reference'], 'Without a case reference the answer names the ticket by its id');
+		$this->assertSame($stored['occurredAt'], $result['receivedAt']);
 	}//end testSubmitCreatesRequestTicket()
+
+	/**
+	 * A request through a municipality's portal carries that municipality.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
+	 */
+	public function testSubmitStampsTheTenantsMunicipality(): void {
+		$this->reader->seed('servedMunicipality', 'mun-goes', ['name' => 'Goes', 'code' => '0664', 'portalTenantId' => 'tenant-a']);
+		$this->reader->seed('servedMunicipality', 'mun-borsele', ['name' => 'Borsele', 'code' => '0654', 'portalTenantId' => 'tenant-b']);
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+
+		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+
+		$this->assertSame('mun-goes', $this->reader->find('ticket', $result['requestId'])['municipality']);
+	}//end testSubmitStampsTheTenantsMunicipality()
+
+	/**
+	 * A tenant without a municipality, or without the schema set up, leaves the field out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/requests-municipality-per-contact/specs/served-municipality/spec.md
+	 */
+	public function testSubmitLeavesTheMunicipalityOutWithoutOne(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+
+		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
+
+		$this->reader->seed('servedMunicipality', 'mun-borsele', ['name' => 'Borsele', 'portalTenantId' => 'tenant-b']);
+		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
+
+		$result = $this->service->submit($account, '', 'Subject', 'Body', [], 'cat-1');
+		$this->assertArrayNotHasKey('municipality', $this->reader->find('ticket', $result['requestId']));
+	}//end testSubmitLeavesTheMunicipalityOutWithoutOne()
 
 	/**
 	 * The 6th submission within the hour is rate-limited (429).
@@ -270,6 +357,53 @@ class PortalRequestServiceTest extends TestCase {
 		$this->assertSame(['first', 'Here is my reply'], array_column($stored['portalReplies'], 'message'));
 		$this->assertFalse($detail['canReply']);
 	}//end testReplyUnpausesAndKeepsInternalNotes()
+
+	/**
+	 * A reply that is empty after trimming is refused with 400 and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testBlankReplyIsRefused(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r1', ['ticketType' => 'request', 'contact' => 'contact-a', 'status' => 'awaiting_customer']);
+
+		try {
+			$this->service->addReply($account, 'tenant-a', 'r1', "  \n ");
+			$this->fail('Expected a refused blank reply');
+		} catch (PortalException $e) {
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $e->getStatus());
+			$this->assertSame('missingFields', $e->getErrorCode());
+		}
+
+		$stored = $this->reader->find('ticket', 'r1');
+		$this->assertSame('awaiting_customer', $stored['status']);
+		$this->assertArrayNotHasKey('portalReplies', $stored);
+	}//end testBlankReplyIsRefused()
+
+	/**
+	 * Replying to another customer's request, to a ticket that is not a request,
+	 * or to an unknown id answers 404 and leaves the ticket untouched.
+	 *
+	 * @return void
+	 */
+	public function testReplyToARequestTheAccountMayNotSeeIsNotFound(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r-x', ['ticketType' => 'request', 'contact' => 'contact-x', 'status' => 'awaiting_customer']);
+		$this->reader->seed('ticket', 'c1', ['ticketType' => 'complaint', 'contact' => 'contact-a', 'status' => 'awaiting_customer']);
+
+		foreach (['r-x', 'c1', 'missing'] as $requestId) {
+			try {
+				$this->service->addReply($account, 'tenant-a', $requestId, 'reply');
+				$this->fail("Expected 404 for {$requestId}");
+			} catch (PortalException $e) {
+				$this->assertSame(Http::STATUS_NOT_FOUND, $e->getStatus(), $requestId);
+				$this->assertSame('notFound', $e->getErrorCode(), $requestId);
+			}
+		}
+
+		$this->assertArrayNotHasKey('portalReplies', $this->reader->find('ticket', 'r-x'));
+		$this->assertArrayNotHasKey('portalReplies', $this->reader->find('ticket', 'c1'));
+	}//end testReplyToARequestTheAccountMayNotSeeIsNotFound()
 
 	/**
 	 * Every field the portal writes, and every status it writes or waits on,
@@ -350,4 +484,99 @@ class PortalRequestServiceTest extends TestCase {
 
 		return $base;
 	}//end deepMerge()
+	/**
+	 * The back-office preview is the portal's own detail, byte for byte.
+	 *
+	 * A preview that restated the portal's rules would drift from them; this
+	 * fails the moment the portal response and the preview differ.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/resident-view-preview/spec.md#requirement-a-request-ticket-previews-the-residents-view-req-rvp-001
+	 */
+	public function testThePreviewEqualsThePortalDetail(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->reader->seed('ticket', 'r1', [
+			'ticketType' => 'request',
+			'contact' => 'contact-a',
+			'title' => 'Mine',
+			'notes' => 'internal note',
+			'assignee' => 'm.bakker',
+			'customerMessage' => 'Please send a copy.',
+		]);
+		$ticket = $this->reader->find('ticket', 'r1');
+
+		foreach ([false, true] as $expose) {
+			$this->assertSame(
+				$this->service->getDetailForAccount($account, 'r1', $expose),
+				$this->service->previewDetail(ticket: $ticket, exposeAssigneeName: $expose)
+			);
+		}
+
+		$this->assertNull($this->service->previewDetail(ticket: ['ticketType' => 'complaint'], exposeAssigneeName: false));
+	}//end testThePreviewEqualsThePortalDetail()
+
+	/**
+	 * A list of linked ids yields its first usable one, read from a plain id or
+	 * an `{id}` / `{uuid}` reference; a list with no usable id links nothing.
+	 *
+	 * @return void
+	 */
+	public function testSubmitLinksTheFirstUsableIdOfALinkedList(): void {
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', [
+			'linkedContactId' => ['', ['name' => 'no id'], ['uuid' => 'contact-b'], 'contact-c'],
+			'linkedOrganisationId' => [null, ['name' => 'no id']],
+		]);
+		$result = $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], 'cat-1');
+
+		$stored = $this->reader->find('ticket', $result['requestId']);
+		$this->assertSame('contact-b', $stored['contact']);
+		$this->assertNull($stored['client'] ?? null);
+	}//end testSubmitLinksTheFirstUsableIdOfALinkedList()
+	/**
+	 * The categories a client is offered are the active ones a desk opened to
+	 * clients, by name; once one is open a request must name an open one.
+	 *
+	 * @return void
+	 */
+	public function testOnlyCategoriesOpenToClientsAreOfferedAndAccepted(): void {
+		$this->reader->seed('ticketCategory', 'tc-1', ['key' => 'overlast', 'name' => 'Overlast', 'exposeToCustomer' => true]);
+		$this->reader->seed('ticketCategory', 'tc-2', ['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers', 'exposeToCustomer' => true]);
+		$this->reader->seed('ticketCategory', 'tc-3', ['key' => 'woo', 'name' => 'Woo-verzoek']);
+		$this->reader->seed('ticketCategory', 'tc-4', ['key' => 'oud', 'name' => 'Oud', 'exposeToCustomer' => true, 'active' => false]);
+
+		$this->assertSame(
+			expected: [
+				['key' => 'afval', 'name' => 'Afval', 'description' => 'Containers'],
+				['key' => 'overlast', 'name' => 'Overlast', 'description' => ''],
+			],
+			actual: $this->service->openCategories()
+		);
+
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$saved = $this->service->submit($account, 'tenant-a', 'Container', 'Niet geleegd', [], 'afval');
+		$this->assertSame(expected: 'new', actual: $saved['status']);
+
+		foreach (['woo', 'oud', ''] as $refused) {
+			try {
+				$this->service->submit(account: $account, tenantId: 'tenant-a', subject: 'Subject', body: 'Body', attachments: [], categoryId: $refused);
+				$this->fail(message: 'Expected categoryNotAvailable for "' . $refused . '"');
+			} catch (PortalException $e) {
+				$this->assertSame(expected: 422, actual: $e->getStatus());
+			}
+		}
+	}//end testOnlyCategoriesOpenToClientsAreOfferedAndAccepted()
+
+	/**
+	 * While no category is open to clients nothing is offered and the intake stays open.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenCategoriesTheIntakeStaysOpen(): void {
+		$this->reader->seed('ticketCategory', 'tc-3', ['key' => 'woo', 'name' => 'Woo-verzoek']);
+		$this->assertSame(expected: [], actual: $this->service->openCategories());
+
+		$account = $this->portalRepo->seed('crmPortalAccount', 'acc-a', ['linkedContactId' => 'contact-a']);
+		$this->assertSame(expected: 'new', actual: $this->service->submit($account, 'tenant-a', 'Subject', 'Body', [], '')['status']);
+	}//end testWithoutOpenCategoriesTheIntakeStaysOpen()
 }//end class

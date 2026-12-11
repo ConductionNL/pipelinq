@@ -6,56 +6,54 @@ status: done
 
 ## Purpose
 Integrates pipelinq with telephony platforms so inbound calls screen-pop the caller's CRM record and phone fields offer one-click click-to-dial. Every call creates a contactmoment with disposition workflow, recording metadata, and agent presence sync, via a pluggable per-platform adapter (CallVoip, RingCentral, Asterisk) with verified webhooks, plus admin configuration and an event log.
+
 ## Requirements
+
 ### Requirement: Inbound Screen-Pop on Call Answer (REQ-CTI-001)
 
-@e2e exclude every scenario here is triggered by an inbound `answered` webhook delivered by a telephony platform, and the CI instance provisions none: tests/e2e/ci-seed.sh installs only pipelinq + openregister and no CallVoip/RingCentral/Asterisk endpoint exists to deliver one. The agent-facing surfaces the scenarios describe are additionally unreachable — src/modals/ScreenPopModal.vue (the multi-match chooser) and src/modals/NewContactIntakeModal.vue (the no-match intake form) BOTH exist but are imported and registered by NO other component in src/, so no route mounts either of them, and `screenPop()` in src/services/ctiApi.js is called from nowhere in src/, leaving only the raw `POST /api/cti/screen-pop` endpoint. Verify with `grep -rn "ScreenPopModal\|NewContactIntakeModal\|screenPop(" src/`, which returns only those files' own definitions. Reported as a product gap rather than asserted. The lookup and the E.164 normalisation the scenarios turn on are asserted by tests/Unit/Service/CtiContactMatcherTest.php (testNullNumberReturnsEmpty, testMissingRegisterReturnsEmpty) and tests/Unit/Service/PhoneNormaliserTest.php (testNationalLeadingZeroBecomesE164, testE164PassesThrough).
+@e2e exclude every scenario here starts with an inbound webhook delivered by a telephony platform, and the CI instance provisions none: tests/e2e/ci-seed.sh installs only pipelinq + openregister. The agent-facing side is the incoming-call card of REQ-CTI-012, covered by tests/vitest/incomingCallCard.spec.js. The lookup and the E.164 normalisation are asserted by tests/Unit/Service/CtiContactMatcherTest.php and tests/Unit/Service/PhoneNormaliserTest.php.
 
-The system MUST automatically navigate the agent's browser tab to the caller's CRM record when an inbound call is answered.
+The system MUST look the caller of an inbound call up by number and offer the
+agent the matching record. The agent opens it from the incoming-call card
+(REQ-CTI-012); the browser does not navigate by itself, because board
+PqIncomingCall draws a card the agent acts on.
 
 **Feature tier**: MVP
 
-#### Scenario: Single contact match navigates to customer 360 view
+#### Scenario: Single contact match is offered on the incoming-call card
 
 - GIVEN a call arrives on the agent's extension from phone number `+31612345678`
 - AND exactly one contact exists in the database with this phone number (after E.164 normalisation)
-- WHEN the telephony platform sends a `answered` webhook to pipelinq
+- WHEN the telephony platform sends a `ringing` or `answered` webhook to pipelinq
 - AND screen-pop is enabled in `cti_adapter_config.screen_pop_enabled = true`
-- THEN pipelinq calls `POST /api/cti/screen-pop` with the caller's phone number
-- AND within 500ms + `screen_pop_delay_ms` (default 0), the agent's browser navigates to `/customer-360/contact/{contactId}` for that contact's customer-360 view
-- AND the contactmoment is created and linked to the contact (see REQ-CTI-003)
+- THEN the agent's card calls `POST /api/cti/screen-pop` with the caller's phone number
+- AND the card names that contact with a button that opens their page
+- AND the contactmoment is created and, once the agent opens the contact, linked to it (see REQ-CTI-003)
 
 #### Scenario: Multiple contact matches show chooser modal
 
 - GIVEN a call arrives with phone number `+31612345678`
-- AND 3 or more contacts exist with this number (e.g., different family members, employees of a business)
-- WHEN the `answered` webhook triggers screen-pop lookup
+- AND two or more contacts exist with this number (e.g., different family members, employees of a business)
+- WHEN the agent clicks Choose contact on the card
 - THEN the system displays a modal in the agent's browser with the top 3 matches (ordered by most-recent-interaction first)
-- AND each match shows: Contact name, associated client name, last interaction date
+- AND each match shows: Contact name, associated client name, type
 - AND a "New contact" button at the bottom allows the agent to create a new contact instead
-- AND the agent MUST click one option to proceed; the contactmoment is created in `pending` state pending the agent's selection
 
 #### Scenario: No contact match shows new contact intake form
 
 - GIVEN a call arrives with phone number `+31612345678`
 - AND NO contacts exist with this number after normalisation
-- WHEN the `answered` webhook triggers screen-pop lookup
-- THEN the system displays a new contact intake form pre-filled with:
-  - Phone number: `+31612345678` (the caller's E.164 normalised number)
-  - An empty "Name" field for the agent to enter
-  - Optional "Company" dropdown (existing clients)
-  - Optional "Email" field
-  - A "Create & continue" button
-- AND on submission, a new contact is created and the agent is routed to its customer 360 view
+- WHEN the agent clicks New contact on the card
+- THEN the system displays a new contact intake form pre-filled with the caller's E.164 normalised number
+- AND on submission, a new contact is created and the agent is routed to its page
 - AND the contactmoment is linked to the newly created contact
 
 #### Scenario: Screen-pop delay allows agent to hear greeting
 
 - GIVEN the org has configured `cti_adapter_config.screen_pop_delay_ms = 2000`
-- WHEN a call arrives and is answered
-- THEN the system WAITS 2000ms before navigating the agent's browser to the contact view
-- AND this delay allows the agent to hear the initial greeting (e.g., "Thank you for calling") before the screen transitions
-- AND the contactmoment is still created immediately (delay affects only the screen-pop navigation)
+- WHEN a call arrives
+- THEN the card shows 2000ms after the browser learned of the call
+- AND the contactmoment is still created immediately (the delay affects only the card)
 
 #### Scenario: Screen-pop with normalisation handles number formats
 
@@ -66,7 +64,13 @@ The system MUST automatically navigate the agent's browser tab to the caller's C
 - AND the lookup matches against normalised stored numbers
 - AND the original raw number `0612345678` is preserved in `contactmoment.channelMetadata.raw_inbound_number` for forensics
 
----
+#### Scenario: Single contact match navigates to customer 360 view
+
+- GIVEN the incoming-call card names the one contact that matches `+31612345678`
+- WHEN the agent clicks the button that opens that contact
+- THEN the agent's browser navigates to `/customer-360/contact/{contactId}` for that contact's customer-360 view
+- AND the browser does not navigate before the agent clicks
+- AND the contactmoment is linked to the contact (see REQ-CTI-003)
 
 ### Requirement: Number Normalisation for Matching (REQ-CTI-002)
 
@@ -111,7 +115,7 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 
 ### Requirement: Click-to-Dial Outbound (REQ-CTI-003)
 
-@e2e exclude the phone icon these scenarios hang on has no entry point: src/components/CtiClickToDialButton.vue is imported and registered by NO other component, page or manifest entry in src/ (the remaining `click-to-dial` mentions in src/ are the API client src/services/ctiApi.js, the admin toggle in src/views/settings/CtiSettings.vue and a doc comment in src/views/settings/CtiPage.vue — none of them a render site), so no contact / deal / customer-360 / request view renders it and a browser cannot hover, click or observe a disabled state anywhere. Reported as a product gap rather than asserted. Behind the missing button, origination is an outbound call to a PBX the CI instance does not provision; the adapter dispatch it would take is asserted by tests/Unit/Service/CtiAdapterRegistryTest.php (testBuiltInsRegistered, testGetThrowsForUnknown, testCustomAdapterCanBeRegistered).
+@e2e exclude origination is an outbound call to a PBX the CI instance does not provision, and the phone icon only shows for an agent with a configured platform and an extension reported in `ctiAgentPresence`. The icon is `src/components/CtiClickToDialButton.vue`, mounted beside the phone number of the client contact strip (`ContactLinks`) and on each phone row of the Channels tab (`ContactChannelsSection`), and asserted by tests/vitest/clickToDialBesidePhone.spec.js; the line it reads is asserted by tests/Unit/Service/Cti/DialLineReaderTest.php, and the adapter dispatch by tests/Unit/Service/CtiAdapterRegistryTest.php (testBuiltInsRegistered, testGetThrowsForUnknown, testCustomAdapterCanBeRegistered).
 
 Phone number fields throughout Pipelinq MUST support one-click call initiation.
 
@@ -537,3 +541,106 @@ event log. The legacy standalone routes MUST remain reachable for deep links.
 - WHEN the link is followed
 - THEN the CTI event-log view MUST render
 
+### Requirement: The agent chooses the escalation queue at wrap-up
+
+The configured escalation queues (app config `cti_escalation_queues`, each `{ id, label, groupId }`) MUST be listed by `GET /api/cti/escalation-queues` and offered in the wrap-up dialog when the outcome is Escalated. A disposition with outcome `escalated` and a `queue` MUST create the follow-up task assigned to that queue's group (`assigneeGroupId`). An unknown `queue` MUST be rejected with 400. Without a `queue`, the first configured queue MUST be used.
+
+#### Scenario: The chosen queue receives the follow-up
+- GIVEN the queues "Vergunningen, tweede lijn" (group `zuiddrecht-tweede-lijn-vergunningen`) and "Belastingen, tweede lijn"
+- WHEN an agent closes a call as Escalated and chooses "Vergunningen, tweede lijn"
+- THEN a `followUpTask` is created with `assigneeGroupId` `zuiddrecht-tweede-lijn-vergunningen`
+
+#### Scenario: An unknown queue is refused
+- GIVEN the same queues
+- WHEN a disposition arrives with outcome `escalated` and queue `nope`
+- THEN the endpoint answers 400 and creates no task
+
+#### Scenario: The dialog lists the queues
+- GIVEN the queues above
+- WHEN the wrap-up dialog opens and the agent picks Escalated
+- THEN "Escalatiewachtrij (optioneel)" lists both queues by label
+
+### Requirement: The incoming-call card opens the screen pop (REQ-CTI-012)
+
+While an inbound call is open on an agent's own line, pipelinq SHALL show that
+agent an incoming-call card on every pipelinq page. The card SHALL look the
+caller up with the screen pop by the number of the call. It SHALL open the
+matched record, the chooser for several matches, or the new-contact form. On an
+install without a telephony platform the card SHALL show nothing, ask nothing
+and report no error: the settings answer the page carries SHALL say that no
+screen pop can be on (`screenPopPossible: false`), so the card does not ask the
+server.
+
+#### Scenario: An install without telephony shows no card
+
+- GIVEN no telephony platform is configured
+- WHEN an agent opens pipelinq
+- THEN no incoming-call card shows
+- AND the settings answer the page carries says `screenPopPossible: false`
+- AND `GET /api/cti/incoming-call` is not asked
+- AND no error shows
+
+#### Scenario: One match is named on the card and opens on a click
+
+- GIVEN a call from 06 12 34 56 78 rings on agent Noor's line through queue Vergunningen
+- AND exactly one client, Sanne de Vries, has that number
+- WHEN Noor has pipelinq open
+- THEN the card shows Incoming call, the number, the queue, the line and the seconds since the call started
+- AND it names Sanne de Vries
+- WHEN Noor clicks Answer and open
+- THEN the page of Sanne de Vries opens
+- AND the call's contact moment carries Sanne de Vries as its client
+- @e2e exclude needs a `ringing` webhook from a telephony platform, which the CI instance does not have; covered by `tests/vitest/incomingCallCard.spec.js` ("a call with one match") and `tests/Unit/Service/Cti/IncomingCallFinderTest.php`
+
+#### Scenario: One match shows what is open, the last contact and what waits
+
+- GIVEN a call rings on agent Noor's line and exactly one client, Sanne de Vries, has the number
+- AND Sanne has two open requests and one open complaint, of which one waits for her answer, and was last in contact on 1 October
+- WHEN the card shows
+- THEN under her name it shows Open 3, Last contact 1 October and Waiting 1
+- AND contact moments are not counted as open
+- AND when Noor may not read Sanne's summary, the card shows no facts and still names her
+- @e2e exclude needs a `ringing` webhook from a telephony platform; covered by `tests/vitest/incomingCallCard.spec.js` ("the three facts under one match") and `tests/Unit/Service/Customer360SummaryServiceTest.php`
+
+#### Scenario: Several matches open the chooser
+
+- GIVEN a call from a number that two contacts share
+- WHEN the card shows
+- THEN it says how many contacts were found on the number
+- WHEN the agent clicks Choose contact
+- THEN the chooser lists the matches, each with a Select button, and offers New contact
+- WHEN the agent selects one
+- THEN that record opens and the call's contact moment is linked to it
+- @e2e exclude needs a `ringing` webhook from a telephony platform; covered by `tests/vitest/incomingCallCard.spec.js` ("a call with several matches")
+
+#### Scenario: An unknown number offers a new contact
+
+- GIVEN a call from a number no client or contact has
+- WHEN the card shows
+- THEN it says no client was found on this number and offers New contact
+- WHEN the agent fills in a name and saves
+- THEN the contact is stored with the caller's number, the call's contact moment is linked to it, and its page opens
+- @e2e exclude needs a `ringing` webhook from a telephony platform; covered by `tests/vitest/incomingCallCard.spec.js` ("a call from an unknown number")
+
+#### Scenario: Not this client
+
+- GIVEN the card names one match
+- WHEN the agent clicks Not this client
+- THEN the card drops the match and offers New contact
+- AND nothing is linked to the call's contact moment
+- @e2e exclude needs a `ringing` webhook from a telephony platform; covered by `tests/vitest/incomingCallCard.spec.js`
+
+#### Scenario: An agent only sees a call on their own line
+
+- GIVEN a call rings on the line of agent Noor
+- WHEN agent Daan has pipelinq open
+- THEN Daan sees no card
+- @e2e exclude a server rule with no screen of its own: the endpoint reads the uid from the session and the finder checks the assignee again on every row; covered by `IncomingCallControllerTest::testTheSignedInAgentIsAskedAbout` and `IncomingCallFinderTest::testEndedStaleAndForeignCallsAreNotIncoming`
+
+#### Scenario: The card goes when the call ends or the agent closes it
+
+- GIVEN the card shows for a call
+- WHEN the call ends, or the agent clicks Close
+- THEN the card is gone
+- AND the next call shows a card again
+- @e2e exclude needs a `ringing` and an `ended` webhook from a telephony platform; covered by `tests/vitest/incomingCallCard.spec.js`

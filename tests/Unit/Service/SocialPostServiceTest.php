@@ -415,6 +415,37 @@ class SocialPostServiceTest extends TestCase {
 	}
 
 	/**
+	 * Only a post waiting for approval can be decided on: a draft or a
+	 * scheduled post is refused unchanged, a missing post is not found, and
+	 * an earlier approval list is kept and appended to.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAPostWaitingForApprovalCanBeDecided(): void {
+		foreach ([SocialPostService::STATUS_DRAFT, SocialPostService::STATUS_SCHEDULED] as $status) {
+			$postId = $this->seedPost(['accountIds' => ['acc-m'], 'status' => $status]);
+
+			$this->assertSame(['error' => 'This post is not waiting for approval.'], $this->service()->approve(postId: $postId, uid: 'marieke'));
+			$this->assertSame(['error' => 'This post is not waiting for approval.'], $this->service()->reject(postId: $postId, uid: 'marieke'));
+			$this->assertSame($status, $this->store->find(SocialPostService::SCHEMA, $postId)['status']);
+			$this->assertSame([], ($this->store->find(SocialPostService::SCHEMA, $postId)['approvals'] ?? []));
+		}
+
+		$this->assertSame(['error' => 'That post does not exist.'], $this->service()->approve(postId: 'no-such-post', uid: 'marieke'));
+
+		$postId = $this->seedPost([
+			'accountIds' => ['acc-m'],
+			'status' => SocialPostService::STATUS_APPROVAL,
+			'approvals' => [['userId' => 'ruben', 'decision' => 'rejected']],
+		]);
+		$result = $this->service()->approve(postId: $postId, uid: 'marieke', note: 'Nu wel');
+		$this->assertCount(2, $result['post']['approvals']);
+		$this->assertSame('ruben', $result['post']['approvals'][0]['userId']);
+		$this->assertSame('Nu wel', $result['post']['approvals'][1]['note']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/', $result['post']['approvals'][1]['decidedAt']);
+	}
+
+	/**
 	 * An unapproved post is never published, whatever its schedule says.
 	 *
 	 * @return void
@@ -743,6 +774,48 @@ class SocialPostServiceTest extends TestCase {
 	}
 
 	/**
+	 * A post naming an account that no longer exists records a typed refusal
+	 * without a network and without calling any adapter.
+	 *
+	 * @return void
+	 */
+	public function testAVanishedAccountIsRecordedAsNotConfigured(): void {
+		$postId = $this->seedPost([
+			'accountIds' => ['acc-gone'],
+			'status' => SocialPostService::STATUS_SCHEDULED,
+		]);
+
+		$this->service()->publishPost(postId: $postId);
+
+		$row = $this->publications->forPost(postId: $postId)[0];
+		$this->assertSame(SocialPublicationStore::FAILED, $row['status']);
+		$this->assertSame(SocialGatewayResult::NOT_CONFIGURED, $row['failureCode']);
+		$this->assertSame('This post names an account that no longer exists.', $row['failureReason']);
+		$this->assertSame('', $row['network']);
+		$this->assertSame('acc-gone', $row['accountId']);
+		$this->assertSame([], $this->requests);
+	}
+
+	/**
+	 * An unconfigured network's refusal names the network.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredNetworkRefusalNamesTheNetwork(): void {
+		$this->seedAccount(id: 'acc-t', network: 'threads');
+		$postId = $this->seedPost([
+			'accountIds' => ['acc-t'],
+			'status' => SocialPostService::STATUS_SCHEDULED,
+		]);
+
+		$this->service()->publishPost(postId: $postId);
+
+		$row = $this->publications->forPost(postId: $postId)[0];
+		$this->assertSame('Pipelinq cannot publish to threads yet.', $row['failureReason']);
+		$this->assertSame('threads', $row['network']);
+	}
+
+	/**
 	 * A share-mode account never reaches an adapter at all: it goes down the
 	 * advocacy path instead.
 	 *
@@ -806,4 +879,232 @@ class SocialPostServiceTest extends TestCase {
 		$this->assertTrue($result['post']['agentAuthored']);
 		$this->assertSame('marketing-agent', $result['post']['agentAuthoredBy']);
 	}
-}//end class
+
+	/**
+	 * Swap in a store that refuses every save to one schema.
+	 *
+	 * @param string $schema The schema whose saves fail.
+	 *
+	 * @return void
+	 */
+	private function refuseSavesTo(string $schema): void {
+		$store = new class(
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(IAppConfig::class),
+			$this->createMock(LoggerInterface::class),
+		) extends InMemoryObjectStore {
+			/**
+			 * The schema whose saves fail.
+			 *
+			 * @var string
+			 */
+			public string $refused = '';
+
+			/**
+			 * Save, or refuse.
+			 *
+			 * @param string               $schemaSlug The schema.
+			 * @param array<string, mixed> $payload    The row.
+			 * @param string|null          $id         The id.
+			 *
+			 * @return array<string, mixed>|null The row, or null.
+			 */
+			public function save(string $schemaSlug, array $payload, ?string $id = null): ?array {
+				if ($schemaSlug === $this->refused) {
+					return null;
+				}
+
+				return parent::save($schemaSlug, $payload, $id);
+			}
+		};
+		$store->refused = $schema;
+		$this->store = $store;
+		$this->accounts = $this->accountsService();
+		$this->publications = new SocialPublicationStore($this->store);
+	}
+
+	/**
+	 * The posts are listed, all of them or one status.
+	 *
+	 * @return void
+	 */
+	public function testThePostsAreListedByStatus(): void {
+		$this->seedPost();
+		$this->store->seed(schemaSlug: SocialPostService::SCHEMA, id: 'post-2', payload: ['body' => 'Later', 'status' => SocialPostService::STATUS_SCHEDULED]);
+
+		$this->assertCount(2, $this->service()->listPosts()['data']);
+		$scheduled = $this->service()->listPosts(status: SocialPostService::STATUS_SCHEDULED)['data'];
+		$this->assertCount(1, $scheduled);
+		$this->assertSame('Later', array_values($scheduled)[0]['body']);
+	}
+
+	/**
+	 * A post without a body is refused.
+	 *
+	 * @return void
+	 */
+	public function testAPostWithoutABodyIsRefused(): void {
+		$this->assertSame(
+			['error' => 'A post needs something to say.'],
+			$this->service()->createPost(payload: ['body' => '   '], uid: 'ruben'),
+		);
+		$this->assertSame([], ($this->store->rows[SocialPostService::SCHEMA] ?? []));
+	}
+
+	/**
+	 * A draft is edited, and the editor takes authorship from an agent.
+	 *
+	 * @return void
+	 */
+	public function testEditingAnAgentDraftTakesItsAuthorship(): void {
+		$postId = $this->seedPost(['agentAuthored' => true, 'agentAuthoredBy' => 'copywriter', 'createdBy' => 'agent']);
+
+		$result = $this->service()->updatePost(postId: $postId, payload: ['body' => 'Nieuwe tekst'], uid: 'marieke');
+
+		$this->assertSame('Nieuwe tekst', $result['post']['body']);
+		$this->assertFalse($result['post']['agentAuthored']);
+		$this->assertSame('', $result['post']['agentAuthoredBy']);
+		$this->assertSame('marieke', $result['post']['createdBy']);
+		$this->assertSame('Nieuwe tekst', $this->store->find(SocialPostService::SCHEMA, $postId)['body']);
+	}
+
+	/**
+	 * Only an existing draft is edited.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnExistingDraftIsEdited(): void {
+		$this->assertSame(['error' => 'That post does not exist.'], $this->service()->updatePost(postId: 'nope', payload: ['body' => 'x'], uid: 'ruben'));
+
+		$postId = $this->seedPost(['status' => SocialPostService::STATUS_SCHEDULED]);
+		$this->assertSame(
+			['error' => 'Only a draft can be edited. Return this post to draft first.'],
+			$this->service()->updatePost(postId: $postId, payload: ['body' => 'x'], uid: 'ruben'),
+		);
+		$this->assertSame('OpenRegister 3.0 is uit.', $this->store->find(SocialPostService::SCHEMA, $postId)['body']);
+	}
+
+	/**
+	 * Media that is not a list resolves to none.
+	 *
+	 * @return void
+	 */
+	public function testMediaThatIsNotAListResolvesToNone(): void {
+		$resolved = $this->service()->resolveVariant(post: ['body' => 'b', 'media' => 'picture.jpg'], network: 'mastodon');
+
+		$this->assertSame(['body' => 'b', 'link' => '', 'media' => []], $resolved);
+	}
+
+	/**
+	 * A draft that fits every network goes up for approval; unknown networks are skipped.
+	 *
+	 * @return void
+	 */
+	public function testADraftThatFitsGoesUpForApproval(): void {
+		$this->seedAccount(id: 'acc-m', network: 'mastodon');
+		$this->seedAccount(id: 'acc-b', network: 'bluesky');
+		$this->seedAccount(id: 'acc-m2', network: 'mastodon');
+		$postId = $this->seedPost(['accountIds' => ['acc-m', 'acc-b', 'acc-m2', 'acc-gone']]);
+
+		$result = $this->service()->submitForApproval(postId: $postId);
+
+		$this->assertSame(SocialPostService::STATUS_APPROVAL, $result['post']['status']);
+		$this->assertSame(SocialPostService::STATUS_APPROVAL, $this->store->find(SocialPostService::SCHEMA, $postId)['status']);
+	}
+
+	/**
+	 * Only an existing draft is submitted; accountIds that are no list name no network.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnExistingDraftIsSubmitted(): void {
+		$this->assertSame(['error' => 'That post does not exist.'], $this->service()->submitForApproval(postId: 'nope'));
+
+		$postId = $this->seedPost(['status' => SocialPostService::STATUS_APPROVAL]);
+		$this->assertSame(['error' => 'Only a draft can be submitted for approval.'], $this->service()->submitForApproval(postId: $postId));
+
+		$this->seedPost(['accountIds' => 'acc-m']);
+		$this->assertSame(
+			['error' => 'Pick at least one account for this post to go to.'],
+			$this->service()->submitForApproval(postId: $postId),
+		);
+		$this->assertSame([], $this->service()->overlongVariants(post: ['accountIds' => 'acc-m']));
+	}
+
+	/**
+	 * Publishing needs an existing, approved post; accountIds that are no list publish nowhere.
+	 *
+	 * @return void
+	 */
+	public function testPublishingNeedsAnExistingApprovedPost(): void {
+		$this->assertSame(['error' => 'That post does not exist.'], $this->service()->publishPost(postId: 'nope'));
+
+		$postId = $this->seedPost();
+		$this->assertSame(['error' => 'Only an approved post is published.'], $this->service()->publishPost(postId: $postId));
+
+		$this->seedPost(['status' => SocialPostService::STATUS_SCHEDULED, 'accountIds' => 'acc-m']);
+		$result = $this->service()->publishPost(postId: $postId);
+		$this->assertSame([], $result['publications']);
+		$this->assertSame([], $this->requests);
+	}
+
+	/**
+	 * A retry is refused for an unknown publication, a vanished account, a stranger and a vanished post.
+	 *
+	 * @return void
+	 */
+	public function testARetryIsRefusedWithoutItsPublicationAccountRightsOrPost(): void {
+		$service = $this->service();
+		$this->assertSame(['error' => 'That publication does not exist.'], $service->retryPublication(publicationId: 'nope', uid: 'ruben'));
+
+		$this->store->seed(schemaSlug: SocialPublicationStore::SCHEMA, id: 'pub-1', payload: ['postId' => 'post-gone', 'accountId' => 'acc-gone', 'failureCode' => SocialGatewayResult::RETRYABLE[0]]);
+		$this->assertSame(['error' => 'That publication has no account.'], $service->retryPublication(publicationId: 'pub-1', uid: 'ruben'));
+
+		$this->seedAccount(id: 'acc-gone', network: 'mastodon');
+		$this->assertSame(['error' => 'You may not publish to this account.'], $service->retryPublication(publicationId: 'pub-1', uid: 'stranger'));
+		$this->assertSame(['error' => 'That publication has no post.'], $service->retryPublication(publicationId: 'pub-1', uid: 'ruben'));
+		$this->assertSame([], $this->requests);
+	}
+
+	/**
+	 * A publication row that cannot be written publishes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAPublicationThatCannotBeWrittenPublishesNothing(): void {
+		$this->refuseSavesTo(schema: SocialPublicationStore::SCHEMA);
+		$this->seedAccount(id: 'acc-m', network: 'mastodon');
+		$postId = $this->seedPost(['accountIds' => ['acc-m'], 'status' => SocialPostService::STATUS_SCHEDULED]);
+
+		$result = $this->service()->publishPost(postId: $postId);
+
+		$this->assertSame([], $result['publications']);
+		$this->assertSame([], $this->requests);
+	}
+
+	/**
+	 * A decision that cannot be saved is reported.
+	 *
+	 * @return void
+	 */
+	public function testADecisionThatCannotBeSavedIsReported(): void {
+		$this->refuseSavesTo(schema: SocialPostService::SCHEMA);
+		$postId = $this->seedPost(['status' => SocialPostService::STATUS_APPROVAL]);
+
+		$this->assertSame(['error' => 'The decision could not be saved.'], $this->service()->approve(postId: $postId, uid: 'marieke'));
+	}
+
+	/**
+	 * A campaign whose utm value slugs to nothing leaves the link undecorated.
+	 *
+	 * @return void
+	 */
+	public function testACampaignThatSlugsToNothingLeavesTheLinkAlone(): void {
+		$this->seedAccount(id: 'acc-m', network: 'mastodon');
+		$postId = $this->seedPost(['accountIds' => ['acc-m'], 'status' => SocialPostService::STATUS_SCHEDULED, 'campaignId' => '!!!']);
+
+		$this->service()->publishPost(postId: $postId);
+
+		$this->assertSame('https://conduction.nl/nieuws/or3', $this->requests['mastodon']->link);
+	}
+}

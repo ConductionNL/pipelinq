@@ -392,6 +392,57 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 
 `@e2e exclude` policy immutability is the ABSENCE of a recompute — `SlaObjectUpdatedListener` never calls `resolvePolicyForObject()` (grep: 0 occurrences in that file) — and observing it needs an in-flight object carrying an `slaStatus` snapshot, which no tracked object has (measured live: 0 of 86 seeded tickets). Snapshot construction asserted by `tests/Unit/Service/SlaEngineServiceTest.php` (`testInitialiseStatusAddsTargets`).
 
+### Requirement: An admin keeps the closing days on the admin page
+
+The admin page's Algemeen tab SHALL show a Feestdagenkalender section (board PqAdmin) with the instance's default holiday calendar (`sla_default_holiday_calendar`: the Dutch national calendar or none), the holidays and closing days of the coming twelve months, each marked national or own, and a way to add and remove own closing days. An own closing day SHALL be stored in `sla_tenant_holiday_overrides` under the key `*`, and every holiday calendar except `none` SHALL skip it, as it skips the weekend. A national holiday SHALL NOT be removable there. The list SHALL be read from `GET /api/settings/holidays`, which only an admin of the app may call.
+
+#### Scenario: An own closing day is skipped by every calendar
+- **GIVEN** an admin adds the closing day "Zuiddrechtse Dag" on 14 May 2027
+- **WHEN** a deadline under a policy with `holidayCalendar: nl-feestdagen-rijksoverheid` or `be-feestdagen` would fall on that day
+- **THEN** the day MUST be skipped
+- **AND** a policy with `holidayCalendar: none` MUST NOT skip it
+
+#### Scenario: The coming days are listed with their kind
+- **GIVEN** the default calendar is the Dutch national calendar and one own closing day is set
+- **WHEN** the admin opens the Algemeen tab
+- **THEN** the section MUST list the coming twelve months' national holidays by name, marked national, and the own day, marked own, in date order
+- **AND** only the own day MUST offer Verwijderen
+
+#### Scenario: Choosing no national calendar
+- **WHEN** the admin sets Nationale kalender to Geen
+- **THEN** `sla_default_holiday_calendar` MUST be `none` and the list MUST show only the own closing days
+
+### Requirement: A policy keeps the history of its changes
+
+Every create or update of an SLA policy through `POST /api/sla/policies` or `PUT /api/sla/policies/{id}` SHALL append one entry to the policy's `history` property: `at` (ISO 8601), `actor` (user id), `actorName` (display name), `justification` and `changes`, a list of what changed: the name (`field: name`), each target duration by its kind (`field: <kind>`, with `from` and `to`), and each escalation step added or removed (`field: escalation`, with `to` or `from` the step's notify and triggerAt). The server SHALL write the entry; a `history` the client sends SHALL NOT be stored. The policy's `justification` keeps the reason of the latest save, as before. Only the newest 50 entries SHALL be kept.
+
+#### Scenario: An update records what changed and why
+- **GIVEN** policy "Standaard" has a resolution target of `PT40H`
+- **WHEN** Anouk Bakker saves it with a resolution target of `PT32H` and justification "Nieuwe servicenormen"
+- **THEN** the saved policy's newest history entry MUST hold actor and display name of Anouk Bakker, the justification, and the change `{field: resolution, from: PT40H, to: PT32H}`
+
+#### Scenario: A client cannot write the history
+- **WHEN** a save request carries its own `history` list
+- **THEN** the saved history MUST be the previous history plus the one entry the server wrote
+
+### Requirement: An admin keeps the SLA policies on the admin page
+
+The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), between Schattingsschalen and Feestdagenkalender, listing the active policies with name, reaction time (the first-response target, else the acknowledgement target), resolution time and escalation chain in words: a duration under a business-hours calendar in working hours or days, otherwise in hours, days or weeks; an escalation step as who is told and at which share of the target ("teamleider bij 80%"). Bewerken SHALL open a form for the reaction and resolution time that names the change before it is saved ("Je wijzigt Standaard: oplossing van 40 naar 32 werkuren.") and SHALL NOT save without a reason ("Een reden is verplicht om het SLA-beleid te wijzigen"). The section SHALL list the history of all policies below the table, newest first, as date, who, policy and change, and the reason.
+
+#### Scenario: The policies are listed in words
+- **GIVEN** policy "Urgent" has a first-response target `PT1H` and a resolution target `PT8H` on business hours, and escalation steps team-lead at 0.5 and manager at 0.8
+- **WHEN** the admin opens the Algemeen tab
+- **THEN** the row MUST read Urgent, 1 werkuur, 8 werkuren, teamleider bij 50%, manager bij 80%
+
+#### Scenario: A reason is required to save
+- **GIVEN** the admin changed the resolution time of "Standaard" from 40 to 32 hours
+- **WHEN** they press Opslaan without a reason
+- **THEN** nothing MUST be sent and the form MUST say "Een reden is verplicht om het SLA-beleid te wijzigen"
+
+#### Scenario: A saved change shows in the history
+- **WHEN** the admin saves the change with a reason
+- **THEN** the history MUST show, first, today's date, the admin's name, "Standaard: oplossing van 40 naar 32 werkuren" and the reason
+
 ### Requirement: Holiday calendar pluggability
 
 The set of recognised holiday calendars MUST be configurable without code change, sourced from a JSON file shipped per locale and overridable per-tenant via OpenRegister.
@@ -420,3 +471,20 @@ The set of recognised holiday calendars MUST be configurable without code change
 
 ---
 
+
+---
+
+### Requirement: New request names the term the kind gets (REQ-RTN-001)
+
+The system MUST answer `GET /api/sla/term?type=<kind>` for CRM staff with the SLA policy a new ticket of that kind would match now and the due instant of its answer target (resolution, else first response, else acknowledgement), computed as the engine computes a new ticket's deadlines, or `term: null` when the kind is not tracked by policy or no policy matches. New request MUST show that term in words under the form, with working days on a business calendar and the due day, and MUST read it again when the kind changes. Without a term, New request MUST keep its general sentence.
+
+#### Scenario: New request names a request's term
+
+- **GIVEN** an active SLA policy for requests whose resolution target is two business days
+- **WHEN** an agent opens New request with the kind Request
+- **THEN** the note under the form says the request is answered within 2 working days and names the due day
+
+#### Scenario: A kind without a policy term
+
+- **WHEN** the agent switches the kind to Complaint
+- **THEN** the note says in general that the deadline follows from the kind of ticket and its service level

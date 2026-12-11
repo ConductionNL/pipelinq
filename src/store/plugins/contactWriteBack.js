@@ -11,7 +11,7 @@
  * next sync from Contacts puts the old value back. Best-effort, like every
  * write-back: the record is already saved when this runs.
  *
- * @spec openspec/changes/pipelinq-audit-admin-forms-pos/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
+ * @spec openspec/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
  */
 
 import { writeBack } from '../../services/contactSyncApi.js'
@@ -25,13 +25,34 @@ const IDENTITY_FIELDS = ['name', 'email', 'phone']
  * @param {string} type The object type.
  * @param {object} data The saved payload.
  * @return {boolean} True when the contact needs the change too.
- * @spec openspec/changes/pipelinq-audit-admin-forms-pos/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
+ * @spec openspec/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
  */
 export function needsWriteBack(type, data) {
-	if (!PARTY_TYPES.includes(type) || !data || !data.id) {
+	if (partyType(type) === null || !data || !data.id) {
 		return false
 	}
 	return IDENTITY_FIELDS.some((field) => field in data)
+}
+
+/**
+ * The party type a store type names, or null for any other type.
+ *
+ * Pipelinq's own store keys a type by its bare name (`client`). The manifest
+ * detail page saves through the library's default store, which keys it as
+ * `<register>-<schema>` (`pipelinq-client`), so the client Edit dialog never
+ * reached the write-back (round3-review-points, review point 1).
+ *
+ * @param {string} type The store's object type.
+ * @return {string|null} `client`, `contact`, or null.
+ * @spec openspec/specs/client-forms/spec.md
+ */
+export function partyType(type) {
+	const name = String(type || '')
+	if (PARTY_TYPES.includes(name)) {
+		return name
+	}
+	const prefixed = PARTY_TYPES.find((party) => name === `pipelinq-${party}`)
+	return prefixed || null
 }
 
 /**
@@ -39,7 +60,7 @@ export function needsWriteBack(type, data) {
  *
  * @param {(type: string, id: string) => Promise<string|null>} [write] The write-back call (injectable for tests).
  * @return {{name: string, setup: (store: object) => void}} The plugin.
- * @spec openspec/changes/pipelinq-audit-admin-forms-pos/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
+ * @spec openspec/specs/client-forms/spec.md#requirement-client-edit-asks-for-name-and-email
  */
 export function contactWriteBackPlugin(write = writeBack) {
 	return {
@@ -59,7 +80,7 @@ export function contactWriteBackPlugin(write = writeBack) {
 				}
 				after((saved) => {
 					if (saved) {
-						write(args[0], String(args[1].id))
+						write(partyType(args[0]), String(args[1].id))
 					}
 				})
 			}, true)

@@ -28,7 +28,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/erase-on-soft-delete/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
+ * @spec openspec/specs/consent-in-integriq/spec.md#requirement-a-soft-delete-erases-the-contact-in-integriq-req-cii-008
  */
 
 declare(strict_types=1);
@@ -195,4 +195,16 @@ class ContactErasedOnSoftDeleteTest extends TestCase {
 
 		self::assertCount(1, $this->integriq->changeEvents);
 	}//end testAnUpdateWithoutAnOldObjectStillErasesWhenTheNewOneIsTrashed()
+
+
+	/**
+	 * Any other event erases nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventErasesNothing(): void {
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->integriq->changeEvents);
+	}//end testAnotherEventErasesNothing()
 }//end class

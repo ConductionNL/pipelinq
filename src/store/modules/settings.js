@@ -1,5 +1,53 @@
+import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
+
+/**
+ * Send one request to the settings endpoint and read its JSON answer; a
+ * refused request throws `Failed to <action> settings: <status text>`.
+ *
+ * @param {{method: string, body?: string}} init The method, and the body to send.
+ * @param {string} action What the request does, for the refusal: `fetch` or `save`.
+ * @return {Promise<object>} The answer.
+ */
+async function settingsRequest(init, action) {
+	const response = await fetch(generateUrl('/apps/pipelinq/api/settings'), {
+		...init,
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: OC.requestToken,
+			'OCS-APIREQUEST': 'true',
+		},
+	})
+	if (!response.ok) {
+		throw new Error(`Failed to ${action} settings: ${response.statusText}`)
+	}
+	return response.json()
+}
+
+// The app page carries the `GET /api/settings` answer as initial state
+// (`settings`, DashboardController::page). The first read takes it from there
+// instead of a round trip, so the shell mounts one request wave sooner; every
+// later read (after a save, on the settings page) asks the endpoint.
+let pageAnswerRead = false
+
+/**
+ * The settings answer the page carried, once; null when there is none or it was read already.
+ *
+ * @return {object|null} The answer.
+ */
+function takePageAnswer() {
+	if (pageAnswerRead) {
+		return null
+	}
+	pageAnswerRead = true
+	try {
+		const answer = loadState('pipelinq', 'settings', null)
+		return answer && typeof answer === 'object' && answer.config ? answer : null
+	} catch {
+		return null
+	}
+}
 
 export const useSettingsStore = defineStore('settings', {
 	state: () => ({
@@ -46,32 +94,14 @@ export const useSettingsStore = defineStore('settings', {
 	},
 	actions: {
 		/**
-		 * @spec openspec/changes/reverse-2026-05-26-fe-store/tasks.md#task-43
+		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-store/tasks.md#task-43
 		 */
 		async fetchSettings() {
 			this.loading = true
 			this.error = null
 
 			try {
-				const response = await fetch(
-					generateUrl('/apps/pipelinq/api/settings'),
-					{
-						method: 'GET',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-							'OCS-APIREQUEST': 'true',
-						},
-					},
-				)
-
-				if (!response.ok) {
-					throw new Error(
-						`Failed to fetch settings: ${response.statusText}`,
-					)
-				}
-
-				const data = await response.json()
+				const data = takePageAnswer() ?? await settingsRequest({ method: 'GET' }, 'fetch')
 				this.config = data.config || data
 				this.openRegisters = data.openRegisters ?? false
 				this.isAdmin = data.isAdmin ?? false
@@ -89,33 +119,17 @@ export const useSettingsStore = defineStore('settings', {
 
 		/**
 		 * @param {object} settingsData The settings payload to persist.
-		 * @spec openspec/changes/reverse-2026-05-26-fe-store/tasks.md#task-44
+		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-store/tasks.md#task-44
 		 */
 		async saveSettings(settingsData) {
 			this.loading = true
 			this.error = null
 
 			try {
-				const response = await fetch(
-					generateUrl('/apps/pipelinq/api/settings'),
-					{
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-							'OCS-APIREQUEST': 'true',
-						},
-						body: JSON.stringify(settingsData),
-					},
+				const data = await settingsRequest(
+					{ method: 'POST', body: JSON.stringify(settingsData) },
+					'save',
 				)
-
-				if (!response.ok) {
-					throw new Error(
-						`Failed to save settings: ${response.statusText}`,
-					)
-				}
-
-				const data = await response.json()
 				this.config = data.config || data
 
 				return this.config

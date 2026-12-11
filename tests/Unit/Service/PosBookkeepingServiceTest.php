@@ -24,7 +24,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/pipelinq-bookkeeping-to-shillinq/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
+ * @spec openspec/specs/pipelinq-bookkeeping-to-shillinq/spec.md#REQ-PBTS-001
  */
 
 declare(strict_types=1);
@@ -33,11 +33,16 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
+use OCA\Pipelinq\Service\IntegrationDetector;
 use OCA\Pipelinq\Service\PosBookkeepingService;
+use OCP\AppFramework\OCS\OCSBadRequestException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -46,6 +51,10 @@ use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 
 /**
  * In-memory fake of the OR ObjectService.
@@ -56,6 +65,13 @@ use Psr\Log\LoggerInterface;
  * class-load time, so drift is a fatal before test 1, not a test failure.
  */
 class BookkeepingFakeObjectService extends ObjectService {
+	/**
+	 * When true, findAll() throws as an unavailable OpenRegister would.
+	 *
+	 * @var bool
+	 */
+	public bool $failFindAll = false;
+
 
 	/**
 	 * @var array<string, array<string, array<string, mixed>>>
@@ -87,15 +103,16 @@ class BookkeepingFakeObjectService extends ObjectService {
 	 */
 	public function find(
 		int|string $id,
-		?array $_extend = [],
-		bool $files = false,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectFindOptions|PublishedObjectFindOptions|null $options = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $_render = true,
-		bool $_audit = true,
+		bool $_multitenancy = true
 	): ?ObjectEntityInterface {
+		$_extend = $options?->extend ?? [];
+		$files = $options?->files ?? false;
+		$register = $options?->register;
+		$schema = $options?->schema;
+		$_render = $options?->render ?? true;
+		$_audit = $options?->audit ?? true;
 		$row = ($this->store[(string)$schema][(string)$id] ?? null);
 		if ($row === null) {
 			return null;
@@ -117,6 +134,10 @@ class BookkeepingFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parent signature.
 	 */
 	public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+		if ($this->failFindAll === true) {
+			throw new \RuntimeException('OpenRegister unavailable');
+		}
+
 		$filters = ($config['filters'] ?? []);
 		$schema = (string)($filters['schema'] ?? '');
 		return array_values($this->store[$schema] ?? []);
@@ -145,19 +166,23 @@ class BookkeepingFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Parent signature.
 	 */
 	public function saveObject(
-		array $object,
-		?array $extend = [],
-		string|int|null $register = null,
-		string|int|null $schema = null,
-		?string $uuid = null,
+		array|ObjectEntity $object,
+		ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $silent = false,
-		bool $_validation = true,
-		?array $uploadedFiles = null,
-		?IUser $currentUser = null,
-		bool $failIfExists = false,
+		bool $_multitenancy = true
 	): ObjectEntityInterface {
+		$extend = $options->extend ?? [];
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
+		$silent = $options->policy->silent ?? false;
+		$_validation = $options->policy->validation ?? true;
+		$uploadedFiles = $options->uploadedFiles;
+		$currentUser = $options->actor->currentUser;
+		$failIfExists = $options->policy->failIfExists ?? false;
+		$_unowned = $options->actor->unowned ?? false;
+		$_dedupOverride = $options->policy->dedupOverride ?? false;
+		$_owner = $options->actor->owner;
 		$schemaKey = (string)$schema;
 		$key = (string)$uuid;
 		if ($key === '') {
@@ -220,13 +245,24 @@ class BookkeepingFakeWebhookService extends WebhookService {
 	/**
 	 * Capture a dispatched CloudEvent.
 	 *
-	 * @param Event $_event The originating event.
-	 * @param string $eventName The webhook event name.
-	 * @param array<string, mixed> $payload The CloudEvent payload.
+	 * @param string|Event|null $eventName The event name (an Event here is the published positional form).
+	 * @param array<string, mixed>|string|null $payload The payload (the event name in the positional form).
+	 * @param array<string, mixed>|null $positionalPayload The payload in the positional form.
+	 * @param Event|null $_event The originating event; not read.
 	 *
 	 * @return void
 	 */
-	public function dispatchEvent(Event $_event, string $eventName, array $payload): void {
+	public function dispatchEvent(
+		string|Event|null $eventName = null,
+		array|string|null $payload = null,
+		?array $positionalPayload = null,
+		?Event $_event = null,
+	): void {
+		if ($eventName instanceof Event) {
+			$eventName = $payload;
+			$payload   = $positionalPayload;
+		}
+
 		if ($this->fail === true) {
 			throw new \RuntimeException('webhook delivery failed');
 		}
@@ -264,11 +300,24 @@ class PosBookkeepingServiceTest extends TestCase {
 	private array $emailsSent = [];
 
 	/**
+	 * When true, the mailer fails to send.
+	 *
+	 * @var bool
+	 */
+	private bool $mailFails = false;
+
+	/**
+	 * Whether the detector reports Shillinq as installed.
+	 *
+	 * @var bool
+	 */
+	private bool $shillinqInstalled = true;
+
+	/**
 	 * @var array<string, string>
 	 */
 	private array $appConfigStore = [
 		'register' => 'reg',
-		'shillinq_journal_webhook_url' => 'https://shillinq.example.org/webhook',
 		'pos_eod.alert_email' => 'accounting@example.org',
 		'pos_eod.max_retry_attempts' => '5',
 	];
@@ -332,6 +381,10 @@ class PosBookkeepingServiceTest extends TestCase {
 		$mailer->method('createMessage')->willReturn($message);
 		$mailer->method('send')->willReturnCallback(
 			function () use (&$captured): array {
+				if ($this->mailFails === true) {
+					throw new \RuntimeException('SMTP down');
+				}
+
 				$this->emailsSent[] = $captured;
 				return [];
 			}
@@ -344,8 +397,22 @@ class PosBookkeepingServiceTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			webhookService: $this->webhooks,
 			objectService: $this->objects,
+			integrations: $this->detector(),
 		);
 	}//end setUp()
+
+	/**
+	 * A detector that reports Shillinq as installed while $shillinqInstalled is true.
+	 *
+	 * @return IntegrationDetector The detector.
+	 */
+	private function detector(): IntegrationDetector {
+		$detector = $this->createMock(originalClassName: IntegrationDetector::class);
+		$detector->method('shillinq')->willReturnCallback(
+			fn (): array => ['installed' => $this->shillinqInstalled, 'url' => '']
+		);
+		return $detector;
+	}//end detector()
 
 	/**
 	 * Make a UID a Nextcloud admin (so the manager predicate passes).
@@ -536,7 +603,7 @@ class PosBookkeepingServiceTest extends TestCase {
 	 */
 	public function testUnconfiguredIntegrationLeavesPending(): void {
 		$this->asAdmin();
-		$this->appConfigStore['shillinq_journal_webhook_url'] = '';
+		$this->shillinqInstalled = false;
 		$this->seedZReport();
 
 		$result = $this->service->raiseJournalEntry('zr-1', 'boss');
@@ -587,17 +654,187 @@ class PosBookkeepingServiceTest extends TestCase {
 	}//end testMaxAttemptsBecomesFailedWithAlert()
 
 	/**
-	 * shouldDispatch only enables on a valid HTTPS webhook URL.
+	 * A failed dispatch stores why and when, so the Z-report can say
+	 * "Failed: shillinq did not respond at 23:00"; a later raise clears it.
 	 *
 	 * @return void
 	 */
-	public function testShouldDispatchRequiresHttpsUrl(): void {
-		$this->assertTrue($this->service->shouldDispatch());
+	public function testFailedDispatchStoresTheReasonAndARaiseClearsIt(): void {
+		$this->asAdmin();
+		$this->webhooks->fail = true;
+		$this->seedZReport();
 
-		$this->appConfigStore['shillinq_journal_webhook_url'] = 'http://insecure.example.org';
-		$this->assertFalse($this->service->shouldDispatch());
+		$failed = $this->service->raiseJournalEntry(zReportId: 'zr-1', userId: 'boss');
 
-		$this->appConfigStore['shillinq_journal_webhook_url'] = '';
-		$this->assertFalse($this->service->shouldDispatch());
-	}//end testShouldDispatchRequiresHttpsUrl()
+		$this->assertSame(expected: 'unreachable', actual: $failed['bookkeepingFailureReason']);
+		$this->assertNotEmpty(actual: $failed['bookkeepingFailedAt']);
+
+		$this->webhooks->fail = false;
+		$raised = $this->service->raiseJournalEntry(zReportId: 'zr-1', userId: 'boss');
+
+		$this->assertSame(expected: 'raised', actual: $raised['bookkeepingStatus']);
+		$this->assertNull(actual: $raised['bookkeepingFailureReason']);
+		$this->assertNull(actual: $raised['bookkeepingFailedAt']);
+	}//end testFailedDispatchStoresTheReasonAndARaiseClearsIt()
+
+	/**
+	 * An unconfigured integration stores that as the reason.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredIntegrationStoresTheReason(): void {
+		$this->asAdmin();
+		$this->shillinqInstalled = false;
+		$this->seedZReport();
+
+		$result = $this->service->raiseJournalEntry(zReportId: 'zr-1', userId: 'boss');
+
+		$this->assertSame(expected: 'not_configured', actual: $result['bookkeepingFailureReason']);
+	}//end testUnconfiguredIntegrationStoresTheReason()
+
+	/**
+	 * shouldDispatch follows the installed Shillinq app, with no address to type.
+	 *
+	 * @return void
+	 */
+	public function testShouldDispatchFollowsTheDetectedShillinq(): void {
+		$this->assertTrue(condition: $this->service->shouldDispatch());
+
+		$this->shillinqInstalled = false;
+		$this->assertFalse(condition: $this->service->shouldDispatch());
+	}//end testShouldDispatchFollowsTheDetectedShillinq()
+
+	/**
+	 * generateZReport refuses a date that is not YYYY-MM-DD or not a real date.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportRejectsABadDate(): void {
+		foreach (['20-05-2026', '2026-13-45'] as $bad) {
+			try {
+				$this->service->generateZReport(reportDate: $bad);
+				$this->fail('Expected a bad request for ' . $bad);
+			} catch (OCSBadRequestException $e) {
+				$this->assertStringContainsString('YYYY-MM-DD', $e->getMessage());
+			}
+		}
+
+		$this->assertSame([], $this->objects->store['posZReport_schema'] ?? []);
+	}//end testGenerateZReportRejectsABadDate()
+
+	/**
+	 * Only confirmed/settled transactions on the terminal and day with a readable stamp count.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportSkipsTransactionsOutsideItsScope(): void {
+		$this->seedTransactions();
+		$rows = [
+			'draft' => ['status' => 'draft', 'terminalId' => 'kassa-01', 'settledAt' => '2026-05-20T10:00:00+00:00'],
+			'other-till' => ['status' => 'confirmed', 'terminalId' => 'kassa-02', 'settledAt' => '2026-05-20T10:00:00+00:00'],
+			'no-stamp' => ['status' => 'confirmed', 'terminalId' => 'kassa-01'],
+			'bad-stamp' => ['status' => 'confirmed', 'terminalId' => 'kassa-01', 'confirmedAt' => 'not a date'],
+		];
+		foreach ($rows as $id => $row) {
+			$this->objects->store['posTransaction_schema'][$id] = array_merge(['id' => $id, 'total' => 1000.0], $row);
+		}
+
+		$report = $this->service->generateZReport(reportDate: '2026-05-20', terminalId: 'kassa-01');
+
+		$this->assertSame(2, $report['transactionCount']);
+		$this->assertSame(351.00, $report['total']);
+	}//end testGenerateZReportSkipsTransactionsOutsideItsScope()
+
+	/**
+	 * An unreadable transaction store makes an empty draft report.
+	 *
+	 * @return void
+	 */
+	public function testGenerateZReportOnAnUnreadableStoreIsEmpty(): void {
+		$this->seedTransactions();
+		$this->objects->failFindAll = true;
+
+		$report = $this->service->generateZReport(reportDate: '2026-05-20');
+
+		$this->assertSame(0, $report['transactionCount']);
+		$this->assertSame('draft', $report['status']);
+	}//end testGenerateZReportOnAnUnreadableStoreIsEmpty()
+
+	/**
+	 * Without a configured register the Z-report store is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRegisterIsNotFound(): void {
+		$this->appConfigStore['register'] = '';
+
+		$this->expectException(OCSNotFoundException::class);
+		$this->expectExceptionMessage('niet geconfigureerd');
+		$this->service->generateZReport(reportDate: '2026-05-20');
+	}//end testAnUnconfiguredRegisterIsNotFound()
+
+	/**
+	 * A max-attempts setting that is not a positive number falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testMaxAttemptsFallsBackToTheDefault(): void {
+		$this->appConfigStore['pos_eod.max_retry_attempts'] = ' 7 ';
+		$this->assertSame(7, $this->service->maxAttempts());
+		foreach (['abc', '0', '-3'] as $raw) {
+			$this->appConfigStore['pos_eod.max_retry_attempts'] = $raw;
+			$this->assertSame(PosBookkeepingService::DEFAULT_MAX_ATTEMPTS, $this->service->maxAttempts());
+		}
+	}//end testMaxAttemptsFallsBackToTheDefault()
+
+	/**
+	 * The settled stamp of an aggregate is the latest one, ignoring empty stamps in any position.
+	 *
+	 * @return void
+	 */
+	public function testAggregateKeepsTheLatestSettledStamp(): void {
+		$late = ['id' => 'a', 'settledAt' => '2026-05-20T15:00:00+00:00'];
+		$early = ['id' => 'b', 'settledAt' => '2026-05-20T09:00:00+00:00'];
+		$none = ['id' => 'c'];
+
+		$this->assertSame('2026-05-20T15:00:00+00:00', $this->service->aggregateTransactions(transactions: [$late, $none, $early])['settledAt']);
+		$this->assertSame('2026-05-20T15:00:00+00:00', $this->service->aggregateTransactions(transactions: [$none, $early, $late])['settledAt']);
+		$this->assertNull($this->service->aggregateTransactions(transactions: [$none])['settledAt']);
+	}//end testAggregateKeepsTheLatestSettledStamp()
+
+	/**
+	 * Reaching max attempts without an alert address fails the report but sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testMaxAttemptsWithoutAnAlertAddressSendsNothing(): void {
+		$this->appConfigStore['pos_eod.alert_email'] = '  ';
+		$this->asAdmin();
+		$this->webhooks->fail = true;
+		$this->seedZReport();
+		$this->objects->store['posZReport_schema']['zr-1']['bookkeepingAttempts'] = 4;
+
+		$result = $this->service->raiseJournalEntry('zr-1', 'boss');
+
+		$this->assertSame('failed', $result['bookkeepingStatus']);
+		$this->assertSame([], $this->emailsSent);
+	}//end testMaxAttemptsWithoutAnAlertAddressSendsNothing()
+
+	/**
+	 * A failing alert email does not stop the report from failing over.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAlertEmailIsSwallowed(): void {
+		$this->mailFails = true;
+		$this->asAdmin();
+		$this->webhooks->fail = true;
+		$this->seedZReport();
+		$this->objects->store['posZReport_schema']['zr-1']['bookkeepingAttempts'] = 4;
+
+		$result = $this->service->raiseJournalEntry('zr-1', 'boss');
+
+		$this->assertSame('failed', $result['bookkeepingStatus']);
+		$this->assertSame([], $this->emailsSent);
+	}//end testAFailingAlertEmailIsSwallowed()
 }//end class

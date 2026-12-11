@@ -14,7 +14,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/whatsapp-sms-channel-adapter/tasks.md#8.3
+ * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
 
 declare(strict_types=1);
@@ -28,12 +28,15 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ConsentService — opt-out gate, append-only history,
  * keyword detection, and GDPR erasure cascade.
  *
- * @spec openspec/changes/whatsapp-sms-channel-adapter/tasks.md#8.3
+ * @spec openspec/specs/whatsapp-sms-channel-adapter/spec.md
  */
 class ConsentServiceTest extends TestCase {
 	private ContainerInterface $container;
@@ -78,7 +81,9 @@ class ConsentServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>|null
 			 */
-			public function find(string $id, $register = null, $schema = null): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'contact') {
 					return ($this->contacts[$id] ?? null);
 				}
@@ -95,7 +100,10 @@ class ConsentServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, $register = null, $schema = null, ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				if ($uuid === null || $uuid === '') {
 					$uuid = ('row-' . (++$this->nextId));
 				}
@@ -140,7 +148,10 @@ class ConsentServiceTest extends TestCase {
 			 *
 			 * @return void
 			 */
-			public function deleteObject(string $uuid, $register = null, $schema = null): void {
+			public function deleteObject(ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): void {
+				$uuid = $deletion->uuid;
+				$register = $deletion->target->register;
+				$schema = $deletion->target->schema;
 				if (isset($this->store[$uuid]) === true) {
 					unset($this->store[$uuid]);
 					$this->deleted++;
@@ -328,7 +339,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function testAfterTheCutoverIntegriqDecides(): void {
 		$this->service->recordOptIn('contact-1', 'sms', 'webform', 'yes', 'consent');
@@ -349,7 +360,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function testBeforeTheCutoverPipelinqDecides(): void {
 		$this->integriq->seed(['address' => '+31612345678', 'state' => 'opted-out', 'scope' => 'channel', 'channel' => 'sms']);
@@ -362,7 +373,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-asks-integriq-before-every-non-exempt-message-req-cii-002
 	 */
 	public function testAfterTheCutoverAnUnansweredQuestionRefuses(): void {
 		$this->store = 'integriq';
@@ -376,7 +387,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-lateststate-is-derived-from-integriq-s-decision-req-cii-006
 	 */
 	public function testLatestStateIsDerivedFromTheDecision(): void {
 		$this->store = 'integriq';
@@ -419,7 +430,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function testAStopAfterTheCutoverGoesToIntegriqOnly(): void {
 		$this->store = 'integriq';
@@ -441,7 +452,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function testAStopFromAnUnknownNumberGoesToIntegriqByAddress(): void {
 		$this->store = 'integriq';
@@ -460,7 +471,7 @@ class ConsentServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
+	 * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-pipelinq-writes-every-wish-to-integriq-req-cii-003
 	 */
 	public function testARefusedStopIsKeptAndReplayed(): void {
 		$this->store = 'integriq';
@@ -480,4 +491,81 @@ class ConsentServiceTest extends TestCase {
 		$this->service->replayPending();
 		$this->assertCount(1, $this->integriq->rows);
 	}//end testARefusedStopIsKeptAndReplayed()
+
+	/**
+	 * Empty contact or channel answers without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testEmptyContactOrChannelShortCircuits(): void {
+		$this->assertFalse($this->service->canSendBusinessInitiated('', 'sms'));
+		$this->assertFalse($this->service->canSendBusinessInitiated('contact-1', ''));
+		$this->assertSame('unknown', $this->service->latestState('', 'sms'));
+		$this->assertSame(0, $this->service->deleteForContact(''));
+	}//end testEmptyContactOrChannelShortCircuits()
+
+	/**
+	 * Without a cutover there is nothing to replay.
+	 *
+	 * @return void
+	 */
+	public function testReplayPendingBeforeCutoverDoesNothing(): void {
+		$this->assertSame(['replayed' => 0, 'failed' => 0], $this->service->replayPending());
+		$this->assertSame([], $this->integriq->rows);
+	}//end testReplayPendingBeforeCutoverDoesNothing()
+
+	/**
+	 * A latest record with an empty state reads as unknown; unparseable
+	 * timestamps still order deterministically (string order, newest first).
+	 *
+	 * @return void
+	 */
+	public function testEmptyStateAndUnparseableTimestamps(): void {
+		$this->objectService->store['a'] = ['uuid' => 'a', 'contactId' => 'c-x', 'channel' => 'sms', 'state' => 'opted-in', 'recordedAt' => 'garbage-1'];
+		$this->objectService->store['b'] = ['uuid' => 'b', 'contactId' => 'c-x', 'channel' => 'sms', 'state' => '', 'recordedAt' => 'garbage-2'];
+		$this->assertSame('unknown', $this->service->latestState('c-x', 'sms'));
+
+		$this->objectService->store['b']['recordedAt'] = 'garbage-0';
+		$this->assertSame('opted-in', $this->service->latestState('c-x', 'sms'));
+	}//end testEmptyStateAndUnparseableTimestamps()
+
+	/**
+	 * Erasure skips rows without an id, counts nothing when the service cannot
+	 * delete, and logs a failed delete.
+	 *
+	 * @return void
+	 */
+	public function testDeleteForContactSkipsAndSurvivesFailures(): void {
+		$rows = [
+			['contactId' => 'c-y', 'channel' => 'sms'],
+			['uuid' => 'r1', 'contactId' => 'c-y', 'channel' => 'sms'],
+		];
+		$this->objectService = new class($rows) {
+			public function __construct(public array $rows) {
+			}
+
+			public function findAll(array $config = []): array {
+				return $this->rows;
+			}
+
+			public function deleteObject(ObjectDeletion $deletion): void {
+				throw new \RuntimeException('locked');
+			}
+		};
+		$this->logger->expects($this->once())->method('warning')->with(
+			'ConsentService.deleteForContact: delete failed',
+			['contactId' => 'c-y', 'id' => 'r1', 'exception' => 'locked']
+		);
+		$this->assertSame(0, $this->service->deleteForContact('c-y'));
+
+		$this->objectService = new class($rows) {
+			public function __construct(public array $rows) {
+			}
+
+			public function findAll(array $config = []): array {
+				return $this->rows;
+			}
+		};
+		$this->assertSame(0, $this->service->deleteForContact('c-y'));
+	}//end testDeleteForContactSkipsAndSurvivesFailures()
 }//end class

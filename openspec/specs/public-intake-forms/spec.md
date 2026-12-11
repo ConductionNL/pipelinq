@@ -21,59 +21,6 @@ Organizations need to capture leads from their website without requiring visitor
 
 ---
 
-### Requirement: Form Builder
-The system MUST provide a no-code form builder for creating public intake forms.
-
-**Feature tier**: MVP
-
-#### Scenario: Create a basic contact form
-- GIVEN a Pipelinq user with form management permissions (admin)
-- WHEN they navigate to Settings > Formulieren > Nieuw
-- THEN a form builder MUST display with:
-  - Form name (required)
-  - Form description (optional, shown as intro text on the public form)
-  - Add field button to add form fields
-  - Preview panel showing the form as it will appear publicly
-- AND the form MUST be saved with a unique public URL slug (auto-generated from name, editable)
-
-#### Scenario: Configure form fields
-- GIVEN the form builder
-- WHEN the user adds a field
-- THEN each field MUST be configurable with:
-  - Label (displayed to the form visitor)
-  - Field type (see supported types below)
-  - Required/optional toggle
-  - Placeholder text
-  - Help text (shown below the field)
-  - Validation rules (min/max length, pattern for text fields)
-- AND fields MUST be reorderable via drag-and-drop
-
-#### Scenario: Supported form field types
-- GIVEN the form builder
-- THEN the following field types MUST be supported:
-  - **Text** (single line) -- with optional min/max length validation
-  - **Textarea** (multi-line) -- with optional max character count
-  - **Email** -- with built-in email format validation
-  - **Phone** -- with built-in Dutch phone format validation (+31/06 prefix)
-  - **Select/dropdown** -- configurable options list
-  - **Radio buttons** -- configurable options list (single selection)
-  - **Checkbox** -- single boolean toggle
-  - **Checkbox group** -- multiple selectable options
-  - **Date** -- date picker (HTML5 date input)
-  - **File upload** -- with configurable max size (default 10 MB) and allowed types (default: pdf, jpg, png, docx)
-  - **Hidden field** -- for tracking source/campaign/utm parameters (not visible to visitor)
-
-#### Scenario: Form field conditional visibility
-- GIVEN the form builder
-- WHEN the user configures a field
-- THEN they MUST be able to set a visibility condition:
-  - "Show this field only when [other field] equals [value]"
-  - "Show this field only when [other field] is not empty"
-- AND the conditional logic MUST evaluate client-side (JavaScript) for immediate response
-- AND hidden fields MUST NOT be submitted or validated
-
----
-
 ### Requirement: Field-to-Entity Mapping
 Form submissions MUST be mappable to Pipelinq entity properties via configurable field mapping.
 
@@ -167,88 +114,6 @@ Form submissions MUST create contacts and/or leads/requests in Pipelinq via the 
 
 ---
 
-### Requirement: Form Embedding
-Forms MUST be embeddable on external websites via multiple embedding methods.
-
-**Feature tier**: MVP
-
-#### Scenario: Embed via iframe
-- GIVEN a published form with slug "contact-formulier"
-- WHEN the user copies the embed code from the form management page
-- THEN an iframe HTML snippet MUST be provided:
-  ```html
-  <iframe src="https://[nextcloud-host]/apps/pipelinq/public/forms/contact-formulier" width="100%" height="600" frameborder="0"></iframe>
-  ```
-- AND the iframe MUST render the form styled according to the form's configuration
-- AND the form MUST be served over HTTPS
-- AND the iframe height MUST auto-adjust to form content (via postMessage)
-
-#### Scenario: Embed via JavaScript snippet
-- GIVEN a published form with slug "contact-formulier"
-- THEN a JavaScript embed snippet MUST also be available:
-  ```html
-  <div id="pipelinq-form-contact-formulier"></div>
-  <script src="https://[nextcloud-host]/apps/pipelinq/public/forms/contact-formulier/embed.js"></script>
-  ```
-- AND the script MUST inject the form into the target DOM element
-- AND the script MUST handle form submission via AJAX (no page reload)
-- AND the script MUST be lightweight (< 50 KB minified)
-
-#### Scenario: Direct link to form
-- GIVEN a published form with slug "contact-formulier"
-- THEN the form MUST also be accessible via direct URL: `https://[nextcloud-host]/apps/pipelinq/public/forms/contact-formulier`
-- AND the direct URL MUST render a standalone HTML page with the form
-- AND the page MUST include the form name, description, and a footer with organization name
-
-#### Scenario: CORS configuration for cross-origin embedding
-- GIVEN a form embedded on https://www.gemeente.nl
-- WHEN the form submits data to the Pipelinq backend
-- THEN the server MUST include CORS headers allowing the embedding origin
-- AND CORS origins MUST be configurable per form (list of allowed domains)
-- AND if no origins are configured, CORS MUST default to allowing all origins (for development/testing)
-
----
-
-### Requirement: Custom Styling
-Forms MUST support visual customization to match the embedding website's branding.
-
-**Feature tier**: V1
-
-#### Scenario: Configure form colors and fonts
-- GIVEN a form configuration screen
-- WHEN the user customizes styling
-- THEN the following style options MUST be available:
-  - Primary color (used for buttons and accents)
-  - Background color
-  - Text color
-  - Font family (select from web-safe fonts + system fonts)
-  - Border radius (rounded vs. square corners)
-  - Button label text (default: "Verzenden")
-- AND a live preview MUST show how the form will look with the applied styles
-
-#### Scenario: NL Design System token support
-- GIVEN a municipality embedding the form on their government website
-- WHEN the form admin enables "NL Design System" mode
-- THEN the form MUST use CSS custom properties (design tokens) from the NL Design System
-- AND the form MUST inherit the municipality's theme tokens when embedded on their site
-- AND fallback values MUST be provided for when tokens are not available
-
-#### Scenario: Custom CSS injection
-- GIVEN an advanced user configuring form styling
-- WHEN they enable "Aangepaste CSS"
-- THEN a CSS editor MUST be available for entering custom CSS rules
-- AND the custom CSS MUST be scoped to the form container (preventing style leaks)
-- AND the CSS MUST be sanitized to prevent XSS (no `url()`, `expression()`, or `@import` with external URLs)
-
-#### Scenario: Responsive form layout
-- GIVEN a published form
-- WHEN viewed on a mobile device (viewport < 768px)
-- THEN the form MUST render in a single-column layout
-- AND all form elements MUST be touch-friendly (minimum 44px tap targets)
-- AND file upload MUST support mobile camera capture (accept="image/*;capture=camera")
-
----
-
 ### Requirement: Spam Protection
 Public forms MUST include multiple layers of spam protection.
 
@@ -292,101 +157,6 @@ Public forms MUST include multiple layers of spam protection.
 
 ---
 
-### Requirement: Form Success and Error Handling
-The system MUST provide configurable success and error responses for form submissions.
-
-**Feature tier**: MVP
-
-#### Scenario: Configurable success message
-- GIVEN a form configuration screen
-- WHEN the user configures the success response
-- THEN they MUST be able to choose between:
-  - **Success message** (default): display a configurable text message (default: "Bedankt voor uw bericht. We nemen zo snel mogelijk contact met u op.")
-  - **Redirect URL**: redirect to a custom URL after successful submission
-- AND the success message MUST support basic HTML formatting (bold, links, line breaks)
-
-#### Scenario: Validation error display
-- GIVEN a form with required fields naam and email
-- WHEN a visitor submits with naam empty and invalid email
-- THEN inline validation errors MUST appear below each invalid field
-- AND the errors MUST be in Dutch: "Dit veld is verplicht", "Voer een geldig e-mailadres in"
-- AND the form MUST NOT be submitted until all validation passes
-- AND validation MUST occur both client-side (immediate) and server-side (on submit)
-
-#### Scenario: Server error handling
-- GIVEN a form submission where the OpenRegister API is unavailable
-- WHEN the submission fails to create entities
-- THEN the visitor MUST see a user-friendly error message: "Er is iets misgegaan. Probeer het later opnieuw."
-- AND the submission data MUST be stored in a retry queue (IAppConfig or database)
-- AND the admin MUST receive a notification about the failed submission
-
----
-
-### Requirement: Form Management
-The system MUST provide a management interface for all forms.
-
-**Feature tier**: MVP
-
-#### Scenario: Form list view
-- WHEN the user navigates to Settings > Formulieren
-- THEN all forms MUST be listed with: name, slug, status (active/inactive), submission count, created date, last submission date
-- AND each form MUST have actions: edit, preview, copy embed code, activate/deactivate, duplicate, delete
-- AND the list MUST be sortable by name and submission count
-
-#### Scenario: Activate/deactivate form
-- GIVEN a published form that is currently active
-- WHEN the admin deactivates the form
-- THEN the public form URL MUST return a 410 Gone response with message "Dit formulier is niet meer beschikbaar"
-- AND the embed code MUST show the same message
-- AND existing submission data MUST remain accessible in the management interface
-
-#### Scenario: Duplicate form
-- GIVEN an existing form "Contact Formulier"
-- WHEN the admin clicks "Dupliceren"
-- THEN a new form MUST be created with name "Contact Formulier (kopie)"
-- AND all fields, mappings, styling, and configuration MUST be copied
-- AND the new form MUST be created in inactive state
-- AND the slug MUST be auto-generated as "contact-formulier-kopie" (unique)
-
----
-
-### Requirement: Submission History and Export
-The system MUST track all form submissions and provide export capabilities.
-
-**Feature tier**: V1
-
-#### Scenario: Submission history list
-- GIVEN a form with 50 submissions
-- WHEN the admin views the form's submission history
-- THEN all submissions MUST be listed with: timestamp, submitter name, submitter email, created entities (contact/lead/request with links), status (success/failed)
-- AND the list MUST be paginated (25 per page)
-- AND the list MUST be sortable by timestamp
-
-#### Scenario: View submission details
-- GIVEN a submission in the history list
-- WHEN the admin clicks on the submission
-- THEN all submitted field values MUST be displayed
-- AND links to created entities (contact, lead, request) MUST be clickable
-- AND the submission's IP address, user agent, and timestamp MUST be shown (for spam investigation)
-
-#### Scenario: Export submissions as CSV
-- GIVEN a form with submissions
-- WHEN the admin clicks "Exporteren als CSV"
-- THEN a CSV file MUST be generated with:
-  - One row per submission
-  - Columns: timestamp, all form field labels as headers, created entity IDs
-  - Dutch date format (dd-mm-yyyy HH:mm)
-  - UTF-8 encoding with BOM (for Excel compatibility)
-- AND the export MUST respect any active date range filter
-
-#### Scenario: Delete old submissions
-- GIVEN submissions older than a configurable retention period (default: 365 days)
-- THEN the system MUST support manual deletion of submissions by date range
-- AND a scheduled cleanup MUST be configurable to auto-delete submissions older than the retention period
-- AND deletion MUST only remove the submission record, not the created entities (contacts, leads, requests)
-
----
-
 ### Requirement: Public Form API Routes
 The system MUST provide public (non-authenticated) API routes for form rendering and submission.
 
@@ -426,187 +196,26 @@ The system MUST provide public (non-authenticated) API routes for form rendering
 
 ---
 
-### Requirement: Form Data Storage
-Form configurations and submissions MUST be stored as OpenRegister objects.
-
-**Feature tier**: MVP
-
-#### Scenario: Form schema definition
-- GIVEN the Pipelinq register in OpenRegister
-- THEN a `form` schema MUST be defined with the following properties:
-  - `title` (string, required): form display name
-  - `slug` (string, required, unique): URL-friendly identifier
-  - `description` (string, optional): intro text shown on the form
-  - `active` (boolean, required): whether the form accepts submissions
-  - `fields` (array, required): ordered list of field definitions `[{label, type, required, placeholder, helpText, validation, conditions}]`
-  - `entityMapping` (object, required): `{createContact, createLead, createRequest, fieldMappings: [{formField, entityField}], targetPipeline, targetStage}`
-  - `styling` (object, optional): `{primaryColor, backgroundColor, textColor, fontFamily, borderRadius, buttonLabel, customCss, nlDesignMode}`
-  - `spamProtection` (object, optional): `{honeypot, rateLimit, captchaProvider, captchaSiteKey, captchaSecretKey}`
-  - `successConfig` (object, optional): `{type: "message"|"redirect", message, redirectUrl}`
-  - `corsOrigins` (array, optional): list of allowed embedding origins
-  - `notifyUsers` (array, optional): user IDs to notify on submission
-- AND the schema MUST be added to `lib/Settings/pipelinq_register.json`
-
-#### Scenario: Submission log schema definition
-- GIVEN the Pipelinq register in OpenRegister
-- THEN a `formSubmission` schema MUST be defined with:
-  - `formId` (string, required): reference to the form
-  - `submittedAt` (datetime, required): submission timestamp
-  - `fieldValues` (object, required): key-value map of submitted field values
-  - `ipAddress` (string, optional): submitter's IP (hashed for AVG compliance)
-  - `userAgent` (string, optional): browser user agent
-  - `createdEntities` (object, optional): `{contactId, leadId, requestId}`
-  - `status` (string, required): "success" | "failed" | "spam"
-  - `errorMessage` (string, optional): error details if failed
-
-#### Scenario: AVG/GDPR compliance for stored submissions
-- GIVEN form submissions containing personal data
-- THEN IP addresses MUST be stored as one-way hashes (not plain text)
-- AND submission data MUST be deletable via the submission management interface
-- AND a data retention policy MUST be configurable per form (default: 365 days)
-- AND when a contact requests data deletion (AVG verwijderverzoek), all linked form submissions MUST be identifiable and deletable
-
----
-
-### Requirement: Form Analytics
-The system MUST provide analytics for form performance monitoring.
-
-**Feature tier**: V1
-
-#### Scenario: Form submission statistics
-- GIVEN a form active for 30 days with 200 submissions
-- WHEN the admin views the form's analytics
-- THEN the following metrics MUST be displayed:
-  - Total submissions (200)
-  - Submissions per day (time series chart)
-  - Success rate (submissions that created entities vs. total)
-  - Spam rate (submissions flagged/rejected as spam)
-
-#### Scenario: Conversion tracking
-- GIVEN a form creating leads in a sales pipeline
-- WHEN the admin views conversion analytics
-- THEN the system MUST show:
-  - Total leads created from this form
-  - Leads that progressed past the first stage
-  - Leads that reached "Won" stage
-  - Total revenue from form-originated leads
-- AND the data MUST be filterable by date range
-
-#### Scenario: Field completion analysis
-- GIVEN a form with 8 fields where 3 are optional
-- WHEN the admin views field analytics
-- THEN the system MUST show the completion rate per optional field
-- AND fields with low completion rates MUST be highlighted for potential removal
-
----
-
-### Requirement: Public survey rendering and submission — documented operations
-
-The public survey display and submission implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `show`, `submit`). Each listed method realises an observable part of public survey display and submission and MUST behave as implemented in the current codebase.
-
-**Feature tier**: V1
-
-#### Scenario: Documented operations are available
-
-- GIVEN the backend service/controller is loaded
-- WHEN a caller invokes one of the documented operations for public survey display and submission
-- THEN the operation MUST execute and return a result consistent with the current implementation
-
----
-
-### Requirement: Public survey rendering and submission — results derived from current CRM state
-
-Operations for public survey display and submission MUST read their inputs from the relevant CRM entities/configuration and compute results from that live state (no hard-coded or stubbed responses). Derivations such as formatting, aggregation, filtering and validation MUST reflect the data present at call time.
-
-**Feature tier**: V1
-
-#### Scenario: Results reflect live state
-
-- GIVEN CRM data backing public survey display and submission
-- WHEN a documented operation runs
-- THEN its output MUST be derived from that data
-- AND it MUST change when the underlying data changes
-
----
-
-### Requirement: Public survey rendering and submission — defensive handling of absent or invalid input
-
-Operations for public survey display and submission MUST tolerate missing, empty, or malformed input without throwing unhandled errors — returning empty or default results, or surfacing a validation outcome as implemented, rather than crashing the surrounding flow.
-
-**Feature tier**: V1
-
-#### Scenario: Missing input does not crash the flow
-
-- GIVEN an operation for public survey display and submission is called with absent or invalid input
-- WHEN it executes
-- THEN it MUST return a safe default or a validation result
-- AND it MUST NOT raise an unhandled exception
-
-### Requirement: Forms and surveys UI — documented operations
-
-The intake form and survey builder/runner screens implemented in this app MUST provide the operations enumerated in this change's tasks.md (for example `add`, `addOpt`, `emit`, `remove`, `rmOpt`, `addField`). Each listed method realises an observable part of intake form and survey builder/runner screens and MUST behave as implemented in the current codebase.
-
-**Feature tier**: V1
-
-#### Scenario: Documented operations are available
-
-- GIVEN the frontend component/store is loaded
-- WHEN a caller invokes one of the documented operations for intake form and survey builder/runner screens
-- THEN the operation MUST execute and return a result consistent with the current implementation
-
----
-
-### Requirement: Forms and surveys UI — results derived from current CRM state
-
-Operations for intake form and survey builder/runner screens MUST read their inputs from the relevant CRM entities/configuration and compute results from that live state (no hard-coded or stubbed responses). Derivations such as formatting, aggregation, filtering and validation MUST reflect the data present at call time.
-
-**Feature tier**: V1
-
-#### Scenario: Results reflect live state
-
-- GIVEN CRM data backing intake form and survey builder/runner screens
-- WHEN a documented operation runs
-- THEN its output MUST be derived from that data
-- AND it MUST change when the underlying data changes
-
----
-
-### Requirement: Forms and surveys UI — defensive handling of absent or invalid input
-
-Operations for intake form and survey builder/runner screens MUST tolerate missing, empty, or malformed input without throwing unhandled errors — returning empty or default results, or surfacing a validation outcome as implemented, rather than crashing the surrounding flow.
-
-**Feature tier**: V1
-
-#### Scenario: Missing input does not crash the flow
-
-- GIVEN an operation for intake form and survey builder/runner screens is called with absent or invalid input
-- WHEN it executes
-- THEN it MUST return a safe default or a validation result
-- AND it MUST NOT raise an unhandled exception
-
 ### Requirement: Forms are provided by the Forms leaf, not an in-app builder
 
-Pipelinq SHALL NOT ship an in-app form builder or store form responses; form
-authoring, responses, and public submission SHALL be provided by the NC Forms
-app via the OpenRegister forms leaf (`integration-forms`) (hydra ADR-022).
+Pipelinq SHALL NOT ship an in-app form builder or store form responses. Form authoring and responses SHALL live in the app that builds the form: Nextcloud Forms through the OpenRegister forms leaf (`integration-forms`), or the fleet form (buildiq-authored, portaliq-hosted). A response SHALL reach pipelinq only as the destination object a checked binding creates. Survey responses are their own destination (see `customer-satisfaction`), not a response store of this capability.
 
 #### Scenario: Bespoke form builder and schemas are removed
-
 - **GIVEN** the migrate-forms-to-forms-leaf change is applied
-- **THEN** `src/views/forms/FormBuilder.vue`, the `CnFormBuilder` usage, and the
-  public-submit controller/route SHALL be removed
-- **AND** the `intakeForm`, `intakeSubmission`, `satisfactionSurvey`, and `surveyResponse`
-  schemas SHALL be retired
-- **AND** form authoring SHALL live in the NC Forms app (responses immutable).
+- **THEN** `src/views/forms/FormBuilder.vue`, the `CnFormBuilder` usage, and the public-submit controller and route of the builder SHALL be removed
+- **AND** the `intakeForm` and `intakeSubmission` schemas SHALL be retired
+- **AND** form authoring SHALL live in the app that builds the form
 
 #### Scenario: Intake and surveys become NC Forms forms
-
 - **GIVEN** a CRM intake form or survey is needed
 - **WHEN** it is created
-- **THEN** it SHALL be an NC Forms form linked to the relevant CRM object via
-  the leaf's form-for-future-responses mapping
-- **AND** public submission SHALL use the NC Forms public link, not a
-  pipelinq-owned endpoint.
+- **THEN** it SHALL be a Nextcloud Forms form (or a fleet form), never a pipelinq-built one
+- **AND** public submission SHALL use that app's public link or embed, which reaches pipelinq only through a checked binding
+
+#### Scenario: A Nextcloud Forms response creates its destination
+- **GIVEN** a CRM intake form is needed in Nextcloud Forms
+- **WHEN** it is bound to pipelinq
+- **THEN** a published `webForm` names it and its destination, and each response creates that destination
 
 ### Requirement: CRM objects expose the forms leaf
 
@@ -636,19 +245,133 @@ The forms leaf's tab and widget SHALL be surfaced through `src/manifest.json`
   `CnFormsCard` widget
 - **AND** `dependencies[]` SHALL include `forms`.
 
-### Requirement: Existing response data migration is a documented follow-up
+### Requirement: A public pipelinq form names its destination and is checked when published
 
-Migration of existing `intakeSubmission` / `surveyResponse` objects SHALL NOT be
-performed by this change and SHALL be documented as a separate follow-up
-(ADR-032 bounded scope).
+A public form that feeds pipelinq SHALL declare its own pipelinq destination (`ticket`, `lead`, `contact`, or a contact plus lead as several writes); there is no fixed default (decision 181). In pipelinq this declaration is a `webForm` object. Saving a `webForm` with status `published` SHALL run OpenRegister's form destination validator over each write, and SHALL be refused on any finding, from the first release (decision 181, Q9). It SHALL also be refused when it names no destination, a destination that does not exist, or a key another published form already uses. A draft MAY be saved incomplete. When the check cannot run, the save SHALL be refused. A submit SHALL create the destination in the request. pipelinq SHALL ship no form builder and no submission store of its own.
 
-#### Scenario: Follow-up is recorded, not silently dropped
+Every submit is written by pipelinq's system account, a signed-in subject, so the check asks whether the destination grants create to signed-in users, whatever the form's own audience.
 
-- **GIVEN** existing `intakeSubmission` / `surveyResponse` objects
-- **WHEN** this migration is applied
-- **THEN** those objects SHALL be left in place and a follow-up tracking item
-  SHALL be recorded for a one-time export → recreate-as-Forms-response → relink
-  pass.
+#### Scenario: A form into a lead without a title is refused
+- **GIVEN** a form into `lead` that maps no field and no fixed value to the required `title`
+- **WHEN** its author publishes it
+- **THEN** the publish is refused with `required-unmapped` on `title`
+
+#### Scenario: A draft is saved half made
+- **GIVEN** a form with status `draft` and no destination yet
+- **WHEN** its author saves it
+- **THEN** it is saved, and takes no submits
+
+#### Scenario: Two published forms cannot share a key
+- **GIVEN** a published form with key `website-support`
+- **WHEN** a second form with that key is published
+- **THEN** the publish is refused with `key-taken`
+
+@e2e exclude the admin screen for website forms waits for board PqIntakeForm (design-system #194, decision 162). The refusal is asserted by PHPUnit through the real creating and updating events (WebFormBindingListenerTest, WebFormBindingCheckTest)
+
+### Requirement: A Nextcloud Forms form feeds pipelinq only through a checked binding
+
+A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` that names it (`formsFormId`) and maps its question ids onto the destination's properties (decision 181, Q6). When the binding is saved, each mapped question SHALL be judged with its real type and options as Nextcloud Forms holds them now, not as the binding claims; a question that is not on the form, or a binding on an instance without Nextcloud Forms, SHALL refuse the publish. When Nextcloud Forms reports a submit, pipelinq SHALL create the destination from that submit's answers in the same event, idempotent on the submission id. The answers stay in Nextcloud Forms as that app's own record. A refused submit SHALL be logged with the form id, submission id and finding codes, never the answers.
+
+#### Scenario: A bound answer creates its ticket
+- **GIVEN** a published binding of Nextcloud Forms form 5 into `ticket`
+- **WHEN** someone submits form 5
+- **THEN** a ticket exists, made from the mapped answers
+
+#### Scenario: A binding to a question that is not on the form is refused
+- **GIVEN** a binding that maps question 99, which form 5 does not have
+- **WHEN** its author publishes it
+- **THEN** the publish is refused with `question-unknown`
+
+#### Scenario: An answer on an unbound form creates nothing
+- **GIVEN** Nextcloud Forms form 6, which no published binding names
+- **WHEN** someone submits it
+- **THEN** nothing is created in pipelinq
+
+@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by PHPUnit (FormsSubmissionListenerTest, FormsQuestionReaderTest) and owed in the live pass (decision 139)
+
+### Requirement: The intake forms list shows each form's submits this month and whether it needs a check
+
+The Intake forms list SHALL show, for each published form, how many submits it took in the current calendar month, and SHALL mark a published form that would be refused if it were published now as needing a check (board PqIntakeForm, "Gekoppeld, controle nodig"), with the findings the publish check gives. A check that cannot run SHALL read as needing one. A draft SHALL read "not yet published" and an unpublished form "not published", without a count. The count SHALL be a tally per form and month, holding nothing of the answers: pipelinq keeps no submission store. A refused submit SHALL NOT be counted, and a count that fails SHALL NOT refuse a submit that was stored.
+
+#### Scenario: A published form shows its submits this month
+- **GIVEN** the published form "Afspraak balie" took 126 submits this month
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its row reads "126 this month"
+
+#### Scenario: A binding whose question is gone needs a check
+- **GIVEN** the published binding "Melding openbare ruimte" maps the question "Kenteken", which is no longer on its Nextcloud Forms form
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its status reads "Published, needs a check"
+
+#### Scenario: A draft has no count
+- **GIVEN** the draft form "Contactformulier website"
+- **WHEN** an admin opens the Intake forms list
+- **THEN** its submits read "not yet published"
+
+#### Scenario: The first submit of a month starts the count again
+- **GIVEN** a form took 41 submits in November
+- **WHEN** it takes its first submit on 1 December
+- **THEN** its count this month is 1
+
+@e2e exclude the counts and the check need published forms with submits on a live instance; asserted by PHPUnit (WebFormSubmissionCountTest, WebFormOverviewTest, WebFormIntakeServiceTest, WebFormCheckControllerTest) and Vitest (intakeForms.spec.js), and owed in the live pass (decision 139)
+
+### Requirement: An admin publishes a website form from its page after the check
+
+Each website form SHALL have its own page in the admin settings, reached from the Intake forms list. A form that is not published SHALL offer Publish, which SHALL show where its questions live, what a submit becomes, the fields it takes (the required ones marked) and its key, SHALL run the publish check without saving (`POST /api/web-forms/check`) and list each finding, and SHALL keep Publish unavailable while there is a finding (board PqIntakeForm, "Publiceren controleert de sleutel en de verplichte velden en weigert bij een fout"). Publishing SHALL save the form with status `published`, so the server checks it again on save; a refusal SHALL be shown and nothing SHALL change.
+
+#### Scenario: A form with findings cannot be published
+- **GIVEN** the draft form "Contactformulier website" whose key another published form uses and whose required `title` no field fills
+- **WHEN** an admin opens Publish on its page
+- **THEN** both findings are listed and Publish is unavailable
+
+#### Scenario: A form without findings is published
+- **GIVEN** a draft form the check finds nothing in
+- **WHEN** an admin publishes it
+- **THEN** the form is saved with status `published`
+
+#### Scenario: The server's refusal is shown
+- **GIVEN** a form that passed the check but changed before it was saved
+- **WHEN** the save is refused
+- **THEN** the refusal is shown and the form stays as it was
+
+@e2e exclude needs a live instance with OpenRegister's form destination validator; asserted by Vitest (webFormPublish.spec.js, mounted) and PHPUnit (WebFormCheckControllerTest, WebFormBindingListenerTest), and owed in the live pass (decision 139)
+
+### Requirement: An admin links each question of a Nextcloud Forms form to a field of the destination
+
+The page of a website form bound to a Nextcloud Forms form SHALL offer a binding screen with one row per question as Nextcloud Forms holds it now (its text, type and whether it is required) and the destination field it fills, chosen from the destination's fields that a submit may set (read-only fields left out, required ones marked). A field the binding links to a question that is no longer on the form SHALL show as an unknown question that the admin can remove (board PqIntakeForm, "Onbekende vraag: staat niet meer in het formulier"). Saving SHALL write the links as the form's mapping fields, keeping the fixed values and each field's other settings; the server SHALL check the binding again on save and a refusal SHALL be shown. Without Nextcloud Forms the screen SHALL say so and offer no save.
+
+#### Scenario: The binding shows each question with its field
+- **GIVEN** the binding "Melding openbare ruimte" of Nextcloud Forms form 5, whose question "Wat is er aan de hand?" is a required long text linked to `description`
+- **WHEN** an admin opens Link questions on its page
+- **THEN** the row reads "Wat is er aan de hand?", "long text, required", with Description chosen
+
+#### Scenario: A question that is gone can be removed
+- **GIVEN** the binding links the question "Kenteken", which is no longer on form 5
+- **WHEN** an admin opens Link questions
+- **THEN** that row reads as an unknown question, and removing it and saving drops it from the mapping
+
+#### Scenario: Saving keeps the fixed values
+- **GIVEN** a binding whose fixed values set ticket type melding and channel website
+- **WHEN** an admin links the question "Foto" to Attachment and saves
+- **THEN** the mapping holds the new link and the same fixed values
+
+@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormBinding.spec.js, mounted) and PHPUnit (WebFormBindingOptionsTest, WebFormCheckControllerTest), and owed in the live pass (decision 139)
+
+### Requirement: An admin links a form from Nextcloud Forms as a draft website form
+
+The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIntakeForm). It SHALL offer the Nextcloud Forms forms the admin owns or that are shared with them, each once, and what a submit becomes (a request, a report or a complaint). Linking SHALL save a draft website form bound to the chosen form (`formsFormId`), named after it unless the admin typed another name, with a key made from the name (lowercase letters, digits and dashes) and the fixed values ticket type and channel website, and SHALL open its page, where its questions are linked and it is published. A draft SHALL take no submits. The questions SHALL stay in Nextcloud Forms; pipelinq builds no form (decision 179). Without a Forms form to link, the dialog SHALL say so.
+
+#### Scenario: A Forms form is linked as a draft
+- **GIVEN** the admin owns the Nextcloud Forms form 5 "Melding openbare ruimte"
+- **WHEN** they link it as a report
+- **THEN** a draft website form "Melding openbare ruimte" with key `melding-openbare-ruimte`, `formsFormId` 5, ticket type melding and channel website is saved, and its page opens
+
+#### Scenario: No form to link
+- **GIVEN** the admin has no Nextcloud Forms form, owned or shared
+- **WHEN** they open Link a form from Nextcloud Forms
+- **THEN** the dialog says there is no form to link
+
+@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormLink.spec.js, mounted), and owed in the live pass (decision 139)
 
 ## Dependencies
 - Pipelinq contact, lead, and request entities (OpenRegister schemas)

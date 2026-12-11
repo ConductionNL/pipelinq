@@ -37,7 +37,7 @@ test('my work page loads without error', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/my-work/spec.md#quick-action-buttons-displayed
+// @e2e openspec/changes/archive/2026-03-21-my-work/specs/my-work/spec.md#quick-action-buttons-displayed
 test('my work page main content renders', async ({ page }) => {
 	await page.goto('/apps/pipelinq/my-work')
 	await expect(
@@ -45,7 +45,7 @@ test('my work page main content renders', async ({ page }) => {
 	).toBeVisible({ timeout: 10000 })
 })
 
-// @e2e openspec/specs/my-work/spec.md#manual-refresh
+// @e2e openspec/changes/archive/2026-03-21-my-work/specs/my-work/spec.md#manual-refresh
 test('my work page renders without uncaught errors', async ({ page }) => {
 	await page.goto('/apps/pipelinq/my-work')
 	await page.waitForLoadState('domcontentloaded').catch(() => {})
@@ -54,7 +54,7 @@ test('my work page renders without uncaught errors', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/my-work/spec.md#display-personal-kpi-tiles
+// @e2e openspec/changes/archive/2026-03-21-my-work/specs/my-work/spec.md#display-personal-kpi-tiles
 test('my work navigation entry in sidebar', async ({ page }) => {
 	await page.goto('/apps/pipelinq/')
 	// Scope to the app sidebar: an unscoped getByText('My Work') would also
@@ -65,7 +65,7 @@ test('my work navigation entry in sidebar', async ({ page }) => {
 	})
 })
 
-// @e2e openspec/specs/my-work/spec.md#view-assigned-leads--requests-and-tasks (V1)
+// @e2e openspec/changes/archive/2026-03-22-callback-management/specs/my-work/spec.md#view-assigned-leads--requests-and-tasks (V1)
 test('my work page loads for V1 expanded view', async ({ page }) => {
 	const response = await page.goto('/apps/pipelinq/my-work')
 	// Was `not.toContainText('not installed')`, which is a false positive: the
@@ -77,21 +77,12 @@ test('my work page loads for V1 expanded view', async ({ page }) => {
 
 /*
  * Backend/data/V1/Enterprise scenarios excluded:
- * @e2e exclude only-open-items-by-default — requires assigned items as test data
- * @e2e exclude toggle-to-show-completed-items — requires completed assigned items
- * @e2e exclude item-count-display — requires assigned items
  * @e2e exclude default-sort-order-within-groups — requires multiple assigned items
- * @e2e exclude items-without-due-date-positioning — requires items without due dates
  * @e2e exclude overdue-group — requires items with past due dates
  * @e2e exclude due-this-week-group — requires items due this week
  * @e2e exclude upcoming-group — requires future-dated items
  * @e2e exclude no-due-date-group — requires items without due dates
  * @e2e exclude section-item-counts — requires assigned items
- * @e2e exclude empty-group-behavior — requires controlled data state
- * @e2e exclude filter-with-empty-result — requires data + filter interaction
- * @e2e exclude overdue-visual-treatment — requires overdue items
- * @e2e exclude due-today-is-not-overdue — requires item due today
- * @e2e exclude click-item-to-navigate — requires assigned items
  * @e2e exclude include-procest-tasks — V1 Procest integration; not yet implemented
  * @e2e exclude filter-includes-procest-entity-types — V1 Procest integration; not yet implemented
  * @e2e exclude procest-unavailable-gracefully — backend graceful degradation; covered by PHPUnit

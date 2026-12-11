@@ -373,13 +373,23 @@ export async function navClick(
  * strip (src/manifest.json, page id `Tickets`).
  */
 export async function clickQuickFilter(page: Page, label: string): Promise<void> {
-	const tab = page
-		.locator('#content-vue')
-		.getByRole('tab', { name: label, exact: true })
+	const content = page.locator('#content-vue')
+	// The board look (nextcloud-vue 2.25x) paints the strip as toggle buttons
+	// in a "Quick filters" group, marked with aria-pressed; the classic look
+	// paints tabs marked with aria-selected. Accept either.
+	const chip = content
+		.getByRole('group', { name: 'Quick filters' })
+		.getByRole('button', { name: label, exact: true })
 		.first()
-	await expect(tab).toBeVisible({ timeout: 10000 })
-	await tab.click()
-	await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	const tab = content.getByRole('tab', { name: label, exact: true }).first()
+	const control = chip.or(tab).first()
+	await expect(control).toBeVisible({ timeout: 10000 })
+	await control.click()
+	if ((await control.getAttribute('role')) === 'tab') {
+		await expect(control).toHaveAttribute('aria-selected', 'true', { timeout: 10000 })
+	} else {
+		await expect(control).toHaveAttribute('aria-pressed', 'true', { timeout: 10000 })
+	}
 }
 
 /**
@@ -408,6 +418,18 @@ export async function clickQuickFilter(page: Page, label: string): Promise<void>
  * `#content-vue` — so both the toggle click and the field lookup are page-wide.
  */
 export async function openIndexSearch(page: Page): Promise<Locator> {
+	// The board look of CnActionsBar (nextcloud-vue 2.25x) draws the search
+	// field inline under the quick filters, "Search in this list", and offers
+	// no "Search and columns" toggle any more. Use that field when it is there.
+	const inline = page
+		.locator('#content-vue input.cn-actions-bar__search-input')
+		.first()
+	try {
+		await inline.waitFor({ state: 'visible', timeout: 10000 })
+		return inline
+	} catch {
+		// No inline field: the classic look with the sidebar search below.
+	}
 	const field = page
 		.locator('.app-sidebar input.input-field__input[type="text"]')
 		.first()
@@ -449,9 +471,14 @@ export async function openActionsOverflow(page: Page): Promise<void> {
 	// (set on the NcActions in CnActionsBar) but only survives if NcActions keeps
 	// a single root node to inherit the attribute onto; the accessible name comes
 	// from `menu-name="Actions"` with `force-name`, which is NC's contract.
+	// A detail page draws its menu in the page head (`cn-detail-page-actions`,
+	// labelled "More" under the board look); its tab strip has an "Actions"
+	// menu of its own, so the head menu is matched first.
 	const toggle = page
-		.locator('#content-vue [data-testid="cn-actions"] button')
+		.locator('#content-vue [data-testid="cn-detail-page-actions"] button')
 		.first()
+		.or(page.locator('#content-vue button[data-testid="cn-detail-page-actions"]').first())
+		.or(page.locator('#content-vue [data-testid="cn-actions"] button').first())
 		.or(
 			page
 				.locator('#content-vue')
@@ -474,6 +501,25 @@ export async function clickHeaderAction(
 	page: Page,
 	label: string | RegExp,
 ): Promise<void> {
+	// A page whose manifest declares header buttons draws the action in the
+	// page head (`cn-index-header-button-<action>`); use that when it is there.
+	const headButton = page
+		.locator('#content-vue [data-testid^="cn-index-header-button-"]')
+		.filter({ hasText: label })
+		.first()
+	// The check below does not wait, so let the page head render first: right
+	// after a navigation the head buttons are not there yet and the action was
+	// looked for in the overflow menu instead (Services "New service", a
+	// primary head button since nextcloud-vue 2.312.0-dev.37).
+	await page
+		.locator('#content-vue [data-testid="cn-page-header"], #content-vue [data-testid="cn-detail-page-actions"]')
+		.first()
+		.waitFor({ state: 'visible', timeout: 10000 })
+		.catch(() => {})
+	if (await headButton.isVisible().catch(() => false)) {
+		await headButton.click()
+		return
+	}
 	await openActionsOverflow(page)
 	// NcActionButton renders `<li class="action"><button class="action-button">`,
 	// and NcActions teleports the popover to the document body — so the entry is
@@ -600,4 +646,104 @@ export async function assertAppShellServed(
 	expect(response?.status(), 'app must be served, not an NC error page').toBe(200)
 	await expect(nextcloudErrorPage(page)).toHaveCount(0)
 	await expect(page.locator('#content-vue')).toBeVisible({ timeout: 15000 })
+}
+
+/**
+ * Open one report from the Reports page.
+ *
+ * The Reports page draws each report as a card (`cn-report-card`) with an
+ * Open link (`cn-report-open`); the card body itself does not navigate. Find
+ * the card by its title and follow its Open link.
+ *
+ * @param page  The page, on /reports.
+ * @param title The card's title, as text or pattern.
+ */
+export async function openReportCard(page: Page, title: string | RegExp): Promise<void> {
+	const card = page.getByTestId('cn-report-card').filter({ hasText: title }).first()
+	await expect(card).toBeVisible({ timeout: 15000 })
+	await card.getByTestId('cn-report-open').click()
+}
+
+/**
+ * The "More" control of a detail page's tab strip. CnTabs folds the tabs that
+ * do not fit the strip's width into a menu behind it (`cn-tabs-fit-more`);
+ * tabs declared `overflow` sit behind an NcActions "More" beside the strip
+ * (`cn-tabs-more`). Which tabs fold depends on the viewport and the counts, so
+ * a spec never assumes a tab is in the strip itself.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ */
+function tabStripMore(scope: Page | Locator): Locator {
+	return scope
+		.getByTestId('cn-tabs-fit-more')
+		.or(scope.getByTestId('cn-tabs-more').getByRole('button'))
+		.first()
+}
+
+/**
+ * Open one tab of a detail page by its label, from the strip or, when it does
+ * not fit, from the strip's "More" menu. Picking it from the menu carries it
+ * into the strip and selects it, so its panel mounts either way. A tab with a
+ * count carries it in its name ("Contact moments 2"), so pass a pattern
+ * anchored at the start.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ * @param name The tab label.
+ * @param timeout How long to wait for the strip to render.
+ */
+export async function openDetailTab(
+	scope: Page | Locator,
+	name: RegExp,
+	timeout = 30_000,
+): Promise<void> {
+	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+	const tab = scope.getByRole('tab', { name }).first()
+	const more = tabStripMore(scope)
+	await expect(tab.or(more).first(), `neither a "${name}" tab nor the tab strip's More`).toBeVisible({
+		timeout,
+	})
+	const selected = scope.getByRole('tab', { name, selected: true }).first()
+	// The strip measures again while its counts load, so a tab can fold under
+	// More (or come out of it) between finding it and clicking it, and a More
+	// menu item can detach mid-click (contact-moment-draft, 1 in 2 on a
+	// sandbox). Each attempt closes a menu left open and tries the whole step.
+	let attempt = 0
+	await expect(async () => {
+		if (attempt++ > 0) {
+			await page.keyboard.press('Escape')
+		}
+		if (await selected.isVisible()) {
+			return
+		}
+		if (await tab.isVisible()) {
+			await tab.click({ timeout: 5_000 })
+		} else {
+			await more.click({ timeout: 5_000 })
+			await page.getByRole('menuitem', { name }).first().click({ timeout: 5_000 })
+		}
+		await expect(selected).toBeVisible({ timeout: 5_000 })
+	}).toPass({ timeout })
+}
+
+/**
+ * Every tab a detail page's strip offers, the ones folded under "More"
+ * included, by their visible label (counts stripped). Opens the More menu to
+ * read it and closes it again.
+ *
+ * @param scope The page, or the part of it that holds the strip.
+ */
+export async function detailTabLabels(scope: Page | Locator): Promise<string[]> {
+	const page = 'page' in scope && typeof scope.page === 'function' ? scope.page() : (scope as Page)
+	const clean = (text: string): string => text.replace(/\s+\d+\s*$/, '').replace(/\s+/g, ' ').trim()
+	await expect(scope.getByRole('tab').first()).toBeVisible({ timeout: 30_000 })
+	const labels = (await scope.getByRole('tab').allInnerTexts()).map(clean)
+	const more = tabStripMore(scope)
+	if (await more.isVisible()) {
+		await more.click()
+		const items = page.getByRole('menuitem')
+		await expect(items.first()).toBeVisible({ timeout: 10_000 })
+		labels.push(...(await items.allInnerTexts()).map(clean))
+		await page.keyboard.press('Escape')
+	}
+	return labels.filter((label) => label !== '' && label !== 'More' && label !== 'Meer')
 }

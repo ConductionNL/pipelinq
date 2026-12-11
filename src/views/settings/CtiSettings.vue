@@ -5,10 +5,11 @@
   - CtiSettings is the admin page used to configure the CTI screen-pop /
   - click-to-dial adapter. Reads and writes /api/cti/config.
   -
-  - @spec openspec/changes/cti-screenpop-adapter/tasks.md#task-5.5
+  - @spec openspec/changes/archive/2026-06-14-cti-screenpop-adapter/tasks.md#task-5.5
   -->
 <template>
 	<NcSettingsSection
+		id="section-cti"
 		:name="t('pipelinq', 'CTI integration')"
 		:description="
 			t(
@@ -85,6 +86,9 @@
 				{{ status }}
 			</p>
 		</form>
+		<!-- The card's foot: board PqAdminConnections draws the webhook log
+		     here, inside the CTI card. -->
+		<slot />
 	</NcSettingsSection>
 </template>
 
@@ -98,6 +102,7 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { getConfig, testConnection, updateConfig } from '../../services/ctiApi.js'
+import { CTI_PLATFORM_LABELS, enumOptions } from '../../utils/enumLabels.js'
 
 export default {
 	name: 'CtiSettings',
@@ -131,12 +136,7 @@ export default {
 
 	computed: {
 		platformOptions() {
-			return [
-				{ value: 'callvoip', label: 'CallVoip' },
-				{ value: 'ringcentral', label: 'RingCentral' },
-				{ value: 'asterisk', label: 'Asterisk' },
-				{ value: 'other', label: t('pipelinq', 'Other') },
-			]
+			return enumOptions(CTI_PLATFORM_LABELS, (text) => t('pipelinq', text))
 		},
 
 		authMethodOptions() {
@@ -166,6 +166,12 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Save the CTI configuration; a 422 means the server stored nothing.
+		 *
+		 * @spec openspec/specs/cti-screenpop-adapter/spec.md#requirement-cti-configuration-ui-for-admins-req-cti-010
+		 * @return {Promise<void>}
+		 */
 		async save() {
 			this.saving = true
 			try {
@@ -173,6 +179,11 @@ export default {
 				this.config = { ...this.config, ...saved }
 				showSuccess(t('pipelinq', 'CTI configuration saved.'))
 			} catch (e) {
+				// 422: the server stored nothing (schema check or missing register).
+				if (e?.response?.status === 422) {
+					showError(t('pipelinq', 'The CTI configuration was not saved. Check that a platform and a valid API base URL are filled in.'))
+					return
+				}
 				showError(
 					t('pipelinq', 'Failed to save CTI config: {error}', {
 						error: e.message || 'network error',
@@ -210,17 +221,26 @@ export default {
 </script>
 
 <style scoped>
+/* Board PqAdminConnections: three fields per row, the two switches side
+   by side, the buttons left under a rule. */
 .cti-settings {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	max-width: 720px;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px 16px;
+	align-items: end;
+}
+
+.cti-settings__actions,
+.cti-settings__status {
+	grid-column: 1 / -1;
 }
 
 .cti-settings__actions {
 	display: flex;
 	gap: 12px;
-	justify-content: flex-end;
+	justify-content: flex-start;
+	padding-top: 12px;
+	border-top: 1px solid var(--color-border);
 }
 
 .cti-settings__status {

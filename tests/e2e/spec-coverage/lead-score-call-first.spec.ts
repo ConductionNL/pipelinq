@@ -7,9 +7,10 @@
  * Three leads are created through OpenRegister with different fields, so
  * OpenRegister's own `qualificationScore` calculation scores them on save
  * (client is required, so every lead starts at 15):
- *   - high:   client, value 25,000, referral, close date, urgent  = 80
- *   - medium: client, value 5,000, close date, description         = 40
- *   - low:    client only                                           = 15
+ *   - high:   client, value 30,000, referral, close date soon, urgent = 80
+ *   - medium: client, value 5,000, close date soon, priority high     = 45
+ *   - low:    client only                                              = 15
+ * (the default criteria of score-criteria-admin)
  * The test then reads the numbers where a salesperson decides who to call:
  * the Leads list with Call first on, the board card, and the explanation.
  */
@@ -68,6 +69,8 @@ async function firstId(page: Page, schema: string): Promise<string> {
 
 const RUN = `Score ${Date.now()}`
 const created: string[] = []
+/** The pipeline the three leads are created in. */
+let leadPipeline = ''
 
 /**
  * Create the three scored leads once per worker.
@@ -78,22 +81,30 @@ async function createLeads(page: Page): Promise<void> {
 	if (created.length) return
 	const client = await firstId(page, 'client')
 	const pipeline = await firstId(page, 'pipeline')
+	leadPipeline = pipeline
 	const base = { client, pipeline, status: 'open' }
+	// The default criteria count a close date only within 30 days
+	// (score-criteria-admin), so the fixtures close ten days from today.
+	const soon = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
 	const leads = [
+		// client 15: low
 		{ ...base, title: `${RUN} low` },
+		// value 10 + client 15 + close date soon 10 + priority 10 = 45: medium
 		{
 			...base,
 			title: `${RUN} medium`,
 			value: 5000,
-			expectedCloseDate: '2027-01-15',
+			expectedCloseDate: soon,
+			priority: 'high',
 			description: 'Asked for a quote',
 		},
+		// value 10 + above 25000 20 + client 15 + referral 15 + soon 10 + urgent 10 = 80: high
 		{
 			...base,
 			title: `${RUN} high`,
-			value: 25000,
+			value: 30000,
 			source: 'referral',
-			expectedCloseDate: '2027-01-15',
+			expectedCloseDate: soon,
 			priority: 'urgent',
 		},
 	]
@@ -114,14 +125,15 @@ test.afterAll(async ({ browser }) => {
 })
 
 // @e2e lead-management::call-first
-test('Call first lists the leads highest score first with their band', async ({
+test('the lead list opens Call first: highest score first with their band', async ({
 	page,
 }) => {
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
-	await gotoAppRoute(page, '/leads')
+	// The list opens on one pipeline; with several (a demo-seeded instance)
+	// that need not be the one the leads were made in, so name it.
+	await gotoAppRoute(page, `/leads?pipeline=${leadPipeline}`)
 
-	await page.getByText('Call first', { exact: true }).click()
 	const rows = page.locator('tr', { hasText: RUN })
 	await expect(rows).toHaveCount(3, { timeout: 20000 })
 
@@ -137,6 +149,16 @@ test('Call first lists the leads highest score first with their band', async ({
 	await expect(rows.nth(0).locator('.lead-score-badge__band')).toHaveText('High')
 	await expect(rows.nth(1).locator('.lead-score-badge__band')).toHaveText('Medium')
 	await expect(rows.nth(2).locator('.lead-score-badge__band')).toHaveText('Low')
+
+	// The board's "Call first" chip (PqLeads, after Open) puts the open leads
+	// on score again after another sort.
+	await page.getByRole('columnheader', { name: /Expected close/ }).click()
+	const chip = page.locator('.cn-quick-filter-bar__tabs button', { hasText: 'Call first' })
+	await chip.click()
+	await expect(chip).toHaveAttribute('aria-pressed', 'true')
+	await expect(rows.nth(0)).toContainText(`${RUN} high`, { timeout: 20000 })
+	await expect(rows.nth(1)).toContainText(`${RUN} medium`)
+	await expect(rows.nth(2)).toContainText(`${RUN} low`)
 })
 
 // @e2e lead-management::card-badge
@@ -146,6 +168,12 @@ test('the board card carries the score with its band as its accessible name', as
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
 	await gotoAppRoute(page, '/pipeline')
+	// The board opens the busiest default pipeline, which on a demo-seeded
+	// instance is not the one the leads were made in, so pick it.
+	await page
+		.getByTestId('pipeline-select')
+		.locator('select')
+		.selectOption(leadPipeline)
 
 	const card = page.locator('.pipeline-card', { hasText: `${RUN} high` })
 	await expect(card).toBeVisible({ timeout: 20000 })
@@ -156,21 +184,23 @@ test('the board card carries the score with its band as its accessible name', as
 test('the explanation lists what added points and the total', async ({ page }) => {
 	await gotoAppRoute(page, '/')
 	await createLeads(page)
-	await gotoAppRoute(page, '/leads')
+	// The list opens on one pipeline; with several (a demo-seeded instance)
+	// that need not be the one the leads were made in, so name it.
+	await gotoAppRoute(page, `/leads?pipeline=${leadPipeline}`)
 
 	const row = page.locator('tr', { hasText: `${RUN} medium` })
 	await expect(row).toBeVisible({ timeout: 20000 })
-	await row.getByRole('button', { name: 'Score 40, medium' }).click()
+	await row.getByRole('button', { name: 'Score 45, medium' }).click()
 
 	const panel = page.locator('.lead-score-explanation')
 	await expect(panel).toBeVisible()
 	for (const line of [
 		'Client linked',
 		'Value present',
-		'Expected close date set',
-		'Description written',
+		'Expected close date within 30 days',
+		'Priority high or urgent',
 	]) {
 		await expect(panel).toContainText(line)
 	}
-	await expect(panel.locator('.lead-score-explanation__total')).toContainText('40')
+	await expect(panel.locator('.lead-score-explanation__total')).toContainText('45')
 })

@@ -10,13 +10,11 @@
   ServiceStepsEditor in its multiStep slot; creating a service (id "new")
   still uses the full-page ServiceForm.
 
-  On save we delegate to the central ObjectService and then fire a best-effort
-  availability-cache invalidation for every Resource that lists this service
-  in its requiredResourceTypes (REQ-APT-015 scenario "AvailabilityCache MUST
-  be invalidated"). Failures are non-fatal — the per-resource refresh job
-  rebuilds the cache hourly.
+  On save we delegate to the central ObjectService; the server expires the
+  cached availability of the resources the service runs on
+  (AvailabilityCacheInvalidationListener, REQ-APT-015).
 
-  @spec openspec/changes/appointment-booking-11-admin-ui/tasks.md
+  @spec openspec/changes/archive/2026-06-14-appointment-booking-11-admin-ui/tasks.md
   @spec openspec/specs/appointment-booking/spec.md
 -->
 <template>
@@ -43,20 +41,40 @@
 		:backLabel="t('pipelinq', 'Back to list')"
 		:loading="loading"
 		:sidebar="{ enabled: !isNew && !loading }"
-		objectType="pipelinq_service"
+		objectType="appointmentService"
 		:objectId="serviceId"
-		:sidebarProps="sidebarProps">
+		:sidebarProps="sidebarProps"
+		:breadcrumb="boardHeader.breadcrumb"
+		:statusPill="boardHeader.statusPill"
+		:headerMeta="boardHeader.headerMeta"
+		:headerMetaWhen="boardHeader.headerMetaWhen"
+		:sideColumn="sideColumn"
+		:headerActions="headerActions"
+		:actionsMenu="{ label: t('pipelinq', 'More') }"
+		:follow="false">
 		<template #actions>
-			<NcButton variant="primary" @click="openEditDialog">
+			<NcButton @click="openEditDialog">
+				<template #icon>
+					<Pencil :size="20" />
+				</template>
 				{{ t('pipelinq', 'Edit') }}
-			</NcButton>
-			<NcButton variant="error" @click="showDelete = true">
-				{{ t('pipelinq', 'Delete') }}
 			</NcButton>
 		</template>
 
-		<div class="service-detail__pair">
-			<CnDetailCard :title="t('pipelinq', 'Service information')">
+		<CnTabs :ariaLabel="t('pipelinq', 'Service')">
+			<template #nav-end>
+				<CnActionsMenu
+					:showRefresh="true"
+					:refreshing="loading"
+					variant="secondary"
+					:title="serviceData.name || t('pipelinq', 'Service')"
+					surface="page:service-detail"
+					testidBase="service-detail"
+					@refresh="refresh" />
+			</template>
+			<CnTab :title="t('pipelinq', 'Overview')">
+		<div class="service-detail__stack">
+			<CnDetailCard :title="t('pipelinq', 'Service details')">
 				<div class="info-grid">
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Name') }}</label>
@@ -64,7 +82,10 @@
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Status') }}</label>
-						<span>{{ statusLabel(serviceData.status) }}</span>
+						<CnStatusBadge
+							:label="statusLabel(serviceData.status)"
+							:colorMap="{ active: 'success' }"
+							:colorKey="serviceData.status" />
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Duration') }}</label>
@@ -80,13 +101,10 @@
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Buffer before / after') }}</label>
-						<span
-							>{{ serviceData.bufferBeforeMinutes || 0 }} /
-							{{ serviceData.bufferAfterMinutes || 0 }} min</span
-						>
+						<span>{{ t('pipelinq', '{before} min / {after} min', { before: serviceData.bufferBeforeMinutes || 0, after: serviceData.bufferAfterMinutes || 0 }) }}</span>
 					</div>
 					<div class="info-field">
-						<label>{{ t('pipelinq', 'Bookable online') }}</label>
+						<label>{{ t('pipelinq', 'Online to book') }}</label>
 						<span>{{
 							serviceData.bookableOnline
 								? t('pipelinq', 'Yes')
@@ -101,10 +119,10 @@
 					<p>{{ serviceData.description }}</p>
 				</div>
 			</CnDetailCard>
-			<CnDetailCard :title="t('pipelinq', 'Policies')">
+			<CnDetailCard :title="t('pipelinq', 'Rules')">
 				<div class="info-grid">
 					<div class="info-field">
-						<label>{{ t('pipelinq', 'Requires deposit') }}</label>
+						<label>{{ t('pipelinq', 'Deposit required') }}</label>
 						<span>{{
 							serviceData.requiresDeposit
 								? t('pipelinq', 'Yes')
@@ -112,12 +130,14 @@
 						}}</span>
 					</div>
 					<div class="info-field">
-						<label>{{ t('pipelinq', 'Deposit amount') }}</label>
+						<label>{{ t('pipelinq', 'Amount of deposit') }}</label>
 						<span>{{
-							formatCurrency(
-								serviceData.depositAmount,
-								serviceData.currency,
-							)
+							serviceData.depositAmount
+								? formatCurrency(
+										serviceData.depositAmount,
+										serviceData.currency,
+									)
+								: t('pipelinq', 'not set')
 						}}</span>
 					</div>
 					<div class="info-field">
@@ -131,17 +151,17 @@
 					</div>
 					<div class="info-field">
 						<label>{{ t('pipelinq', 'Cancellation policy') }}</label>
-						<span>{{ serviceData.cancellationPolicy || 'free' }}</span>
+						<span>{{ cancellationPolicyLabel }}</span>
 					</div>
 					<div class="info-field">
-						<label>{{ t('pipelinq', 'Cancellation window') }}</label>
+						<label>{{ t('pipelinq', 'Cancellation term') }}</label>
 						<span
 							>{{ serviceData.cancellationHoursBefore || 0 }}
 							{{ t('pipelinq', 'hours') }}</span
 						>
 					</div>
 					<div class="info-field">
-						<label>{{ t('pipelinq', 'Required skills') }}</label>
+						<label>{{ t('pipelinq', 'Skills required') }}</label>
 						<span>{{ requiredSkillsLabel }}</span>
 					</div>
 				</div>
@@ -149,7 +169,7 @@
 		</div>
 
 		<CnDetailCard
-			:title="t('pipelinq', 'Multi-step composition')"
+			:title="t('pipelinq', 'Built in steps')"
 			data-testid="service-composition">
 			<template #actions>
 				<template v-if="editingSteps">
@@ -163,7 +183,10 @@
 						{{ t('pipelinq', 'Save steps') }}
 					</NcButton>
 				</template>
-				<NcButton v-else @click="startEditSteps">
+				<NcButton v-else class="cn-button--tonal" @click="startEditSteps">
+					<template #icon>
+						<PencilOutline :size="16" />
+					</template>
 					{{ t('pipelinq', 'Edit steps') }}
 				</NcButton>
 			</template>
@@ -173,7 +196,7 @@
 				:durationMinutes="serviceData.durationMinutes"
 				@catalogue="rememberProductNames" />
 			<div v-else-if="!steps.length" class="section-empty">
-				<p>{{ t('pipelinq', 'Single-step service — no composition.') }}</p>
+				<p>{{ t('pipelinq', 'This service has one step.') }}</p>
 			</div>
 			<div v-else class="viewTableContainer">
 				<table class="viewTable">
@@ -194,7 +217,9 @@
 							<td>{{ productName(step.productId) }}</td>
 							<td>{{ stepAmount(step) || '-' }}</td>
 							<td>{{ step.durationMinutes }} min</td>
-							<td>{{ step.resourceType || '-' }}</td>
+							<td>
+								{{ resourceTypeLabel(step.resourceType) || '-' }}
+							</td>
 							<td>{{ step.skillRequired || '-' }}</td>
 							<td>
 								{{
@@ -208,6 +233,11 @@
 				</table>
 			</div>
 		</CnDetailCard>
+			</CnTab>
+			<CnTab :title="t('pipelinq', 'History')" lazy>
+				<CnAuditTrailCard register="pipelinq" schema="appointmentService" :objectId="serviceId" />
+			</CnTab>
+		</CnTabs>
 
 		<DeleteServiceDialog
 			v-if="showDelete"
@@ -247,20 +277,117 @@
 
 <script>
 import {
+	CnActionsMenu,
+	CnAuditTrailCard,
 	CnDetailCard,
 	CnDetailPage,
 	CnFormDialog,
+	CnStatusBadge,
+	CnTab,
+	CnTabs,
 	useObjectSubscription,
 } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { translate } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import { computed } from 'vue'
+import Pencil from 'vue-material-design-icons/Pencil.vue'
+import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import ServiceStepsEditor from '../../components/bookings/ServiceStepsEditor.vue'
 import DeleteServiceDialog from '../../dialogs/DeleteServiceDialog.vue'
 import ServiceForm from './ServiceForm.vue'
-import { currencyOr } from '../../services/reportingCurrency.js'
+import { bookingCurrency } from '../../components/bookings/bookingFormat.js'
 import { stepAmount } from '../../services/serviceSteps.js'
 import { useObjectStore } from '../../store/modules/object.js'
+import {
+	CANCELLATION_POLICY_LABELS,
+	enumLabel,
+	RESOURCE_TYPE_LABELS,
+} from '../../utils/enumLabels.js'
+
+/** The page header the PqService board draws. */
+const SERVICE_BOARD_HEADER = Object.freeze({
+	breadcrumb: { label: 'Services', route: 'Services', separator: '/' },
+	statusPill: {
+		field: 'status',
+		colorMap: { active: 'success', draft: 'default', archived: 'default' },
+		labels: { draft: 'Draft', active: 'Active', archived: 'Archived' },
+	},
+	headerMeta: '{durationMinutes|plural:minute:minutes} · {price|currency}',
+	// Board PqService: "20 minuten · € 81,40 · online te boeken". The unit rides on
+	// the token (plural), so a service without a price keeps "20 minuten".
+	headerMetaWhen: [{ when: { field: 'bookableOnline', value: true }, text: '{durationMinutes|plural:minute:minutes} · {price|currency} · online to book' }],
+})
+
+/**
+ * The side cards the PqService board draws: how busy the service is, its
+ * upcoming appointments and the resources that can do it. The figures and
+ * the matching resources come from the server, so the page uses the booking
+ * path's own matching rule rather than a copy of it.
+ *
+ * @spec openspec/changes/services-and-resources-at-a-glance/specs/appointment-booking/spec.md#requirement-a-service-page-shows-how-busy-the-service-is-req-srg-003
+ */
+const SERVICE_SIDE_COLUMN = Object.freeze([
+	{
+		id: 'service-bookings',
+		type: 'stat',
+		title: 'Bookings',
+		content: {
+			label: 'Bookings',
+			caption: 'this week, {noShowsThisMonth} no-shows this month',
+			endpointSource: {
+				url: '/apps/pipelinq/api/appointment-services/@objectId/figures',
+			},
+			valueField: 'bookingsThisWeek',
+			clickRoute: 'Bookings',
+		},
+	},
+	{
+		id: 'service-appointments',
+		type: 'record-list',
+		title: 'Appointments for this service',
+		content: {
+			register: 'pipelinq',
+			schema: 'appointmentBooking',
+			filter: { serviceId: '@objectId', 'startAt[gte]': '@now' },
+			sort: { startAt: 'asc' },
+			limit: 5,
+			presentation: 'rows',
+			title: '{startAt|weekday}, {startAt|time}',
+			meta: '{status}',
+			valueLabels: {
+				status: {
+					'pending-deposit': 'Awaiting deposit',
+					confirmed: 'Confirmed',
+					completed: 'Finished',
+					'no-show': 'No-show',
+					'cancelled-by-customer': 'Cancelled by the customer',
+					'cancelled-by-business': 'Cancelled by us',
+					rescheduled: 'Rescheduled',
+				},
+			},
+			rowRoute: 'BookingDetail',
+			emptyText: 'No upcoming appointments',
+		},
+	},
+	{
+		id: 'service-resources',
+		type: 'record-list',
+		title: 'Resources that can do this',
+		content: {
+			endpointSource: {
+				url: '/apps/pipelinq/api/appointment-services/@objectId/eligible-resources',
+				responsePath: 'resources',
+			},
+			presentation: 'rows',
+			title: '{name}',
+			meta: ['{type} · max {maxConcurrent} at a time', '{type} · {skills|values}', '{type}'],
+			valueLabels: { type: { staff: 'Staff', room: 'Room', equipment: 'Equipment' } },
+			rowRoute: 'ResourceDetail',
+			emptyText: 'No resource matches',
+		},
+	},
+])
 
 const STATUS_LABELS = {
 	draft: 'Draft',
@@ -272,9 +399,16 @@ export default {
 	name: 'ServiceDetail',
 	components: {
 		NcButton,
+		Pencil,
+		PencilOutline,
+		CnActionsMenu,
+		CnAuditTrailCard,
 		CnDetailPage,
 		CnDetailCard,
 		CnFormDialog,
+		CnStatusBadge,
+		CnTab,
+		CnTabs,
 		ServiceForm,
 		ServiceStepsEditor,
 		DeleteServiceDialog,
@@ -322,6 +456,63 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The board header of the service page (PqService): the status pill,
+		 * the breadcrumb back to the list and the duration as the meta line.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
+		boardHeader() {
+			return SERVICE_BOARD_HEADER
+		},
+
+		/**
+		 * The side cards of the service page: its bookings and the resources
+		 * that can carry it.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
+		sideColumn() {
+			return SERVICE_SIDE_COLUMN
+		},
+
+		/**
+		 * Delete sits in the More menu, as the board draws it.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
+		headerActions() {
+			return [
+				{
+					id: 'delete-service',
+					label: t('pipelinq', 'Delete'),
+					icon: 'Delete',
+					onSelect: () => {
+						this.showDelete = true
+					},
+				},
+			]
+		},
+
+		/**
+		 * The service's cancellation policy as words; a service without one
+		 * has the schema default, free cancellation.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
+		cancellationPolicyLabel() {
+			return enumLabel(
+				CANCELLATION_POLICY_LABELS,
+				this.serviceData.cancellationPolicy || 'free',
+				(text) => translate('pipelinq', text),
+			)
+		},
+
 		objectStore() {
 			return useObjectStore()
 		},
@@ -430,12 +621,12 @@ export default {
 				},
 
 				bookableOnline: {
-					label: t('pipelinq', 'Bookable online'),
+					label: t('pipelinq', 'Online to book'),
 					order: 11,
 				},
 
 				requiresDeposit: {
-					label: t('pipelinq', 'Requires deposit'),
+					label: t('pipelinq', 'Deposit required'),
 					order: 12,
 				},
 
@@ -449,11 +640,14 @@ export default {
 				cancellationPolicy: {
 					label: t('pipelinq', 'Cancellation policy'),
 					order: 15,
-					enumLabels: {
-						free: t('pipelinq', 'Free'),
-						'charge-deposit': t('pipelinq', 'Charge deposit'),
-						'always-charge': t('pipelinq', 'Always charge'),
-					},
+					enumLabels: Object.fromEntries(
+						Object.entries(CANCELLATION_POLICY_LABELS).map(
+							([value, label]) => [
+								value,
+								translate('pipelinq', label),
+							],
+						),
+					),
 				},
 
 				cancellationHoursBefore: {
@@ -504,6 +698,30 @@ export default {
 		stepAmount,
 
 		/**
+		 * Read the service again (the tab row's Actions menu, Refresh).
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-service-reads-in-overview-and-history-tabs
+		 * @return {Promise<void>}
+		 */
+		async refresh() {
+			await this.objectStore.fetchObject('appointmentService', this.serviceId)
+		},
+
+		/**
+		 * The label for a step's stored resource type (`staff` reads Staff).
+		 *
+		 * @param {string} value The stored resource type.
+		 * @return {string} The label, '' without a value.
+		 *
+		 * @spec openspec/specs/appointment-booking/spec.md
+		 */
+		resourceTypeLabel(value) {
+			return enumLabel(RESOURCE_TYPE_LABELS, value, (text) =>
+				translate('pipelinq', text),
+			)
+		},
+
+		/**
 		 * The name of a step's product, '-' without one, the id when unknown.
 		 *
 		 * @param {string} id The product id.
@@ -547,7 +765,7 @@ export default {
 		 * @param {Array<object>} products The catalogue rows.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/review-audit-fixes-b/specs/appointment-booking/spec.md#requirement-a-saved-composition-step-shows-its-product-name-req-raf-040
+		 * @spec openspec/specs/appointment-booking/spec.md#requirement-a-saved-composition-step-shows-its-product-name-req-raf-040
 		 */
 		rememberProductNames(products) {
 			const names = { ...this.productNames }
@@ -581,8 +799,7 @@ export default {
 		},
 
 		/**
-		 * Save the edited steps, then expire the cached availability, as
-		 * every service save does.
+		 * Save the edited steps.
 		 *
 		 * @return {Promise<void>}
 		 *
@@ -608,7 +825,6 @@ export default {
 				}
 				showSuccess(t('pipelinq', 'Steps saved.'))
 				this.editingSteps = false
-				await this.invalidateAvailability(this.serviceId)
 				await this.objectStore.fetchObject(
 					'appointmentService',
 					this.serviceId,
@@ -656,7 +872,6 @@ export default {
 				return
 			}
 			dialog?.setResult({ success: true })
-			await this.invalidateAvailability(saved.id || this.serviceId)
 			await this.objectStore.fetchObject('appointmentService', this.serviceId)
 		},
 
@@ -671,7 +886,6 @@ export default {
 				return
 			}
 			showSuccess(t('pipelinq', 'Service saved.'))
-			await this.invalidateAvailability(saved.id || formData.id)
 			this.$router.push({
 				name: 'ServiceDetail',
 				params: { id: saved.id },
@@ -698,55 +912,6 @@ export default {
 			}
 		},
 
-		/**
-		 * Best-effort availability-cache invalidation after a service save.
-		 *
-		 * Fetches every Resource whose `requiredResourceTypes` overlaps the
-		 * service and deletes its cached availability rows so the next
-		 * portal slot search recomputes. Failures are silent — the hourly
-		 * AvailabilityCacheRefreshJob converges the cache eventually.
-		 *
-		 * @param {string} serviceId The saved service id.
-		 * @return {Promise<void>}
-		 *
-		 * @spec openspec/specs/appointment-booking/spec.md
-		 */
-		async invalidateAvailability(serviceId) {
-			if (!serviceId) return
-			try {
-				const resources = await this.objectStore.fetchCollection(
-					'appointmentResource',
-					{ _limit: 200 },
-				)
-				const types = this.serviceData.requiredResourceTypes || []
-				const targets = (resources || []).filter((r) => {
-					if (!types.length) return true
-					return types.includes(r.type)
-				})
-				for (const resource of targets) {
-					try {
-						const cached = await this.objectStore.fetchCollection(
-							'availabilityCache',
-							{
-								resourceId: resource.id,
-								_limit: 200,
-							},
-						)
-						for (const row of cached || []) {
-							await this.objectStore.deleteObject(
-								'availabilityCache',
-								row.id,
-							)
-						}
-					} catch {
-						// Per-resource invalidation failure must not block save.
-					}
-				}
-			} catch {
-				// Resource list fetch failure: cache is regenerated hourly.
-			}
-		},
-
 		formatDuration(minutes) {
 			const n = Number(minutes) || 0
 			if (n < 60) return t('pipelinq', '{n} min', { n })
@@ -763,20 +928,10 @@ export default {
 		 * @param {number|string} value The amount.
 		 * @param {string} [currency] The currency code.
 		 * @return {string} The formatted amount.
-		 * @spec openspec/changes/review-finish/specs/commercial-dashboard/spec.md
+		 * @spec openspec/specs/commercial-dashboard/spec.md
 		 */
 		formatCurrency(value, currency) {
-			const code = currencyOr(currency)
-			const n = Number(value) || 0
-			try {
-				return new Intl.NumberFormat('nl-NL', {
-					style: 'currency',
-					currency: code,
-					maximumFractionDigits: 2,
-				}).format(n)
-			} catch {
-				return `${code} ${n}`
-			}
+			return bookingCurrency(value, currency)
 		},
 
 		statusLabel(status) {
@@ -795,17 +950,16 @@ export default {
 	padding: 20px 20px 0;
 }
 
-/* Service information and Policies side by side; one column on a phone. */
-.service-detail__pair {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+/* The service details and its rules stacked, as the board draws them. */
+.service-detail__stack {
+	display: flex;
+	flex-direction: column;
 	gap: 16px;
-	align-items: start;
 }
 
 .info-grid {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 	gap: 16px;
 }
 
@@ -813,12 +967,21 @@ export default {
 	margin-bottom: 8px;
 }
 
+.info-field {
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--color-border);
+}
+
 .info-field label {
 	display: block;
-	font-weight: bold;
+	font-weight: normal;
 	margin-bottom: 2px;
 	color: var(--color-text-maxcontrast);
 	font-size: 13px;
+}
+
+.info-field span {
+	font-weight: 600;
 }
 
 .info-field--full {
@@ -828,9 +991,9 @@ export default {
 
 .viewTableContainer {
 	background: var(--color-main-background);
-	border-radius: var(--border-radius);
+	border-radius: 8px;
 	overflow: hidden;
-	box-shadow: 0 2px 4px var(--color-box-shadow);
+	box-shadow: none;
 	border: 1px solid var(--color-border);
 }
 

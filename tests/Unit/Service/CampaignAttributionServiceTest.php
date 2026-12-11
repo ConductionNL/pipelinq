@@ -295,4 +295,79 @@ class CampaignAttributionServiceTest extends TestCase {
 		$this->assertTrue($service->isWon(lead: ['stage' => 'Won']));
 		$this->assertFalse($service->isWon(lead: ['status' => 'open', 'stage' => 'qualified']));
 	}//end testBothSpellingsOfWonAreAccepted()
+
+	/**
+	 * Every close is exact: unclaimed invoices summed, claimed ones skipped, then won, then open.
+	 *
+	 * @return void
+	 */
+	public function testEveryCloseIsExact(): void {
+		$service = $this->build(
+			seed: ['client' => [['uuid' => 'client-1', 'shillinqOrganisationRef' => 'cust-1'], ['uuid' => 'client-2']]],
+			shillinq: true,
+			invoices: [
+				'cust-1' => [
+					['id' => 'inv-1', 'amount' => 100.5, 'currency' => 'EUR'],
+					['id' => 'inv-2', 'amount' => 20.0, 'currency' => 'EUR'],
+					['id' => 'inv-3', 'amount' => 5.25, 'currency' => 'EUR'],
+				],
+			]
+		);
+		$won  = ['status' => 'won', 'value' => '75', 'client' => 'client-1'];
+		$open = ['status' => 'open', 'value' => 75, 'client' => 'client-1'];
+
+		$this->assertSame(
+			['basis' => 'paid_invoice', 'value' => 125.75, 'currency' => 'EUR', 'invoiceIds' => ['inv-1', 'inv-2', 'inv-3']],
+			$service->closeFor(lead: $open, from: '2026-01-01', to: '2026-12-31')
+		);
+		$this->assertSame(
+			['basis' => 'paid_invoice', 'value' => 100.5, 'currency' => 'EUR', 'invoiceIds' => ['inv-1']],
+			$service->closeFor(lead: $won, from: '2026-01-01', to: '2026-12-31', claimed: ['inv-2' => 'lead-9', 'inv-3' => 'lead-9'])
+		);
+		$allClaimed = ['inv-1' => 'x', 'inv-2' => 'x', 'inv-3' => 'x'];
+		$this->assertSame(
+			['basis' => 'won_lead', 'value' => 75.0, 'currency' => 'EUR', 'invoiceIds' => []],
+			$service->closeFor(lead: $won, from: '2026-01-01', to: '2026-12-31', claimed: $allClaimed)
+		);
+		$this->assertSame(
+			['basis' => 'open', 'value' => 0.0, 'currency' => 'EUR', 'invoiceIds' => []],
+			$service->closeFor(lead: $open, from: '2026-01-01', to: '2026-12-31', claimed: $allClaimed)
+		);
+		$this->assertSame(
+			['basis' => 'open', 'value' => 0.0, 'currency' => 'EUR', 'invoiceIds' => []],
+			$service->closeFor(lead: ['status' => 'open', 'client' => 'client-2'], from: '', to: '')
+		);
+	}//end testEveryCloseIsExact()
+
+	/**
+	 * A touchpoint's lead outside the campaign tag is still read; an anonymous
+	 * touchpoint attributes nothing; a missing client falls back to the won lead.
+	 *
+	 * @return void
+	 */
+	public function testUntaggedLeadsAnonymousTouchpointsAndMissingClients(): void {
+		$service = $this->build(
+			seed: [
+				'touchpoint' => [
+					['uuid' => 'tp-1', 'campaignId' => 'camp-1', 'leadId' => '', 'kind' => 'visit', 'channel' => 'web', 'occurredAt' => '2026-10-14T10:00:00+00:00'],
+					['uuid' => 'tp-2', 'campaignId' => 'camp-1', 'leadId' => 'lead-2', 'kind' => 'submit', 'channel' => 'email',
+						'occurredAt' => '2026-10-15T10:00:00+00:00',
+					],
+					['uuid' => 'tp-3', 'campaignId' => 'camp-1', 'leadId' => 'lead-ghost', 'kind' => 'submit', 'channel' => 'email',
+						'occurredAt' => '2026-10-16T10:00:00+00:00',
+					],
+				],
+				'lead' => [['uuid' => 'lead-2', 'status' => 'won', 'value' => 700, 'client' => 'client-gone']],
+			],
+			shillinq: true
+		);
+
+		$record = $service->forCampaign(campaignId: 'camp-1');
+
+		$this->assertCount(1, $record['leads']);
+		$this->assertSame('won_lead', $record['leads'][0]['basis']);
+		$this->assertSame(700.0, $record['leads'][0]['value']);
+		$this->assertSame(['tp-2' => 700.0], $record['models']['first']['byTouchpoint']);
+		$this->assertSame(['tp-2' => 700.0], $record['models']['linear']['byTouchpoint']);
+	}//end testUntaggedLeadsAnonymousTouchpointsAndMissingClients()
 }//end class

@@ -29,7 +29,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\Pipelinq\AppInfo\Application;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * The class operates on minute precision (seconds floored) to keep the
  * loop cheap; SLA deadlines are by spec rounded down anyway.
  *
- * @spec openspec/changes/sla-engine-and-escalation/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-06-14-sla-engine-and-escalation/tasks.md#3.3
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
@@ -94,18 +94,109 @@ class BusinessHoursCalculator {
 			return $start->add($duration);
 		}
 
-		$minutes = $this->intervalToMinutes(duration: $duration);
+		// A day or week part counts working days, an hour or minute part counts
+		// business hours (spec: a 24-hour target over a holiday lands on the next
+		// business day at the same time). A full week is 5 working days, so P3W is
+		// 15 working days, not 21 x 8 business hours (which made it 63 working days).
+		$calendar = new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar);
+		$days = $this->intervalToDays(duration: $duration);
+		$minutes = $this->intervalToMinutes(duration: $duration) - ($days * 24 * 60);
+
+		$cursor = $start;
+		if ($days > 0) {
+			$cursor = $this->advanceWorkingDays(calendar: $calendar, from: $start, days: self::workingDaysOf(days: $days));
+		}
+
 		if ($minutes <= 0) {
-			return $start;
+			return $cursor;
 		}
 
 		return $this->advanceWithinWindow(
-			calendarType: $calendarType,
-			start: $start,
-			minutesNeeded: $minutes,
-			holidayCalendar: $holidayCalendar
+			calendar: $calendar,
+			work: new RemainingMinutes(from: $cursor, minutes: $minutes)
 		);
 	}//end addDuration()
+
+	/**
+	 * The whole days in a duration's date part (years, months, weeks and days).
+	 *
+	 * @param DateInterval $duration Duration.
+	 *
+	 * @return int Days.
+	 */
+	private function intervalToDays(DateInterval $duration): int {
+		$datePart = new DateInterval(sprintf('P%dY%dM%dD', $duration->y, $duration->m, $duration->d));
+		return (int)floor($this->intervalToMinutes(duration: $datePart) / (24 * 60));
+	}//end intervalToDays()
+
+	/**
+	 * The working days a date part of the given length stands for: each full
+	 * week (7 days; P3W arrives as 21 days) is 5 working days, the rest count
+	 * one each.
+	 *
+	 * @param int $days Calendar days of the date part.
+	 *
+	 * @return int Working days.
+	 */
+	private static function workingDaysOf(int $days): int {
+		return (intdiv($days, 7) * 5) + ($days % 7);
+	}//end workingDaysOf()
+
+	/**
+	 * Move forward a number of working days, keeping the time of day.
+	 *
+	 * The start is first brought into a business window (a start after closing
+	 * counts from the next opening). Each step goes to the next open day at the
+	 * same time, held inside that day's window.
+	 *
+	 * @param BusinessCalendar  $calendar The calendar.
+	 * @param DateTimeImmutable $from     Start instant.
+	 * @param int               $days     Working days to add.
+	 *
+	 * @return DateTimeImmutable The instant that many working days later.
+	 */
+	private function advanceWorkingDays(BusinessCalendar $calendar, DateTimeImmutable $from, int $days): DateTimeImmutable {
+		$cursor = $this->firstOpenInstant(calendar: $calendar, from: $from);
+		$maxLoops = 365 * 5;
+
+		while ($days > 0 && $maxLoops-- > 0) {
+			$next = $cursor->modify('+1 day');
+			assert($next !== false);
+			$cursor = $next;
+			[$winStart, $winEnd] = $this->dayWindow(calendar: $calendar, day: $cursor);
+			if ($winStart === null || $winEnd === null) {
+				continue;
+			}
+
+			$cursor = min(max($cursor, $winStart), $winEnd);
+			$days--;
+		}
+
+		return $cursor;
+	}//end advanceWorkingDays()
+
+	/**
+	 * The first instant at or after the start that lies inside a business window.
+	 *
+	 * @param BusinessCalendar  $calendar The calendar.
+	 * @param DateTimeImmutable $from     Start instant.
+	 *
+	 * @return DateTimeImmutable The instant.
+	 */
+	private function firstOpenInstant(BusinessCalendar $calendar, DateTimeImmutable $from): DateTimeImmutable {
+		$cursor = $from;
+		$maxLoops = 365;
+		while ($maxLoops-- > 0) {
+			$open = $this->openCursor(cursor: $cursor, window: $this->dayWindow(calendar: $calendar, day: $cursor));
+			if ($open !== null) {
+				return $open;
+			}
+
+			$cursor = $this->nextDayStart(day: $cursor);
+		}
+
+		return $from;
+	}//end firstOpenInstant()
 
 	/**
 	 * Convert a DateInterval to whole minutes (floored).
@@ -131,8 +222,8 @@ class BusinessHoursCalculator {
 	 * @spec openspec/specs/sla-engine-and-escalation/spec.md
 	 */
 	public function getBusinessHoursWindow(): array {
-		$start = $this->appConfig->getValueString(Application::APP_ID, 'sla_business_hours_start', '09:00');
-		$end = $this->appConfig->getValueString(Application::APP_ID, 'sla_business_hours_end', '17:00');
+		$start = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_business_hours_start', '09:00');
+		$end = $this->appConfig->getValueString(AppIdentity::APP_ID, 'sla_business_hours_end', '17:00');
 		if (preg_match('/^\d{2}:\d{2}$/', $start) !== 1) {
 			$start = '09:00';
 		}
@@ -175,100 +266,153 @@ class BusinessHoursCalculator {
 			return 0;
 		}
 
-		$cursor = DateTimeImmutable::createFromInterface($start);
-		$endStamp = $end->getTimestamp();
+		return $this->openMinutesIn(
+			calendar: new BusinessCalendar(type: $calendarType, holidayCalendar: $holidayCalendar),
+			span: new DaySpan(from: DateTimeImmutable::createFromInterface($start), untilStamp: $end->getTimestamp())
+		);
+	}//end elapsedBusinessMinutes()
+
+	/**
+	 * The open minutes from the span's start up to its end, day by day.
+	 *
+	 * @param BusinessCalendar $calendar The calendar.
+	 * @param DaySpan          $span     The start instant and the end of the count.
+	 *
+	 * @return int The open minutes.
+	 */
+	private function openMinutesIn(BusinessCalendar $calendar, DaySpan $span): int {
+		$cursor = $span->from;
 		$total = 0;
 
 		// Step forward day-by-day, capping each window contribution.
-		while ($cursor->getTimestamp() < $endStamp) {
-			[$winStart, $winEnd] = $this->dayWindow(
-				calendarType: $calendarType,
-				day: $cursor,
-				holidayCalendar: $holidayCalendar
-			);
-			if ($winStart === null || $winEnd === null) {
-				$cursor = $cursor->modify('+1 day')->setTime(0, 0);
-				continue;
-			}
-
-			$segmentStart = max($cursor->getTimestamp(), $winStart->getTimestamp());
-			$segmentEnd = min($endStamp, $winEnd->getTimestamp());
-
-			if ($segmentEnd > $segmentStart) {
-				$total += (int)floor(($segmentEnd - $segmentStart) / 60);
-			}
-
-			$cursor = $cursor->modify('+1 day')->setTime(0, 0);
+		while ($cursor->getTimestamp() < $span->untilStamp) {
+			$total += $this->minutesOpenOn(calendar: $calendar, span: new DaySpan(from: $cursor, untilStamp: $span->untilStamp));
+			$cursor = $this->nextDayStart(day: $cursor);
 		}
 
 		return $total;
-	}//end elapsedBusinessMinutes()
+	}//end openMinutesIn()
+
+	/**
+	 * The open minutes of one day within the span counted.
+	 *
+	 * @param BusinessCalendar $calendar The calendar.
+	 * @param DaySpan          $span     From an instant on the day up to the end of the count.
+	 *
+	 * @return int The open minutes (floored).
+	 */
+	private function minutesOpenOn(BusinessCalendar $calendar, DaySpan $span): int {
+		[$winStart, $winEnd] = $this->dayWindow(calendar: $calendar, day: $span->from);
+		if ($winStart === null || $winEnd === null) {
+			return 0;
+		}
+
+		$segmentStart = max($span->from->getTimestamp(), $winStart->getTimestamp());
+		$segmentEnd = min($span->untilStamp, $winEnd->getTimestamp());
+		if ($segmentEnd > $segmentStart) {
+			return (int)floor(($segmentEnd - $segmentStart) / 60);
+		}
+
+		return 0;
+	}//end minutesOpenOn()
 
 	/**
 	 * Walk forward through business-hours windows until the requested
 	 * minute count has been consumed.
 	 *
-	 * @param string $calendarType Calendar mode.
-	 * @param DateTimeImmutable $start Start instant.
-	 * @param int $minutesNeeded Minutes left to consume.
-	 * @param string $holidayCalendar Holiday calendar slug.
+	 * @param BusinessCalendar $calendar The calendar.
+	 * @param RemainingMinutes $work     The start instant and the minutes to consume.
 	 *
 	 * @return DateTimeImmutable End instant.
 	 */
-	private function advanceWithinWindow(
-		string $calendarType,
-		DateTimeImmutable $start,
-		int $minutesNeeded,
-		string $holidayCalendar,
-	): DateTimeImmutable {
-		$cursor = $start;
+	private function advanceWithinWindow(BusinessCalendar $calendar, RemainingMinutes $work): DateTimeImmutable {
 		// Safety: bound at 365 day iterations to prevent infinite loop on
 		// misconfiguration (e.g. all-holiday calendar).
 		$maxLoops = 365 * 2;
 
-		while ($minutesNeeded > 0 && $maxLoops-- > 0) {
-			[$winStart, $winEnd] = $this->dayWindow(
-				calendarType: $calendarType,
-				day: $cursor,
-				holidayCalendar: $holidayCalendar
-			);
-			if ($winStart === null || $winEnd === null) {
-				// Non-business day; jump to next day start.
-				$cursor = $cursor->modify('+1 day')->setTime(0, 0);
-				continue;
+		while ($work->minutes > 0 && $maxLoops-- > 0) {
+			$next = $this->advanceOneDay(calendar: $calendar, work: $work);
+			if ($next instanceof DateTimeImmutable) {
+				return $next;
 			}
 
-			// Position cursor at max(cursor, winStart).
-			if ($cursor < $winStart) {
-				$cursor = $winStart;
-			}
-
-			if ($cursor >= $winEnd) {
-				// Past the window end; skip to next day.
-				$cursor = $cursor->modify('+1 day')->setTime(0, 0);
-				continue;
-			}
-
-			$availMinutes = (int)floor(($winEnd->getTimestamp() - $cursor->getTimestamp()) / 60);
-			if ($availMinutes >= $minutesNeeded) {
-				$advanced = $cursor->modify('+' . $minutesNeeded . ' minutes');
-				assert($advanced !== false);
-				return $advanced;
-			}
-
-			$minutesNeeded -= $availMinutes;
-			$cursor = $winEnd;
-		}//end while
+			$work = $next;
+		}
 
 		if ($maxLoops <= 0) {
 			$this->logger->error(
 				'BusinessHoursCalculator: hit safety bound advancing deadline; calendar likely misconfigured',
-				['calendarType' => $calendarType, 'holidayCalendar' => $holidayCalendar]
+				['calendarType' => $calendar->type, 'holidayCalendar' => $calendar->holidayCalendar]
 			);
 		}
 
-		return $cursor;
+		return $work->from;
 	}//end advanceWithinWindow()
+
+	/**
+	 * Consume one day's window: the deadline when it fits, else what is left from the window end.
+	 *
+	 * @param BusinessCalendar $calendar The calendar.
+	 * @param RemainingMinutes $work     Where the walk stands.
+	 *
+	 * @return DateTimeImmutable|RemainingMinutes The deadline, or the walk's next position.
+	 */
+	private function advanceOneDay(BusinessCalendar $calendar, RemainingMinutes $work): DateTimeImmutable|RemainingMinutes {
+		$window = $this->dayWindow(calendar: $calendar, day: $work->from);
+		$cursor = $this->openCursor(cursor: $work->from, window: $window);
+		if ($cursor === null) {
+			// Non-business day, or past the window end; jump to next day start.
+			return new RemainingMinutes(from: $this->nextDayStart(day: $work->from), minutes: $work->minutes);
+		}
+
+		$winEnd = $window[1];
+		$availMinutes = (int)floor(($winEnd->getTimestamp() - $cursor->getTimestamp()) / 60);
+		if ($availMinutes >= $work->minutes) {
+			$advanced = $cursor->modify('+' . $work->minutes . ' minutes');
+			assert($advanced !== false);
+			return $advanced;
+		}
+
+		return new RemainingMinutes(from: $winEnd, minutes: ($work->minutes - $availMinutes));
+	}//end advanceOneDay()
+
+	/**
+	 * Where the walk can start consuming a day's window: the later of the cursor
+	 * and the window start, or null on a closed day or past the window end.
+	 *
+	 * @param DateTimeImmutable                                        $cursor The walk's instant.
+	 * @param array{0: ?DateTimeImmutable, 1: ?DateTimeImmutable} $window The day's window.
+	 *
+	 * @return DateTimeImmutable|null The instant to consume from.
+	 */
+	private function openCursor(DateTimeImmutable $cursor, array $window): ?DateTimeImmutable {
+		if (in_array(null, $window, true) === true) {
+			return null;
+		}
+
+		[$winStart, $winEnd] = $window;
+		// Position cursor at max(cursor, winStart).
+		if ($cursor < $winStart) {
+			$cursor = $winStart;
+		}
+
+		if ($cursor >= $winEnd) {
+			return null;
+		}
+
+		return $cursor;
+	}//end openCursor()
+
+	/**
+	 * Midnight at the start of the next day.
+	 *
+	 * @param DateTimeImmutable $day The day.
+	 *
+	 * @return DateTimeImmutable The next day's start.
+	 */
+	private function nextDayStart(DateTimeImmutable $day): DateTimeImmutable {
+		return $day->modify('+1 day')->setTime(0, 0);
+	}//end nextDayStart()
 
 	/**
 	 * Compute the business-hours window for a given calendar day.
@@ -277,63 +421,70 @@ class BusinessHoursCalculator {
 	 * business-hours mode, or full-Sunday in extended mode, or a
 	 * holiday).
 	 *
-	 * @param string $calendarType Calendar mode.
-	 * @param DateTimeImmutable $day Day cursor.
-	 * @param string $holidayCalendar Holiday calendar slug.
+	 * @param BusinessCalendar  $calendar The calendar.
+	 * @param DateTimeImmutable $day      Day cursor.
 	 *
 	 * @return array{0: ?DateTimeImmutable, 1: ?DateTimeImmutable} Window start, end.
 	 */
-	private function dayWindow(
-		string $calendarType,
-		DateTimeImmutable $day,
-		string $holidayCalendar,
-	): array {
+	private function dayWindow(BusinessCalendar $calendar, DateTimeImmutable $day): array {
 		$dow = (int)$day->format('N');
 		// 1=Mon..7=Sun.
-		if ($this->holidays->isHoliday($holidayCalendar, $day) === true) {
+		if ($this->holidays->isHoliday($calendar->holidayCalendar, $day) === true) {
 			return [null, null];
 		}
 
-		$win = $this->getBusinessHoursWindow();
-		if ($calendarType === self::CALENDAR_BUSINESS) {
-			if ($dow >= 6) {
-				return [null, null];
-			}
-
-			return [
-				$this->withTime(day: $day, time: $win['start']),
-				$this->withTime(day: $day, time: $win['end']),
-			];
-		}
-
-		if ($calendarType === self::CALENDAR_EXT_BUSINESS) {
-			if ($dow <= 5) {
-				return [
-					$this->withTime(day: $day, time: '08:00'),
-					$this->withTime(day: $day, time: '18:00'),
-				];
-			}
-
-			if ($dow === 6) {
-				return [
-					$this->withTime(day: $day, time: '09:00'),
-					$this->withTime(day: $day, time: '13:00'),
-				];
-			}
-
-			return [null, null];
-		}
-
-		// Fall through: treat unknown calendar type as business-hours.
-		if ($dow >= 6) {
+		$hours = $this->openingHours(calendarType: $calendar->type, dow: $dow);
+		if ($hours === null) {
 			return [null, null];
 		}
 
 		return [
-			$this->withTime(day: $day, time: $win['start']),
-			$this->withTime(day: $day, time: $win['end']),
+			$this->withTime(day: $day, time: $hours[0]),
+			$this->withTime(day: $day, time: $hours[1]),
 		];
 	}//end dayWindow()
+
+	/**
+	 * The HH:MM opening hours of a weekday in a calendar mode, or null when closed.
+	 *
+	 * An unknown calendar type is treated as business-hours.
+	 *
+	 * @param string $calendarType Calendar mode.
+	 * @param int    $dow          ISO weekday, 1=Mon..7=Sun.
+	 *
+	 * @return array{0: string, 1: string}|null Opening and closing time.
+	 */
+	private function openingHours(string $calendarType, int $dow): ?array {
+		$win = $this->getBusinessHoursWindow();
+		if ($calendarType === self::CALENDAR_EXT_BUSINESS) {
+			return $this->extendedOpeningHours(dow: $dow);
+		}
+
+		if ($dow >= 6) {
+			return null;
+		}
+
+		return [$win['start'], $win['end']];
+	}//end openingHours()
+
+	/**
+	 * The extended-business-hours opening hours: Mon-Fri 08:00-18:00, Sat 09:00-13:00.
+	 *
+	 * @param int $dow ISO weekday, 1=Mon..7=Sun.
+	 *
+	 * @return array{0: string, 1: string}|null Opening and closing time, or null on Sunday.
+	 */
+	private function extendedOpeningHours(int $dow): ?array {
+		if ($dow <= 5) {
+			return ['08:00', '18:00'];
+		}
+
+		if ($dow === 6) {
+			return ['09:00', '13:00'];
+		}
+
+		return null;
+	}//end extendedOpeningHours()
 
 	/**
 	 * Build a new DateTimeImmutable on the same date with the given HH:MM.

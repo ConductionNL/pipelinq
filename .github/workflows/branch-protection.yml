@@ -2,7 +2,7 @@ name: Branch Protection
 
 on:
   pull_request:
-    branches: [main, beta]
+    branches: [main, 'stable*', development, beta]
 
 permissions: {}
 
@@ -14,3 +14,5 @@ jobs:
   # detaches the required status check and leaves PRs permanently pending.
   branch-protection:
     uses: ConductionNL/.github/.github/workflows/branch-protection.yml@main
+    with:
+      branch-model: main

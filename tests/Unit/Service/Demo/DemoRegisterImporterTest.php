@@ -21,6 +21,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Pipelinq\Service\Demo\DemoRecordSweeper;
+use OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor;
 use OCA\Pipelinq\Service\Demo\DemoRegisterImporter;
 use OCP\App\IAppManager;
 use OCA\Pipelinq\Service\ConfigFileLoaderService;
@@ -31,11 +33,16 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * @covers \OCA\Pipelinq\Service\Demo\DemoRegisterImporter
+ * @covers \OCA\Pipelinq\Service\Demo\DemoRecordsDescriptor
+ * @covers \OCA\Pipelinq\Service\Demo\DemoRecordSweeper
  * @uses   \OCA\Pipelinq\Service\ConfigFileLoaderService
  * @uses   \OCA\Pipelinq\Service\Demo\DemoUserFields
+ * @uses \OCA\Pipelinq\Service\ConfigFragmentValue
+ * @uses   \OCA\Pipelinq\Service\Demo\ExampleUserAccounts
  */
 class DemoRegisterImporterTest extends TestCase {
 	/**
@@ -53,6 +60,13 @@ class DemoRegisterImporterTest extends TestCase {
 	private array $stored = [];
 
 	/**
+	 * Whether every schema slug resolves (to id 42), not only `product`.
+	 *
+	 * @var boolean
+	 */
+	private bool $anySchema = false;
+
+	/**
 	 * The descriptor the fake OpenRegister received on import.
 	 *
 	 * @var array<string, mixed>
@@ -62,9 +76,12 @@ class DemoRegisterImporterTest extends TestCase {
 	/**
 	 * Build the importer over the real descriptor and fake OpenRegister services.
 	 *
+	 * @param string|null $actingUid      The signed-in uid.
+	 * @param bool        $oldOpenRegister Whether OpenRegister predates softDeleteAppImports().
+	 *
 	 * @return DemoRegisterImporter
 	 */
-	private function importer(?string $actingUid = null): DemoRegisterImporter {
+	private function importer(?string $actingUid = null, bool $oldOpenRegister = false): DemoRegisterImporter {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 4));
 		$appManager->method('getAppVersion')->willReturn('0.5.12');
@@ -94,6 +111,10 @@ class DemoRegisterImporterTest extends TestCase {
 			}
 		};
 
+		if ($oldOpenRegister === true) {
+			$configuration = $this->createMock(ConfigurationService::class);
+		}
+
 		// A Schema, not any object: the real SchemaMapper::find() is typed to
 		// return one, so a mock built from the real class throws a TypeError
 		// on anything else, the importer reads that as "no such schema" and
@@ -116,8 +137,8 @@ class DemoRegisterImporterTest extends TestCase {
 		};
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
-			static function (string|int $slug) use ($schema): object {
-				if ($slug !== 'product') {
+			function (string|int $slug) use ($schema): object {
+				if ($slug !== 'product' && $this->anySchema === false) {
 					throw new \RuntimeException('not found');
 				}
 
@@ -130,24 +151,27 @@ class DemoRegisterImporterTest extends TestCase {
 			fn (array $config): array => $this->storedFor((string)$config['filters']['schema'])
 		);
 		$objectService->method('deleteObject')->willReturnCallback(
-			function (string $uuid, $register = null, $schemaId = null): bool {
+			function (ObjectDeletion $deletion): bool {
+				$uuid = $deletion->uuid;
+				$register = $deletion->target->register;
+				$schemaId = $deletion->target->schema;
 				$this->record(['deleteObject', $uuid, (string)$register, (string)$schemaId]);
 				return true;
 			}
 		);
 
+		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$userFields = new DemoUserFields(
+			userSession: $this->userSession(uid: $actingUid),
+			userManager: $this->userManager(),
+			configLoader: new ConfigFileLoaderService(appManager: $appManager),
+		);
+
 		return new DemoRegisterImporter(
-			appManager: $appManager,
-			appConfig: $appConfig,
+			descriptor: new DemoRecordsDescriptor(appManager: $appManager, userFields: $userFields, logger: $logger),
 			configurationService: $configuration,
-			schemaMapper: $schemaMapper,
-			objectService: $objectService,
-			logger: $this->createMock(LoggerInterface::class),
-			userFields: new DemoUserFields(
-				userSession: $this->userSession(uid: $actingUid),
-				userManager: $this->userManager(),
-				configLoader: new ConfigFileLoaderService($appManager),
-			),
+			sweeper: new DemoRecordSweeper(appConfig: $appConfig, schemaMapper: $schemaMapper, objectService: $objectService),
+			logger: $logger,
 		);
 	}//end importer()
 
@@ -306,4 +330,69 @@ class DemoRegisterImporterTest extends TestCase {
 		$this->assertSame([['deleteObject', 'uuid-cappuccino', '7', '42']], array_slice($this->calls, 1));
 		$this->assertSame(['removed' => 3, 'retained' => 0], $result);
 	}//end testRemoveDeletesOnlyUnchangedExampleRecords()
+
+	/**
+	 * On an OpenRegister without softDeleteAppImports() there are no recorded imports to
+	 * soft-delete; only the matching example records are removed.
+	 *
+	 * @return void
+	 */
+	public function testRemoveOnAnOlderOpenRegisterOnlySweeps(): void {
+		$this->stored['42'] = [
+			['id' => 'uuid-cappuccino', 'name' => 'Cappuccino', '@self' => ['slug' => 'product-cappuccino']],
+		];
+
+		$result = $this->importer(oldOpenRegister: true)->remove();
+
+		$this->assertSame([['deleteObject', 'uuid-cappuccino', '7', '42']], $this->calls);
+		$this->assertSame(['removed' => 1, 'retained' => 0], $result);
+	}//end testRemoveOnAnOlderOpenRegisterOnlySweeps()
+
+	/**
+	 * A re-run leaves the example records that are already stored out of the
+	 * import, edited or not, and counts them as already present.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function testAReRunLeavesStoredExampleRecordsAlone(): void {
+		$this->stored['42'] = [
+			['id' => 'uuid-cappuccino', 'name' => 'Cappuccino', '@self' => ['slug' => 'product-cappuccino']],
+			// Renamed by its owner: still present, so it is not overwritten.
+			['id' => 'uuid-renamed', 'name' => 'Our house coffee', '@self' => ['slug' => 'product-tshirt-conduction']],
+			['id' => 'uuid-own', 'name' => 'Consultancy day', '@self' => ['slug' => 'consultancy-day']],
+		];
+
+		$result = $this->importer()->import();
+
+		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/pipelinq_example_register.json'), true);
+		$total      = count($descriptor['components']['objects']);
+		$this->assertSame(expected: [['importFromApp', 'pipelinq.demo', $total - 2, '0.5.12', true]], actual: $this->calls);
+		$slugs = array_map(static fn (array $object): string => $object['@self']['slug'], $this->importedData['components']['objects']);
+		$this->assertNotContains(needle: 'product-cappuccino', haystack: $slugs);
+		$this->assertNotContains(needle: 'product-tshirt-conduction', haystack: $slugs);
+		$this->assertSame(expected: ['imported' => 3, 'skipped' => 3], actual: $result);
+	}//end testAReRunLeavesStoredExampleRecordsAlone()
+
+	/**
+	 * When every example record is stored already, nothing is imported at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-req-setup-pip-008-optional-demo-data-seed
+	 */
+	public function testASecondRunImportsNothingWhenAllArePresent(): void {
+		$descriptor = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/lib/Settings/pipelinq_example_register.json'), true);
+		$this->anySchema    = true;
+		$this->stored['42'] = array_map(
+			static fn (array $object): array => ['id' => 'uuid-' . $object['@self']['slug'], '@self' => ['slug' => $object['@self']['slug']]],
+			$descriptor['components']['objects']
+		);
+
+		$result = $this->importer()->import();
+
+		$this->assertSame(expected: [], actual: $this->calls);
+		$this->assertSame(expected: ['imported' => 0, 'skipped' => count($descriptor['components']['objects'])], actual: $result);
+	}//end testASecondRunImportsNothingWhenAllArePresent()
 }//end class

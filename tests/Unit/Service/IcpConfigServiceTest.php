@@ -173,4 +173,46 @@ class IcpConfigServiceTest extends TestCase {
 			'kvkApiKey' => '***configured***',
 		]);
 	}//end testSaveSettingsSkipsMaskedApiKey()
+
+	/**
+	 * Every provided field is written through the reader; a real API key is stored as sensitive.
+	 *
+	 * @return void
+	 */
+	public function testSaveSettingsWritesEveryProvidedField(): void {
+		$this->reader->expects($this->exactly(2))->method('setInt')->willReturnCallback(
+			function (string $key, int $value): void {
+				$this->assertSame(['icp_employee_count_min' => 5, 'icp_employee_count_max' => 50][$key], $value);
+			}
+		);
+		$this->reader->expects($this->exactly(2))->method('setBool')->willReturnCallback(
+			function (string $key, bool $value): void {
+				$this->assertContains($key, ['icp_exclude_inactive', 'icp_opencorporates_enabled']);
+				$this->assertTrue($value);
+			}
+		);
+		$this->reader->expects($this->once())->method('setSensitiveString')->with('icp_kvk_api_key', 'kvk-secret');
+		$this->reader->method('getString')->willReturn('');
+
+		$this->service->saveSettings(
+			[
+				'employeeCountMin'      => 5,
+				'employeeCountMax'      => 50,
+				'excludeInactive'       => true,
+				'openCorporatesEnabled' => true,
+				'kvkApiKey'             => 'kvk-secret',
+			]
+		);
+	}//end testSaveSettingsWritesEveryProvidedField()
+
+	/**
+	 * The raw KVK API key is read unmasked.
+	 *
+	 * @return void
+	 */
+	public function testGetKvkApiKeyReadsTheRawKey(): void {
+		$this->reader->method('getString')->with('icp_kvk_api_key')->willReturn('kvk-secret');
+
+		$this->assertSame('kvk-secret', $this->service->getKvkApiKey());
+	}//end testGetKvkApiKeyReadsTheRawKey()
 }//end class

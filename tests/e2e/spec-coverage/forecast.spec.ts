@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 behavioral e2e coverage for the Forecast report page (/forecast).
- * Maps to openspec/changes/forecast-roll-up-and-categories/specs.md.
+ * Maps to openspec/changes/archive/2026-06-14-forecast-roll-up-and-categories/specs.md.
  *
  * THE ROUTE IN CHANGED, THE CLAIM DID NOT. Forecast used to be a sidebar leaf
  * under Sales, so both tests reached it with `navClick(page, 'Forecast', ...)`.
@@ -18,6 +18,7 @@ import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
 	gotoAppRoute,
+	openReportCard,
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
@@ -46,16 +47,12 @@ test.describe.configure({ timeout: 180_000 })
 async function openForecast(page: Page) {
 	await gotoAppRoute(page, '/reports')
 
-	await page
-		.getByTestId('cn-report-card')
-		.filter({ hasText: /Forecast/i })
-		.first()
-		.click()
+	await openReportCard(page, /Forecast/i)
 
 	await expect(page).toHaveURL(/\/forecast/, { timeout: 10000 })
 }
 
-// @e2e openspec/changes/forecast-roll-up-and-categories/specs.md#forecast-page
+// @e2e openspec/specs/forecast-roll-up-and-categories/spec.md
 test('Forecast: opens from the reports page and shows the forecast surface', async ({
 	page,
 }) => {
@@ -72,7 +69,7 @@ test('Forecast: opens from the reports page and shows the forecast surface', asy
 	expect(errs(), `pipelinq console errors: ${errs().join(' || ')}`).toEqual([])
 })
 
-// @e2e openspec/changes/forecast-roll-up-and-categories/specs.md#forecast-export
+// @e2e openspec/specs/forecast-roll-up-and-categories/spec.md
 test('Forecast: exposes the Export CSV action', async ({ page }) => {
 	await openForecast(page)
 

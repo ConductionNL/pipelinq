@@ -227,4 +227,114 @@ class PageWatchReaderTest extends TestCase {
 		$this->assertTrue($outcome->succeeded());
 		$this->assertSame([], $outcome->items);
 	}//end testAnUnchangedFragmentProducesNoEvent()
+
+	/**
+	 * The diff is exact across a first reading, no change, and added and removed lines.
+	 *
+	 * @return void
+	 */
+	public function testTheDiffIsExact(): void {
+		$h = static fn (string $v): string => substr(hash('sha256', $v), 0, 16);
+		$first = $this->reader->diff(fingerprint: '', lineFingerprints: [], fragment: "Eén. Twee!\n\nDrie? Eén.");
+		$this->assertSame(
+			[
+				'changed'          => true,
+				'fingerprint'      => $h("Eén. Twee!\n\nDrie? Eén."),
+				'lineFingerprints' => [$h('Eén.'), $h('Twee!'), $h('Drie?')],
+				'summary'          => 'First reading of this fragment.',
+				'added'            => ['Eén.', 'Twee!', 'Drie?'],
+				'removed'          => 0,
+			],
+			$first
+		);
+
+		$same = $this->reader->diff(fingerprint: $first['fingerprint'], lineFingerprints: ['stale'], fragment: "Eén. Twee!\n\nDrie? Eén.");
+		$this->assertSame(
+			['changed' => false, 'fingerprint' => $first['fingerprint'], 'lineFingerprints' => $first['lineFingerprints'], 'summary' => '', 'added' => [], 'removed' => 0],
+			$same
+		);
+
+		$next = $this->reader->diff(fingerprint: $first['fingerprint'], lineFingerprints: $first['lineFingerprints'], fragment: 'Twee! Vier.');
+		$this->assertSame(
+			[
+				'changed'          => true,
+				'fingerprint'      => $h('Twee! Vier.'),
+				'lineFingerprints' => [$h('Twee!'), $h('Vier.')],
+				'summary'          => $next['summary'],
+				'added'            => ['Vier.'],
+				'removed'          => 2,
+			],
+			$next
+		);
+		$this->assertStringContainsString('Added: Vier.', $next['summary']);
+		$this->assertStringContainsString('2 line(s) removed.', $next['summary']);
+	}//end testTheDiffIsExact()
+
+	/**
+	 * A changed fragment yields exactly one item and the new state; an unchanged one none.
+	 *
+	 * @return void
+	 */
+	public function testTheChangedItemIsExact(): void {
+		$outcome = $this->readOnce(body: $this->page(inside: 'Nieuw bericht.', outside: 'x'));
+		$this->assertSame(
+			[['url' => 'https://example.org/nieuws', 'title' => 'https://example.org/nieuws', 'summary' => 'First reading of this fragment.', 'stamp' => $outcome->state['fingerprint']]],
+			$outcome->items
+		);
+		$this->assertSame(['fingerprint', 'lineFingerprints'], array_keys($outcome->state));
+	}//end testTheChangedItemIsExact()
+
+	/**
+	 * A failed fetch is reported with the egress failure and reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailedFetchIsReportedAsIs(): void {
+		$this->egress->method('readUrl')->willReturn(
+			EgressResult::failed(failure: EgressResult::REFUSED, reason: 'Host not allowed.')
+		);
+
+		$outcome = $this->reader->read(
+			url: 'https://example.org/nieuws',
+			selector: '#news',
+			fingerprint: '',
+			lineFingerprints: []
+		);
+
+		$this->assertFalse($outcome->succeeded());
+		$this->assertSame(EgressResult::REFUSED, $outcome->outcome);
+		$this->assertSame('Host not allowed.', $outcome->reason);
+	}//end testAFailedFetchIsReportedAsIs()
+
+	/**
+	 * A fragment whose lines only moved is changed without lines added or removed.
+	 *
+	 * @return void
+	 */
+	public function testReorderedLinesSayTheFragmentChanged(): void {
+		$first  = $this->reader->diff(fingerprint: '', lineFingerprints: [], fragment: 'Eerste regel. Tweede regel.');
+		$second = $this->reader->diff(
+			fingerprint: $first['fingerprint'],
+			lineFingerprints: $first['lineFingerprints'],
+			fragment: 'Tweede regel. Eerste regel.'
+		);
+
+		$this->assertTrue($second['changed']);
+		$this->assertSame([], $second['added']);
+		$this->assertSame(0, $second['removed']);
+		$this->assertSame('The watched fragment changed.', $second['summary']);
+	}//end testReorderedLinesSayTheFragmentChanged()
+
+	/**
+	 * A fragment that is not valid UTF-8 cannot be split and yields no lines.
+	 *
+	 * @return void
+	 */
+	public function testInvalidUtf8FragmentHasNoLines(): void {
+		$diff = $this->reader->diff(fingerprint: '', lineFingerprints: [], fragment: "Nieuws \xB1. Meer.");
+
+		$this->assertTrue($diff['changed']);
+		$this->assertSame([], $diff['lineFingerprints']);
+		$this->assertSame([], $diff['added']);
+	}//end testInvalidUtf8FragmentHasNoLines()
 }//end class

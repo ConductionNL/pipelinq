@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * Tests for WorkClientNames' fallbacks.
+ *
+ * @category Test
+ * @package  OCA\Pipelinq\Tests\Unit\Service\Worklist
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://pipelinq.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Tests\Unit\Service\Worklist;
+
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Pipelinq\Service\Worklist\WorkClientNames;
+use OCP\IAppConfig;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * Client names when the batched read is unavailable.
+ *
+ * @covers \OCA\Pipelinq\Service\Worklist\WorkClientNames
+ * @uses   \OCA\Pipelinq\Util\PayloadToArray
+ * @uses   \OCA\Pipelinq\Util\AnyPayloadToArray
+ * @uses   \OCA\Pipelinq\Repair\Support\ReadsSchemaRows
+ * @uses   \OCA\Pipelinq\Util\EntityPayload
+ * @uses   \OCA\Pipelinq\Util\SerialisedPayload
+ */
+class WorkClientNamesTest extends TestCase {
+
+	/**
+	 * Without a configured client schema each client is read on its own; a
+	 * read that throws names nobody, and a non-scalar client link is no link.
+	 *
+	 * @return void
+	 */
+	public function testUnconfiguredSchemaReadsEachClientAndFailuresNameNobody(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->expects($this->never())->method('findAll');
+		$objects->expects($this->exactly(count: 2))->method('find')->willReturnCallback(
+			static function (string $id): ObjectEntity {
+				if ($id === 'c-gone') {
+					throw new RuntimeException('not readable');
+				}
+
+				$entity = new ObjectEntity();
+				$entity->setObject(['name' => 'Gemeente Zuiddrecht']);
+				return $entity;
+			}
+		);
+		$names = new WorkClientNames(objectService: $objects, appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class));
+
+		$items = $names->named(
+			[
+				['record' => ['client' => 'c-1']],
+				['record' => ['clientId' => 'c-gone']],
+				['record' => ['client' => ['id' => 'c-1']]],
+				['record' => ['client' => 'c-1']],
+			]
+		);
+
+		$this->assertSame(
+			expected: ['Gemeente Zuiddrecht', '', '', 'Gemeente Zuiddrecht'],
+			actual: array_column($items, 'clientName')
+		);
+	}//end testUnconfiguredSchemaReadsEachClientAndFailuresNameNobody()
+}//end class

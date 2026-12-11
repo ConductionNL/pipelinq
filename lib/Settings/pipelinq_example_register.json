@@ -566,6 +566,46 @@
                 "@self": {
                     "register": "pipelinq",
                     "schema": "product",
+                    "slug": "product-toner-hp-cf283a"
+                },
+                "name": "Toner HP 83A zwart",
+                "description": "Originele HP-tonercartridge CF283A voor LaserJet Pro, circa 1.500 pagina's",
+                "sku": "TONER-HP-CF283A",
+                "unitPrice": 79.95,
+                "type": "product",
+                "status": "active",
+                "unit": "stuk",
+                "unitOfMeasure": "stuks",
+                "manufacturer": "HP",
+                "weight": 0.9,
+                "stockTracked": true,
+                "taxRate": 21,
+                "vatClass": "high"
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "product",
+                    "slug": "product-box-cardboard-s"
+                },
+                "name": "Verzenddoos klein",
+                "description": "Kartonnen verzenddoos, klein formaat, enkelgolf",
+                "sku": "BOX-CARDBOARD-S",
+                "unitPrice": 0.85,
+                "type": "product",
+                "status": "active",
+                "unit": "stuk",
+                "unitOfMeasure": "dozen",
+                "manufacturer": "Smurfit Westrock",
+                "weight": 0.12,
+                "stockTracked": true,
+                "taxRate": 21,
+                "vatClass": "high"
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "product",
                     "slug": "product-knippen-fohnen"
                 },
                 "name": "Knippen en Föhnen",
@@ -574,6 +614,7 @@
                 "unitPrice": 42.5,
                 "type": "service",
                 "status": "active",
+                "stockTracked": false,
                 "unit": "behandeling",
                 "taxRate": 21,
                 "vatClass": "high",
@@ -1002,6 +1043,102 @@
             {
                 "@self": {
                     "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "bezwaar",
+                    "id": "28ad130c-bc01-5186-bbe9-91c97b9375c0"
+                },
+                "key": "bezwaar",
+                "name": "Bezwaar",
+                "description": "Bezwaarschriften tegen een besluit.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "burgerzaken",
+                    "id": "508fae3e-20f2-5d05-b059-8e4744f0528f"
+                },
+                "key": "burgerzaken",
+                "name": "Burgerzaken",
+                "description": "Paspoort, rijbewijs, verhuizen en andere zaken aan de balie.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "facturatie",
+                    "id": "7b7f0fc8-2a24-5aad-90ae-e66a4d1f2689"
+                },
+                "key": "facturatie",
+                "name": "Facturatie",
+                "description": "Facturen, betalingen en creditnota's.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "klachten",
+                    "id": "d6fc0c0c-5664-5b98-972f-d380dd401e9e"
+                },
+                "key": "klachten",
+                "name": "Klachten",
+                "description": "Een klacht over de dienstverlening.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "openbare-ruimte",
+                    "id": "155e617a-4f18-5f77-a407-55d829f4eaff"
+                },
+                "key": "openbare-ruimte",
+                "name": "Openbare ruimte",
+                "description": "Straten, verlichting, groen en meldingen in de buitenruimte.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "sales",
+                    "id": "90e50c97-63b1-55f6-a071-a41b3331c823"
+                },
+                "key": "sales",
+                "name": "Verkoop",
+                "description": "Offertes, contracten en andere verkoopvragen.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "subsidies",
+                    "id": "9ca7b203-d82c-5fdd-9f34-aff2e75a2924"
+                },
+                "key": "subsidies",
+                "name": "Subsidies",
+                "description": "Aanvragen en vragen over subsidies.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
+                    "schema": "ticketCategory",
+                    "slug": "vergunningen",
+                    "id": "26d99cca-f8fb-5ac1-bab1-5a0036e76d7e"
+                },
+                "key": "vergunningen",
+                "name": "Vergunningen",
+                "description": "Vergunningen aanvragen en wijzigen.",
+                "active": true
+            },
+            {
+                "@self": {
+                    "register": "pipelinq",
                     "schema": "ticket",
                     "slug": "contactmoment-rapportage-seed-1"
                 },
@@ -1137,7 +1274,8 @@
                         "name": "Verloren",
                         "order": 6,
                         "probability": 0,
-                        "isClosed": true
+                        "isClosed": true,
+                        "offPath": true
                     }
                 ]
             },
@@ -4981,108 +5119,6 @@
                 "withdrawnAt": "2026-10-15T12:03:14+00:00",
                 "withdrawnReason": "user-unsubscribed",
                 "softBounceCount": 0
-            },
-            {
-                "@self": {
-                    "register": "pipelinq",
-                    "schema": "article",
-                    "slug": "article-openregister-3-0-is-uit",
-                    "version": "1.0.1"
-                },
-                "title": "OpenRegister 3.0 is uit",
-                "slug": "openregister-3-0-is-uit",
-                "summary": "Schema's met een levenscyclus, berekende velden en zoekopdrachten die binnen een seconde klaar zijn. Dit is wat er verandert en wat je moet doen.",
-                "body": "## Wat er nieuw is\n\nOpenRegister 3.0 brengt drie dingen die je meteen merkt.\n\n- **Schema's met een levenscyclus.** Je legt in het schema vast welke statusovergangen mogen, en de applicatie hoeft die regel niet nog een keer te schrijven.\n- **Berekende velden.** Een veld dat uit andere objecten volgt wordt aan de serverkant bijgehouden, dus een overzicht hoeft niet meer te rekenen.\n- **Snellere zoekopdrachten.** Een register met een miljoen objecten filtert nu binnen een seconde.\n\n## Wat je moet doen\n\nWerk je registers bij via de beheerpagina. Bestaande objecten blijven staan; alleen de schema's krijgen een nieuwe versie.\n\n## Vragen\n\nLoop je ergens tegenaan, stel je vraag in de community of neem contact met ons op.",
-                "heroImage": "app:pipelinq/marketing/openregister-3-0.svg",
-                "links": [
-                    {
-                        "label": "Release notes",
-                        "url": "https://github.com/ConductionNL/openregister/releases"
-                    },
-                    {
-                        "label": "Documentatie",
-                        "url": "https://openregister.conduction.nl"
-                    }
-                ],
-                "tags": [
-                    "release",
-                    "openregister",
-                    "product"
-                ],
-                "language": "nl",
-                "status": "published",
-                "author": "admin",
-                "publishedAt": "2026-08-04T09:00:00+00:00",
-                "portalPageRef": "https://conduction.nl/nieuws/openregister-3-0-is-uit",
-                "agentAuthored": false,
-                "agentAuthoredBy": "",
-                "createdAt": "2026-07-28T13:40:00+00:00",
-                "updatedAt": "2026-08-04T09:00:00+00:00"
-            },
-            {
-                "@self": {
-                    "register": "pipelinq",
-                    "schema": "article",
-                    "slug": "article-rotterdam-koppelt-in-zes-weken",
-                    "version": "1.0.1"
-                },
-                "title": "Gemeente Rotterdam koppelt haar zaaksysteem in zes weken",
-                "slug": "rotterdam-koppelt-in-zes-weken",
-                "summary": "Beginnen bij de gegevens in plaats van bij de koppeling. Hoe Rotterdam van eerste gesprek naar productie ging zonder een migratie van een jaar.",
-                "body": "Gemeente Rotterdam wilde haar zaaksysteem koppelen aan de landelijke voorzieningen zonder een jaar aan een migratie kwijt te zijn. Dat is gelukt in zes weken.\n\n## De aanpak\n\nWe zijn begonnen bij de gegevens, niet bij de koppeling. Eerst is in kaart gebracht welke objecten de gemeente echt bijhoudt, daarna is per object bepaald wie eigenaar is. Pas toen dat vaststond is de eerste koppeling gelegd.\n\n## Het resultaat\n\n- Zes weken van eerste gesprek tot productie.\n- Geen enkele handmatige overzetting van gegevens.\n- Het team van de gemeente beheert de koppelingen nu zelf.\n\n## In de woorden van de gemeente\n\n\"We dachten dat we een nieuw systeem nodig hadden. We hadden een beter beeld van onze eigen gegevens nodig.\"\n",
-                "heroImage": "app:pipelinq/marketing/rotterdam-stadhuis.svg",
-                "links": [
-                    {
-                        "label": "Common Ground",
-                        "url": "https://commonground.nl"
-                    }
-                ],
-                "tags": [
-                    "klantverhaal",
-                    "gemeente",
-                    "zaakgericht werken"
-                ],
-                "language": "nl",
-                "status": "published",
-                "author": "admin",
-                "publishedAt": "2026-08-21T07:30:00+00:00",
-                "portalPageRef": "",
-                "agentAuthored": false,
-                "agentAuthoredBy": "",
-                "createdAt": "2026-08-14T15:05:00+00:00",
-                "updatedAt": "2026-08-21T07:30:00+00:00"
-            },
-            {
-                "@self": {
-                    "register": "pipelinq",
-                    "schema": "article",
-                    "slug": "article-common-ground-meetup-november",
-                    "version": "1.0.1"
-                },
-                "title": "Kom langs op de Common Ground meetup in november",
-                "slug": "common-ground-meetup-november",
-                "summary": "Drie korte verhalen uit de praktijk en daarna ruimte om door te praten. Den Haag, november, gratis toegang.",
-                "body": "We organiseren in november weer een Common Ground meetup, deze keer in Den Haag.\n\n## Waar het over gaat\n\nDrie korte verhalen uit de praktijk, en daarna ruimte om door te praten. Onderwerpen dit keer:\n\n- Registers delen tussen gemeenten zonder een centrale kopie.\n- Wat er misging bij een koppeling, en wat we ervan geleerd hebben.\n- Open source afspraken maken die ook na de aanbesteding standhouden.\n\n## Praktisch\n\nDe inloop is vanaf 15.30 uur, we beginnen om 16.00 uur en sluiten af met eten. Deelname is gratis.\n\n## Aanmelden\n\nLaat weten dat je komt, dan houden we een plek vrij.",
-                "heroImage": "app:pipelinq/marketing/meetup-den-haag.svg",
-                "links": [
-                    {
-                        "label": "Programma",
-                        "url": "https://conduction.nl/agenda"
-                    }
-                ],
-                "tags": [
-                    "evenement",
-                    "community",
-                    "common ground"
-                ],
-                "language": "nl",
-                "status": "review",
-                "author": "admin",
-                "portalPageRef": "",
-                "agentAuthored": true,
-                "agentAuthoredBy": "hermiq:marketing-editor",
-                "createdAt": "2026-09-01T10:12:00+00:00",
-                "updatedAt": "2026-09-02T08:47:00+00:00"
             },
             {
                 "@self": {

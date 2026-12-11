@@ -36,6 +36,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * ActivityTimelineController contract coverage.
@@ -99,7 +100,9 @@ class ActivityTimelineControllerTest extends TestCase {
 			 *
 			 * @return array<string, mixed>|null
 			 */
-			public function find(int|string $id, ?array $_extend = [], bool $files = false): ?array {
+			public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
 				return ($this->store[(string)$id] ?? null);
 			}//end find()
 		};
@@ -248,7 +251,9 @@ class ActivityTimelineControllerTest extends TestCase {
 			 *
 			 * @throws \RuntimeException Always.
 			 */
-			public function find(int|string $id, ?array $_extend = [], bool $files = false): ?array {
+			public function find(int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
 				throw new \RuntimeException('object service unavailable');
 			}//end find()
 		};
@@ -511,4 +516,94 @@ class ActivityTimelineControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertSame(['message' => 'Entity not found'], $response->getData());
 	}//end testAnObjectThePolicyRefusesIsNotReadableAndLooksAbsent()
+
+	/**
+	 * The worklog endpoints answer 404 for an absent entity and never reach the service.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
+	 *
+	 * @return void
+	 */
+	public function testWorklogEndpointsAnswerNotFoundForAnAbsentEntity(): void {
+		$this->signIn();
+		$this->withParams(['entityType' => 'client', 'entityId' => 'client-gone', 'duration' => 'PT1H']);
+		$this->service->expects($this->never())->method('getWorklog');
+		$this->service->expects($this->never())->method('createWorklog');
+		$controller = $this->buildController();
+
+		foreach ([$controller->getWorklog(), $controller->createWorklog()] as $response) {
+			$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+			$this->assertSame(['message' => 'Entity not found'], $response->getData());
+		}
+	}//end testWorklogEndpointsAnswerNotFoundForAnAbsentEntity()
+
+	/**
+	 * A worklog read that throws maps to a static 500.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
+	 *
+	 * @return void
+	 */
+	public function testGetWorklogMapsServiceFailureToAStaticServerError(): void {
+		$this->signIn();
+		$this->objects->store['client-1'] = ['id' => 'client-1'];
+		$this->withParams(['entityType' => 'client', 'entityId' => 'client-1']);
+		$this->service->method('getWorklog')->willThrowException(new \RuntimeException('db credentials rejected'));
+
+		$response = $this->buildController()->getWorklog();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['message' => 'Failed to load worklog'], $response->getData());
+	}//end testGetWorklogMapsServiceFailureToAStaticServerError()
+
+	/**
+	 * An entity object is serialised before the policy decides on its attributes.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\ActivityTimelineController
+	 *
+	 * @return void
+	 */
+	public function testAnEntityObjectIsSerialisedForThePolicy(): void {
+		$this->signIn();
+		$this->withParams(['entityType' => 'client', 'entityId' => 'client-5']);
+		$this->objects = new class {
+			/**
+			 * Return an entity-shaped object.
+			 *
+			 * @param int|string $id The id.
+			 *
+			 * @return \JsonSerializable
+			 */
+			public function find(int|string $id): \JsonSerializable {
+				return new class implements \JsonSerializable {
+					/**
+					 * The attributes.
+					 *
+					 * @return array<string, string>
+					 */
+					public function jsonSerialize(): array {
+						return ['id' => 'client-5', 'ownerId' => 'agent-1'];
+					}//end jsonSerialize()
+				};
+			}//end find()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->objects);
+		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy->expects($this->once())->method('mayAccess')
+			->with('agent-1', ['id' => 'client-5', 'ownerId' => 'agent-1'], 'ownerId')
+			->willReturn(true);
+		$this->service->method('getTimeline')->willReturn(['items' => [], 'total' => 0, 'page' => 1, 'pages' => 0]);
+
+		$controller = new ActivityTimelineController(
+			request: $this->request,
+			service: $this->service,
+			userSession: $this->userSession,
+			logger: $this->createMock(LoggerInterface::class),
+			container: $container,
+			policy: $policy,
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->getTimeline()->getStatus());
+	}//end testAnEntityObjectIsSerialisedForThePolicy()
 }//end class

@@ -41,10 +41,11 @@ class MigrateContactMomentDirectionTest extends TestCase {
 	 * TicketService lacks can only ever pass.
 	 *
 	 * @param ObjectServiceInterface|null $objectService The object service to hand back.
+	 * @param LoggerInterface|null        $logger        The logger, a mock when none.
 	 *
 	 * @return array{0: MigrateContactMomentDirection, 1: TicketService} The step and its service double.
 	 */
-	private function build(?ObjectServiceInterface $objectService = null): array {
+	private function build(?ObjectServiceInterface $objectService = null, ?LoggerInterface $logger = null): array {
 		$ticketService = $this->getMockBuilder(TicketService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['isConfigured', 'getObjectService', 'getRegisterId', 'getSchemaId', 'sanitizeForSave'])
@@ -65,7 +66,7 @@ class MigrateContactMomentDirectionTest extends TestCase {
 		$step = new MigrateContactMomentDirection(
 			$ticketService,
 			$groupManager,
-			$this->createMock(LoggerInterface::class),
+			($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 
 		return [$step, $ticketService];
@@ -194,4 +195,101 @@ class MigrateContactMomentDirectionTest extends TestCase {
 
 		$step->run($this->createMock(IOutput::class));
 	}//end testUnconfiguredSurfaceIsSkipped()
+
+	/**
+	 * A row is accepted whether it is an array or a JsonSerializable object, and
+	 * anything else — or an object serialising to a non-array — is skipped.
+	 *
+	 * @return void
+	 */
+	public function testRowsAreReadFromArraysAndJsonSerializableObjects(): void {
+		$serialisable = new class implements \JsonSerializable {
+			/**
+			 * The contact moment this object stands for.
+			 *
+			 * @return array<string, mixed> The row.
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'obj-1', 'channelMetadata' => (object) ['richting' => 'uitgaand']];
+			}
+		};
+		$notArray = new class implements \JsonSerializable {
+			/**
+			 * A row whose serialisation is not an array, so the step must skip it.
+			 *
+			 * @return string The non-array serialisation.
+			 */
+			public function jsonSerialize(): string {
+				return 'not-a-row';
+			}
+		};
+		$rows = [
+			['id' => 'arr-1', 'channelMetadata' => ['richting' => 'inkomend']],
+			$serialisable,
+			$notArray,
+			'a bare string is not a row',
+		];
+
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn($rows);
+		$saved = [];
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): ?object {
+				$saved[] = $object;
+				return null;
+			}
+		);
+
+		[$step] = $this->build(objectService: $objectService);
+		$step->run($this->createMock(IOutput::class));
+
+		$this->assertSame(['arr-1', 'obj-1'], array_column($saved, 'id'));
+		$this->assertSame(['inbound', 'outbound'], array_column($saved, 'direction'));
+	}//end testRowsAreReadFromArraysAndJsonSerializableObjects()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testItNamesWhatItDoes(): void {
+		[$step] = $this->build();
+
+		$this->assertSame('Fill the direction of contact moments written before the field existed', $step->getName());
+	}//end testItNamesWhatItDoes()
+
+	/**
+	 * A failed save is logged with the row's id and the walk goes on.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsLoggedAndTheWalkGoesOn(): void {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn(
+			[
+				['id' => 'a1', 'channelMetadata' => ['richting' => 'inkomend']],
+				['id' => 'b2', 'channelMetadata' => ['richting' => 'uitgaand']],
+			]
+		);
+		$saved = [];
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved, $entity): object {
+				if ($object['id'] === 'a1') {
+					throw new \RuntimeException('locked');
+				}
+
+				$saved[] = $object['id'];
+				return $entity;
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('MigrateContactMomentDirection: failed to save contact moment', ['uuid' => 'a1', 'exception' => 'locked']);
+
+		[$step] = $this->build(objectService: $objectService, logger: $logger);
+		$step->run($this->createMock(IOutput::class));
+
+		$this->assertSame(['b2'], $saved);
+	}//end testAFailedSaveIsLoggedAndTheWalkGoesOn()
 }//end class

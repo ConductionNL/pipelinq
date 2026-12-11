@@ -43,6 +43,7 @@ import {
 	gotoAppRoute,
 	navClick,
 	openApp,
+	openDetailTab,
 } from '../helpers/pipelinq.ts'
 
 /** One JSON call issued from inside the logged-in page. */
@@ -82,6 +83,33 @@ const OR = '/index.php/apps/openregister/api/objects/pipelinq'
 /** Read the id off an OpenRegister object or a pipelinq API row. */
 function idOf(row: any): string {
 	return String(row?.id || row?.['@self']?.id || row?.uuid || '')
+}
+
+/**
+ * Create a confirmed membership the way the lifecycle allows.
+ *
+ * The subscription schema declares `initial: pending`, and OpenRegister
+ * refuses a create in any other state (422 lifecycle-invalid-initial). A
+ * confirmed fixture is therefore created pending and then moved to confirmed
+ * with a second write, the declared `confirm` transition.
+ */
+async function createConfirmed(
+	page: Page,
+	fields: Record<string, unknown>,
+): Promise<void> {
+	const made = await api(page, 'POST', `${OR}/subscription`, {
+		...fields,
+		state: 'pending',
+	})
+	expect(made.status, made.text).toBeLessThan(300)
+	const id = idOf(made.json)
+	expect(id, 'the pending membership must come back with an id').toBeTruthy()
+	const confirmed = await api(page, 'PUT', `${OR}/subscription/${id}`, {
+		...fields,
+		state: 'confirmed',
+	})
+	expect(confirmed.status, confirmed.text).toBeLessThan(300)
+	expect(confirmed.json?.state).toBe('confirmed')
 }
 
 /** A fresh address per run, so a re-run never meets its own leftovers. */
@@ -214,10 +242,10 @@ test.describe('Mailing lists page', () => {
 		// The seeded list holds one confirmed, one pending, one unsubscribed
 		// and one bounced membership, so every chip label is on screen.
 		await expect(
-			page.getByText('Subscribed', { exact: false }).first(),
+			page.getByText('Confirmed', { exact: false }).first(),
 		).toBeVisible()
 		await expect(
-			page.getByText('Awaiting confirmation', { exact: false }).first(),
+			page.getByText('Waiting', { exact: false }).first(),
 		).toBeVisible()
 		await assertNoHardError(page)
 	})
@@ -373,15 +401,13 @@ test.describe('Double opt-in over the public endpoints', () => {
 		const email = freshEmail('leave')
 		const contactId = `e2e-contact-${Date.now()}`
 
-		const made = await api(page, 'POST', `${OR}/subscription`, {
+		await createConfirmed(page, {
 			listId,
 			contactId,
 			email,
-			state: 'confirmed',
 			source: 'manual',
 			lawfulBasis: 'consent',
 		})
-		expect(made.status, made.text).toBeLessThan(300)
 
 		const closed = await api(
 			page,
@@ -413,15 +439,13 @@ test.describe('Double opt-in over the public endpoints', () => {
 		const contactId = `e2e-global-${Date.now()}`
 		const email = freshEmail('global')
 		for (const listId of ids) {
-			const made = await api(page, 'POST', `${OR}/subscription`, {
+			await createConfirmed(page, {
 				listId,
 				contactId,
 				email,
-				state: 'confirmed',
 				source: 'manual',
 				lawfulBasis: 'consent',
 			})
-			expect(made.status, made.text).toBeLessThan(300)
 		}
 
 		const closed = await api(
@@ -551,15 +575,13 @@ test.describe('Preference centre', () => {
 		const contactId = `e2e-prefs-${Date.now()}`
 		const email = freshEmail('prefs')
 
-		const made = await api(page, 'POST', `${OR}/subscription`, {
+		await createConfirmed(page, {
 			listId,
 			contactId,
 			email,
-			state: 'confirmed',
 			source: 'manual',
 			lawfulBasis: 'consent',
 		})
-		expect(made.status, made.text).toBeLessThan(300)
 
 		const link = await api(
 			page,
@@ -595,15 +617,13 @@ test.describe('Preference centre', () => {
 
 		const contactId = `e2e-prefs-save-${Date.now()}`
 		const email = freshEmail('prefs-save')
-		const made = await api(page, 'POST', `${OR}/subscription`, {
+		await createConfirmed(page, {
 			listId: leaving,
 			contactId,
 			email,
-			state: 'confirmed',
 			source: 'manual',
 			lawfulBasis: 'consent',
 		})
-		expect(made.status, made.text).toBeLessThan(300)
 
 		const link = await api(
 			page,
@@ -667,8 +687,11 @@ test.describe('Subscriptions on a contact', () => {
 
 		await gotoHash(page, `/contacts/${contactId}`)
 
+		// Subscriptions is a tab of the contact page; it may be folded under the
+		// strip's "More" menu, so it is opened rather than looked for.
+		await openDetailTab(page.locator('#content-vue'), /^Subscriptions\b/)
 		await expect(
-			page.getByText('Subscriptions', { exact: false }).first(),
+			page.locator('#content-vue').getByRole('tabpanel').filter({ hasText: /./ }).first(),
 		).toBeVisible({ timeout: 15000 })
 		await assertNoHardError(page)
 	})

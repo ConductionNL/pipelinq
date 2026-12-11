@@ -59,13 +59,20 @@
 								},
 								{
 									"key": "channel",
-									"label": "Channel"
+									"label": "Channel",
+									"formatter": "enumLabel"
 								},
 								{
 									"key": "priority",
-									"label": "Priority"
+									"label": "Priority",
+									"formatter": "enumLabel"
 								}
 							]
+						},
+						"visibleWhen": {
+							"workspace": "callActive",
+							"op": "neq",
+							"value": true
 						}
 					},
 					{
@@ -99,6 +106,11 @@
 									"label": "Deadline"
 								}
 							]
+						},
+						"visibleWhen": {
+							"workspace": "callActive",
+							"op": "neq",
+							"value": true
 						}
 					},
 					{
@@ -113,6 +125,7 @@
 							"clientField": "client",
 							"clientLabelField": "name",
 							"summaryField": "description",
+							"summaryRows": 3,
 							"channelField": "channel",
 							"outcomeField": "outcome",
 							"contactedAtField": "occurredAt",

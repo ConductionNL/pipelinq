@@ -6,7 +6,7 @@
   Loads:
    - all billing categories (for color + name lookup) via the billingCategory
      Pinia store
-   - all approved time entries via the shared object store and groups
+   - the billing lines (`billingTimeEntry`, REQ-TEC-030) and groups
      `hours` per `billingCategory` slug/uuid client-side
 
   Renders a CnChartWidget donut. Clicking a segment navigates to the
@@ -40,10 +40,62 @@
 import { CnChartWidget } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
 import { NcEmptyContent } from '@nextcloud/vue'
+import { jsonRequestHeaders } from '../../services/requestHeaders.js'
 import { useBillingCategoryStore } from '../../store/modules/billingCategory.js'
 import { initializeStores } from '../../store/store.js'
 
 const UNCATEGORIZED_KEY = '__uncategorized__'
+
+/**
+ * Where the billing lines live when the object type registry does not name
+ * them. The slug moved from `timeEntry` to `billingTimeEntry` (REQ-TEC-030),
+ * and OpenRegister resolves a register and schema slug in the object path.
+ */
+const BILLING_LINES = { register: 'pipelinq', schema: 'billingTimeEntry' }
+
+/**
+ * The billing line type: the registry's own entry when it has one, else the
+ * register and schema slugs. A stale `timeEntry` entry is not read: that slug
+ * is humaniq's or planninq's booking, not a billing line.
+ *
+ * @param {object} registry The object type registry.
+ * @return {{register: string, schema: string}} The billing line type.
+ * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
+ */
+function billingLineType(registry) {
+	return registry?.billingTimeEntry || BILLING_LINES
+}
+
+/**
+ * @param {{register: string, schema: string}} type The time entry type.
+ * @return {string} The URL of up to 500 of its objects.
+ */
+function timeEntriesUrl(type) {
+	return generateUrl(
+		'/apps/openregister/api/objects/'
+			+ type.register
+			+ '/'
+			+ type.schema
+			+ '?_limit=500',
+	)
+}
+
+/**
+ * The hours per billing category, in the order each category first
+ * appears; an entry without one counts as uncategorised.
+ *
+ * @param {Array<object>} timeEntries The time entries.
+ * @return {Map<string, number>} The hours per category key.
+ */
+function hoursByCategory(timeEntries) {
+	const totals = new Map()
+	for (const te of timeEntries) {
+		const key = te.billingCategory || UNCATEGORIZED_KEY
+		const hours = Number(te.hours) || 0
+		totals.set(key, (totals.get(key) || 0) + hours)
+	}
+	return totals
+}
 
 export default {
 	name: 'BillingCategoryWidget',
@@ -83,14 +135,8 @@ export default {
 		 * @return {Array<object>} [{key, label, hours, color}, …]
 		 */
 		buckets() {
-			const totals = new Map()
-			for (const te of this.timeEntries) {
-				const key = te.billingCategory || UNCATEGORIZED_KEY
-				const hours = Number(te.hours) || 0
-				totals.set(key, (totals.get(key) || 0) + hours)
-			}
 			const result = []
-			for (const [key, hours] of totals.entries()) {
+			for (const [key, hours] of hoursByCategory(this.timeEntries).entries()) {
 				const cat =
 					key !== UNCATEGORIZED_KEY ? this.categoryIndex[key] : null
 				result.push({
@@ -126,40 +172,42 @@ export default {
 
 	methods: {
 		/**
-		 * Load categories + time entries. REQ-BCT-004.
+		 * Load categories + billing lines. REQ-BCT-004.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
 		 */
 		async load() {
 			this.loading = true
 			try {
-				await this.billingCategoryStore.fetchCategories()
-				const { objectStore } = await initializeStores()
-				const config = objectStore.objectTypeRegistry
-				if (config.timeEntry) {
-					const url = generateUrl(
-						'/apps/openregister/api/objects/'
-							+ config.timeEntry.register
-							+ '/'
-							+ config.timeEntry.schema
-							+ '?_limit=500',
-					)
-					const response = await fetch(url, {
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-							'OCS-APIREQUEST': 'true',
-						},
-					})
-					if (response.ok) {
-						const data = await response.json()
-						this.timeEntries = data.results || data || []
-					}
-				}
+				// Categories and lines do not depend on each other: read them side
+				// by side, so the widget waits for one request wave, not two.
+				await Promise.all([
+					this.billingCategoryStore.fetchCategories(),
+					initializeStores().then(({ objectStore }) => this.loadTimeEntries(billingLineType(objectStore.objectTypeRegistry))),
+				])
 			} catch (err) {
 				console.error('BillingCategoryWidget load error:', err)
 			} finally {
 				this.loading = false
+			}
+		},
+
+		/**
+		 * Read up to 500 billing lines; a refused request keeps the
+		 * entries there were.
+		 *
+		 * @param {{register: string, schema: string}} type The billing line type.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/time-entry-core/spec.md#requirement-the-billing-time-entry-is-named-for-what-it-is-req-tec-030
+		 */
+		async loadTimeEntries(type) {
+			const response = await fetch(timeEntriesUrl(type), {
+				headers: jsonRequestHeaders(),
+			})
+			if (response.ok) {
+				const data = await response.json()
+				this.timeEntries = data.results || data || []
 			}
 		},
 

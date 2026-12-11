@@ -36,6 +36,8 @@ use UnexpectedValueException;
 /**
  * @covers \OCA\Pipelinq\Service\SettingsService
  * @uses \OCA\Pipelinq\Service\Matomo\MatomoReportService
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteSettings
+ * @uses   \OCA\Pipelinq\Service\SettingsValueGuard
  */
 class SettingsServiceMatomoReferenceTest extends TestCase {
 

@@ -30,6 +30,7 @@ use OCP\IUserSession;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for DefaultPipelineService.
@@ -140,6 +141,7 @@ class DefaultPipelineServiceTest extends TestCase {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('findAll')->willReturn([]);
 		$objectService->method('saveObject')->willReturnCallback(function (...$args) use (&$writers, &$active) {
+			$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 			$writers[] = $active;
 			return $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
 		});
@@ -190,4 +192,106 @@ class DefaultPipelineServiceTest extends TestCase {
 		);
 		$service->createDefaultPipelines();
 	}//end testASignedInUserWritesAsThemself()
+
+	/**
+	 * A register that holds any pipeline (an example set's Verkoop) does not get
+	 * the defaults back, and the check looks for any pipeline, not one title.
+	 *
+	 * @return void
+	 */
+	public function testARegisterWithItsOwnPipelinesGetsNoDefaults(): void {
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default) => match ($key) {
+				'register' => '20',
+				'pipeline_schema' => '31',
+				default => $default,
+			}
+		);
+
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+
+		$queries       = [];
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturnCallback(function (array $config) use (&$queries): array {
+			$queries[] = $config;
+			return [['id' => 'p-verkoop', 'title' => 'Verkoop']];
+		});
+		$objectService->expects($this->never())->method('saveObject');
+
+		$service = new DefaultPipelineService(
+			appConfig: $appConfig,
+			stageData: new PipelineStageData(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			objectService: $objectService,
+			systemAccount: $this->systemAccount(session: $session),
+		);
+		$service->createDefaultPipelines();
+
+		$this->assertCount(expectedCount: 1, haystack: $queries);
+		$this->assertSame(expected: ['register' => '20', 'schema' => '31'], actual: $queries[0]['filters']);
+	}//end testARegisterWithItsOwnPipelinesGetsNoDefaults()
+
+	/**
+	 * A configured default view is stamped on both default pipelines.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultViewIsStampedOnBothPipelines(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default) => match ($key) {
+				'register' => '20',
+				'pipeline_schema' => '31',
+				'default_view' => 'view-7',
+				default => $default,
+			}
+		);
+
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+
+		$saved         = [];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->method('saveObject')->willReturnCallback(function (...$args) use (&$saved) {
+			$args    = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
+			$saved[] = $args[0];
+			return $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		});
+
+		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $this->createMock(LoggerInterface::class),
+			objectService: $objectService,
+			systemAccount: $this->systemAccount(session: $session),
+		);
+		$service->createDefaultPipelines();
+
+		$this->assertCount(2, $saved);
+		$this->assertSame('view-7', $saved[0]['viewId']);
+		$this->assertSame('view-7', $saved[1]['viewId']);
+	}//end testTheDefaultViewIsStampedOnBothPipelines()
+
+	/**
+	 * A failure before the inner guard (an unreadable config) is still logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableConfigIsLoggedNotThrown(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new \RuntimeException('config down'));
+
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('Pipelinq: Failed to create default pipelines', ['exception' => 'config down']);
+
+		$service = new DefaultPipelineService($appConfig, new PipelineStageData(), $logger,
+			objectService: $this->createMock(ObjectServiceInterface::class),
+			systemAccount: $this->systemAccount(session: $session),
+		);
+		$service->createDefaultPipelines();
+	}//end testAnUnreadableConfigIsLoggedNotThrown()
 }//end class

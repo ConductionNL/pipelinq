@@ -48,6 +48,8 @@ import {
 	dismissWalkthrough,
 	navClick,
 	openApp,
+	openIndexSearch,
+	openReportCard,
 	revealNavEntry,
 } from '../helpers/pipelinq.ts'
 
@@ -132,6 +134,9 @@ test.describe('Campaigns page', () => {
 		await openApp(page)
 		await revealNavEntry(page, 'Campaigns')
 		await navClick(page, 'Campaigns', /\/campaigns(\?|$)/)
+		// Through the list search: with an example set's campaigns the seeded
+		// one, newest first, is on a later page.
+		await (await openIndexSearch(page)).fill(SEEDED_NAME)
 
 		await expect(
 			page.getByText(SEEDED_NAME, { exact: false }).first(),
@@ -368,9 +373,7 @@ test.describe('Campaign report page', () => {
 		page,
 	}) => {
 		await gotoRoute(page, '/reports')
-		const card = page.getByText('Campaign report', { exact: false }).first()
-		await expect(card).toBeVisible({ timeout: 15000 })
-		await card.click()
+		await openReportCard(page, 'Campaign report')
 
 		await expect(page).toHaveURL(/\/reports\/campaign/, { timeout: 15000 })
 		await expect(page.getByTestId('campaign-report-body')).toBeVisible({

@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 
 declare(strict_types=1);
@@ -39,11 +39,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for DossierQuestionService.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 class DossierQuestionServiceTest extends TestCase {
 
@@ -59,6 +60,13 @@ class DossierQuestionServiceTest extends TestCase {
 
 	/** @var array<int, array<string, mixed>> Every ticket save: schemaKey, data, id. */
 	private array $saves = [];
+
+	/**
+	 * Organisation per catalogue object, keyed `schema/id`.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $organisations = [];
 
 	private DossierQuestionService $service;
 
@@ -93,7 +101,11 @@ class DossierQuestionServiceTest extends TestCase {
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, string|int|null $register = null, string|int|null $schema = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntityInterface {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?ObjectEntityInterface {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$this->assertSame('publication', $register, 'dossiers and publications live in opencatalogi\'s publication register');
 				$this->assertFalse($_rbac, 'a portal subject has no Nextcloud account; the owner check is the authorisation');
 				$data = ($this->catalogue[$schema . '/' . $id] ?? null);
@@ -103,14 +115,15 @@ class DossierQuestionServiceTest extends TestCase {
 
 				$entity = $this->createMock(ObjectEntityInterface::class);
 				$entity->method('getObject')->willReturn($data);
+				$entity->method('getOrganisation')->willReturn($this->organisations[$schema . '/' . $id] ?? null);
 				return $entity;
 			}
 		);
 
 		$this->tickets = $this->createMock(MainRegisterReader::class);
 		$this->tickets->method('save')->willReturnCallback(
-			function (string $schemaKey, array $data, ?string $id = null): array {
-				$this->saves[] = ['schemaKey' => $schemaKey, 'data' => $data, 'id' => $id];
+			function (string $schemaKey, array $data, ?string $id = null, ?string $organisation = null): array {
+				$this->saves[] = ['schemaKey' => $schemaKey, 'data' => $data, 'id' => $id, 'organisation' => $organisation];
 				return $data + ['id' => ($id ?? 't-new')];
 			}
 		);
@@ -135,7 +148,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAResidentAsksAboutTheirOwnDossier(): void {
 		$result = $this->service->ask(
@@ -173,11 +186,41 @@ class DossierQuestionServiceTest extends TestCase {
 	}//end testAResidentAsksAboutTheirOwnDossier()
 
 	/**
+	 * The question lands in the organisation that holds the dossier: the
+	 * portal's, where Mijn vragen reads. Found live: written to the default
+	 * organisation, a question about a dossier never reached Mijn vragen.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
+	 */
+	public function testTheQuestionLandsInTheDossiersOrganisation(): void {
+		$this->organisations['collection/' . self::DOSSIER] = 'org-zuiddrecht';
+
+		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
+
+		$this->assertSame(expected: 'org-zuiddrecht', actual: $this->saves[0]['organisation']);
+	}//end testTheQuestionLandsInTheDossiersOrganisation()
+
+	/**
+	 * A dossier without an organisation leaves the ticket to the active one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/tasks.md#task-6.1
+	 */
+	public function testADossierWithoutAnOrganisationLeavesTheActiveOne(): void {
+		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
+
+		$this->assertNull(actual: $this->saves[0]['organisation']);
+	}//end testADossierWithoutAnOrganisationLeavesTheActiveOne()
+
+	/**
 	 * The ticket the service writes has exactly the keys the schema test validates.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testTheWrittenTicketHasTheValidatedShape(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
@@ -193,7 +236,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testTheResidentsSubjectLineWins(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag', title: '  Termijn besluit  ');
@@ -206,7 +249,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAnUnreadablePublicationKeepsTheItemsTitle(): void {
 		$dossier = self::dossier();
@@ -223,7 +266,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testSomeoneElsesDossierIsNotFoundAndNothingIsWritten(): void {
 		$this->catalogue['collection/' . self::DOSSIER] = self::dossier(owner: self::OTHER);
@@ -237,7 +280,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAMissingDossierOrAnEmptySubjectIsNotFound(): void {
 		$this->assertNull($this->service->ask(subjectRef: self::RESIDENT, collectionId: 'no-such-dossier', question: 'Vraag'));
@@ -255,7 +298,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-question-keeps-the-dossier-as-it-was-when-asked-req-qcd-002
 	 */
 	public function testTheSnapshotStaysAsItWasWhenAsked(): void {
 		$this->service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
@@ -277,7 +320,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAResidentReplies(): void {
 		$question = DossierQuestionSchemaTest::questionTicket();
@@ -309,7 +352,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAReplyToSomeoneElsesQuestionIsNotFound(): void {
 		$question = DossierQuestionSchemaTest::questionTicket();
@@ -325,7 +368,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAnOrdinaryTicketIsNotFound(): void {
 		$ticket = DossierQuestionSchemaTest::questionTicket();
@@ -342,7 +385,7 @@ class DossierQuestionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAFailedSaveThrows(): void {
 		$tickets = $this->createMock(MainRegisterReader::class);
@@ -363,4 +406,59 @@ class DossierQuestionServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag');
 	}//end testAFailedSaveThrows()
+
+	/**
+	 * An empty organisation leaves the active one, odd items are skipped, an
+	 * item with nothing but a publication id is titled by that id, a
+	 * publication whose read throws is logged and unlinked, and a save that
+	 * returns no id answers an empty id.
+	 *
+	 * @covers \OCA\Pipelinq\Service\DossierQuestionService
+	 *
+	 * @return void
+	 */
+	public function testEdgeItemsUnreadablePublicationsAndAnIdlessSave(): void {
+		$dossier = self::dossier();
+		$dossier['items'] = ['junk', ['publication' => 'p-boom']];
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn($dossier);
+		$entity->method('getOrganisation')->willReturn('');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function (int|string $id) use ($entity): ObjectEntityInterface {
+				if ($id === 'p-boom') {
+					throw new RuntimeException('kapot');
+				}
+
+				return $entity;
+			}
+		);
+		$saved = [];
+		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets->method('save')->willReturnCallback(
+			static function (string $schemaKey, array $data, ?string $id = null, ?string $organisation = null) use (&$saved): array {
+				$saved[] = ['data' => $data, 'organisation' => $organisation];
+				return ['status' => 'new', 'id' => '', '@self' => ['id' => 42]];
+			}
+		);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-09-30T10:00:00+00:00'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with(
+			'Pipelinq: dossier object not readable',
+			['schema' => 'publication', 'reason' => 'kapot']
+		);
+
+		$service = new DossierQuestionService(
+			tickets: $tickets,
+			objectService: $objects,
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			time: $time,
+			logger: $logger
+		);
+
+		$this->assertSame(['id' => '', 'status' => 'new'], $service->ask(subjectRef: self::RESIDENT, collectionId: self::DOSSIER, question: 'Vraag'));
+		$this->assertNull($saved[0]['organisation']);
+		$this->assertSame([['title' => 'p-boom', 'url' => '']], $saved[0]['data']['subjectReference']['items']);
+	}//end testEdgeItemsUnreadablePublicationsAndAnIdlessSave()
 }//end class

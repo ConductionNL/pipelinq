@@ -36,6 +36,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * In-memory ObjectService double matching OpenRegister's real signatures.
@@ -89,17 +90,18 @@ class FakeChannelBackfillObjectService {
 	 */
 	public function saveObject(
 		array $object,
-		?array $extend = [],
-		?string $register = null,
-		?string $schema = null,
-		?string $uuid = null,
+		ObjectSaveOptions $options = new ObjectSaveOptions(),
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $silent = false,
-		bool $_validation = true,
-		?array $uploadedFiles = null,
-		mixed $currentUser = null,
+		bool $_multitenancy = true
 	): array {
+		$extend = $options->extend ?? [];
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
+		$silent = $options->policy->silent ?? false;
+		$_validation = $options->policy->validation ?? true;
+		$uploadedFiles = $options->uploadedFiles;
+		$currentUser = $options->actor->currentUser;
 		$id = ($uuid ?? ($object['id'] ?? 'new'));
 		$object['id'] = $id;
 		$this->store[(string)$schema][$id] = $object;
@@ -298,4 +300,17 @@ class BackfillContactChannelArraysTest extends TestCase {
 			$saved['phones'] ?? null
 		);
 	}//end testSeedsOnlyTheMissingArray()
+
+
+	/**
+	 * The step names itself for the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		$this->assertSame(
+			'Backfill client/contact emails[] and phones[] from the legacy email/phone fields (idempotent, non-destructive)',
+			$this->makeStep(clients: [], contacts: [])->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

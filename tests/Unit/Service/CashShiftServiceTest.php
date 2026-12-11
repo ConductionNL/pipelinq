@@ -30,19 +30,28 @@ namespace OCA\Pipelinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\Pipelinq\Lifecycle\PosAccessPolicy;
 use OCA\Pipelinq\Service\CashShiftService;
+use OCA\Pipelinq\Service\CashShiftSummaryService;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 
 // There is no PSR-4 mapping for `OCA\Pipelinq\Tests\`, and PHPUnit only loads
 // files matching its `*Test.php` suffix — so this helper is NOT autoloadable.
@@ -86,15 +95,16 @@ class CashFakeObjectService extends ObjectService {
 	 */
 	public function find(
 		int|string $id,
-		?array $_extend = [],
-		bool $files = false,
-		string|int|null $register = null,
-		string|int|null $schema = null,
+		ObjectFindOptions|PublishedObjectFindOptions|null $options = null,
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $_render = true,
-		bool $_audit = true,
+		bool $_multitenancy = true
 	): ?ObjectEntityInterface {
+		$_extend = $options?->extend ?? [];
+		$files = $options?->files ?? false;
+		$register = $options?->register;
+		$schema = $options?->schema;
+		$_render = $options?->render ?? true;
+		$_audit = $options?->audit ?? true;
 		$row = ($this->store[(string)$schema][(string)$id] ?? null);
 		if ($row === null) {
 			return null;
@@ -154,19 +164,23 @@ class CashFakeObjectService extends ObjectService {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Parent signature.
 	 */
 	public function saveObject(
-		array $object,
-		?array $extend = [],
-		string|int|null $register = null,
-		string|int|null $schema = null,
-		?string $uuid = null,
+		array|ObjectEntity $object,
+		ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
 		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $silent = false,
-		bool $_validation = true,
-		?array $uploadedFiles = null,
-		?IUser $currentUser = null,
-		bool $failIfExists = false,
+		bool $_multitenancy = true
 	): ObjectEntityInterface {
+		$extend = $options->extend ?? [];
+		$register = $options->target->register;
+		$schema = $options->target->schema;
+		$uuid = $options->uuid;
+		$silent = $options->policy->silent ?? false;
+		$_validation = $options->policy->validation ?? true;
+		$uploadedFiles = $options->uploadedFiles;
+		$currentUser = $options->actor->currentUser;
+		$failIfExists = $options->policy->failIfExists ?? false;
+		$_unowned = $options->actor->unowned ?? false;
+		$_dedupOverride = $options->policy->dedupOverride ?? false;
+		$_owner = $options->actor->owner;
 		$schemaKey = (string)$schema;
 		$key = (string)$uuid;
 		if ($key === '') {
@@ -268,9 +282,22 @@ class CashFakeWebhookService extends WebhookService {
 	}//end __construct()
 
 	/**
-	 * @param array<string, mixed> $payload
+	 * @param string|Event|null $eventName The event name (an Event here is the published positional form).
+	 * @param array<string, mixed>|string|null $payload The payload (the event name in the positional form).
+	 * @param array<string, mixed>|null $positionalPayload The payload in the positional form.
+	 * @param Event|null $_event The originating event; not read.
 	 */
-	public function dispatchEvent(object $_event, string $eventName, array $payload): void {
+	public function dispatchEvent(
+		string|Event|null $eventName = null,
+		array|string|null $payload = null,
+		?array $positionalPayload = null,
+		?Event $_event = null,
+	): void {
+		if ($eventName instanceof Event) {
+			$eventName = $payload;
+			$payload   = $positionalPayload;
+		}
+
 		$this->events[] = ['eventName' => $eventName, 'payload' => $payload];
 	}
 }
@@ -747,4 +774,386 @@ class CashShiftServiceTest extends TestCase {
 		$diff = array_values($diffs)[0];
 		$this->assertSame(590.00, $diff['actualAmount']);
 	}//end testRecordCountUpdatesPendingDiffInPlace()
+
+	/**
+	 * pendingDiffId names the shift's pending difference, so a header button
+	 * can approve it without knowing the diff.
+	 *
+	 * @return void
+	 */
+	public function testPendingDiffIdNamesTheShiftsPendingDiff(): void {
+		$this->asAdmin();
+		$this->seedShift(floatAmount: 100.00, salesTotal: 500.00);
+		$result = $this->service->recordCount('shift-1', 615.00, 'boss');
+
+		$this->assertSame(expected: $result['diff']['id'], actual: $this->service->pendingDiffId('shift-1'));
+	}//end testPendingDiffIdNamesTheShiftsPendingDiff()
+
+	/**
+	 * pendingDiffId refuses a shift without a pending difference.
+	 *
+	 * @return void
+	 */
+	public function testPendingDiffIdWithoutPendingDiffIsNotFound(): void {
+		$this->asAdmin();
+		$this->seedShift(floatAmount: 100.00, salesTotal: 0.00);
+
+		$this->expectException(exception: OCSNotFoundException::class);
+		$this->service->pendingDiffId('shift-1');
+	}//end testPendingDiffIdWithoutPendingDiffIsNotFound()
+
+	/**
+	 * summarise reads each shift's drops, its newest cash difference and an
+	 * outcome word the shifts list draws as a pill.
+	 *
+	 * @return void
+	 */
+	public function testSummariseCountsDropsAndReadsTheDifference(): void {
+		$this->asAdmin();
+		$this->seedShift(floatAmount: 100.00, salesTotal: 300.00);
+		$this->objects->store['cashShift_schema']['shift-1']['status'] = 'closed';
+		$this->objects->store['cashDrop_schema']['drop-1'] = ['id' => 'drop-1', 'shift' => 'shift-1', 'amount' => 200.0];
+		$this->objects->store['cashDrop_schema']['drop-2'] = ['id' => 'drop-2', 'shift' => 'shift-1', 'amount' => 50.0];
+		$this->objects->store['cashDiff_schema']['diff-1'] = [
+			'id'                  => 'diff-1',
+			'shift'               => 'shift-1',
+			'diffAmount'          => -12.4,
+			'tolerancePercentage' => 2,
+			'withinTolerance'     => false,
+			'status'              => 'pending',
+		];
+		$this->objects->store['cashShift_schema']['shift-2'] = ['id' => 'shift-2', 'status' => 'open', 'floatAmount' => 150.0];
+
+		$summary = (new CashShiftSummaryService(shifts: $this->service))->summarise(shiftIds: ['shift-1', 'shift-2']);
+
+		$this->assertSame(expected: 2, actual: $summary['shift-1']['dropCount']);
+		$this->assertSame(expected: 250.0, actual: $summary['shift-1']['dropTotal']);
+		$this->assertSame(expected: -12.4, actual: $summary['shift-1']['difference']);
+		$this->assertSame(expected: 2.0, actual: $summary['shift-1']['tolerancePercentage']);
+		$this->assertSame(expected: 'outside the margin', actual: $summary['shift-1']['outcome']);
+		$this->assertSame(expected: 'open', actual: $summary['shift-2']['outcome']);
+		$this->assertSame(expected: 0, actual: $summary['shift-2']['dropCount']);
+		$this->assertNull(actual: $summary['shift-2']['difference']);
+	}//end testSummariseCountsDropsAndReadsTheDifference()
+
+	/**
+	 * The outcome word follows the difference: an approved exact count reads
+	 * approved, an approved small difference within the margin, a rejected
+	 * one rejected, a counted shift without a difference counted.
+	 *
+	 * @return void
+	 */
+	public function testSummariseOutcomeWords(): void {
+		$this->asAdmin();
+		$diffs = [
+			'a' => ['diffAmount' => 0.0, 'withinTolerance' => true, 'status' => 'approved'],
+			'b' => ['diffAmount' => 0.8, 'withinTolerance' => true, 'status' => 'approved'],
+			'c' => ['diffAmount' => -30.0, 'withinTolerance' => false, 'status' => 'rejected'],
+		];
+		foreach ($diffs as $key => $diff) {
+			$this->objects->store['cashShift_schema'][$key] = ['id' => $key, 'status' => 'reconciled'];
+			$this->objects->store['cashDiff_schema']['diff-'.$key] = array_merge(['id' => 'diff-'.$key, 'shift' => $key], $diff);
+		}
+
+		$this->objects->store['cashShift_schema']['d'] = ['id' => 'd', 'status' => 'closed'];
+
+		$summary = (new CashShiftSummaryService(shifts: $this->service))->summarise(shiftIds: ['a', 'b', 'c', 'd']);
+
+		$this->assertSame(expected: 'approved', actual: $summary['a']['outcome']);
+		$this->assertSame(expected: 'within the margin', actual: $summary['b']['outcome']);
+		$this->assertSame(expected: 'rejected', actual: $summary['c']['outcome']);
+		$this->assertSame(expected: 'counted', actual: $summary['d']['outcome']);
+	}//end testSummariseOutcomeWords()
+
+	/**
+	 * The page summary adds the sales booked in the shift and the Z report of
+	 * its till on its day.
+	 *
+	 * @return void
+	 */
+	public function testShiftSummaryNamesItsSalesAndZReport(): void {
+		$this->asAdmin();
+		$this->seedShift(floatAmount: 100.00, salesTotal: 0.00);
+		$this->objects->store['cashShift_schema']['shift-1']['drawer'] = 'Balie 3, stadskantoor';
+		$this->objects->store['posTransaction_schema']['txn-1']['shift'] = 'shift-1';
+		$this->objects->store['posZReport_schema']['z-1'] = ['id' => 'z-1', 'reference' => 'Z-1', 'terminalId' => 'Balie 3', 'reportDate' => '2026-05-21'];
+		$this->objects->store['posZReport_schema']['z-2'] = ['id' => 'z-2', 'reference' => 'Z-2', 'terminalId' => 'Balie 2', 'reportDate' => '2026-05-21'];
+		$this->objects->store['posZReport_schema']['z-3'] = ['id' => 'z-3', 'reference' => 'Z-3', 'terminalId' => 'Balie 3', 'reportDate' => '2026-05-20'];
+
+		$summary = (new CashShiftSummaryService(shifts: $this->service))->shiftSummary(shiftId: 'shift-1');
+
+		$this->assertSame(expected: [['id' => 'sales', 'count' => 1]], actual: $summary['sales']);
+		$this->assertSame(expected: ['z-1'], actual: array_column($summary['zReports'], 'id'));
+		$this->assertSame(expected: 100.0, actual: $summary['floatAmount']);
+	}//end testShiftSummaryNamesItsSalesAndZReport()
+
+	/**
+	 * Build the service over other fakes, keeping the access policy of setUp().
+	 *
+	 * @param ObjectService           $objects  The object store.
+	 * @param WebhookService|null     $webhooks The webhook service; the capturing fake when null.
+	 * @param AggregationRunner|null  $runner   The runner; the live fake when null.
+	 * @param LoggerInterface|null    $logger   The logger; a mock when null.
+	 * @param IAppConfig|null         $config   The app config; setUp()'s when null.
+	 *
+	 * @return CashShiftService
+	 */
+	private function serviceWith(
+		ObjectService $objects,
+		?WebhookService $webhooks=null,
+		?AggregationRunner $runner=null,
+		?LoggerInterface $logger=null,
+		?IAppConfig $config=null,
+	): CashShiftService {
+		$config = $config ?? $this->appConfig;
+
+		return new CashShiftService(
+			appConfig: $config,
+			policy: new PosAccessPolicy(appConfig: $config, groupManager: $this->groupManager),
+			logger: $logger ?? $this->createMock(LoggerInterface::class),
+			webhookService: $webhooks ?? $this->webhooks,
+			objectService: $objects,
+			aggregationRunner: $runner ?? new CashLiveAggregationRunner(objects: $this->objects),
+		);
+	}//end serviceWith()
+
+	/**
+	 * recordDrop stores a drop with server-set fields on an open shift.
+	 *
+	 * @return void
+	 */
+	public function testRecordDropStoresTheDrop(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 0.00);
+
+		$drop = $this->service->recordDrop('shift-1', 50.004, '  bank-run  ', 'boss');
+
+		$this->assertSame('shift-1', $drop['shift']);
+		$this->assertSame(50.0, $drop['amount']);
+		$this->assertSame('bank-run', $drop['reason']);
+		$this->assertSame('boss', $drop['droppedBy']);
+		$this->assertNotEmpty($drop['droppedAt']);
+		$this->assertCount(1, $this->objects->store['cashDrop_schema']);
+	}//end testRecordDropStoresTheDrop()
+
+	/**
+	 * recordDrop on a shift that is not open is refused.
+	 *
+	 * @return void
+	 */
+	public function testRecordDropRejectsAClosedShift(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 0.00);
+		$this->objects->store['cashShift_schema']['shift-1']['status'] = 'closed';
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('open shift');
+		$this->service->recordDrop('shift-1', 10.0, 'x', 'boss');
+	}//end testRecordDropRejectsAClosedShift()
+
+	/**
+	 * recordCount refuses a negative count and leaves the shift open.
+	 *
+	 * @return void
+	 */
+	public function testRecordCountRejectsANegativeAmount(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 0.00);
+
+		try {
+			$this->service->recordCount('shift-1', -0.01, 'boss');
+			$this->fail('Expected a bad request');
+		} catch (OCSBadRequestException $e) {
+			$this->assertStringContainsString('negatief', $e->getMessage());
+		}
+
+		$this->assertSame('open', $this->objects->store['cashShift_schema']['shift-1']['status']);
+	}//end testRecordCountRejectsANegativeAmount()
+
+	/**
+	 * An approved diff cannot be approved or rejected again.
+	 *
+	 * @return void
+	 */
+	public function testADecidedDiffCannotBeDecidedAgain(): void {
+		$this->asAdmin();
+		$this->seedShift(100.00, 500.00);
+		$diffId = $this->service->recordCount('shift-1', 615.00, 'boss')['diff']['id'];
+		$this->service->approveDiff($diffId, 'boss');
+
+		try {
+			$this->service->approveDiff($diffId, 'boss');
+			$this->fail('Expected a bad request on approve');
+		} catch (OCSBadRequestException $e) {
+			$this->assertStringContainsString('goedgekeurd', $e->getMessage());
+		}
+
+		$this->expectException(OCSBadRequestException::class);
+		$this->expectExceptionMessage('afgewezen');
+		$this->service->rejectDiff($diffId, 'reden', 'boss');
+	}//end testADecidedDiffCannotBeDecidedAgain()
+
+	/**
+	 * A failing sales aggregation counts as 0 sales and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSalesSumCountsAsZero(): void {
+		$runner = new class extends AggregationRunner {
+			/**
+			 * No collaborators.
+			 */
+			public function __construct() {
+			}
+
+			/**
+			 * Always fails.
+			 *
+			 * @param string           $registerRef Unused.
+			 * @param string           $schemaRef   Unused.
+			 * @param AggregationQuery $query       Unused.
+			 * @param bool             $bypassRbac  Unused.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query, bool $bypassRbac=false): array {
+				throw new \RuntimeException('OR down');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('sales total assumed 0'));
+		$this->seedShift(100.00, 500.00);
+		$shift = $this->objects->store['cashShift_schema']['shift-1'];
+		$shift['closedAt'] = '2026-05-21T22:00:00+02:00';
+
+		$diff = $this->serviceWith(objects: $this->objects, runner: $runner, logger: $logger)
+			->calculateDiff($shift, ['id' => 'count-1', 'amount' => 100.00]);
+
+		$this->assertSame(100.00, $diff['expectedAmount']);
+		$this->assertSame(0.0, $diff['diffAmount']);
+	}//end testAFailingSalesSumCountsAsZero()
+
+	/**
+	 * A failing recount task is logged and the rejection still goes through.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRecountTaskDoesNotAbortTheRejection(): void {
+		$objects = new class extends CashFakeObjectService {
+			/**
+			 * Refuses to save a task.
+			 *
+			 * @param array<string, mixed>|ObjectEntity                $object  The payload.
+			 * @param ObjectSaveOptions|PublishedObjectSaveOptions     $options The options.
+			 * @param bool                                             $_rbac   Unused.
+			 * @param bool                                             $_multitenancy Unused.
+			 *
+			 * @return ObjectEntityInterface
+			 */
+			public function saveObject(
+				array|ObjectEntity $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ObjectEntityInterface {
+				if ((string)$options->target->schema === 'task_schema') {
+					throw new \RuntimeException('task store down');
+				}
+
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+		$this->objects = $objects;
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('recount task'));
+		$service = $this->serviceWith(objects: $objects, logger: $logger);
+		$this->asAdmin();
+		$this->seedShift(100.00, 0.00);
+		$diffId = $service->recordCount('shift-1', 700.00, 'boss')['diff']['id'];
+
+		$rejected = $service->rejectDiff($diffId, 'Hertelling', 'boss');
+
+		$this->assertSame('rejected', $rejected['status']);
+		$this->assertSame('open', $objects->store['cashShift_schema']['shift-1']['status']);
+		$this->assertArrayNotHasKey('task_schema', $objects->store);
+	}//end testAFailingRecountTaskDoesNotAbortTheRejection()
+
+	/**
+	 * A failing CloudEvent dispatch gives an empty event id and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingEventDispatchGivesNoId(): void {
+		$webhooks = new class extends CashFakeWebhookService {
+			/**
+			 * Always fails.
+			 *
+			 * @param string|Event|null                $eventName         Unused.
+			 * @param array<string, mixed>|string|null $payload           Unused.
+			 * @param array<string, mixed>|null        $positionalPayload Unused.
+			 * @param Event|null                       $_event            Unused.
+			 *
+			 * @return void
+			 */
+			public function dispatchEvent(
+				string|Event|null $eventName = null,
+				array|string|null $payload = null,
+				?array $positionalPayload = null,
+				?Event $_event = null,
+			): void {
+				throw new \RuntimeException('no consumer');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('CloudEvent not dispatched'));
+
+		$id = $this->serviceWith(objects: $this->objects, webhooks: $webhooks, logger: $logger)
+			->emitDiffConfirmedEvent(['id' => 's'], ['diffAmount' => 1], 'boss', '2026-05-21T22:00:00+02:00');
+
+		$this->assertSame('', $id);
+	}//end testAFailingEventDispatchGivesNoId()
+
+	/**
+	 * fetchByShift and fetchWhere give no rows when the store cannot be read.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStoreGivesNoRows(): void {
+		$objects = new class extends CashFakeObjectService {
+			/**
+			 * Always fails.
+			 *
+			 * @param array<string, mixed> $config        Unused.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('OR down');
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('warning');
+		$service = $this->serviceWith(objects: $objects, logger: $logger);
+
+		$this->assertSame([], $service->fetchByShift('cashDrop_schema', 'shift-1'));
+		$this->assertSame([], $service->fetchWhere('cashDrop_schema', ['status' => 'x']));
+	}//end testUnreadableStoreGivesNoRows()
+
+	/**
+	 * Without a configured register the cash store is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredRegisterIsNotFound(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'register' ? '' : $key
+		);
+
+		$this->expectException(OCSNotFoundException::class);
+		$this->expectExceptionMessage('niet geconfigureerd');
+		$this->serviceWith(objects: $this->objects, config: $config)->fetchWhere('cashDrop_schema', []);
+	}//end testAnUnconfiguredRegisterIsNotFound()
 }//end class

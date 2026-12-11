@@ -3,17 +3,15 @@
 <!--
   Per-channel COMPARISON in-body section, hosted on the declarative
   type:dashboard "Channel analytics" page via a kind:'section' bodyWidget
-  (pipelinq-dashboards-declarative). The page carries no headline KPI stat
-  widgets — it is a cross-channel comparison table (total / FCR / SLA per
-  channel with colour-keyed channel dots). It reads the period + granularity
-  selections as props (from @workspace.*) and self-fetches both
-  GET /api/rapportage/channels and GET /api/rapportage/sla, re-querying when
-  either changes. The ReportingController resolves the relative period server-
-  side, so no client-side date math.
+  (pipelinq-dashboards-declarative), board PqChannelAnalysis. Per channel:
+  contacts, handling time, resolved first time, SLA met and share, each with
+  its change against the equally long period before (perChannel of
+  GET /api/rapportage/channels). Every column sorts; a channel whose share
+  moved more than 5 percentage points is highlighted.
 -->
 <template>
 	<section class="channel-comparison">
-		<h3>{{ t('pipelinq', 'Channel Comparison') }}</h3>
+		<h3>{{ t('pipelinq', 'Per channel, versus the period before') }}</h3>
 		<NcLoadingIcon v-if="loading" :size="28" />
 		<div v-else-if="channelRows.length === 0" class="channel-comparison__empty">
 			{{ t('pipelinq', 'No data available for the selected period') }}
@@ -21,138 +19,151 @@
 		<table v-else class="channel-comparison__table">
 			<thead>
 				<tr>
-					<th scope="col">{{ t('pipelinq', 'Channel') }}</th>
-					<th scope="col">{{ t('pipelinq', 'Total') }}</th>
-					<th scope="col">{{ t('pipelinq', 'FCR Rate') }}</th>
-					<th scope="col">{{ t('pipelinq', 'SLA') }}</th>
+					<th
+v-for="column in columns"
+						:key="column.key"
+						scope="col"
+						:aria-sort="ariaSort(column.key)">
+						<button
+type="button"
+							class="channel-comparison__sort"
+							:data-testid="'channel-sort-' + column.key"
+							@click="sortOn(column.key)">
+							{{ column.label }}
+							<span v-if="sortKey === column.key" aria-hidden="true">{{ sortDescending ? '▼' : '▲' }}</span>
+						</button>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="row in channelRows" :key="row.channel">
+				<tr
+v-for="row in sortedRows"
+					:key="row.channel"
+					:class="{ 'channel-comparison__row--shifted': row.shifted }"
+					:data-testid="'channel-row-' + row.channel">
 					<td class="channel-comparison__name">
 						<span
 							class="channel-comparison__dot"
 							:style="{ background: row.color }" />
-						{{ row.channel }}
+						{{ row.label }}
 					</td>
-					<td>{{ row.total }}</td>
-					<td>{{ row.fcrRate }}%</td>
+					<td>
+						{{ row.total }}
+						<span v-if="row.deltas.total" :class="deltaClass(row.deltas.total)">{{ row.deltas.total.text }}</span>
+					</td>
+					<td>
+						{{ row.avgHandlingTime }}
+						<span v-if="row.deltas.handling" :class="deltaClass(row.deltas.handling)">{{ row.deltas.handling.text }}</span>
+					</td>
+					<td>
+						{{ row.fcrRate }}%
+						<span v-if="row.deltas.fcr" :class="deltaClass(row.deltas.fcr)">{{ row.deltas.fcr.text }}</span>
+					</td>
 					<td :class="'channel-comparison__sla--' + row.slaStatus">
 						{{ row.slaCompliance }}%
+						<span v-if="row.deltas.sla" :class="deltaClass(row.deltas.sla)">{{ row.deltas.sla.text }}</span>
 					</td>
+					<td>{{ row.shareText }}</td>
 				</tr>
 			</tbody>
 		</table>
+		<p v-if="channelRows.length > 0" class="channel-comparison__foot">
+			{{ t('pipelinq', 'Every column sorts. A channel whose share moved more than 5 percentage points is highlighted.') }}
+		</p>
 	</section>
 </template>
 
 <script>
-import axios from '@nextcloud/axios'
-import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon } from '@nextcloud/vue'
-
-const CHANNEL_COLORS = {
-	telefoon: '#4c84db',
-	email: '#f5a623',
-	balie: '#7ed321',
-	chat: '#9b59b6',
-	social: '#e74c3c',
-	brief: '#1abc9c',
-	unknown: '#95a5a6',
-}
+import { comparisonRows, sortRows } from './channelComparison.js'
+import { channelColor, channelLabel, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelComparisonSection',
 	components: { NcLoadingIcon },
-	inject: {
-		cnSectionContext: { default: null },
-	},
+	mixins: [reportSectionMixin],
 
 	props: {
 		/** Relative period token (today / week / month), from `@workspace`.period. */
 		period: { type: String, default: 'month' },
-		/** Trend granularity (daily / weekly), from `@workspace`.granularity. */
-		granularity: { type: String, default: 'daily' },
 	},
 
 	data() {
 		return {
 			loading: false,
 			channelRows: [],
+			sortKey: 'total',
+			sortDescending: true,
 		}
 	},
 
 	computed: {
 		effectivePeriod() {
-			if (this.period) return this.period
-			const ctx = this.cnSectionContext && this.cnSectionContext.workspace
-			return (ctx && ctx.period) || 'month'
+			return this.period || this.fromWorkspace('period', 'month')
 		},
 
-		effectiveGranularity() {
-			if (this.granularity) return this.granularity
-			const ctx = this.cnSectionContext && this.cnSectionContext.workspace
-			return (ctx && ctx.granularity) || 'daily'
+		columns() {
+			return [
+				{ key: 'label', label: t('pipelinq', 'Channel') },
+				{ key: 'total', label: t('pipelinq', 'Contacts') },
+				{ key: 'avgHandlingSeconds', label: t('pipelinq', 'Handling time') },
+				{ key: 'fcrRate', label: t('pipelinq', 'Resolved first time') },
+				{ key: 'slaCompliance', label: t('pipelinq', 'SLA met') },
+				{ key: 'share', label: t('pipelinq', 'Share') },
+			]
 		},
-	},
 
-	watch: {
-		effectivePeriod() {
-			this.fetchData()
+		sortedRows() {
+			return sortRows(this.channelRows, this.sortKey, this.sortDescending)
 		},
-
-		effectiveGranularity() {
-			this.fetchData()
-		},
-	},
-
-	mounted() {
-		this.fetchData()
 	},
 
 	methods: {
-		async fetchData() {
-			this.loading = true
-			try {
-				const [channelsResp, slaResp] = await Promise.all([
-					axios.get(
-						generateUrl('/apps/pipelinq/api/rapportage/channels'),
-						{
-							params: {
-								period: this.effectivePeriod,
-								granularity: this.effectiveGranularity,
-							},
-						},
-					),
-					axios.get(generateUrl('/apps/pipelinq/api/rapportage/sla')),
-				])
-				const distribution = channelsResp.data.distribution ?? {}
-				const slaTargets = slaResp.data.targets ?? {}
-				this.channelRows = Object.entries(distribution).map(
-					([channel, total]) => {
-						const target = slaTargets[channel]?.target_percent ?? 90
-						const compliance = total > 0 ? target : 0
-						const status =
-							compliance >= target
-								? 'green'
-								: compliance >= target - 5
-									? 'orange'
-									: 'red'
-						return {
-							channel,
-							total,
-							fcrRate: 0,
-							slaCompliance: compliance,
-							slaStatus: status,
-							color: CHANNEL_COLORS[channel] ?? CHANNEL_COLORS.unknown,
-						}
-					},
-				)
-			} catch {
-				this.channelRows = []
-			} finally {
-				this.loading = false
+		fetchData() {
+			return this.loadInto('channelRows', async () => {
+				const data = await this.reportData('channels')
+				return comparisonRows(data.perChannel ?? {}, {
+					label: channelLabel,
+					color: channelColor,
+					shareText: (share, previous) => previous === null
+						? share + '%'
+						: t('pipelinq', '{share}%, was {previous}%', { share, previous }),
+				})
+			})
+		},
+
+		/**
+		 * @param {string} key The column.
+		 */
+		sortOn(key) {
+			if (this.sortKey === key) {
+				this.sortDescending = !this.sortDescending
+				return
 			}
+			this.sortKey = key
+			this.sortDescending = key !== 'label'
+		},
+
+		/**
+		 * @param {string} key The column.
+		 * @return {string} The column's aria-sort value.
+		 */
+		ariaSort(key) {
+			if (this.sortKey !== key) {
+				return 'none'
+			}
+			return this.sortDescending ? 'descending' : 'ascending'
+		},
+
+		/**
+		 * @param {{better: boolean|null}} delta The change.
+		 * @return {string} Its class.
+		 */
+		deltaClass(delta) {
+			if (delta.better === null) {
+				return 'channel-comparison__delta'
+			}
+			return 'channel-comparison__delta channel-comparison__delta--' + (delta.better ? 'better' : 'worse')
 		},
 	},
 }
@@ -180,7 +191,6 @@ export default {
 	font-weight: 600;
 	font-size: 0.85em;
 	color: var(--color-text-lighter);
-	text-transform: uppercase;
 }
 
 .channel-comparison__name {
@@ -196,16 +206,55 @@ export default {
 	flex-shrink: 0;
 }
 
+/* The text variants: on Nextcloud 34 --color-success/-warning/-error are
+   tints meant for backgrounds and borders, and as text they read near-invisible. */
 .channel-comparison__sla--green {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .channel-comparison__sla--orange {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 }
 
 .channel-comparison__sla--red {
-	color: #e53e3e;
+	color: var(--color-error-text);
+}
+
+.channel-comparison__sort {
+	all: unset;
+	cursor: pointer;
+	display: inline-flex;
+	gap: 4px;
+	align-items: center;
+}
+
+.channel-comparison__sort:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
+.channel-comparison__delta {
+	margin-inline-start: 6px;
+	font-size: 0.85em;
+	color: var(--color-text-maxcontrast);
+}
+
+.channel-comparison__delta--better {
+	color: var(--color-success-text, var(--color-success));
+}
+
+.channel-comparison__delta--worse {
+	color: var(--color-error-text, var(--color-error));
+}
+
+.channel-comparison__row--shifted td {
+	background: var(--color-warning-hover, rgba(255, 200, 0, 0.12));
+}
+
+.channel-comparison__foot {
+	margin: 8px 0 0;
+	color: var(--color-text-maxcontrast);
+	font-size: 0.9em;
 }
 
 .channel-comparison__empty {

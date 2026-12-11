@@ -31,7 +31,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * @psalm-suppress MissingDependency    Same — the OR interface is resolved at
  *         boot on a gated install only.
  *
- * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+ * @spec openspec/specs/avg-or-seam-bindings/spec.md
  */
 class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	/**
@@ -62,6 +62,27 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 * @var string
 	 */
 	public const PROVIDER_ID = 'pipelinq-bsn-brp';
+
+	/**
+	 * The verdict states, as IdentityVerifyResult names them.
+	 *
+	 * @var string
+	 */
+	private const VERIFIED = 'verified';
+
+	/**
+	 * The subject's identity is refused.
+	 *
+	 * @var string
+	 */
+	private const FAILED = 'failed';
+
+	/**
+	 * The subject's identity cannot be established yet.
+	 *
+	 * @var string
+	 */
+	private const NEEDS_MORE = 'needs-more';
 
 	/**
 	 * Case payload keys probed for a BSN-shaped subject identifier, in order.
@@ -96,7 +117,7 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
@@ -120,33 +141,69 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OR's IdentityVerifyResult is a value
 	 *  object constructed only through its named static factories.
 	 *
-	 * @spec openspec/changes/avg-consume-or-workflow/specs/avg-or-seam-bindings/spec.md
+	 * @spec openspec/specs/avg-or-seam-bindings/spec.md
 	 */
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
+		[$state, $message] = $this->verdict(caseUuid: $caseUuid, case: $case);
+
+		return match ($state) {
+			self::VERIFIED => IdentityVerifyResult::verified(providerId: self::PROVIDER_ID, message: $message),
+			self::FAILED => IdentityVerifyResult::failed(providerId: self::PROVIDER_ID, message: $message),
+			default => IdentityVerifyResult::needsMore(providerId: self::PROVIDER_ID, message: $message),
+		};
+	}//end verify()
+
+	/**
+	 * The verdict on the case's subject: its state and the message that explains it.
+	 *
+	 * @param string               $caseUuid The DSAR case object uuid.
+	 * @param array<string, mixed> $case     The case's serialised payload.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function verdict(string $caseUuid, array $case): array {
 		$bsn = $this->extractBsn(case: $case);
 		if ($bsn === null) {
-			return IdentityVerifyResult::needsMore(
-				providerId: self::PROVIDER_ID,
-				message: 'No BSN present on the case; identity cannot be established yet.'
-			);
+			return [self::NEEDS_MORE, 'No BSN present on the case; identity cannot be established yet.'];
 		}
 
+		return $this->formalVerdict(bsn: $bsn) ?? $this->brpVerdict(bsn: $bsn, caseUuid: $caseUuid);
+	}//end verdict()
+
+	/**
+	 * Fail an 11-proef failure, and ask for more while the BRP client is unconfigured;
+	 * null when the BSN may be looked up.
+	 *
+	 * @param string $bsn The BSN.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private function formalVerdict(string $bsn): ?array {
 		$validation = $this->bsnValidation->validate(bsnInput: $bsn);
 		if ($validation['isFormalValid'] === false) {
-			return IdentityVerifyResult::failed(
-				providerId: self::PROVIDER_ID,
-				message: 'BSN failed the 11-proef (' . $validation['maskedBsn'] . ').'
-			);
+			return [self::FAILED, 'BSN failed the 11-proef (' . $validation['maskedBsn'] . ').'];
 		}
 
 		if ($this->brpClient->isConfigured() === false) {
-			return IdentityVerifyResult::needsMore(
-				providerId: self::PROVIDER_ID,
-				message: 'BSN is formally valid but the BRP (Haal Centraal) client is not configured; '
-					. 'positive identity requires a BRP match.'
-			);
+			return [
+				self::NEEDS_MORE,
+				'BSN is formally valid but the BRP (Haal Centraal) client is not configured; '
+					. 'positive identity requires a BRP match.',
+			];
 		}
 
+		return null;
+	}//end formalVerdict()
+
+	/**
+	 * Verified only when the BRP resolves a person; a lookup error or no match fails (fail-closed).
+	 *
+	 * @param string $bsn      The formally valid BSN.
+	 * @param string $caseUuid The DSAR case object uuid, as the request context.
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function brpVerdict(string $bsn, string $caseUuid): array {
 		try {
 			$person = $this->brpClient->lookupPersoon(bsn: $bsn, requestIdContext: $caseUuid);
 		} catch (\Throwable $e) {
@@ -154,24 +211,15 @@ class PipelinqBsnIdentityVerifyProvider implements IdentityVerifyProvider {
 				'Pipelinq identity verify: BRP lookup failed',
 				['case' => $caseUuid, 'exception' => $e->getMessage()]
 			);
-			return IdentityVerifyResult::failed(
-				providerId: self::PROVIDER_ID,
-				message: 'BRP lookup errored; identity not established (fail-closed).'
-			);
+			return [self::FAILED, 'BRP lookup errored; identity not established (fail-closed).'];
 		}
 
 		if ($person === null || $person === []) {
-			return IdentityVerifyResult::failed(
-				providerId: self::PROVIDER_ID,
-				message: 'No BRP record matched the supplied BSN.'
-			);
+			return [self::FAILED, 'No BRP record matched the supplied BSN.'];
 		}
 
-		return IdentityVerifyResult::verified(
-			providerId: self::PROVIDER_ID,
-			message: 'BSN passed the 11-proef and a BRP record was resolved.'
-		);
-	}//end verify()
+		return [self::VERIFIED, 'BSN passed the 11-proef and a BRP record was resolved.'];
+	}//end brpVerdict()
 
 	/**
 	 * Extract a BSN-shaped subject identifier from the case payload.

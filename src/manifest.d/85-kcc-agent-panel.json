@@ -1,0 +1,13 @@
+{
+	"pages": [
+		{
+			"id": "KccAgentPanel",
+			"_note": "kcc-agent-panel task 2. Custom because its data is the agent's own call from the call mirror (GET /api/kcc/agent-panel), which no user reads as register objects; no declarative page type reads that endpoint. No menu entry: an agent reaches it from a link (?callId=), see docs/Integrations/kcc-agent-panel-link.md.",
+			"route": "/kcc/agent-panel",
+			"type": "custom",
+			"title": "Call panel",
+			"component": "KccAgentPanelView",
+			"config": {}
+		}
+	]
+}

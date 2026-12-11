@@ -35,6 +35,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Pipelinq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Tests for Customer360Controller::summary() — auth, the per-object read guard
@@ -54,6 +55,7 @@ class Customer360ControllerTest extends TestCase {
 	 * @param LoggerInterface|null $logger Optional pre-built logger mock (for asserting calls).
 	 * @param array|null $findCalls Receives the arguments of every ObjectService::find() call.
 	 * @param \Throwable|null $findThrows What ObjectService::find() throws, if anything.
+	 * @param array<string, string> $config The app config values.
 	 *
 	 * @return Customer360Controller
 	 */
@@ -65,6 +67,7 @@ class Customer360ControllerTest extends TestCase {
 		?LoggerInterface $logger = null,
 		?array &$findCalls = null,
 		?\Throwable $findThrows = null,
+		array $config = ['register' => 'pipelinq', 'client_schema' => 'client'],
 	): Customer360Controller {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
@@ -87,13 +90,7 @@ class Customer360ControllerTest extends TestCase {
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
-				return match ($key) {
-					'register' => 'pipelinq',
-					'client_schema' => 'client',
-					default => $default,
-				};
-			}
+			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 
 		// ObjectService::find() returns an ObjectEntityInterface since ADR-084,
@@ -109,6 +106,7 @@ class Customer360ControllerTest extends TestCase {
 		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (...$args) use ($foundEntity, &$findCalls, $findThrows) {
+				$args = LegacyObjectArgs::positional(method: 'find', args: $args);
 				$findCalls[] = $args;
 				if ($findThrows !== null) {
 					throw $findThrows;
@@ -393,4 +391,27 @@ class Customer360ControllerTest extends TestCase {
 
 		$this->assertSame(500, $response->getStatus());
 	}//end testUnexpectedReadFailureIsAnError()
+
+	/**
+	 * Without a configured register or client schema the read cannot be checked, so it is an error.
+	 *
+	 * @return void
+	 */
+	public function testAnUnconfiguredClientSchemaIsAnError(): void {
+		$findCalls = [];
+		$controller = $this->buildController(
+			clientId: 'client-1',
+			foundClient: ['name' => 'Client', '@self' => ['id' => 'client-1']],
+			uid: 'agent-2',
+			summaryOrThrow: ['clientId' => 'client-1'],
+			findCalls: $findCalls,
+			config: ['register' => 'pipelinq'],
+		);
+
+		$response = $controller->summary();
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['message' => 'Operation failed'], $response->getData());
+		$this->assertSame([], $findCalls);
+	}//end testAnUnconfiguredClientSchemaIsAnError()
 }//end class

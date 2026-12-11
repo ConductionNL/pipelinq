@@ -2,7 +2,7 @@
   "info": {
     "name": "Pipelinq Analytics API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Newman integration tests for the Pipelinq dashboard analytics endpoints — overview / trends / funnels (openspec/changes/dashboard, REQ-DASH-010 / REQ-DASH-011)."
+    "description": "@newman exclude Not run in CI on purpose: written for the shared dev container (hardcoded deployment ids and logins). Every route it calls is covered, self-seeded, by tests/newman/pipelinq-api-reach-read and -write. Kept as a reference for local debugging.\n\nNewman integration tests for the Pipelinq dashboard analytics endpoints — overview / trends / funnels (openspec/changes/dashboard, REQ-DASH-010 / REQ-DASH-011)."
   },
   "auth": {
     "type": "basic",

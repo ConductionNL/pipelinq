@@ -141,7 +141,7 @@ test.describe('Marketing traffic settings', () => {
 	test('the admin settings page shows the campaign parameters switch and the Search Console fields', async ({
 		page,
 	}) => {
-		await page.goto('/settings/admin/pipelinq')
+		await page.goto('/settings/admin/pipelinq#marketing')
 		await expect(page.getByTestId('marketing-utm-auto')).toBeVisible({
 			timeout: 20000,
 		})
@@ -366,10 +366,28 @@ test.describe('Search queries page', () => {
 		).toBeVisible({
 			timeout: 15000,
 		})
-		const empty = page.getByTestId('search-queries-empty')
-		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('No search data yet')
-		await expect(empty).toContainText('Search Console')
-		await expect(empty).toContainText('Marketing traffic')
+		// The CI seed (DemoSeedService, `search` section) imports search rows,
+		// so there the page lists them; an instance without search data shows
+		// the empty state that points to the settings. Each branch asserts its
+		// own outcome.
+		const read = await page.evaluate(async () => {
+			const res = await fetch('/index.php/apps/pipelinq/api/marketing/search-queries', {
+				headers: { requesttoken: (window as any).OC?.requestToken || '' },
+			})
+			return { status: res.status, json: await res.json() }
+		})
+		expect(read.status).toBe(200)
+		const rows: any[] = read.json?.rows ?? []
+		if (rows.length > 0) {
+			await expect(
+				page.getByRole('cell', { name: String(rows[0].query), exact: true }),
+			).toBeVisible({ timeout: 15000 })
+		} else {
+			const empty = page.getByTestId('search-queries-empty')
+			await expect(empty).toBeVisible({ timeout: 15000 })
+			await expect(empty).toContainText('No search data yet')
+			await expect(empty).toContainText('Search Console')
+			await expect(empty).toContainText('Marketing traffic')
+		}
 	})
 })

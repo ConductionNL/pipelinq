@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\Pipelinq\Service\DataDeletionService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -72,15 +73,15 @@ class FakeBookingErase {
 	/**
 	 * Legal-hold-aware field-level pseudonymise erasure (row retained).
 	 *
-	 * @param string $subjectId The subject identifier value.
-	 * @param string|null $type Optional type filter.
-	 * @param string $eraseMode The erase mode.
-	 * @param bool $dryRun Whether this is a dry run.
+	 * @param ErasureRequest $request The subject, type filter, erase mode and dry-run flag.
 	 *
 	 * @return array<string, mixed> OR's erase summary.
 	 */
-	public function erase(string $subjectId, ?string $type = null, string $eraseMode = 'pseudonymise', bool $dryRun = false): array {
-		$this->lastErase = ['subjectId' => $subjectId, 'type' => $type, 'eraseMode' => $eraseMode, 'dryRun' => $dryRun];
+	public function erase(ErasureRequest $request): array {
+		$subjectId = $request->subjectId;
+		$eraseMode = $request->eraseMode;
+		$dryRun = $request->dryRun;
+		$this->lastErase = ['subjectId' => $subjectId, 'type' => $request->type, 'eraseMode' => $eraseMode, 'dryRun' => $dryRun];
 
 		$erased = [];
 		$held = [];
@@ -259,4 +260,32 @@ class DataDeletionServiceTest extends TestCase {
 
 		$this->assertSame(['bookings' => 0, 'held' => 0], $summary);
 	}//end testOrAbsentDegradesToEmptySummary()
+
+	/**
+	 * An OR erase that throws is logged and degrades to an empty summary.
+	 *
+	 * @covers \OCA\Pipelinq\Service\DataDeletionService
+	 *
+	 * @return void
+	 */
+	public function testThrowingOrEraseIsLoggedAndDegrades(): void {
+		$failing = new class extends FakeBookingErase {
+			/**
+			 * Fail the erase.
+			 *
+			 * @param ErasureRequest $request The request.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function erase(ErasureRequest $request): array {
+				throw new \RuntimeException('OR is down');
+			}//end erase()
+		};
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Pipelinq AVG: OR erase failed', ['exception' => 'OR is down']);
+		$service = new DataDeletionService(container: self::containerResolving($failing), logger: $logger);
+
+		$this->assertSame(['bookings' => 0, 'held' => 0], $service->pseudonymizeCustomerBookings('cust-7'));
+	}//end testThrowingOrEraseIsLoggedAndDegrades()
 }//end class

@@ -69,7 +69,15 @@
                   "expiring"
                 ],
                 "to": "renewed",
-                "description": "Close the contract as renewed (ContractService also requires a won renewal lead). Terminal."
+                "description": "Close the contract as renewed, after the renewal lead was won. Terminal. Drafts the successor contract (once).",
+                "condition": { "==": [{ "var": "object.renewalLeadOutcome" }, "won"] },
+                "message": {
+                  "nl": "Een contract verlengen kan pas als de verlengingslead gewonnen is.",
+                  "en": "A contract can be renewed only once its renewal lead is won."
+                },
+                "actions": [
+                  { "action": "OCA\\Pipelinq\\Lifecycle\\RenewedContractSuccessorAction", "key": "contract-successor-draft" }
+                ]
               },
               "churn": {
                 "from": [
@@ -87,7 +95,12 @@
                   "expiring"
                 ],
                 "to": "cancelled",
-                "description": "Cancel the contract (ContractService also requires a cancellationReason). Terminal."
+                "description": "Cancel the contract, with a cancellation reason. Terminal.",
+                "condition": { "!!": [{ "var": "object.cancellationReason" }] },
+                "message": {
+                  "nl": "Geef een reden op om het contract op te zeggen.",
+                  "en": "Give a reason to cancel the contract."
+                }
               }
             }
           }
@@ -193,6 +206,12 @@
               "annual",
               "one-off"
             ],
+            "x-enum-labels": {
+              "monthly": "Monthly",
+              "quarterly": "Quarterly",
+              "annual": "Annual",
+              "one-off": "One-off"
+            },
             "default": "monthly",
             "title": "Billing Interval"
           },
@@ -255,6 +274,7 @@
           "ownerId": {
             "type": "string",
             "format": "user",
+            "facetable": true,
             "description": "Owning account-manager user ID; defaults to the client's owner.",
             "title": "Owner ID"
           },

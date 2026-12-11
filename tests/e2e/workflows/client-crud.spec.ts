@@ -10,8 +10,9 @@
  *
  * UI-reachability of each CRUD surface in the current manifest-driven shell
  * (verified live 2026-06-10):
- *   - CREATE  — "Add Client" opens a generic "Create Client" schema dialog
- *               (CnSchemaFormDialog). Fully driven here.
+ *   - CREATE  — "Add Client" and the dashboard's "New client" open the board's
+ *               New client dialog (ClientCreateDialog, contact-first; verified
+ *               live 2026-11-30). Fully driven here.
  *   - READ    — the new object renders as a LIST ROW (name/type/industry/email/
  *               phone columns). Asserted against the row cells.
  *   - UPDATE  — edited value asserted as PERSISTED (OR API) AND reflected in the
@@ -150,10 +151,17 @@ test.describe('Clients — full CRUD with persistence', () => {
 
 		// NcTextField forwards data-testid onto the <input> element itself.
 		await dialog.locator('[data-testid="client-name-input"]').fill(NAME)
-		await pickOption(
-			dialog.locator('[data-testid="client-type-select"]'),
-			'organi',
-		) // organization
+		// The board look (PqNieuweKlant) draws Type as Person / Organisation
+		// radios; the plain look keeps the NcSelect.
+		const typeRadio = dialog.getByRole('radio', { name: /Organi[sz]ation/ })
+		if (await typeRadio.count()) {
+			await typeRadio.check({ force: true })
+		} else {
+			await pickOption(
+				dialog.locator('[data-testid="client-type-select"]'),
+				'organi',
+			) // organization
+		}
 		await dialog.locator('[data-testid="client-email-input"]').fill(EMAIL)
 		await dialog.locator('[data-testid="client-phone-input"]').fill(PHONE)
 		await dialog.locator('[data-testid="client-form-save"]').click()
@@ -186,23 +194,11 @@ test.describe('Clients — full CRUD with persistence', () => {
 		await expect(row).toContainText(PHONE)
 
 		// --- UPDATE ------------------------------------------------------------
-		// REWRITTEN 2026-08-06. This leg used to rename the client
-		// (`apiUpdateName(... NAME_EDITED)`) and asserted only `toBeTruthy()` on a
-		// helper that collapses any non-2xx into `null`, so when it started
-		// failing the message was the uninformative "Received: false".
-		//
-		// The rename could not have succeeded on a correct instance:
-		// register.d/15-unify-client-contact.json declares `client.name` as
-		// `readOnly: true`, "Denormalised read-only mirror of the NC contact name
-		// (vCard FN). The Nextcloud Contact is authoritative … Edit identity in
-		// the addressbook." Renaming a client through the object API is not the
-		// supported edit path — it is the one edit the contact-first unification
-		// exists to forbid. (It never surfaced before because the test failed
-		// earlier, at the index search box; fixing that exposed this.)
-		//
-		// So the round-trip now edits a field the client genuinely owns, and
-		// separately ASSERTS the read-only mirror rejects a write — which is the
-		// more valuable of the two claims and had no coverage at all.
+		// The leg first edits fields only the client owns (lifecycle stage,
+		// account status) and checks the identity stays put, then renames the
+		// client. Until 8 October 2026 the schema declared name, email and phone
+		// readOnly and this leg asserted the rename was refused; Ruben's decision
+		// in #2214 made them editable on the client page (round3-review-points).
 		const editId = createdId
 
 		const updated = await fx.update('client', editId, {
@@ -225,30 +221,37 @@ test.describe('Clients — full CRUD with persistence', () => {
 		).toBe(NAME)
 		expect(persisted.email, 'email unchanged').toBe(EMAIL)
 
-		// The identity mirror is authoritative in the addressbook: a direct write
-		// must NOT silently take effect here.
-		await fx.apiUpdateName('client', editId, NAME_EDITED).catch(() => false)
+		// Ruben decided (#2214) that name, email and phone are edited on the
+		// client page and written back to the Nextcloud Contact. The schema no
+		// longer marks them readOnly (round3-review-points, review point 1:
+		// OpenRegister refused the Edit dialog with "Cannot modify readOnly
+		// property: phone"), so a rename through the object API takes effect.
+		await fx.apiUpdateName('client', editId, NAME_EDITED)
 		const afterRename = await fx.get('client', editId)
 		expect(
 			afterRename.name,
-			'client.name is a read-only mirror — the object API must not rename it',
-		).toBe(NAME)
+			'client.name is editable: the object API renames it',
+		).toBe(NAME_EDITED)
 
 		await openClientsList(page)
-		await searchInList(page, NAME)
+		await searchInList(page, NAME_EDITED)
 		await expect(
-			page.locator('[data-testid="cn-object-row"]').filter({ hasText: NAME }),
+			page
+				.locator('[data-testid="cn-object-row"]')
+				.filter({ hasText: NAME_EDITED }),
 		).toBeVisible({ timeout: 10000 })
 
 		// --- DELETE: remove + assert the row is gone from the list ------------
 		await fx.remove('client', editId)
 		await openClientsList(page)
-		await searchInList(page, NAME)
+		await searchInList(page, NAME_EDITED)
 		await expect(
-			page.locator('[data-testid="cn-object-row"]').filter({ hasText: NAME }),
+			page
+				.locator('[data-testid="cn-object-row"]')
+				.filter({ hasText: NAME_EDITED }),
 		).toHaveCount(0)
 		const remaining = await fx
-			.list('client', { _limit: 5, name: NAME })
+			.list('client', { _limit: 5, name: NAME_EDITED })
 			.catch(() => [])
 		expect(remaining.length, 'deleted client no longer returned by OR API').toBe(
 			0,
@@ -273,7 +276,10 @@ test.describe('Clients — full CRUD with persistence', () => {
 		await dismissSupportDialog(page)
 
 		const GEN_NAME = `${TEST_PREFIX}-Generic Surface BV`
-		const GEN_EMAIL = 'generic-surface@example.test'
+		// Unique per run: the contact-first create links to an addressbook
+		// contact that already has this email, so a fixed address would tie a
+		// re-run's client to the previous run's vCard (named after that run).
+		const GEN_EMAIL = `generic-surface-${Date.now()}@example.test`
 		const GEN_PHONE = '+31 20 765 4321'
 
 		// Open the Clients list and click the generic CnIndexPage "Add Client".
@@ -283,23 +289,23 @@ test.describe('Clients — full CRUD with persistence', () => {
 			.first()
 			.click()
 
-		// The generic CnFormDialog. fieldOverrides un-skip name/email/phone (which
-		// are schema-readOnly mirrors) so they can be collected on create.
-		const dialog = page
-			.locator('.modal-container')
-			.filter({ hasText: /Create Client/i })
-			.first()
+		// The index's Add button opens the board's New client dialog
+		// (manifest createModal, registry ClientCreateDialog), the same
+		// contact-first form the dashboard's New client opens.
+		const dialog = page.locator('[data-testid="client-create-dialog"]').first()
 		await expect(dialog).toBeVisible({ timeout: 10000 })
-		await dialog.getByRole('textbox', { name: /^Name/i }).fill(GEN_NAME)
-		await dialog.getByRole('textbox', { name: /Email/i }).fill(GEN_EMAIL)
-		await dialog.getByRole('textbox', { name: /Phone/i }).fill(GEN_PHONE)
-		await pickOption(
-			dialog
-				.locator('.v-select')
-				.filter({ hasText: /Client type/i })
-				.first(),
-			'organi',
-		)
+		await dialog.locator('[data-testid="client-name-input"]').fill(GEN_NAME)
+		await dialog.locator('[data-testid="client-email-input"]').fill(GEN_EMAIL)
+		await dialog.locator('[data-testid="client-phone-input"]').fill(GEN_PHONE)
+		const typeRadio = dialog.getByRole('radio', { name: /Organi[sz]ation/ })
+		if (await typeRadio.count()) {
+			await typeRadio.check({ force: true })
+		} else {
+			await pickOption(
+				dialog.locator('[data-testid="client-type-select"]'),
+				'organi',
+			)
+		}
 
 		// Submit and capture the contact-aware POST — it MUST hit the contacts-sync
 		// create endpoint (not a straight OR object POST) and return 201.
@@ -309,7 +315,7 @@ test.describe('Clients — full CRUD with persistence', () => {
 				&& r.request().method() === 'POST',
 			{ timeout: 15000 },
 		)
-		await dialog.getByRole('button', { name: /^Create$/i }).click()
+		await dialog.locator('[data-testid="client-form-save"]').click()
 		const resp = await createResp
 		expect(resp.status(), 'contact-aware create returns 201').toBe(201)
 		const payload = await resp.json()

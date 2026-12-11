@@ -28,6 +28,8 @@ use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ComplianceService — segment compliance gating, per-channel
@@ -58,6 +60,20 @@ class ComplianceServiceTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private array $dunning = [];
+
+	/**
+	 * App config values that win over the defaults below.
+	 *
+	 * @var array<string, string|bool>
+	 */
+	private array $configOverrides = [];
+
+	/**
+	 * Whether the container no longer hands out the ObjectService.
+	 *
+	 * @var boolean
+	 */
+	private bool $objectServiceGone = false;
 	private object $objectService;
 
 	/**
@@ -94,6 +110,9 @@ class ComplianceServiceTest extends TestCase {
 			/** @var array<int, array<string, mixed>> */
 			public array $deliveries = [];
 
+			/** @var boolean Whether saveObject and updateObject throw. */
+			public bool $failWrites = false;
+
 			/**
 			 * Mock find() — returns a stored object by id.
 			 *
@@ -103,7 +122,9 @@ class ComplianceServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed>|null Payload or null.
 			 */
-			public function find(string $id, $register = null, $schema = null): ?array {
+			public function find(string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options?->register;
+				$schema = $options?->schema;
 				return ($this->store[$id] ?? null);
 			}
 
@@ -155,7 +176,14 @@ class ComplianceServiceTest extends TestCase {
 			 *
 			 * @return array<string, mixed> The saved payload.
 			 */
-			public function saveObject(array $object, $register = null, $schema = null, ?string $uuid = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->failWrites === true) {
+					throw new \RuntimeException('write refused');
+				}
+
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				if ($uuid === null || $uuid === '') {
 					$uuid = ('saved-' . count($this->saved));
 				}
@@ -182,6 +210,10 @@ class ComplianceServiceTest extends TestCase {
 			 * @return array<string, mixed> The updated payload.
 			 */
 			public function updateObject(string $id, array $object, $register = null, $schema = null): array {
+				if ($this->failWrites === true) {
+					throw new \RuntimeException('write refused');
+				}
+
 				$object['uuid'] = $id;
 				$this->updates[] = ['id' => $id, 'object' => $object, 'schema' => $schema];
 				$this->store[$id] = $object;
@@ -209,7 +241,7 @@ class ComplianceServiceTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id) {
-				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService') {
+				if ($id === 'OCA\\OpenRegister\\Service\\ObjectService' && $this->objectServiceGone === false) {
 					return $this->objectService;
 				}
 				throw new \RuntimeException('not registered: ' . $id);
@@ -218,6 +250,10 @@ class ComplianceServiceTest extends TestCase {
 
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			function (string $app, string $key, string $default) {
+				if (array_key_exists($key, $this->configOverrides) === true) {
+					return (string)$this->configOverrides[$key];
+				}
+
 				return match ($key) {
 					'register' => 'pipelinq',
 					'consent_record_schema' => 'consentRecord',
@@ -228,7 +264,7 @@ class ComplianceServiceTest extends TestCase {
 		);
 
 		$this->appConfig->method('getValueBool')->willReturnCallback(
-			fn (string $app, string $key, bool $default = false): bool => $default
+			fn (string $app, string $key, bool $default = false): bool => (bool)($this->configOverrides[$key] ?? $default)
 		);
 
 		$this->signals = $this->createMock(SegmentSignalService::class);
@@ -425,6 +461,49 @@ class ComplianceServiceTest extends TestCase {
 		$this->assertTrue($result['compliant']);
 		$this->assertSame(0, $result['missingCount']);
 	}//end testCheckSegmentComplianceShortCircuitsEmptySegment()
+
+	/**
+	 * A list-scoped send is gated by the list record, a channel send by the
+	 * channel record, and a suppressed contact is refused after consent.
+	 *
+	 * @return void
+	 */
+	public function testPermitsSendGatesOnTheScopeAskedFor(): void {
+		$this->seedConsent('c-l', 'email', 'consent', ['uuid' => 'c-l-list', 'listId' => 'list-1']);
+		$this->seedConsent('c-c', 'email', 'consent');
+		$this->dunning['c-c'] = 'overdue';
+
+		$this->assertSame(['allowed' => true, 'reason' => ''], $this->service->permitsSend('c-l', 'email', ComplianceService::INTENT_PROMOTIONAL, 'list-1'));
+		$this->assertSame(['allowed' => false, 'reason' => ComplianceService::REASON_NO_CONSENT], $this->service->permitsSend('c-l', 'email'));
+		$this->assertSame(['allowed' => false, 'reason' => ComplianceService::REASON_NO_CONSENT], $this->service->permitsSend('c-c', 'email', ComplianceService::INTENT_PROMOTIONAL, 'list-1'));
+		$this->assertSame(['allowed' => false, 'reason' => ComplianceService::REASON_SUPPRESSED], $this->service->permitsSend('c-c', 'email', ComplianceService::INTENT_PROMOTIONAL, ''));
+		$this->assertSame(['allowed' => true, 'reason' => ''], $this->service->permitsSend('c-c', 'email', ComplianceService::INTENT_SERVICE));
+	}//end testPermitsSendGatesOnTheScopeAskedFor()
+
+	/**
+	 * A segment check lists each missing and suppressed member once, a
+	 * member without a contact id as missing, and keeps the key order.
+	 *
+	 * @return void
+	 */
+	public function testASegmentCheckReportsEveryBucketOnce(): void {
+		$this->segmentService->method('getMembersForBlast')->willReturn([
+			['contactId' => 'c1'],
+			['contactId' => 'c2'],
+			['email' => 'no-id@example.test'],
+			['contactId' => 'c3'],
+			['contactId' => 'c2'],
+			['contactId' => 'c3'],
+		]);
+		$this->seedConsent('c1', 'email', 'consent');
+		$this->seedConsent('c3', 'email', 'consent');
+		$this->dunning['c3'] = 'overdue';
+
+		$this->assertSame(
+			['compliant' => false, 'missingConsent' => ['c2', ''], 'missingCount' => 2, 'suppressed' => ['c3'], 'suppressedCount' => 1],
+			$this->service->checkSegmentCompliance('seg-x', ' Email ')
+		);
+	}//end testASegmentCheckReportsEveryBucketOnce()
 
 	/**
 	 * validateTemplate: an email template missing the
@@ -786,4 +865,287 @@ class ComplianceServiceTest extends TestCase {
 		$this->assertFalse($this->service->hasConsentForList('c-both', 'list-news', 'email'));
 		$this->assertTrue($this->service->hasConsentForChannel('c-both', 'email'));
 	}//end testWithdrawalScopedToAListLeavesTheChannelRecordAlone()
+
+	/**
+	 * A withdrawal without an existing record writes exactly this ledger
+	 * row, the list id only when the withdrawal is scoped to a list, and
+	 * logs what it recorded.
+	 *
+	 * @return void
+	 */
+	public function testTheWithdrawalLedgerRowAndItsLogLine(): void {
+		$logs = $this->captureInfoLogs();
+
+		$this->service->recordConsentWithdrawal('c-led', ' EMAIL ', 'bounce-hard', 'b-9');
+		$this->service->recordConsentWithdrawal('c-led', 'sms', 'user-unsubscribed', null, 'list-1');
+		$this->service->recordConsentWithdrawal('c-led', 'sms', 'user-unsubscribed', null, '');
+
+		$this->assertCount(3, $this->objectService->saved);
+		foreach ($this->objectService->saved as $row) {
+			$this->assertSame($row['consentedAt'], $row['withdrawnAt']);
+			$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $row['withdrawnAt']);
+		}
+
+		$rows = array_map(
+			static function (array $row): array {
+				unset($row['consentedAt'], $row['withdrawnAt']);
+				return $row;
+			},
+			$this->objectService->saved
+		);
+		$this->assertSame(
+			[
+				['contactId' => 'c-led', 'channel' => 'email', 'lawfulBasis' => 'consent', 'consentSource' => 'auto-withdrawal-ledger', 'withdrawnReason' => 'bounce-hard', 'softBounceCount' => 0, 'uuid' => 'saved-0'],
+				['contactId' => 'c-led', 'channel' => 'sms', 'lawfulBasis' => 'consent', 'consentSource' => 'auto-withdrawal-ledger', 'withdrawnReason' => 'user-unsubscribed', 'softBounceCount' => 0, 'listId' => 'list-1', 'uuid' => 'saved-1'],
+				['contactId' => 'c-led', 'channel' => 'sms', 'lawfulBasis' => 'consent', 'consentSource' => 'auto-withdrawal-ledger', 'withdrawnReason' => 'user-unsubscribed', 'softBounceCount' => 0, 'uuid' => 'saved-2'],
+			],
+			$rows
+		);
+		$this->assertSame(
+			[
+				['ComplianceService.recordConsentWithdrawal: withdrawal recorded', ['contactId' => 'c-led', 'channel' => 'email', 'listId' => null, 'reason' => 'bounce-hard', 'sourceBlastId' => 'b-9']],
+				['ComplianceService.recordConsentWithdrawal: withdrawal recorded', ['contactId' => 'c-led', 'channel' => 'sms', 'listId' => 'list-1', 'reason' => 'user-unsubscribed', 'sourceBlastId' => null]],
+				['ComplianceService.recordConsentWithdrawal: withdrawal recorded', ['contactId' => 'c-led', 'channel' => 'sms', 'listId' => '', 'reason' => 'user-unsubscribed', 'sourceBlastId' => null]],
+			],
+			$logs->lines
+		);
+	}//end testTheWithdrawalLedgerRowAndItsLogLine()
+
+	/**
+	 * A withdrawal of an already-withdrawn record logs that, writes
+	 * nothing to the record, and still logs the withdrawal.
+	 *
+	 * @return void
+	 */
+	public function testAnAlreadyWithdrawnRecordIsLoggedAndLeftAlone(): void {
+		$logs = $this->captureInfoLogs();
+		$this->seedConsent('c-y', 'email', 'consent', ['withdrawnAt' => '2026-01-15T10:00:00Z']);
+
+		$this->service->recordConsentWithdrawal('c-y', 'Email', 'complaint', 'b-3');
+
+		$this->assertSame([], $this->objectService->saved);
+		$this->assertSame(
+			[
+				['ComplianceService.recordConsentWithdrawal: already withdrawn', ['contactId' => 'c-y', 'channel' => 'email', 'listId' => null, 'sourceBlastId' => 'b-3']],
+				['ComplianceService.recordConsentWithdrawal: withdrawal recorded', ['contactId' => 'c-y', 'channel' => 'email', 'listId' => null, 'reason' => 'complaint', 'sourceBlastId' => 'b-3']],
+			],
+			$logs->lines
+		);
+	}//end testAnAlreadyWithdrawnRecordIsLoggedAndLeftAlone()
+
+	/**
+	 * A withdrawal missing its contact, channel or reason does nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteWithdrawalDoesNothing(): void {
+		$logs = $this->captureInfoLogs();
+		$this->seedConsent('c-z', 'email', 'consent');
+
+		$this->service->recordConsentWithdrawal('', 'email', 'complaint');
+		$this->service->recordConsentWithdrawal('c-z', '  ', 'complaint');
+		$this->service->recordConsentWithdrawal('c-z', 'email', '');
+
+		$this->assertSame([], $this->objectService->saved);
+		$this->assertSame([], $this->objectService->updates);
+		$this->assertSame([], $logs->lines);
+		$this->assertTrue($this->service->hasConsentForChannel('c-z', 'email'));
+	}//end testAnIncompleteWithdrawalDoesNothing()
+
+	/**
+	 * A consent lookup that fails is logged and refuses: no consent.
+	 *
+	 * @return void
+	 */
+	public function testAFailingConsentLookupIsLoggedAndRefuses(): void {
+		$this->objectService = new class {
+			/**
+			 * The lookup fails.
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = []): array {
+				throw new \RuntimeException('store down');
+			}
+		};
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = [$message, $context];
+			}
+		);
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', 'email'));
+		$this->assertSame(
+			[['ComplianceService.findConsentRecord: findAll failed', ['contactId' => 'c-1', 'channel' => 'email', 'exception' => 'store down']]],
+			$warnings
+		);
+	}//end testAFailingConsentLookupIsLoggedAndRefuses()
+
+	/**
+	 * A record of another contact, channel or list is never taken for the
+	 * one asked for, even when the store ignores a filter.
+	 *
+	 * @return void
+	 */
+	public function testARecordOfAnotherContactChannelOrListIsNotTaken(): void {
+		$this->objectService->consentRecords = [];
+		$loose = new class {
+			/**
+			 * Rows the store returns whatever was asked.
+			 *
+			 * @var array<int, array<string, mixed>>
+			 */
+			public array $rows = [];
+
+			/**
+			 * Ignore every filter.
+			 *
+			 * @param array<string, mixed> $config The query.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function findAll(array $config = []): array {
+				return $this->rows;
+			}
+		};
+		$loose->rows = [
+			['contactId' => 'c-other', 'channel' => 'email', 'lawfulBasis' => 'consent', 'consentedAt' => '2026-01-01T00:00:00Z'],
+			['contactId' => 'c-1', 'channel' => 'sms', 'lawfulBasis' => 'consent', 'consentedAt' => '2026-01-01T00:00:00Z'],
+			['contactId' => 'c-1', 'channel' => 'email', 'listId' => 'list-1', 'lawfulBasis' => 'consent', 'consentedAt' => '2026-01-01T00:00:00Z'],
+		];
+		$this->objectService = $loose;
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', 'email'));
+		$this->assertTrue($this->service->hasConsentForList('c-1', 'list-1', 'EMAIL'));
+		$this->assertFalse($this->service->hasConsentForList('c-1', 'list-2', 'email'));
+
+		$loose->rows[] = ['contactId' => 'c-1', 'channel' => 'Email', 'lawfulBasis' => 'consent', 'consentedAt' => '2026-01-01T00:00:00Z'];
+		$this->assertTrue($this->service->hasConsentForChannel('c-1', 'email'));
+	}//end testARecordOfAnotherContactChannelOrListIsNotTaken()
+
+	/**
+	 * Record the info lines the service logs.
+	 *
+	 * @return object An object whose `lines` hold [message, context] pairs.
+	 */
+	private function captureInfoLogs(): object {
+		$logs = new class {
+			/**
+			 * The logged lines.
+			 *
+			 * @var array<int, array{0: string, 1: array<string, mixed>}>
+			 */
+			public array $lines = [];
+		};
+		$this->logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use ($logs): void {
+				$logs->lines[] = [$message, $context];
+			}
+		);
+		return $logs;
+	}//end captureInfoLogs()
+
+	/**
+	 * With late-payer suppression switched off nobody is suppressed.
+	 *
+	 * @return void
+	 */
+	public function testSuppressionCanBeSwitchedOff(): void {
+		$this->dunning['contact-1'] = 'overdue';
+		$this->configOverrides['marketing.suppress_late_payers'] = false;
+
+		$this->assertFalse($this->service->isSuppressed('contact-1'));
+	}//end testSuppressionCanBeSwitchedOff()
+
+	/**
+	 * The suppressing dunning states can be configured; a blank list keeps the default pair.
+	 *
+	 * @return void
+	 */
+	public function testTheSuppressingStatesAreConfigurable(): void {
+		$this->configOverrides['marketing.suppression_states'] = ' Disputed , ,written-off';
+		$this->dunning = ['c-disputed' => 'disputed', 'c-overdue' => 'overdue'];
+
+		$this->assertTrue($this->service->isSuppressed('c-disputed'));
+		$this->assertFalse($this->service->isSuppressed('c-overdue'));
+
+		$this->configOverrides['marketing.suppression_states'] = ' , ';
+		$this->assertTrue($this->service->isSuppressed('c-overdue'));
+		$this->assertFalse($this->service->isSuppressed('c-disputed'));
+	}//end testTheSuppressingStatesAreConfigurable()
+
+	/**
+	 * A blank contact or list has no consent and records none.
+	 *
+	 * @return void
+	 */
+	public function testABlankContactOrListHasNoConsent(): void {
+		$this->seedConsent('c-1', 'email', 'consent', ['listId' => 'list-1']);
+
+		$this->assertFalse($this->service->hasConsentForChannel('', 'email'));
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', '  '));
+		$this->assertFalse($this->service->hasConsentForList('c-1', '', 'email'));
+
+		$this->service->recordListConsent('', 'list-1', 'email', 'consent', 'form', []);
+		$this->service->recordListConsent('c-1', 'list-1', ' ', 'consent', 'form', []);
+		$this->assertSame([], $this->objectService->saved);
+		$this->assertSame([], $this->objectService->updates);
+	}//end testABlankContactOrListHasNoConsent()
+
+	/**
+	 * A record without a lawful basis, or with one not on the list, permits nothing.
+	 *
+	 * @return void
+	 */
+	public function testABlankOrUnknownLawfulBasisPermitsNothing(): void {
+		$this->seedConsent('c-blank', 'email', '');
+		$this->seedConsent('c-whim', 'email', 'whim');
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-blank', 'email'));
+		$this->assertFalse($this->service->hasConsentForChannel('c-whim', 'email'));
+	}//end testABlankOrUnknownLawfulBasisPermitsNothing()
+
+	/**
+	 * Without a configured consent schema the default one is read.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultConsentSchemaIsReadWhenNoneIsConfigured(): void {
+		$this->configOverrides['consent_record_schema'] = '';
+		$this->seedConsent('c-1', 'email', 'consent');
+
+		$this->assertTrue($this->service->hasConsentForChannel('c-1', 'email'));
+	}//end testTheDefaultConsentSchemaIsReadWhenNoneIsConfigured()
+
+	/**
+	 * Without OpenRegister there is no consent and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterThereIsNoConsentAndNoWrite(): void {
+		$this->seedConsent('c-1', 'email', 'consent');
+		$this->objectServiceGone = true;
+
+		$this->assertFalse($this->service->hasConsentForChannel('c-1', 'email'));
+		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+		$this->assertSame([], $this->objectService->saved);
+	}//end testWithoutOpenRegisterThereIsNoConsentAndNoWrite()
+
+	/**
+	 * A consent write that fails is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingConsentWriteIsLogged(): void {
+		$this->objectService->failWrites = true;
+		$this->logger->expects($this->once())->method('warning')
+			->with('ComplianceService.persistConsentObject: write failed', ['id' => null, 'exception' => 'write refused']);
+
+		$this->service->recordListConsent('c-1', 'list-1', 'email', 'consent', 'form', []);
+
+		$this->assertSame([], $this->objectService->saved);
+	}//end testAFailingConsentWriteIsLogged()
 }//end class

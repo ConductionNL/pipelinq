@@ -10,6 +10,7 @@
  * the board table sorts by score, so the badge is actually rendered.
  *
  * @spec openspec/specs/lead-management/spec.md#requirement-the-board-card-shows-the-score-req-lscore-002
+ * @spec openspec/specs/lead-management/spec.md#requirement-a-person-can-see-why-a-lead-has-its-score-req-lscore-003
  */
 
 import { mount } from '@vue/test-utils'
@@ -17,6 +18,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+
+/** The settings answer the page carries; a test sets it. */
+let pageSettings = null
+vi.mock('@nextcloud/initial-state', () => ({
+	loadState: (app, key, fallback) => (key === 'settings' && pageSettings !== null ? pageSettings : fallback),
+}))
+
+/** A date ten days from now, inside the default 30-day window. */
+const SOON = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10)
 
 vi.mock('@nextcloud/vue', () => ({
 	NcPopover: {
@@ -63,6 +73,29 @@ describe('LeadScoreBadge', () => {
 		expect(button.attributes('aria-label')).toBe('Score 92, high')
 	})
 
+	it('keeps the visible "92 High" inside the accessible name (WCAG 2.5.3, #4427)', () => {
+		// axe's label-content-name-mismatch: lowercase, punctuation out,
+		// whitespace collapsed, then the visible text must be contained.
+		const curate = (text) =>
+			text
+				.toLowerCase()
+				.replace(/[^\p{L}\p{N}\s]/gu, '')
+				.replace(/\s+/g, ' ')
+				.trim()
+		const w = mount(LeadScoreBadge, {
+			props: { lead: { qualificationScore: 92 } },
+			global: globalMixin,
+		})
+		const button = w.find('button')
+		// The DOM text, not a trimmed join: the space must be in the markup.
+		expect(button.element.textContent.replace(/\s+/g, ' ').trim()).toBe(
+			'92 High',
+		)
+		expect(curate(button.attributes('aria-label'))).toContain(
+			curate(button.element.textContent),
+		)
+	})
+
 	it.each([
 		[85, 'High'],
 		[40, 'Medium'],
@@ -104,7 +137,7 @@ describe('LeadScoreExplanation', () => {
 				lead: {
 					value: 5000,
 					client: 'c-1',
-					expectedCloseDate: '2026-10-01',
+					expectedCloseDate: SOON,
 					qualificationScore: 35,
 				},
 			},
@@ -119,10 +152,37 @@ describe('LeadScoreExplanation', () => {
 		expect(rows).toEqual([
 			'Value present +10',
 			'Client linked +15',
-			'Expected close date set +10',
+			'Expected close date within 30 days +10',
 		])
 		expect(w.find('.lead-score-explanation__total').text()).toContain('35')
 		expect(w.find('.lead-score-explanation__drift').exists()).toBe(false)
+		expect(w.find('.lead-score-explanation__qualified').exists()).toBe(false)
+	})
+
+	it('lists the criteria the admin set and says the lead is qualified', () => {
+		pageSettings = {
+			config: {
+				lead_score_criteria: JSON.stringify({
+					criteria: [
+						{ id: 'value', enabled: false, points: 10 },
+						{ id: 'client', enabled: true, points: 50 },
+					],
+					valueThreshold: 1000,
+					qualifiedFrom: 50,
+				}),
+			},
+		}
+		try {
+			const w = mount(LeadScoreExplanation, {
+				props: { lead: { value: 5000, client: 'c-1', qualificationScore: 70 } },
+				global: globalMixin,
+			})
+			const rows = w.findAll('li').map((li) => li.findAll('span').map((span) => span.text()).join(' '))
+			expect(rows).toEqual(['Value above the threshold +20', 'Client linked +50'])
+			expect(w.find('.lead-score-explanation__qualified').text()).toBe('Qualified: 50 points or more')
+		} finally {
+			pageSettings = null
+		}
 	})
 
 	it('says so when the stored score differs from the listed total', () => {
@@ -146,8 +206,10 @@ describe('callers', () => {
 	it('the Leads list has a sortable score column and a Call first toggle', () => {
 		const list = read('src/views/leads/LeadList.vue')
 		expect(list).toMatch(
-			/key: 'qualificationScore',[\s\S]{0,120}widget: 'lead-score'/,
+			/key: 'qualificationScore',[\s\S]{0,120}widget: 'lead-score',[\s\S]{0,40}sortable: true/,
 		)
+		// The win chance is its own column, not the lead score.
+		expect(list).toMatch(/key: 'winProbability',[\s\S]{0,120}widget: 'progress'/)
 		expect(list).toMatch(/Call first/)
 		expect(list).toMatch(/CALL_FIRST_SORT/)
 		const manifest = JSON.parse(read('src/manifest.json'))
@@ -162,7 +224,9 @@ describe('callers', () => {
 			}),
 		)
 		for (const column of leads.config.columns) {
-			if (typeof column === 'object') {
+			// winProbability is a `materialise: false` calculation: it is
+			// computed on read, so OpenRegister has no stored value to sort on.
+			if (typeof column === 'object' && column.key !== 'winProbability') {
 				expect(column).toMatchObject({ sortable: true })
 			}
 		}
@@ -173,7 +237,7 @@ describe('callers', () => {
 			/<LeadScoreBadge/,
 		)
 		const board = read('src/views/pipeline/PipelineBoard.vue')
-		expect(board).toMatch(/toggleSort\('score'\)/)
+		expect(board).toMatch(/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/)
 		expect(board).toMatch(/compareCallFirst/)
 	})
 })

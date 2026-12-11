@@ -62,8 +62,7 @@
 			</div>
 
 			<div v-if="atCapacityCount > 0" class="routing-panel__note">
-				{{ atCapacityCount }}
-				{{ t('pipelinq', 'matching agent(s) at capacity') }}
+				{{ n('pipelinq', '%n matching agent at capacity', '%n matching agents at capacity', atCapacityCount) }}
 			</div>
 		</div>
 		<NcButton
@@ -135,14 +134,14 @@ export default {
 
 	watch: {
 		/**
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-4
 		 */
 		requestId() {
 			this.loadSuggestions()
 		},
 
 		/**
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-2
 		 */
 		category() {
 			this.loadSuggestions()
@@ -155,7 +154,7 @@ export default {
 
 	methods: {
 		/**
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-3
 		 */
 		async loadSuggestions() {
 			this.loading = true
@@ -177,6 +176,11 @@ export default {
 					: []
 				this.atCapacityCount = Number(data.atCapacity || 0)
 			} catch (error) {
+				// A colleague without the CRM right may not read the team's
+				// workload: no suggestions, not an error.
+				if (error?.response?.status === 403) {
+					return
+				}
 				console.error('Error loading routing suggestions:', error)
 				this.errorMessage = this.t('pipelinq', 'Failed to load suggestions')
 			} finally {
@@ -186,7 +190,7 @@ export default {
 
 		/**
 		 * @param {object} suggestion The routing suggestion to act on.
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-1
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-1
 		 */
 		assign(suggestion) {
 			this.$emit('assigned', suggestion.userId)
@@ -194,7 +198,7 @@ export default {
 
 		/**
 		 * @param {object} suggestion The routing suggestion.
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-5
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-5
 		 */
 		workloadIcon(suggestion) {
 			// Non-colour indicator for WCAG AA compliance.
@@ -207,12 +211,13 @@ export default {
 
 		/**
 		 * @param {object} suggestion The routing suggestion.
-		 * @spec openspec/changes/reverse-2026-05-26-fe-routing-ui/tasks.md#task-6
+		 * @spec openspec/changes/archive/2026-06-14-reverse-2026-05-26-fe-routing-ui/tasks.md#task-6
 		 */
 		workloadTitle(suggestion) {
-			return this.t('pipelinq', '{n} of {max} items', {
+			const max = suggestion.maxConcurrent || 10
+			return this.n('pipelinq', '{n} of {max} item', '{n} of {max} items', max, {
 				n: suggestion.workload || 0,
-				max: suggestion.maxConcurrent || 10,
+				max,
 			})
 		},
 	},

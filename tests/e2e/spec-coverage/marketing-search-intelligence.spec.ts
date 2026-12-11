@@ -101,6 +101,13 @@ async function gotoRoute(page: Page, route: string): Promise<void> {
 	await dismissSupportDialog(page)
 }
 
+/** Whether the instance holds imported search rows for the default window. */
+async function hasSearchData(page: Page): Promise<boolean> {
+	const read = await api(page, 'GET', `${APP}/api/marketing/search-queries`)
+	expect(read.status, read.text).toBe(200)
+	return (read.json?.rows ?? []).length > 0
+}
+
 /** How many keywordTarget objects the register holds. */
 async function keywordTargetCount(page: Page): Promise<number> {
 	const read = await api(page, 'GET', `${OR}/keywordTarget?_limit=200`)
@@ -136,10 +143,19 @@ test.describe('Search intelligence pages', () => {
 			timeout: 15000,
 		})
 
-		const empty = page.getByTestId('keyword-intel-empty')
-		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('No search data yet')
-		await expect(empty).toContainText('Search Console')
+		// The CI seed (DemoSeedService, `search` section) imports search rows,
+		// so the page shows its buckets there; an instance without search data
+		// shows the empty state instead. Each branch asserts its own scenario.
+		if (await hasSearchData(page)) {
+			await expect(
+				page.getByRole('heading', { name: 'Where we rank' }),
+			).toBeVisible({ timeout: 15000 })
+		} else {
+			const empty = page.getByTestId('keyword-intel-empty')
+			await expect(empty).toBeVisible({ timeout: 15000 })
+			await expect(empty).toContainText('No search data yet')
+			await expect(empty).toContainText('Search Console')
+		}
 
 		expect(
 			requests.length,
@@ -196,22 +212,43 @@ test.describe('Search intelligence pages', () => {
 	}) => {
 		await landOnApp(page)
 
+		// Whether the page has rows to show depends on the instance: a bare
+		// install holds none, an example set stores a few. Read it before the
+		// request count starts, so this read is not counted.
+		const stored = await api(page, 'GET', `${OR}/socialConnection?_limit=1`)
+		expect(stored.status, stored.text).toBe(200)
+		const total = Number(stored.json?.total ?? 0)
+
+		// The page is the board index over the stored socialConnection rows
+		// (board PqConnectionCheck, board-look spec): one read of that
+		// collection, never a network call per client. The object store reads
+		// a collection's facets apart from its rows, as a one-row `_facets`
+		// read beside the row read (nextcloud-vue useObjectStore); that read
+		// counts no clients and is left out of the count.
 		const requests: string[] = []
 		page.on('request', (request) => {
-			if (request.url().includes('/api/marketing/connection-audit')) {
-				requests.push(request.url())
+			const url = request.url()
+			const isAudit =
+				url.includes('/objects/pipelinq/socialConnection') ||
+				url.includes('/api/marketing/connection-audit')
+			if (isAudit && !new URL(url).searchParams.has('_facets')) {
+				requests.push(url)
 			}
 		})
 
 		await gotoRoute(page, '/marketing/connection-audit')
-		await expect(
-			page.getByRole('heading', { name: 'Connection audit' }),
-		).toBeVisible({ timeout: 15000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveText('Connection audit', { timeout: 15000 })
 
-		const empty = page.getByTestId('connection-audit-empty')
-		await expect(empty).toBeVisible({ timeout: 15000 })
-		await expect(empty).toContainText('Nothing to compare yet')
-		await expect(empty).toContainText('Mastodon')
+		if (total === 0) {
+			const empty = page.getByText('Nothing to compare yet', { exact: false })
+			await expect(empty).toBeVisible({ timeout: 15000 })
+			await expect(empty).toContainText('Social accounts')
+		} else {
+			await expect(page.locator('table tbody tr').first()).toBeVisible({
+				timeout: 15000,
+			})
+			await expect(page.getByText('Nothing to compare yet', { exact: false })).toHaveCount(0)
+		}
 
 		expect(
 			requests.length,
@@ -327,21 +364,29 @@ test.describe('Marketing intelligence settings', () => {
 	test('the admin settings show the Marketing intelligence section', async ({
 		page,
 	}) => {
-		await page.goto('/settings/admin/pipelinq')
-		await expect(page.getByTestId('marketing-intel-crawl-source')).toBeVisible({
-			timeout: 20000,
-		})
-		await expect(page.getByTestId('marketing-intel-matomo-source')).toBeVisible()
+		// The section is declarative (src/views/settings/adminSections.json,
+		// marketingIntel) on the Marketing and data tab of the tabbed admin
+		// page, so its fields are found by their labels.
+		await page.goto('/settings/admin/pipelinq#marketing')
+		const section = page.locator('#section-marketing-intel')
 		await expect(
-			page.getByTestId('marketing-intel-competitor-source'),
+			section.getByLabel('Crawl source for our own pages', { exact: true }),
+		).toBeVisible({ timeout: 20000 })
+		await expect(
+			section.getByLabel('Matomo connector source', { exact: true }),
 		).toBeVisible()
-		await expect(page.getByTestId('marketing-intel-save')).toBeVisible()
+		await expect(
+			section.getByLabel('Egress source for competitor reads', { exact: true }),
+		).toBeVisible()
+		await expect(
+			section.getByRole('button', { name: 'Save market insight settings' }),
+		).toBeVisible()
 
 		// The one credential field says where the token belongs.
 		await expect(
-			page.getByTestId('marketing-intel-matomo-credential'),
+			section.getByLabel('Matomo credential id', { exact: true }),
 		).toBeVisible()
-		await expect(page.locator('body')).toContainText('broker')
+		await expect(section).toContainText('broker')
 	})
 
 	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#a-pasted-token-is-refused-at-the-settings-write

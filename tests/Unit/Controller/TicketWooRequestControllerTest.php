@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\TicketWooRequestController;
+use OCA\Pipelinq\Lifecycle\CrmPrivilegeCheck;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
 use OCA\Pipelinq\Service\Portal\MainRegisterReader;
 use OCA\Pipelinq\Service\WooRequestConversionService;
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for TicketWooRequestController.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
  */
 class TicketWooRequestControllerTest extends TestCase {
 
@@ -59,7 +60,7 @@ class TicketWooRequestControllerTest extends TestCase {
 		$policy->method('isPrivileged')->willReturn($privileged);
 
 		$tickets = $this->createMock(MainRegisterReader::class);
-		$tickets->method('find')->willReturn($ticket);
+		$tickets->method('findAsCaller')->willReturn($ticket);
 
 		$conversion = $this->createMock(WooRequestConversionService::class);
 		$conversion->method('convert')->willReturn($result);
@@ -69,8 +70,7 @@ class TicketWooRequestControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			conversion: $conversion,
 			tickets: $tickets,
-			userSession: $session,
-			accessPolicy: $policy
+			privilege: new CrmPrivilegeCheck($session, $policy)
 		);
 	}//end controller()
 
@@ -79,7 +79,7 @@ class TicketWooRequestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function testOnlyAPrivilegedEmployeeWhoMayReadTheTicketConverts(): void {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false, privileged: true, ticket: ['id' => 't-9'])->convert(id: 't-9')->getStatus());
@@ -93,7 +93,7 @@ class TicketWooRequestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function testTheConversionAnswerMapsToHttp(): void {
 		$cases = [
@@ -119,7 +119,7 @@ class TicketWooRequestControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-turns-a-question-into-a-woo-request-req-qcd-008
 	 */
 	public function testAnUnreachableRegisterIsUnavailable(): void {
 		$session = $this->createMock(IUserSession::class);
@@ -129,7 +129,7 @@ class TicketWooRequestControllerTest extends TestCase {
 		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
 		$policy->method('isPrivileged')->willReturn(true);
 		$tickets = $this->createMock(MainRegisterReader::class);
-		$tickets->method('find')->willThrowException(new \RuntimeException('Main register schema is not configured.'));
+		$tickets->method('findAsCaller')->willThrowException(new \RuntimeException('Main register schema is not configured.'));
 		$conversion = $this->createMock(WooRequestConversionService::class);
 		$conversion->expects($this->never())->method('convert');
 
@@ -137,11 +137,42 @@ class TicketWooRequestControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			conversion: $conversion,
 			tickets: $tickets,
-			userSession: $session,
-			accessPolicy: $policy
+			privilege: new CrmPrivilegeCheck($session, $policy)
 		);
 
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->convert(id: 't-9')->getStatus());
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->availability(id: 't-9')->getStatus());
 	}//end testAnUnreachableRegisterIsUnavailable()
+
+	/**
+	 * A conversion service failure on a readable ticket answers 503 with a static status.
+	 *
+	 * @return void
+	 */
+	public function testAConversionFailureIsUnavailable(): void {
+		$session = $this->createMock(IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('kcc-anna');
+		$session->method('getUser')->willReturn($user);
+		$policy = $this->createMock(ObjectOwnerAccessPolicy::class);
+		$policy->method('isPrivileged')->willReturn(true);
+		$tickets = $this->createMock(MainRegisterReader::class);
+		$tickets->method('findAsCaller')->willReturn(['id' => 't-9']);
+		$conversion = $this->createMock(WooRequestConversionService::class);
+		$conversion->expects($this->once())->method('convert')->with('t-9', ['id' => 't-9'])
+			->willThrowException(new \RuntimeException('OpenRegister down'));
+		$conversion->expects($this->once())->method('availability')->willThrowException(new \RuntimeException('OpenRegister down'));
+
+		$controller = new TicketWooRequestController(
+			request: $this->createMock(IRequest::class),
+			conversion: $conversion,
+			tickets: $tickets,
+			privilege: new CrmPrivilegeCheck($session, $policy)
+		);
+
+		foreach ([$controller->convert(id: 't-9'), $controller->availability(id: 't-9')] as $response) {
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+			$this->assertSame(['status' => 'unavailable'], $response->getData());
+		}
+	}//end testAConversionFailureIsUnavailable()
 }//end class

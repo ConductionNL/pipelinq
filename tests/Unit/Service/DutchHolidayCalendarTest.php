@@ -18,7 +18,7 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/burgerportaal-mijnoverheid-bridge/specs/berichtenbox/spec.md#req-fallback-004
+ * @spec openspec/specs/berichtenbox/spec.md#REQ-FALLBACK-004
  */
 
 declare(strict_types=1);
@@ -147,4 +147,15 @@ class DutchHolidayCalendarTest extends TestCase {
 		$this->expectException(\InvalidArgumentException::class);
 		$calendar->addWorkingDays(new DateTimeImmutable('2026-03-02'), -1);
 	}//end testNegativeDaysReject()
+
+	/**
+	 * A malformed extra holiday is refused.
+	 *
+	 * @return void
+	 */
+	public function testMalformedExtraHolidayIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('extraHolidays entries must be ISO Y-m-d strings.');
+		new DutchHolidayCalendar(['2026-03-04', '17-03-2026']);
+	}//end testMalformedExtraHolidayIsRefused()
 }//end class

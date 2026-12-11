@@ -31,7 +31,9 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\Pipelinq\Controller\PreferencesController;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -80,6 +82,142 @@ class PreferencesControllerTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end loginAs()
+
+	/**
+	 * A controller whose app config answers the walkthrough autostart setting.
+	 *
+	 * @param string $autostart The stored `walkthrough_autostart` value.
+	 * @param string $version   The installed app version.
+	 *
+	 * @return PreferencesController The controller.
+	 */
+	private function controllerWithAutostart(string $autostart, string $version = '1.4.2'): PreferencesController {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')
+			->with('pipelinq', 'walkthrough_autostart', 'true')
+			->willReturn($autostart);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn($version);
+
+		return new PreferencesController($this->createMock(IRequest::class),
+			$this->config,
+			$this->session,
+			$appConfig,
+			$appManager,
+		);
+	}//end controllerWithAutostart()
+
+	// ---- carried preferences -----------------------------------------------
+
+	/**
+	 * Every stored `pref_` value comes back under its stored key; other keys and empty values do not.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesListsTheUsersPrefValues(): void {
+		$this->loginAs(uid: 'alice');
+		$this->config->method('getUserKeys')->with('alice', 'pipelinq')
+			->willReturn(['pref_columnstickets', 'pref_cnsavedviewmenu', 'pref_emptied', 'some_other_setting']);
+		$this->config->method('getUserValue')->willReturnMap([
+			['alice', 'pipelinq', 'pref_columnstickets', '', '{"columns":["title"]}'],
+			['alice', 'pipelinq', 'pref_cnsavedviewmenu', '', '[]'],
+			['alice', 'pipelinq', 'pref_emptied', '', ''],
+		]);
+
+		$this->assertSame(
+			expected: ['columnstickets' => '{"columns":["title"]}', 'cnsavedviewmenu' => '[]'],
+			actual: $this->controller->storedPreferences()
+		);
+	}//end testStoredPreferencesListsTheUsersPrefValues()
+
+	/**
+	 * A carried answer and a fetched one agree on the walkthrough-seen fallback when autostart is off.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesApplyTheWalkthroughFallback(): void {
+		$this->loginAs(uid: 'alice');
+		$this->config->method('getUserKeys')->willReturn([]);
+
+		$this->assertSame(
+			expected: ['walkthroughseenversion' => '1.4.2'],
+			actual: $this->controllerWithAutostart(autostart: 'false')->storedPreferences()
+		);
+	}//end testStoredPreferencesApplyTheWalkthroughFallback()
+
+	/**
+	 * Signed out, nothing is carried.
+	 *
+	 * @return void
+	 */
+	public function testStoredPreferencesNeedASignedInUser(): void {
+		$this->session->method('getUser')->willReturn(null);
+		$this->config->expects($this->never())->method('getUserKeys');
+
+		$this->assertNull(actual: $this->controller->storedPreferences());
+	}//end testStoredPreferencesNeedASignedInUser()
+
+	// ---- walkthrough autostart ---------------------------------------------
+
+	/**
+	 * With autostart off, a user who never saw the tour reads the installed version as seen.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenReadsInstalledVersionWhenAutostartIsOff(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+		$this->config->expects($this->never())->method('setUserValue');
+
+		$response = $this->controllerWithAutostart(autostart: 'false')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertSame(['value' => '1.4.2'], $response->getData());
+	}//end testWalkthroughSeenReadsInstalledVersionWhenAutostartIsOff()
+
+	/**
+	 * With autostart on (the default), a fresh user still reads null and gets the first-visit tour.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenStaysNullWhenAutostartIsOn(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+
+		$response = $this->controllerWithAutostart(autostart: 'true')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertNull($response->getData()['value']);
+	}//end testWalkthroughSeenStaysNullWhenAutostartIsOn()
+
+	/**
+	 * With autostart off but no installed version known, the tour starts as usual.
+	 *
+	 * @return void
+	 */
+	public function testWalkthroughSeenStaysNullWithoutAnInstalledVersion(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturn('');
+
+		$response = $this->controllerWithAutostart(autostart: 'false', version: '')->getPreference(key: 'walkthrough_seen_version');
+
+		$this->assertNull($response->getData()['value']);
+	}//end testWalkthroughSeenStaysNullWithoutAnInstalledVersion()
+
+	/**
+	 * A stored seen version wins over the setting, and other keys never read it.
+	 *
+	 * @return void
+	 */
+	public function testAutostartOffLeavesStoredAndOtherKeysAlone(): void {
+		$this->loginAs();
+		$this->config->method('getUserValue')->willReturnMap([
+			['alice', 'pipelinq', 'pref_walkthroughseenversion', '', '1.0.0'],
+			['alice', 'pipelinq', 'pref_support-seen', '', ''],
+		]);
+		$controller = $this->controllerWithAutostart(autostart: 'false');
+
+		$this->assertSame(['value' => '1.0.0'], $controller->getPreference(key: 'walkthrough_seen_version')->getData());
+		$this->assertNull($controller->getPreference(key: 'support-seen')->getData()['value']);
+	}//end testAutostartOffLeavesStoredAndOtherKeysAlone()
 
 	// ---- getPreference -----------------------------------------------------
 

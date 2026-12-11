@@ -29,7 +29,7 @@
 		<div v-else class="channel-distribution__bars">
 			<div
 				v-for="channel in channelData"
-				:key="channel.name"
+				:key="channel.channel"
 				class="channel-distribution__bar">
 				<div class="channel-distribution__label">
 					{{ channel.name }}
@@ -52,25 +52,16 @@
 
 <script>
 import axios from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-
-const CHANNEL_COLORS = {
-	telefoon: '#4c84db',
-	email: '#f5a623',
-	balie: '#7ed321',
-	chat: '#9b59b6',
-	social: '#e74c3c',
-	brief: '#1abc9c',
-	unknown: '#95a5a6',
-}
+import { downloadBlob } from '../../services/csvExport.js'
+import { channelColor, channelLabel, reportSectionMixin } from './reportSection.js'
 
 export default {
 	name: 'ChannelDistributionSection',
 	components: { NcButton, NcLoadingIcon },
-	inject: {
-		cnSectionContext: { default: null },
-	},
+	mixins: [reportSectionMixin],
 
 	props: {
 		/** Relative period token (today / week / month), from `@workspace`.period. */
@@ -86,52 +77,48 @@ export default {
 
 	computed: {
 		effectivePeriod() {
-			if (this.period) return this.period
-			const ctx = this.cnSectionContext && this.cnSectionContext.workspace
-			return (ctx && ctx.period) || 'today'
+			return this.period || this.fromWorkspace('period', 'today')
 		},
-	},
-
-	watch: {
-		effectivePeriod() {
-			this.fetchData()
-		},
-	},
-
-	mounted() {
-		this.fetchData()
 	},
 
 	methods: {
-		async fetchData() {
-			this.loading = true
-			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/pipelinq/api/rapportage/channels'),
-					{
-						params: { period: this.effectivePeriod },
-					},
-				)
+		fetchData() {
+			return this.loadInto('channelData', async () => {
+				const data = await this.reportData('channels')
 				const dist = data.distribution ?? {}
 				const totalContacts =
 					Object.values(dist).reduce((s, c) => s + c, 0) || 1
-				this.channelData = Object.entries(dist).map(([name, count]) => ({
-					name,
+				return Object.entries(dist).map(([channel, count]) => ({
+					channel,
+					name: channelLabel(channel),
 					count,
 					percentage: Math.round((count / totalContacts) * 100),
-					color: CHANNEL_COLORS[name] ?? CHANNEL_COLORS.unknown,
+					color: channelColor(channel),
 				}))
-			} catch {
-				this.channelData = []
-			} finally {
-				this.loading = false
-			}
+			})
 		},
 
-		exportCsv() {
-			window.location.href = generateUrl(
-				'/apps/pipelinq/api/rapportage/export',
-			)
+		/**
+		 * Download the period's figures as CSV. Fetched with the request token,
+		 * because a plain navigation carries none and is refused.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async exportCsv() {
+			try {
+				const response = await axios.get(
+					generateUrl('/apps/pipelinq/api/rapportage/export'),
+					{
+						params: { period: this.effectivePeriod },
+						responseType: 'blob',
+					},
+				)
+				const disposition = response.headers?.['content-disposition'] ?? ''
+				const match = /filename="?([^";]+)"?/.exec(disposition)
+				downloadBlob(match ? match[1] : 'rapportage.csv', response.data)
+			} catch {
+				showError(t('pipelinq', 'The report could not be exported.'))
+			}
 		},
 	},
 }

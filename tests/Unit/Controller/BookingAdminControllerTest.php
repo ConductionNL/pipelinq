@@ -35,6 +35,8 @@ namespace OCA\Pipelinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\Pipelinq\BackgroundJob\WalkInQueueRebalanceJob;
 use OCA\Pipelinq\Controller\BookingAdminController;
 use OCA\Pipelinq\Lifecycle\ObjectOwnerAccessPolicy;
@@ -53,6 +55,10 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 
 /**
  * BookingAdminController contract coverage.
@@ -317,15 +323,16 @@ class BookingAdminControllerTest extends TestCase {
 			 */
 			public function find(
 				int|string $id,
-				?array $_extend = [],
-				bool $files = false,
-				string|int|null $register = null,
-				string|int|null $schema = null,
+				ObjectFindOptions|PublishedObjectFindOptions|null $options = null,
 				bool $_rbac = true,
-				bool $_multitenancy = true,
-				bool $_render = true,
-				bool $_audit = true,
+				bool $_multitenancy = true
 			): ?ObjectEntityInterface {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
+				$_render = $options?->render ?? true;
+				$_audit = $options?->audit ?? true;
 				$row = ($this->store[(string)$id] ?? null);
 				if ($row === null || ($row['_deleted'] ?? null) !== null) {
 					return null;
@@ -462,19 +469,23 @@ class BookingAdminControllerTest extends TestCase {
 			 * @return ObjectEntityInterface The saved row, wrapped as an entity.
 			 */
 			public function saveObject(
-				array $object,
-				?array $extend = [],
-				string|int|null $register = null,
-				string|int|null $schema = null,
-				?string $uuid = null,
+				array|ObjectEntity $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
 				bool $_rbac = true,
-				bool $_multitenancy = true,
-				bool $silent = false,
-				bool $_validation = true,
-				?array $uploadedFiles = null,
-				?IUser $currentUser = null,
-				bool $failIfExists = false,
+				bool $_multitenancy = true
 			): ObjectEntityInterface {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
+				$silent = $options->policy->silent ?? false;
+				$_validation = $options->policy->validation ?? true;
+				$uploadedFiles = $options->uploadedFiles;
+				$currentUser = $options->actor->currentUser;
+				$failIfExists = $options->policy->failIfExists ?? false;
+				$_unowned = $options->actor->unowned ?? false;
+				$_dedupOverride = $options->policy->dedupOverride ?? false;
+				$_owner = $options->actor->owner;
 				$key = ($uuid ?? ('new-' . (count($this->store) + 1)));
 				$object['id'] = $key;
 				$object['uuid'] = $key;
@@ -842,4 +853,25 @@ class BookingAdminControllerTest extends TestCase {
 		$this->assertSame(['error' => 'Authentication required'], $response->getData());
 		$this->assertSame([], $this->objects->saves);
 	}//end testConfirmDepositRequiresAuthentication()
+
+	/**
+	 * A lookup's not-found, raised as is or wrapped by the booking service, answers 404.
+	 *
+	 * @return void
+	 */
+	public function testANotFoundBookingAnswers404WhetherWrappedOrNot(): void {
+		$this->signIn();
+		$notFound = new \OCP\AppFramework\Db\DoesNotExistException('no row');
+		$this->bookings = $this->createMock(BookingService::class);
+		$this->bookings->method('completeBooking')->willReturnOnConsecutiveCalls(
+			$this->throwException($notFound),
+			$this->throwException(new \RuntimeException('lookup failed', 0, $notFound))
+		);
+
+		foreach (['direct', 'wrapped'] as $case) {
+			$response = $this->buildController()->markCompleted(id: 'bk-gone');
+			$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus(), $case);
+			$this->assertSame(['error' => 'Booking not found'], $response->getData(), $case);
+		}
+	}//end testANotFoundBookingAnswers404WhetherWrappedOrNot()
 }//end class

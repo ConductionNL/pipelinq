@@ -10,13 +10,13 @@
   - then discarded. The response is held in component state and rendered as Persoon
   - details, with adres hidden when `geheimhouding` is true.
   -
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.2
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.4
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.5
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/specs.md#REQ-BSN-001
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/specs.md#REQ-BSN-002
-  - @spec openspec/changes/bsn-validatie-en-brp-lookup/specs.md#REQ-BSN-006
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-001
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-002
+  - @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md#REQ-BSN-006
   -->
 <template>
 	<CnDetailCard :title="t('pipelinq', 'BSN and BRP')">
@@ -159,7 +159,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
 		bsnFeedback() {
 			if (!this.rawBsn) return ''
@@ -180,7 +180,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
 		canLookup() {
 			return this.validation.isFormallyValid && this.lookupState !== 'loading'
@@ -197,7 +197,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
 		address() {
 			if (!this.persoon) return null
@@ -217,7 +217,7 @@ export default {
 
 		/**
 		 * @param {object} payload The BRP lookup request.
-		 * @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
 		async onLookup(payload) {
 			this.showModal = false
@@ -255,7 +255,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/bsn-validatie-en-brp-lookup/tasks.md#5.1
+		 * @spec openspec/specs/bsn-validatie-en-brp-lookup/spec.md
 		 */
 		async revealAddress() {
 			try {
@@ -267,7 +267,7 @@ export default {
 				this.revealedAddress = true
 				this.revealedVerblijfplaats = response.data?.residence || null
 				showSuccess(
-					this.t('pipelinq', 'Address revealed — audit record created.'),
+					this.t('pipelinq', 'Address revealed. Audit record created.'),
 				)
 			} catch (err) {
 				const data = err?.response?.data || {}
@@ -336,7 +336,18 @@ export default {
 	margin: 8px 0;
 }
 
+.brp-panel__persoon-fields dt,
+.brp-panel__persoon-fields dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .brp-panel__persoon-fields dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	color: var(--color-text-maxcontrast, #767676);
 }
 

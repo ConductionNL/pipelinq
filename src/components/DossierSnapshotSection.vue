@@ -76,7 +76,7 @@ export default {
 		 * The dossier snapshot in a safe shape, or null when the ticket has none.
 		 *
 		 * @return {object|null} `{ title, items: [{ title, url }] }`.
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
 		 */
 		snapshot() {
 			const reference = this.ticket && this.ticket.subjectReference
@@ -102,7 +102,7 @@ export default {
 		objectId: {
 			immediate: true,
 			/**
-			 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
+			 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
 			 */
 			handler() {
 				this.load()
@@ -116,7 +116,7 @@ export default {
 		/**
 		 * Read the ticket the page shows.
 		 *
-		 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
+		 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-the-employee-sees-what-the-resident-asked-about-req-qcd-006
 		 */
 		async load() {
 			this.ticket = this.objectId

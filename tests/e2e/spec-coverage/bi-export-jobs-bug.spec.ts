@@ -65,7 +65,7 @@ async function gotoExportJobs(page: Page) {
 	await dismissSupportDialog(page)
 }
 
-// @e2e openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-ui-shell
+// @e2e openspec/specs/bi-export-and-data-warehouse-sink/spec.md
 test('BI export jobs: ExportJobs mounts from the sidebar with its index chrome', async ({
 	page,
 }) => {
@@ -75,7 +75,7 @@ test('BI export jobs: ExportJobs mounts from the sidebar with its index chrome',
 	await expect(page.locator('[data-testid="cn-index-page"]').first()).toBeVisible()
 })
 
-// @e2e openspec/changes/bi-export-and-data-warehouse-sink/specs.md#REQ-BIE-002-ui-list
+// @e2e openspec/specs/bi-export-and-data-warehouse-sink/spec.md
 test('BI export jobs: jobs surface renders without a registration error', async ({
 	page,
 }) => {
@@ -92,7 +92,8 @@ test('BI export jobs: jobs surface renders without a registration error', async 
 		content
 			.locator('table, .cn-data-table')
 			.first()
-			.or(content.getByText(/No items found/i).first()),
+			// The empty jobs list names itself: "No export jobs yet".
+			.or(content.getByRole('note').filter({ hasText: /No export jobs yet|No items found/i }).first()),
 	).toBeVisible()
 	expect(errors().filter((e) => /exportJob.*not registered/i.test(e))).toEqual([])
 })

@@ -30,7 +30,7 @@ test.describe('Deliverability panel', () => {
 	test('the admin settings page lists the seeded mail transports with their state', async ({
 		page,
 	}) => {
-		await page.goto('/settings/admin/pipelinq')
+		await page.goto('/settings/admin/pipelinq#marketing')
 		await expect(page.locator('body')).not.toContainText(
 			'Internal Server Error',
 			{
@@ -43,9 +43,11 @@ test.describe('Deliverability panel', () => {
 
 		// The instance-mailer transport is seeded and marked default — every
 		// tenant gets it for free (95-marketing-mail-transports.json).
-		const instanceRow = panel.locator('tbody tr', {
-			hasText: 'Instance mail server',
-		})
+		// Read by its domain too: an example set can add transports of its own on
+		// the instance mail server (the Zuiddrecht set adds two).
+		const instanceRow = panel
+			.locator('tbody tr', { hasText: 'Instance mail server' })
+			.filter({ hasText: 'gemeente-voorbeeld.example.nl' })
 		await expect(instanceRow).toBeVisible({ timeout: 15000 })
 		await expect(instanceRow).toContainText('gemeente-voorbeeld.example.nl')
 
@@ -68,18 +70,21 @@ test.describe('Blast wizard transport step', () => {
 		await openApp(page)
 		await navClick(page, 'Blasts', /\/blasts$/)
 		await page
-			.locator('#content-vue [data-testid="cn-cta-primary"]')
+			// New newsletter stands in the page head beside the title (board
+			// PqNewsletters), not in the actions bar.
+			.locator('#content-vue')
+			.getByRole('button', { name: 'New newsletter' })
 			.first()
 			.click()
 
-		const dialog = page.getByRole('dialog', { name: 'New blast' })
+		const dialog = page.getByRole('dialog', { name: 'New newsletter' })
 		await expect(dialog).toBeVisible({ timeout: 20000 })
 
 		// The stepper names every step, including Delivery, which holds the
 		// transport choice.
-		await expect(dialog.locator('.blast-wizard__step')).toHaveCount(6)
+		await expect(dialog.locator('.cn-stepper__item')).toHaveCount(6)
 		await expect(
-			dialog.locator('.blast-wizard__step').filter({ hasText: 'Delivery' }),
+			dialog.locator('.cn-stepper__item').filter({ hasText: 'Delivery' }),
 		).toBeVisible()
 
 		// Basics: the name is required; email is the default channel.

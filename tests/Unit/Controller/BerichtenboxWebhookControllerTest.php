@@ -18,8 +18,8 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/burgerportaal-mijnoverheid-bridge/specs/berichtenbox/spec.md#req-receipt-005
- * @spec openspec/changes/burgerportaal-mijnoverheid-bridge/specs/berichtenbox/spec.md#req-inbound-006
+ * @spec openspec/specs/berichtenbox/spec.md#REQ-RECEIPT-005
+ * @spec openspec/specs/berichtenbox/spec.md#REQ-INBOUND-006
  */
 
 declare(strict_types=1);
@@ -185,4 +185,27 @@ class BerichtenboxWebhookControllerTest extends TestCase {
 		$response = $controller->inboundReply();
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testInboundReplyHandlerFailure()
+	/**
+	 * Without a php://input body, readRawBody falls back to the JSON-encoded request params,
+	 * and to an empty string when those cannot be encoded.
+	 *
+	 * @return void
+	 */
+	public function testReadRawBodyFallsBackToRequestParams(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParams')->willReturnOnConsecutiveCalls(
+			['logiusMessageId' => 'm-1', 'readAt' => '2026-01-01T00:00:00Z'],
+			['bad' => "\xB1\x31"]
+		);
+		$controller = new BerichtenboxWebhookController(
+			request: $request,
+			berichtenbox: $this->createMock(originalClassName: BerichtenboxService::class),
+			logius: $this->createMock(originalClassName: LogiusConnector::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$method = new \ReflectionMethod($controller, 'readRawBody');
+
+		$this->assertSame(expected: '{"logiusMessageId":"m-1","readAt":"2026-01-01T00:00:00Z"}', actual: $method->invoke($controller));
+		$this->assertSame(expected: '', actual: $method->invoke($controller));
+	}//end testReadRawBodyFallsBackToRequestParams()
 }//end class

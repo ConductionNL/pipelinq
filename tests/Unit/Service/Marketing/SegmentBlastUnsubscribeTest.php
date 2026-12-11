@@ -17,20 +17,19 @@
  *
  * @link https://pipelinq.nl
  *
- * @spec openspec/changes/opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
+ * @spec openspec/changes/archive/2026-11-28-opt-out-before-send/specs/consent-in-integriq/spec.md#requirement-every-non-exempt-pipelinq-mail-carries-an-unsubscribe-link-req-cii-004
  */
 
 declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Service\Marketing;
 
-use OCA\OpenRegister\Service\Notification\UnsubscribeHeaders;
+use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCA\Pipelinq\Service\ArticleService;
 use OCA\Pipelinq\Service\BlastService;
 use OCA\Pipelinq\Service\ComplianceService;
 use OCA\Pipelinq\Service\ContactAddressLookup;
 use OCA\Pipelinq\Service\IntegriqMarketingConsent;
-use OCA\Pipelinq\Service\Marketing\ListObjectStore;
 use OCA\Pipelinq\Service\Marketing\MailTransportService;
 use OCA\Pipelinq\Service\Marketing\PhysicalAddressRenderer;
 use OCA\Pipelinq\Service\Marketing\SegmentSignalService;
@@ -52,6 +51,8 @@ use ReflectionMethod;
  * Segment blast link, end to end.
  */
 class SegmentBlastUnsubscribeTest extends TestCase {
+	use \OCA\Pipelinq\Tests\Unit\Support\PortaliqArticleFixture;
+
 
 	public function testASegmentBlastHasIntegriqsLinkInTheBodyAndTheHeaders(): void {
 		$integriq = new FakeIntegriq();
@@ -110,10 +111,11 @@ class SegmentBlastUnsubscribeTest extends TestCase {
 			$container,
 			$appConfig,
 			$mailer,
-			new ArticleService($this->createMock(ListObjectStore::class)),
+			$this->portaliqArticleService(),
 			FakeSlugResolver::connectorRegister(),
 			$logger,
 			new PhysicalAddressRenderer(),
+			new \OCA\Pipelinq\Service\Marketing\RecipientNameReader($container, $appConfig, new \Psr\Log\NullLogger()),
 		);
 		$blast = new BlastService($container, $appConfig, $segments, $mailTransport, $logger);
 

@@ -26,7 +26,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/review-part-two/specs/pipeline/spec.md
+ * @spec openspec/specs/pipeline/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use RuntimeException;
 /**
  * Runs pipelinq's own writes as a dedicated, disabled system account.
  *
- * @spec openspec/changes/review-part-two/specs/pipeline/spec.md
+ * @spec openspec/specs/pipeline/spec.md
  */
 class SystemServiceAccount {
 	/**
@@ -54,6 +54,11 @@ class SystemServiceAccount {
 	 * The account's display name.
 	 */
 	public const DISPLAY_NAME = 'Pipelinq system';
+
+	/**
+	 * Appended to the random password: an upper case letter, a digit and a special character.
+	 */
+	private const PASSWORD_POLICY_SUFFIX = '-Pq7!';
 
 	/**
 	 * Constructor.
@@ -77,21 +82,38 @@ class SystemServiceAccount {
 	 *
 	 * @return mixed What the operation returns.
 	 *
-	 * @spec openspec/changes/review-part-two/specs/pipeline/spec.md
+	 * @spec openspec/specs/pipeline/spec.md
 	 */
 	public function runAsCurrentOrSystem(callable $operation): mixed {
-		$previous = $this->userSession->getUser();
-		if ($previous !== null) {
+		if ($this->userSession->getUser() !== null) {
 			return $operation();
 		}
 
+		return $this->runAsSystem(operation: $operation);
+	}//end runAsCurrentOrSystem()
+
+	/**
+	 * Run an operation as the system account, whoever is signed in, restoring
+	 * the previous user afterwards.
+	 *
+	 * OpenRegister asks its permission checks of the session user, so a write
+	 * that must be judged as this account runs with it as the active user.
+	 *
+	 * @param callable $operation The work to run.
+	 *
+	 * @return mixed What the operation returns.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-website-forms-submit-into-tickets/tasks.md#task-1.3
+	 */
+	public function runAsSystem(callable $operation): mixed {
+		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($this->account());
 		try {
 			return $operation();
 		} finally {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
-	}//end runAsCurrentOrSystem()
+	}//end runAsSystem()
 
 	/**
 	 * The system account, created disabled on first use.
@@ -100,7 +122,7 @@ class SystemServiceAccount {
 	 *
 	 * @throws RuntimeException When the account cannot be created.
 	 *
-	 * @spec openspec/changes/review-part-two/specs/pipeline/spec.md
+	 * @spec openspec/specs/pipeline/spec.md
 	 */
 	public function account(): IUser {
 		$account = $this->userManager->get(self::USER_ID);
@@ -108,7 +130,8 @@ class SystemServiceAccount {
 			return $account;
 		}
 
-		$password = $this->random->generate(64);
+		// The suffix brings a special character and a digit, which a password_policy may enforce.
+		$password = $this->random->generate(64).self::PASSWORD_POLICY_SUFFIX;
 		$account  = $this->userManager->createUser(self::USER_ID, $password);
 		if ($account === false) {
 			throw new RuntimeException('The '.self::USER_ID.' account could not be created.');

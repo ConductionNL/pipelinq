@@ -72,8 +72,8 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 </template>
 
 <script>
+import { bookingPrice } from '../../components/bookings/bookingFormat.js'
 import { fetchBooking } from '../../services/bookingPortalApi.js'
-import { currencyOr } from '../../services/reportingCurrency.js'
 
 export default {
 	name: 'BookingConfirmationPage',
@@ -143,16 +143,7 @@ export default {
 		 * @spec exclude display formatter: amount and currency to a localised price string
 		 */
 		priceLabel() {
-			const cur = currencyOr(this.booking && this.booking.currency)
-			const amount = Number(this.booking ? this.booking.price : 0)
-			try {
-				return new Intl.NumberFormat(undefined, {
-					style: 'currency',
-					currency: cur,
-				}).format(amount)
-			} catch {
-				return amount + ' ' + cur
-			}
+			return bookingPrice(this.booking)
 		},
 
 		/**
@@ -281,7 +272,18 @@ export default {
 	border-bottom: 1px solid var(--color-border);
 }
 
+.booking-summary-row dt,
+.booking-summary-row dd {
+	/* Nextcloud's server.css pads every dt and dd 12px and gives dt a
+	   130px end-aligned, non-wrapping width; the facts read as compact rows. */
+	margin: 0;
+	padding: 0;
+}
+
 .booking-summary-row dt {
+	width: auto;
+	text-align: start;
+	white-space: normal;
 	font-weight: bold;
 	color: var(--color-text-maxcontrast);
 }

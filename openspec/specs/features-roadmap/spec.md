@@ -55,11 +55,8 @@ comparison SHALL NOT remove or replace the features tab or the roadmap tab.
 
 ### Requirement: The page MUST link to the comparison on the public site
 
-The in-app page SHALL NOT render the capability comparison. It SHALL carry one
-link to the comparison page on the docs site, so the surface that left the app
-stays reachable from where a user used to find it. The link SHALL open in a new
-tab, SHALL say so in text tied to the link, and SHALL point a Dutch reader at
-the Dutch page.
+The features page SHALL link to the comparison on the public site in the reader's language, opening in a new tab,
+through the library page's compare link, so it takes the library's board look.
 
 #### Scenario: The comparison is one link away
 
@@ -68,6 +65,11 @@ the Dutch page.
 - **THEN** the page MUST NOT render the comparison tables or its caveats
 - **AND** a link reading "How pipelinq compares to other help desks" MUST point at `/compare` on the docs site
 - **AND** the link MUST open in a new tab
+
+#### Scenario: PqRoadmap
+
+- **THEN** one "Hoe pipelinq zich verhoudt tot andere helpdesks" link stands above the page title, opening
+  pipelinq.conduction.nl/nl/compare in a new tab
 
 ### Requirement: The page MUST present the capability comparison by area
 
@@ -237,3 +239,21 @@ The in-app link SHALL be translated through `t('pipelinq', …)` and `l10n/nl.js
 - **GIVEN** a user whose locale is Dutch
 - **WHEN** they open the comparison
 - **THEN** the area names and the capability names MUST render in Dutch
+
+### Requirement: The dependency statuses read the manifest once per file version
+
+The dependency list behind the `dependency_statuses` initial state SHALL be
+read from `src/manifest.json` at most once per version of that file (path,
+modification time and size) while the local memory cache holds it, and SHALL
+contain the same ids as a fresh read.
+
+#### Scenario: a page render with an unchanged manifest
+- **GIVEN** the manifest was read on an earlier request
+- **WHEN** any Nextcloud page renders
+- **THEN** the dependency ids SHALL come from the cache without decoding the manifest
+- @e2e exclude {a decode has no screen; covered by ManifestDependenciesTest and the live excimer numbers}
+
+#### Scenario: a new manifest is deployed
+- **WHEN** the manifest file changes
+- **THEN** the next render SHALL read the new dependency ids
+- @e2e exclude {covered by ManifestDependenciesTest}

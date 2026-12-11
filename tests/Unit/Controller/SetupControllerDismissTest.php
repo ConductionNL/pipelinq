@@ -181,4 +181,49 @@ class SetupControllerDismissTest extends TestCase {
 		$this->assertNotSame('', $action, 'manifest.setup.dismissAction is not declared');
 		$this->assertSame(Http::STATUS_OK, $this->controller()->runAction($action)->getStatus());
 	}//end testTheManifestDismissActionIsAnActionTheControllerAnswers()
+
+	/**
+	 * An action id the controller does not know is answered 404 and changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownActionIsNotFoundAndWritesNothing(): void {
+		$response = $this->controller()->runAction('reticulate-splines');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(
+			['success' => false, 'message' => 'Unknown setup action: reticulate-splines'],
+			$response->getData()
+		);
+		$this->assertSame([], $this->written);
+	}//end testAnUnknownActionIsNotFoundAndWritesNothing()
+
+	/**
+	 * The organisation step's IBAN is refused when its check digits do not add
+	 * up, and nothing of that post is stored.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidIbanFromTheOrganisationStepIsRefusedAndNothingIsStored(): void {
+		$response = $this->controller(
+			params: ['receipt_company_name' => 'Zonnewerk Zuidwaard', 'receipt_company_iban' => 'NL92ABNA0417164300']
+		)->saveConfig();
+
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertFalse(condition: $response->getData()['success']);
+		$this->assertStringContainsString(needle: 'This IBAN is not valid', haystack: $response->getData()['message']);
+		$this->assertSame(expected: [], actual: $this->written);
+	}//end testAnInvalidIbanFromTheOrganisationStepIsRefusedAndNothingIsStored()
+
+	/**
+	 * A valid IBAN is stored as entered.
+	 *
+	 * @return void
+	 */
+	public function testAValidIbanFromTheOrganisationStepIsStored(): void {
+		$response = $this->controller(params: ['receipt_company_iban' => 'NL91 ABNA 0417 1643 00'])->saveConfig();
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'NL91 ABNA 0417 1643 00', actual: $this->written['receipt_company_iban']);
+	}//end testAValidIbanFromTheOrganisationStepIsStored()
 }//end class

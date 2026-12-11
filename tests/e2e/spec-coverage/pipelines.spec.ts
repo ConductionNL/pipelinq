@@ -15,7 +15,7 @@ import {
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
-// @e2e openspec/specs/pipeline/spec.md#pipelines-index
+// @e2e openspec/specs/pipeline/spec.md
 test('Pipelines: navigates from sidebar and shows index surface', async ({
 	page,
 }) => {
@@ -34,7 +34,7 @@ test('Pipelines: navigates from sidebar and shows index surface', async ({
 	expect(errs(), `pipelinq console errors: ${errs().join(' || ')}`).toEqual([])
 })
 
-// @e2e openspec/specs/pipeline/spec.md#pipelines-list-table
+// @e2e openspec/specs/pipeline/spec.md
 test('Pipelines: list table, pagination and primary actions render', async ({
 	page,
 }) => {
@@ -42,7 +42,7 @@ test('Pipelines: list table, pagination and primary actions render', async ({
 	await navClick(page, 'Pipelines', /\/pipelines/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Add Pipeline' })).toBeVisible()
+	await expect(content.getByRole('button', { name: 'New pipeline' })).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')
@@ -50,7 +50,7 @@ test('Pipelines: list table, pagination and primary actions render', async ({
 	).toBeVisible()
 })
 
-// @e2e openspec/specs/pipeline/spec.md#pipelines-create-modal
+// @e2e openspec/specs/pipeline/spec.md
 test('Pipelines: Add Pipeline opens a create modal with a form', async ({
 	page,
 }) => {
@@ -60,7 +60,7 @@ test('Pipelines: Add Pipeline opens a create modal with a form', async ({
 
 	await page
 		.locator('#content-vue')
-		.getByRole('button', { name: 'Add Pipeline' })
+		.getByRole('button', { name: 'New pipeline' })
 		.click()
 	const modal = page.locator('.modal-container, [role="dialog"]').first()
 	await expect(modal).toBeVisible({ timeout: 10000 })

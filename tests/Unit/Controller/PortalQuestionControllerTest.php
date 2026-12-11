@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * Tests for PortalQuestionController.
  *
- * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+ * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
  */
 class PortalQuestionControllerTest extends TestCase {
 
@@ -75,7 +75,7 @@ class PortalQuestionControllerTest extends TestCase {
 
 		return new PortalQuestionController(
 			request: $request,
-			verifier: new PortalAssertionVerifier(config: null, secretOverride: self::SECRET),
+			verifier: new PortalAssertionVerifier(secretOverride: self::SECRET),
 			questions: $this->questions,
 			throttler: $this->throttler,
 			logger: $this->createMock(LoggerInterface::class)
@@ -115,7 +115,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAResidentAsksWithTheSubjectFromTheAssertion(): void {
 		foreach (['citizen', 'client'] as $audience) {
@@ -140,7 +140,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testNoValidAssertionIsUnauthorisedAndCounted(): void {
 		$this->questions->expects($this->never())->method('ask');
@@ -158,7 +158,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAnotherAudienceIsForbidden(): void {
 		$this->questions->expects($this->never())->method('ask');
@@ -173,7 +173,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testIncompleteInputIsABadRequest(): void {
 		$this->questions->expects($this->never())->method('ask');
@@ -189,7 +189,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testSomeoneElsesDossierIsNotFound(): void {
 		$this->questions->method('ask')->willReturn(null);
@@ -205,7 +205,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-replies-to-an-answer-req-qcd-004
 	 */
 	public function testAResidentReplies(): void {
 		$this->questions->method('reply')->willReturnCallback(
@@ -227,7 +227,7 @@ class PortalQuestionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
+	 * @spec openspec/changes/archive/2026-11-28-questions-about-a-citizen-dossier/specs/dossier-questions/spec.md#requirement-a-resident-asks-a-question-about-a-dossier-they-own-req-qcd-001
 	 */
 	public function testAFailedSaveIsUnavailable(): void {
 		$this->questions->method('ask')->willThrowException(new RuntimeException('Failed to persist object.'));
@@ -237,4 +237,41 @@ class PortalQuestionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
 		$this->assertSame(['error' => 'unavailable'], $response->getData());
 	}//end testAFailedSaveIsUnavailable()
+
+	/**
+	 * A failed reply save answers 503 without leaking the reason.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
+	 *
+	 * @return void
+	 */
+	public function testAFailedReplySaveIsUnavailable(): void {
+		$this->questions->expects($this->once())->method('reply')
+			->with(self::RESIDENT, 't-1', 'Dank u')
+			->willThrowException(new RuntimeException('Failed to persist object.'));
+
+		$response = $this->controller(assertion: $this->assertion(), params: ['ticket' => 't-1', 'message' => 'Dank u'])->reply();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame(['error' => 'unavailable'], $response->getData());
+	}//end testAFailedReplySaveIsUnavailable()
+
+	/**
+	 * A throttler that cannot count the attempt does not turn a refusal into an error.
+	 *
+	 * @covers \OCA\Pipelinq\Controller\PortalQuestionController
+	 * @uses   \OCA\Pipelinq\Portal\PortalAssertionVerifier
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerStillRefuses(): void {
+		$this->throttler->expects($this->once())->method('registerAttempt')
+			->willThrowException(new RuntimeException('cache down'));
+		$this->questions->expects($this->never())->method('ask');
+
+		$response = $this->controller(assertion: '', params: ['collectionId' => 'dossier-1', 'question' => 'Vraag'])->ask();
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+	}//end testAFailingThrottlerStillRefuses()
 }//end class
