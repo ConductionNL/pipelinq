@@ -3,9 +3,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Pipelines in the browser, second part: editing, reordering and removing
- * stages on the admin settings page and seeing the board follow; putting a
- * lead on a pipeline and stage from the New lead form; and the quick actions on a board card,
- * which change the card in place without opening the lead.
+ * stages on the admin settings page and seeing the board follow (a stage that
+ * holds items asks first and moves them); putting a lead on a pipeline and
+ * stage from the New lead form, and moving it to another pipeline from its
+ * edit form; the pipeline dropdown naming each board's entity types; and the
+ * quick actions on a board card, which change the card in place without
+ * opening the lead and take the stage's probability.
  *
  * Every pipeline and lead is seeded through OpenRegister's object API with a
  * run tag in its title, and removed afterwards.
@@ -311,14 +314,56 @@ test.describe('stages on the settings page', () => {
 		await expect.poll(() => columnTitles(page)).toEqual(['New', 'Proposal'])
 		await expect(column(page, 'Demo')).toHaveCount(0)
 	})
+
+	/*
+	 * @e2e pipeline::19-delete-a-stage-with-items
+	 */
+	test('removing a stage that holds a lead warns, and on confirmation the lead moves to the previous stage', async ({ page }) => {
+		const id = await seedPipeline('remove-items', [
+			{ name: 'Contacted', order: 0, probability: 20 },
+			{ name: 'Qualified', order: 1, probability: 40 },
+			{ name: 'Won', order: 2, probability: 100, isClosed: true, isWon: true },
+		])
+		const lead = await seedLead('stage removal', id, 'Qualified')
+		const dialog = await editPipeline(page, `${RUN} remove-items`)
+		await dialog.getByRole('button', { name: 'Remove stage Qualified' }).click()
+		const warning = dialog.getByTestId('pipeline-stage-removal-warning')
+		await expect(warning).toContainText('This stage has 1 item. It will be moved to the previous stage (Contacted).', { timeout: 20_000 })
+		await expect(dialog.locator('.stage-row')).toHaveCount(3)
+		await dialog.getByTestId('pipeline-stage-removal-confirm').click()
+		await expect(dialog.locator('.stage-row')).toHaveCount(2)
+		expect((await read('lead', lead)).stage, 'nothing moves before Save').toBe('Qualified')
+		await save(dialog)
+
+		await expect.poll(async () => (await storedStages(id)).map((s) => `${s.order}:${s.name}`), { timeout: 20_000 })
+			.toEqual(['0:Contacted', '1:Won'])
+		await expect.poll(async () => (await read('lead', lead)).stage, { timeout: 20_000 }).toBe('Contacted')
+		await openBoard(page, id)
+		await expect(column(page, 'Contacted').locator('.pipeline-card', { hasText: `${RUN} stage removal` })).toHaveCount(1, { timeout: 20_000 })
+	})
+
+	/*
+	 * @e2e pipeline::59-pipeline-dropdown-shows-entity-type-labels
+	 */
+	test('the pipeline dropdown names each pipeline with the entity types it carries', async ({ page }) => {
+		const leadsOnly = await seedPipeline('labels', [{ name: 'Open', order: 0 }])
+		await openBoard(page, leadsOnly)
+		await expect(page.getByTestId('pipeline-select').locator(`option[value="${leadsOnly}"]`)).toHaveText(`${RUN} labels (Leads)`)
+	})
 })
 
 test.describe.serial('a lead on a pipeline', () => {
 	test.describe.configure({ timeout: 150_000 })
 
 	let enterprise = ''
+	let sales = ''
 
 	test.beforeAll(async () => {
+		sales = await seedPipeline('sales', [
+			{ name: 'Lead', order: 0, probability: 10 },
+			{ name: 'Proposal', order: 1, probability: 60 },
+			{ name: 'Won', order: 2, probability: 100, isClosed: true, isWon: true },
+		])
 		enterprise = await seedPipeline('enterprise', [
 			{ name: 'Intake', order: 0, probability: 10 },
 			{ name: 'Qualified', order: 1, probability: 40 },
@@ -411,6 +456,35 @@ test.describe.serial('a lead on a pipeline', () => {
 		await expect(column(page, 'Qualified').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
 		await expect(column(page, 'Intake').locator('.pipeline-card', { hasText: title })).toHaveCount(0)
 	})
+
+	/*
+	 * @e2e pipeline::41-move-entity-between-pipelines
+	 */
+	test('changing a lead\'s pipeline in its edit form puts it on the first open stage of the new board', async ({ page }) => {
+		const id = await seedLead('TechCorp deal', sales, 'Proposal')
+		const title = `${RUN} TechCorp deal`
+		await openBoard(page, sales)
+		await expect(column(page, 'Proposal').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
+
+		await gotoAppRoute(page, `/leads/${id}`)
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+		await page.getByTestId('cn-detail-page-edit').click()
+		const dialog = page.getByRole('dialog').last()
+		await choose(page, dialog, 'Pipeline', `${RUN} enterprise`)
+		await expect(dialog.locator('.option-list-field')).toContainText('Intake', { timeout: 20_000 })
+		await dialog.getByRole('button', { name: 'Save' }).click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		await expect.poll(async () => {
+			const lead = await read('lead', id)
+			return [lead.pipeline, lead.stage, lead.probability]
+		}, { timeout: 20_000 }).toEqual([enterprise, 'Intake', 10])
+
+		await openBoard(page, sales)
+		await expect(page.locator('.pipeline-card', { hasText: title })).toHaveCount(0, { timeout: 20_000 })
+		await openBoard(page, enterprise)
+		await expect(column(page, 'Intake').locator('.pipeline-card', { hasText: title })).toHaveCount(1, { timeout: 20_000 })
+	})
 })
 
 test.describe('quick actions on a board card', () => {
@@ -420,6 +494,7 @@ test.describe('quick actions on a board card', () => {
 	 * @e2e pipeline::63-quick-stage-change
 	 * @e2e pipeline::64-quick-assign
 	 * @e2e pipeline::65-actions-dont-navigate
+	 * @e2e pipeline::43-auto-populate-probability-on-stage-change
 	 */
 	test('a card changes stage and assignee from its menu, and the board stays open', async ({ page }) => {
 		const id = await seedPipeline('quick', [
@@ -456,6 +531,8 @@ test.describe('quick actions on a board card', () => {
 			await expect(column(page, 'Fresh').locator('.pipeline-card', { hasText: title })).toHaveCount(0)
 			await expect(column(page, 'Hot').getByTestId('column-count')).toHaveText('1')
 			await expect.poll(async () => (await read('lead', lead)).stage, { timeout: 20_000 }).toBe('Hot')
+			// The lead takes the stage's probability (pipeline 43).
+			expect((await read('lead', lead)).probability).toBe(80)
 			expect(page.url(), 'moving a card does not open the lead').toBe(boardUrl)
 
 			// Assignee: the picker offers the instance's users.
