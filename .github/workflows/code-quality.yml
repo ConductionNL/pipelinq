@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `synchronize` — a push to an open PR — was missing. Without it the quality
     # suite runs ONCE, when the PR is opened, and every commit after that merges
@@ -49,7 +49,7 @@ on:
     # check here described code that no longer existed. opencatalogi and
     # openregister fixed the identical defect on their copies of this workflow.
     types: [opened, reopened, synchronize]
-    branches: [main, beta, development]
+    branches: [main, 'stable*']
   workflow_dispatch:
   # Weekly smoke-test cron (pipelinq-quality-phpstan-burndown, Phase 5). A
   # scheduled run always uses the default branch's workflow file and ref
@@ -157,7 +157,7 @@ jobs:
     # when it ran nothing at all.
     if: >-
       (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+      && (github.event_name != 'pull_request')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
