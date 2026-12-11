@@ -456,4 +456,42 @@ class ZuidwaardExampleSetTest extends TestCase {
 		$cards = array_column($delta['pages'][0]['config']['widgets'], 'content', 'id');
 		self::assertSame(expected: 'Mijn Zuidwaard', actual: $cards['side-signals']['portalName']);
 	}//end testTheSolarLeadCarriesTheBoardsSignals()
+
+	/**
+	 * Board zuidwaard/LpSales: Joost has 11 open leads on his name, three of them with an advice visit planned
+	 * (Gijs Verhoef today 10:30, Woonstichting De Waard today 15:00, Fam. Yilmaz, Beukenlaan 12) and three new
+	 * ones (Willems from the website, Bos by phone, Sportschool FitPlus through VvE Parkzicht). The two visits of
+	 * today are open tasks of his, and Lotte's task to plan Gijs's visit is done.
+	 *
+	 * @return void
+	 */
+	public function testJoostHasElevenOpenLeadsThreeWithAnAdviceVisit(): void {
+		$objects = $this->objects();
+		$byStage = [];
+		foreach ($objects as $key => $object) {
+			if ($object['schema'] === 'lead' && $object['data']['status'] === 'open' && $object['data']['assignee'] === '{{cast:joost.uid}}') {
+				$byStage[$object['data']['stage']][] = $key;
+			}
+		}
+
+		self::assertSame(expected: 11, actual: array_sum(array_map('count', $byStage)));
+		sort($byStage['Adviesgesprek']);
+		self::assertSame(
+			expected: ['zw-lead-dewaard-havenkade', 'zw-lead-gijs-hybride', 'zw-lead-yilmaz-warmtepomp'],
+			actual: $byStage['Adviesgesprek']
+		);
+		sort($byStage['Nieuw']);
+		self::assertSame(
+			expected: ['zw-lead-bos-zonnepanelen', 'zw-lead-fitplus-zonnedak', 'zw-lead-willems-warmtepomp'],
+			actual: $byStage['Nieuw']
+		);
+		self::assertSame(expected: 'Beukenlaan 12, 2999DG Zuiddrecht', actual: $objects['zw-client-yilmaz']['data']['address']);
+
+		foreach (['zw-taak-gijs-adviesgesprek' => ['{{datetime:0 10:30}}', 'zw-lead-gijs-hybride'], 'zw-taak-dewaard-vervolggesprek' => ['{{datetime:0 15:00}}', 'zw-lead-dewaard-havenkade']] as $key => [$when, $lead]) {
+			$task = $objects[$key]['data'];
+			self::assertSame(expected: ['open', $when, '{{object:' . $lead . '.id}}', '{{cast:joost.uid}}'], actual: [$task['status'], $task['deadline'], $task['leadId'], $task['assigneeUserId']], message: $key);
+		}
+
+		self::assertSame(expected: 'completed', actual: $objects['zw-taak-gijs-afspraak']['data']['status']);
+	}//end testJoostHasElevenOpenLeadsThreeWithAnAdviceVisit()
 }//end class

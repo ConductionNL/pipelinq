@@ -536,6 +536,91 @@
 			}
 		},
 		{
+			"key": "zw-client-yilmaz",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Emre Yilmaz",
+				"type": "person",
+				"email": "emre.yilmaz@example.nl",
+				"contactsUid": "example-set-zuidwaard-yilmaz",
+				"address": "Beukenlaan 12, 2999DG Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Rijtjeshuis met zonnepanelen. Kan alleen na werktijd, het gesprek is om 19:00."
+			}
+		},
+		{
+			"key": "zw-client-willems",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Mark Willems",
+				"type": "person",
+				"email": "mark.willems@example.nl",
+				"contactsUid": "example-set-zuidwaard-willems",
+				"address": "Vlietweg 9, 2999DH Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Vroeg via de website een warmtepomp aan."
+			}
+		},
+		{
+			"key": "zw-client-bos",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Ruud Bos",
+				"type": "person",
+				"email": "ruud.bos@example.nl",
+				"contactsUid": "example-set-zuidwaard-bos",
+				"address": "Molendijk 21, 2998AD Westerdrecht",
+				"place": "Westerdrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"notes": "Belde over twaalf zonnepanelen op het schuine dak."
+			}
+		},
+		{
+			"key": "zw-client-fitplus",
+			"register": "pipelinq",
+			"schema": "client",
+			"data": {
+				"name": "Sportschool FitPlus",
+				"type": "organization",
+				"email": "info@fitplus.example.nl",
+				"contactsUid": "example-set-zuidwaard-fitplus",
+				"address": "Sportlaan 3, 2999DJ Zuiddrecht",
+				"place": "Zuiddrecht",
+				"country": "NL",
+				"lifecycleStage": "lead",
+				"accountStatus": "active",
+				"accountOwner": "{{cast:joost.uid}}",
+				"preferredChannel": "email",
+				"language": "nl",
+				"correspondenceLanguage": "nl",
+				"legalForm": "bv",
+				"description": "Sportschool met een plat dak. Kwam via VvE Parkzicht."
+			}
+		},
+		{
 			"key": "zw-contact-saskia",
 			"register": "pipelinq",
 			"schema": "contact",
@@ -743,17 +828,18 @@
 				"client": "{{object:zw-client-gijs.id}}",
 				"source": "webformulier",
 				"pipeline": "{{object:zw-pipeline.id}}",
-				"stage": "Nieuw",
-				"stageOrder": 1,
+				"stage": "Adviesgesprek",
+				"stageOrder": 2,
 				"status": "open",
 				"priority": "normal",
-				"probability": 10,
+				"probability": 30,
 				"value": 4950,
 				"currency": "EUR",
-				"assignee": "{{cast:lotte.uid}}",
-				"stageEnteredAt": "{{datetime:0 08:40}}",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-5 16:20}}",
 				"category": "Warmtepompen",
-				"expectedCloseDate": "{{date:30}}"
+				"expectedCloseDate": "{{date:30}}",
+				"description": "Vrijstaand huis uit 1978, energielabel D. Twijfelt tussen hybride en volledig elektrisch; warmteverliesberekening meenemen naar het gesprek."
 			}
 		},
 		{
@@ -1128,6 +1214,122 @@
 				"category": "Zonnepanelen",
 				"expectedCloseDate": "{{date:21}}",
 				"description": "Plat dak boven de bakkerij, ovens draaien overdag. Wil een laadpaal voor de elektrische bestelbus."
+			}
+		},
+		{
+			"key": "zw-lead-dewaard-havenkade",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Hybride warmtepompen 12 woningen Havenkade",
+				"client": "{{object:zw-client-dewaard.id}}",
+				"source": "e-mail",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Adviesgesprek",
+				"stageOrder": 2,
+				"status": "open",
+				"priority": "normal",
+				"probability": 30,
+				"value": 59400,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-3 11:30}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:35}}",
+				"contact": "{{object:zw-contact-saskia.id}}",
+				"description": "Vervolg op de eerste 6 hybride warmtepompen. Saskia Kok wil de volgende 12 woningen bespreken; planning eerst met Ilse afstemmen."
+			}
+		},
+		{
+			"key": "zw-lead-yilmaz-warmtepomp",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Warmtepomp Beukenlaan 12",
+				"client": "{{object:zw-client-yilmaz.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Adviesgesprek",
+				"stageOrder": 2,
+				"status": "open",
+				"priority": "normal",
+				"probability": 30,
+				"value": 9850,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-2 14:10}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:42}}",
+				"description": "Wil van het gas af. Adviesgesprek bij de klant thuis om 19:00."
+			}
+		},
+		{
+			"key": "zw-lead-willems-warmtepomp",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Warmtepomp Vlietweg 9",
+				"client": "{{object:zw-client-willems.id}}",
+				"source": "webformulier",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Nieuw",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 9850,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-1 20:15}}",
+				"category": "Warmtepompen",
+				"expectedCloseDate": "{{date:45}}",
+				"description": "Aanvraag via de website. Terugbellen voor een adviesgesprek."
+			}
+		},
+		{
+			"key": "zw-lead-bos-zonnepanelen",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Twaalf zonnepanelen Molendijk 21",
+				"client": "{{object:zw-client-bos.id}}",
+				"source": "telefoon",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Nieuw",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 4750,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:-1 11:40}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:45}}",
+				"description": "Belde zelf. Terugbellen voor een adviesgesprek."
+			}
+		},
+		{
+			"key": "zw-lead-fitplus-zonnedak",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Zonnedak sportschool",
+				"client": "{{object:zw-client-fitplus.id}}",
+				"source": "doorverwijzing",
+				"pipeline": "{{object:zw-pipeline.id}}",
+				"stage": "Nieuw",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 18600,
+				"currency": "EUR",
+				"assignee": "{{cast:joost.uid}}",
+				"stageEnteredAt": "{{datetime:0 08:50}}",
+				"category": "Zonnepanelen",
+				"expectedCloseDate": "{{date:60}}",
+				"description": "Via VvE Parkzicht. Plat dak, wil weten hoeveel panelen erop passen."
 			}
 		},
 		{
@@ -1955,7 +2157,7 @@
 			"data": {
 				"type": "followUpTask",
 				"subject": "Adviesgesprek inplannen",
-				"status": "open",
+				"status": "completed",
 				"priority": "normal",
 				"deadline": "{{datetime:1 17:00}}",
 				"assigneeUserId": "{{cast:lotte.uid}}",
@@ -2018,6 +2220,40 @@
 				"leadId": "{{object:zw-lead-ahmed-zonnepanelen.id}}",
 				"createdBy": "{{cast:joost.uid}}",
 				"description": "Twee weken na het versturen van offerte OFF-2026-0141."
+			}
+		},
+		{
+			"key": "zw-taak-gijs-adviesgesprek",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Adviesgesprek Gijs Verhoef, Polderweg 5 in Westerdrecht",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:0 10:30}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-gijs.id}}",
+				"leadId": "{{object:zw-lead-gijs-hybride.id}}",
+				"createdBy": "{{cast:joost.uid}}"
+			}
+		},
+		{
+			"key": "zw-taak-dewaard-vervolggesprek",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Vervolggesprek Woonstichting De Waard, 12 woningen Havenkade",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:0 15:00}}",
+				"assigneeUserId": "{{cast:joost.uid}}",
+				"assigneeGroupId": "{{cast:verkoop.gid}}",
+				"clientId": "{{object:zw-client-dewaard.id}}",
+				"leadId": "{{object:zw-lead-dewaard-havenkade.id}}",
+				"createdBy": "{{cast:joost.uid}}"
 			}
 		},
 		{
