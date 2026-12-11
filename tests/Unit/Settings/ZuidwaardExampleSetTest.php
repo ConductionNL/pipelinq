@@ -313,6 +313,40 @@ class ZuidwaardExampleSetTest extends TestCase {
 	}//end testTheSolarLeadCarriesTheBoardsThreeFiles()
 
 	/**
+	 * Board zuidwaard/DocOfferte is the quote as Ahmed receives it: the set's quote file is that document,
+	 * two A4 pages with the quote number in its title.
+	 *
+	 * @return void
+	 */
+	public function testTheQuoteFileIsTheBoardsTwoPageDocument(): void {
+		$pdf = (string) file_get_contents(__DIR__ . '/../../../lib/Settings/example-sets/zuidwaard/Offerte OFF-2026-0141.pdf');
+
+		self::assertStringStartsWith(prefix: '%PDF-', string: $pdf);
+		self::assertSame(expected: 2, actual: preg_match_all('#/Type\s*/Page[^s]#', $pdf));
+		self::assertSame(expected: 2, actual: preg_match_all('#/MediaBox\s*\[\s*0\s+0\s+594\.9\d*\s+841\.9\d*\s*\]#', $pdf));
+		self::assertStringContainsString(needle: 'Offerte OFF-2026-0141', haystack: $this->pdfTitle(pdf: $pdf));
+	}//end testTheQuoteFileIsTheBoardsTwoPageDocument()
+
+	/**
+	 * The document title from a pdf's info dictionary, a literal or a UTF-16 hex string.
+	 *
+	 * @param string $pdf The pdf's bytes.
+	 *
+	 * @return string
+	 */
+	private function pdfTitle(string $pdf): string {
+		if (preg_match('#/Title\s*<([0-9A-Fa-f]+)>#', $pdf, $hex) === 1) {
+			return (string) mb_convert_encoding((string) hex2bin($hex[1]), 'UTF-8', 'UTF-16');
+		}
+
+		if (preg_match('#/Title\s*\(([^)]*)\)#', $pdf, $literal) === 1) {
+			return $literal[1];
+		}
+
+		return '';
+	}//end pdfTitle()
+
+	/**
 	 * Board zuidwaard/PtMessages: Wilma reads six conversations in Mijn Zuidwaard,
 	 * two of them new, under the chips Over mijn project and Facturen.
 	 *
