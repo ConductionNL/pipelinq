@@ -125,6 +125,8 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: StageLimitGuard::class);
 		// A lead moved to a stage with a probability takes it (pipeline 43-45).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LeadStageProbabilityListener::class);
+		// A lead moved to another stage takes the status that stage stands for (lead-management 33-36).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LeadStageStatusListener::class);
 		// Two variants of one product never share their values or their code,
 		// from any screen (specify-capability-rows 29.1).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ProductVariantGuard::class);

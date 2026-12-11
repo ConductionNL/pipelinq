@@ -27,7 +27,7 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 
-type Stage = { name?: string; title?: string; isClosed?: boolean; isWon?: boolean }
+type Stage = { name?: string; title?: string; isClosed?: boolean; isWon?: boolean; probability?: number | null; offPath?: boolean }
 type Pipeline = { id: string; title: string; stages: Stage[] }
 
 let api: APIRequestContext
@@ -234,6 +234,34 @@ async function closedView(page: Page, title: string, view: 'Won' | 'Lost'): Prom
 async function openLead(page: Page, id: string): Promise<void> {
 	await gotoAppRoute(page, `/leads/${id}`)
 	await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 30_000 })
+}
+
+/**
+ * Close a lead through its lifecycle, the way Close as won / lost does.
+ *
+ * @param id The lead.
+ * @param action win or lose.
+ */
+async function closeLead(id: string, action: 'win' | 'lose'): Promise<void> {
+	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
+	expect(response.ok(), `closing a lead: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+}
+
+/**
+ * Run one entry of the lead page's More menu and confirm it.
+ *
+ * @param page The page.
+ * @param name The menu entry.
+ * @return The confirm dialog's text.
+ */
+async function runMoreAction(page: Page, name: string): Promise<string> {
+	await page.getByTestId('cn-detail-page').getByRole('button', { name: 'More' }).first().click()
+	await page.getByRole('menuitem', { name }).click()
+	const confirm = page.getByTestId('cn-confirm-dialog-confirm')
+	await expect(confirm).toBeVisible({ timeout: 10_000 })
+	const text = await page.getByRole('dialog').last().innerText()
+	await confirm.click()
+	return text
 }
 
 test.describe('lead management', () => {
@@ -772,5 +800,81 @@ test.describe('lead management', () => {
 			expect(header).toContain(column)
 		}
 		expect(csv.split(/\r?\n/).filter((l) => l.trim()).length).toBeGreaterThan(1)
+	})
+
+	/*
+	 * @e2e lead-management::6-delete-a-lead-in-a-closed-stage
+	 */
+	test('a won lead is deleted from its own page after a warning that it is won', async ({ page }) => {
+		const id = await seedLead({ title: 'Won deal to delete', value: 4000 })
+		await closeLead(id, 'win')
+		await openLead(page, id)
+		const warning = await runMoreAction(page, 'Delete')
+		expect(warning).toContain('This lead is marked as Won. Are you sure you want to delete it?')
+
+		await expect(page).toHaveURL(/\/leads(\?|$)/, { timeout: 20_000 })
+		await expect.poll(async () => readLead(id), { timeout: 15_000 }).toBeNull()
+		made.delete(id)
+	})
+
+	/*
+	 * @e2e lead-management::35-reopen-a-closed-lead
+	 */
+	test('a lost lead moved to an open stage on its stage bars is open again with that stage\'s probability', async ({ page }) => {
+		const open = pipeline.stages.filter((s) => !s.isClosed)
+		test.skip(open.length < 2, 'the pipeline needs two open stages')
+		const target = open[1]
+		const id = await seedLead({ title: 'Lost then reopened', value: 3000 })
+		await closeLead(id, 'lose')
+		expect((await readLead(id))!.status).toBe('lost')
+		await openLead(page, id)
+
+		const bar = page.getByTestId(`cn-stages-widget-bar-${stageName(target)}`)
+		await expect(bar).not.toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+		await bar.click()
+
+		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('open')
+		const lead = (await readLead(id))!
+		expect(lead.stage).toBe(stageName(target))
+		if (typeof target.probability === 'number') {
+			expect(Number(lead.probability)).toBe(target.probability)
+		}
+		await expect(page.getByTestId('cn-detail-page-quick-close-lost')).toBeVisible({ timeout: 20_000 })
+
+		const trail = await api.get(`${OR}/lead/${id}/audit-trails`, { params: { _limit: '50' } })
+		expect(trail.ok()).toBeTruthy()
+		const entries = ((await trail.json()).results ?? []) as Array<{ changed?: { status?: { old?: string; new?: string } } }>
+		expect(entries.some((e) => e.changed?.status?.old === 'lost' && e.changed?.status?.new === 'open')).toBeTruthy()
+	})
+
+	/*
+	 * @e2e lead-management::35-reopen-a-closed-lead
+	 */
+	test('Reopen in the More menu opens a lost lead again on its own stage', async ({ page }) => {
+		const id = await seedLead({ title: 'Reopen from the menu' })
+		await closeLead(id, 'lose')
+		const stage = (await readLead(id))!.stage
+		await openLead(page, id)
+		await runMoreAction(page, 'Reopen')
+
+		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('open')
+		expect((await readLead(id))!.stage).toBe(stage)
+		await expect(page.getByTestId('cn-detail-page-quick-close-won')).toBeVisible({ timeout: 20_000 })
+	})
+
+	/*
+	 * @e2e lead-management::36-move-lead-to-closed-stage-from-detail-view
+	 */
+	test('clicking the won stage on the stage bars closes an open lead as won', async ({ page }) => {
+		const won = pipeline.stages.find((s) => s.isClosed && s.isWon)!
+		const id = await seedLead({ title: 'Won from the bars', value: 2500 })
+		await openLead(page, id)
+
+		const bar = page.getByTestId(`cn-stages-widget-bar-${stageName(won)}`)
+		await expect(bar).not.toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 })
+		await bar.click()
+
+		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('won')
+		expect((await readLead(id))!.stage).toBe(stageName(won))
 	})
 })

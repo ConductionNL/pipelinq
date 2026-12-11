@@ -194,6 +194,7 @@ import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ReceiptText from 'vue-material-design-icons/ReceiptText.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import Repeat from 'vue-material-design-icons/Repeat.vue'
+import Restore from 'vue-material-design-icons/Restore.vue'
 import RouterWireless from 'vue-material-design-icons/RouterWireless.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
 import SchoolOutline from 'vue-material-design-icons/SchoolOutline.vue'
@@ -225,6 +226,7 @@ import TicketOutline from 'vue-material-design-icons/TicketOutline.vue'
 import Timeline from 'vue-material-design-icons/Timeline.vue'
 import TimelineTextOutline from 'vue-material-design-icons/TimelineTextOutline.vue'
 import Timer from 'vue-material-design-icons/Timer.vue'
+import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import Tray from 'vue-material-design-icons/Tray.vue'
 import TrayFull from 'vue-material-design-icons/TrayFull.vue'
 import TrendingUp from 'vue-material-design-icons/TrendingUp.vue'
@@ -378,12 +380,14 @@ export default {
 	PhoneLogOutline,
 	ProgressCheck,
 	Refresh,
+	Restore,
 	SendOutline,
 	ShapeOutline,
 	Stairs,
 	Sync,
 	TextBoxOutline,
 	TicketConfirmationOutline,
+	TrashCanOutline,
 	TrophyOutline,
 	Undo,
 	ViewDashboardOutline,
