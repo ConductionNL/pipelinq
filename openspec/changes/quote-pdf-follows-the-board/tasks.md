@@ -1,0 +1,40 @@
+# Tasks: quote-pdf-follows-the-board
+
+## 1. Template data
+
+- [ ] 1.1 `QuoteSender::templateData` carries `quote.title`, `quote.version`, `quote.adviser`, `recipient.salutationName`, `recipient.address`, the lines' `description`, and a VAT label per rate (D2, D6)
+  - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-001)
+  - Files: lib/Service/Quote/QuoteSender.php
+  - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
+- [x] 1.2 Instalments: parse `paymentTerm` into `{percent, moment, amount}` adding up to the total; anything else gives no instalments (D3)
+  - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-002)
+  - Files: lib/Service/Quote/PaymentInstalments.php (new)
+  - Test: tests/Unit/Service/Quote/PaymentInstalmentsTest.php (30/70 on 4.750 -> 1.425 + 3.325; 30/40/30; 33,33/33,33/33,34 rounding; words, sum != 100 and a part without % -> none)
+- [ ] 1.3 `templateData` carries `instalments` (PaymentInstalments on the salesQuote's `paymentTerm`) and `paymentTermText` (the term as written), after 1.1 reads the salesQuote
+  - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-002)
+  - Files: lib/Service/Quote/QuoteSender.php
+  - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
+
+## 2. Sender from the administration's settings
+
+- [ ] 2.1 `sender` block from `receipt_company_*`; empty keys omitted; one-line address override wins (D4)
+  - Spec ref: specs/product-catalog-quoting/spec.md (REQ-QPDF-003)
+  - Files: lib/Service/Quote/QuoteSender.php (or a small QuoteSenderBlock), lib/Service/ReceiptService.php (reuse its address composition)
+  - Test: tests/Unit/Service/Quote/QuoteSenderTest.php
+- [ ] 2.2 New setting `receipt_company_iban` (mod-97 checked on save, refused otherwise), in the organisation block beside KVK and btw-nummer
+  - Files: lib/Service/SettingsService.php, the organisation settings component in src/, l10n (en + every finished locale per the l10n rules)
+  - Test: tests/Unit/Service/SettingsService*Test.php, a vitest for the field
+
+## 3. Templates (configuration)
+
+- [ ] 3.1 Default quote template `quote-default` in the DocOfferte layout, installed in filinq's `pipelinq` namespace when filinq is present; an edited copy is never overwritten (D5)
+  - Files: lib/Settings/ (template source), the install/repair step that registers it
+  - Test: unit test of the install step (installs once, keeps an edited copy)
+- [ ] 3.2 zuidwaard set: `quote-zuidwaard` with the board's prose, logo with wordmark on page 1, emblem on page 2, theme accent line, Source Sans 3; the set's default quote template
+  - Files: lib/Settings/example-sets/zuidwaard.json, lib/Settings/example-sets/zuidwaard/
+  - Test: tests/Unit/.../ZuidwaardExampleSetTest.php
+
+## 4. Verify
+
+- [ ] 4.1 Live (NC 34 + PostgreSQL 16 + OpenRegister + filinq, zuidwaard set): Versturen on Ahmed Benali's lead renders a two-page PDF whose text matches board DocOfferte (number, version, dates, adviser, three lines, subtotal, 'Btw 0%' line, total, instalments 1.425 / 3.325, footer KVK / btw-nummer / IBAN); compared page by page with the set's static `Offerte OFF-2026-0141.pdf`
+- [ ] 4.2 e2e: a Playwright spec sends a quote on a seeded lead and asserts the PDF text (pdf text extraction), including that an empty IBAN leaves no 'IBAN' label
