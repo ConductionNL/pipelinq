@@ -112,6 +112,8 @@ describe('lead detail', () => {
 			'side-assignment',
 			'side-suggested',
 			'side-win-chance',
+			// The forecast category selector and its history (REQ-FRC-001-02..04).
+			'side-forecast',
 			'side-next-step',
 			'side-related',
 		])

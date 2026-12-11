@@ -878,3 +878,53 @@ test.describe('lead management', () => {
 		expect((await readLead(id))!.stage).toBe(stageName(won))
 	})
 })
+
+test.describe('forecast category on the lead page', () => {
+	test.describe.configure({ timeout: 90_000 })
+
+	let forecastApi: APIRequestContext
+	const forecastLeads = new Set<string>()
+
+	test.beforeAll(async () => {
+		forecastApi = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		})
+	})
+
+	test.afterAll(async () => {
+		for (const id of forecastLeads) {
+			await forecastApi.delete(`${OR}/lead/${id}`)
+		}
+		await forecastApi.dispose()
+	})
+
+	/*
+	 * @e2e forecast-roll-up-and-categories::selector-visible-in-deal-detail-view-req-frc-001-02
+	 * @e2e forecast-roll-up-and-categories::category-change-persists-to-openregister-req-frc-001-03
+	 * @e2e forecast-roll-up-and-categories::audit-log-visible-on-deal-req-frc-001-04
+	 */
+	test('the side column picks the forecast category, stores it and lists the change', async ({ page }) => {
+		const pipelines = await forecastApi.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const first = ((await pipelines.json()).results ?? [])[0] as Pipeline
+		const made = await forecastApi.post(`${OR}/lead`, {
+			data: { title: `${RUN} Forecast pick`, pipeline: first.id, stage: stageName(first.stages[0]), status: 'open', value: 1200 },
+		})
+		expect(made.ok()).toBeTruthy()
+		const id = String((await made.json()).id)
+		forecastLeads.add(id)
+
+		await gotoAppRoute(page, `/leads/${id}`)
+		const card = page.getByTestId('cn-detail-page-side-side-forecast')
+		await expect(card).toContainText('Forecast category', { timeout: 30_000 })
+		await expect(card).toContainText('Pipeline')
+
+		await card.getByRole('combobox', { name: 'Forecast category' }).click()
+		await page.getByRole('option', { name: 'Best-case' }).click()
+
+		await expect.poll(async () => (await (await forecastApi.get(`${OR}/lead/${id}`)).json()).forecast_category, { timeout: 20_000 }).toBe('best_case')
+		await expect(card.locator('.lead-forecast-tab__history')).toContainText('Pipeline → Best-case', { timeout: 20_000 })
+		await expect(card.locator('.lead-forecast-tab__history')).toContainText('admin')
+	})
+})

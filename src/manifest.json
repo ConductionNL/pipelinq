@@ -7200,6 +7200,15 @@
 						}
 					},
 					{
+						"id": "side-forecast",
+						"type": "LeadForecastTab",
+						"title": "Forecast category",
+						"icon": "ChartLine",
+						"content": {
+							"title": "Forecast category"
+						}
+					},
+					{
 						"id": "side-next-step",
 						"type": "record-list",
 						"title": "Next step",
@@ -7283,6 +7292,7 @@
 					"side-assignment",
 					"side-suggested",
 					"side-win-chance",
+					"side-forecast",
 					"side-next-step",
 					"side-related"
 				],

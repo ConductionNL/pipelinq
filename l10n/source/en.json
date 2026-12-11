@@ -11790,6 +11790,7 @@
         "The lead is deleted. This cannot be undone here.": "The lead is deleted. This cannot be undone here.",
         "Lead deleted.": "Lead deleted.",
         "Could not delete this lead.": "Could not delete this lead.",
-        "This lead is marked as Won. Are you sure you want to delete it?": "This lead is marked as Won. Are you sure you want to delete it?"
+        "This lead is marked as Won. Are you sure you want to delete it?": "This lead is marked as Won. Are you sure you want to delete it?",
+        "The forecast category could not be saved.": "The forecast category could not be saved."
     }
 }

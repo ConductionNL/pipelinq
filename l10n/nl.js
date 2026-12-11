@@ -11375,7 +11375,8 @@ OC.L10N.register(
         "The lead is deleted. This cannot be undone here.": "De lead wordt verwijderd. Dit kun je hier niet ongedaan maken.",
         "Lead deleted.": "Lead verwijderd.",
         "Could not delete this lead.": "Deze lead kon niet worden verwijderd.",
-        "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?"
+        "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?",
+        "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen."
     },
     "nplurals=2; plural=(n != 1);"
 )

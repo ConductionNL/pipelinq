@@ -21,7 +21,7 @@ const stub = (name) => ({ name, render: () => null })
 const toasts = []
 const emitted = []
 const state = vi.hoisted(() => ({ values: {} }))
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => globalThis.t(app, text, vars) }))
@@ -74,7 +74,7 @@ beforeEach(() => {
 	toasts.length = 0
 	emitted.length = 0
 	state.values = {}
-	for (const fn of [http.get, http.post, saveMenuStructure, objectStore.fetchObject]) {
+	for (const fn of [http.get, http.post, http.patch, saveMenuStructure, objectStore.fetchObject]) {
 		fn.mockReset()
 	}
 	globalThis.OC = { requestToken: 'tok', getLocale: () => 'en_GB' }
@@ -124,6 +124,46 @@ describe('LeadForecastTab', () => {
 		const t3 = tab()
 		t3.confirmJustification('No pending choice')
 		expect(t3.$emit.mock.calls[0][1].forecast_category).toBe('commit')
+	})
+
+	it('saves a change on the lead it knows, refreshes the page and reads the history again', async () => {
+		http.patch.mockResolvedValue({ data: {} })
+		http.get.mockResolvedValue({ data: { results: [
+			{ created: '2026-12-11T13:44:43+00:00', userName: 'Ahmed', changed: { forecast_category: { old: 'pipeline', new: 'best_case' } } },
+			{ created: '2026-12-11T13:40:00+00:00', user: 'admin', changed: { value: { old: 1, new: 2 } } },
+			{ created: '2026-12-11T13:08:02+00:00', user: 'admin', changed: { forecast_category: { old: null, new: 'pipeline' } } },
+		] } })
+		const lead = context(LeadForecastTab, { objectData: { forecast_category: 'pipeline' }, leadId: 'l 1' })
+		expect(await lead.persist('best_case', '')).toBe(true)
+		expect(http.patch.mock.calls[0]).toEqual(['/index.php/apps/openregister/api/objects/pipelinq/lead/l%201', { forecast_category: 'best_case', commit_justification: '' }])
+		expect(emitted).toEqual([['cn:page:refresh', {}]])
+		expect(http.get.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/pipelinq/lead/l%201/audit-trails')
+		expect(lead.history).toEqual([
+			{ timestamp: '2026-12-11T13:44:43+00:00', from: 'pipeline', to: 'best_case', by: 'Ahmed' },
+			{ timestamp: '2026-12-11T13:08:02+00:00', from: null, to: 'pipeline', by: 'admin' },
+		])
+		expect(await tab().persist('omitted', '')).toBe(false)
+		expect(http.patch).toHaveBeenCalledTimes(1)
+	})
+
+	it('shows the refusal and puts the stored category back when the save fails', async () => {
+		http.patch.mockRejectedValue({ response: { data: { detail: 'No rights on this lead' } } })
+		const lead = context(LeadForecastTab, { objectData: { forecast_category: 'commit' }, leadId: 'l-1' })
+		lead.selected = { id: 'omitted' }
+		expect(await lead.persist('omitted', '')).toBe(false)
+		expect([lead.errorMessage, lead.selected.id, emitted.length]).toEqual(['No rights on this lead', 'commit', 0])
+		http.patch.mockRejectedValue(new Error('offline'))
+		await lead.save({ forecast_category: 'omitted' })
+		expect(lead.errorMessage).toBe('The forecast category could not be saved.')
+	})
+
+	it('keeps the history it has when the audit trail cannot be read', async () => {
+		http.get.mockRejectedValue(new Error('403'))
+		const lead = context(LeadForecastTab, { objectData: { forecast_category_history: [{ a: 1 }] }, leadId: 'l-1' })
+		await lead.loadHistory()
+		expect(lead.history).toEqual([{ a: 1 }])
+		expect(lead.formatWhen('not a date')).toBe('not a date')
+		expect(lead.formatWhen('2026-12-11T13:08:02+00:00')).toMatch(/2026/)
 	})
 })
 
