@@ -143,7 +143,7 @@ export function quoteValidDays(config) {
  * @param {Array<{id: string, slug?: string}>} templates pipelinq's templates in filinq.
  * @param {object|null} config The app settings.
  * @return {string|null} The template id, or null to let the user pick.
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 export function preselectedQuoteTemplate(templates, config) {
 	const list = Array.isArray(templates) ? templates : []

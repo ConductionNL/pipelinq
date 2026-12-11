@@ -5,7 +5,7 @@
  * Send quote picks the template the settings name as the default (an example
  * set names its own, zuidwaard: quote-zuidwaard), or the only one there is.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 
 import { describe, expect, it } from 'vitest'
