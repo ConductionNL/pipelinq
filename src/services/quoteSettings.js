@@ -12,6 +12,7 @@ export const VALID_DAYS_KEY = 'quote_valid_days'
 export const VAT_CLASS_KEY = 'quote_default_vat_class'
 export const FOLDER_KEY = 'quote_pdf_folder'
 export const NEXT_SEQUENCE_KEY = 'quote_number_next_sequence'
+export const DEFAULT_TEMPLATE_KEY = 'quote_default_template'
 
 export const DEFAULTS = Object.freeze({
 	[FORMAT_KEY]: 'OFF-{jaar}-{volgnummer:4}',
@@ -133,4 +134,23 @@ export function quoteSettingsOf(config) {
 export function quoteValidDays(config) {
 	const days = String(config?.[VALID_DAYS_KEY] ?? '').trim()
 	return daysProblem(days) === '' ? Number(days) : Number(DEFAULTS[VALID_DAYS_KEY])
+}
+
+/**
+ * The template Send quote picks first: the only one, else the one whose slug
+ * the settings name as the default (an example set names its own), else none.
+ *
+ * @param {Array<{id: string, slug?: string}>} templates pipelinq's templates in filinq.
+ * @param {object|null} config The app settings.
+ * @return {string|null} The template id, or null to let the user pick.
+ * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ */
+export function preselectedQuoteTemplate(templates, config) {
+	const list = Array.isArray(templates) ? templates : []
+	if (list.length === 1) {
+		return list[0].id
+	}
+	const slug = String(config?.[DEFAULT_TEMPLATE_KEY] ?? '').trim()
+	const match = slug === '' ? null : list.find((template) => template.slug === slug)
+	return match ? match.id : null
 }

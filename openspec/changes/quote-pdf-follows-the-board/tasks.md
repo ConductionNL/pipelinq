@@ -30,9 +30,9 @@
 - [x] 3.1 Default quote template `quote-default` in the DocOfferte layout, installed in filinq's `pipelinq` namespace when filinq is present; an edited copy is never overwritten (D5)
   - Files: lib/Settings/quote-templates/quote-default.json (template source, mPDF-safe tables, page footer with page x of y), lib/Repair/InstallDefaultQuoteTemplate.php (post-migration + install; creates and publishes only when filinq has no `quote-default`, a lookup error creates nothing)
   - Test: tests/Unit/Repair/InstallDefaultQuoteTemplateTest.php (installs once, keeps an edited copy, no filinq / lookup error writes nothing, only sandbox-allowed tags). Rendered offline through filinq's Twig sandbox policy and mPDF 8.3.2 (filinq's lock): two A4 pages, footer KVK / VAT / IBAN, no IBAN label without one.
-- [ ] 3.2 zuidwaard set: `quote-zuidwaard` with the board's prose, logo with wordmark on page 1, emblem on page 2, theme accent line, Source Sans 3; the set's default quote template
-  - Files: lib/Settings/example-sets/zuidwaard.json, lib/Settings/example-sets/zuidwaard/
-  - Test: tests/Unit/.../ZuidwaardExampleSetTest.php
+- [x] 3.2 zuidwaard set: `quote-zuidwaard` with the board's prose, logo with wordmark on page 1, emblem on page 2, theme accent line, Source Sans 3; the set's default quote template
+  - Files: lib/Settings/example-sets/zuidwaard.json (optional filinq `template` object, content verbatim; logo and emblem from design-system preview/screens/assets/zuidwaard inlined as SVG data URIs; the board's sun line; per-page footers; appConfig `quote_default_template` = quote-zuidwaard and the board's sender as `receipt_company_*`, IBAN `NL77 DEMO 0000 0012 00` because the board's NL00 fails the mod-97 check 2.2 enforces), lib/Service/Quote/QuoteSettings.php + SettingsService (`quote_default_template`), FilinqLetterAdapter (lists a template's slug), src/services/quoteSettings.js + SendQuoteModal (picks the default template)
+  - Test: tests/Unit/Settings/ZuidwaardExampleSetTest.php, tests/Unit/Service/Letter/FilinqLetterAdapterTest.php, tests/vitest/quoteDefaultTemplate.spec.js. Rendered offline through filinq's Twig sandbox and mPDF 8.3.2: two A4 pages as the board. Source Sans 3 is named in the CSS; mPDF falls back to its sans-serif unless filinq's house style supplies the font (checked live in 4.1).
 
 ## 4. Verify
 

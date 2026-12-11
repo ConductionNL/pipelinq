@@ -46,7 +46,7 @@ interface FilinqLetterAdapterInterface {
 	 *
 	 * @param string $templateId The filinq template id.
 	 *
-	 * @return array{id: string, name: string, description: string}|null The template.
+	 * @return array{id: string, name: string, description: string, slug?: string}|null The template.
 	 *
 	 * @throws RuntimeException When filinq is absent.
 	 *
@@ -57,7 +57,7 @@ interface FilinqLetterAdapterInterface {
 	/**
 	 * The letter templates that belong to pipelinq, as id, name and description.
 	 *
-	 * @return list<array{id: string, name: string, description: string}> The templates, by name.
+	 * @return list<array{id: string, name: string, description: string, slug?: string}> The templates, by name.
 	 *
 	 * @throws RuntimeException When filinq is absent or refuses the listing.
 	 *

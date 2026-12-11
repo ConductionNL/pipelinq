@@ -349,6 +349,9 @@ class SettingsService implements SettingsServiceInterface {
 		QuoteSettings::VALID_DAYS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VALID_DAYS_KEY],
 		QuoteSettings::VAT_CLASS_KEY => QuoteSettings::DEFAULTS[QuoteSettings::VAT_CLASS_KEY],
 		QuoteSettings::FOLDER_KEY => QuoteSettings::DEFAULTS[QuoteSettings::FOLDER_KEY],
+		// The slug of the quote template Send quote picks first; an example set
+		// names its own (zuidwaard: quote-zuidwaard). Empty = none.
+		QuoteSettings::DEFAULT_TEMPLATE_KEY => '',
 		// First-party marketing-email open/click tracking
 		// (marketing-email-open-click-tracking) — off by default so today's
 		// provider-webhook-only render path is unchanged until an admin

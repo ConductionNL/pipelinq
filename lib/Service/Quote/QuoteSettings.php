@@ -79,6 +79,14 @@ class QuoteSettings {
 	public const NEXT_SEQUENCE_KEY = 'quote_number_next_sequence';
 
 	/**
+	 * The slug of the filinq template Send quote picks first (quote-pdf-follows-the-board 3.2);
+	 * empty: the dialog picks only when there is one template.
+	 *
+	 * @var string
+	 */
+	public const DEFAULT_TEMPLATE_KEY = 'quote_default_template';
+
+	/**
 	 * The defaults: the numbers pipelinq has always made, thirty days, the
 	 * high rate, and filinq's own folder (empty).
 	 *
