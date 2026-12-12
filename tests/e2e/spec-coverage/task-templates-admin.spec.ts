@@ -170,6 +170,7 @@ function workingDaysAhead(days: number, from = new Date()): string {
 // @e2e callback-management::a-callback-within-two-working-days
 // @e2e callback-management::a-template-nobody-used
 // @e2e callback-management::a-template-in-use
+// @e2e callback-management::template-usage-statistics
 test('a template term fills the deadline, and the task it starts is counted', async ({ page }) => {
 	await gotoAppRoute(page, '/')
 	const name = `Terugbellen binnen termijn ${stamp}`
@@ -183,6 +184,8 @@ test('a template term fills the deadline, and the task it starts is counted', as
 	await page.goto('/settings/admin/pipelinq')
 	const before = page.locator('.task-templates tbody tr', { hasText: name })
 	await expect(before).toContainText(/0 times, still needed\?|0 keer, nog nodig\?/, { timeout: 20000 })
+	// The column says over which period it counts.
+	await expect(page.locator('.task-templates thead')).toContainText(/Used, 30 days|Gebruikt, 30 dagen/)
 
 	await gotoAppRoute(page, '/tasks')
 	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
@@ -211,4 +214,96 @@ test('a template term fills the deadline, and the task it starts is counted', as
 	if (uuid) {
 		await api(page, 'DELETE', `/index.php/apps/openregister/api/objects/pipelinq/crmTask/${uuid}`)
 	}
+})
+
+// @e2e callback-management::manage-task-templates
+test('an admin adds a template, edits it, agents get the edited one, and a deleted one is no longer offered', async ({ page }) => {
+	const name = `Terugbellen over bezwaar ${stamp}`
+	await page.goto('/settings/admin/pipelinq')
+	const section = page.locator('.task-templates')
+	await expect(section).toBeVisible({ timeout: 20000 })
+	await page.getByTestId('task-template-name').fill(name)
+	await page.getByTestId('task-template-subject').fill(`Bezwaar ${stamp}`)
+	await page.getByTestId('task-template-term').fill('3')
+	await page.getByTestId('task-template-submit').click()
+	const row = section.locator('tbody tr', { hasText: name })
+	await expect(row).toBeVisible({ timeout: 20000 })
+	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
+	const kept = (list.json?.results ?? []).find((template: any) => template.name === name)
+	expect(kept, list.text).toBeTruthy()
+	made.push(String(kept.uuid || kept.id))
+
+	// Edit: the form takes the template back, a new subject is saved over it.
+	await row.getByRole('button', { name: /^(Edit|Bewerken)$/ }).click()
+	await expect(page.getByTestId('task-template-name')).toHaveValue(name)
+	await expect(page.getByTestId('task-template-subject')).toHaveValue(`Bezwaar ${stamp}`)
+	await page.getByTestId('task-template-subject').fill(`Bezwaar tegen besluit ${stamp}`)
+	await page.getByTestId('task-template-submit').click()
+	await expect(row).toContainText(`Bezwaar tegen besluit ${stamp}`, { timeout: 20000 })
+	await expect(section.locator('tbody tr', { hasText: name })).toHaveCount(1)
+
+	// An agent planning a callback gets the edited values.
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	const picker = page.getByTestId('cn-form-dialog-templates')
+	await expect(picker).toBeVisible({ timeout: 20000 })
+	await picker.locator('input').fill(name)
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
+	await expect(page.getByRole('dialog').getByLabel(/^(Subject|Onderwerp)/).first()).toHaveValue(`Bezwaar tegen besluit ${stamp}`)
+	await page.keyboard.press('Escape')
+
+	// Deleted on the admin page, the template is no longer offered.
+	await page.goto('/settings/admin/pipelinq')
+	const again = page.locator('.task-templates tbody tr', { hasText: name })
+	await expect(again).toBeVisible({ timeout: 20000 })
+	await again.getByRole('button', { name: /^(Delete|Verwijderen)$/ }).click()
+	await page.getByTestId('task-template-confirm-delete').click()
+	await expect(again).toHaveCount(0, { timeout: 20000 })
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	await expect(picker).toBeVisible({ timeout: 20000 })
+	await picker.locator('input').fill(name)
+	await expect(page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) })).toHaveCount(0)
+})
+
+// @e2e callback-management::use-a-template-for-common-callback
+test('a template fills subject, priority, group and deadline, and the agent can change any of them', async ({ page }) => {
+	await gotoAppRoute(page, '/')
+	const name = `Terugbellen over de status van een aanvraag ${stamp}`
+	const subject = `Vergunningsstatus ${stamp}`
+	await keepTemplate(page, name, { type: 'callbackRequest', subject, priority: 'normal', assigneeGroupId: 'admin', deadline: '@today+2wd' })
+	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
+	const kept = (list.json?.results ?? []).find((template: any) => template.name === name)
+	// The template is an OpenRegister record template of pipelinq's crmTask.
+	expect(kept).toMatchObject({ register: 'pipelinq', schema: 'crmTask' })
+	const id = String(kept?.id ?? '')
+
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	const picker = page.getByTestId('cn-form-dialog-templates')
+	await expect(picker).toBeVisible({ timeout: 20000 })
+	await picker.locator('input').fill(name)
+	await page.getByRole('option').filter({ has: page.locator(`[title="${name}"]`) }).click()
+	const dialog = page.getByRole('dialog')
+	const subjectField = dialog.getByLabel(/^(Subject|Onderwerp)/).first()
+	await expect(subjectField).toHaveValue(subject)
+	await expect(dialog.getByLabel(/^(Deadline)/).first()).toHaveValue(new RegExp(`^${workingDaysAhead(2)}`))
+	// A select shows its choice beside its search box, inside the select.
+	const chosen = (key: string) => dialog.locator(`#cn-form-${key}`).locator('xpath=ancestor::div[contains(@class, "v-select")][1]')
+	await expect(chosen('priority')).toContainText(/Normal|Normaal/)
+	await expect(chosen('assigneeGroupId')).toContainText(/admin/)
+
+	// The agent overrides the subject; the rest stays as the template filled it.
+	const own = `Vergunningsstatus dakkapel ${stamp}`
+	await subjectField.fill(own)
+	await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
+	await expect(dialog).toHaveCount(0, { timeout: 20000 })
+	const tasks = await api(page, 'GET', `/index.php/apps/openregister/api/objects/pipelinq/crmTask?subject=${encodeURIComponent(own)}&_limit=5`)
+	const task = (tasks.json?.results ?? []).find((row: any) => row.subject === own)
+	expect(task, tasks.text).toBeTruthy()
+	expect(task.priority).toBe('normal')
+	expect(task.assigneeGroupId).toBe('admin')
+	expect(task.type).toBe('callbackRequest')
+	expect(String(task.deadline)).toMatch(new RegExp(`^${workingDaysAhead(2)}`))
+	expect(String(task.recordTemplate)).toBe(id)
 })
