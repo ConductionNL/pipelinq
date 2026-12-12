@@ -89,7 +89,8 @@ test.describe('the quote totals follow its lines', () => {
 		await dismissSupportDialog(page)
 		const main = page.locator('main')
 		await expect(main.getByText('Total excl. VAT')).toBeVisible({ timeout: 60_000 })
-		await expect(main.getByText('€180.00')).toBeVisible()
+		// The one line's own total and the subtotal are both 180.
+		await expect(main.getByText('€180.00')).toHaveCount(2)
 
 		await main.getByRole('button', { name: 'Add own line' }).click()
 		const dialog = page.getByRole('dialog').filter({ hasText: 'Create Quote line' })
