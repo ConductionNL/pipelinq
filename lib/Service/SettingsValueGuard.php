@@ -133,7 +133,7 @@ class SettingsValueGuard {
 	 *
 	 * @throws UnexpectedValueException When the IBAN is not valid.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
 	 */
 	private function refuseAnInvalidIban(array $data): void {
 		$value = trim((string)($data[self::IBAN_KEY] ?? ''));

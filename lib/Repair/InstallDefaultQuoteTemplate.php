@@ -27,7 +27,7 @@
  *
  * @link https://github.com/ConductionNL/pipelinq
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -53,7 +53,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) FleetAppId resolves filinq's services
  *  across its rename; it holds no state an injected instance could carry.
  *
- * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
  */
 class InstallDefaultQuoteTemplate implements IRepairStep {
 
@@ -94,7 +94,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function getName(): string {
 		return 'Install the default quote template in filinq (once; an edited copy is kept)';
@@ -107,7 +107,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function run(IOutput $output): void {
 		if (FleetAppId::isInstalled(appManager: $this->appManager, canonical: 'filinq') === false) {
@@ -184,7 +184,7 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	 *
 	 * @return array<string, mixed> The template data.
 	 *
-	 * @spec openspec/changes/quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-the-quote-pdf-carries-what-board-docofferte-prints-req-qpdf-001
 	 */
 	public function template(): array {
 		$path    = ($this->source ?? dirname(__DIR__, 2).'/'.self::SOURCE);
