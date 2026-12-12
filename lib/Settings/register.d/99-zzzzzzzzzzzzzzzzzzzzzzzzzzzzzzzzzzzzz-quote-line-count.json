@@ -1,17 +1,16 @@
 {
-  "_note": "product-catalog-quoting cannot-send-empty-quote: the lines of a quote are an inverse relation, so the quote itself did not hold how many it has and the send transition could not refuse an empty quote. LineRollUp now writes lineCount with the totals, and the send transition's condition (97-quotes.json) reads it. Named to merge after every earlier salesQuote fragment so its version wins: salesQuote 1.6.0 -> 1.7.0.",
+  "_note": "product-catalog-quoting cannot-send-empty-quote: the lines of a quote are an inverse relation, so the quote itself did not hold how many it has and the send transition could not refuse an empty quote. LineRollUp now writes lineCount with the totals, and the send transition's condition (97-quotes.json) reads it. Named to merge after every earlier salesQuote fragment so its version wins: salesQuote 1.6.0 -> 1.7.0. Not readOnly (1.8.0): OpenRegister refuses a readOnly property in a patch, LineRollUp's own one included, so a readOnly lineCount made every totals patch fail and the quote totals stopped following the lines.",
   "components": {
     "schemas": {
       "salesQuote": {
         "slug": "salesQuote",
-        "version": "1.7.0",
+        "version": "1.8.0",
         "properties": {
           "lineCount": {
             "type": "integer",
             "title": "Number of lines",
             "description": "How many lines the quote has, written with its totals whenever a line changes.",
-            "minimum": 0,
-            "readOnly": true
+            "minimum": 0
           }
         }
       }
