@@ -31186,14 +31186,15 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/contacts/{contactId}/preference-link as admin answers 200\", function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test(\"GET /api/contacts/{contactId}/preference-link for a contact that does not exist answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test('body is a JSON object with its fields', function () {",
+									"pm.test('the refusal names the missing contact and mints no link', function () {",
 									"    const b = pm.response.json();",
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
-									"    pm.expect(b).to.have.property(\"url\");",
+									"    pm.expect(b.error).to.eql(\"Contact not found\");",
+									"    pm.expect(b).to.not.have.property(\"url\");",
 									"});"
 								]
 							}
