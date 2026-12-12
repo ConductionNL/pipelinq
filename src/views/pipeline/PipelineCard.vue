@@ -69,7 +69,7 @@
 		<!-- Board look (PqPipeline): the value, the chance in the stage's tint,
 		     and under a rule the days in the stage and the owner's initials. -->
 		<template v-if="boardLook">
-			<span v-if="item.value" class="pipeline-card__value">{{ formatCurrency(item.value) }}</span>
+			<span v-if="item.value" class="pipeline-card__value">{{ formatMoney(item.value) }}</span>
 			<span
 				v-if="chance !== null"
 				class="pipeline-card__chance"
@@ -158,8 +158,8 @@ import AssigneePickerDialog from '../../dialogs/AssigneePickerDialog.vue'
 import PriorityPickerDialog from '../../dialogs/PriorityPickerDialog.vue'
 import StagePickerDialog from '../../dialogs/StagePickerDialog.vue'
 import {
-	formatCurrency,
 	formatDate as formatLocaleDate,
+	formatMoney,
 	formatNumber,
 } from '../../services/localeUtils.js'
 import {
@@ -527,7 +527,7 @@ export default {
 	},
 
 	methods: {
-		formatCurrency,
+		formatMoney,
 		formatNumber,
 
 		/**
