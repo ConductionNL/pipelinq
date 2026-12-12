@@ -138,4 +138,46 @@ class ProspectDiscoveryServiceTail2Test extends TestCase {
 		$this->assertSame(1, $second['total']);
 		$this->assertSame([['name' => 'B', 'score' => 50]], $second['prospects']);
 	}
+
+	/**
+	 * With the real APCu extension the scored list is stored for the
+	 * configured lifetime and the next call is served from it. The two tests
+	 * above cover a process without APCu and one with a stand-in; this one
+	 * the loaded extension.
+	 *
+	 * @return void
+	 */
+	public function testWithRealApcuTheSecondCallIsServedFromTheCache(): void {
+		if (extension_loaded('apcu') === false || apcu_enabled() === false) {
+			$this->markTestSkipped('The APCu extension is not loaded or not enabled for the CLI.');
+		}
+
+		apcu_delete('pipelinq_prospects_v2_h1');
+		try {
+			$service = $this->service();
+			$this->sources->expects($this->once())->method('fetch')->willReturn([['name' => 'A'], ['name' => 'B']]);
+			$this->ranking->method('rank')->willReturn([['name' => 'A', 'score' => 90], ['name' => 'B', 'score' => 50]]);
+			$this->ranking->expects($this->once())->method('withoutClients')
+				->willReturn([['name' => 'B', 'score' => 50]]);
+			$this->settings->expects($this->once())->method('getIntValue')
+				->with('prospect_discovery.cache_ttl_seconds', 3600)
+				->willReturn(120);
+
+			$this->assertSame(2, $service->discover()['total']);
+			$this->assertSame(2, apcu_fetch('pipelinq_prospects_v2_h1')['total']);
+
+			$second = $service->discover();
+			$this->assertSame([['name' => 'B', 'score' => 50]], $second['prospects']);
+
+
+			// A stored value that is not a list is no cache hit: the profile is searched again.
+			apcu_store('pipelinq_prospects_v2_h1', 'not a list');
+			$fresh = $this->service();
+			$this->sources->expects($this->once())->method('fetch')->willReturn([['name' => 'C']]);
+			$this->ranking->method('rank')->willReturn([['name' => 'C', 'score' => 70]]);
+			$this->assertSame([['name' => 'C', 'score' => 70]], $fresh->discover()['prospects']);
+		} finally {
+			apcu_delete('pipelinq_prospects_v2_h1');
+		}
+	}
 }
