@@ -258,34 +258,23 @@ test('the ticket list paginates and page 2 shows different rows', async ({
 })
 
 /*
- * Backend/API/service/V1 scenarios excluded:
+ * Backend/API/service/V1 scenarios excluded (the list and detail scenarios
+ * that a browser can drive live in request-list-filters.spec.ts and
+ * request-detail-lifecycle.spec.ts):
  * @e2e exclude create-a-request-linked-to-a-client — requires existing client seed data
  * @e2e exclude create-a-request-with-all-optional-fields — requires seed data
  * @e2e exclude update-request-fields — requires existing request record
  * @e2e exclude delete-a-request — requires existing request record
  * @e2e exclude delete-a-converted-request-is-blocked — backend referential integrity; covered by PHPUnit
- * @e2e exclude valid-transition-from-new-to-in_progress — backend state machine; covered by PHPUnit
- * @e2e exclude valid-transition-from-in_progress-to-completed — backend state machine; covered by PHPUnit
- * @e2e exclude valid-transition-from-in_progress-to-rejected — backend state machine; covered by PHPUnit
  * @e2e exclude invalid-transition-new-to-converted — backend state machine; covered by PHPUnit
- * @e2e exclude invalid-transition-from-terminal-status — backend state machine; covered by PHPUnit
  * @e2e exclude quick-status-change-from-list-view — requires existing request data
- * @e2e exclude filter-by-status — requires test data
- * @e2e exclude filter-by-priority — requires test data
- * @e2e exclude filter-by-assignee — requires test data
- * @e2e exclude filter-by-channel — requires test data
- * @e2e exclude combine-multiple-filters — requires test data
- * @e2e exclude search-requests-by-keyword — requires test data
  * @e2e exclude sort-by-column — requires test data
  * @e2e exclude pagination — requires sufficient test data
- * @e2e exclude view-request-core-information — requires existing request record
  * @e2e exclude view-request-with-linked-client — requires linked data
  * @e2e exclude view-request-pipeline-position — requires pipeline with request
  * @e2e exclude navigate-from-detail-to-related-entities — requires existing data
  * @e2e exclude assign-a-request-to-a-user — requires Nextcloud users and data
  * @e2e exclude reassign-a-request — requires existing assignment
- * @e2e exclude unassign-a-request — requires existing assignment
- * @e2e exclude change-priority — requires existing request
  * @e2e exclude channel-dropdown-uses-admin-configured-values — requires admin-configured channels
  * @e2e exclude set-category-during-creation — requires category configuration
  * @e2e exclude filter-requests-by-category — requires categorized test data
@@ -322,9 +311,6 @@ test('the ticket list paginates and page 2 shows different rows', async ({
  * @e2e exclude average-handling-time-kpi — analytics; V1 feature
  * @e2e exclude assignment-workload-distribution — analytics; V1 feature
  * @e2e exclude prometheus-metrics-for-requests — covered by prometheus-metrics spec exclusion
- * @e2e exclude faceted-filter-counts — requires test data
- * @e2e exclude facet-selection-narrows-results-and-updates-counts — requires test data
- * @e2e exclude full-text-search-combined-with-facets — requires test data
  * @e2e exclude clear-all-filters — requires active filters
  * @e2e exclude field-mapping-during-conversion — Procest integration; covered by PHPUnit
  * @e2e exclude conversion-pre-check-dialog — requires Procest integration
