@@ -89,7 +89,7 @@ test.describe('the quote totals follow its lines', () => {
 		await dismissSupportDialog(page)
 		const main = page.locator('main')
 		await expect(main.getByText('Total excl. VAT')).toBeVisible({ timeout: 60_000 })
-		await expect(main.getByText('€180.00')).toBeVisible()
+		await expect(main.getByRole('definition').filter({ hasText: '€180.00' })).toBeVisible()
 
 		await main.getByRole('button', { name: 'Add own line' }).click()
 		const dialog = page.getByRole('dialog').filter({ hasText: 'Create Quote line' })
@@ -110,11 +110,11 @@ test.describe('the quote totals follow its lines', () => {
 		}
 
 		await page.reload()
-		await expect(main.getByText(`Kabel ${RUN}`)).toBeVisible({ timeout: 60_000 })
+		await expect(main.getByRole('row').filter({ hasText: `Kabel ${RUN}` })).toBeVisible({ timeout: 60_000 })
 		await expect(main.getByText('Total excl. VAT')).toBeVisible()
-		await expect(main.getByText('€200.00')).toBeVisible()
+		await expect(main.getByRole('definition').filter({ hasText: '€200.00' })).toBeVisible()
 		await expect(main.getByText('VAT 9%')).toBeVisible()
-		await expect(main.getByText('€18.00')).toBeVisible()
-		await expect(main.getByText('€218.00')).toBeVisible()
+		await expect(main.getByRole('definition').filter({ hasText: '€18.00' })).toBeVisible()
+		await expect(main.getByRole('definition').filter({ hasText: '€218.00' })).toBeVisible()
 	})
 })
