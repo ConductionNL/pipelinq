@@ -196,7 +196,10 @@ class ProductCatalogController extends Controller {
 	 * The product a price is resolved for.
 	 *
 	 * A POS operator's product object is priced as sent (the till's
-	 * catalogue). For anyone else the product is the stored one, read by id
+	 * catalogue). A POS operator who sends only a productId (the quote and
+	 * lead line tables do) gets the stored product like anyone else: pricing
+	 * the empty object answered unit price 0 for every catalogue line.
+	 * For anyone else the product is the stored one, read by id
 	 * with the caller's rights: no id is a 403 (only the till prices an
 	 * object it sends), an id the caller cannot read is a 404.
 	 *
@@ -208,11 +211,16 @@ class ProductCatalogController extends Controller {
 	 */
 	private function productToPrice(string $uid): array|JSONResponse {
 		$product = (array)$this->request->getParam('product', []);
-		if ($this->policy->isPosUser(userId: $uid) === true) {
+		$isPos   = $this->policy->isPosUser(userId: $uid);
+		if ($isPos === true && $product !== []) {
 			return $product;
 		}
 
 		$productId = $this->productIdOf(product: $product);
+		if ($productId === '' && $isPos === true) {
+			return $product;
+		}
+
 		if ($productId === '') {
 			return new JSONResponse(
 				['error' => $this->l10n->t('POS access is required for the product catalogue')],
