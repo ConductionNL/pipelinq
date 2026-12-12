@@ -747,7 +747,6 @@ Organizations MUST be able to maintain multiple active pipelines simultaneously,
 - AND stage names, probabilities, and colors MUST be independently configurable per pipeline
 
 #### Scenario: Cross-pipeline lead overview
-@e2e exclude requires multi-pipeline seed data
 
 - GIVEN 15 leads on "Government Sales" and 30 leads on "Commercial Sales"
 - WHEN a manager navigates to the lead list view (not the kanban)
