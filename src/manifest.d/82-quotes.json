@@ -344,6 +344,12 @@
 							],
 							"allowCreate": true,
 							"allowEdit": true,
+							"editableWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "draft"
+							},
+							"lockedNote": "This quote is sent and cannot be edited. Create a new version to make changes.",
 							"addLabel": "Add product",
 							"limit": 50,
 							"emptyText": "No lines yet. Add a product from the catalogue or a line of your own.",
