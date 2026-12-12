@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use Psr\Container\ContainerInterface;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
+use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -77,7 +80,7 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 		);
 
 		$this->listener = new PosTransactionCompletedListener(
-			loyaltyEngineService: $this->engine,
+			container: new FakeContainer(services: [LoyaltyEngineServiceInterface::class => $this->engine]),
 			schemaMapService: $this->schemaMap,
 			appConfig: $config,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -125,6 +128,29 @@ class PosTransactionCompletedListenerGuardsTest extends TestCase {
 
 		$this->listener->handle(event: new ObjectCreatedEvent(object: $this->transaction(schema: null)));
 	}//end testAnObjectWithoutASchemaAwardsNothing()
+
+	/**
+	 * The loyalty engine is not even built for an object that is no POS
+	 * transaction: the listener runs on every save of every app.
+	 *
+	 * @return void
+	 */
+	public function testTheEngineIsOnlyBuiltForATransaction(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'posTransaction_schema' ? 's-pos' : $default)
+		);
+		$listener = new PosTransactionCompletedListener(
+			container: $container,
+			schemaMapService: $this->schemaMap,
+			appConfig: $config,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		);
+
+		$listener->handle(event: new ObjectCreatedEvent(object: $this->transaction(schema: 's-client')));
+	}//end testTheEngineIsOnlyBuiltForATransaction()
 
 	/**
 	 * The configured transaction schema identifies a transaction the map does not know.
