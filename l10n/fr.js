@@ -2573,7 +2573,21 @@ OC.L10N.register(
         "The estimation scales could not be loaded.": "Les échelles d'estimation n'ont pas pu être chargées.",
         "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Un seul ensemble est actif par portée. Désactivez d’abord {active} pour activer {set} pour {scope}.",
-        "the active set": "l'ensemble actif"
+        "the active set": "l'ensemble actif",
+        "No attempts logged yet.": "Aucune tentative enregistrée pour l'instant.",
+        "Choose a reason for the refund": "Choisissez un motif pour le remboursement",
+        "Call back on {subject.callbackPhoneNumber}": "Rappeler au {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Heure de rappel souhaitée : {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Trois tentatives sans réponse. Envisagez de terminer cette tâche avec le résultat.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Aucun rappel ni suivi pour l'instant. Ajoutez-en un pour planifier la prochaine étape de cette demande.",
+        "Reassign to a colleague": "Réattribuer à un collègue",
+        "Back to a group": "Renvoyer à un groupe",
+        "Task reassigned.": "Tâche réattribuée.",
+        "Colleague": "Collègue",
+        "Group": "Groupe",
+        "Deadline: %s": "Échéance : %s",
+        "Result: %s": "Résultat : %s",
+        "Client: %s": "Client : %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

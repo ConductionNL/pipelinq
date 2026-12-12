@@ -913,7 +913,6 @@ The appointments list MUST be titled Appointments and MUST show a count line, th
 The appointment page MUST show Confirm deposit, Mark completed, Mark no-show, Reschedule and Cancel as a row of buttons under the title, each disabled while it does not apply to the booking. Send reminder MUST be on the When and where card, beside the reminder line, when a reminder can be sent.
 
 #### Scenario: A finished booking keeps the row
-@e2e exclude Component behaviour of BookingHeaderActions; the time-window rules are the ones the booking endpoints enforce.
 - **GIVEN** a booking whose status is completed
 - **WHEN** an employee opens it
 - **THEN** the five status actions MUST be shown and disabled

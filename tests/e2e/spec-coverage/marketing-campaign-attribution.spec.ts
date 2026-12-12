@@ -356,7 +356,7 @@ test.describe('Campaign performance without a portal', () => {
 })
 
 test.describe('Search queries page', () => {
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#empty-state-without-data
+	// @e2e marketing-campaign-attribution::empty-state-without-data
 	test('renders its empty state when nothing has been imported', async ({
 		page,
 	}) => {

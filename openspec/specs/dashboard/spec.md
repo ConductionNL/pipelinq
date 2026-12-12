@@ -25,21 +25,18 @@ The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with 
 The dashboard MUST display a row of four KPI summary cards at the top of the page using `CnStatsBlock` components, providing headline metrics at a glance. Each card MUST suppress its title bar (`showTitle: false`) and render in horizontal orientation.
 
 #### Scenario: Display open leads count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Leads" KPI card MUST display the count of leads whose `stage` name does NOT appear in any pipeline stage where `isClosed = true`
 - AND the card MUST use the `TrendingUp` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Leads view filtered by `status=open`
 
 #### Scenario: Display open requests count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Requests" KPI card MUST display the count of requests with `status` equal to `new` or `in_progress`
 - AND the card MUST use the `FileDocument` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Requests view filtered by `status=open`
 
 #### Scenario: Display pipeline total value
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Pipeline Value" KPI card MUST display the sum of `value` for all leads in non-closed stages
 - AND the value MUST be formatted as EUR currency with Dutch locale (e.g., "EUR 125.200")
@@ -47,7 +44,6 @@ The dashboard MUST display a row of four KPI summary cards at the top of the pag
 - AND clicking the card MUST navigate to the Pipeline view
 
 #### Scenario: Display overdue items count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Overdue" KPI card MUST display the combined count of:
   - Leads in non-closed stages with `expectedCloseDate` in the past
@@ -68,7 +64,6 @@ The dashboard MUST display a row of four KPI summary cards at the top of the pag
 The dashboard MUST display a horizontal bar chart showing the distribution of requests across status values.
 
 #### Scenario: Render status distribution bars
-@e2e exclude chart data depends on OR API
 - GIVEN requests exist in the system
 - WHEN the user views the "Requests by Status" widget
 - THEN a horizontal bar chart MUST render one row per status that has at least one request
@@ -88,7 +83,6 @@ The dashboard MUST display a horizontal bar chart showing the distribution of re
 The dashboard MUST display a "My Work" widget showing items assigned to the current user, sorted by urgency.
 
 #### Scenario: Display assigned items
-@e2e exclude depends on test data
 - GIVEN leads and/or requests are assigned to the current user
 - WHEN the user views the "My Work" widget
 - THEN the widget MUST display up to 5 items (leads and requests combined)
@@ -103,7 +97,6 @@ The dashboard MUST display a "My Work" widget showing items assigned to the curr
 - AND the due date MUST be displayed in red with bold font weight
 
 #### Scenario: View all link for overflow
-@e2e exclude depends on data volume
 - GIVEN the user has more than 5 assigned items
 - WHEN the user views the "My Work" widget
 - THEN a "View all ({count})" link MUST appear below the list
@@ -134,7 +127,6 @@ The dashboard MUST display a "Client Overview" widget showing the most recent cl
 - AND clicking it MUST navigate to the `ClientList` view
 
 #### Scenario: No clients exist
-@e2e exclude depends on clean data state
 - GIVEN no clients exist in the system
 - WHEN the user views the "Client Overview" widget
 - THEN the widget MUST display the message "No clients yet"
@@ -146,7 +138,6 @@ The dashboard MUST display a "Client Overview" widget showing the most recent cl
 The dashboard MUST display a "Top Products by Pipeline Value" widget showing the top products by aggregated pipeline revenue from `LeadProduct` line items.
 
 #### Scenario: Revenue by product display
-@e2e exclude depends on OR product data
 - GIVEN leads exist with `LeadProduct` line items linked to products
 - WHEN the user views the dashboard
 - THEN a "Top Products" widget MUST display the top 3 products ranked by total pipeline value (sum of `total` from line items)
@@ -154,7 +145,6 @@ The dashboard MUST display a "Top Products by Pipeline Value" widget showing the
 - AND products with higher total value MUST appear first
 
 #### Scenario: No products in pipeline
-@e2e exclude depends on data state
 - GIVEN no leads have `LeadProduct` line items, or `leadProduct`/`product` schemas are not configured
 - WHEN the user views the dashboard
 - THEN the "Top Products" widget MUST display "No product data yet"

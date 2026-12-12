@@ -11791,6 +11791,18 @@
         "Lead deleted.": "Lead deleted.",
         "Could not delete this lead.": "Could not delete this lead.",
         "This lead is marked as Won. Are you sure you want to delete it?": "This lead is marked as Won. Are you sure you want to delete it?",
-        "The forecast category could not be saved.": "The forecast category could not be saved."
+        "The forecast category could not be saved.": "The forecast category could not be saved.",
+        "No attempts logged yet.": "No attempts logged yet.",
+        "Choose a reason for the refund": "Choose a reason for the refund",
+        "Call back on {subject.callbackPhoneNumber}": "Call back on {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Preferred time to call: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Three attempts without an answer. Consider finishing this task with the result.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "No callbacks or follow-ups yet. Add one to plan the next step on this request.",
+        "Reassign to a colleague": "Reassign to a colleague",
+        "Back to a group": "Back to a group",
+        "Task reassigned.": "Task reassigned.",
+        "Deadline: %s": "Deadline: %s",
+        "Result: %s": "Result: %s",
+        "Client: %s": "Client: %s"
     }
 }

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Pipelinq\Service\ReceiptService
  * @uses   \OCA\Pipelinq\Service\ReceiptLayout
  * @uses   \OCA\Pipelinq\Service\ReceiptLines
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
 final class ReceiptServiceTail2Test extends TestCase {
 

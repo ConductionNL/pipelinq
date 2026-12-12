@@ -83,6 +83,23 @@ class ForecastService implements ForecastServiceInterface {
 	}//end computeRollUp()
 
 	/**
+	 * Apply the scope's latest commit and best-case overrides to presented figures.
+	 *
+	 * The figures keep `original_commit` / `original_best_case`; the override id and
+	 * reason are filled in only when an override exists.
+	 *
+	 * @param array<string, mixed> $figures The figures, with commit and best_case.
+	 * @param array{owner_id: string, period_id: string, level: string} $scope The owner, fiscal period and hierarchy level.
+	 *
+	 * @return array<string, mixed> The figures with the overrides applied.
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-02
+	 */
+	public function applyOverrides(array $figures, array $scope): array {
+		return $this->withOverrides(rollUp: $figures, scope: $scope);
+	}//end applyOverrides()
+
+	/**
 	 * The override-applied roll-up of one owner, period and level.
 	 *
 	 * @param array{owner_id: string, period_id: string, level: string} $scope The owner, fiscal period and hierarchy level.

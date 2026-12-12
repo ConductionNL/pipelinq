@@ -473,6 +473,32 @@ test.describe('lead management', () => {
 	})
 
 	/*
+	 * @e2e lead-management::39-lead-without-value
+	 */
+	test('a lead saved without a value stores none and its value cell stays empty', async ({ page }) => {
+		const title = `${RUN} No value yet`
+		const dialog = await openNewLead(page)
+		await dialog.getByLabel('Title').fill(title)
+		await dialog.getByTestId('lead-create-save').click()
+		await expect(dialog).toBeHidden({ timeout: 20_000 })
+
+		const lead = await findLead(title)
+		expect(lead, 'the lead was stored').toBeTruthy()
+		// Absent or null, never 0: an unknown value is not a deal worth nothing.
+		expect(lead!.value ?? null).toBeNull()
+
+		await openLeadList(page, title)
+		const line = row(page, title)
+		await expect(line).toHaveCount(1, { timeout: 20_000 })
+		const headers = await page.getByRole('columnheader').allInnerTexts()
+		const valueAt = headers.findIndex((h) => /^\s*Value/.test(h))
+		expect(valueAt, 'the list has a Value column').toBeGreaterThanOrEqual(0)
+		const cell = line.getByRole('cell').nth(valueAt)
+		await expect(cell).toHaveText(/^\s*(—|-|–)?\s*$/)
+		await expect(line).not.toContainText('€0')
+	})
+
+	/*
 	 * @e2e lead-management::22-view-lead-detail-pipeline-progress-indicator
 	 */
 	test('the stage bars mark the stages done, the current one, and those still to come', async ({ page }) => {

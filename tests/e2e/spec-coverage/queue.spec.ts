@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Gate-19 behavioral e2e coverage for the Queue page (/queue).
- * Maps to openspec/specs/retire-queue-concept/spec.md.
+ * Maps to openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md.
  *
  * The queue is a FILTER, not a collection, so the assertions here are about the
  * filter holding: every row unassigned, and the row count strictly below the
@@ -197,17 +197,23 @@ test('Queue: the Complaints tab narrows the queue to complaints', async ({ page 
 })
 
 // @e2e retire-queue-concept::an-empty-queue-says-so
-test('Queue: a queue with nothing in it renders the empty state, not a bare table', async ({
+test('Queue: an empty result renders the empty state, not a bare table', async ({
 	page,
 }) => {
-	// Every open ticket on a shared instance cannot be assigned for a test, so
-	// the queue is made empty by a search no ticket matches: the same list,
-	// with no row in it.
-	await openApp(page)
-	await searchQueue(page, `${MARK}-nothing-matches`)
+	// Drive the filter to a slice that cannot match: the page must answer with its
+	// empty state rather than an empty table body or a blank region.
+	await page.goto('/apps/pipelinq/queue?ticketType=__none__')
+	await expect(page.locator('[data-testid="cn-app-root"]')).toBeVisible({
+		timeout: 15000,
+	})
+
 	const content = page.locator('#content-vue')
-	await expect(content.locator('.cn-index-page__empty').first()).toBeVisible({ timeout: 30000 })
-	await expect(content.locator('[data-testid="cn-object-row"]')).toHaveCount(0)
+	// The empty state itself, not "a row or the empty state": a page that
+	// dropped the filter would draw rows here and must fail.
+	await expect(content.locator('.cn-index-page__empty').first()).toBeVisible({
+		timeout: 15000,
+	})
+	await expect(content.locator('table tbody tr')).toHaveCount(0)
 })
 
 // @e2e openspec/specs/kcc-werkplek/spec.md#the-werkplek-shows-the-agents-own-work-only

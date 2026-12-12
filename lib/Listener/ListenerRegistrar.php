@@ -127,6 +127,12 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LeadStageProbabilityListener::class);
 		// A lead moved to another stage takes the status that stage stands for (lead-management 33-36).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LeadStageStatusListener::class);
+		// A task that is claimed becomes the claimer's and leaves the team inbox (callback-management, Claim group task).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TaskClaimAssigneeListener::class);
+		// A task planned for a colleague tells them, with deadline and client (callback-management, Notification on task assignment).
+		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TaskAssignedListener::class);
+		// A reopened task gets a new deadline and a 'heropend' attempt (callback-management, Reopen a completed task).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TaskReopenListener::class);
 		// Two variants of one product never share their values or their code,
 		// from any screen (specify-capability-rows 29.1).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ProductVariantGuard::class);

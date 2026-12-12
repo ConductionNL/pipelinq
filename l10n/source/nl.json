@@ -11792,6 +11792,18 @@
         "Lead deleted.": "Lead verwijderd.",
         "Could not delete this lead.": "Deze lead kon niet worden verwijderd.",
         "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?",
-        "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen."
+        "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen.",
+        "No attempts logged yet.": "Nog geen pogingen vastgelegd.",
+        "Choose a reason for the refund": "Kies een reden voor de retour",
+        "Call back on {subject.callbackPhoneNumber}": "Terugbellen op {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Voorkeurstijd om te bellen: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Drie pogingen zonder antwoord. Overweeg deze taak af te ronden met het resultaat.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Nog geen terugbelverzoeken of vervolgtaken. Voeg er een toe om de volgende stap voor deze vraag te plannen.",
+        "Reassign to a colleague": "Toewijzen aan een collega",
+        "Back to a group": "Terug naar een groep",
+        "Task reassigned.": "Taak opnieuw toegewezen.",
+        "Deadline: %s": "Uiterlijk: %s",
+        "Result: %s": "Resultaat: %s",
+        "Client: %s": "Klant: %s"
     }
 }

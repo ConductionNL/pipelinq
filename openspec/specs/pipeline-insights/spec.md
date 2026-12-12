@@ -33,7 +33,6 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND entities without a totalsProperty (e.g., requests) MUST contribute EUR 0
 
 #### Scenario: List view shows value column
-@e2e exclude requires pipeline with stages and lead data
 - GIVEN the pipeline is in list view mode
 - THEN the Value column MUST be present and show individual item values
 - AND leads without a value MUST show an em-dash
@@ -52,14 +51,12 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 Leads that have not been modified for 14 or more days MUST be visually flagged as stale.
 
 #### Scenario: Stale badge on kanban card
-@e2e exclude requires stale lead data
 - GIVEN a lead's `_dateModified` is 14 or more days ago
 - WHEN the kanban board is displayed
 - THEN the lead card MUST show a "Stale" badge with an amber/orange color
 - AND the badge text MUST be "Stale"
 
 #### Scenario: Stale badge in list view
-@e2e exclude requires stale lead data
 - GIVEN a lead is stale (14+ days since modification)
 - WHEN the list view is displayed
 - THEN the lead row MUST show a "Stale" badge inline with the title
@@ -85,7 +82,6 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 Pipeline cards MUST show how many days the item has been in its current stage (approximated by days since last modification).
 
 #### Scenario: Days-in-stage badge on kanban card
-@e2e exclude requires leads with stage history
 - GIVEN an item is on the pipeline board
 - WHEN the card is displayed
 - THEN a days indicator MUST show using the format:
@@ -94,13 +90,11 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
   - Modified N days ago: "Nd"
 
 #### Scenario: Aging in list view
-@e2e exclude requires leads with stage history
 - GIVEN the pipeline is in list view mode
 - THEN an "Age" column MUST be present showing days since modification
 - AND the column MUST be sortable
 
 #### Scenario: Aging color coding
-@e2e exclude requires controlled aging data
 - GIVEN an item has been in stage for 7+ days
 - THEN the aging indicator MUST use the `aging-warning` class (amber styling)
 - AND items in stage for 14+ days MUST use the `aging-alert` class (red styling)
@@ -118,14 +112,12 @@ Pipeline cards MUST show how many days the item has been in its current stage (a
 Overdue items MUST be visually prominent across all views.
 
 #### Scenario: Overdue card styling on kanban board
-@e2e exclude requires overdue items
 - GIVEN a lead's `expectedCloseDate` has passed, or a request's `requestedAt` is more than 30 days ago
 - WHEN the item is displayed on the kanban board
 - THEN the card MUST have a red left border (via `pipeline-card--overdue` class)
 - AND the date MUST be shown in red (via `card-date--overdue` class)
 
 #### Scenario: Overdue highlighting in list view
-@e2e exclude requires overdue items
 - GIVEN an item is overdue in list view
 - THEN the row MUST have a subtle red background tint (via `list-row--overdue` class)
 - AND the due date cell MUST be shown in red text (via `overdue-date` class)
@@ -269,7 +261,6 @@ The system MUST provide dashboard widgets for pipeline performance metrics.
 The pipeline view MUST provide access to a chronological activity feed showing all pipeline-related actions.
 
 #### Scenario: Recent pipeline activity
-@e2e exclude requires activity data
 - GIVEN the pipeline board view
 - WHEN the user opens the pipeline sidebar or activity tab
 - THEN a chronological list of recent pipeline activities MUST be displayed:
@@ -280,14 +271,12 @@ The pipeline view MUST provide access to a chronological activity feed showing a
 - AND each activity MUST show: timestamp, user, action description
 
 #### Scenario: Stage change history for a lead
-@e2e exclude requires lead with stage history
 - GIVEN a lead has moved through stages: Prospect -> Qualified -> Proposal -> Qualified (moved back)
 - WHEN the user views the lead's activity in the sidebar
 - THEN all stage transitions MUST be visible in chronological order
 - AND moving backwards MUST be clearly indicated
 
 #### Scenario: Activity filtering by entity type
-@e2e exclude requires activity data
 - GIVEN the pipeline shows both leads and requests
 - WHEN the user views the activity feed
 - THEN the user MUST be able to filter activities by entity type (lead, request, all)

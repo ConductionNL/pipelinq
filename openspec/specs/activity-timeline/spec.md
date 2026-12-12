@@ -12,8 +12,6 @@ retrofit_extensions:
 
 ## Purpose
 
-@e2e exclude backend service — activity entries are created by PHP event listeners and stored as OR objects; covered by PHPUnit
-
 Provide a chronological activity feed per contact, organization, and pipeline item in Pipelinq. All interactions -- status changes, notes, emails, calls, document uploads, field changes, and linked case events -- appear in one unified timeline. This gives the complete "klantbeeld" (customer view) that relationship managers need to understand the full history of any entity at a glance.
 
 Activity timelines are the single most requested CRM feature and are implemented in nearly all modern CRM platforms -- they answer "what happened with this contact?" without searching through multiple views. Common approaches include audit-log-style timelines, journal-style activity tracking, and chronological task linking.
@@ -209,17 +207,20 @@ Timeline API MUST support filtering by type, date range, and actor.
 The per-entity timeline endpoint must accept query parameters for precise filtering.
 
 #### Scenario: Filter timeline by multiple activity types
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN lead "Enterprise deal" has 30 timeline entries spanning types note, call, status_change, field_change, and assignment
 - WHEN `GET /api/timeline/{entityType}/{entityId}?types=note,call` is called
 - THEN only entries with `activityType` "note" or "call" MUST be returned
 - AND entries of other types MUST be excluded
 
 #### Scenario: Filter timeline by date range
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN contact "Piet Jansen" has timeline entries from January 2025 through March 2026
 - WHEN `GET /api/timeline/contact/{id}?from=2026-01-01&to=2026-03-31` is called
 - THEN only entries with timestamps in Q1 2026 MUST be returned
 
 #### Scenario: Filter timeline by actor
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a lead has been worked on by users "admin", "sales1", and "sales2"
 - WHEN `GET /api/timeline/lead/{id}?actor=sales1` is called
 - THEN only entries where the actor is "sales1" MUST be returned
@@ -583,6 +584,7 @@ A single per-schema query MUST issue a `findAll()` against OpenRegister with `_r
 - AND Entity entries MUST be unwrapped per the Entity rule above
 
 #### Scenario: findAll throws
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 - GIVEN OpenRegister `findAll()` throws an exception
 - WHEN `querySchema()` catches it
 - THEN the exception MUST be logged at `error` level with the schema ID and exception message

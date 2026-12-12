@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Notification;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
@@ -238,7 +239,62 @@ class Notifier implements INotifier {
 
 		$notification->setParsedSubject($parsed);
 		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+
+		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
+			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
+		}
 	}//end applyAssignmentSubject()
+
+	/**
+	 * The message of a task assigned or reassigned: its deadline and, when
+	 * it is about a client, the client's name. None when neither is known.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param IL10N                $l            The translator.
+	 * @param array<string, mixed> $params       The notification's parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	private function applyTaskAssignmentMessage(INotification $notification, IL10N $l, array $params): void {
+		$parts    = [];
+		$deadline = (string)($params['deadline'] ?? '');
+		if ($deadline !== '') {
+			$parts[] = $l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]);
+		}
+
+		$client = trim((string)($params['client'] ?? ''));
+		if ($client !== '') {
+			$parts[] = $l->t('Client: %s', [$client]);
+		}
+
+		if ($parts !== []) {
+			$notification->setParsedMessage(implode(' · ', $parts));
+		}
+	}//end applyTaskAssignmentMessage()
+
+	/**
+	 * A task deadline as the reader's language writes a date and time; the
+	 * stored text when it is not a date.
+	 *
+	 * @param IL10N  $l        The translator.
+	 * @param string $deadline The stored deadline (ISO 8601).
+	 *
+	 * @return string The deadline to show.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	private function readableDeadline(IL10N $l, string $deadline): string {
+		try {
+			// Nextcloud formats a \DateTime; anything else is read as a timestamp (0 for an object).
+			$formatted = $l->l('datetime', new \DateTime($deadline), ['width' => 'short']);
+		} catch (\Exception $e) {
+			return $deadline;
+		}
+
+		return is_string($formatted) === true ? $formatted : $deadline;
+	}//end readableDeadline()
 
 	/**
 	 * A follow-up reminder: a meeting linked to a lead starts soon, or a follow-up task falls due.
@@ -277,11 +333,21 @@ class Notifier implements INotifier {
 		if ($notification->getSubject() === 'task_completed') {
 			$notification->setParsedSubject($l->t('Task completed: %1$s (%2$s)', [$title, $params['resultText'] ?? '']));
 			$notification->setRichSubject(subject: $l->t('Task completed: {title}'), parameters: $context['richParams']);
+			// The bell shows the rich subject, so the result is the message.
+			$result = trim((string)($params['resultText'] ?? ''));
+			if ($result !== '') {
+				$notification->setParsedMessage($l->t('Result: %s', [$result]));
+			}
+
 			return;
 		}
 
 		$notification->setParsedSubject($l->t('Task expired: %1$s (deadline: %2$s)', [$title, $params['deadline'] ?? '']));
 		$notification->setRichSubject(subject: $l->t('Task expired: {title}'), parameters: $context['richParams']);
+		$deadline = (string)($params['deadline'] ?? '');
+		if ($deadline !== '') {
+			$notification->setParsedMessage($l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]));
+		}
 	}//end applyTaskSubject()
 
 	/**

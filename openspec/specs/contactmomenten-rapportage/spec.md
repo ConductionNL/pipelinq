@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — rapportage analytics dashboard not yet implemented; no UI surface to test
-
 Contactmomenten rapportage provides management dashboards, KPI monitoring, and reporting on all registered contact moments. This enables KCC managers to monitor service levels, identify bottlenecks, and optimize staffing. This is the second most demanded capability: **98% of klantinteractie-tenders** (51/52) require contact moment reporting with KPIs and SLA monitoring.
 
 **Standards**: VNG Klantinteracties (reporting on `Contactmoment` entities), Common Ground (API-based data extraction), ISO 18295 (Customer contact centres)
@@ -239,6 +237,7 @@ The system MUST support exporting report data for use in external BI tools and m
 - AND charts MUST be rendered as images in the PDF using server-side rendering
 
 #### Scenario: Scheduled report delivery
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN the KCC manager configures a weekly report to be delivered every Monday at 08:00
 - WHEN Monday 08:00 arrives
@@ -248,6 +247,7 @@ The system MUST support exporting report data for use in external BI tools and m
 - AND the report file MUST be stored in the user's Nextcloud Files under "Rapporten/Pipelinq/"
 
 #### Scenario: API-based data extraction for BI tools
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an external BI tool (e.g., Power BI, Metabase) needs access to contactmoment data
 - WHEN the BI tool queries the OpenRegister API with appropriate authentication
@@ -445,6 +445,7 @@ stub.
 - AND the browser MUST receive a file download, not a JSON error response
 
 #### Scenario: Unauthenticated request is rejected
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN no active Nextcloud session
 - WHEN a request hits the export endpoint
@@ -452,6 +453,7 @@ stub.
 - AND MUST NOT return any report data
 
 #### Scenario: Invalid date range is rejected
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an authenticated session
 - WHEN the export endpoint is called with a missing or malformed `from`/`to` pair

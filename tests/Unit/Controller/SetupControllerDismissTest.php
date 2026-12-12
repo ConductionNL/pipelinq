@@ -41,6 +41,8 @@ use Psr\Log\NullLogger;
  * `setup.dismissAction` and reads `dismissed` back from the status.
  *
  * @covers \OCA\Pipelinq\Controller\SetupController
+ * @uses \OCA\Pipelinq\Service\Iban
+ * @uses \OCA\Pipelinq\Service\SettingsValueGuard
  */
 class SetupControllerDismissTest extends TestCase {
 

@@ -197,19 +197,26 @@ const TENDER_LABELS = {
 }
 
 /**
- * Why the refund cannot be saved yet, checked in order: no lines, no
- * receipt, a quantity over the original.
+ * Why the refund cannot be saved yet, checked in order: no receipt, no
+ * lines, no reason, a quantity over the original. The receipt comes first:
+ * without one there are no lines to choose, so "choose an item" would not
+ * say what is missing (REQ-REF-002 scenario 5). The reason is required by
+ * the posRefund schema; without this check the save failed with a bare
+ * "Failed to save refund."
  *
  * @param {Array<object>} selected The selected lines.
  * @param {object} refund The refund being made.
  * @return {(string|null)} The message, or null when it can be saved.
  */
 function refundRefusal(selected, refund) {
+	if (!refund.originalTransaction) {
+		return t('pipelinq', 'Original receipt is required')
+	}
 	if (selected.length === 0) {
 		return t('pipelinq', 'Select at least one item to return')
 	}
-	if (!refund.originalTransaction) {
-		return t('pipelinq', 'Original receipt is required')
+	if (!refund.refundReason) {
+		return t('pipelinq', 'Choose a reason for the refund')
 	}
 	if (selected.some((c) => c.valid === false)) {
 		return t('pipelinq', 'Returned quantity may not exceed the original quantity')

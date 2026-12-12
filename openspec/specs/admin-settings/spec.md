@@ -246,7 +246,6 @@ The admin settings page MUST provide a button to re-run the register configurati
 The admin settings MUST provide full CRUD operations for pipelines. Pipelines are stored as OpenRegister objects with schema `pipeline`. Stages are stored as a JSON array within each pipeline object (`pipeline.stages[]`), not as separate OpenRegister objects.
 
 #### Scenario: List all pipelines
-@e2e exclude requires existing pipeline data
 - GIVEN the system has 2 pipelines: "Sales Pipeline" (default, 7 stages) and "Service Pipeline" (5 stages)
 - WHEN the admin views the Pipelines section
 - THEN the `PipelineManager` component MUST fetch pipelines via `objectStore.fetchCollection('pipeline', { _limit: 100 })`
@@ -274,14 +273,12 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the stages section MUST show "No stages yet. Add at least one stage."
 
 #### Scenario: Edit pipeline title and properties
-@e2e exclude requires existing pipeline
 - GIVEN an existing pipeline "Sales Pipeline"
 - WHEN the admin clicks the Edit button, changes the title to "B2B Sales Pipeline", and saves
 - THEN the pipeline MUST be updated via `objectStore.saveObject('pipeline', pipelineData)`
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
-@e2e exclude requires existing pipeline
 - GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
@@ -312,13 +309,11 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 The admin settings MUST provide CRUD operations for stages within each pipeline via the `PipelineForm` component. Stages are stored as a JSON array on the pipeline object, each with: `name`, `order`, `probability`, `isClosed`, `isWon`, and `color`.
 
 #### Scenario: List stages for a pipeline
-@e2e exclude requires existing pipeline with stages
 - GIVEN the admin is editing "Sales Pipeline" in the PipelineForm
 - THEN the form MUST list all stages sorted by their `order` field (via `sortedStages` computed)
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
 
 #### Scenario: Add a new stage
-@e2e exclude requires existing pipeline; creates side-effect data
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add stage"
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
@@ -337,14 +332,12 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND the `order` field of all stages MUST be recalculated to sequential integers (0, 1, 2, ...)
 
 #### Scenario: Reorder stages via up/down buttons
-@e2e exclude requires existing stages
 - GIVEN stages in order: New (0), Contacted (1), Qualified (2)
 - WHEN the admin clicks the "up" button on "Qualified"
 - THEN the `moveStage(stage, -1)` method MUST swap the `order` values of "Qualified" and "Contacted"
 - AND the stage list MUST re-sort to: New (0), Qualified (1), Contacted (2)
 
 #### Scenario: Delete a stage
-@e2e exclude requires existing stage
 - GIVEN a pipeline with stages: New (0), Contacted (1), Qualified (2)
 - WHEN the admin deletes "Contacted"
 - THEN the stage MUST be removed from the `form.stages` array
@@ -374,20 +367,17 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 The PipelineForm MUST allow administrators to configure property mappings that define which schemas participate in the pipeline and how objects are placed into columns.
 
 #### Scenario: Add a property mapping
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add mapping"
 - THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
 
 #### Scenario: Configure multiple schema mappings
-@e2e exclude requires existing pipelines
 - GIVEN a pipeline with mappings for "lead" (column: "stage", totals: "value") and "request" (column: "stage", totals: null)
 - WHEN the pipeline is saved
 - THEN the `propertyMappings` array MUST be serialized as part of the pipeline object
 - AND the pipeline card in the list view MUST display schema slugs from the mappings as the entity type badge
 
 #### Scenario: Remove a property mapping
-@e2e exclude requires existing mapping
 - GIVEN a pipeline with 2 property mappings
 - WHEN the admin clicks the delete button on one mapping
 - THEN the mapping MUST be removed from the `propertyMappings` array
@@ -399,14 +389,12 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 The admin settings MUST allow selecting one pipeline as the default. The default pipeline is used when creating new leads or requests that are not explicitly assigned to a pipeline.
 
 #### Scenario: Set default pipeline
-@e2e exclude requires existing pipelines
 - GIVEN pipelines "Sales Pipeline" (default) and "Service Pipeline" exist
 - WHEN the admin edits "Service Pipeline" and sets `isDefault=true`
 - THEN `PipelineManager.onSave()` MUST iterate all other pipelines that have `isDefault=true` and save them with `isDefault: false` via `objectStore.saveObject()`
 - AND only one pipeline MUST have `isDefault = true` at any time
 
 #### Scenario: Default pipeline indicator
-@e2e exclude requires default pipeline data
 - GIVEN "Sales Pipeline" is the default
 - WHEN the admin views the pipeline list
 - THEN "Sales Pipeline" MUST display a yellow star icon (`<Star>` with class `default-star`, color `var(--color-warning)`)
@@ -431,14 +419,12 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 The PipelineForm MUST allow associating a pipeline with a saved view to define which schemas are displayed in the pipeline board.
 
 #### Scenario: Select a view for a pipeline
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - THEN a "View" dropdown (NcSelect) MUST be displayed, populated from `getViews()` (via `viewService.js`)
 - AND the dropdown MUST be clearable (optional association)
 - AND selecting a view MUST set `form.viewId` on the pipeline
 
 #### Scenario: Totals label configuration
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - THEN a "Totals label" text field MUST be displayed with placeholder "e.g. EUR, hours, items"
 - AND the help text MUST explain: "Label shown next to column totals. Leave empty to hide totals."
@@ -455,14 +441,12 @@ The admin settings MUST allow customizing the list of available lead source valu
 - THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
 
 #### Scenario: List lead sources
-@e2e exclude requires existing sources
 - GIVEN the admin views the Lead Sources section
 - THEN the `TagManager` component MUST render with title "Lead Sources" and add label "+ Add Source"
 - AND tags MUST be fetched via `leadSourcesStore.fetchSources()` on mount
 - AND each source MUST display as a chip/pill with inline remove button (x)
 
 #### Scenario: Add a custom source
-@e2e exclude requires form interaction; creates side-effect data
 - GIVEN the admin clicks "+ Add Source"
 - WHEN the inline input appears and they type "Trade Show" and press Enter
 - THEN `leadSourcesStore.addSource('Trade Show')` MUST be called
@@ -476,7 +460,6 @@ The admin settings MUST allow customizing the list of available lead source valu
 - AND upon confirmation, `leadSourcesStore.removeSource(id)` MUST be called
 
 #### Scenario: Rename a source via double-click
-@e2e exclude requires existing sources
 - GIVEN lead source "social_media" exists
 - WHEN the admin double-clicks on the chip label
 - THEN the chip MUST switch to edit mode with an inline text input pre-filled with "social_media"
@@ -495,13 +478,11 @@ The admin settings MUST allow customizing the list of available request channel 
 - THEN `SystemTagService::ensureDefaults()` MUST create the following channels with objectType `pipelinq_request_channel`: `phone`, `email`, `website`, `counter`, `post`
 
 #### Scenario: List request channels
-@e2e exclude requires existing channels
 - GIVEN the admin views the Request Channels section
 - THEN the `TagManager` component MUST render with title "Request Channels" and add label "+ Add Channel"
 - AND tags MUST be fetched via `requestChannelsStore.fetchChannels()` on mount
 
 #### Scenario: Add a custom channel
-@e2e exclude requires form interaction; creates side-effect data
 - GIVEN the admin clicks "+ Add Channel"
 - WHEN they enter "Service Desk" and press Enter
 - THEN `requestChannelsStore.addChannel('Service Desk')` MUST be called
@@ -519,7 +500,6 @@ The admin settings MUST allow customizing the list of available request channel 
 The admin settings MUST include an Ideal Customer Profile (ICP) configuration section for prospect discovery, rendered via the `ProspectSettings` component.
 
 #### Scenario: ICP form fields
-@e2e exclude V1 ICP feature; requires ICP configuration
 - GIVEN the admin views the Prospect Discovery section
 - THEN the form MUST display the following fields:
   | Field | Type | Description |
@@ -535,7 +515,6 @@ The admin settings MUST include an Ideal Customer Profile (ICP) configuration se
   | OpenCorporates | Checkbox | Enable OpenCorporates as supplementary data source |
 
 #### Scenario: Load existing ICP settings
-@e2e exclude V1 ICP feature
 - GIVEN ICP settings have been previously saved
 - WHEN the ProspectSettings component mounts
 - THEN it MUST fetch settings from `GET /apps/pipelinq/api/prospects/settings`
@@ -543,7 +522,6 @@ The admin settings MUST include an Ideal Customer Profile (ICP) configuration se
 - AND the KVK API Key MUST display as `***configured***` if previously set (never expose the raw key)
 
 #### Scenario: Save ICP settings
-@e2e exclude V1 ICP feature
 - GIVEN the admin fills in the ICP form and clicks "Save ICP Settings"
 - THEN the form MUST PUT to `/apps/pipelinq/api/prospects/settings` with the payload
 - AND SBI codes and keywords MUST be parsed from comma-separated strings to arrays

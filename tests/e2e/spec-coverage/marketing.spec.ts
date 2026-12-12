@@ -254,6 +254,7 @@ test.describe('Blast performance dashboard', () => {
 	 * the threshold and the pending branch for real.
 	 */
 	// @e2e openspec/specs/marketing-analytics/spec.md#test-unavailable-if-n500
+	// @e2e marketing::a-test-without-enough-data
 	test('the A/B tab withholds significance below 500 delivered per variant', async ({
 		page,
 	}) => {
@@ -338,6 +339,9 @@ test.describe('Blast performance dashboard', () => {
 			await expect(
 				card.locator('.performance-dashboard__ab-verdict'),
 			).toHaveCount(0)
+			// Variant A clicks 25% against B's 11%, yet without enough data no
+			// variant may carry the "Higher click rate" pill.
+			await expect(card.getByText('Higher click rate')).toHaveCount(0)
 
 			await assertNoHardError(page)
 		} finally {
@@ -363,6 +367,7 @@ test.describe('Blast performance dashboard', () => {
 	 * branch from the pending one.
 	 */
 	// @e2e openspec/specs/marketing-analytics/spec.md#significance-test-once-n500-and-24h-elapsed
+	// @e2e marketing::a-decided-test
 	test('the A/B tab computes a p-value once both arms clear 500 delivered and 24h', async ({
 		page,
 	}) => {
@@ -390,7 +395,7 @@ test.describe('Blast performance dashboard', () => {
 				delivered: 600,
 				bounced: 40,
 				opened: 300,
-				clicked: 60,
+				clicked: 12,
 				unsubscribed: 0,
 				complained: 0,
 			},
@@ -405,7 +410,7 @@ test.describe('Blast performance dashboard', () => {
 				delivered: 600,
 				bounced: 40,
 				opened: 300,
-				clicked: 12,
+				clicked: 60,
 				unsubscribed: 0,
 				complained: 0,
 			},
@@ -438,6 +443,17 @@ test.describe('Blast performance dashboard', () => {
 				/significantly higher|Not significant/i,
 			)
 
+			// Variant B clicked 10% against A's 2%: B alone carries the
+			// "Higher click rate" pill.
+			const variantB = card
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant B' }) })
+			const variantA = card
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant A' }) })
+			await expect(variantB.getByText('Higher click rate')).toBeVisible()
+			await expect(variantA.getByText('Higher click rate')).toHaveCount(0)
+
 			// A p-value was actually computed and rendered, not merely a label.
 			await expect(
 				verdict.locator('.performance-dashboard__ab-pvalue'),
@@ -447,6 +463,124 @@ test.describe('Blast performance dashboard', () => {
 		} finally {
 			await api(page, 'DELETE', `${OR}/blast/${variantId}`)
 			await api(page, 'DELETE', `${OR}/blast/${parentId}`)
+		}
+	})
+
+	/*
+	 * TWO TESTS ON THE TAB: the newest is drawn in full, the older as one line.
+	 * The newest pair also carries the subject check: variant B sent a
+	 * template the API can read, variant A names a template id that does not
+	 * exist, so only B's card may show a subject line.
+	 */
+	// @e2e marketing::older-tests-are-summarised
+	// @e2e marketing::each-variant-shows-the-subject-it-was-sent-with
+	test('the A/B tab draws the newest test in full and the older one as a summary line', async ({
+		page,
+	}) => {
+		await openApp(page)
+		const { segmentId, templateId } = await seededFks(page)
+		const tpl = await api(page, 'GET', `${APP}/api/templates/${templateId}`)
+		expect(tpl.status, tpl.text).toBe(200)
+		const subject = String(tpl.json?.subject ?? '')
+		expect(subject, 'the seeded email template needs a subject').not.toBe('')
+
+		const stamp = Date.now()
+		const olderName = `E2E gate19 A/B older ${stamp}`
+		const newerName = `E2E gate19 A/B newer ${stamp}`
+		const totals = (delivered: number, clicked: number) => ({
+			queued: 0,
+			sent: delivered,
+			delivered,
+			bounced: 0,
+			opened: clicked,
+			clicked,
+			unsubscribed: 0,
+			complained: 0,
+		})
+		const base = { channel: 'email', status: 'sent', segmentId }
+
+		const ids: string[] = []
+		try {
+			const olderId = await mintBlast(page, {
+				...base,
+				templateId,
+				name: olderName,
+				sentAt: isoHoursAgo(60),
+				totals: totals(600, 60),
+			})
+			ids.push(olderId)
+			ids.push(await mintBlast(page, {
+				...base,
+				templateId,
+				name: `E2E gate19 A/B older variant ${stamp}`,
+				abVariantOf: olderId,
+				sentAt: isoHoursAgo(60),
+				totals: totals(600, 12),
+			}))
+			const newerId = await mintBlast(page, {
+				...base,
+				// No template with this id exists: A's subject cannot be read.
+				templateId: '00000000-0000-4000-8000-000000000000',
+				name: newerName,
+				sentAt: isoHoursAgo(26),
+				totals: totals(600, 30),
+			})
+			ids.push(newerId)
+			ids.push(await mintBlast(page, {
+				...base,
+				templateId,
+				name: `E2E gate19 A/B newer variant ${stamp}`,
+				abVariantOf: newerId,
+				sentAt: isoHoursAgo(26),
+				totals: totals(600, 36),
+			}))
+
+			await gotoAppRoute(page, '/blasts/performance')
+			const dash = page.locator('.performance-dashboard')
+			await expect(
+				dash.getByRole('heading', { name: 'Results of your sends' }),
+			).toBeVisible({ timeout: 20000 })
+			await dash.getByRole('tab', { name: /A\/B/i }).click()
+
+			// The newest test in full, with its variant cards.
+			const full = dash
+				.locator('article.performance-dashboard__ab-card')
+				.filter({ hasText: newerName })
+			await expect(full).toBeVisible({ timeout: 20000 })
+			await expect(full.locator('.performance-dashboard__ab-variant')).toHaveCount(2)
+
+			// Each variant card shows the subject its template carries; A's
+			// template cannot be read, so A shows no subject line.
+			const variantA = full
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant A' }) })
+			const variantB = full
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant B' }) })
+			await expect(variantB.locator('.performance-dashboard__ab-subject')).toHaveText(
+				new RegExp(`(Subject|Onderwerp): ${subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+			)
+			await expect(variantA.locator('.performance-dashboard__ab-subject')).toHaveCount(0)
+
+			// The older test is one line: its name, both click rates, the verdict.
+			const line = dash
+				.locator('.performance-dashboard__ab-summary')
+				.filter({ hasText: olderName })
+			await expect(line).toBeVisible()
+			await expect(line.locator('.performance-dashboard__ab-variant')).toHaveCount(0)
+			await expect(line).toContainText(/Variant A 10(\.0)?\s?% click rate, variant B 2(\.0)?\s?% click rate/)
+			await expect(line.locator('.performance-dashboard__ab-verdict')).toContainText(
+				/significantly higher|Not significant/i,
+			)
+			await expect(
+				dash.locator('article.performance-dashboard__ab-card').filter({ hasText: olderName }),
+			).toHaveCount(0)
+
+			await assertNoHardError(page)
+		} finally {
+			for (const id of ids.reverse()) {
+				await api(page, 'DELETE', `${OR}/blast/${id}`)
+			}
 		}
 	})
 

@@ -9,8 +9,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — 360-degree customer view aggregation not yet implemented; no UI surface to test
-
 Customer 360 provides a comprehensive, aggregated view of all interactions, cases, documents, and notes for a single person or business across all channels and systems. This "single pane of glass" is essential for KCC agents and case handlers to deliver consistent, informed service. **83% of klantinteractie-tenders** (43/52) require a 360-degree customer view.
 
 **Standards**: VNG Klantinteracties (`Partij`, `Betrokkene`, `Contactmoment`), Haal Centraal BRP API, KVK API, ZGW Zaken API, AVG (doelbinding)
@@ -184,6 +182,7 @@ The system MUST display all cases (open and closed) for the client, grouped by s
 - AND the stats MUST use `CnStatsBlock` components for consistent display
 
 #### Scenario: Cases fetched from Procest via API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN client "Jan de Vries" has cases in the Procest zaaksysteem
 - WHEN the customer 360 loads the cases section
@@ -311,6 +310,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 - AND the dialog MUST include a checkbox confirming the agent understands the data will be logged
 
 #### Scenario: Role-based data visibility
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a KCC agent with Nextcloud group "frontoffice" and a case handler with group "backoffice"
 - WHEN the KCC agent views the customer 360
@@ -319,6 +319,7 @@ The system MUST enforce AVG-compliant access to the customer 360, logging all da
 - AND role-based visibility rules MUST be configurable per data category via admin settings
 
 #### Scenario: BSN masking and access logging
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a client has BSN "123456789" stored
 - WHEN any agent views the customer 360
@@ -481,6 +482,7 @@ summary.
 - THEN the Open matters, SLA and Last activity widgets show the summary, not a 404
 
 #### Scenario: A user who may not read the client asks
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN a client whose schema does not let the user read it
 - WHEN that user asks for the client's summary

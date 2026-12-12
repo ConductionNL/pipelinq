@@ -68,14 +68,12 @@ The system MUST allow creating contactmomenten via the OpenRegister API. The `ag
 - AND `channelMetadata` MUST default to `{}`
 
 #### Scenario: Create a contactmoment linked to a client and request
-@e2e exclude requires client and request seed data
 
 - **WHEN** a user creates a contactmoment with subject "Status update bouwvergunning", channel "email", client UUID "abc-123", and request UUID "def-456"
 - **THEN** the contactmoment MUST store both reference UUIDs
 - AND the contactmoment MUST appear in both the client's and the request's linked contactmomenten
 
 #### Scenario: Create a contactmoment with channel metadata
-@e2e exclude requires form interaction and data
 
 - **WHEN** a user creates a contactmoment with channel "telefoon" and channelMetadata `{"gespreksduur": "PT4M23S", "richting": "inkomend"}`
 - **THEN** the channelMetadata object MUST be stored as-is on the contactmoment
@@ -90,14 +88,12 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 **Feature tier**: MVP
 
 #### Scenario: Update a contactmoment summary
-@e2e exclude requires existing contactmoment record
 
 - **WHEN** a user updates an existing contactmoment to add summary "Burger vraagt naar status bouwvergunning, doorverwezen naar afdeling VTH"
 - **THEN** the summary field MUST be updated on the OpenRegister object
 - AND the modification timestamp MUST be updated
 
 #### Scenario: Delete a contactmoment
-@e2e exclude requires existing record
 
 - **WHEN** the agent who created a contactmoment deletes it
 - **THEN** the contactmoment MUST be removed from OpenRegister
@@ -124,7 +120,6 @@ The system MUST provide a list view at `/contactmomenten` showing all contactmom
 - AND the list MUST show 20 items per page with pagination controls
 
 #### Scenario: Search contactmomenten
-@e2e exclude requires existing data
 
 - **WHEN** a user enters "vergunning" in the search field
 - **THEN** the system MUST filter contactmomenten where `subject` or `summary` contains "vergunning"
@@ -158,7 +153,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 **Feature tier**: MVP
 
 #### Scenario: Display contactmoment details
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks on a contactmoment in the list view
 - **THEN** the system MUST navigate to the contactmoment detail view
@@ -167,7 +161,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 - AND if a request is linked, the request title MUST be shown as a clickable link to the request detail view
 
 #### Scenario: Edit contactmoment from detail view
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks "Edit" on the contactmoment detail view
 - **THEN** the view MUST switch to edit mode with all fields editable
@@ -188,21 +181,18 @@ The system MUST provide a reusable quick-log form component for creating contact
 - AND the form MUST show: subject (required), channel (required), client (optional, with search), request (optional, with search), summary, outcome, notes
 
 #### Scenario: Quick-log from client detail
-@e2e exclude requires existing client
 
 - **WHEN** a user clicks "Log contactmoment" on a client detail view for client "Jan de Vries"
 - **THEN** the quick-log form MUST open with the client field pre-filled with "Jan de Vries" (UUID)
 - AND the user MUST be able to change the pre-filled client if needed
 
 #### Scenario: Quick-log from request detail
-@e2e exclude requires existing request
 
 - **WHEN** a user clicks "Log contactmoment" on a request detail view for request "Bouwvergunning aanvraag" linked to client "Gemeente Utrecht"
 - **THEN** the quick-log form MUST open with both the request and client fields pre-filled
 - AND the user MUST be able to change the pre-filled values if needed
 
 #### Scenario: Quick-log saves and refreshes context
-@e2e exclude requires existing entity
 
 - **WHEN** a user submits the quick-log form from a client detail view
 - **THEN** the contactmoment MUST be created in OpenRegister

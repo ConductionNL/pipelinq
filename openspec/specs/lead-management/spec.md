@@ -764,7 +764,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 - AND scores below 40 SHOULD be shown as "cold"
 
 #### Scenario: Sort leads by qualification score
-@e2e exclude requires scored lead data
 
 - GIVEN multiple leads with different qualification scores
 - WHEN the user sorts the lead list by "Score" descending
@@ -778,7 +777,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 The system SHALL support converting a lead into a client record when the lead reaches a sufficient qualification stage. Unlike EspoCRM's atomic conversion that creates separate Account + Contact + Opportunity, Pipelinq's unified model keeps the lead as the deal record and promotes the associated entity to a full client.
 
 #### Scenario: Convert lead with no existing client
-@e2e exclude requires existing lead record
 
 - GIVEN a lead "Acme Corp Infrastructure Upgrade" in stage "Qualified" with no linked client
 - AND the lead has contact name "Petra Jansen", email "petra@acme.nl"
@@ -789,7 +787,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND a contact person record SHOULD be created and linked to both the client and the lead
 
 #### Scenario: Link lead to existing client via search
-@e2e exclude requires lead and client data
 
 - GIVEN a lead "Website Redesign" with no linked client
 - WHEN the user clicks "Link Client" and searches for "Gemeente Utrecht"
@@ -799,7 +796,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND the lead MUST appear on the client's detail view under "Leads"
 
 #### Scenario: Bulk convert leads to clients
-@e2e exclude requires multiple lead records
 
 - GIVEN 5 selected leads in stage "Qualified" with no linked clients
 - WHEN the user selects "Create Clients" from the bulk actions menu
@@ -854,7 +850,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 The system SHALL detect and help resolve duplicate leads to maintain data quality. Deduplication checks during creation and provides a merge interface for existing duplicates.
 
 #### Scenario: Warn on potential duplicate during creation
-@e2e exclude requires existing leads
 
 - GIVEN an existing lead titled "Gemeente Utrecht Website Redesign" linked to client "Gemeente Utrecht"
 - WHEN a user creates a new lead with title "Website Redesign Gemeente Utrecht"
@@ -871,7 +866,6 @@ The system SHALL detect and help resolve duplicate leads to maintain data qualit
 - AND the warning MUST be more prominent than a title-only match
 
 #### Scenario: Merge two duplicate leads
-@e2e exclude requires duplicate lead data
 
 - GIVEN two leads:
   - Lead A: "Acme Digitalization" (value: EUR 25,000, source: "website", stage: "Contacted", notes: 3)
@@ -899,7 +893,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 - AND the tags MUST be displayed on the kanban card (if configured in card settings)
 
 #### Scenario: Filter leads by tag
-@e2e exclude requires tagged lead data
 
 - GIVEN 10 leads: 4 tagged "government", 3 tagged "enterprise", 2 tagged both "government" and "enterprise", 1 untagged
 - WHEN the user filters the lead list by tag "government"
@@ -972,7 +965,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND each lead's weighted value (`value * probability / 100`) MUST come from the `x-openregister-calculations.weightedValue` annotation on the `lead` schema (see the archival+calc slice) rather than a re-implemented frontend formula; stage/pipeline aggregation over those per-lead values remains a view concern. Cross-schema lead-value aggregation from `leadProduct` line items is a separate, view-level summation (not a single-object calculation annotation).
 
 #### Scenario: Lead conversion rate by source
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads from multiple sources over a configurable date range
 - WHEN the user views the "Source Performance" report
@@ -985,7 +977,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND sources MUST be sorted by conversion rate descending
 
 #### Scenario: Lead aging report
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads in various pipeline stages
 - WHEN the user views the "Lead Aging" report
@@ -998,7 +989,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND clicking a category MUST filter the lead list to show those leads
 
 #### Scenario: Won/lost analysis
-@e2e exclude analytics; V1 feature
 
 - GIVEN closed leads (won and lost) over the past 12 months
 - WHEN the user views the "Win/Loss Analysis" report
@@ -1038,7 +1028,6 @@ The system MUST support attaching products as line items to leads to detail the 
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
-@e2e exclude requires existing lead with line items
 
 - GIVEN a lead with 3 line items totaling EUR 10,000
 - WHEN the user removes one line item worth EUR 3,000

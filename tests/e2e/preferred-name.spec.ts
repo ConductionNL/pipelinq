@@ -92,7 +92,7 @@ test.describe('preferred name on a contact person', () => {
 		).toContainText('Jan')
 	})
 
-	// @e2e client-preferred-name::a-kcc-agent-records-a-roepnaam
+	// @e2e client-preferred-name::a-person-without-a-preferred-name-shows-only-their-full-name
 	test('a person without a preferred name shows no chip', async ({ page }) => {
 		await openApp(page)
 		const id = await seedContact(page, {

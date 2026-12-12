@@ -79,6 +79,8 @@ final class PaymentInstalmentsTest extends TestCase {
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '30% bij opdracht, 60% na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '30% bij opdracht, de rest na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '100%', total: 4750.0));
+		// A zero part adds up to 100% but is no instalment.
+		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '0% bij opdracht, 100% na oplevering', total: 4750.0));
 		$this->assertSame(expected: [], actual: (new PaymentInstalments())->parse(term: '', total: 4750.0));
 	}//end testOtherTermsStayText()
 

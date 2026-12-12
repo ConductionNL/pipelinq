@@ -180,6 +180,7 @@ import PhoneInTalk from 'vue-material-design-icons/PhoneInTalk.vue'
 import PhoneLog from 'vue-material-design-icons/PhoneLog.vue'
 import PhoneLogOutline from 'vue-material-design-icons/PhoneLogOutline.vue'
 import PhoneMessage from 'vue-material-design-icons/PhoneMessage.vue'
+import PhoneMissed from 'vue-material-design-icons/PhoneMissed.vue'
 import PhoneOutline from 'vue-material-design-icons/PhoneOutline.vue'
 import PhoneReturnOutline from 'vue-material-design-icons/PhoneReturnOutline.vue'
 import Pipe from 'vue-material-design-icons/Pipe.vue'
@@ -421,6 +422,7 @@ export default {
 	PhoneInTalk,
 	PhoneLog,
 	PhoneMessage,
+	PhoneMissed,
 	PhoneOutline,
 	PhoneReturnOutline,
 	Pipe,

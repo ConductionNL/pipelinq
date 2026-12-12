@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — email and calendar sync integration not yet implemented; no UI surface to test
-
 Enable bidirectional email and calendar synchronization in Pipelinq. Emails are automatically linked to contacts and pipeline items by matching sender/recipient addresses. Calendar events for follow-ups and meetings are synced with Nextcloud Calendar. This ensures that all communication context is captured in the CRM without manual data entry, leveraging Nextcloud's existing Mail and Calendar apps.
 
 Email/calendar sync is a standard CRM capability, with modern platforms offering Gmail and Outlook sync with automatic contact matching and domain-based company linking, IMAP/SMTP integration with email-to-entity linking, and calendar sync with auto-contact creation from meeting participants. Nextcloud's built-in Mail and Calendar apps provide a natural integration path that standalone backends cannot match.
@@ -34,6 +32,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 **Feature tier**: V1
 
 #### Scenario: Incoming email matched to contact
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN contact `Jan de Vries` has email `jan@gemeente-utrecht.nl` in Pipelinq
 - AND the Nextcloud Mail app receives an email from `jan@gemeente-utrecht.nl`
@@ -42,6 +41,7 @@ Inbound and outbound emails MUST be matched to Pipelinq contacts by email addres
 - AND the email MUST appear in Jan's klantbeeld interaction timeline showing: subject, sender, date, and a preview of the body (first 200 characters)
 
 #### Scenario: Outgoing email matched to contact
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN a user sends an email to `jan@gemeente-utrecht.nl` via Nextcloud Mail
 - WHEN the email sync background job runs
@@ -146,6 +146,7 @@ Email and calendar sync MUST be near-real-time and handle conflicts gracefully.
 **Feature tier**: V1
 
 #### Scenario: Sync frequency configuration
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN email sync is enabled for a user
 - THEN new emails MUST be synced within 5 minutes of arrival (via `ITimedJob` running every 5 minutes)
@@ -161,6 +162,7 @@ Email and calendar sync MUST be near-real-time and handle conflicts gracefully.
 - AND the `EmailLink` MUST NOT be removed (audit trail preservation)
 
 #### Scenario: Sync error handling
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN the Nextcloud Mail app is temporarily unavailable or the mail account connection fails
 - WHEN the sync job runs
@@ -312,6 +314,7 @@ The app manifest MUST add `email` and `calendar` to the `linkedTypes` of the `cl
 - **THEN** the `calendar` leaf's `CnCalendarCard` MUST render the lead's linked events
 
 #### Scenario: No pipelinq-local link schema is registered
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - **GIVEN** the pipelinq register file `lib/Settings/pipelinq_register.json`
 - **WHEN** the register is imported
@@ -332,6 +335,7 @@ The system MUST run an `ITimedJob` (`EmailMatchJob`) every 5 minutes that resolv
 - **AND** the link MUST be visible in the leaf's `CnEmailTab` on the contact detail page
 
 #### Scenario: Duplicate email is not re-linked
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - **GIVEN** the email leaf already holds a link for message X on the matched entity
 - **WHEN** the matching job runs again
@@ -470,6 +474,7 @@ Every new PHP service and controller MUST have PHPUnit tests with at least 3 tes
 - **THEN** tests for exact-address match, domain match, and public-domain skip MUST pass
 
 #### Scenario: Settings controller error paths tested
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - **GIVEN** the sync-settings controller test exists
 - **THEN** tests MUST cover: 200 success, 401 unauthenticated, and 400 invalid input for each endpoint
@@ -532,6 +537,7 @@ The system SHALL remind assignees of upcoming follow-ups without performing any 
 - **THEN** the assignee SHALL be notified once that the follow-up is due
 
 #### Scenario: Leaf unavailable is a no-op, not a fallback
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - **GIVEN** the openregister app is disabled or the pipelinq `register` app-config is unset
 - **WHEN** the `FollowUpReminderJob` runs
@@ -592,6 +598,7 @@ Pipelinq SHALL rely on the OpenRegister leaf for inbound event-to-record flow: e
 - **THEN** the event SHALL appear in the lead's Meetings widget and timeline with no pipelinq-side action
 
 #### Scenario: No pipelinq-local inbound machinery
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - **GIVEN** the pipelinq codebase
 - **WHEN** it is audited for calendar inbound handling

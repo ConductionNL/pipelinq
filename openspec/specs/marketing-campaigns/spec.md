@@ -163,7 +163,6 @@ The report MUST be reachable as a card on the Reports page and MUST NOT have a n
 
 #### Scenario: The model choice changes the split, not the total
 
-@e2e exclude switching models re-reads the same aggregate and the seeded campaign has one lead, for which the three models agree by design; a browser cannot show a difference the data does not contain. Asserted by tests/Unit/Service/CampaignReportServiceTest.php (testTheTotalIsTheSameUnderEveryModel) and tests/vitest/campaignReport.spec.js (formats the per-model rows).
 - **WHEN** the model is switched from first touch to linear
 - **THEN** the attributed total is unchanged and the per-touchpoint split differs
 

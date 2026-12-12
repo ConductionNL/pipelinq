@@ -44,11 +44,12 @@ class LeadStageProbabilityListenerTest extends TestCase {
 	/**
 	 * The listener over one pipeline.
 	 *
-	 * @param bool $readable Whether the pipeline can be read.
+	 * @param bool|null $readable       Whether the pipeline can be read; null when it finds nothing.
+	 * @param string    $pipelineSchema The configured pipeline schema id.
 	 *
 	 * @return LeadStageProbabilityListener The listener.
 	 */
-	private function listener(bool $readable = true): LeadStageProbabilityListener {
+	private function listener(?bool $readable = true, string $pipelineSchema = 's-pipeline'): LeadStageProbabilityListener {
 		$pipeline = new ObjectEntity();
 		$pipeline->setUuid('p-1');
 		$pipeline->setObject(
@@ -66,6 +67,8 @@ class LeadStageProbabilityListenerTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		if ($readable === true) {
 			$objects->method('find')->willReturn($pipeline);
+		} else if ($readable === null) {
+			$objects->method('find')->willReturn(null);
 		} else {
 			$objects->method('find')->willThrowException(new RuntimeException('gone'));
 		}
@@ -74,7 +77,7 @@ class LeadStageProbabilityListenerTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'r-1',
-				'pipeline_schema' => 's-pipeline',
+				'pipeline_schema' => $pipelineSchema,
 				'lead_schema' => 's-lead',
 			][$key] ?? $default
 		);
@@ -172,4 +175,23 @@ class LeadStageProbabilityListenerTest extends TestCase {
 		$this->listener()->handle($creating);
 		$this->assertSame([], (array)$creating->getModifiedData());
 	}//end testLeavesEverythingElseAlone()
+
+	/**
+	 * Without a configured pipeline schema, or with a pipeline id that finds
+	 * nothing, there is no stage to read, so the lead's probability stays.
+	 *
+	 * @return void
+	 */
+	public function testNoPipelineSchemaOrNoPipelineLeavesTheLead(): void {
+		$new = $this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Qualified', 'probability' => 20]);
+		$old = $this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Contacted', 'probability' => 20]);
+
+		$event = new ObjectUpdatingEvent($new, $old);
+		$this->listener(true, '')->handle($event);
+		$this->assertSame([], (array)$event->getModifiedData());
+
+		$event = new ObjectUpdatingEvent($new, $old);
+		$this->listener(null)->handle($event);
+		$this->assertSame([], (array)$event->getModifiedData());
+	}//end testNoPipelineSchemaOrNoPipelineLeavesTheLead()
 }//end class

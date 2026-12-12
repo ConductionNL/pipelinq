@@ -71,3 +71,17 @@ describe('task page', () => {
 		expect(files.props).toEqual({ addable: true })
 	})
 })
+
+describe('task reassignment is offered to administrators only (decision 12 Dec 2026)', () => {
+	const ids = ['task-reassign-user', 'task-reassign-group']
+
+	it('marks both reassign actions admin only, out of the quick actions', () => {
+		for (const id of ids) {
+			const action = config.headerActions.find((candidate) => candidate.id === id)
+			expect(action.adminOnly).toBe(true)
+			expect(action.endpoint.url).toBe('/apps/pipelinq/api/callbacks/@objectId/reassign')
+			expect(config.quickActions).not.toContain(id)
+		}
+	})
+
+})

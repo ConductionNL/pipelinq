@@ -663,6 +663,20 @@
         "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
         "The set could not be saved.": "The set could not be saved.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
-        "the active set": "the active set"
+        "the active set": "the active set",
+        "No attempts logged yet.": "No attempts logged yet.",
+        "Choose a reason for the refund": "Choose a reason for the refund",
+        "Call back on {subject.callbackPhoneNumber}": "Call back on {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Preferred time to call: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Three attempts without an answer. Consider finishing this task with the result.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "No callbacks or follow-ups yet. Add one to plan the next step on this request.",
+        "Reassign to a colleague": "Reassign to a colleague",
+        "Back to a group": "Back to a group",
+        "Task reassigned.": "Task reassigned.",
+        "Colleague": "Colleague",
+        "Group": "Group",
+        "Deadline: %s": "Deadline: %s",
+        "Result: %s": "Result: %s",
+        "Client: %s": "Client: %s"
     }
 }

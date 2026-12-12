@@ -85,6 +85,18 @@ export function accuracyBand(score, green = 0.9, amber = 0.75) {
 }
 
 /**
+ * Days from a date to the last day of its calendar quarter (0 on that last day).
+ *
+ * @param {Date} date The day to count from, in local time.
+ * @return {number} The whole days remaining in the quarter.
+ */
+export function daysUntilQuarterEnd(date) {
+	const today = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+	const lastDay = new Date(date.getFullYear(), Math.floor(date.getMonth() / 3) * 3 + 3, 0)
+	return Math.round((lastDay.getTime() - today.getTime()) / 86400000)
+}
+
+/**
  * Attainment percent rounded to a whole number.
  *
  * @param {number} value The achieved amount.

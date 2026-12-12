@@ -2698,7 +2698,21 @@
         "The estimation scales could not be loaded.": "Die Schätzskalen konnten nicht geladen werden.",
         "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Pro Bereich ist ein Satz aktiv. Schalten Sie zuerst {active} aus, um {set} für {scope} zu aktivieren.",
-        "the active set": "den aktiven Satz"
+        "the active set": "den aktiven Satz",
+        "No attempts logged yet.": "Noch keine Versuche erfasst.",
+        "Choose a reason for the refund": "Wählen Sie einen Grund für die Rückerstattung",
+        "Call back on {subject.callbackPhoneNumber}": "Rückruf unter {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Gewünschte Rückrufzeit: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Drei Versuche ohne Antwort. Erwägen Sie, diese Aufgabe mit dem Ergebnis abzuschließen.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Noch keine Rückrufe oder Folgeaufgaben. Fügen Sie eine hinzu, um den nächsten Schritt zu dieser Anfrage zu planen.",
+        "Reassign to a colleague": "Einer Kollegin oder einem Kollegen zuweisen",
+        "Back to a group": "Zurück an eine Gruppe",
+        "Task reassigned.": "Aufgabe neu zugewiesen.",
+        "Colleague": "Kollege/Kollegin",
+        "Group": "Gruppe",
+        "Deadline: %s": "Frist: %s",
+        "Result: %s": "Ergebnis: %s",
+        "Client: %s": "Kunde: %s"
     },
     "plurals": null
 }

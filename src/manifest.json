@@ -5205,6 +5205,46 @@
 						}
 					},
 					{
+						"id": "ticket-tasks",
+						"type": "object-list",
+						"title": "Tasks",
+						"icon": "ClipboardCheckOutline",
+						"_note": "callback-management Create callback linked to client and request: a callback or follow-up planned from a request is linked to it (the list's filter seeds requestId) and to the request's client (createDefaults), so the agent only adds subject, assignee, priority and deadline.",
+						"content": {
+							"register": "pipelinq",
+							"schema": "crmTask",
+							"filter": {
+								"requestId": "@objectId"
+							},
+							"createDefaults": {
+								"type": "callbackRequest",
+								"clientId": "@object.client"
+							},
+							"sort": {
+								"field": "deadline",
+								"dir": "asc"
+							},
+							"columns": [
+								{
+									"key": "subject",
+									"label": "Task"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "deadline",
+									"label": "Due"
+								}
+							],
+							"allowCreate": true,
+							"limit": 25,
+							"rowRoute": "TaskDetail",
+							"emptyText": "No callbacks or follow-ups yet. Add one to plan the next step on this request."
+						}
+					},
+					{
 						"id": "ticket-related-all",
 						"type": "related",
 						"title": "Related",
@@ -5467,6 +5507,11 @@
 								{
 									"widgetId": "ticket-contactmoments",
 									"label": "Contact moments",
+									"countFrom": "widget"
+								},
+								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
 									"countFrom": "widget"
 								},
 								{
@@ -7989,6 +8034,17 @@
 					{ "key": "status", "label": "Status", "formatter": "enumLabel", "widget": "badge", "widgetProps": { "colorMap": { "open": "primary", "in_progress": "purple", "completed": "success", "expired": "error" } } }
 				],
 				"footerNote": "A task that passes its deadline expires, and its handler and team lead are told.",
+				"_rowClassNote": "callback-management Task list card layout: an open or in-progress task past its deadline carries the board's red leading edge (cn-row--overdue), as DqTaken draws its overdue tasks.",
+				"rowClass": [
+					{
+						"when": [
+							{ "field": "deadline", "op": "lt", "value": "@now" },
+							{ "field": "status", "op": "neq", "value": "completed" },
+							{ "field": "status", "op": "neq", "value": "expired" }
+						],
+						"class": "cn-row--overdue"
+					}
+				],
 				"filterMenu": true,
 				"sidebar": {
 					"enabled": true,
@@ -8064,10 +8120,15 @@
 								"attempts": {
 									"label": "Callback Attempts"
 								},
+								"resultText": {
+									"hidden": false
+								},
 								"description": {
+									"hidden": false,
 									"gridColumn": 2
 								},
 								"contactMomentSummary": {
+									"hidden": false,
 									"gridColumn": 2
 								}
 							},
@@ -8087,6 +8148,48 @@
 								"description",
 								"contactMomentSummary"
 							]
+						}
+					},
+					{
+						"id": "task-callback-number",
+						"type": "banner",
+						"title": "Callback number",
+						"showTitle": false,
+						"_note": "callback-management View task detail / Create callback with phone number override: the number to call back stands out above the task, not only as a field in it.",
+						"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "Phone",
+							"text": "Call back on {subject.callbackPhoneNumber}",
+							"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-preferred-time",
+						"type": "banner",
+						"title": "Preferred time",
+						"showTitle": false,
+						"_note": "callback-management Create callback with preferred time slot / View task detail: the time the customer asked to be called stands out in a banner.",
+						"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "ClockOutline",
+							"text": "Preferred time to call: {subject.preferredTimeSlot}",
+							"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-attempts-limit",
+						"type": "banner",
+						"title": "Attempts",
+						"showTitle": false,
+						"_note": "callback-management Log unsuccessful callback attempt: after three attempts the page suggests closing the task. Shown while the task can still be finished.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] },
+						"content": {
+							"variant": "warning",
+							"icon": "PhoneMissed",
+							"text": "Three attempts without an answer. Consider finishing this task with the result.",
+							"visibleWhen": { "field": "attempts.length", "op": "gte", "value": 3 }
 						}
 					},
 					{
@@ -8123,6 +8226,35 @@
 						}
 					},
 					{
+						"id": "task-attempts",
+						"type": "field-list",
+						"title": "Attempts",
+						"icon": "Phone",
+						"_note": "callback-management Task Detail View, View callback attempt history: the attempts logged with Log attempt (POST /api/callbacks/{id}/attempts), oldest first as they were logged, read-only. The tab names their number.",
+						"content": {
+							"field": "attempts",
+							"variant": "table",
+							"readOnly": true,
+							"columns": [
+								{
+									"header": "When",
+									"path": "timestamp",
+									"format": "date"
+								},
+								{
+									"header": "Result",
+									"path": "result",
+									"strong": true
+								},
+								{
+									"header": "Notes",
+									"path": "notes"
+								}
+							],
+							"emptyText": "No attempts logged yet."
+						}
+					},
+					{
 						"id": "task-files",
 						"type": "integration",
 						"integrationId": "files",
@@ -8147,11 +8279,19 @@
 							"tabs": [
 								{
 									"widgetIds": [
+										"task-callback-number",
+										"task-preferred-time",
+										"task-attempts-limit",
 										"task-data",
 										"task-finish",
 										"task-files"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "task-attempts",
+									"label": "Attempts",
+									"countField": "attempts"
 								},
 								{
 									"widgetId": "task-history",
@@ -8267,6 +8407,32 @@
 							"op": "eq",
 							"value": "in_progress"
 						}
+					},
+					{
+						"id": "task-reassign-user",
+						"type": "open-form",
+						"label": "Reassign to a colleague",
+						"adminOnly": true,
+						"icon": "AccountArrowRight",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeUserId": { "type": "string", "format": "user", "title": "Colleague" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
+					},
+					{
+						"id": "task-reassign-group",
+						"type": "open-form",
+						"label": "Back to a group",
+						"adminOnly": true,
+						"icon": "AccountGroup",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeGroupId": { "type": "string", "format": "nc-group", "title": "Group" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
 					}
 				],
 				"quickActions": [

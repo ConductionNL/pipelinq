@@ -2573,7 +2573,21 @@ OC.L10N.register(
         "The estimation scales could not be loaded.": "No se pudieron cargar las escalas de estimación.",
         "The set could not be saved.": "No se pudo guardar el conjunto.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Por ámbito hay un conjunto activo. Desactive primero {active} para activar {set} para {scope}.",
-        "the active set": "el conjunto activo"
+        "the active set": "el conjunto activo",
+        "No attempts logged yet.": "Aún no se ha registrado ningún intento.",
+        "Choose a reason for the refund": "Elija un motivo para el reembolso",
+        "Call back on {subject.callbackPhoneNumber}": "Devolver la llamada al {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Hora preferida para llamar: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Tres intentos sin respuesta. Considere finalizar esta tarea con el resultado.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Aún no hay devoluciones de llamada ni tareas de seguimiento. Añada una para planificar el siguiente paso de esta solicitud.",
+        "Reassign to a colleague": "Reasignar a un compañero",
+        "Back to a group": "Devolver a un grupo",
+        "Task reassigned.": "Tarea reasignada.",
+        "Colleague": "Compañero",
+        "Group": "Grupo",
+        "Deadline: %s": "Plazo: %s",
+        "Result: %s": "Resultado: %s",
+        "Client: %s": "Cliente: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

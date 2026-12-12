@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend data model — contact relationship entity and inverse-link logic are OR-object CRUD; covered by PHPUnit
-
 Model bidirectional typed relationships between contacts (parent/child, partner, colleague, employer/employee). Auto-create inverse relationships. For government: family relationships for social domain, company structures for permits, organizational hierarchies. For CRM: understand decision-making hierarchies, identify influencers and gatekeepers, and map stakeholder networks.
 
 ## Context
@@ -126,15 +124,18 @@ The system MUST provide configurable relationship types with defined inverse lab
 A relationship SHALL NOT point a party at itself, and a shipped relationship type SHALL declare the party kind (`naturalPerson` or `organization`) it accepts at each end; a relationship whose ends are not those kinds SHALL be refused with HTTP 422 naming the end, on every write path. A type that declares no kinds (a free-text or custom type, a CRM role on a lead) refuses nothing about its ends. Reading a party's relationships SHALL return each one once, labelled for the direction it is read from (its `type` when the row starts at the party, its `inverseType` when it only ends there), with an ended relationship listed as history rather than current. Origin: openregister `relations-that-travel-and-what-they-expose` REQ-RTE-003 (pipelinq owns the relationship schema).
 
 #### Scenario: An organisation cannot be somebody's ouder
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the type "ouder" accepts a person at both ends
 - WHEN a relationship "ouder" is saved from an organisation client to a contact
 - THEN it is refused with HTTP 422 naming `fromContact`
 
 #### Scenario: A party cannot be related to itself
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - WHEN a relationship is saved with the same party as `fromContact` and `toContact`
 - THEN it is refused with HTTP 422 naming `toContact`
 
 #### Scenario: One row read from both parties
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN one relationship row "ouder" from Pieter to Sophie with inverseType "kind" and no mirror row
 - WHEN `GET /api/parties/{id}/relationships` is read for Pieter and for Sophie
 - THEN Pieter reads "ouder" with Sophie, and Sophie reads "kind" with Pieter
@@ -289,6 +290,7 @@ The system MUST support searching contacts by their relationships.
 Relationships MUST be stored as OpenRegister objects with proper schema definition.
 
 #### Scenario: Relationship schema in register
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 - GIVEN the pipelinq_register.json configuration
 - THEN a `relationship` schema MUST be defined with all properties from the Relationship entity table
 - AND the schema MUST be registered alongside existing schemas (client, contact, lead, etc.)
