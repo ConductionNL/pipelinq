@@ -265,8 +265,7 @@ class CallbackController extends Controller {
 			return $user;
 		}
 
-		$assignee = $this->request->getParam('assignee', '');
-		$assigneeType = $this->request->getParam('assigneeType', '');
+		[$assignee, $assigneeType] = $this->requestedAssignee();
 
 		$refusal = $this->reassignRefusal(assignee: $assignee, assigneeType: $assigneeType) ?? $this->nonAdminRefusal(user: $user);
 		if ($refusal !== null) {
@@ -282,6 +281,30 @@ class CallbackController extends Controller {
 			return $this->serverError(message: $this->l10n->t('Failed to reassign task'));
 		}//end try
 	}//end reassign()
+
+	/**
+	 * The assignee a reassign request names: `assignee` + `assigneeType`, or the
+	 * task page's form, which sends the task field it fills (`assigneeUserId`
+	 * for a colleague, `assigneeGroupId` for a group).
+	 *
+	 * @return array{0: mixed, 1: mixed} The assignee and its type.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-reassignment
+	 */
+	private function requestedAssignee(): array {
+		$assignee = $this->request->getParam('assignee', '');
+		if (empty($assignee) === false) {
+			return [$assignee, $this->request->getParam('assigneeType', '')];
+		}
+
+		$userId = $this->request->getParam('assigneeUserId', '');
+		if (empty($userId) === false) {
+			return [$userId, 'user'];
+		}
+
+		$groupId = $this->request->getParam('assigneeGroupId', '');
+		return [$groupId, empty($groupId) === true ? '' : 'group'];
+	}//end requestedAssignee()
 
 	/**
 	 * Reassign a task, log the attempt and notify a user assignee.

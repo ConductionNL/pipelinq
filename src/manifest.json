@@ -8407,6 +8407,30 @@
 							"op": "eq",
 							"value": "in_progress"
 						}
+					},
+					{
+						"id": "task-reassign-user",
+						"type": "open-form",
+						"label": "Reassign to a colleague",
+						"icon": "AccountArrowRight",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeUserId": { "type": "string", "format": "user", "title": "Colleague" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
+					},
+					{
+						"id": "task-reassign-group",
+						"type": "open-form",
+						"label": "Back to a group",
+						"icon": "AccountGroup",
+						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
+						"formProperties": {
+							"assigneeGroupId": { "type": "string", "format": "nc-group", "title": "Group" }
+						},
+						"successMessage": "Task reassigned.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] }
 					}
 				],
 				"quickActions": [

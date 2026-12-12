@@ -655,7 +655,13 @@ OC.L10N.register(
         "Call back on {subject.callbackPhoneNumber}": "Call back on {subject.callbackPhoneNumber}",
         "Preferred time to call: {subject.preferredTimeSlot}": "Preferred time to call: {subject.preferredTimeSlot}",
         "Three attempts without an answer. Consider finishing this task with the result.": "Three attempts without an answer. Consider finishing this task with the result.",
-        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "No callbacks or follow-ups yet. Add one to plan the next step on this request."
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "No callbacks or follow-ups yet. Add one to plan the next step on this request.",
+        "Reassign to a colleague": "Reassign to a colleague",
+        "Back to a group": "Back to a group",
+        "Task reassigned.": "Task reassigned.",
+        "Colleague": "Colleague",
+        "Group": "Group",
+        "Deadline: %s": "Deadline: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

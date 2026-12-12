@@ -2704,7 +2704,13 @@
         "Call back on {subject.callbackPhoneNumber}": "Richiamare al {subject.callbackPhoneNumber}",
         "Preferred time to call: {subject.preferredTimeSlot}": "Orario preferito per la chiamata: {subject.preferredTimeSlot}",
         "Three attempts without an answer. Consider finishing this task with the result.": "Tre tentativi senza risposta. Valuta di concludere questa attività con il risultato.",
-        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Nessuna richiamata o attività di follow-up. Aggiungine una per pianificare il prossimo passo di questa richiesta."
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Nessuna richiamata o attività di follow-up. Aggiungine una per pianificare il prossimo passo di questa richiesta.",
+        "Reassign to a colleague": "Riassegna a un collega",
+        "Back to a group": "Restituisci a un gruppo",
+        "Task reassigned.": "Attività riassegnata.",
+        "Colleague": "Collega",
+        "Group": "Gruppo",
+        "Deadline: %s": "Scadenza: %s"
     },
     "plurals": null
 }
