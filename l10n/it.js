@@ -2575,7 +2575,10 @@ OC.L10N.register(
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Per ambito è attivo un solo set. Disattiva prima {active} per attivare {set} per {scope}.",
         "the active set": "il set attivo",
         "No attempts logged yet.": "Nessun tentativo registrato finora.",
-        "Choose a reason for the refund": "Scegli un motivo per il rimborso"
+        "Choose a reason for the refund": "Scegli un motivo per il rimborso",
+        "Call back on {subject.callbackPhoneNumber}": "Richiamare al {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Orario preferito per la chiamata: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Tre tentativi senza risposta. Valuta di concludere questa attività con il risultato."
     },
     "nplurals=2; plural=(n != 1);"
 )

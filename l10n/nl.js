@@ -11378,7 +11378,10 @@ OC.L10N.register(
         "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?",
         "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen.",
         "No attempts logged yet.": "Nog geen pogingen vastgelegd.",
-        "Choose a reason for the refund": "Kies een reden voor de retour"
+        "Choose a reason for the refund": "Kies een reden voor de retour",
+        "Call back on {subject.callbackPhoneNumber}": "Terugbellen op {subject.callbackPhoneNumber}",
+        "Preferred time to call: {subject.preferredTimeSlot}": "Voorkeurstijd om te bellen: {subject.preferredTimeSlot}",
+        "Three attempts without an answer. Consider finishing this task with the result.": "Drie pogingen zonder antwoord. Overweeg deze taak af te ronden met het resultaat."
     },
     "nplurals=2; plural=(n != 1);"
 )
