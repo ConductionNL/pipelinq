@@ -32,7 +32,7 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A task assigned or reassigned names its deadline in the notification's message.
+ * A task assigned, reassigned, completed or expired carries its deadline or result in the notification's message.
  *
  * @covers \OCA\Pipelinq\Notification\Notifier
  */
@@ -132,4 +132,18 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$this->assertArrayNotHasKey('setParsedMessage', $this->prepare(subject: 'task_reassigned', params: ['title' => 'Bellen'], objectType: 'task', objectId: 'task-5'));
 		$this->assertArrayNotHasKey('setParsedMessage', $this->prepare(subject: 'lead_assigned', params: ['title' => 'Glasvezel', 'deadline' => '2027-01-15'], objectType: 'lead', objectId: 'lead-5'));
 	}//end testNoDeadlineNoMessage()
+
+	/**
+	 * A completed task carries its result as the message, an expired one its deadline.
+	 *
+	 * @return void
+	 */
+	public function testACompletedTaskCarriesItsResultAndAnExpiredOneItsDeadline(): void {
+		$calls = $this->prepare(subject: 'task_completed', params: ['title' => 'Bellen', 'resultText' => 'Burger geinformeerd'], objectType: 'task', objectId: 'task-6');
+		$this->assertSame(['Result: Burger geinformeerd'], $calls['setParsedMessage']);
+		$this->assertArrayNotHasKey('setParsedMessage', $this->prepare(subject: 'task_completed', params: ['title' => 'Bellen', 'resultText' => ' '], objectType: 'task', objectId: 'task-7'));
+
+		$calls = $this->prepare(subject: 'task_expired', params: ['title' => 'Bellen', 'deadline' => '2027-01-15T17:00:00+00:00'], objectType: 'task', objectId: 'task-8');
+		$this->assertSame(['Deadline: datetime 2027-01-15 17:00'], $calls['setParsedMessage']);
+	}//end testACompletedTaskCarriesItsResultAndAnExpiredOneItsDeadline()
 }//end class

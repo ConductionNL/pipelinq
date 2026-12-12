@@ -661,7 +661,8 @@ OC.L10N.register(
         "Task reassigned.": "Task reassigned.",
         "Colleague": "Colleague",
         "Group": "Group",
-        "Deadline: %s": "Deadline: %s"
+        "Deadline: %s": "Deadline: %s",
+        "Result: %s": "Result: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

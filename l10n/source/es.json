@@ -2710,7 +2710,8 @@
         "Task reassigned.": "Tarea reasignada.",
         "Colleague": "Compañero",
         "Group": "Grupo",
-        "Deadline: %s": "Plazo: %s"
+        "Deadline: %s": "Plazo: %s",
+        "Result: %s": "Resultado: %s"
     },
     "plurals": null
 }

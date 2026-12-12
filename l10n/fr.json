@@ -182,7 +182,8 @@
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq : la valeur du pipeline a baissé de %1$s %% par rapport à hier (de %2$s à %3$s euros).",
         "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
         "Colleague": "Collègue",
-        "Deadline: %s": "Échéance : %s"
+        "Deadline: %s": "Échéance : %s",
+        "Result: %s": "Résultat : %s"
     },
     "plurals": null
 }

@@ -197,6 +197,11 @@
             ]
         },
         {
+            "setParsedMessage": [
+                "T[Result: %s][\"done\"]"
+            ]
+        },
+        {
             "setIcon": [
                 "https://cloud/img/pipelinq/app-dark.svg"
             ]
@@ -315,6 +320,11 @@
                         "name": "Acme"
                     }
                 }
+            ]
+        },
+        {
+            "setParsedMessage": [
+                "T[Deadline: %s][\"2026-12-01\"]"
             ]
         },
         {
