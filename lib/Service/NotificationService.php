@@ -172,6 +172,33 @@ class NotificationService implements NotificationServiceInterface {
 	}//end notifyTaskCompleted()
 
 	/**
+	 * Notify a user that a task was planned for them: its subject, deadline and client.
+	 *
+	 * @param array{title: string, deadline: string, client: string} $task The task's subject, deadline and client name.
+	 * @param string $assigneeUserId The assignee user ID.
+	 * @param string $objectId The task object ID.
+	 * @param string $author The user who planned the task.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	public function notifyTaskAssigned(array $task, string $assigneeUserId, string $objectId, string $author): void {
+		$notice = new UserNotice(
+			subject: 'task_assigned',
+			parameters: [
+				'title' => $task['title'],
+				'entityType' => 'task',
+				'author' => $author,
+				'deadline' => $task['deadline'],
+				'client' => $task['client'],
+			]
+		);
+		$about = new NoticedObject(objectType: 'task', objectId: $objectId);
+		$this->notifyUnlessAuthor(notice: $notice, recipient: new NoticeRecipient(userId: $assigneeUserId, object: $about));
+	}//end notifyTaskAssigned()
+
+	/**
 	 * Notify a user about a task reassignment.
 	 *
 	 * @param string $title The task subject.

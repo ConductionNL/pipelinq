@@ -147,4 +147,16 @@ class NotifierAssignmentMessageTest extends TestCase {
 		$calls = $this->prepare(subject: 'task_expired', params: ['title' => 'Bellen', 'deadline' => '2027-01-15T17:00:00+00:00'], objectType: 'task', objectId: 'task-8');
 		$this->assertSame(['Deadline: datetime 2027-01-15 17:00'], $calls['setParsedMessage']);
 	}//end testACompletedTaskCarriesItsResultAndAnExpiredOneItsDeadline()
+
+	/**
+	 * An assigned task linked to a client names the client after the deadline.
+	 *
+	 * @return void
+	 */
+	public function testAnAssignedTaskNamesItsClient(): void {
+		$calls = $this->prepare(subject: 'task_assigned', params: ['title' => 'Bellen', 'deadline' => '2027-01-15T17:00:00+00:00', 'client' => 'Bakkerij'], objectType: 'task', objectId: 'task-9');
+		$this->assertSame(['Deadline: datetime 2027-01-15 17:00 · Client: Bakkerij'], $calls['setParsedMessage']);
+		$calls = $this->prepare(subject: 'task_assigned', params: ['title' => 'Bellen', 'client' => 'Bakkerij'], objectType: 'task', objectId: 'task-10');
+		$this->assertSame(['Client: Bakkerij'], $calls['setParsedMessage']);
+	}//end testAnAssignedTaskNamesItsClient()
 }//end class

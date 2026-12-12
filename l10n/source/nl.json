@@ -11803,6 +11803,7 @@
         "Back to a group": "Terug naar een groep",
         "Task reassigned.": "Taak opnieuw toegewezen.",
         "Deadline: %s": "Uiterlijk: %s",
-        "Result: %s": "Resultaat: %s"
+        "Result: %s": "Resultaat: %s",
+        "Client: %s": "Klant: %s"
     }
 }

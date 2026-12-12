@@ -2586,7 +2586,8 @@ OC.L10N.register(
         "Colleague": "Collega",
         "Group": "Gruppo",
         "Deadline: %s": "Scadenza: %s",
-        "Result: %s": "Esito: %s"
+        "Result: %s": "Esito: %s",
+        "Client: %s": "Cliente: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

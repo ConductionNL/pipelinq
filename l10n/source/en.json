@@ -11802,6 +11802,7 @@
         "Back to a group": "Back to a group",
         "Task reassigned.": "Task reassigned.",
         "Deadline: %s": "Deadline: %s",
-        "Result: %s": "Result: %s"
+        "Result: %s": "Result: %s",
+        "Client: %s": "Client: %s"
     }
 }

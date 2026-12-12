@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A KCC agent plans a callback for a colleague (board PqTasks, Plan a
- * callback): kind, subject, the colleague, priority and a time limit are
- * filled in; the task is kept open with the agent as its maker, and the
+ * callback): kind, subject, the colleague, the client, priority and a time
+ * limit are filled in; the task is kept open with the agent as its maker, the
+ * colleague's bell names the task, its deadline and the client, and the
  * colleague finds it among the follow-ups on their own My work.
  *
  *   @e2e callback-management::create-callback-with-required-fields
+ *   @e2e callback-management::notification-on-task-assignment
  *
  * Petra (fictitious) is made for the run in the sales group and removed
  * afterwards. crmTask is an archival schema, so OpenRegister refuses to delete
@@ -34,6 +36,8 @@ const ADMIN = {
 const PETRA = { id: `e2e-tpc-petra-${RUN}`, displayName: `Petra Bakker ${RUN}`, password: `Tpc-${RUN}-Petra-42!` }
 const ADMIN_STATE = path.join(__dirname, '.auth/user.json')
 
+const CLIENT = `Bakkerij De Korenaar ${RUN}`
+
 let api: APIRequestContext
 const made: string[] = []
 
@@ -53,6 +57,8 @@ test.beforeAll(async () => {
 	await api.post('/ocs/v2.php/cloud/groups', { form: { groupid: 'sales' } })
 	const joined = await api.post(`/ocs/v2.php/cloud/users/${PETRA.id}/groups`, { form: { groupid: 'sales' } })
 	expect(joined.ok(), `adding ${PETRA.id} to sales: ${joined.status()}`).toBeTruthy()
+	const client = await api.post('/index.php/apps/openregister/api/objects/pipelinq/client', { data: { name: CLIENT, type: 'organization', contactsUid: `e2e-tpc-${RUN}` } })
+	expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -95,6 +101,7 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 	await pick(page, /^(Type|Soort)$/, /^(Callback request|Terugbelverzoek)$/)
 	await dialog.getByLabel(/^(Subject|Onderwerp)/).first().fill(subject)
 	await pick(page, /^(Assignee|Behandelaar|Toegewezen aan)/, new RegExp(`Petra Bakker ${RUN}`), 'Petra')
+	await pick(page, /^(Client|Klant)/, new RegExp(CLIENT), 'Korenaar')
 	await pick(page, /^(Priority|Prioriteit)/, /^(Normal|Normaal)$/)
 	await dialog.getByLabel(/^(Deadline)/).first().fill(`${day}T17:00`)
 	await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
@@ -111,6 +118,7 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 	expect(task.priority).toBe('normal')
 	expect(String(task.deadline)).toMatch(new RegExp(`^${day}`))
 	expect(task.createdBy).toBe(ADMIN.username)
+	expect(task.clientId, 'the client is linked').toBeTruthy()
 	await agent.close()
 
 	// Petra finds it among her follow-ups on My work.
@@ -127,6 +135,16 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 		await dismissSupportDialog(mine)
 		await dismissWalkthrough(mine)
 	}
+
+	// The bell names the task, its deadline and the client.
+	await mine.getByRole('button', { name: /^(Notifications|Meldingen)$/ }).click()
+	const notice = mine.locator('.notification', { hasText: `Task assigned: ${subject}` })
+	await expect(notice).toBeVisible({ timeout: 20000 })
+	const shortDay = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit', timeZone: 'UTC' })
+	await expect(notice).toContainText(`Deadline: ${shortDay}`)
+	await expect(notice).toContainText(`Client: ${CLIENT}`)
+	await mine.keyboard.press('Escape')
+
 	await mine.getByRole('radiogroup', { name: 'Show' }).getByText('Follow-ups', { exact: true }).click()
 	const list = mine.locator('[data-cn-widget-id="my-follow-ups"]')
 	await expect(list.getByTestId('cn-record-list-item').filter({ hasText: subject })).toBeVisible({ timeout: 20000 })

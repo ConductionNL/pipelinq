@@ -240,11 +240,39 @@ class Notifier implements INotifier {
 		$notification->setParsedSubject($parsed);
 		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
 
-		$deadline = (string)($context['params']['deadline'] ?? '');
-		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true && $deadline !== '') {
-			$notification->setParsedMessage($l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]));
+		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true) {
+			$this->applyTaskAssignmentMessage(notification: $notification, l: $l, params: (array)$context['params']);
 		}
 	}//end applyAssignmentSubject()
+
+	/**
+	 * The message of a task assigned or reassigned: its deadline and, when
+	 * it is about a client, the client's name. None when neither is known.
+	 *
+	 * @param INotification        $notification The notification.
+	 * @param IL10N                $l            The translator.
+	 * @param array<string, mixed> $params       The notification's parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	private function applyTaskAssignmentMessage(INotification $notification, IL10N $l, array $params): void {
+		$parts    = [];
+		$deadline = (string)($params['deadline'] ?? '');
+		if ($deadline !== '') {
+			$parts[] = $l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]);
+		}
+
+		$client = trim((string)($params['client'] ?? ''));
+		if ($client !== '') {
+			$parts[] = $l->t('Client: %s', [$client]);
+		}
+
+		if ($parts !== []) {
+			$notification->setParsedMessage(implode(' · ', $parts));
+		}
+	}//end applyTaskAssignmentMessage()
 
 	/**
 	 * A task deadline as the reader's language writes a date and time; the
