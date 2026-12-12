@@ -11386,7 +11386,8 @@ OC.L10N.register(
         "Reassign to a colleague": "Toewijzen aan een collega",
         "Back to a group": "Terug naar een groep",
         "Task reassigned.": "Taak opnieuw toegewezen.",
-        "Deadline: %s": "Uiterlijk: %s"
+        "Deadline: %s": "Uiterlijk: %s",
+        "Result: %s": "Resultaat: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

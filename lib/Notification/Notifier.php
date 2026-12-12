@@ -304,11 +304,21 @@ class Notifier implements INotifier {
 		if ($notification->getSubject() === 'task_completed') {
 			$notification->setParsedSubject($l->t('Task completed: %1$s (%2$s)', [$title, $params['resultText'] ?? '']));
 			$notification->setRichSubject(subject: $l->t('Task completed: {title}'), parameters: $context['richParams']);
+			// The bell shows the rich subject, so the result is the message.
+			$result = trim((string)($params['resultText'] ?? ''));
+			if ($result !== '') {
+				$notification->setParsedMessage($l->t('Result: %s', [$result]));
+			}
+
 			return;
 		}
 
 		$notification->setParsedSubject($l->t('Task expired: %1$s (deadline: %2$s)', [$title, $params['deadline'] ?? '']));
 		$notification->setRichSubject(subject: $l->t('Task expired: {title}'), parameters: $context['richParams']);
+		$deadline = (string)($params['deadline'] ?? '');
+		if ($deadline !== '') {
+			$notification->setParsedMessage($l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]));
+		}
 	}//end applyTaskSubject()
 
 	/**

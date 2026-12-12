@@ -187,7 +187,8 @@
         "Pipelinq: the pipeline value fell %1$s%% compared with yesterday (from %2$s to %3$s euro).": "Pipelinq: Der Pipelinewert ist gegenüber gestern um %1$s %% gesunken (von %2$s auf %3$s Euro).",
         "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
         "Colleague": "Kollege/Kollegin",
-        "Deadline: %s": "Frist: %s"
+        "Deadline: %s": "Frist: %s",
+        "Result: %s": "Ergebnis: %s"
     },
     "plurals": null
 }
