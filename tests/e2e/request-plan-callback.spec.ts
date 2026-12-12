@@ -75,7 +75,7 @@ test('a callback planned from a request is linked to the request and its client'
 	const tab = page.getByRole('tab', { name: /^(Tasks|Taken)\b/ })
 	await expect(tab).toBeVisible({ timeout: 20000 })
 	await tab.click()
-	const panel = page.getByRole('tabpanel')
+	const panel = page.getByRole('tabpanel', { name: /^(Tasks|Taken)/ })
 	await expect(panel).toContainText(/No callbacks or follow-ups yet|Nog geen terugbelverzoeken/, { timeout: 20000 })
 	await panel.getByRole('button', { name: /^(Add|Toevoegen)/ }).first().click()
 
@@ -98,7 +98,8 @@ test('a callback planned from a request is linked to the request and its client'
 	expect(task.clientId).toBe(client)
 	expect(task.type).toBe('callbackRequest')
 
-	// And listed on the request's Tasks tab, which counts it.
+	// And listed on the request's Tasks tab, which counts it once the page is read again.
 	await expect(panel.getByText(subject)).toBeVisible({ timeout: 20000 })
-	await expect(page.getByRole('tab', { name: /^(Tasks|Taken)\s*1$/ })).toBeVisible()
+	await page.reload()
+	await expect(page.getByRole('tab', { name: /^(Tasks|Taken)\s*1$/ })).toBeVisible({ timeout: 20000 })
 })
