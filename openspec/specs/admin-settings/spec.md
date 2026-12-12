@@ -314,7 +314,6 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
 
 #### Scenario: Add a new stage
-@e2e exclude requires existing pipeline; creates side-effect data
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add stage"
 - THEN a new stage MUST be appended with `order` set to `maxOrder + 1`, empty name, null probability, `isClosed: false`, `isWon: false`, and no color
@@ -333,14 +332,12 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 - AND the `order` field of all stages MUST be recalculated to sequential integers (0, 1, 2, ...)
 
 #### Scenario: Reorder stages via up/down buttons
-@e2e exclude requires existing stages
 - GIVEN stages in order: New (0), Contacted (1), Qualified (2)
 - WHEN the admin clicks the "up" button on "Qualified"
 - THEN the `moveStage(stage, -1)` method MUST swap the `order` values of "Qualified" and "Contacted"
 - AND the stage list MUST re-sort to: New (0), Qualified (1), Contacted (2)
 
 #### Scenario: Delete a stage
-@e2e exclude requires existing stage
 - GIVEN a pipeline with stages: New (0), Contacted (1), Qualified (2)
 - WHEN the admin deletes "Contacted"
 - THEN the stage MUST be removed from the `form.stages` array
@@ -381,7 +378,6 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 - AND the pipeline card in the list view MUST display schema slugs from the mappings as the entity type badge
 
 #### Scenario: Remove a property mapping
-@e2e exclude requires existing mapping
 - GIVEN a pipeline with 2 property mappings
 - WHEN the admin clicks the delete button on one mapping
 - THEN the mapping MUST be removed from the `propertyMappings` array
@@ -482,7 +478,6 @@ The admin settings MUST allow customizing the list of available request channel 
 - THEN `SystemTagService::ensureDefaults()` MUST create the following channels with objectType `pipelinq_request_channel`: `phone`, `email`, `website`, `counter`, `post`
 
 #### Scenario: List request channels
-@e2e exclude requires existing channels
 - GIVEN the admin views the Request Channels section
 - THEN the `TagManager` component MUST render with title "Request Channels" and add label "+ Add Channel"
 - AND tags MUST be fetched via `requestChannelsStore.fetchChannels()` on mount
@@ -505,7 +500,6 @@ The admin settings MUST allow customizing the list of available request channel 
 The admin settings MUST include an Ideal Customer Profile (ICP) configuration section for prospect discovery, rendered via the `ProspectSettings` component.
 
 #### Scenario: ICP form fields
-@e2e exclude V1 ICP feature; requires ICP configuration
 - GIVEN the admin views the Prospect Discovery section
 - THEN the form MUST display the following fields:
   | Field | Type | Description |
@@ -521,7 +515,6 @@ The admin settings MUST include an Ideal Customer Profile (ICP) configuration se
   | OpenCorporates | Checkbox | Enable OpenCorporates as supplementary data source |
 
 #### Scenario: Load existing ICP settings
-@e2e exclude V1 ICP feature
 - GIVEN ICP settings have been previously saved
 - WHEN the ProspectSettings component mounts
 - THEN it MUST fetch settings from `GET /apps/pipelinq/api/prospects/settings`
@@ -529,7 +522,6 @@ The admin settings MUST include an Ideal Customer Profile (ICP) configuration se
 - AND the KVK API Key MUST display as `***configured***` if previously set (never expose the raw key)
 
 #### Scenario: Save ICP settings
-@e2e exclude V1 ICP feature
 - GIVEN the admin fills in the ICP form and clicks "Save ICP Settings"
 - THEN the form MUST PUT to `/apps/pipelinq/api/prospects/settings` with the payload
 - AND SBI codes and keywords MUST be parsed from comma-separated strings to arrays

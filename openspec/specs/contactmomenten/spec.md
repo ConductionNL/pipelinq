@@ -88,7 +88,6 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 **Feature tier**: MVP
 
 #### Scenario: Update a contactmoment summary
-@e2e exclude requires existing contactmoment record
 
 - **WHEN** a user updates an existing contactmoment to add summary "Burger vraagt naar status bouwvergunning, doorverwezen naar afdeling VTH"
 - **THEN** the summary field MUST be updated on the OpenRegister object
@@ -194,7 +193,6 @@ The system MUST provide a reusable quick-log form component for creating contact
 - AND the user MUST be able to change the pre-filled values if needed
 
 #### Scenario: Quick-log saves and refreshes context
-@e2e exclude requires existing entity
 
 - **WHEN** a user submits the quick-log form from a client detail view
 - **THEN** the contactmoment MUST be created in OpenRegister
