@@ -8075,10 +8075,15 @@
 								"attempts": {
 									"label": "Callback Attempts"
 								},
+								"resultText": {
+									"hidden": false
+								},
 								"description": {
+									"hidden": false,
 									"gridColumn": 2
 								},
 								"contactMomentSummary": {
+									"hidden": false,
 									"gridColumn": 2
 								}
 							},
@@ -8098,6 +8103,48 @@
 								"description",
 								"contactMomentSummary"
 							]
+						}
+					},
+					{
+						"id": "task-callback-number",
+						"type": "banner",
+						"title": "Callback number",
+						"showTitle": false,
+						"_note": "callback-management View task detail / Create callback with phone number override: the number to call back stands out above the task, not only as a field in it.",
+						"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "Phone",
+							"text": "Call back on {subject.callbackPhoneNumber}",
+							"visibleWhen": { "field": "callbackPhoneNumber", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-preferred-time",
+						"type": "banner",
+						"title": "Preferred time",
+						"showTitle": false,
+						"_note": "callback-management Create callback with preferred time slot / View task detail: the time the customer asked to be called stands out in a banner.",
+						"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" },
+						"content": {
+							"variant": "info",
+							"icon": "ClockOutline",
+							"text": "Preferred time to call: {subject.preferredTimeSlot}",
+							"visibleWhen": { "field": "preferredTimeSlot", "op": "notEmpty" }
+						}
+					},
+					{
+						"id": "task-attempts-limit",
+						"type": "banner",
+						"title": "Attempts",
+						"showTitle": false,
+						"_note": "callback-management Log unsuccessful callback attempt: after three attempts the page suggests closing the task. Shown while the task can still be finished.",
+						"visibleWhen": { "field": "status", "op": "in", "value": ["open", "in_progress"] },
+						"content": {
+							"variant": "warning",
+							"icon": "PhoneMissed",
+							"text": "Three attempts without an answer. Consider finishing this task with the result.",
+							"visibleWhen": { "field": "attempts.length", "op": "gte", "value": 3 }
 						}
 					},
 					{
@@ -8187,6 +8234,9 @@
 							"tabs": [
 								{
 									"widgetIds": [
+										"task-callback-number",
+										"task-preferred-time",
+										"task-attempts-limit",
 										"task-data",
 										"task-finish",
 										"task-files"
