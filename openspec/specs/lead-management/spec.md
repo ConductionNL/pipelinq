@@ -796,7 +796,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND the lead MUST appear on the client's detail view under "Leads"
 
 #### Scenario: Bulk convert leads to clients
-@e2e exclude requires multiple lead records
 
 - GIVEN 5 selected leads in stage "Qualified" with no linked clients
 - WHEN the user selects "Create Clients" from the bulk actions menu

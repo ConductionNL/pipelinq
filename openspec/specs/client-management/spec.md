@@ -814,7 +814,6 @@ The system MUST support hierarchical organization structures where a client orga
 - AND the detail view of "Acme Corporation" MUST display "Acme Netherlands B.V." in a "Subsidiaries" section
 
 #### Scenario: View organization hierarchy tree
-@e2e exclude requires multi-level data
 
 - GIVEN "Acme Corporation" has children "Acme Netherlands B.V." and "Acme Germany GmbH"
 - AND "Acme Netherlands B.V." has child "Acme Utrecht Office"
@@ -918,7 +917,6 @@ The system SHALL calculate and display a client health score based on relationsh
 - AND the score MUST be displayed on the client detail view as a color-coded indicator (green >= 70, yellow 40-69, red < 40)
 
 #### Scenario: Health score displayed in client list
-@e2e exclude requires data with health scores
 
 - GIVEN 20 clients with calculated health scores
 - WHEN the user views the client list
@@ -1176,7 +1174,6 @@ The system MUST provide a unified interaction timeline on the client detail view
 - AND filter options MUST include: All, Leads, Requests, Contacts, Notes, Contactmomenten, Field changes
 
 #### Scenario: Timeline pagination
-@e2e exclude requires sufficient timeline entries
 
 - GIVEN a client with 200 timeline events
 - WHEN the user views the timeline
@@ -1320,8 +1317,6 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 - GIVEN the create task form
 - WHEN the user opens Assignee
 - THEN a searchable list of Nextcloud users SHALL open instead of a text box
-
-@e2e exclude checked live on the review instance: the create task Assignee field renders as a searchable combobox with nextcloud-vue 2.61.
 
 #### Scenario: A new client is written to in my language
 
