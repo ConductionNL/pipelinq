@@ -2711,7 +2711,8 @@
         "Colleague": "Collègue",
         "Group": "Groupe",
         "Deadline: %s": "Échéance : %s",
-        "Result: %s": "Résultat : %s"
+        "Result: %s": "Résultat : %s",
+        "Client: %s": "Client : %s"
     },
     "plurals": null
 }

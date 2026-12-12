@@ -191,7 +191,8 @@
         "The set could not be saved.": "No se pudo guardar el conjunto.",
         "Colleague": "Compañero",
         "Deadline: %s": "Plazo: %s",
-        "Result: %s": "Resultado: %s"
+        "Result: %s": "Resultado: %s",
+        "Client: %s": "Cliente: %s"
     },
     "plurals": null
 }

@@ -677,6 +677,7 @@
         "OpenRegister is not available.": "OpenRegister is niet beschikbaar.",
         "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw.",
         "Deadline: %s": "Uiterlijk: %s",
-        "Result: %s": "Resultaat: %s"
+        "Result: %s": "Resultaat: %s",
+        "Client: %s": "Klant: %s"
     }
 }

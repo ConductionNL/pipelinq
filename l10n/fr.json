@@ -183,7 +183,8 @@
         "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
         "Colleague": "Collègue",
         "Deadline: %s": "Échéance : %s",
-        "Result: %s": "Résultat : %s"
+        "Result: %s": "Résultat : %s",
+        "Client: %s": "Client : %s"
     },
     "plurals": null
 }

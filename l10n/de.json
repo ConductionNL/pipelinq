@@ -188,7 +188,8 @@
         "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
         "Colleague": "Kollege/Kollegin",
         "Deadline: %s": "Frist: %s",
-        "Result: %s": "Ergebnis: %s"
+        "Result: %s": "Ergebnis: %s",
+        "Client: %s": "Kunde: %s"
     },
     "plurals": null
 }
