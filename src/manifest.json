@@ -6883,8 +6883,23 @@
 									"label": "Title"
 								},
 								{
+									"key": "version",
+									"label": "Version"
+								},
+								{
 									"key": "status",
-									"label": "Status"
+									"label": "Status",
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"draft": "default",
+											"sent": "info",
+											"accepted": "success",
+											"rejected": "error",
+											"expired": "warning",
+											"ordered": "teal"
+										}
+									}
 								},
 								{
 									"key": "total",
