@@ -11,7 +11,6 @@ Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigg
 
 #### Scenario: The shipped flow is a schedule into our node
 
-@e2e exclude a flow definition is register configuration, not a browser surface, and the CI instance imports it without running it. Asserted by tests/Unit/Settings/CompetitorWatchFlowTest.php (testTheShippedFlowTriggersOnAScheduleAndCallsOurNode, testTheScheduleNodeCarriesAnExplicitRunAs, testTheFlowArrivesDisabled).
 - **WHEN** the `competitorWatch` schema fragment is read
 - **THEN** it declares one flow whose trigger is `openregister.trigger-schedule` with a `runAs`, whose next node is `pipelinq.competitor-watch-run`, and whose `enabled` is false
 
@@ -23,7 +22,6 @@ Competitor watches MUST be driven by an OpenRegister flow: a `openregister.trigg
 
 #### Scenario: The node does not scope itself, because the dispatcher already does
 
-@e2e exclude the node executes inside the engine, which the CI instance does not fire. Asserted by tests/Unit/Flow/CompetitorWatchRunNodeTest.php (testDoesNotDeclareItselfSelfScoped, testRunsOnlyTheWatchesThatAreDue, testOneFailingWatchDoesNotStopTheRun).
 - **WHEN** the node executes
 - **THEN** it runs only the watches whose schedule is due, it does not wrap itself in a run-as scope (the dispatcher wraps every contributed node in the run's acting identity, and self-wrapping double-scopes), and a watch that fails leaves the rest of the run intact
 
@@ -33,13 +31,11 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 
 #### Scenario: The schema admits exactly the five kinds
 
-@e2e exclude schema enums are register configuration. Asserted by tests/Unit/Settings/CompetitorWatchFlowTest.php (testTheKindEnumIsExactlyTheFiveSupportedKinds).
 - **WHEN** the `competitorWatch` schema is read
 - **THEN** its `kind` enum is exactly `rss`, `sitemap`, `page`, `fediverse` and `search`, and names no network whose data cannot be obtained legitimately
 
 #### Scenario: A search watch without hermiq is a quiet no-op
 
-@e2e exclude hermiq is not installed on the CI instance. Asserted by tests/Unit/Service/Competitor/SearchWatchReaderTest.php (testReturnsNothingWithoutHermiq, testDoesNotFailTheRun).
 - **WHEN** a `search` watch runs on an instance without hermiq
 - **THEN** it produces no events, reports reason `not_configured`, and the other watches of the same run still complete
 
@@ -49,13 +45,11 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 
 #### Scenario: RSS and Atom both parse
 
-@e2e exclude parsing is pure and no feed is reachable from the CI instance. Asserted by tests/Unit/Service/Competitor/FeedWatchReaderTest.php (testParsesRssItems, testParsesAtomEntries, testFallsBackToNowWhenThereIsNoDate).
 - **WHEN** an RSS document with two items and an Atom document with two entries are parsed
 - **THEN** both yield two entries carrying title, link and published instant
 
 #### Scenario: A non-XML body is unparsable, not empty
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Competitor/FeedWatchReaderTest.php (testANonXmlBodyIsUnparsable).
 - **WHEN** an HTML error page is parsed as a feed
 - **THEN** the result is `unparsable` and no entries are claimed
 
@@ -65,13 +59,11 @@ A `competitorWatch.kind` MUST be one of `rss`, `sitemap`, `page`, `fediverse` or
 
 #### Scenario: New and changed are told apart
 
-@e2e exclude the diff is pure and no sitemap is reachable from the CI instance. Asserted by tests/Unit/Service/Competitor/SitemapWatchReaderTest.php (testReportsNewLocations, testReportsChangedLastmod, testAnUnchangedLocationIsInNeitherList).
 - **WHEN** a sitemap gains one location and changes the `lastmod` of another
 - **THEN** the first is reported as new, the second as changed, and the untouched ones as neither
 
 #### Scenario: A sitemap without dates does not re-report itself
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Competitor/SitemapWatchReaderTest.php (testALocationWithoutLastmodIsUnchangedOnceSeen).
 - **WHEN** the same dateless sitemap is read twice
 - **THEN** the second read reports nothing
 
@@ -87,7 +79,6 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 #### Scenario: A selector that matches nothing says so
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Competitor/PageWatchReaderTest.php (testASelectorThatMatchesNothingIsUnparsable).
 - **WHEN** the selector matches no element
 - **THEN** the result is `unparsable` and names the selector
 
@@ -111,19 +102,16 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 #### Scenario: No hermiq means no score, not a zero
 
-@e2e exclude hermiq is not installed on the CI instance. Asserted by tests/Unit/Service/Competitor/RelevanceScorerTest.php (testLeavesTheEventUnscoredWithoutHermiq, testNeverWritesZeroAsADegradedScore).
 - **WHEN** an event is scored on an instance without hermiq
 - **THEN** the event carries no `relevanceScore` key at all
 
 #### Scenario: An unparsable answer is also unscored
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Competitor/RelevanceScorerTest.php (testAnAnswerOutsideTheRangeIsUnscored, testANonNumericAnswerIsUnscored).
 - **WHEN** hermiq answers "very relevant" or "180"
 - **THEN** the event is stored unscored
 
 #### Scenario: Scoring is off until an admin turns it on
 
-@e2e exclude the setting gates a call the CI instance cannot make. Asserted by tests/Unit/Service/Competitor/RelevanceScorerTest.php (testDoesNotCallHermiqWhenTheSettingIsOff).
 - **WHEN** `competitor.relevance` is unset
 - **THEN** nothing is sent to hermiq
 
@@ -133,13 +121,11 @@ A `page` watch MUST take a CSS selector and compare only the fragment it selects
 
 #### Scenario: No HTTP client is constructed anywhere in this change
 
-@e2e exclude the absence of a dependency is a repository property. Asserted by tests/Unit/Service/Competitor/ConnectorEgressTest.php (testNoServiceInThisChangeInjectsAnHttpClient).
 - **WHEN** the services this change adds are enumerated
 - **THEN** none of them declares `IClientService` as a dependency
 
 #### Scenario: Absent OpenConnector is unavailable, not empty
 
-@e2e exclude the CI instance installs neither OpenConnector nor a source. Asserted by tests/Unit/Service/Competitor/ConnectorEgressTest.php (testReportsUnavailableWithoutOpenConnector, testReportsNotConfiguredWithoutASourceId, testReportsRefusedOnANonTwoHundredStatus).
 - **WHEN** a read is attempted with OpenConnector absent
 - **THEN** the result is `unavailable`, and a missing source id is `not_configured`, and a non-2xx answer is `refused`
 

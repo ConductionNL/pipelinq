@@ -43,5 +43,4 @@ tour even for a returning user whose recorded seen-version already covers every 
 - **WHEN** they activate the "Restart tutorial" Settings entry
 - **THEN** the walkthrough SHALL re-launch at step 1 of the getting-started tour
 - **AND** every step SHALL be shown (the persisted seen-version SHALL NOT filter the replay)
-- `@e2e exclude` verified live (seen-flag set, restart re-opens at 1/11); engine-level behaviour covered by nc-vue `useWalkthrough.spec.js`.
 

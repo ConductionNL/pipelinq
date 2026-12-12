@@ -17,11 +17,9 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 - AND the pipelinq register, default pipelines and skills SHALL exist
 - AND running it again SHALL create no duplicates
 
-@e2e exclude the admin card is a thin button over the action; the action itself is asserted by tests/e2e/spec-coverage/first-time-setup.spec.ts ("provision-register is idempotent and leaves the register populated").
 
 #### Scenario: Provision blocked without OpenRegister
 
-@e2e exclude the precondition cannot be created on the CI instance: OpenRegister is a hard dependency there (.github/workflows/code-quality.yml installs it via `additional-apps`, and tests/e2e/ci-seed.sh aborts the run when the pipelinq register is missing). The guard is a single early return in SetupController::provisionRegister() yielding HTTP 412. Known coverage gap: no unit test asserts this branch.
 
 - GIVEN OpenRegister is not installed
 - WHEN an administrator runs the `provision-register` action
@@ -34,7 +32,6 @@ pipelinq SHALL expose a `provision-register` setup action (`POST /apps/pipelinq/
 - WHEN the setup wizard lists its steps
 - THEN no step SHALL run `provision-register`
 
-@e2e exclude a static manifest property, asserted by tests/Unit/Controller/SetupControllerStatusContractTest.php (testTheWizardNoLongerAsksForProvisioningOrBaseUrls).
 
 ### Requirement: REQ-SETUP-PIP-005 — Optional Organisation Details
 
@@ -54,7 +51,6 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 - WHEN a receipt is printed
 - THEN its header SHALL show "street, postcode city, country"
 
-@e2e exclude asserted by tests/Unit/Service/ReceiptCompanyAddressTest.php.
 
 #### Scenario: Organisation details persist
 
@@ -72,7 +68,6 @@ pipelinq SHALL offer an optional `organisation` setup step (`config-fields`) tha
 - WHEN status is requested
 - THEN the reported step ids SHALL equal the manifest's step ids
 
-@e2e exclude asserted by tests/Unit/Controller/SetupControllerStatusContractTest.php; the browser half is tests/e2e/spec-coverage/first-time-setup.spec.ts.
 
 #### Scenario: Optional steps report done without gating
 
@@ -98,7 +93,6 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 - THEN the wizard SHALL post `{ "dataset": "demo" }` to the `load-demo-data` action
 - AND the example data SHALL be seeded and the step SHALL report done
 
-@e2e exclude the Load button is rendered by nextcloud-vue once `loadAction` ships; the server half is asserted by tests/Unit/Controller/SetupControllerDemoDataTest.php (testTheCardLoadButtonSeedsTheDatasetItNames).
 
 #### Scenario: A failed load leaves the step open
 
@@ -106,7 +100,6 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 - WHEN the administrator clicks Load
 - THEN the failure SHALL be reported and no pick SHALL be stored
 
-@e2e exclude asserted by tests/Unit/Controller/SetupControllerDemoDataTest.php (testAFailedCardLoadLeavesTheStepOpen).
 
 #### Scenario: Declining example data means no example data
 
@@ -116,7 +109,6 @@ The register descriptor (`pipelinq_register.json` and `register.d/*.json`) SHALL
 - THEN no example record MUST exist
 - AND only the reference records of the register descriptor MUST have been imported
 
-@e2e exclude a clean install per test is not available to the browser suite. Asserted by tests/Unit/Settings/RegisterCarriesNoExampleDataTest.php (testTheRegisterSeedsReferenceDataOnly, testTheExampleDescriptorIsOnDemand).
 
 #### Scenario: Seed on a clean install
 
@@ -165,7 +157,6 @@ pipelinq SHALL NOT ask for a Shillinq or XWiki base URL. It SHALL detect Shillin
 - WHEN the billing availability is requested
 - THEN `deepLinkUrl` SHALL be this server's `/index.php/apps/shillinq/`
 
-@e2e exclude the CI instance installs no Shillinq; asserted by tests/Unit/Service/IntegrationDetectorTest.php.
 
 #### Scenario: XWiki through OpenRegister
 
@@ -173,7 +164,6 @@ pipelinq SHALL NOT ask for a Shillinq or XWiki base URL. It SHALL detect Shillin
 - WHEN the admin settings page loads
 - THEN it SHALL say XWiki is connected through OpenRegister and integriq
 
-@e2e exclude asserted by tests/Unit/Service/IntegrationDetectorTest.php (testOpenRegisterWithIntegriqCarriesXwiki).
 
 ### Requirement: REQ-SETUP-PIP-009 — Required Apps Gate The Wizard
 
@@ -198,7 +188,6 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 - THEN CnAppRoot SHALL post `dismiss-setup`
 - AND the status SHALL report `dismissed` equal to `version`
 
-@e2e exclude asserted by tests/Unit/Controller/SetupControllerDismissTest.php and the live check in tasks.md 4.1.
 
 #### Scenario: A fresh browser does not open the wizard again
 
@@ -206,7 +195,6 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 - WHEN the administrator opens pipelinq in a browser with empty storage
 - THEN the setup wizard SHALL NOT open by itself
 
-@e2e exclude needs two browser contexts on one instance; asserted by the live check in tasks.md 4.1.
 
 #### Scenario: Closing overwrites no choice
 
@@ -215,7 +203,6 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 - THEN only `setup_dismissed_version` SHALL be written
 - AND the organisation step SHALL still report `done: false`
 
-@e2e exclude asserted by tests/Unit/Controller/SetupControllerDismissTest.php.
 
 #### Scenario: The admin card still opens the wizard
 
@@ -223,7 +210,6 @@ The manifest SHALL declare `setup.dismissAction: dismiss-setup`. The `dismiss-se
 - WHEN an administrator clicks "Run the setup wizard again" on the admin page
 - THEN the setup wizard SHALL open with the manifest's steps
 
-@e2e exclude asserted by tests/vitest/setupWizardRerun.spec.js and the live check in tasks.md 4.2.
 
 ### Requirement: The setup wizard has the board's seven steps
 

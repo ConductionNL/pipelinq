@@ -16,7 +16,6 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 - **THEN** `x` SHALL get the variant's body with the post's own link and media
 - **AND** `mastodon` SHALL get the post's own body, link and media
 
-@e2e exclude the resolution is a pure merge asserted on both sides of the seam. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAVariantMergesOntoThePostRatherThanReplacingIt) and tests/vitest/socialComposer.spec.js.
 
 #### Scenario: A variant longer than its network allows is refused before approval
 
@@ -25,7 +24,6 @@ A post SHALL have one body that applies everywhere and an optional variant per n
 - **THEN** the submission SHALL be refused naming the network and the limit
 - **AND** the post SHALL still be a draft
 
-@e2e exclude the limit table is a pure module shared by the composer and the service. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAVariantOverTheNetworkLimitIsRefusedAtApproval) and tests/vitest/socialComposer.spec.js.
 
 ### Requirement: A Post's Link Carries Its Campaign
 
@@ -46,7 +44,6 @@ A post that belongs to a campaign SHALL publish a link decorated with that campa
 - **WHEN** it is published
 - **THEN** the published link SHALL be byte-identical to the stored one
 
-@e2e exclude same publish path as above. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAPostWithoutACampaignPublishesTheLinkUnchanged).
 
 ### Requirement: Nothing Leaves the Instance Without a Human Approval
 
@@ -67,7 +64,6 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 - **THEN** the recorded approval SHALL name `marieke`
 - **AND** the post SHALL be `scheduled`
 
-@e2e exclude the CI instance runs one identity, so the claim-somebody-else half cannot be produced in a browser. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAnApprovalIsStampedFromTheSessionNotTheBody).
 
 #### Scenario: A rejected post goes back to the marketer
 
@@ -76,7 +72,6 @@ A post SHALL reach `scheduled` only after a person has approved it, and the appr
 - **THEN** the post SHALL be `draft` with the rejection and its note recorded
 - **AND** nothing SHALL have been sent
 
-@e2e exclude same approval seam as above. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testARejectionReturnsThePostToDraft).
 
 ### Requirement: Publishing Runs on a Timed Job, One Account at a Time
 
@@ -99,7 +94,6 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 - **AND** the third SHALL be `failed` with its reason
 - **AND** the post SHALL be `failed` with a reason naming that one account
 
-@e2e exclude same outbound path as above. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testOneFailingAccountDoesNotStopTheOthers).
 
 #### Scenario: A dead grant asks for a reconnect instead of retrying
 
@@ -109,7 +103,6 @@ Publishing SHALL run on a `TimedJob` (ADR-069) that picks up scheduled posts who
 - **AND** the account SHALL be `relink_needed` and its owner SHALL be notified
 - **AND** a retry SHALL NOT call the network again while the account is in that state
 
-@e2e exclude the relink outcome originates in an exception the broker raises on an outbound call. Asserted by tests/Unit/Service/Social/SocialBrokerGatewayTest.php (testARelinkExceptionIsCaughtBeforeItsParent) and tests/Unit/Service/SocialPostServiceTest.php (testARelinkNeededPublicationDoesNotRetry).
 
 #### Scenario: A failure shows its reason and can be retried
 
@@ -150,7 +143,6 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **AND** the owner SHALL have a Nextcloud notification carrying the prepared text
 - **AND** nothing SHALL have been sent to Instagram
 
-@e2e exclude the notification is delivered to a second user the CI instance does not have. Asserted by tests/Unit/Service/SocialAdvocacyServiceTest.php (testAShareModeAccountNotifiesItsOwnerAndCallsNothing).
 
 #### Scenario: Confirming the share records it
 
@@ -158,7 +150,6 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **WHEN** its owner confirms they posted it, naming the address it landed on
 - **THEN** the publication SHALL be `shared` with that address and the moment they confirmed
 
-@e2e exclude same second-identity limit. Asserted by tests/Unit/Service/SocialAdvocacyServiceTest.php (testConfirmingAShareRecordsItAgainstTheOwner).
 
 #### Scenario: Only the owner may confirm a share
 
@@ -166,7 +157,6 @@ An account whose publish mode is `share` SHALL NOT be posted to. Its publication
 - **WHEN** `marieke`, who is not an administrator, confirms it
 - **THEN** the confirmation SHALL be refused and the publication SHALL still be `awaiting_share`
 
-@e2e exclude same second-identity limit. Asserted by tests/Unit/Service/SocialAdvocacyServiceTest.php (testOnlyTheOwnerMayConfirmAShare).
 
 ### Requirement: Each Network's Request Is Shaped as That Network Documents It
 
@@ -178,7 +168,6 @@ Every network SHALL have an adapter that shapes the request its own API document
 - **THEN** each adapter SHALL produce the method and path that network's API documents
 - **AND** none of them SHALL set a host or an authorization header
 
-@e2e exclude an adapter's request shape is asserted before any call is made, which is the point of asserting it. Asserted by tests/Unit/Service/Social/SocialAdapterRequestShapeTest.php, one test per network.
 
 #### Scenario: Instagram publishes in two steps and never in one
 
@@ -187,4 +176,3 @@ Every network SHALL have an adapter that shapes the request its own API document
 - **THEN** a media container SHALL be created first and published second
 - **AND** a failure of the first step SHALL NOT attempt the second
 
-@e2e exclude same pre-call assertion. Asserted by tests/Unit/Service/Social/SocialAdapterRequestShapeTest.php (testInstagramCreatesAContainerThenPublishesIt, testInstagramDoesNotPublishWhenTheContainerFails).

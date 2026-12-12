@@ -217,7 +217,6 @@ The dashboard layout MUST support user customization through the `CnDashboardPag
 - AND each layout item MUST contain: `id`, `widgetId`, `gridX`, `gridY`, `gridWidth`, `gridHeight`, and optional `showTitle`
 
 #### Scenario: Widget definitions
-@e2e exclude static JSON config; covered by unit tests
 - WHEN the dashboard initializes
 - THEN it MUST register exactly 7 widget definitions with `CnDashboardPage`:
   - `count-open-leads` (Open Leads)
@@ -258,7 +257,6 @@ Pipelinq MUST register dashboard widgets with the Nextcloud Dashboard API (`OCP\
 The dashboard MUST render correctly under NL Design System government themes via CSS custom properties.
 
 #### Scenario: CSS variable usage for colors
-@e2e exclude CSS implementation detail; covered by style tests
 - WHEN the dashboard renders under any NL Design theme
 - THEN all background colors MUST use Nextcloud CSS variables (`--color-background-dark`, `--color-background-hover`)
 - AND all text colors MUST use Nextcloud CSS variables (`--color-text-maxcontrast`, `--color-error`)
@@ -278,7 +276,6 @@ The dashboard MUST adapt to different viewport sizes while maintaining usability
 - AND scrollable widget content (My Work, Client Overview) MUST use `overflow: auto` to prevent layout overflow
 
 #### Scenario: Widget content text overflow
-@e2e exclude CSS overflow behavior; covered by visual regression
 - WHEN widget content contains long text (client names, lead titles)
 - THEN text MUST be truncated with ellipsis (`text-overflow: ellipsis; white-space: nowrap; overflow: hidden`)
 - AND the full text MUST remain accessible (via browser-native title attribute or tooltip)
@@ -310,7 +307,6 @@ The dashboard screens implemented in this app MUST provide the operations enumer
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for dashboard screens
@@ -326,7 +322,6 @@ Operations for dashboard screens MUST read their inputs from the relevant CRM en
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing dashboard screens
 - WHEN a documented operation runs
@@ -343,7 +338,6 @@ Operations for dashboard screens MUST tolerate missing, empty, or malformed inpu
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for dashboard screens is called with absent or invalid input
 - WHEN it executes
@@ -358,7 +352,6 @@ The dashboard widgets implemented in this app MUST provide the operations enumer
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for dashboard widgets
@@ -374,7 +367,6 @@ Operations for dashboard widgets MUST read their inputs from the relevant CRM en
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing dashboard widgets
 - WHEN a documented operation runs
@@ -391,7 +383,6 @@ Operations for dashboard widgets MUST tolerate missing, empty, or malformed inpu
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for dashboard widgets is called with absent or invalid input
 - WHEN it executes
@@ -460,7 +451,6 @@ The Navi API MUST enforce Nextcloud authentication and MUST NOT expose data outs
 
 #### Scenario: Query scoped to user's data
 
-@e2e exclude proving isolation needs TWO Nextcloud users with disjoint OpenRegister ACLs; `tests/e2e/global-setup.ts` provisions a single account (ADMIN_USER, default `admin`) and the suite has no way to create a second. The reachable half — the endpoint refusing a caller with no session — is asserted end-to-end by the sibling scenario `unauthenticated-request-rejected` in `tests/e2e/spec-coverage/dashboard.spec.ts` (test "POST /api/navi/query is rejected with 401 and leaks nothing") and at unit level by `tests/Unit/Controller/NaviControllerTest.php::testQueryReturnsUnauthorizedWithoutSession`.
 
 - GIVEN the user is authenticated
 - WHEN NaviService dispatches OpenRegister queries
@@ -750,7 +740,6 @@ The system SHALL offer a find-client search outside the client list that matches
 Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as My work (GET /api/worklist/items, sorted by deadline), as board PqDashboardWidgets draws them. "My requests" MUST list at most five open requests the signed-in user handles, each with its title, number, client and how its deadline stands (overdue by days, due today, or days left); a request converted to a case MUST say so and that it lives in dossiq. "Open tasks" MUST list at most five of the user's open tasks that have a deadline, overdue first, each with how its deadline stands (hours overdue within a day, days overdue after it, today with its time, or its date); a task without a deadline MUST NOT be listed. A row MUST open the request or task, and the line at the bottom MUST open the user's full list (My work, the task list).
 
 #### Scenario: Pieter sees his requests by deadline
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js covers the read, the rows and the links (no live Nextcloud Dashboard in the build sandbox)
 
 - GIVEN request PQ-2026-0417 of Sanne de Vries is due today and assigned to Pieter
 - WHEN Pieter opens the Nextcloud Dashboard with "My requests" chosen under Customize
@@ -758,7 +747,6 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 - AND clicking it opens the ticket
 
 #### Scenario: A task without a deadline is not listed
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js
 
 - GIVEN Pieter has one open task due an hour ago and one without a deadline
 - WHEN the "Open tasks" widget reads his work
@@ -769,14 +757,12 @@ Pipelinq MUST offer two Nextcloud Dashboard widgets that read the same source as
 Pipelinq MUST offer a "CRM figures" Nextcloud Dashboard widget with four figures, as board PqDashboardWidgets draws them: clients (with the number added this month), open leads (with the number new this week), pipeline value (with the weighted forecast) and conversion over the quarter (with its change in whole points against the quarter before). The figures MUST come from the same analytics the pipelinq dashboard reads; a figure that cannot be read MUST show a dash, never a zero. The widget MUST be offered only to a user the analytics endpoints answer (CRM privilege): for anyone else it is not listed under Customize. Its bottom line MUST open the pipelinq dashboard.
 
 #### Scenario: A sales manager sees the figures
-@e2e exclude unit; tests/vitest/dashboardWidgetsRequestsTasksFigures.spec.js and tests/Unit/Dashboard/CrmFiguresWidgetTest.php
 
 - GIVEN 412 clients of which 18 were added this month, 11 open leads worth € 286.000 (weighted € 142.900), and a conversion of 28% this quarter against 23% the quarter before
 - WHEN a user with CRM privilege opens the widget
 - THEN it shows Clients 412 "+18 this month", Open leads 11, Pipeline value € 286.000 "weighted € 142.900" and Conversion 28% "quarter, +4 points"
 
 #### Scenario: A colleague without CRM privilege is not offered the widget
-@e2e exclude unit; tests/Unit/Dashboard/CrmFiguresWidgetTest.php
 
 - GIVEN a KCC agent without CRM privilege
 - WHEN they open Customize on the Nextcloud Dashboard

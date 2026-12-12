@@ -89,7 +89,6 @@ from `@conduction/nextcloud-vue/webpack`, with the app id `pipelinq` and the
 copy of that helper.
 
 #### Scenario: The webpack config builds the define
-@e2e exclude Asserted in tests/vitest/appVersionDefine.spec.js: the library export is replaced by a spy and the config is loaded fresh.
 - **GIVEN** pipelinq depends on @conduction/nextcloud-vue 2.73.1 or later
 - **WHEN** webpack loads `webpack.config.js`
 - **THEN** the config MUST call the library's `appVersionDefine('pipelinq', <info.xml version>)`
@@ -100,13 +99,11 @@ Every step of every tour pipelinq ships, in the simple and the full structure,
 MUST declare a title. Every title MUST have an en and an nl catalogue entry.
 
 #### Scenario: The simple menu tour
-@e2e exclude Asserted in tests/vitest/tourStepTitles.spec.js on the shipped manifest and menu layouts; the library renders the step title.
 - **GIVEN** a user of the simple menu starts the tour
 - **WHEN** they reach step 2 of 8
 - **THEN** the dialog MUST show the title "Questions and reports" after "Step 2 of 8:"
 
 #### Scenario: A tour added later
-@e2e exclude Asserted in tests/vitest/tourStepTitles.spec.js, which walks every tour in the manifest, its fragments and both menu layouts.
 - **GIVEN** a developer adds a step without a title to any tour
 - **WHEN** the unit tests run
 - **THEN** they MUST fail and name the tour and the step
@@ -127,14 +124,12 @@ is right on the first render.
   Rapportages, in that order
 
 #### Scenario: An administrator brings the full menu back
-@e2e exclude The e2e instance is shared by six workers, so no spec may change the setting; MenuStructureTest drives the real settings write and the real page controller, and structureProfile.spec.js covers the save and the choice of layout file.
 - **GIVEN** an administrator on the admin settings page
 - **WHEN** they choose Full under Menu structure
 - **THEN** `menu_structure` MUST be stored as `full`
 - **AND** the next time somebody opens pipelinq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
-@e2e exclude A unit rule on a string, covered by MenuStructureTest and structureProfile.spec.js.
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens pipelinq
 - **THEN** the menu MUST be the simple one
@@ -145,7 +140,6 @@ The full structure MUST be exactly what it was before profiles existed. Neither
 structure may remove a page.
 
 #### Scenario: The full structure is unchanged
-@e2e exclude An equality between two built manifests, asserted in structureProfile.spec.js against the library's real buildManifest; the rest of the e2e suite runs on the full structure.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the
@@ -153,7 +147,6 @@ structure may remove a page.
 - **AND** the menu MUST count 47 entries
 
 #### Scenario: Every page stays
-@e2e exclude A comparison of two page lists, asserted in structureProfile.spec.js.
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same 97 pages, with the same ids
@@ -171,21 +164,18 @@ opens. Moving an entry MUST NOT change who may open its page.
 - **AND** Leads MUST NOT be in the menu
 
 #### Scenario: The contact centre reports open from one entry
-@e2e exclude A reading of the built Reports page, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** somebody opens Rapportages
 - **THEN** the page MUST offer Reporting, Channel analytics, Agent performance
   and SLA attainment
 
 #### Scenario: Appointment set-up moves to settings
-@e2e exclude A reading of the built menu, asserted in structureProfile.spec.js.
 - **GIVEN** the simple structure
 - **WHEN** the menu is built
 - **THEN** Services and Resources MUST be in settings
 - **AND** every entry the full structure has in settings MUST still be there
 
 #### Scenario: Contact moments and organisations are views of a list
-@e2e exclude The link targets are asserted in structureProfile.spec.js against the seeded schema; the list reading a filter from the address is library behaviour.
 - **GIVEN** the simple structure
 - **WHEN** somebody chooses Contactmomenten
 - **THEN** the tickets list MUST open narrowed to ticket type `interaction`
@@ -206,13 +196,11 @@ ignored.
 - **AND** the entries of the other modules MUST NOT be in the menu
 
 #### Scenario: A module that is off keeps its pages
-@e2e exclude Asserted in structureProfile.spec.js for every entry of every module: a card on the Modules page opens its route.
 - **GIVEN** the simple structure and a module that is off
 - **WHEN** the manifest is built
 - **THEN** every menu entry of that module MUST have a card on the Modules page
 
 #### Scenario: The full structure ignores modules
-@e2e exclude Asserted in structureProfile.spec.js: the module step returns a file without modules unchanged.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** `menu_modules` holds any value
 - **THEN** the menu MUST be the full one, unchanged
@@ -223,7 +211,6 @@ The Sales overview MUST keep an address of its own. The full structure MUST
 keep the app root as it was.
 
 #### Scenario: The app root in the simple structure
-@e2e exclude Covered by the first e2e test of simple-structure-menu.spec.ts (the address after opening the app root) under the scenario "A contact centre agent opens pipelinq on a new instance", and by structureProfile.spec.js for the moved address.
 - **GIVEN** the simple structure
 - **WHEN** somebody opens `/apps/pipelinq/`
 - **THEN** the address MUST become `/apps/pipelinq/werkplek`
@@ -247,14 +234,12 @@ simple structure always keeps a tour and the user settings always offer the
 Walkthrough section (start, continue, start over).
 
 #### Scenario: The sales tour in the simple structure
-@e2e exclude Asserted in structureProfile.spec.js on the built manifest: the tour names four entries the simple menu lacks and is held back; the existing e2e helpers dismiss the tour on the full structure, where it still starts.
 - **GIVEN** the simple structure
 - **WHEN** somebody opens pipelinq for the first time
 - **THEN** the getting-started tour MUST NOT start
 - **AND** in the full structure it MUST start as before
 
 #### Scenario: The simple structure has a tour of its own
-@e2e exclude Asserted in structureProfile.spec.js on the built manifest: after holdUnreachableTours the simple structure keeps the contact centre tour, every nav-item it names is in the simple menu, and the walkthrough stays enabled, which is the condition CnAppRoot uses for the Walkthrough section.
 - **GIVEN** the simple structure, with or without modules switched on
 - **WHEN** the manifest is built
 - **THEN** the contact centre tour MUST remain
@@ -262,7 +247,6 @@ Walkthrough section (start, continue, start over).
 - **AND** the user settings MUST offer to start the tour, continue it and start over
 
 #### Scenario: The full structure keeps only the sales tour
-@e2e exclude Asserted in structureProfile.spec.js: the full profile file declares no tours.
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** the walkthrough MUST hold the getting-started tour only
@@ -279,7 +263,6 @@ placeholders; the app MUST NOT name a municipality. The full profile MUST stay
 as it is.
 
 #### Scenario: A municipality's instance
-@e2e exclude The e2e instance carries no theming name worth asserting; structureProfile.spec.js drives the resolver with a theming answer and without one.
 - **GIVEN** an instance whose theming capabilities answer `name` and `logo`,
   and whose design set ships an emblem
 - **WHEN** somebody opens pipelinq in the simple structure
@@ -288,7 +271,6 @@ as it is.
 - **AND** on a set without an emblem the theming logo MUST stand in
 
 #### Scenario: An instance that answers nothing
-@e2e exclude A unit rule on the resolver, covered by structureProfile.spec.js.
 - **GIVEN** an instance whose theming capabilities hold no `name` and no `logo`
 - **WHEN** somebody opens pipelinq in the simple structure
 - **THEN** the brand block MUST show the app's name alone
@@ -301,7 +283,6 @@ bundle MUST read it at run time. A page without that state MUST show the
 version the bundle was built from, never the `package.json` version.
 
 #### Scenario: The footer after a release
-@e2e exclude Asserted in tests/vitest/appVersionDefine.spec.js (the define evaluated against a page with and without the initial state) and tests/Unit/Controller/DashboardControllerTest.php (the controller provides the state).
 - **GIVEN** pipelinq 0.5.13-beta is installed
 - **WHEN** a user opens the user settings
 - **THEN** the footer MUST read "pipelinq 0.5.13-beta"

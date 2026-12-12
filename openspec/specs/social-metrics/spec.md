@@ -19,7 +19,6 @@ A daily job SHALL read the numbers for every published publication and store the
 - **AND** a number its network does not report SHALL be zero
 - **AND** each SHALL carry the moment it was read
 
-@e2e exclude the pull is an outbound read against networks the CI instance is not connected to. Asserted by tests/Unit/Service/SocialMetricsServiceTest.php (testEachNetworkPayloadNormalisesToTheSameFiveNumbers).
 
 #### Scenario: The provider's own payload is kept alongside
 
@@ -27,7 +26,6 @@ A daily job SHALL read the numbers for every published publication and store the
 - **THEN** the untouched payload SHALL be stored on the publication
 - **AND** the normalised numbers SHALL be stored beside it, not instead of it
 
-@e2e exclude same outbound read. Asserted by tests/Unit/Service/SocialMetricsServiceTest.php (testTheRawPayloadIsKeptBesideTheNormalisedNumbers).
 
 #### Scenario: One failing pull does not stop the rest
 
@@ -36,14 +34,12 @@ A daily job SHALL read the numbers for every published publication and store the
 - **THEN** the other two SHALL have fresh numbers
 - **AND** the third SHALL keep its previous numbers and its account SHALL be marked as needing a reconnect
 
-@e2e exclude same outbound read. Asserted by tests/Unit/Service/SocialMetricsServiceTest.php (testOneFailingPullDoesNotStopTheRest).
 
 #### Scenario: Follower counts are refreshed per account
 
 - **WHEN** the daily metrics job runs
 - **THEN** each connected account SHALL carry its follower count and the moment it was read
 
-@e2e exclude same outbound read. Asserted by tests/Unit/Service/SocialMetricsServiceTest.php (testFollowerCountsAreRefreshedPerAccount).
 
 ### Requirement: Posts Are Ranked by Engagement Rate Per Network
 
@@ -55,7 +51,6 @@ The social performance page SHALL rank publications by engagement rate within ea
 - **WHEN** the ranking is computed
 - **THEN** the first SHALL rank above the second
 
-@e2e exclude the ranking is a pure computation over stored rows. Asserted by tests/vitest/socialRanking.spec.js and tests/Unit/Service/SocialMetricsServiceTest.php (testTheRankingUsesEngagementRateNotRawCounts).
 
 #### Scenario: An account with no followers is not divided by zero
 
@@ -63,7 +58,6 @@ The social performance page SHALL rank publications by engagement rate within ea
 - **WHEN** the ranking is computed
 - **THEN** it SHALL show no rate and SHALL NOT produce an error or an infinite value
 
-@e2e exclude same pure computation. Asserted by tests/vitest/socialRanking.spec.js (an account with no followers yields no rate).
 
 #### Scenario: The performance page renders before its numbers
 
@@ -80,7 +74,6 @@ The app SHALL answer one row per network that published in the last N days (defa
 - **WHEN** the per-network totals are read
 - **THEN** the Mastodon row SHALL count 2 publications, sum their numbers, carry 2,140 followers and leave the older publication out
 
-@e2e exclude a computation over stored rows. Asserted by tests/Unit/Service/SocialMetricsServiceTest.php (testNetworkTotalsAddUpThePeriodPerNetwork).
 
 #### Scenario: A user without marketing access is refused
 

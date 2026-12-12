@@ -44,7 +44,6 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND the `taxID` field MUST accept KVK-format numbers
 
 #### Scenario: Create a client with only required fields
-@e2e exclude OR write and backend; covered by Newman
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with name "Acme B.V." and type "organization" and leave all optional fields empty
@@ -52,7 +51,6 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND optional fields (email, telephone, address, taxID, website, notes) MUST be stored as empty/null
 
 #### Scenario: Fail to create a client without required name
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with type "person" but no name
@@ -61,7 +59,6 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND no OpenRegister object MUST be created
 
 #### Scenario: Fail to create a client without required type
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with name "Jan de Vries" but no type
@@ -69,7 +66,6 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND the error message MUST indicate that type is required
 
 #### Scenario: Fail to create a client with invalid type
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with name "Jan de Vries" and type "government"
@@ -143,7 +139,6 @@ The system MUST support deleting client records. Deletion of clients with active
 - AND the linked contact persons SHOULD be flagged as orphaned or deleted
 
 #### Scenario: Attempt to delete a client with active leads
-@e2e exclude backend referential integrity; covered by PHPUnit
 
 - GIVEN an existing client "Gemeente Utrecht" with 2 open leads
 - WHEN the user attempts to delete the client
@@ -152,7 +147,6 @@ The system MUST support deleting client records. Deletion of clients with active
 - AND if the user confirms, the leads MUST retain their data but the client reference SHOULD be cleared
 
 #### Scenario: Attempt to delete a client with active requests
-@e2e exclude backend referential integrity; covered by PHPUnit
 
 - GIVEN an existing client "Provincie Noord-Holland" with 1 open request
 - WHEN the user attempts to delete the client
@@ -335,7 +329,6 @@ The system MUST provide a detail view for each client showing all properties, su
 - AND clicking a request MUST navigate to the request detail view
 
 #### Scenario: Activity timeline
-@e2e exclude backend event aggregation; covered by activity-timeline spec exclusion
 
 - GIVEN a client "Acme Corporation" with the following history:
   - Jan 15: Client created
@@ -373,7 +366,6 @@ The system MUST support creating contact persons linked to client organizations.
 - AND optional fields (email, telephone, role, jobTitle) MUST be stored as empty/null
 
 #### Scenario: Fail to create a contact person without a client link
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a new contact person form
 - WHEN the user tries to save with name "Jan Jansen" but without selecting a client
@@ -381,7 +373,6 @@ The system MUST support creating contact persons linked to client organizations.
 - AND the contact person MUST NOT be created
 
 #### Scenario: Fail to create a contact person without a name
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a new contact person form with client "Gemeente Utrecht" selected
 - WHEN the user tries to save without entering a name
@@ -459,7 +450,6 @@ The system MUST support linking leads to clients. A lead's `client` property ref
 **Feature tier**: MVP
 
 #### Scenario: Create a lead linked to a client
-@e2e exclude covered by lead-management spec
 
 - GIVEN a client "Gemeente Utrecht"
 - WHEN the user creates a lead with title "Digital Transformation Project" and selects "Gemeente Utrecht" as the client
@@ -483,7 +473,6 @@ The system MUST support linking requests to clients. A request's `client` proper
 **Feature tier**: MVP
 
 #### Scenario: Create a request linked to a client
-@e2e exclude covered by request-management spec
 
 - GIVEN a client "Provincie Noord-Holland"
 - WHEN the user creates a request with title "ICT Ondersteuning" and selects "Provincie Noord-Holland" as the client
@@ -516,7 +505,6 @@ The system MUST sync client data with Nextcloud's built-in Contacts app via `OCP
 - AND the user SHOULD be able to import contact data from the match
 
 #### Scenario: Create Nextcloud contact from client
-@e2e exclude covered by contacts-sync spec exclusion
 
 - GIVEN a Pipelinq client "Gemeente Utrecht" with email "info@utrecht.nl" and telephone "+31 30 286 0000" and no linked Nextcloud contact
 - WHEN the user chooses to sync the client to Nextcloud Contacts
@@ -542,7 +530,6 @@ The system MUST detect potential duplicate clients based on name and email match
 **Feature tier**: V1
 
 #### Scenario: Detect duplicate by exact name match
-@e2e exclude backend dedup service; covered by PHPUnit
 
 - GIVEN an existing client "Gemeente Utrecht"
 - WHEN the user creates a new client with name "Gemeente Utrecht"
@@ -551,7 +538,6 @@ The system MUST detect potential duplicate clients based on name and email match
 - AND the user SHOULD be able to proceed with creation or navigate to the existing client
 
 #### Scenario: Detect duplicate by email match
-@e2e exclude backend dedup service; covered by PHPUnit
 
 - GIVEN an existing client "Acme B.V." with email "info@acme.nl"
 - WHEN the user creates a new client with a different name but the same email "info@acme.nl"
@@ -559,7 +545,6 @@ The system MUST detect potential duplicate clients based on name and email match
 - AND the user SHOULD be able to proceed or navigate to the existing client
 
 #### Scenario: Fuzzy name matching
-@e2e exclude backend dedup algorithm; covered by PHPUnit
 
 - GIVEN an existing client "Gemeente Utrecht"
 - WHEN the user creates a client named "Gem. Utrecht" or "gemeente utrecht"
@@ -575,7 +560,6 @@ The system MUST support importing clients from CSV and vCard files.
 **Feature tier**: V1
 
 #### Scenario: Import clients from CSV
-@e2e exclude file upload and backend parser; covered by PHPUnit
 
 - GIVEN a CSV file with columns: name, type, email, telephone
 - AND the file contains 50 rows of client data
@@ -584,7 +568,6 @@ The system MUST support importing clients from CSV and vCard files.
 - AND the system MUST report how many were created, skipped (duplicates), or failed (validation errors)
 
 #### Scenario: Import clients from vCard
-@e2e exclude vCard parser; covered by PHPUnit
 
 - GIVEN a vCard (.vcf) file containing 10 contacts
 - WHEN the user uploads the vCard file
@@ -593,7 +576,6 @@ The system MUST support importing clients from CSV and vCard files.
 - AND map the vCard KIND property to client type (individual -> person, org -> organization)
 
 #### Scenario: Import with validation errors
-@e2e exclude backend validation; covered by PHPUnit
 
 - GIVEN a CSV file where 3 out of 20 rows have missing name fields
 - WHEN the user imports the file
@@ -610,7 +592,6 @@ The system MUST support exporting clients to CSV and vCard formats.
 **Feature tier**: V1
 
 #### Scenario: Export all clients as CSV
-@e2e exclude backend export; covered by Newman
 
 - GIVEN 30 clients exist in the system
 - WHEN the user clicks "Export CSV"
@@ -619,7 +600,6 @@ The system MUST support exporting clients to CSV and vCard formats.
 - AND the file MUST be downloadable
 
 #### Scenario: Export filtered clients as CSV
-@e2e exclude backend export; covered by Newman
 
 - GIVEN the user has filtered the client list to show only organizations
 - WHEN the user clicks "Export CSV"
@@ -627,7 +607,6 @@ The system MUST support exporting clients to CSV and vCard formats.
 - AND the export MUST respect the current filter and search criteria
 
 #### Scenario: Export client as vCard
-@e2e exclude backend export; covered by Newman
 
 - GIVEN a client "Gemeente Utrecht" with all fields populated
 - WHEN the user exports the client as vCard
@@ -644,7 +623,6 @@ The system tag CRUD and assignment implemented in this app MUST provide the oper
 
 #### Scenario: Documented operations are available
 
-@e2e exclude backend service/controller method contract; covered by PHPUnit
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for system tag CRUD and assignment
@@ -660,7 +638,6 @@ Operations for system tag CRUD and assignment MUST read their inputs from the re
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing system tag CRUD and assignment
 - WHEN a documented operation runs
@@ -677,7 +654,6 @@ Operations for system tag CRUD and assignment MUST tolerate missing, empty, or m
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for system tag CRUD and assignment is called with absent or invalid input
 - WHEN it executes
@@ -692,7 +668,6 @@ The client management screens implemented in this app MUST provide the operation
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for client management screens
@@ -708,7 +683,6 @@ Operations for client management screens MUST read their inputs from the relevan
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing client management screens
 - WHEN a documented operation runs
@@ -725,7 +699,6 @@ Operations for client management screens MUST tolerate missing, empty, or malfor
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for client management screens is called with absent or invalid input
 - WHEN it executes
@@ -760,7 +733,6 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the user MUST be able to select a result to auto-populate the client fields
 
 #### Scenario: Validate KVK number format
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a user entering a KVK number on a client
 - WHEN they enter "1234" (fewer than 8 digits) or "ABCDEFGH" (non-numeric)
@@ -768,7 +740,6 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the error message MUST indicate that a KVK number must be exactly 8 digits
 
 #### Scenario: Store KVK metadata on client
-@e2e exclude OR write operation; covered by PHPUnit
 
 - GIVEN a client "Acme B.V." created from a KVK lookup with KVK number "12345678", SBI code "6201", legal form "Besloten Vennootschap", and registration date "2015-03-01"
 - WHEN the client is saved
@@ -777,7 +748,6 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the system SHOULD display a "Verified via KVK" badge when the KVK number is present
 
 #### Scenario: Detect duplicate client by KVK number
-@e2e exclude backend dedup; covered by PHPUnit
 
 - GIVEN an existing client "Acme B.V." with KVK number "12345678"
 - WHEN a user attempts to create a new client with the same KVK number "12345678"
@@ -786,7 +756,6 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the system MUST NOT allow two clients with the same KVK number unless the user explicitly overrides
 
 #### Scenario: KVK API unavailable
-@e2e exclude error handling; covered by PHPUnit
 
 - GIVEN the KVK API key is not configured or the API returns an error
 - WHEN the user attempts to search KVK
@@ -803,7 +772,6 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 **Feature tier**: Enterprise
 
 #### Scenario: BSN field restricted to authorized users
-@e2e exclude RBAC; covered by PHPUnit
 
 - GIVEN a person client "Jan de Vries" with a BSN stored
 - WHEN a user without the "bsn_access" permission views the client detail
@@ -813,7 +781,6 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND an explicit "BSN tonen" (Show BSN) action MUST be required to reveal the full number
 
 #### Scenario: BSN validation (elfproef)
-@e2e exclude server validation algorithm; covered by PHPUnit
 
 - GIVEN a user entering a BSN on a person client
 - WHEN they enter "123456789"
@@ -822,7 +789,6 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND if validation fails, the system MUST reject with "Invalid BSN"
 
 #### Scenario: BSN access logging
-@e2e exclude audit logging; covered by PHPUnit
 
 - GIVEN a user with "bsn_access" permission views or reveals a BSN
 - WHEN the BSN is accessed
@@ -830,7 +796,6 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND the BSN access log MUST be available for compliance auditing
 
 #### Scenario: BSN not stored for organization clients
-@e2e exclude server logic; covered by PHPUnit
 
 - GIVEN a user editing an organization client "Gemeente Utrecht"
 - WHEN the client form is displayed
@@ -838,7 +803,6 @@ The system MUST handle BSN (Burgerservicenummer) data in compliance with Dutch p
 - AND the BSN field MUST only be available on person-type clients
 
 #### Scenario: BSN excluded from standard exports
-@e2e exclude export logic; covered by PHPUnit
 
 - GIVEN 20 person clients, 5 of which have BSN stored
 - WHEN the user exports clients as CSV
@@ -892,7 +856,6 @@ The system MUST support hierarchical organization structures where a client orga
 - AND each node in the tree MUST be clickable to navigate to that client's detail view
 
 #### Scenario: Aggregate hierarchy statistics
-@e2e exclude backend aggregation; covered by PHPUnit
 
 - GIVEN a parent organization "Acme Corporation" with 2 subsidiaries
 - AND the subsidiaries collectively have 5 open leads (total EUR 120,000) and 3 requests
@@ -903,7 +866,6 @@ The system MUST support hierarchical organization structures where a client orga
 - AND the consolidated values MUST be clearly labeled as "Including subsidiaries"
 
 #### Scenario: Prevent circular parent references
-@e2e exclude backend validation; covered by PHPUnit
 
 - GIVEN "Acme Netherlands B.V." has parent "Acme Corporation"
 - WHEN the user tries to set the parent of "Acme Corporation" to "Acme Netherlands B.V."
@@ -911,7 +873,6 @@ The system MUST support hierarchical organization structures where a client orga
 - AND the error message MUST indicate that circular parent references are not allowed
 
 #### Scenario: Person client cannot have parent organization
-@e2e exclude server validation; covered by PHPUnit
 
 - GIVEN a person client "Jan de Vries"
 - WHEN the user attempts to set a parent organization on the person client
@@ -960,7 +921,6 @@ The system MUST support tagging and categorizing clients for segmentation purpos
 - AND the user MUST be able to select from existing tags or create a new one
 
 #### Scenario: Industry classification
-@e2e exclude metadata field; covered by PHPUnit
 
 - GIVEN the client schema already has an `industry` field (facetable)
 - WHEN the user creates or updates a client
@@ -977,7 +937,6 @@ The system SHALL calculate and display a client health score based on relationsh
 **Feature tier**: Enterprise
 
 #### Scenario: Calculate health score based on activity
-@e2e exclude backend scoring algorithm; covered by PHPUnit
 
 - GIVEN a client "Acme B.V." with the following activity in the last 90 days:
   - 3 leads in active pipeline stages
@@ -1009,7 +968,6 @@ The system SHALL calculate and display a client health score based on relationsh
 - AND the score change MUST be logged in the audit trail
 
 #### Scenario: Health score ignored for new clients
-@e2e exclude backend logic; covered by PHPUnit
 
 - GIVEN a client "NewCo B.V." created 3 days ago with 1 lead created
 - WHEN the system calculates the health score
@@ -1064,7 +1022,6 @@ The system MUST support GDPR (AVG) data subject rights for person-type clients i
 **Feature tier**: V1
 
 #### Scenario: Right to access (inzageverzoek)
-@e2e exclude GDPR backend; covered by PHPUnit
 
 - GIVEN a person client "Jan de Vries" with all CRM data (personal details, linked leads, requests, activity timeline, notes)
 - WHEN an authorized user processes a data access request for "Jan de Vries"
@@ -1078,7 +1035,6 @@ The system MUST support GDPR (AVG) data subject rights for person-type clients i
 - AND the export MUST be downloadable as a single file
 
 #### Scenario: Right to erasure (verwijderverzoek)
-@e2e exclude GDPR backend; covered by PHPUnit
 
 - GIVEN a person client "Jan de Vries" with 2 linked leads and 1 request
 - WHEN an authorized user processes a data erasure request
@@ -1093,7 +1049,6 @@ The system MUST support GDPR (AVG) data subject rights for person-type clients i
 - AND the erasure MUST NOT be reversible
 
 #### Scenario: Right to rectification (rectificatieverzoek)
-@e2e exclude GDPR backend; covered by PHPUnit
 
 - GIVEN a person client "Jan de Vries" with email "wrong@email.nl"
 - WHEN an authorized user processes a rectification request to update the email to "jan@correct.nl"
@@ -1102,7 +1057,6 @@ The system MUST support GDPR (AVG) data subject rights for person-type clients i
 - AND if a Nextcloud contact is linked, the correction MUST propagate to the vCard
 
 #### Scenario: Data processing register entry
-@e2e exclude GDPR backend; covered by PHPUnit
 
 - GIVEN the system processes personal data for person-type clients
 - WHEN an administrator views the GDPR compliance settings
@@ -1122,7 +1076,6 @@ The system MUST ensure that client data is isolated per Nextcloud instance and, 
 **Feature tier**: Enterprise
 
 #### Scenario: Client data scoped to OpenRegister instance
-@e2e exclude RBAC; covered by PHPUnit
 
 - GIVEN two Nextcloud users "sales_user_a" and "sales_user_b" both using Pipelinq
 - WHEN "sales_user_a" creates a client "Acme B.V."
@@ -1131,7 +1084,6 @@ The system MUST ensure that client data is isolated per Nextcloud instance and, 
 - AND the client data MUST NOT be accessible from other Nextcloud instances
 
 #### Scenario: Team-based client visibility
-@e2e exclude RBAC; covered by PHPUnit
 
 - GIVEN team "Sales Amsterdam" and team "Sales Rotterdam" are configured
 - AND client "Acme Amsterdam B.V." is assigned to team "Sales Amsterdam"
@@ -1140,7 +1092,6 @@ The system MUST ensure that client data is isolated per Nextcloud instance and, 
 - AND administrators MUST always see all clients regardless of team assignment
 
 #### Scenario: API access respects authentication scope
-@e2e exclude API auth; covered by Newman
 
 - GIVEN a client "Acme B.V." exists in the Pipelinq register
 - WHEN an unauthenticated API request attempts to fetch the client
@@ -1176,7 +1127,6 @@ The system MUST provide a guided CSV import workflow with column mapping, previe
 - AND required fields (name, type) MUST be mapped before import can proceed
 
 #### Scenario: Handle duplicate detection during import
-@e2e exclude backend import logic; covered by PHPUnit
 
 - GIVEN a CSV with 100 rows and 5 rows match existing clients by name or email
 - WHEN the user runs the import
@@ -1211,7 +1161,6 @@ The system MUST support exporting clients in multiple formats with configurable 
 - AND fields not selected (address, website, notes, contactsUid) MUST be excluded
 
 #### Scenario: Export as Excel (XLSX)
-@e2e exclude backend export; covered by Newman
 
 - GIVEN 50 clients in the system
 - WHEN the user chooses "Export as Excel"
@@ -1220,7 +1169,6 @@ The system MUST support exporting clients in multiple formats with configurable 
 - AND the file MUST be downloadable with a filename pattern: "pipelinq-clients-YYYY-MM-DD.xlsx"
 
 #### Scenario: Bulk export as vCard
-@e2e exclude backend export; covered by Newman
 
 - GIVEN the user has filtered the client list to 15 person clients
 - WHEN the user clicks "Export as vCard"
@@ -1237,7 +1185,6 @@ The system MUST provide a unified interaction timeline on the client detail view
 **Feature tier**: V1
 
 #### Scenario: Timeline aggregates all entity types
-@e2e exclude backend aggregation; covered by activity-timeline spec
 
 - GIVEN a client "Acme B.V." with the following history:
   - Mar 1: Client created by user "admin"
@@ -1298,7 +1245,6 @@ The system MUST support adding custom fields to the client schema to accommodate
 **Feature tier**: V1
 
 #### Scenario: Admin creates a custom text field
-@e2e exclude Enterprise custom fields; not yet implemented
 
 - GIVEN an administrator in the Pipelinq settings
 - WHEN they add a custom field with label "Contractnummer" (Contract Number), type "text", and maxLength 50
@@ -1308,7 +1254,6 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND the field MUST be included in CSV exports
 
 #### Scenario: Admin creates a custom dropdown field
-@e2e exclude Enterprise custom fields; not yet implemented
 
 - GIVEN an administrator in the Pipelinq settings
 - WHEN they add a custom field with label "Account Tier", type "enum", and options ["Bronze", "Silver", "Gold", "Platinum"]
@@ -1317,7 +1262,6 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND the field MUST be sortable
 
 #### Scenario: Admin creates a custom date field
-@e2e exclude Enterprise custom fields; not yet implemented
 
 - GIVEN an administrator in the Pipelinq settings
 - WHEN they add a custom field with label "Contract verloopt" (Contract Expiry), type "date"
@@ -1325,7 +1269,6 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND the system SHOULD support creating notifications/reminders based on this date (e.g., 30 days before expiry)
 
 #### Scenario: Custom field visible in imports
-@e2e exclude Enterprise; not yet implemented
 
 - GIVEN a custom field "Contract Number" exists on the client schema
 - WHEN the user imports clients from CSV
@@ -1333,7 +1276,6 @@ The system MUST support adding custom fields to the client schema to accommodate
 - AND imported values MUST be validated against the custom field's constraints
 
 #### Scenario: Delete a custom field
-@e2e exclude Enterprise; not yet implemented
 
 - GIVEN a custom field "Legacy ID" exists on 30 clients
 - WHEN the administrator deletes the custom field
@@ -1350,7 +1292,6 @@ The system MUST support converting KVK prospect discovery results directly into 
 **Feature tier**: V1
 
 #### Scenario: Convert prospect to client
-@e2e exclude V1 prospect feature; covered by prospect-discovery spec exclusion
 
 - GIVEN the prospect discovery results include "TechStart B.V." with KVK number "87654321", SBI code "6201", address "Oudegracht 50, 3511 AR Utrecht", and legal form "Besloten Vennootschap"
 - WHEN the user clicks "Create Client" on the prospect card
@@ -1374,7 +1315,6 @@ The system MUST support converting KVK prospect discovery results directly into 
 - AND the lead MUST have source set to "prospect_discovery"
 
 #### Scenario: Prospect already exists as client
-@e2e exclude backend dedup; covered by PHPUnit
 
 - GIVEN a prospect "Acme B.V." with KVK number "12345678"
 - AND an existing client "Acme B.V." with the same KVK number
@@ -1427,7 +1367,6 @@ Every property that holds a Nextcloud user id SHALL declare `format: user`. Beca
 - WHEN the user opens Create client
 - THEN Correspondence language SHALL be preselected as Dutch
 
-@e2e exclude asserted by tests/vitest/clientFormFields.spec.js (defaultLanguage).
 
 ### Requirement: REQ-CM-FORMS-004 — One language field and industry as a list
 
@@ -1439,7 +1378,6 @@ The forms SHALL show `correspondenceLanguage` and hide `language`. The repair st
 - WHEN the repair step runs
 - THEN its correspondence language SHALL be `nl`
 
-@e2e exclude asserted by tests/Unit/Repair/NormalisePartyFormFieldsTest.php.
 
 #### Scenario: An industry string becomes a list
 
@@ -1447,7 +1385,6 @@ The forms SHALL show `correspondenceLanguage` and hide `language`. The repair st
 - WHEN the repair step runs
 - THEN its industry SHALL be `["Retail"]`
 
-@e2e exclude asserted by tests/Unit/Repair/NormalisePartyFormFieldsTest.php.
 
 ### Requirement: The contact page shows the person and their deals above the fold (REQ-DPG-001)
 
@@ -1488,14 +1425,12 @@ every value, with an en and an nl catalogue entry. The client and lead forms,
 lists, filters and detail pages MUST show the label, never the stored code.
 
 #### Scenario: Creating a client
-@e2e exclude Asserted in tests/vitest/readableValues.spec.js on the merged register and the ClientForm option map.
 - **GIVEN** a user opens the client create form
 - **WHEN** they open the Type list
 - **THEN** they MUST see "Person" and "Organisation"
 - **AND** never `person` or `organization`
 
 #### Scenario: A lead's status and priority
-@e2e exclude Asserted in tests/vitest/readableValues.spec.js.
 - **GIVEN** a lead with status `open` and priority `normal`
 - **WHEN** a Dutch user reads the lead
 - **THEN** they MUST read "Open" and "Normaal"
@@ -1507,7 +1442,6 @@ the app's translate function; pipelinq MUST NOT translate it before the manifest
 reaches CnAppRoot.
 
 #### Scenario: The contact person list on the client page
-@e2e exclude Asserted in tests/vitest/readableValues.spec.js on the manifest and the library's CnObjectListWidget.
 - **GIVEN** a user with an English interface opens a client
 - **WHEN** they look at the contact person list
 - **THEN** the button MUST read "Contactpersoon toevoegen" (Add contact person)
@@ -1517,13 +1451,11 @@ reaches CnAppRoot.
 When a user adds a contact person on a client's Contacts tab, the client page MUST update without a reload. The Messages card MUST offer the new contact, and the Related card MUST list it with the client's other related records. The contact-first create MUST announce the new object the same way the library's own create does (`cn-walkthrough:object-created` with register `pipelinq` and the schema slug).
 
 #### Scenario: The Messages card after a contact is added
-@e2e exclude Asserted in tests/vitest/r6ContactActivityRelationsCopy.spec.js: the real ContactAwareObjectListWidget create announces the contact, the real page refresh listener answers it, and the real MessagingConversationSection refetches the client's contacts on that refresh.
 - **GIVEN** a client with no contact persons, whose Messages card says no contacts are linked
 - **WHEN** the user adds a contact person on the Contacts tab
 - **THEN** the Messages card MUST fetch the client's contacts again and offer the new contact
 
 #### Scenario: The Related card after a contact is added
-@e2e exclude Asserted in tests/vitest/r6ContactActivityRelationsCopy.spec.js: a new contact sends a refresh on `cn:widget:refresh`, the channel CnRelatedObjectsWidget reloads on. That the contact is in the client's `/used` follows from its `client` reference being in `_relations`.
 - **GIVEN** a client page showing "No relations yet" in its Related card
 - **WHEN** the user adds a contact person on the Contacts tab
 - **THEN** the Related card MUST reload and list the contact
@@ -1532,7 +1464,6 @@ When a user adds a contact person on a client's Contacts tab, the client page MU
 The Messages card on a client with no contact persons MUST say so without an em-dash, in English and Dutch.
 
 #### Scenario: A client without contacts
-@e2e exclude Copy check; asserted in tests/vitest/r6ContactActivityRelationsCopy.spec.js against the component source and the en and nl catalogues.
 - **GIVEN** a client with no contact persons
 - **WHEN** the user opens the client
 - **THEN** the Messages card MUST read "No contacts are linked to this client yet. Add a contact to send messages."
@@ -1601,7 +1532,6 @@ ticket, product, booking and contract pages do. The card MUST have a place in th
 page layout that overlaps no other widget.
 
 #### Scenario: A client with linked records
-@e2e exclude Asserted in tests/vitest/clientRelatedAndServiceList.spec.js on the manifest; the card itself is the library's CnRelatedObjectsWidget.
 - **GIVEN** a client that contacts, leads and requests point to
 - **WHEN** a user opens the client
 - **THEN** the page MUST show a Related card beside the Records tab strip
@@ -1616,21 +1546,18 @@ contact as saved. A client or contact list that cannot create through that
 path MUST NOT offer an Add button.
 
 #### Scenario: Add a contact person
-@e2e exclude Asserted in tests/vitest/round5ContactCreateAndTaskLinks.spec.js and live on :8099 (lane R5-PQ-A hand-back).
 - **GIVEN** a user opens a client and the Contacts tab
 - **WHEN** they press "Add contact person", fill in a name and save
 - **THEN** the contact MUST be created with a `contactsUid`
 - **AND** it MUST show in the client's Contacts list
 
 #### Scenario: The create is refused
-@e2e exclude Asserted in tests/vitest/round5ContactCreateAndTaskLinks.spec.js.
 - **GIVEN** the backend refuses the create
 - **WHEN** the user saves the dialog
 - **THEN** the dialog MUST show the backend's message
 - **AND** it MUST NOT report success
 
 #### Scenario: The contacts of a lead
-@e2e exclude Asserted in tests/vitest/round5ContactCreateAndTaskLinks.spec.js on the manifest.
 - **GIVEN** a user opens a lead
 - **WHEN** they look at its Contacts list
 - **THEN** the list MUST NOT offer an Add button
@@ -1739,7 +1666,6 @@ The client page SHALL show the record's history: every change with the date, the
 - WHEN Sanne opens Jansen's client page and opens History
 - THEN the history lists yesterday's change by Jeroen with the old and new phone number
 - AND the side column reads that the record was last changed by Jeroen
-- @e2e exclude history comes from the OpenRegister audit trail; covered by the manifest page config
 
 ### Requirement: A field an administrator adds to the client schema shows on the client pages
 
@@ -1747,7 +1673,6 @@ The system SHALL show a property that an administrator adds to the client schema
 
 #### Scenario: An administrator adds a contract number to clients
 
-@e2e exclude the scenario changes the client schema in OpenRegister during the run; checked on a live instance (task 37.1)
 
 - GIVEN an administrator adds the text property "Contract number" to the client schema in OpenRegister and saves it
 - WHEN a user opens New client in pipelinq
@@ -1784,7 +1709,6 @@ The admin page MUST offer an "Eigen klantvelden" section after Relatietypen list
 - **GIVEN** a stored field "Contractnummer"
 - **WHEN** the register is imported again after an update
 - **THEN** the client schema still carries `contractnummer`
-- @e2e exclude a re-import needs an app upgrade on the instance; covered by PHPUnit on `ConfigFileLoaderService` (testTheStoredClientFieldsSurviveAnImport)
 
 ### Requirement: Deleting a custom client field names its cost (REQ-CCF-002)
 

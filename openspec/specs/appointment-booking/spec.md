@@ -53,7 +53,6 @@ hours, vacations, skills, and optional calendar sync.
 
 ### Requirement: REQ-APT-016 AvailabilityCache Schema
 
-@e2e exclude register materialisation — "a schema MUST exist" and "findObjects MUST return the four seed Services" are assertions about the imported register, not about anything a browser renders; asserted by tests/Integration/AppointmentBookingRegisterTest.php (testAppointmentBookingSchemaMaterialises, testSeedObjectsAreFindable).
 
 The system MUST declare a read-only AvailabilityCache schema of free slots per
 resource per date for sub-second queries.
@@ -149,7 +148,6 @@ Service, then intersect with availability.
 
 ### Requirement: REQ-APT-008 Reschedule via Signed Link
 
-@e2e exclude reschedule is driven by an HMAC-signed public link that only exists inside a dispatched email, and the assertions are about the resulting object graph (previousBookingId, freed slot, inherited customerId/serviceId) rather than about rendered output; asserted by tests/Unit/Service/BookingServiceTest.php (testRescheduleBookingPreservesOriginalAndCreatesNew) and tests/Unit/Controller/PortalControllerTest.php (testRescheduleWithValidLink).
 
 The system MUST allow rescheduling an appointment by marking the original Booking as
 rescheduled and creating a new Booking, preserving the audit trail.
@@ -170,7 +168,6 @@ rescheduled and creating a new Booking, preserving the audit trail.
 
 ### Requirement: REQ-APT-009 Cancellation with Policy Enforcement
 
-@e2e exclude policy arithmetic against the booking's start time plus a queued charge on the openconnector payment seam — neither the policy decision nor the queued charge is rendered anywhere, and the CI instance has no payment provider configured; asserted by tests/Unit/Service/BookingServiceTest.php (testCancelBookingFreePolicyDoesNotChargeWithinWindow, testCancelBookingTriggersChargeWhenInsidePolicyWindow, testStaffCancellationSkipsChargeRegardlessOfPolicy).
 
 The system MUST enforce configurable cancellation policies: free-until-N-hours-before,
 always-charge, or no-charge. Late cancellations trigger optional payment charges.
@@ -297,14 +294,12 @@ where customers self-book appointments.
 - **AND** they MUST NOT be required to log in or create an account
 
 #### Scenario: Unavailable dates are disabled in picker
-@e2e exclude the date picker only renders after a service loads, and the portal's own client (src/services/bookingPortalApi.js) requests `/apps/pipelinq/portal/services` while appinfo/routes.php registers that endpoint at `/portal/api/booking/services` — the SPA catch-all answers the former with HTML, so no service can be selected on any instance. Reported as a product bug rather than asserted; the slot data behind the picker is covered by tests/Unit/Controller/PortalControllerTest.php (testAvailabilityReturnsSlots).
 
 - **GIVEN** available slots exist only on Tuesday and Thursday
 - **WHEN** the customer views the date picker
 - **THEN** dates other than Tuesday/Thursday MUST be visually disabled or grayed out
 
 #### Scenario: Confirmation page shows booking summary
-@e2e exclude the confirmation page is only reachable with a real bookingId produced by the public booking flow, which cannot complete on any instance (see the picker scenario above: the portal client calls `/portal/booking/{id}` while the registered route is `/portal/api/booking/{bookingId}`); the projection it renders is asserted by tests/Unit/Controller/PortalControllerTest.php (testGetBookingReturnsPublicProjection, testGetBookingReturns404WhenMissing).
 
 - **GIVEN** a booking was created successfully
 - **WHEN** the customer lands on `/booking-confirmation/{bookingId}`
@@ -312,7 +307,6 @@ where customers self-book appointments.
 
 ### Requirement: REQ-APT-006 Booking Confirmation Email
 
-@e2e exclude outbound mail — the assertion is about a dispatched message and its `.ics` attachment; no mail is delivered anywhere a browser can read it and the CI instance has no mail transport; asserted by tests/Unit/Service/AppointmentEmailServiceTest.php and by the dispatch seam in tests/Unit/Service/BookingServiceTest.php (testConfirmBookingTransitionsAndFiresEmailSeam).
 
 The system MUST send a confirmation email immediately after a Booking is created or a
 deposit is paid, including an `.ics` calendar attachment and signed reschedule/cancel
@@ -416,7 +410,6 @@ timeout then releases the slot — losing both the booking and the deposit.
 
 ### Requirement: REQ-APT-011A No-Show and Late-Cancellation Fee Charging
 
-@e2e exclude fee charging runs through the openconnector payment seam, which is not provisioned on the CI instance, and the outcome is a queued charge plus a timestamp field — never a rendered surface; asserted by tests/Unit/Service/AppointmentPaymentProviderTest.php (testChargeNoShowFeeQueuesChargeWhenPaymentMethodOnFile, testChargeNoShowFeeSkippedWhenNoPaymentMethod, testChargeCancellationFeeStampsCancellationField).
 
 The system MUST charge no-show and late-cancellation fees via openconnector when a
 payment method is on file.
@@ -599,7 +592,6 @@ MUST pass phpcs, phpstan, and phpmd.
 
 ### Requirement: REQ-APT-020 Internationalization (i18n)
 
-@e2e exclude the CI Nextcloud is provisioned with the default English locale — tests/e2e/ci-seed.sh sets no `default_language`/`force_language` — so no Dutch-rendered portal state exists for a browser to observe, and key parity is a comparison of two JSON files rather than of anything rendered; asserted by tests/Unit/AppointmentBookingI18nTest.php (testEnglishCatalogueHasAllBookingKeys, testDutchCatalogueHasAllBookingKeys, testDutchTranslationsArePresent) and by `npm run test:l10n` (tests/l10n/check-l10n.js).
 
 All user-visible strings in the portal, admin UI, and email templates MUST have
 English and Dutch translations. No hardcoded strings.
@@ -672,7 +664,6 @@ with the product, quantity and unit the user picked.
 
 #### Scenario: Create a service with a product step
 
-@e2e exclude Asserted in tests/vitest/serviceFormSteps.spec.js on the mounted ServiceForm.
 - GIVEN the New service page
 - WHEN the user adds a step with the product "Implementatie", 8 hours, and saves
 - THEN the saved step SHALL carry the product's id, the quantity 8 and the unit `hour`
@@ -684,7 +675,6 @@ nl catalogue entry. The service page MUST show the cancellation policy and each
 step's resource type as their label.
 
 #### Scenario: A saved service
-@e2e exclude Asserted in tests/vitest/readableValues.spec.js on the merged register, the label maps and ServiceDetail.
 - **GIVEN** a service with cancellation policy `free` and a step of resource type `staff`
 - **WHEN** a user opens the service page
 - **THEN** the Policies card MUST read "Free" under Cancellation policy
@@ -756,14 +746,12 @@ column MUST show the label from the schema's `x-enum-labels` ("Active", not
 "active") and keep its colour. The Online column MUST read "Yes" or "No".
 
 #### Scenario: An active service that customers can book online
-@e2e exclude Asserted in tests/vitest/clientRelatedAndServiceList.spec.js through the library's CnCellRenderer with pipelinq's formatters.
 - **GIVEN** a service with status `active` and `bookableOnline` true
 - **WHEN** a user opens the services list
 - **THEN** the Status column MUST read "Active" in a green badge
 - **AND** the Online column MUST read "Yes"
 
 #### Scenario: A service that is not bookable online
-@e2e exclude Asserted in tests/vitest/clientRelatedAndServiceList.spec.js.
 - **GIVEN** a service with `bookableOnline` false
 - **WHEN** a user opens the services list
 - **THEN** the Online column MUST read "No"
@@ -889,13 +877,11 @@ linked to a request" when there is none.
 The app MUST offer a walk-in queue page listing today's walk-in tickets oldest first, with Call next calling the customer who has waited longest, and per row Call in for a waiting customer, Help for a called one and Left for either.
 
 #### Scenario: Call next
-@e2e exclude Handler behaviour asserted in tests/vitest/walkInQueue.spec.js; the e2e instance has no walk-in tickets.
 - **GIVEN** two waiting customers
 - **WHEN** the employee picks Call next
 - **THEN** the customer who arrived first MUST become called
 
 #### Scenario: Help a called customer
-@e2e exclude Handler behaviour asserted in tests/vitest/walkInQueue.spec.js.
 - **GIVEN** a called customer
 - **WHEN** the employee picks Help
 - **THEN** the ticket MUST be served with the time it was served
@@ -904,7 +890,6 @@ The app MUST offer a walk-in queue page listing today's walk-in tickets oldest f
 The resource page MUST show the resource type and status as labelled pills, a breadcrumb to Resources, and working hours and vacations side by side.
 
 #### Scenario: A staff resource
-@e2e exclude Presentational; verified on the PqResource pixel check.
 - **GIVEN** an active staff resource
 - **WHEN** an employee opens it
 - **THEN** the pills MUST read Staff and Active in the reader's language
@@ -913,7 +898,6 @@ The resource page MUST show the resource type and status as labelled pills, a br
 The appointments list MUST be titled Appointments and MUST show a count line, the chips Today, This week, Mine and Unconfirmed with their counts, and the columns When (the start and end time of day), With whom (the customer's name), About (the subject over how it was booked), Location or desk, Handler and Status (the status label).
 
 #### Scenario: The list shows what an appointment is about
-@e2e exclude The formatter is asserted in tests/vitest/bookingTime.spec.js; the e2e instance has no bookings with a subject until the register is imported again.
 - **GIVEN** a booking from 14:00 to 15:00 with a subject and a handler
 - **WHEN** an employee opens the appointments list
 - **THEN** the When cell MUST read "14:00 to 15:00" in the reader's language
@@ -938,7 +922,6 @@ The appointment page MUST show Confirm deposit, Mark completed, Mark no-show, Re
 The reschedule dialog MUST show the current slot and the new slot, just as long, and say the customer gets a new confirmation. The cancel dialog MUST name the appointment, the cancellation charge rule, the refunded deposit when one was paid, and that the booking stays in the list as cancelled.
 
 #### Scenario: Rescheduling keeps the length
-@e2e exclude Slot text is asserted in tests/vitest/bookingTime.spec.js.
 - **GIVEN** a booking from 14:00 to 15:00
 - **WHEN** the employee picks 10:00 on another day
 - **THEN** the dialog MUST show the new slot as 10:00 to 11:00, same length
@@ -959,7 +942,6 @@ The system SHALL give a user a shareable booking link whose page offers only the
 - GIVEN a saved reply for the portal with the text "Pick a moment that suits you: {{agent.bookingLink}}"
 - WHEN an agent picks it in the answer to the customer on a ticket
 - THEN the answer holds the agent's own booking link in place of the placeholder
-- @e2e exclude covered by tests/vitest/savedReplyPicker.spec.js (the picker fills the link it reads from GET /api/booking-link)
 
 ### Requirement: The booker moves or cancels an appointment booked through a link
 
@@ -972,7 +954,6 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - THEN the page says the appointment is cancelled
 - AND Daan's list under "Booked through the link" shows her appointment as cancelled
 - AND Daan gets a mail with the cancellation of the event attached, asking him to remove it from his calendar
-- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php and tests/Unit/Controller/BookingLinkAppointmentPageControllerTest.php (a guest page with a mail; the live walk needs a mail catcher)
 
 #### Scenario: The booker moves the appointment
 
@@ -980,14 +961,12 @@ The confirmation mail of an appointment booked through a booking link SHALL carr
 - WHEN she opens the address in her confirmation mail and chooses Pick another moment
 - THEN the appointment is cancelled as above
 - AND the week of Daan's free slots opens with the notice that her earlier appointment is cancelled, so she books a new moment
-- @e2e exclude covered by tests/Unit/Controller/BookingLinkAppointmentPageControllerTest.php::testCancelAndMove and BookingLinkPageControllerTest.php::testTheWeekSaysAnEarlierAppointmentWasCancelled
 
 #### Scenario: A started appointment is not changed
 
 - GIVEN Sanne's appointment started at 10:30
 - WHEN she opens the address in her confirmation at 10:45
 - THEN the page offers neither Cancel nor Move and says to reply to the confirmation mail instead
-- @e2e exclude covered by tests/Unit/Service/BookingLink/BookingLinkAppointmentsTest.php::testAStartedAppointmentCannotBeCancelled
 
 ### Requirement: A walk-in visitor gets a queue number
 

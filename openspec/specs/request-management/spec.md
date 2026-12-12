@@ -78,7 +78,6 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** all fields MUST be retrievable via the API
 
 #### Scenario: Validation - title is required
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** user submits a request without a `title` (empty string or missing)
 - **THEN** the system MUST reject the creation with a validation error
 - **THEN** the error message MUST indicate that `title` is required
@@ -95,7 +94,6 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST no longer appear in list views
 
 #### Scenario: Delete a converted request is blocked
-@e2e exclude backend referential integrity; covered by PHPUnit
 - **WHEN** the user attempts to delete a request with status `converted` and a `caseReference`
 - **THEN** the system MUST prevent deletion
 - **THEN** the system MUST display an error that converted requests with active case links cannot be deleted
@@ -107,27 +105,22 @@ The system MUST support creating, reading, updating, and deleting request record
 The system MUST enforce allowed status transitions as defined in the transition table. The frontend MUST present only valid transitions for the current status.
 
 #### Scenario: Valid transition from new to in_progress
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `new` to `in_progress`
 - **THEN** the system MUST update the status
 
 #### Scenario: Valid transition from in_progress to completed
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `in_progress` to `completed`
 - **THEN** the system MUST update the status to `completed` (terminal)
 
 #### Scenario: Valid transition from in_progress to rejected
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user changes a request's status from `in_progress` to `rejected`
 - **THEN** the system MUST update the status to `rejected` (terminal)
 
 #### Scenario: Invalid transition new to converted
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user attempts to change a request's status from `new` to `converted`
 - **THEN** the system MUST reject the transition with a validation error listing allowed transitions
 
 #### Scenario: Invalid transition from terminal status
-@e2e exclude backend state machine; covered by PHPUnit
 - **WHEN** user attempts to change a request's status from `completed` to `in_progress`
 - **THEN** the system MUST reject the transition indicating `completed` is terminal
 
@@ -327,7 +320,6 @@ The system MUST support converting a request into a case via OpenRegister's sema
 
 - **WHEN** user attempts to convert a request with status `new`
 - **THEN** the system MUST prevent the action indicating conversion is only available from `in_progress`
-- `@e2e exclude` backend state validation; covered by PHPUnit
 
 #### Scenario: Converted request is read-only
 
@@ -351,7 +343,6 @@ A request MAY optionally be placed on a pipeline. When on a pipeline, the reques
 - **THEN** the request MUST still be fully functional with status-based workflow
 
 #### Scenario: Request card on mixed pipeline
-@e2e exclude covered by pipeline spec
 - **WHEN** the pipeline kanban board displays a mixed pipeline
 - **THEN** request cards MUST be visually distinguishable from lead cards ([REQ] badge)
 - **THEN** request cards MUST show: title, status, priority, assignee
@@ -364,22 +355,18 @@ A request MAY optionally be placed on a pipeline. When on a pipeline, the reques
 The system MUST enforce validation rules for request data integrity.
 
 #### Scenario: Title must not be empty
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a request create or update has an empty title
 - **THEN** the system MUST reject with a validation error
 
 #### Scenario: Status must follow transition rules
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a status change violates the transition table
 - **THEN** the system MUST reject with specific error listing allowed transitions, such as "Van Opgelost naar Nieuw mag niet. Toegestaan vanuit Opgelost: Heropend, Gesloten."
 
 #### Scenario: Priority must be a valid value
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** priority is not one of `low`, `normal`, `high`, `urgent`
 - **THEN** the system MUST reject with a validation error
 
 #### Scenario: Client reference must be valid
-@e2e exclude server validation; covered by PHPUnit
 - **WHEN** a client reference does not exist in OpenRegister
 - **THEN** the system MUST reject with "Referenced client not found"
 
@@ -392,7 +379,6 @@ A request SHALL NOT carry a queue reference. A request with no `assignee` and an
 is no queue record to point at and no queue column to render.
 
 #### Scenario: A request without an assignee is in the queue
-@e2e exclude covered by spec-coverage/queue.spec.ts, which asserts the filter on the page itself
 
 - **WHEN** a request has no assignee and its status is `new` or `in_progress`
 - **THEN** it appears on `/queue`
@@ -415,7 +401,6 @@ The service request list and detail screens implemented in this app MUST provide
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for service request list and detail screens
@@ -431,7 +416,6 @@ Operations for service request list and detail screens MUST read their inputs fr
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing service request list and detail screens
 - WHEN a documented operation runs
@@ -448,7 +432,6 @@ Operations for service request list and detail screens MUST tolerate missing, em
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for service request list and detail screens is called with absent or invalid input
 - WHEN it executes
@@ -509,14 +492,12 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 - **THEN** notes authored by other users MUST NOT show a delete button
 
 #### Scenario: Activity timeline shows status changes
-@e2e exclude backend event; covered by activity-timeline spec exclusion
 - **GIVEN** a request that was changed from `new` to `in_progress` by user "admin"
 - **WHEN** user views the request's activity stream (via Nextcloud Activity app)
 - **THEN** the timeline MUST show an entry: "admin changed status of request 'Title' to In progress"
 - **THEN** the activity event MUST be published via `ActivityService::publishStatusChanged()`
 
 #### Scenario: Activity timeline shows assignment changes
-@e2e exclude backend event; covered by activity-timeline spec exclusion
 - **GIVEN** a request reassigned from "Jan" to "Maria" by user "admin"
 - **WHEN** user views the request's activity stream
 - **THEN** the timeline MUST show: "admin assigned request 'Title' to Maria"
@@ -529,7 +510,6 @@ The system MUST support adding notes to requests via the Nextcloud ICommentsMana
 The system SHALL support tracking service level agreement (SLA) response and resolution times for requests. SLA targets are defined per category or globally and enable monitoring of service quality.
 
 #### Scenario: SLA response time tracking
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA response target of 4 business hours
 - **WHEN** the request status changes from `new` to `in_progress` at 2026-03-20 12:30
 - **THEN** the system MUST record the response time as 3.5 hours
@@ -537,7 +517,6 @@ The system SHALL support tracking service level agreement (SLA) response and res
 - **THEN** the SLA indicator MUST show a green badge
 
 #### Scenario: SLA response time breached
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA response target of 4 business hours
 - **WHEN** the request remains in status `new` at 2026-03-20 14:00
 - **THEN** the system MUST flag the request as "SLA breached" with a red indicator
@@ -545,14 +524,12 @@ The system SHALL support tracking service level agreement (SLA) response and res
 - **THEN** an overdue notification MUST be sent to the assigned user (if any) and the team lead
 
 #### Scenario: SLA resolution time tracking
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** a request created at 2026-03-20 09:00 with SLA resolution target of 5 business days
 - **WHEN** the request status changes to `completed` at 2026-03-23 16:00
 - **THEN** the system MUST record the total resolution time as approximately 3 business days
 - **THEN** the resolution time MUST be displayed on the request detail view
 
 #### Scenario: SLA targets per category
-@e2e exclude Enterprise feature; not yet implemented
 - **GIVEN** admin has configured SLA targets: "IT Services" = 2h response / 3d resolution, "HR" = 4h response / 5d resolution
 - **WHEN** a request is created with category "IT Services"
 - **THEN** the SLA countdown MUST use the "IT Services" targets (2h/3d)
@@ -601,7 +578,6 @@ The system MUST support performing actions on multiple requests at once from the
 The system SHALL support pre-defined request templates to standardize common request types. Templates pre-fill the title, description, category, priority, and optionally the pipeline/stage, reducing data entry time and ensuring consistency.
 
 #### Scenario: Create a request from a template
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** admin has configured a template "Melding openbare ruimte" with title pattern "Melding: {locatie}", category "Openbare Ruimte", priority `normal`, channel "website"
 - **WHEN** user clicks "New request" and selects the template "Melding openbare ruimte"
 - **THEN** the request form MUST be pre-filled with the template values
@@ -609,14 +585,12 @@ The system SHALL support pre-defined request templates to standardize common req
 - **THEN** the `title` placeholder MUST show "Melding: {locatie}" prompting the user to fill in the location
 
 #### Scenario: Admin manages templates
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** admin navigates to Pipelinq settings
 - **WHEN** admin opens the "Request Templates" section
 - **THEN** admin MUST be able to create, edit, and delete templates
 - **THEN** each template MUST define: name (internal label), title (default value or pattern), description, category, priority, channel, and optionally a default pipeline
 
 #### Scenario: Template selection during quick create
-@e2e exclude V1 template feature; not yet implemented
 - **GIVEN** user opens the quick-create request dialog from the pipeline kanban board
 - **WHEN** the dialog loads and templates are available
 - **THEN** a template selector MUST appear at the top of the form
@@ -656,7 +630,6 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** unassigned requests MUST appear as a separate bar labeled "Unassigned"
 
 #### Scenario: Prometheus metrics for requests
-@e2e exclude covered by prometheus-metrics spec exclusion
 - **GIVEN** the Prometheus metrics endpoint is queried
 - **WHEN** the `/metrics` endpoint is called
 - **THEN** the system MUST expose `pipelinq_requests_total` gauge with status and pipeline labels
@@ -704,7 +677,6 @@ The system MUST support full-text search across request fields and faceted filte
 When converting a request to a Procest case, the system MUST map request fields to case fields following the VNG Verzoek-to-Zaak relationship pattern. This extends REQ-RM-090 with detailed field mapping and error handling.
 
 #### Scenario: Field mapping during conversion
-@e2e exclude Procest integration; covered by PHPUnit
 - **GIVEN** a request with title "Aanvraag kapvergunning", description "Boom op Marktplein 5", category "Vergunningen", client "Gemeente Utrecht", contact "Jan de Vries"
 - **WHEN** user clicks "Convert to case"
 - **THEN** the system MUST create a Procest case with:
@@ -724,7 +696,6 @@ When converting a request to a Procest case, the system MUST map request fields 
 - **THEN** the user MUST confirm before the case is created
 
 #### Scenario: Conversion fails due to missing Procest app
-@e2e exclude backend dependency check; covered by PHPUnit
 - **GIVEN** the Procest app is not installed or not enabled on the Nextcloud instance
 - **WHEN** user clicks "Convert to case"
 - **THEN** the system MUST display an error: "Procest app is not available. Install and enable Procest to convert requests to cases."
@@ -744,7 +715,6 @@ When converting a request to a Procest case, the system MUST map request fields 
 Requests placed on a pipeline MUST appear on the kanban board alongside leads. Request-specific kanban interactions include drag-and-drop stage changes, quick status updates, and visual differentiation from leads.
 
 #### Scenario: Drag request card between stages
-@e2e exclude covered by pipeline spec
 - **GIVEN** the "Service Pipeline" kanban board with request "Aanvraag vergunning" at stage "New"
 - **WHEN** user drags the request card to stage "In Progress"
 - **THEN** the request `stage` MUST update to "In Progress"
@@ -758,14 +728,12 @@ Requests placed on a pipeline MUST appear on the kanban board alongside leads. R
 - **THEN** the card MUST NOT display a monetary value field (unlike lead cards)
 
 #### Scenario: Quick actions on request kanban card
-@e2e exclude covered by pipeline spec
 - **GIVEN** user hovers over a request card on the kanban board
 - **WHEN** the card action menu appears
 - **THEN** the menu MUST include: "View details", "Change status", "Assign to", "Convert to case" (if status is `in_progress`)
 - **THEN** selecting "Change status" MUST show only valid transitions per the lifecycle rules
 
 #### Scenario: Auto-assign default pipeline on creation
-@e2e exclude backend automation; covered by PHPUnit
 - **GIVEN** a default service pipeline exists with stages "New", "In Progress", "Completed"
 - **WHEN** user creates a new request without selecting a pipeline
 - **THEN** the request MUST be automatically placed on the default pipeline at the first open stage ("New")
@@ -778,7 +746,6 @@ Requests placed on a pipeline MUST appear on the kanban board alongside leads. R
 The system MUST send Nextcloud notifications when requests are created, assigned, reassigned, or have their status changed. This leverages the existing `ObjectEventHandlerService`, `ObjectEventDispatcher`, and `NotificationService`.
 
 #### Scenario: Notification on request creation with assignment
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** user "admin" creates a request "Storing waterleiding" and assigns it to "Jan"
 - **WHEN** the request is saved
 - **THEN** Jan MUST receive a Nextcloud notification: "You have been assigned request 'Storing waterleiding'"
@@ -786,7 +753,6 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** an activity event MUST be published: "admin created request 'Storing waterleiding'"
 
 #### Scenario: Notification on reassignment
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** request "Storing waterleiding" is currently assigned to "Jan"
 - **WHEN** user "admin" reassigns the request to "Maria"
 - **THEN** Maria MUST receive a notification: "You have been assigned request 'Storing waterleiding'"
@@ -794,14 +760,12 @@ The system MUST send Nextcloud notifications when requests are created, assigned
 - **THEN** an activity event MUST be published via `ActivityService::publishAssignmentChanged()`
 
 #### Scenario: Notification on status change to terminal
-@e2e exclude PHP notification; covered by PHPUnit
 - **GIVEN** request "Storing waterleiding" is assigned to "Jan" with status `in_progress`
 - **WHEN** user "admin" changes the status to `completed`
 - **THEN** Jan MUST receive a notification: "Request 'Storing waterleiding' has been completed"
 - **THEN** an activity event MUST be published via `ActivityService::publishStatusChanged()`
 
 #### Scenario: Notification suppressed for self-actions
-@e2e exclude backend notification logic; covered by PHPUnit
 - **GIVEN** user "Jan" is assigned to request "Storing waterleiding"
 - **WHEN** Jan changes the request status to `completed` himself
 - **THEN** Jan MUST NOT receive a notification about his own action
@@ -938,7 +902,6 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a tenant with categories
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js; the pixel check against board PqNewRequest covers the drawn select.
 
 - GIVEN the tenant has the active categories "Vergunningen" (key `vergunningen`) and "Afval" (key `afval`)
 - WHEN the handler opens "Nieuw verzoek" and picks "Vergunningen" under Categorie
@@ -946,7 +909,6 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a tenant without categories
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js.
 
 - GIVEN the tenant has no active category
 - WHEN the handler opens "Nieuw verzoek"
@@ -954,7 +916,6 @@ The request form MUST offer the tenant's active `ticketCategory` objects as a se
 
 #### Scenario: a ticket with a category outside the list
 
-@e2e exclude Asserted in tests/vitest/requestCategoryVocabulary.spec.js.
 
 - GIVEN a ticket stored with category `oud-onderwerp`, which no active category names
 - WHEN the handler edits the ticket
@@ -967,7 +928,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a known client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the client "Sanne de Vries" exists with one open ticket
 - WHEN the handler types "de Vries" under Klant
@@ -976,7 +936,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a resident not yet a client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the handler may look up in the BRP
 - WHEN the handler chooses "Opzoeken in de BRP", gives the BSN, a reason and the purpose binding
@@ -986,7 +945,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a company not yet a client
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - WHEN the handler chooses "Opzoeken in de KVK" and searches "Bakkerij De Graaf"
 - AND picks the company from the results
@@ -994,7 +952,6 @@ The new request dialog MUST let the handler search the clients by name and pick 
 
 #### Scenario: a handler without BRP access
 
-@e2e exclude Spec only so far; the build of this change adds the Playwright test.
 
 - GIVEN the handler is not in the groups the BRP settings allow
 - WHEN the handler opens the new request dialog

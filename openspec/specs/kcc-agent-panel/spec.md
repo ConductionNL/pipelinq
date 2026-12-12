@@ -143,7 +143,6 @@ the administration overview SHALL warn while there is none.
 - WHEN they read or save the background service account
 - THEN the answer is 403 and nothing changes
 
-@e2e exclude the acting identity is backend-only; covered by PHPUnit on
 `BackgroundServiceAccount`, `CallMirror`, `BackgroundServiceAccountController`,
 `BackgroundServiceAccountCheck` and `CreateBackgroundServiceGroup`.
 

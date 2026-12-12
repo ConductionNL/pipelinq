@@ -31,7 +31,6 @@ pipelinq MUST expose exactly one portal contribution class at the convention FQC
 - **WHEN** the class `OCA\Pipelinq\Portal\PortalContributionProvider` is constructed directly (no container, no portaliq)
 - **THEN** construction MUST succeed without any portaliq class being loadable
 - **AND** the class MUST declare no constructor parameters and reference no portaliq symbol
-- `@e2e exclude` discovery is portaliq-side; pipelinq-side inertness is pinned by direct-construction PHPUnit tests
 
 #### Scenario: Audiences advertised on both contract versions
 
@@ -50,7 +49,6 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 - **WHEN** `getContribution($subject)` is called
 - **THEN** the manifest MUST contain collections for `request` (scopeField `client`), `complaint` (scopeField `client`) and `contract` (scopeField `clientRef`), each with `scopeClaim` `clientId`, register `pipelinq`, `listable: true`
 - **AND** it MUST NOT contain a `contactmoment` collection (internal `notes` would leak — see the change design.md exclusions)
-- `@e2e exclude` portal rendering happens in portaliq, not pipelinq CI; manifest shape pinned by PHPUnit
 
 #### Scenario: Client create actions are conservative whitelists
 
@@ -58,7 +56,6 @@ For a subject with `audience = 'client'`, `getContribution()` MUST return a mani
 - **WHEN** `getContribution($subject)` is called
 - **THEN** the manifest actions MUST be exactly `create request` (fields `title`, `description`, `category`) and `create complaint` (fields `title`, `description`, `category`)
 - **AND** no action field list may include `status`, `assignee`, `assignedTo`, `priority`, `pipeline`, `queue`, `stage`, or any SLA property
-- `@e2e exclude` whitelist is declarative data enforced portaliq-side; pinned by PHPUnit
 
 ### Requirement: Customer Audience Contribution
 
@@ -71,7 +68,6 @@ For a subject with `audience = 'customer'`, `getContribution()` MUST return a ma
 - **THEN** the manifest MUST contain an `avgVerzoek` collection scoped by `verzoekerContact` via claim `contactId` with `minTrust` `substantial`
 - **AND** a `customerLoyaltyAccount` collection scoped by `customerId` via claim `customerUid`
 - **AND** it MUST NOT contain `booking` (staff-only `internalNotes` — see the change design.md) or any `berichtenboxMessage` inbox (BSN-scoped, not a contact/customer UUID ref)
-- `@e2e exclude` portal rendering happens in portaliq, not pipelinq CI; manifest shape pinned by PHPUnit
 
 #### Scenario: DSAR intake is the only customer action
 
@@ -79,7 +75,6 @@ For a subject with `audience = 'customer'`, `getContribution()` MUST return a ma
 - **WHEN** `getContribution($subject)` is called
 - **THEN** the manifest actions MUST be exactly `create avgVerzoek` with fields `artikel`, `specifiekeVraag`, `scope`
 - **AND** the field list MUST NOT include `status`, `behandelaar`, `verzoekerBsn`, `verzoekerBsnGeverifieerd`, `wettelijkeTermijnVerloopt`, or any retention/outcome property
-- `@e2e exclude` whitelist is declarative data enforced portaliq-side; pinned by PHPUnit
 
 ### Requirement: Fail-Closed Contribution
 
@@ -89,13 +84,11 @@ For a subject with `audience = 'customer'`, `getContribution()` MUST return a ma
 
 - **WHEN** `getContribution()` is called with `audience` `'supplier'`, an empty subject, or no audience key
 - **THEN** it MUST return `null` in every case
-- `@e2e exclude` negative-path data contract; asserted by PHPUnit
 
 #### Scenario: No endpoint actions in Wave 1
 
 - **WHEN** `getContribution()` is called for any served audience
 - **THEN** every declared action MUST have `type = 'create'` (receiver-side assertion verification does not exist yet)
-- `@e2e exclude` static manifest property; asserted by PHPUnit
 
 ### Requirement: Field-Projected Client Contactmoment Collection
 
@@ -119,7 +112,6 @@ For a subject with `audience = 'customer'`, `getContribution()` MUST return a ma
 - **WHEN** `getContribution($subject)` is called
 - **THEN** the manifest MUST contain a `booking` collection (id `customerBookings`, scopeField `customerId`, `scopeClaim` `customerUid`, `minTrust` `substantial`, register `pipelinq`, `listable: true`) with `fields` exactly `["serviceId", "startAt", "endAt", "status", "notes", "depositAmount", "depositPaidAt"]`
 - **AND** the `fields` whitelist MUST NOT contain `internalNotes`, `statusHistory`, `resourceAssignments`, `source`, `cancelledBy`, `cancellationReason`, or `previousBookingId`
-- `@e2e exclude` booking projection + trust gate are declarative data enforced portaliq-side; pinned by PHPUnit, no pipelinq CI UI
 
 ### Requirement: Projection Whitelists Track The Shipped Register
 
@@ -140,7 +132,6 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
-- @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
 
 ### Requirement: A client accepts their own quote in the portal
 
@@ -152,19 +143,16 @@ The collection MUST declare `openedAtField: openedAt`, so portaliq writes the fi
 - GIVEN Ahmed Benali's portal account names his client and quote OFF-2026-0141 is sent to him
 - WHEN he opens Offertes, opens the quote, ticks the three statements, types his name and chooses "Akkoord geven op deze offerte"
 - THEN the quote is accepted, with his name, the moment and the three statements, as board zuidwaard/PtQuoteAccept
-- @e2e exclude pinned by `PortalQuoteAcceptanceTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: Another client's quote stays out of reach
 - GIVEN a quote whose client is someone else
 - WHEN its id is sent to the receiver under Ahmed's assertion
 - THEN the answer is 404 and nothing is written
-- @e2e exclude pinned by `PortalQuoteAcceptanceTest::testAnotherClientsQuoteIsNotFound`
 
 #### Scenario: Ahmed's first open of his quote is recorded once
 - GIVEN quote OFF-2026-0141 has no `openedAt`
 - WHEN Ahmed Benali opens it in Mijn Zuidwaard, and opens it again later
 - THEN `openedAt` holds the moment of the first open and the second open leaves it
-- @e2e exclude pinned by `PortalContributionProviderTest` (golden) and portaliq's `FirstOpenMarkTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: a client reads their messages in the customer portal (REQ-CMP-001)
 

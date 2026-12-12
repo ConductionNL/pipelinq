@@ -19,7 +19,6 @@ Gives an anonymous website visitor a way to reach the CRM that cannot be used to
 - **WHEN** it is read
 - **THEN** it SHALL contain `webForm`, whose id the import writes to `webForm_schema`
 
-@e2e exclude a missing slug fails silently at import time, not in the browser; asserted by PHPUnit via reflection (WebsiteEnquiryFragmentTest)
 
 ### Requirement: The intake endpoint accepts an anonymous submission
 
@@ -88,7 +87,6 @@ The endpoint SHALL refuse a submit whose key names no published form, with HTTP 
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 201
 
-@e2e exclude a real form always sends a known key. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: An empty submission is refused
 
@@ -99,7 +97,6 @@ The endpoint SHALL refuse a submit that fills none of the fields its form lists 
 - **WHEN** it is posted
 - **THEN** the response SHALL be HTTP 400 and nothing SHALL be stored
 
-@e2e exclude the browser form marks its fields required, so this refusal is only reachable by a direct POST. Asserted by PHPUnit (WebFormIntakeServiceTest)
 
 ### Requirement: A filled honeypot is refused
 

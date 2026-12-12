@@ -15,7 +15,6 @@ Sends marketing email blasts to contact segments, dispatching through the resolv
 
 ### Requirement: A/B Test Splits Segment Deterministically
 
-@e2e exclude the split is a pure hash function over contact ids inside BlastService, applied to a 4,000-member segment; nothing renders the per-contact variant assignment and determinism can only be shown by evaluating the same input twice, which is a unit-level property; asserted by tests/Unit/Service/BlastServiceTest.php (testVariantForIsDeterministicPerContact, testVariantForApproximatesRequestedSplit, testSliceMembersForAbRoutesByVariant, testSendBlastCreatesVariantChildOnAbSplit).
 
 When a Blast is configured as A/B with `abSplitPercent`, the segment SHALL
 be split deterministically so the same contact always receives the same
@@ -31,7 +30,6 @@ variant.
 
 ### Requirement: Send Via OpenConnector with Per-Tenant Provider
 
-@e2e exclude dispatch resolves and sends through one of three transport kinds, and the CI instance does not install openconnector or the Mail app — .github/workflows/code-quality.yml pins `additional-apps` to openregister and planninq only — so no real send can occur in a browser run; the "no provider SDK" scenario is additionally a negative, static-analysis claim. Asserted by tests/Unit/Service/Marketing/MailTransportServiceTest.php (testResolveTransportPrefersNamedTransport, testResolveTransportFallsBackToDefault, testSendOneDeliveryDispatchesToConnectorSourceTransport, testSendOneDeliveryDispatchesToInstanceMailerTransport, testSendOneDeliveryDispatchesToMailAccountTransport) and tests/Unit/Service/BlastServiceTest.php (testDispatchBlastDeliveriesDelegatesToMailTransportService).
 
 A Blast SHALL dispatch through the `mailTransport` resolved for it —
 the instance mail server, the sender's Mail account, or an OpenConnector
@@ -100,7 +98,6 @@ A Blast SHALL name either a Segment or a mailing list as its audience, and SHALL
 
 #### Scenario: A blast targeting a list queues its confirmed subscribers
 
-@e2e exclude the queueing runs inside `BlastService::sendBlast()` and dispatches through `OCA\OpenConnector\Service\SourceService`, which the CI instance has no openconnector to hold — .github/workflows/code-quality.yml pins `additional-apps` to openregister only — so no browser run reaches a send. Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testOnlyConfirmedMembersReachABlast, testConfirmedMemberWithWithdrawnConsentIsSkipped).
 
 - **GIVEN** a Blast whose `listId` names a mailing list with two confirmed subscriptions
 - **WHEN** the Blast is sent
@@ -130,7 +127,6 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 
 #### Scenario: The articles block renders into the plain-text body
 
-@e2e exclude same send path as above; the text body never reaches a browser. Asserted by tests/Unit/Service/ArticleRenderingTest.php (testTextBlockRendersTitleAndSummary).
 
 - **GIVEN** a campaign template whose plain-text body carries `{{articles}}` and which names one article
 - **WHEN** a delivery is rendered from that template
@@ -138,7 +134,6 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 
 #### Scenario: An article without a portal page renders no read-more link
 
-@e2e exclude same send path as above. Asserted by tests/Unit/Service/ArticleRenderingTest.php (testArticleWithoutPortalPageRefRendersNoLink, testArticleWithPortalPageRefRendersReadMoreLink).
 
 - **GIVEN** a template naming one article whose `portalPageRef` is empty
 - **WHEN** a delivery is rendered from that template
@@ -147,7 +142,6 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 
 #### Scenario: A template naming no articles renders unchanged
 
-@e2e exclude same send path as above. Asserted by tests/Unit/Service/ArticleRenderingTest.php (testTemplateNamingNoArticlesRendersAnEmptyBlock).
 
 - **GIVEN** a template whose body carries `{{articles}}` but which names no articles
 - **WHEN** a delivery is rendered from that template

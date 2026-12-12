@@ -473,7 +473,6 @@ Pipelinq MUST publish a created activity only for the object types that have one
 - **AND** the only created activity for it MUST be the one OpenRegister writes, which names the contact
 
 #### Scenario: A lead is created
-@e2e exclude Asserted in tests/Unit/Service/ObjectEventHandlerServiceTest.php (testCreatedActivityThroughRealServices).
 - **GIVEN** a user creates a lead titled "Tender"
 - **WHEN** the lead is saved
 - **THEN** pipelinq MUST publish `lead_created` with the title "Tender"
@@ -484,7 +483,6 @@ declare a manifest deep link to that page, so OpenRegister links the
 notification there and not to its generic object view.
 
 #### Scenario: Task changed
-@e2e exclude Asserted in tests/vitest/round5ContactCreateAndTaskLinks.spec.js and live on :8099.
 - **GIVEN** a task assigned to a user is changed
 - **WHEN** the user opens the "Task changed" notification
 - **THEN** the link MUST be `/apps/pipelinq/tasks/<uuid>`
@@ -495,7 +493,6 @@ page heading name the task and not its uuid or its type. The activity line shows
 in the Nextcloud Activity app; board `PqTask` draws the heading.
 
 #### Scenario: Task activity and heading
-@e2e exclude Asserted in tests/vitest/round5ContactCreateAndTaskLinks.spec.js and live on :8099.
 - **GIVEN** a task with the subject "Call back about the permit"
 - **WHEN** the task is saved
 - **THEN** the activity MUST read "Task Call back about the permit updated"

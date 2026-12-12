@@ -580,7 +580,6 @@ English text SHALL say VAT, never BTW. The `vatClass` options SHALL show the rat
 - WHEN the catalogue resolves a product of class high
 - THEN its tax rate SHALL be 19
 
-@e2e exclude asserted by tests/Unit/Service/VatRatesTest.php (testTheCatalogueUsesTheConfiguredRate).
 
 #### Scenario: The form label follows the rate
 
@@ -588,7 +587,6 @@ English text SHALL say VAT, never BTW. The `vatClass` options SHALL show the rat
 - WHEN the product form lists the VAT classes
 - THEN the high option SHALL read "High (19%)"
 
-@e2e exclude asserted by tests/vitest/vatClassLabels.spec.js.
 
 ### Requirement: REQ-PC-VAT-002 — The products list names the category
 

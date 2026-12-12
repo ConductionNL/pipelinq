@@ -67,7 +67,6 @@ every hand-written read tool that called it are deleted). `qualificationScore` a
 
 #### Scenario: Get client not found or denied
 
-`@e2e exclude` MCP error-envelope shape on a derived tool — `not_found` / `forbidden` are fields of an MCP JSON-RPC response returned by OpenRegister's `SchemaDerivedToolProvider`, not anything a browser renders, and provoking the denial needs a second Nextcloud account with no read grant, which the CI instance does not provision (tests/e2e/ci-seed.sh creates no additional users). No pipelinq code participates: the hand-written `getClient` descriptor and handler were deleted by `plq-mcp-provider-surgery`. The equivalent envelope discipline on the tools pipelinq DOES own is asserted by tests/Unit/Service/LeadServiceTest.php (testCreateLeadDeniedByRbacReturnsForbidden) and tests/Unit/Service/TicketServiceTest.php (testLogContactmomentDeniedByRbacReturnsForbidden).
 
 - **WHEN** the requested client `id` does not resolve, or the caller may not read it
 - **THEN** the derived tool returns a `not_found` or `forbidden` error envelope, never a
@@ -177,7 +176,6 @@ in the `IMcpScannableServices::pipelinq` opt-in (`PipelinqScannableServices`: on
 
 #### Scenario: The expanded curated set is attribute-scanned
 
-`@e2e exclude` DI-wiring + PHP-reflection invariant at OpenRegister tool-discovery time; observable output is a tool registry, not a page. Asserted by reflection unit tests on the fourteen attributed methods and by the existing `PipelinqScannableServicesTest`.
 
 - **WHEN** OpenRegister enumerates MCP tool providers
 - **THEN** OpenRegister's `AttributeToolProvider`, reflecting over `LeadService` and `TicketService`, registers exactly fourteen curated ids
@@ -189,7 +187,6 @@ in the `IMcpScannableServices::pipelinq` opt-in (`PipelinqScannableServices`: on
 
 #### Scenario: Retained tools are attribute-scanned, not hand-dispatched
 
-`@e2e exclude` a DI-wiring + PHP-reflection invariant that runs at OpenRegister's tool-discovery time, entirely outside any HTTP request a browser makes — the observable output is an MCP tool registry, not a page. Asserted by tests/Unit/Mcp/PipelinqScannableServicesTest.php (testGetScannableServiceClassesDeclaresLeadAndTicketServices) for the `IMcpScannableServices::pipelinq` opt-in, and by the reflection assertions that the three ids exist on the scanned methods: tests/Unit/Service/LeadServiceTest.php (testCreateLeadHasMcpToolAttribute, testPipelineForecastHasMcpToolAttribute) and tests/Unit/Service/TicketServiceTest.php (testLogContactmomentHasMcpToolAttribute).
 
 - **WHEN** OpenRegister enumerates MCP tool providers
 - **THEN** it resolves `IMcpScannableServices::pipelinq` to `PipelinqScannableServices`,
@@ -223,7 +220,6 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 
 #### Scenario: Curated writes validate, then authorize, then act
 
-`@e2e exclude` ordering invariant inside in-process MCP tools; asserted by the `LeadService` and `TicketService` unit tests (invalid arguments never reach RBAC, a denial never reaches the write, a missing id returns `not_found`).
 
 - **WHEN** a curated write tool is invoked
 - **THEN** cheap argument validation (`McpArgumentValidator`-style) runs before authorization, and authorization before the write
@@ -232,7 +228,6 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 
 #### Scenario: Update lead maintains the stage-entry invariant
 
-`@e2e exclude` MCP JSON-RPC write tool invoked in-process by OpenRegister's `AttributeToolProvider`; no route targets `LeadService::updateLead()` and no view calls it. Asserted by unit tests on `LeadService` (stage change sets `stageEnteredAt`; non-stage update leaves it untouched; RBAC denial maps to `forbidden`).
 
 - **WHEN** the assistant invokes `pipelinq.updateLead` with a lead `id` and a changed `stage`
 - **THEN** `LeadService::updateLead()` writes through `ObjectService->saveObject` with RBAC enforced and sets `stageEnteredAt` to the write time
@@ -267,7 +262,6 @@ discipline). A denied write SHALL return `forbidden`, an invalid call
 
 #### Scenario: Log contactmoment as a ticket
 
-`@e2e exclude` MCP JSON-RPC write tool — `pipelinq.logContactmoment` is invoked in-process by OpenRegister's `AttributeToolProvider`; no entry in `appinfo/routes.php` targets `TicketService::logContactmoment()` and no control in any view calls it. Asserted by tests/Unit/Service/TicketServiceTest.php (testLogContactmomentWritesTicketAndReturnsUuid — written through `TicketService::save()` with the `ticketType=contactmoment` discriminator forced and the created UUID returned; testLogContactmomentMissingClientReturnsInvalidArguments, testLogContactmomentMissingChannelReturnsInvalidArguments, testLogContactmomentMissingTitleReturnsInvalidArguments cover the three required arguments).
 
 - **WHEN** the assistant invokes `pipelinq.logContactmoment` with a `client`, `channel`,
   and `title`, and optional `outcome`/`notes`
@@ -298,7 +292,6 @@ grant alone can never mutate CRM state.
 
 #### Scenario: Declarations match the read/write split
 
-`@e2e exclude` static assertion over register JSON + PHP attributes (a conformance unit test), no runtime surface.
 
 - **WHEN** the conformance test enumerates every `x-openregister-mcp` tool entry and every `#[McpTool]` attribute
 - **THEN** every `scope: read` tool declares `reach: user` and `readOnlyHint: true`, and every `create`/`update`/`delete` tool declares `reach: instance`
@@ -338,7 +331,6 @@ surface. A disallowed `from`-state SHALL return `conflict`, an authorization fai
 
 #### Scenario: One tool per declared transition
 
-`@e2e exclude` static assertion over the `#[McpTool]` attributes and the register's lifecycle declarations; a unit test, no runtime surface.
 
 - **WHEN** the transition tools are enumerated
 - **THEN** they are `pipelinq.winLead` (`open → won`) and `pipelinq.loseLead` (`open → lost`), authorized for the assignee or the `sales` group
@@ -348,7 +340,6 @@ surface. A disallowed `from`-state SHALL return `conflict`, an authorization fai
 
 #### Scenario: Close the deal as won from chat
 
-`@e2e exclude` MCP JSON-RPC write tool invoked in-process; no route or view reaches the transition methods (the UI's `lifecycleActions` buttons are a different, e2e-covered path). Asserted by unit tests: allowed transition writes `won`; wrong-state returns `conflict`; non-sales non-assignee returns `forbidden`.
 
 - **GIVEN** an open lead and a caller who is the assignee or in the `sales` group, with an agent write grant covering `pipelinq.winLead`
 - **WHEN** the user says "close the Acme deal as won" and the agent invokes `pipelinq.winLead` with the lead `id` (behind hermiq's approval gate)
@@ -357,7 +348,6 @@ surface. A disallowed `from`-state SHALL return `conflict`, an authorization fai
 
 #### Scenario: Ticket transition authorization comes from the register
 
-`@e2e exclude` same in-process MCP path; per-transition authorization asserted by `TicketService` unit tests against the lifecycle declarations.
 
 - **WHEN** a caller who is neither the ticket's assignee nor in `sales` invokes `pipelinq.rejectTicket`
 - **THEN** the tool returns `forbidden` without writing
@@ -384,7 +374,6 @@ per performed action.
 
 #### Scenario: Which of my leads went stale this month
 
-`@e2e exclude` MCP JSON-RPC read flow through OpenRegister's registry — no pipelinq route or view; the calculation is a virtual one (`materialise: false`) that OpenRegister evaluates on the derived read (`lead.configuration.x-openregister-calculations.daysSinceActivity`), covered by the register declaration and OR's own suite.
 
 - **GIVEN** an agent holding only `read`-scope grants for pipelinq
 - **WHEN** the user asks "which of my leads went stale this month?" and the agent invokes `pipelinq.lead.search` filtered by `status: open`
@@ -393,7 +382,6 @@ per performed action.
 
 #### Scenario: Log a call and create a follow-up task
 
-`@e2e exclude` MCP JSON-RPC write flow (two in-process tools plus hermiq's approval UX, which is hermiq's surface, not pipelinq's). Pipelinq's halves are asserted by the `logContactmoment` unit tests and the derived `crmTask.create` declaration.
 
 - **GIVEN** an agent granted `create` scope at `instance` reach for `pipelinq.logContactmoment` and `pipelinq.crmTask.create`
 - **WHEN** the user says "log my call with Jansen BV and create a follow-up task for Friday" and the agent resolves the client via `pipelinq.client.search`, then invokes `pipelinq.logContactmoment` (channel `telefoon`) and `pipelinq.crmTask.create` (`type: followUpTask`, `deadline` set, `clientId` linked)
@@ -403,7 +391,6 @@ per performed action.
 
 #### Scenario: Build a quote line from chat
 
-`@e2e exclude` MCP JSON-RPC flow over derived tools (`product.search` guides the agent to a real product id and list `unitPrice`; `leadProduct.create` has `total` materialised by OpenRegister) — no pipelinq code on either path; declarations asserted by register parsing.
 
 - **WHEN** the user says "put 10 seats of Product X on the Acme deal" and the agent invokes `pipelinq.product.search`, then `pipelinq.leadProduct.create` with the resolved `lead`, `product`, `quantity`, and the product's `unitPrice`
 - **THEN** the line is created with `total` calculated by OpenRegister, and a supplied `total` would be overwritten per the existing block's description
@@ -422,7 +409,6 @@ allow-list, not a deny-list.
 
 #### Scenario: Statutory, fiscal and bulk-send surfaces stay off the tool surface
 
-`@e2e exclude` static allow-list conformance over register JSON; a unit test, no runtime surface.
 
 - **WHEN** the conformance test reads the register
 - **THEN** the BRP/BSN schemas (`bsnValidatie`, `brpLookupVerzoek`, `brpPersoon`, `bsnAuditRecord`, `optOutVlag`; statutory personal-data processing under BRP audit obligations) carry no `x-openregister-mcp` block
@@ -431,7 +417,6 @@ allow-list, not a deny-list.
 
 #### Scenario: A new schema cannot silently join the tool surface
 
-`@e2e exclude` static allow-list conformance over register JSON + PHP attributes — a unit test with no runtime surface; the test must first be shown able to fail (temporarily opt in an excluded schema locally).
 
 - **WHEN** a future change adds an `x-openregister-mcp` block to a schema outside the allow-list, or a `#[McpTool]` attribute outside the two scannable services
 - **THEN** the conformance test SHALL fail naming the schema or class

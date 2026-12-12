@@ -115,7 +115,6 @@ The system MUST normalise all phone numbers to E.164 format for reliable contact
 
 ### Requirement: Click-to-Dial Outbound (REQ-CTI-003)
 
-@e2e exclude origination is an outbound call to a PBX the CI instance does not provision, and the phone icon only shows for an agent with a configured platform and an extension reported in `ctiAgentPresence`. The icon is `src/components/CtiClickToDialButton.vue`, mounted beside the phone number of the client contact strip (`ContactLinks`) and on each phone row of the Channels tab (`ContactChannelsSection`), and asserted by tests/vitest/clickToDialBesidePhone.spec.js; the line it reads is asserted by tests/Unit/Service/Cti/DialLineReaderTest.php, and the adapter dispatch by tests/Unit/Service/CtiAdapterRegistryTest.php (testBuiltInsRegistered, testGetThrowsForUnknown, testCustomAdapterCanBeRegistered).
 
 Phone number fields throughout Pipelinq MUST support one-click call initiation.
 

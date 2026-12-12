@@ -468,7 +468,6 @@ an INBOUND webhook — a local verify operation, not an outbound request header 
 constrained outbound HTTP proxy cannot carry it. It SHALL move to the broker only when the
 broker gains a sign/verify capability.
 
-@e2e exclude Storage/verify behaviour with no user-visible surface — covered by
 `PosPaymentServiceTest`.
 
 #### Scenario: The webhook secret survives the migration

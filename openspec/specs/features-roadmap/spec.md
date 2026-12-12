@@ -90,7 +90,6 @@ A reader SHALL be able to search the rows by name or number and filter them by
 pipelinq's rating. The totals SHALL stay over the whole list while a filter is
 on, because a total over a filtered list reads as a different score.
 
-@e2e exclude The comparison renders on the Docusaurus site, which the app's Playwright suite does not drive. The grouping and tallies are asserted in tests/vitest/capabilityComparison.spec.js, and `npm run build` in docs/ prerenders the page.
 
 #### Scenario: Areas summarise before they expand
 
@@ -112,7 +111,6 @@ answer travels with the question and not with the wording.
 
 #### Scenario: A row without a source fails
 
-@e2e exclude The source is a field in a committed JSON file, not a rendered thing. The failure mode is an edited row, which no browser can see; it is asserted in tests/vitest/capabilityComparison.spec.js.
 
 - **GIVEN** a capability row is added without a `source`
 - **WHEN** the unit suite runs
@@ -158,7 +156,6 @@ The comparison page SHALL state, before any score:
    watches the totals fall between two releases has no way to tell a growing
    denominator from a regressing product.
 
-@e2e exclude The comparison renders on the Docusaurus site, which the app's Playwright suite does not drive. Every caveat is asserted against the module the page renders from in tests/vitest/capabilityComparisonCopy.spec.js.
 
 #### Scenario: The panel advises the reader to test for themselves
 
@@ -181,7 +178,6 @@ The comparison page SHALL state, before any score:
 
 #### Scenario: The panel accounts for rows a later round added
 
-@e2e exclude No row in this round carries `addedOn`, so the sentence is correctly absent from the page and a browser has nothing to find. The mechanism that renders it, and the rule that a rival cell may only be `unknown` on such a row, are both asserted in tests/vitest/capabilityComparison.spec.js.
 
 - **GIVEN** a round has added capability rows since the rivals were read
 - **WHEN** a reader opens the comparison
@@ -209,7 +205,6 @@ page renders from (`docs/src/components/CapabilityComparison/comparisonCopy.js`)
 not only by building the site. Each one is a plain paragraph inside a note card, and
 deleting one while editing the panel around it breaks nothing a build can see.
 
-@e2e exclude Guarded by assertions over the committed data file in tests/vitest/capabilityComparison.spec.js and by tests/vitest/capabilityComparisonCopy.spec.js over the docs page's copy module, neither of which a browser can reach: the failure mode is an edited JSON row or a deleted paragraph, not a broken screen.
 
 #### Scenario: An edited row changes a total and fails
 
@@ -232,7 +227,6 @@ The docs page SHALL render Dutch under the site's `nl` locale, with its sentence
 from the `NL` table in `docs/src/components/CapabilityComparison/comparisonCopy.js`.
 The in-app link SHALL be translated through `t('pipelinq', …)` and `l10n/nl.json`.
 
-@e2e exclude The e2e instance runs one locale, so a Dutch render cannot be driven there. The locale selection is asserted directly in tests/vitest/capabilityComparison.spec.js (groupByArea with nl).
 
 #### Scenario: A Dutch reader gets a Dutch table
 
@@ -256,4 +250,3 @@ contain the same ids as a fresh read.
 #### Scenario: a new manifest is deployed
 - **WHEN** the manifest file changes
 - **THEN** the next render SHALL read the new dependency ids
-- @e2e exclude {covered by ManifestDependenciesTest}

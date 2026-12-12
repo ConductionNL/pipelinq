@@ -11,7 +11,6 @@ When a raise of the POS-day journal entry does not reach shillinq, the Z-report 
 
 #### Scenario: shillinq does not respond
 
-@e2e exclude Asserted in tests/Unit/Service/PosBookkeepingServiceTest.php and tests/vitest/zReportBookkeepingWidget.spec.js; the pixel check against board PqZReport covers the drawn card.
 
 - GIVEN a Z-report with takings and a shillinq connection that does not answer
 - WHEN the day is passed on at 23:00 and the dispatch fails
@@ -20,7 +19,6 @@ When a raise of the POS-day journal entry does not reach shillinq, the Z-report 
 
 #### Scenario: a later pass-on succeeds
 
-@e2e exclude Asserted in tests/Unit/Service/PosBookkeepingServiceTest.php.
 
 - GIVEN a Z-report with a stored failure
 - WHEN the day is passed on again and shillinq accepts it
@@ -32,7 +30,6 @@ The Z-report page MUST show the day total, the VAT and the number of transaction
 
 #### Scenario: open a Z-report
 
-@e2e exclude Asserted in tests/vitest/zReportDetailBoard.spec.js; the pixel check against board PqZReport covers the tiles.
 
 - GIVEN a Z-report with a total of € 864,00, VAT of € 97,42 and 29 transactions
 - WHEN the user opens it

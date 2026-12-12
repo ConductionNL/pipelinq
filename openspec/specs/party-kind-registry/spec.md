@@ -24,20 +24,17 @@ passers opencase and xxllnc-zaken; xxllnc's evidence: Case type, Relaties
 #### Scenario: One vocabulary, held once
 - **WHEN** the fleet's registers are inspected for a party kind list
 - **THEN** it exists in pipelinq, and no consuming app declares one
-- @e2e exclude a fleet-wide inspection; covered by the register fragment and PHPUnit on the vocabulary
 
 #### Scenario: A kind that needs no account is expressible
 - **GIVEN** a kind `melder` declared with identity shape `none`
 - **WHEN** it is read
 - **THEN** it states that a party of this kind needs no account of any kind
-- @e2e exclude covered by PHPUnit on `SeedPartyKinds`
 
 #### Scenario: A retired kind keeps old links readable
 - **GIVEN** party links carrying a kind later set inactive
 - **WHEN** those links are read
 - **THEN** they still resolve the kind and its label, and the kind is absent from
   the picker
-- @e2e exclude covered by PHPUnit on `PartyKindRegistryService::vocabulary()`
 
 ### Requirement: A consuming app SHALL declare which kinds a record type accepts (REQ-PKR-002)
 
@@ -58,7 +55,6 @@ SHALL hold no case type, no record type definition and no editor for one.
 #### Scenario: pipelinq does not learn what a case type is
 - **WHEN** pipelinq's register is inspected
 - **THEN** it holds no case type object, and the acceptance target is a string
-- @e2e exclude a register inspection; covered by the fragment and PHPUnit on the opaque match
 
 ### Requirement: The picker SHALL offer only the declared kinds, in the declared order (REQ-PKR-003)
 
@@ -100,7 +96,6 @@ Where no acceptance is declared for a record type, no kind SHALL be refused for 
 - **GIVEN** the same record type and a bulk import containing an unaccepted kind
 - **WHEN** the import runs
 - **THEN** that row is refused with the same message, and the accepted rows land
-- @e2e exclude covered by PHPUnit on `PartyLinkService::import()`
 
 ### Requirement: A kind declared single SHALL refuse a second holder on one record (REQ-PKR-005)
 
@@ -120,7 +115,6 @@ A kind with unbounded cardinality SHALL accept as many as are written.
 - **GIVEN** a kind `belanghebbende` with unbounded cardinality
 - **WHEN** four are linked to one record
 - **THEN** all four are accepted
-- @e2e exclude covered by PHPUnit on the unbounded kind
 
 ### Requirement: The account-less party SHALL be declarable here and built elsewhere (REQ-PKR-006)
 

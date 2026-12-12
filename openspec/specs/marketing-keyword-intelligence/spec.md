@@ -17,7 +17,6 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: A query with no impressions has no position
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryWithNoImpressionsIsInNoBucket).
 - **WHEN** a row carries zero impressions
 - **THEN** its query appears in no bucket and the bucket counts do not include it
 
@@ -31,25 +30,21 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: A query at the impression floor qualifies and one below it does not
 
-@e2e exclude the predicate is arithmetic over imported rows the CI instance cannot obtain. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryAtTheImpressionFloorQualifies, testAQueryBelowTheImpressionFloorIsIgnored).
 - **WHEN** two queries sit at position 12 with the same click-through, one with exactly the floor in impressions and one with one impression fewer
 - **THEN** the first is returned and the second is not
 
 #### Scenario: Both ends of the position band are inclusive
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testPositionEightIsInsideTheBand, testPositionTwentyIsInsideTheBand, testPositionJustOutsideTheBandIsIgnored).
 - **WHEN** queries sit at positions 7.9, 8.0, 20.0 and 20.1 with identical volumes
 - **THEN** the ones at 8.0 and 20.0 are returned and the ones at 7.9 and 20.1 are not
 
 #### Scenario: A query already earning its position is not a finding
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAQueryAtOrAboveTheExpectedRateIsNotAFinding).
 - **WHEN** a query at position 10 has a click-through at or above the curve's value for position 10
 - **THEN** it is not returned, and one with a lower click-through at the same position is
 
 #### Scenario: The expected rate is interpolated between integer positions
 
-@e2e exclude the curve is a pure lookup. Asserted by tests/Unit/Service/Search/ExpectedCtrCurveTest.php (testInterpolatesBetweenTwoIntegerPositions, testIsFlatBeyondPositionTwenty, testAPositionBelowOneUsesTheFirstValue).
 - **WHEN** the curve is asked for position 10.5
 - **THEN** it answers the midpoint of its values for 10 and 11, and any position above 20 answers the tail value
 
@@ -59,19 +54,16 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: A stray second page is not cannibalisation
 
-@e2e exclude the predicate is arithmetic over imported rows. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testASecondPageBelowTheShareFloorIsNotAFinding, testASecondPageAtTheShareFloorIsAFinding).
 - **WHEN** one page holds 95 percent of a query's impressions and a second holds 5 percent
 - **THEN** the query is not returned, and it is returned once the second page reaches the share floor
 
 #### Scenario: An immaterial loss is not a finding
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testALossInsideTheMarginIsNotAFinding, testALossAtTheMarginIsAFinding).
 - **WHEN** the combined click-through is one percent below the better page's rate and the margin is ten percent
 - **THEN** the query is not returned, and it is returned once the loss reaches the margin
 
 #### Scenario: A single-page query is never cannibalisation
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testASinglePageQueryIsNeverAFinding).
 - **WHEN** every row for a query names the same page
 - **THEN** the query is not returned whatever its click-through
 
@@ -81,13 +73,11 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: Every token must be carried, not any
 
-@e2e exclude the detector runs over imported rows and a crawl, neither of which a bare instance has. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testAPageCarryingOnlySomeTokensIsAGap, testAPageCarryingEveryTokenIsNotAGap).
 - **WHEN** a query is "woo verzoek indienen" and the only page's title is "Verzoek indienen"
 - **THEN** the query is a gap, and it stops being one once a page's headings carry all three terms
 
 #### Scenario: Short tokens and stop words do not decide a gap
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/KeywordAnalysisServiceTest.php (testStopWordsAndShortTokensAreIgnored).
 - **WHEN** a query is "hoe kan ik een woo verzoek indienen" and a page's headings carry "woo verzoek indienen"
 - **THEN** the query is not a gap
 
@@ -101,19 +91,16 @@ Turns Search Console queries into work a marketer can act on: position buckets, 
 
 #### Scenario: Nothing is fetched without a configured source
 
-@e2e exclude the crawler needs an OpenConnector source, and the CI instance installs only openregister and planninq alongside pipelinq. Asserted by tests/Unit/Service/Search/SiteContentCrawlerTest.php (testReturnsNotConfiguredWithoutASource, testConstructsNoHttpClient).
 - **WHEN** `search.crawl_source` is empty
 - **THEN** the crawler returns no pages with reason `not_configured` and makes no call
 
 #### Scenario: The most-seen pages are crawled first and the run is capped
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Search/SiteContentCrawlerTest.php (testCrawlsTheHighestImpressionPagesFirst, testStopsAtTheCap).
 - **WHEN** 80 distinct pages appear in the window and the cap is 50
 - **THEN** the 50 pages with the most impressions are fetched, in that order, and no more
 
 #### Scenario: Title and headings are extracted, scripts and styles are not
 
-@e2e exclude the extraction is a pure parse. Asserted by tests/Unit/Service/Search/HtmlTextExtractorTest.php (testExtractsTitleAndHeadings, testIgnoresScriptAndStyleContent, testDecodesEntities).
 - **WHEN** a fetched document carries a title, two headings, a script block and an HTML entity
 - **THEN** the extracted text holds the title and both headings, holds neither the script nor the style content, and the entity is decoded
 

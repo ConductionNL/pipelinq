@@ -15,7 +15,6 @@ pipelinq MUST ask integriq with `probe: true` when it only shows a consent state
 - **WHEN** a user opens the contact's messaging consent
 - **THEN** pipelinq shows `opted-out`
 - **AND** integriq's opt-out log has no new entry
-- @e2e exclude cross-app event path, covered by PHPUnit and the live proof
 
 #### Scenario: A send is still logged
 
@@ -23,7 +22,6 @@ pipelinq MUST ask integriq with `probe: true` when it only shows a consent state
 - **WHEN** pipelinq checks whether it may send an SMS
 - **THEN** the ask is not a probe
 - **AND** integriq's opt-out log gains a `suppressed` entry
-- @e2e exclude cross-app event path, covered by PHPUnit and the live proof
 
 ### Requirement: A soft delete erases the contact in integriq (REQ-CII-008)
 
@@ -35,21 +33,18 @@ When OpenRegister moves a contact or client into the trash, pipelinq MUST run th
 - **WHEN** the contact is deleted through the OpenRegister API
 - **THEN** integriq keeps the opt-out and clears the contact link and the evidence
 - **AND** pipelinq's consent history for the contact is deleted
-- @e2e exclude event path, covered by PHPUnit and the live check in the PR
 
 #### Scenario: The purge after a soft delete changes nothing more
 
 - **GIVEN** a contact that was soft deleted and erased
 - **WHEN** the trash is purged
 - **THEN** no integriq row and no pipelinq record changes
-- @e2e exclude event path, covered by PHPUnit and the live check in the PR
 
 #### Scenario: A restore does not erase and does not bring the evidence back
 
 - **GIVEN** a soft deleted contact
 - **WHEN** it is restored
 - **THEN** pipelinq erases nothing more and integriq still holds the opt-out without a contact link or evidence
-- @e2e exclude event path, covered by PHPUnit
 
 ### Requirement: pipelinq's consent records are migrated into integriq once (REQ-CII-001)
 
@@ -90,7 +85,6 @@ On upgrade, pipelinq MUST migrate every `messagingConsentRecord` and `consentRec
 - **GIVEN** an instance without integriq
 - **WHEN** pipelinq upgrades
 - **THEN** nothing is migrated and `consent.store` stays `pipelinq`
-- @e2e exclude needs an instance without integriq, covered by PHPUnit
 
 ### Requirement: pipelinq asks integriq before every non-exempt message (REQ-CII-002)
 
@@ -102,7 +96,6 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact has a marketing consent in integriq
 - **WHEN** pipelinq resolves a blast audience that includes the contact
 - **THEN** the contact is not in the audience
-- @e2e exclude blast resolution, covered by PHPUnit
 
 #### Scenario: An appointment reminder to an opted-out contact is not sent
 
@@ -117,7 +110,6 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **GIVEN** an instance without integriq
 - **WHEN** a portal user asks for a password reset
 - **THEN** the mail is sent
-- @e2e exclude needs an instance without integriq, covered by PHPUnit
 
 #### Scenario: A malformed answer lets an exempt message go without a link
 
@@ -125,7 +117,6 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **WHEN** pipelinq checks the send
 - **THEN** the mail is sent without an unsubscribe link
 - **AND** pipelinq logs the answer as `authority-unavailable`
-- @e2e exclude backend check, covered by PHPUnit
 
 #### Scenario: A malformed answer refuses a non-exempt message
 
@@ -133,7 +124,6 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **WHEN** pipelinq checks the send
 - **THEN** the send is refused with `authority-unavailable` and no unsubscribe link
 - **AND** pipelinq logs the refusal with the category and the channel
-- @e2e exclude backend check, covered by PHPUnit
 
 #### Scenario: A late payer is still suppressed
 
@@ -141,7 +131,6 @@ After the cutover, pipelinq MUST decide every SMS, WhatsApp message, blast, jour
 - **AND** the contact is in a suppressing dunning state
 - **WHEN** pipelinq checks the send
 - **THEN** the send is refused with `suppressed_dunning`
-- @e2e exclude backend check, covered by PHPUnit
 
 ### Requirement: pipelinq writes every wish to integriq (REQ-CII-003)
 
@@ -152,13 +141,11 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 - **WHEN** a contact sends `STOP` to pipelinq's SMS number
 - **THEN** integriq holds an `opted-out` row for that number on `sms` with source `keyword-stop`
 - **AND** pipelinq wrote no `messagingConsentRecord`
-- @e2e exclude inbound webhook path, covered by PHPUnit
 
 #### Scenario: A one-click list unsubscribe reaches integriq
 
 - **WHEN** a mail provider posts to pipelinq's list unsubscribe URL
 - **THEN** integriq holds an `opted-out` row with scope `list` for that address and list
-- @e2e exclude provider-side POST, covered by PHPUnit
 
 #### Scenario: A STOP is not lost when integriq refuses
 
@@ -166,7 +153,6 @@ After the cutover, every opt-out and consent pipelinq records MUST go to integri
 - **WHEN** a contact sends `STOP`
 - **THEN** pipelinq writes the opt-out to its own store
 - **AND** a background job replays it to integriq when integriq answers again
-- @e2e exclude fault injection, covered by PHPUnit
 
 ### Requirement: Every non-exempt pipelinq mail carries an unsubscribe link (REQ-CII-004)
 
@@ -176,7 +162,6 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 
 - **WHEN** pipelinq sends a segment blast email
 - **THEN** `{{unsubscribe_link}}` resolves to integriq's link and is not empty
-- @e2e exclude mail rendering, covered by PHPUnit
 
 #### Scenario: An answer in the contact's own conversation is sent
 
@@ -184,7 +169,6 @@ A segment blast, an appointment mail and a fallback mail MUST carry integriq's u
 - **AND** the contact sent a WhatsApp question within the session window
 - **WHEN** an agent answers that question
 - **THEN** the answer is sent as `reply`
-- @e2e exclude provider send path, covered by PHPUnit
 
 ### Requirement: Contact erasure keeps the opt-out in integriq (REQ-CII-005)
 
@@ -195,7 +179,6 @@ When a contact is erased, pipelinq MUST dispatch `OptOutChangeRequestedEvent` wi
 - **GIVEN** a contact who opted out of email and is then erased
 - **WHEN** a new contact is created later with the same email address
 - **THEN** a `service` email to that address is refused with `opted-out`
-- @e2e exclude event path, covered by PHPUnit
 
 ### Requirement: latestState() is derived from integriq's decision (REQ-CII-006)
 
@@ -206,18 +189,15 @@ After the cutover, `ConsentService::latestState()` MUST derive the state from `O
 - **GIVEN** integriq holds an `opted-out` row for the contact's number on `sms`
 - **WHEN** the contact page asks `latestState()` for `sms`
 - **THEN** it reads `opted-out`
-- @e2e exclude backend read, covered by PHPUnit
 
 #### Scenario: A matching consent reads as opted-in
 
 - **GIVEN** integriq holds an `opted-in` row for the contact's number on `whatsapp`
 - **WHEN** the contact page asks `latestState()` for `whatsapp`
 - **THEN** it reads `opted-in`
-- @e2e exclude backend read, covered by PHPUnit
 
 #### Scenario: No row reads as unknown
 
 - **GIVEN** integriq holds no row for the contact's number on `sms`
 - **WHEN** the contact page asks `latestState()` for `sms`
 - **THEN** it reads `unknown`
-- @e2e exclude backend read, covered by PHPUnit

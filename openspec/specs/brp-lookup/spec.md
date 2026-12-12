@@ -31,13 +31,11 @@ When the OR leaf is not usable — it responds 503 with `details.cause` (`openco
 - **THEN** the persisted `brpLookupVerzoek` record carries the same `haalcentraalCorrelationId`, `responseDuurMs` and `responseStatus`, and a null correlation id is recorded as an absent field on both paths
 
 #### Scenario: BRP lookup falls back to the legacy path when the OR source is dormant
-@e2e exclude server transport fallback: HaalCentraalClientTest::testLookupFallsBackToLegacyWhenLeafUnavailable proves the legacy leg is ENTERED (503 unconfigured-OAuth contract). NOT asserted: a configured OAuth2+mTLS call. Unwritten PHPUnit case, not an e2e gap.
 
 - **WHEN** the OpenRegister `brp-haalcentraal` source returns a 503 (`details.cause` = `openconnector-source-missing`) or OpenRegister is absent
 - **THEN** `HaalCentraalClient` falls back to the existing OAuth2 + mTLS direct HaalCentraal path with the configured `brp.*` credentials and certificate, derives the correlation id + duration + status from the direct response, and the audit record is unchanged from before the re-point
 
 #### Scenario: OR-200 with no person is treated as not-found without a legacy call
-@e2e exclude server transport branch: HaalCentraalClientTest::testLookupOpenRegisterLeafEmptyResultsIsNotFound asserts the 200-empty result is not-found and that no legacy call follows. A browser sees "not found" either way.
 
 - **WHEN** the OR leaf returns HTTP 200 with an empty `results` array
 - **THEN** `HaalCentraalClient::lookupPersoon` returns null (not-found) and does NOT fall through to the legacy direct path
@@ -83,7 +81,6 @@ pipelinq SHALL perform every BRP person lookup through integriq's `brp-haalcentr
 
 #### Scenario: Without integriq a lookup fails and says why
 
-@e2e exclude needs an instance without integriq; covered by HaalCentraalClientTest.
 
 - **GIVEN** integriq is not installed
 - **WHEN** an agent looks up a person

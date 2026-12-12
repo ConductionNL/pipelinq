@@ -33,7 +33,6 @@ pipelinq MUST add supply-side master-data fields to its **existing** canonical `
 
 The `product` master MUST carry a `productId` that defaults to the OpenRegister object UUID and is the documented foreign key shillinq stores and references. `productId` MUST survive MDM merges (it is preserved on the surviving record / recorded as an alias).
 
-@e2e exclude data-key invariant — verified by PHPUnit on the schema default and the ingest repair
 
 #### Scenario: productId equals the object UUID by default
 - GIVEN a new `product` object created in pipelinq
@@ -51,7 +50,6 @@ The `product` master MUST carry a `productId` that defaults to the OpenRegister 
 
 pipelinq MUST add a new `supplier` schema (fragment `lib/Settings/register.d/91-supplier-commercial-master.json`) holding the commercial supplier profile only — `supplierId`, `displayName`, `category`, `status`, `termsOfTrade`, `leadTimeDays`, `catalog[]`, `preferred`, `masterEntityRef`, `notes`. `contactsUid` is REQUIRED and is the supplier's identity link to a Nextcloud addressbook contact. pipelinq MUST NOT define a parallel party/organisation/contact schema, and MUST NOT hold AP/financial fields (IBAN, payment method, credit limit) — those remain shillinq's.
 
-@e2e exclude schema-only fragment — additive register.d metadata; identity/sync covered by PHPUnit on ContactVcardService
 
 #### Scenario: Supplier identity is a Nextcloud Contact
 - GIVEN a new `supplier` is created in pipelinq
@@ -100,7 +98,6 @@ pipelinq MUST expose the masters through OpenRegister's `pluggable-integration-r
 
 The consumption contract MUST degrade gracefully exactly as `contacts-sync` does: if the provider is not registered (or a read fails), the consumer (shillinq) MUST fall back to its cached FK values and log a warning rather than crash, and pipelinq writes MUST still succeed.
 
-@e2e exclude backend integration — failure path; covered by PHPUnit
 
 #### Scenario: Provider unavailable does not break the consumer
 - GIVEN the product/supplier provider is NOT registered on `pluggable-integration-registry`

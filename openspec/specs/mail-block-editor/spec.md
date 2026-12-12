@@ -62,7 +62,6 @@ removable, so a template saved in Blocks mode passes the compliance check.
 
 #### Scenario: A blocks template passes compliance
 
-@e2e exclude save-path contract, covered by TemplateControllerTest::testABlocksTemplateIsRenderedOnSaveAndPassesCompliance against the real ComplianceService
 
 - GIVEN a new template in Blocks mode with only a heading and the footer
 - WHEN the marketer saves it

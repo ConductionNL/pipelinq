@@ -476,7 +476,6 @@ Two calls with the same operation id that run at the same moment can both write.
 - THEN the service MUST return the first ledger entry
 - AND no second entry MUST be written
 - AND currentBalance MUST stay 145
-- @e2e exclude backend service, covered by PHPUnit
 
 #### Scenario: A retried debit after the points were spent returns the first entry (REQ-LOY-011-02)
 
@@ -485,7 +484,6 @@ Two calls with the same operation id that run at the same moment can both write.
 - WHEN the redemption sends the same debit again with operation id "redemption:R-77"
 - THEN the service MUST return the first ledger entry
 - AND it MUST NOT answer "Insufficient balance"
-- @e2e exclude backend service, covered by PHPUnit
 
 #### Scenario: A reused operation id with another amount is refused (REQ-LOY-011-03)
 
@@ -493,18 +491,15 @@ Two calls with the same operation id that run at the same moment can both write.
 - WHEN a credit of 60 points arrives with operation id "pos:TX-1001"
 - THEN the call MUST fail
 - AND no entry MUST be written
-- @e2e exclude backend service, covered by PHPUnit
 
 #### Scenario: The same operation id on another account is a new movement (REQ-LOY-011-04)
 
 - GIVEN a credit with operation id "pos:TX-1001" was written for Anna
 - WHEN a credit with operation id "pos:TX-1001" arrives for Bram
 - THEN a new entry MUST be written for Bram
-- @e2e exclude backend service, covered by PHPUnit
 
 #### Scenario: A movement without an operation id is always written (REQ-LOY-011-05)
 
 - GIVEN a credit of 45 points without an operation id was written
 - WHEN the same credit arrives again without an operation id
 - THEN a second entry MUST be written
-- @e2e exclude backend service, covered by PHPUnit

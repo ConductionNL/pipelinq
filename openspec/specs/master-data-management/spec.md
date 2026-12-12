@@ -55,7 +55,6 @@ nested dot-paths directly.
 - THEN `DuplicateDetectionService` and `StringSimilarity` MUST NOT exist
 - AND the schema MUST NOT declare `matchName`, `matchEmail`, `matchKvkNumber` or `matchPhone`
 
-`@e2e exclude` backend deletion + schema assertion — verified by grep + JSON parse; duplicate detection is owned + e2e-tested by OpenRegister.
 
 ### Requirement: REQ-MDM-003 — Probabilistic Duplicate Detection on Fuzzy Match
 
@@ -64,7 +63,6 @@ The system MUST support probabilistic duplicate detection via the `normalized` a
 **Feature tier**: MVP
 **Handoff**: Primary path is OpenRegister `findDuplicates()`; Jaro-Winkler/TF-IDF retained only as the OR-unavailable fallback.
 
-`@e2e exclude` all three scenarios describe OpenRegister's detector, not a pipelinq surface. Matching is executed by OR from the `x-openregister-dedup` annotation on the `masterEntity` schema (`lib/Settings/register.d/90-master-data-management.json`: matchRules on `goldenRecord.kvkNumber` (exact, 0.4), `goldenRecord.email` (exact, 0.3), `goldenRecord.name` (normalized 0.2 + levenshtein 0.1), `threshold: 0.7`). Pipelinq ships no detector and no stewardship-queue screen: `DuplicateDetectionService` and `StringSimilarity` return no match under `lib/`, and `src/manifest.d/90-master-data-management.json` declares `"menu": []` / `"pages": []`, so a browser has nothing to drive. NOTE — the third scenario's in-process Jaro-Winkler/TF-IDF fallback was NOT retained (the spec makes it a MAY); there is no app-side code path left to exercise. Candidate generation, the threshold cut-off and the stewardship queue are owned + e2e-tested by OpenRegister.
 
 #### Scenario: Name similarity fuzzy match
 
@@ -144,7 +142,6 @@ writing, and no-ops when OpenRegister is not installed.
 - WHEN the pipelinq register file and `lib/` tree are inspected
 - THEN there MUST be no `trustConfiguration` schema declaration, no `trustConfiguration` in the `pipelinq` `schemas[]`, no local trust seed rows, and no `TrustConfigurationService` class
 
-`@e2e exclude` backend deletion + schema assertion — verified by grep + JSON parse.
 
 ### Requirement: REQ-MDM-006 — Downstream Sync Queue with Retries and Confirmation
 
@@ -196,7 +193,6 @@ required `masterEntity` property (nothing app-side populates it).
 - AND the read API's `dataQualityScore` MUST be sourced from the object's OR-materialised `qualityScore`
 - AND `dataQualityScore` MUST NOT appear in `masterEntity.required`
 
-`@e2e exclude` backend deletion + projection — verified by grep, the read-API unit path, and JSON parse; quality materialisation is owned + e2e-tested by OpenRegister.
 
 ### Requirement: REQ-MDM-008 — Audit Trail per Merge and Gold-Record Mutation
 
@@ -311,7 +307,6 @@ pipelinq SHALL NOT draw a conflict-resolution wizard. A data steward SHALL resol
 **Feature tier**: MVP
 **Handoff**: Consumes OpenRegister `mdm-conflict-resolution-ui`.
 
-`@e2e exclude` a code-absence assertion: `MdmConflictResolutionModal` and `MdmMergeWizardModal` return no match under `src/`. The wizard is owned and tested by OpenRegister.
 
 #### Scenario: A steward opens a VAT number conflict
 
@@ -349,7 +344,6 @@ app-local MDM dashboard, list, merge wizard or conflict-resolution modal may rem
 - THEN none of `MdmMasterEntityListView`, `MdmDuplicateCandidatesDashboard`, `MdmSyncQueueAdmin`, `MdmDataQualitySection`, `MdmGoldenRecordSection`, `MdmConflictResolutionModal` or `MdmMergeWizardModal` MUST exist as a file or be imported / registered in `src/registry.js`
 - AND the production build MUST resolve with no unresolved import from those deletions
 
-`@e2e exclude` structural deletion — verified by a repo-wide grep for the seven component names + the `/mdm/` routes returning nothing under `src/`, and by a passing `npm run build`.
 
 #### Scenario: A single deep-link nav entry replaces the three MDM entries
 
@@ -365,7 +359,6 @@ app-local MDM dashboard, list, merge wizard or conflict-resolution modal may rem
 - WHEN the steward selects the pipelinq register and the `masterEntity` schema in OpenRegister's in-page register/schema selector
 - THEN OpenRegister's Data-Quality view MUST show the pipelinq `masterEntity` quality distribution and lowest-quality objects (query params are not required, because OpenRegister scopes via the selector, not the URL)
 
-`@e2e exclude` cross-app surface owned by OpenRegister — the register/schema selection + quality rendering are covered by OpenRegister's `mdm-frontend` e2e suite; pipelinq only contributes the deep-link entry point.
 
 ### Requirement: REQ-MDM-014 — One-Time Drain of In-Flight Queue Rows
 

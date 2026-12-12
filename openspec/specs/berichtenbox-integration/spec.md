@@ -49,7 +49,6 @@ query or the retry-reset logic cannot silently regress without a failing test.
 - **THEN** the success case asserts the correct per-status counter tally
 - **AND** the failure case asserts an HTTP 500 JSON response carrying an `error` key
 
-@e2e exclude PHPUnit-level regression coverage for an admin backend controller with no distinct
 UI surface; see tasks.md 2.2-2.4.
 
 #### Scenario: retry() success and failure are both asserted
@@ -61,5 +60,4 @@ UI surface; see tasks.md 2.2-2.4.
   `deliveryStatus` is set to `queued` before saving
 - **AND** the failure case asserts an HTTP 500 JSON response carrying an `error` key
 
-@e2e exclude PHPUnit-level regression coverage for an admin backend controller with no distinct
 UI surface; see tasks.md 2.5-2.6.
