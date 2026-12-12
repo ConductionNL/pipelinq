@@ -117,8 +117,8 @@ async function keywordTargetCount(page: Page): Promise<number> {
 }
 
 test.describe('Search intelligence pages', () => {
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-keyword-intelligence/spec.md#the-page-renders-its-empty-state-before-anything-is-imported
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-keyword-intelligence/spec.md#the-buckets-are-shown-on-the-keywords-page
+	// @e2e marketing-keyword-intelligence::the-page-renders-its-empty-state-before-anything-is-imported
+	// @e2e marketing-keyword-intelligence::the-buckets-are-shown-on-the-keywords-page
 	test('the Keywords page is reachable and says why it is empty', async ({
 		page,
 	}) => {
@@ -189,7 +189,7 @@ test.describe('Search intelligence pages', () => {
 		expect(proposals.json?.from).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#the-page-renders-its-empty-state-and-names-the-setting
+	// @e2e marketing-competitor-watches::the-page-renders-its-empty-state-and-names-the-setting
 	test('the Competitors page is reachable and names the setting that is missing', async ({
 		page,
 	}) => {
@@ -206,7 +206,7 @@ test.describe('Search intelligence pages', () => {
 		)
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#the-page-renders-its-empty-state-and-issues-one-read
+	// @e2e marketing-analytics-connectors::the-page-renders-its-empty-state-and-issues-one-read
 	test('the Connection audit page is reachable and issues one read', async ({
 		page,
 	}) => {
@@ -360,7 +360,7 @@ test.describe('Marketing intelligence settings', () => {
 		})
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#the-section-shows-the-fields-and-no-secret-input
+	// @e2e marketing-analytics-connectors::the-section-shows-the-fields-and-no-secret-input
 	test('the admin settings show the Marketing intelligence section', async ({
 		page,
 	}) => {

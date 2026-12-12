@@ -42,7 +42,7 @@ async function indexTotal(page: Page, open: () => Promise<unknown>): Promise<num
 	return Number(body.total)
 }
 
-// @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#the-queue-holds-unassigned-open-tickets
+// Navigation smoke only: the scenario below is asserted by the row-count test.
 test('Queue: navigates from the sidebar and renders its index surface', async ({
 	page,
 }) => {
@@ -58,7 +58,7 @@ test('Queue: navigates from the sidebar and renders its index surface', async ({
 	expect(errs(), `pipelinq console errors: ${errs().join(' || ')}`).toEqual([])
 })
 
-// @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#the-queue-holds-unassigned-open-tickets
+// @e2e retire-queue-concept::the-queue-holds-unassigned-open-tickets
 test('Queue: holds strictly fewer rows than the unfiltered ticket index', async ({
 	page,
 }) => {
@@ -95,7 +95,7 @@ test('Queue: holds strictly fewer rows than the unfiltered ticket index', async 
 	).toBeLessThan(allTotal)
 })
 
-// @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#the-queue-narrows-by-ticket-type
+// @e2e retire-queue-concept::the-queue-narrows-by-ticket-type
 test('Queue: the ticket-type tabs narrow the queue', async ({ page }) => {
 	await openApp(page)
 	await navClick(page, 'Queue', /\/queue/)
@@ -123,7 +123,7 @@ test('Queue: the ticket-type tabs narrow the queue', async ({ page }) => {
 	).toBeLessThanOrEqual(before)
 })
 
-// @e2e openspec/changes/retire-queue-concept/specs/retire-queue-concept/spec.md#an-empty-queue-says-so
+// @e2e retire-queue-concept::an-empty-queue-says-so
 test('Queue: an empty result renders the empty state, not a bare table', async ({
 	page,
 }) => {
@@ -135,9 +135,12 @@ test('Queue: an empty result renders the empty state, not a bare table', async (
 	})
 
 	const content = page.locator('#content-vue')
-	await expect(
-		content.locator('.cn-index-page__empty, table tbody tr').first(),
-	).toBeVisible({ timeout: 15000 })
+	// The empty state itself, not "a row or the empty state": a page that
+	// dropped the filter would draw rows here and must fail.
+	await expect(content.locator('.cn-index-page__empty').first()).toBeVisible({
+		timeout: 15000,
+	})
+	await expect(content.locator('table tbody tr')).toHaveCount(0)
 })
 
 // @e2e openspec/specs/kcc-werkplek/spec.md#the-werkplek-shows-the-agents-own-work-only
