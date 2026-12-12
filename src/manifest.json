@@ -5205,6 +5205,46 @@
 						}
 					},
 					{
+						"id": "ticket-tasks",
+						"type": "object-list",
+						"title": "Tasks",
+						"icon": "ClipboardCheckOutline",
+						"_note": "callback-management Create callback linked to client and request: a callback or follow-up planned from a request is linked to it (the list's filter seeds requestId) and to the request's client (createDefaults), so the agent only adds subject, assignee, priority and deadline.",
+						"content": {
+							"register": "pipelinq",
+							"schema": "crmTask",
+							"filter": {
+								"requestId": "@objectId"
+							},
+							"createDefaults": {
+								"type": "callbackRequest",
+								"clientId": "@object.client"
+							},
+							"sort": {
+								"field": "deadline",
+								"dir": "asc"
+							},
+							"columns": [
+								{
+									"key": "subject",
+									"label": "Task"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "deadline",
+									"label": "Due"
+								}
+							],
+							"allowCreate": true,
+							"limit": 25,
+							"rowRoute": "TaskDetail",
+							"emptyText": "No callbacks or follow-ups yet. Add one to plan the next step on this request."
+						}
+					},
+					{
 						"id": "ticket-related-all",
 						"type": "related",
 						"title": "Related",
@@ -5467,6 +5507,11 @@
 								{
 									"widgetId": "ticket-contactmoments",
 									"label": "Contact moments",
+									"countFrom": "widget"
+								},
+								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
 									"countFrom": "widget"
 								},
 								{
