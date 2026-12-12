@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "description": "A quote line is named after itself, its product or its description, not its uuid (browser tests of 12 Dec: quote line rows showed the line id as their title). salesQuoteLine had no objectNameField, and a catalogue line carries no title-like field OpenRegister's name fallback (name, naam, title, titel) finds, so its name was its uuid. The template tries the line's own name, then the product (a relation: only a template resolves a relation uuid to the related object's name, see 97-lead-line-names-and-score), then the description. Existing lines get their name on their next save. No property changes."
+  },
+  "components": {
+    "schemas": {
+      "salesQuoteLine": {
+        "slug": "salesQuoteLine",
+        "configuration": {
+          "objectNameField": "{{ name | product | description }}"
+        }
+      }
+    }
+  }
+}
