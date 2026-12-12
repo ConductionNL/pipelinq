@@ -22,11 +22,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * The quote totals and lead value follow the lines.
  */
 class LineRollUpTest extends TestCase {
-	private const KEYS = ['register' => '1', 'salesQuoteLine_schema' => '40', 'leadProduct_schema' => '50'];
+	private const KEYS = ['register' => '1', 'salesQuoteLine_schema' => '40', 'leadProduct_schema' => '50', 'salesQuote_schema' => '30', 'lead_schema' => '20'];
 
 	private array $patched = [];
 
 	private array $asked = [];
+
+	private array $targets = [];
 
 	/**
 	 * A roll-up over these lines; the quote q-1 has a 9% VAT rate.
@@ -47,6 +49,7 @@ class LineRollUpTest extends TestCase {
 				$objectId = $patch->objectId;
 				$data = $patch->data;
 				$this->patched[$objectId] = $data;
+				$this->targets[$objectId] = [$patch->target->register, $patch->target->schema];
 				return new ObjectEntity();
 			}
 		);
@@ -74,6 +77,16 @@ class LineRollUpTest extends TestCase {
 		$this->rollUp(lines: $lines)->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 		$this->assertSame(['register' => '1', 'schema' => '40', 'quote' => 'q-1'], $this->asked);
 		$this->assertSame(['q-1' => ['subtotal' => 200.0, 'vatAmount' => 18.0, 'total' => 218.0]], $this->patched);
+	}
+
+	/**
+	 * The listener runs inside the line's save: an untargeted patch was validated
+	 * against the line's schema and refused, so the parent is named explicitly.
+	 */
+	public function testThePatchNamesTheParentsRegisterAndSchema(): void {
+		$this->rollUp(lines: [['quantity' => 1, 'unitPrice' => 20]])->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
+		$this->rollUp(lines: [self::entity(schema: '50', data: ['total' => 3000])])->apply(line: self::entity(schema: '50', data: ['lead' => 'l-1']));
+		$this->assertSame(['q-1' => ['1', '30'], 'l-1' => ['1', '20']], $this->targets);
 	}
 
 	public function testALeadLineWritesTheLeadValue(): void {
