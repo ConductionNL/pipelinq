@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/example-set-conduction/specs/example-data/spec.md#requirement-pipelinq-ships-its-part-of-the-conduction-example-set
+ * @spec openspec/specs/example-data/spec.md#requirement-pipelinq-ships-its-part-of-the-conduction-example-set
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Counts and rows of boards conduction/LpToday, PqCustomer and Pt* and
  * commonground/PtStart and PtTickets, read from the set's files.
  *
- * @spec openspec/changes/example-set-conduction/specs/example-data/spec.md#requirement-pipelinq-ships-its-part-of-the-conduction-example-set
+ * @spec openspec/specs/example-data/spec.md#requirement-pipelinq-ships-its-part-of-the-conduction-example-set
  */
 class ConductionExampleSetTest extends TestCase {
 
