@@ -192,6 +192,7 @@ import { formatEur } from '../../services/commercialFormat.js'
 import { csvExportUrl, fetchSnapshots } from '../../services/forecastApi.js'
 import {
 	attainmentPercent,
+	daysUntilQuarterEnd,
 	gapToQuota,
 	isAtRisk,
 	latestPerOwner,
@@ -225,7 +226,6 @@ export default {
 			rows: [],
 			names: {},
 			overrideTarget: null,
-			daysRemaining: 30,
 		}
 	},
 
@@ -425,6 +425,16 @@ export default {
 				projected,
 				gap: gapToQuota(quota, projected),
 			}
+		},
+
+		/**
+		 * Whole days left until the quarter shown ends, counting today.
+		 *
+		 * @return {number} The days remaining.
+		 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#requirement-quota-attainment-display-req-frc-008
+		 */
+		daysRemaining() {
+			return daysUntilQuarterEnd(new Date())
 		},
 
 		atRisk() {

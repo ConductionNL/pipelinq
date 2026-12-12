@@ -131,8 +131,34 @@ class ForecastExportService implements ForecastExportServiceInterface {
 			$snapshots[] = $this->presentSnapshot(row: $row, periodId: $filters['period_id']);
 		}
 
-		return ['snapshots' => $snapshots, 'total' => $total] + $window;
+		return ['snapshots' => $this->withLatestOverrides(snapshots: $snapshots, periodId: $filters['period_id']), 'total' => $total] + $window;
 	}//end snapshotPage()
+
+	/**
+	 * Apply each owner's commit and best-case override to that owner's newest snapshot on the page.
+	 *
+	 * Older snapshots stay as they were taken, so the weekly trend is unchanged; the newest one
+	 * carries the manager's figure next to the seller's original (REQ-FRC-006-02).
+	 *
+	 * @param array<int, array<string, mixed>> $snapshots The presented snapshots, oldest first.
+	 * @param string $periodId The period id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withLatestOverrides(array $snapshots, string $periodId): array {
+		$newest = [];
+		foreach ($snapshots as $index => $snapshot) {
+			$newest[$snapshot['owner_id'].'|'.$snapshot['level']] = $index;
+		}
+
+		foreach ($newest as $index) {
+			$snapshot = $snapshots[$index];
+			$scope = ['owner_id' => $snapshot['owner_id'], 'period_id' => $periodId, 'level' => $snapshot['level']];
+			$snapshots[$index] = $this->forecastService->applyOverrides(figures: $snapshot, scope: $scope);
+		}
+
+		return $snapshots;
+	}//end withLatestOverrides()
 
 	/**
 	 * Render snapshots as injection-safe CSV.
@@ -189,7 +215,13 @@ class ForecastExportService implements ForecastExportServiceInterface {
 			'as_of_date' => (string)($row['as_of_date'] ?? ''),
 			'level' => $level,
 			'commit' => (float)($row['commit_amount'] ?? 0),
+			'original_commit' => (float)($row['commit_amount'] ?? 0),
+			'commit_override_id' => null,
+			'commit_override_reason' => null,
 			'best_case' => (float)($row['best_case_amount'] ?? 0),
+			'original_best_case' => (float)($row['best_case_amount'] ?? 0),
+			'best_case_override_id' => null,
+			'best_case_override_reason' => null,
 			'pipeline' => (float)($row['pipeline_amount'] ?? 0),
 			'closed_won' => (float)($row['closed_won_amount'] ?? 0),
 			'quota' => $quota,
