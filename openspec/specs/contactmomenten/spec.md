@@ -97,7 +97,6 @@ The system MUST allow updating and deleting contactmomenten. Only the creating a
 - AND the modification timestamp MUST be updated
 
 #### Scenario: Delete a contactmoment
-@e2e exclude requires existing record
 
 - **WHEN** the agent who created a contactmoment deletes it
 - **THEN** the contactmoment MUST be removed from OpenRegister
@@ -124,7 +123,6 @@ The system MUST provide a list view at `/contactmomenten` showing all contactmom
 - AND the list MUST show 20 items per page with pagination controls
 
 #### Scenario: Search contactmomenten
-@e2e exclude requires existing data
 
 - **WHEN** a user enters "vergunning" in the search field
 - **THEN** the system MUST filter contactmomenten where `subject` or `summary` contains "vergunning"
@@ -158,7 +156,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 **Feature tier**: MVP
 
 #### Scenario: Display contactmoment details
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks on a contactmoment in the list view
 - **THEN** the system MUST navigate to the contactmoment detail view
@@ -167,7 +164,6 @@ The system MUST provide a detail view for individual contactmomenten showing all
 - AND if a request is linked, the request title MUST be shown as a clickable link to the request detail view
 
 #### Scenario: Edit contactmoment from detail view
-@e2e exclude requires existing record
 
 - **WHEN** a user clicks "Edit" on the contactmoment detail view
 - **THEN** the view MUST switch to edit mode with all fields editable
@@ -188,14 +184,12 @@ The system MUST provide a reusable quick-log form component for creating contact
 - AND the form MUST show: subject (required), channel (required), client (optional, with search), request (optional, with search), summary, outcome, notes
 
 #### Scenario: Quick-log from client detail
-@e2e exclude requires existing client
 
 - **WHEN** a user clicks "Log contactmoment" on a client detail view for client "Jan de Vries"
 - **THEN** the quick-log form MUST open with the client field pre-filled with "Jan de Vries" (UUID)
 - AND the user MUST be able to change the pre-filled client if needed
 
 #### Scenario: Quick-log from request detail
-@e2e exclude requires existing request
 
 - **WHEN** a user clicks "Log contactmoment" on a request detail view for request "Bouwvergunning aanvraag" linked to client "Gemeente Utrecht"
 - **THEN** the quick-log form MUST open with both the request and client fields pre-filled

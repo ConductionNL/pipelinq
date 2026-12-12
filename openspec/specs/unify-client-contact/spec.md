@@ -131,8 +131,6 @@ The system SHALL keep the three top-level nav entries `Clients` (order 20), `Con
 
 The `client` schema SHALL carry `accountOwner`, a Nextcloud user id (`format: user`, declared facetable) holding the colleague responsible for the client (`lib/Settings/register.d/15-unify-client-contact.json`, presented as "The colleague responsible for this client." at form position 8 by `lib/Settings/register.d/99-zz-form-presentation.json`). The create dialog the Clients page opens (`src/manifest.json` page `Clients`, `createModal: ClientCreateDialog`) SHALL offer an "Account owner" user search (`src/views/clients/ClientForm.vue:88-103`) and SHALL default it to the user creating the client (`ClientForm.vue:255`). The client detail page SHALL show the owner with the client's other fields. Ownership is a label for colleagues; it SHALL NOT restrict who may read or edit the client (that is the `crm-access-groups` spec).
 
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07).
-
 #### Scenario: A new client is owned by the person who creates it
 - WHEN a user opens Clients, chooses to add a client and saves without touching "Account owner"
 - THEN the saved client's `accountOwner` MUST be that user's Nextcloud user id

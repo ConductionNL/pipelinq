@@ -72,7 +72,6 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the request MUST appear in the client's detail view under "Requests"
 
 #### Scenario: Create a request with all optional fields
-@e2e exclude requires seed data
 - **WHEN** user creates a request with title "Website redesign inquiry", description "Client wants a full redesign", priority `high`, category "IT Services", and channel "email"
 - **THEN** the system MUST store all provided fields on the OpenRegister object including channel
 - **THEN** all fields MUST be retrievable via the API
@@ -83,12 +82,10 @@ The system MUST support creating, reading, updating, and deleting request record
 - **THEN** the error message MUST indicate that `title` is required
 
 #### Scenario: Update request fields
-@e2e exclude requires existing request record
 - **WHEN** the user updates the description, priority, category, or channel of a request with status `new`
 - **THEN** the system MUST persist the changes to the OpenRegister object
 
 #### Scenario: Delete a request
-@e2e exclude requires existing request record
 - **WHEN** the user deletes a request with status `new` or `in_progress`
 - **THEN** the system MUST remove the OpenRegister object
 - **THEN** the request MUST no longer appear in list views
@@ -142,38 +139,31 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 - **THEN** default sort MUST be `requestedAt` descending
 
 #### Scenario: Filter by status
-@e2e exclude requires test data
 - **WHEN** user filters by status `new`
 - **THEN** only requests with status `new` MUST be shown
 - **THEN** the filter selection MUST persist until cleared
 
 #### Scenario: Filter by priority
-@e2e exclude requires test data
 - **WHEN** user filters by priority `urgent`
 - **THEN** only urgent requests MUST be shown
 
 #### Scenario: Filter by assignee
-@e2e exclude requires test data
 - **WHEN** user filters by assignee "Jan de Vries"
 - **THEN** only requests assigned to Jan MUST be shown
 
 #### Scenario: Filter by channel
-@e2e exclude requires test data
 - **WHEN** user filters by channel `email`
 - **THEN** only email-channel requests MUST be shown
 
 #### Scenario: Combine multiple filters
-@e2e exclude requires test data
 - **WHEN** user applies status `in_progress` AND priority `high`
 - **THEN** only requests matching BOTH criteria MUST be shown
 
 #### Scenario: Search requests by keyword
-@e2e exclude requires test data
 - **WHEN** user searches for "maintenance"
 - **THEN** the system MUST match against both `title` and `description` fields case-insensitively
 
 #### Scenario: Sort by column
-@e2e exclude requires test data
 - **WHEN** user clicks the "Priority" column header
 - **THEN** the list MUST sort by priority (urgent > high > normal > low)
 - **THEN** clicking again MUST reverse the sort order
@@ -190,12 +180,10 @@ The system MUST provide a full list view with search, sort, filter, and paginati
 The system MUST provide a detail view with proper layout including core info, client link, pipeline position, assignment, and activity timeline. The current basic form MUST be replaced with a structured detail layout.
 
 #### Scenario: View request core information
-@e2e exclude requires existing request record
 - **WHEN** user navigates to a request detail view
 - **THEN** the system MUST display: title, description, status (badge), priority (badge), channel, category, requestedAt, and assignee
 
 #### Scenario: View request with linked client
-@e2e exclude requires linked data
 - **WHEN** user views a request linked to client "Gemeente Utrecht"
 - **THEN** the system MUST display the client name as a clickable link to the client detail view
 - **THEN** the system MUST display available client contact information
@@ -208,7 +196,6 @@ The system MUST provide a detail view with proper layout including core info, cl
 - **THEN** the system MUST provide a "Move to next stage" action
 
 #### Scenario: Navigate from detail to related entities
-@e2e exclude requires existing data
 - **WHEN** user clicks the client name on the request detail view
 - **THEN** the system MUST navigate to the client detail view
 - **THEN** there MUST be a way to navigate back to the request detail
@@ -225,12 +212,10 @@ The system MUST allow assigning a request to a Nextcloud user via a user picker 
 - **THEN** the `assignedTo` field MUST be set to Jan's Nextcloud user UID
 
 #### Scenario: Reassign a request
-@e2e exclude requires existing assignment
 - **WHEN** user reassigns a request from "Jan de Vries" to "Maria van Dijk"
 - **THEN** the `assignedTo` field MUST be updated to Maria's UID
 
 #### Scenario: Unassign a request
-@e2e exclude requires existing assignment
 - **WHEN** user removes the assignment
 - **THEN** the `assignedTo` field MUST be cleared (null)
 
@@ -246,7 +231,6 @@ The system MUST support four priority levels with visual indicators in all views
 - **THEN** the priority MUST be visually distinguished with a color-coded badge
 
 #### Scenario: Change priority
-@e2e exclude requires existing request
 - **WHEN** user changes a request's priority from `normal` to `high`
 - **THEN** the system MUST update the priority
 
@@ -332,7 +316,6 @@ The system MUST support converting a request into a case via OpenRegister's sema
 A request MAY optionally be placed on a pipeline. When on a pipeline, the request MUST have a `stage` and `stageOrder` and SHALL appear on the kanban board.
 
 #### Scenario: Place request on pipeline
-@e2e exclude requires pipeline with stages
 - **WHEN** user places a request on the "Service Pipeline" at stage "New"
 - **THEN** the request MUST appear as a card on the pipeline kanban board
 
@@ -450,7 +433,6 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** the contact person's name, email, and phone MUST be displayed on the request detail view
 
 #### Scenario: Contact picker is filtered by selected client
-@e2e exclude requires linked data
 - **GIVEN** a request form with client "Gemeente Utrecht" selected
 - **WHEN** the user opens the contact person picker
 - **THEN** only contact persons linked to "Gemeente Utrecht" MUST be shown
@@ -464,7 +446,6 @@ The system MUST support linking a request to a specific contact person at the cl
 - **THEN** the contact picker MUST refresh to show contacts for the new client
 
 #### Scenario: View contact details from request detail
-@e2e exclude requires linked data
 - **GIVEN** a request with a linked contact person
 - **WHEN** user views the request detail
 - **THEN** the contact person's name MUST be displayed as a clickable link to the contact detail view
@@ -642,14 +623,12 @@ The system MUST provide reporting capabilities for request management performanc
 The system MUST support full-text search across request fields and faceted filtering using OpenRegister's `facetable` schema properties. The request schema marks `status`, `priority`, `assignee`, `category`, `channel`, and `stage` as facetable.
 
 #### Scenario: Faceted filter counts
-@e2e exclude requires test data
 - **GIVEN** the request list displays 40 requests
 - **WHEN** the filter sidebar loads
 - **THEN** the system MUST show facet counts for each status value (e.g., "New (12)", "In progress (18)")
 - **THEN** the system MUST show facet counts for priority, channel, and category
 
 #### Scenario: Facet selection narrows results and updates counts
-@e2e exclude requires test data
 - **GIVEN** user views the request list with 40 total requests
 - **WHEN** user clicks the "In progress" facet under Status
 - **THEN** the list MUST filter to show only 18 in-progress requests
@@ -657,7 +636,6 @@ The system MUST support full-text search across request fields and faceted filte
 - **THEN** the status facet "In progress" MUST show as selected with an option to clear
 
 #### Scenario: Full-text search combined with facets
-@e2e exclude requires test data
 - **GIVEN** user has filtered requests by status "new"
 - **WHEN** user types "vergunning" in the search box
 - **THEN** the results MUST show only `new` requests whose title or description contains "vergunning"
@@ -786,14 +764,12 @@ The system MUST support creating a request directly from a client's detail view,
 - **THEN** the contact picker MUST show only contacts belonging to "Gemeente Utrecht"
 
 #### Scenario: Created request appears in client's request list
-@e2e exclude requires existing data
 - **GIVEN** user creates request "Aanvraag vergunning" from client "Gemeente Utrecht" detail view
 - **WHEN** the request is saved successfully
 - **THEN** the request MUST immediately appear in the client's "Requests" section on the detail view
 - **THEN** the system MUST emit the `created` event with the new request ID
 
 #### Scenario: Cancel quick create returns to client detail
-@e2e exclude requires existing client
 - **GIVEN** user opened the request create dialog from client "Gemeente Utrecht" detail view
 - **WHEN** user clicks "Cancel" or closes the dialog
 - **THEN** the dialog MUST close
@@ -808,7 +784,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 **Feature tier**: MVP
 
 #### Scenario: Display linked contactmomenten on request detail
-@e2e exclude requires linked data
 
 - GIVEN a request "Bouwvergunning aanvraag" with 3 linked contactmomenten
 - WHEN a user views the request detail
@@ -817,7 +792,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 - AND clicking a contactmoment MUST navigate to the contactmoment detail view
 
 #### Scenario: No linked contactmomenten
-@e2e exclude requires existing request
 
 - GIVEN a request "Nieuwe aanvraag" with no linked contactmomenten
 - WHEN a user views the request detail
@@ -825,7 +799,6 @@ The system MUST display all contactmomenten linked to a request on the request d
 - AND a "Log contactmoment" button MUST be displayed
 
 #### Scenario: Quick-log contactmoment from request
-@e2e exclude requires existing request
 
 - GIVEN a user is viewing request "Bouwvergunning aanvraag" linked to client "Gemeente Utrecht"
 - WHEN the user clicks "Log contactmoment"

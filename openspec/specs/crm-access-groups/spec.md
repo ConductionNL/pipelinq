@@ -12,8 +12,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 
 `ObjectOwnerAccessPolicy::isPrivileged()` SHALL answer true for a member of the built-in groups `admin` or `sales`, or of the group named in the app config key `crm_group` (`ObjectOwnerAccessPolicy::CRM_GROUP_KEY`, default empty, so it adds nothing until set; default declared in `lib/Service/SettingsService.php:309`). Controllers that serve company-wide CRM data or configuration SHALL refuse a caller who is not privileged with HTTP 403, among them `AnalyticsController`, `ReportingController`, `SegmentController`, `BlastController`, `LoyaltyController`, `TemplateController` and the contract summary and renewal metrics on `ContractController` (`lib/Controller/ContractController.php:206`, `:232`).
 
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07).
-
 #### Scenario: A sales colleague opens the analytics
 - WHEN a member of the `sales` group requests the CRM analytics overview
 - THEN the system MUST return the overview
@@ -30,8 +28,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 ### Requirement: An owned record SHALL be acted on only by its owner or a privileged user
 
 `ObjectOwnerAccessPolicy::mayAccess()` SHALL let a caller act on a loaded object when the object's owner field (default `ownerId`) equals the caller's user id, or when the caller is privileged. An object with an empty owner value SHALL be open to privileged users only. Today the sales contract is the schema that carries `ownerId`: the contract transition endpoint SHALL check it before changing a contract's state (`lib/Controller/ContractController.php:157`, `:292-293`), and so SHALL the semantic hand-off of a contract (`lib/Controller/SemanticHandoffController.php:391`). Creating a contract SHALL need a privileged user (`ContractController.php:100`).
-
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07).
 
 #### Scenario: The contract owner moves their own contract on
 - WHEN the user named in a contract's `ownerId` asks to transition that contract
@@ -61,8 +57,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 ### Requirement: Export configuration SHALL be limited to export analysts
 
 `ExportAccessPolicy::isExportAdmin()` SHALL let a Nextcloud admin, or a member of the group in app config `export_analyst_group` (default empty, so admins only), configure BI export jobs (`lib/Controller/ExportJobController.php`) and read their run history (`lib/Controller/ExportRunController.php`). The export surface itself is the `bi-export-and-data-warehouse-sink` spec.
-
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07).
 
 #### Scenario: An analyst configures an export
 - WHEN an administrator has set `export_analyst_group` to `bi` and a member of `bi` saves an export job
