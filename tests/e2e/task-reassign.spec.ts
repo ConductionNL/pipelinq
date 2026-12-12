@@ -191,8 +191,9 @@ test('Reassign to a colleague makes them the handler, logs hertoegewezen, and th
 	await markPage.getByRole('button', { name: /^(Notifications|Meldingen)$/ }).click()
 	const notice = markPage.locator('.notification', { hasText: `Task reassigned to you: ${subject}` })
 	await expect(notice).toBeVisible({ timeout: 20000 })
-	// The deadline is in the message, as a date and time.
-	await expect(notice).toContainText(/Deadline: \S*\d/)
+	// The deadline is in the message, as its date and time (not the epoch).
+	const day = new Date(deadline).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit', timeZone: 'UTC' })
+	await expect(notice).toContainText(`Deadline: ${day}`)
 	await context.close()
 })
 

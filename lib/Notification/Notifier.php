@@ -259,7 +259,8 @@ class Notifier implements INotifier {
 	 */
 	private function readableDeadline(IL10N $l, string $deadline): string {
 		try {
-			$formatted = $l->l('datetime', new \DateTimeImmutable($deadline), ['width' => 'short']);
+			// Nextcloud formats a \DateTime; anything else is read as a timestamp (0 for an object).
+			$formatted = $l->l('datetime', new \DateTime($deadline), ['width' => 'short']);
 		} catch (\Exception $e) {
 			return $deadline;
 		}

@@ -77,7 +77,8 @@ class NotifierAssignmentMessageTest extends TestCase {
 			static fn (string $text, array|string $parameters = []): string => vsprintf($text, (array)$parameters)
 		);
 		$l10n->method('l')->willReturnCallback(
-			static fn (string $type, mixed $data): string => $type.' '.$data->format('Y-m-d H:i')
+			// Nextcloud's L10N::l() formats only a \DateTime; any other object becomes timestamp 0.
+			static fn (string $type, mixed $data): string => $data instanceof \DateTime ? $type.' '.$data->format('Y-m-d H:i') : $type.' 1970-01-01 00:00'
 		);
 		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
