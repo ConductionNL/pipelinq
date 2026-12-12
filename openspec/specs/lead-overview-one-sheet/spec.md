@@ -11,7 +11,6 @@ The lead page's Overview tab MUST draw the stage strip, the deal, its products, 
 
 #### Scenario: open a qualified lead
 
-@e2e exclude Asserted in tests/vitest/leadOverviewOneSheet.spec.js; the pixel check against board PqLead covers the drawn sheet.
 
 - GIVEN a lead in the Gekwalificeerd stage
 - WHEN the lead page opens on Overzicht
@@ -24,7 +23,6 @@ The products table MUST show each line's product in the main text at normal weig
 
 #### Scenario: sort the lines by price
 
-@e2e exclude Asserted in tests/vitest/leadOverviewOneSheet.spec.js.
 
 - GIVEN a lead with three product lines
 - WHEN the user sorts on Prijs

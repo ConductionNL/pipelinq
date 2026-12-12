@@ -36,7 +36,6 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 - **THEN** the broker SHALL be asked to re-authorise the existing credential id rather than mint a new one
 - **AND** the account's credential reference SHALL be unchanged afterwards
 
-@e2e exclude same outbound connect flow as above. Asserted by tests/Unit/Service/SocialAccountServiceTest.php (testReconnectReauthorisesTheSameCredentialInPlace).
 
 #### Scenario: Revoking an account keeps what it already published
 
@@ -45,7 +44,6 @@ Connecting an account SHALL start OpenRegister's OAuth2 connect flow and SHALL s
 - **THEN** the account SHALL be `disabled` with an empty credential reference and SHALL no longer be selectable in the composer
 - **AND** both publications SHALL still exist and still name the account
 
-@e2e exclude revoking calls the broker's disconnect endpoint, which the CI instance cannot answer. Asserted by tests/Unit/Service/SocialAccountServiceTest.php (testRevokeClearsTheReferenceAndKeepsThePublications).
 
 ### Requirement: A Personal Account Belongs to the Person Who Connected It
 
@@ -58,7 +56,6 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 - **THEN** every one of those SHALL be refused
 - **AND** nothing SHALL be sent to the network
 
-@e2e exclude the CI instance runs one logged-in user, so a second identity cannot be produced in a browser run. Asserted by tests/Unit/Service/SocialAccountServiceTest.php (testAnotherUserMayNotActOnAPersonalAccount) and tests/Unit/Controller/SocialAccountControllerTest.php (testAnUnprivilegedCallerIsRefusedOnEveryMutation).
 
 #### Scenario: An administrator may act on any account
 
@@ -66,7 +63,6 @@ A `person` account SHALL record the Nextcloud user who connected it in `ownerUse
 - **WHEN** an administrator revokes it
 - **THEN** the revoke SHALL be allowed
 
-@e2e exclude same single-identity limit as above. Asserted by tests/Unit/Service/SocialAccountServiceTest.php (testAnAdministratorMayActOnAnyAccount).
 
 #### Scenario: The publishing job acts as the account's owner
 
@@ -88,7 +84,6 @@ Each network SHALL declare its own readiness. A network whose developer applicat
 - **AND** the refusal SHALL name the network and say that a developer application has to be filed first
 - **AND** no account SHALL be left in status `pending` as if a connection were under way
 
-@e2e exclude the reason depends on which providers the instance's broker catalogue carries, which the CI instance does not install. Asserted by tests/Unit/Service/Social/SocialAdapterRegistryTest.php (testAnUnfiledNetworkReportsNotConfiguredWithAReason).
 
 #### Scenario: Publishing to an unconfigured network records a typed failure
 
@@ -97,7 +92,6 @@ Each network SHALL declare its own readiness. A network whose developer applicat
 - **THEN** the publication SHALL be `failed` with failure code `not_configured` and a readable reason
 - **AND** no request SHALL have been made to the broker
 
-@e2e exclude same reason as above; the outcome is asserted on the stored publication. Asserted by tests/Unit/Service/SocialPostServiceTest.php (testAnUnconfiguredNetworkFailsTypedWithoutCallingTheBroker).
 
 #### Scenario: The accounts page shows what each account's status means
 

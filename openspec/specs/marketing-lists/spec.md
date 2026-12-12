@@ -69,7 +69,6 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 
 #### Scenario: A valid token confirms the subscription and writes consent
 
-@e2e exclude the confirmation link arrives by mail and the CI instance sends none, and nothing in the product mints that link for an authenticated caller — only the subscriber's own mail carries it, which is the whole point of double opt-in. A browser run can create the pending subscription and can watch a forged token be refused, but it cannot hold a valid one. Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testConfirmMovesToConfirmedAndWritesConsent, testSubscribeCreatesPendingAndMailsOneLink, testSubscribeStoresADigestNotTheToken) and tests/Unit/Service/ListTokenServiceTest.php (testConfirmTokenRoundTrip).
 
 - **GIVEN** a subscription in state `pending` whose confirmation link has not been used
 - **WHEN** the confirm endpoint receives that link
@@ -86,7 +85,6 @@ Confirmation SHALL require a token whose signature verifies and whose nonce matc
 
 #### Scenario: A confirmation link cannot be used twice
 
-@e2e exclude replaying a link needs a valid link first, and the only copy is in the mail the CI instance never sends (see the scenario above). Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testConfirmationLinkCannotBeSpentTwice, testConfirmRefusesAWrongNonceEvenWhenWellSigned).
 
 - **GIVEN** a subscription already confirmed through its link
 - **WHEN** the same link is opened again
@@ -98,7 +96,6 @@ When a blast names a mailing list as its audience, the recipients SHALL be exact
 
 #### Scenario: Only confirmed subscribers are queued
 
-@e2e exclude queueing a blast dispatches through `OCA\OpenConnector\Service\SourceService`, and the CI instance does not install openconnector — .github/workflows/code-quality.yml pins `additional-apps` to openregister only — so no browser run reaches a send. Asserted by tests/Unit/Service/SubscriptionServiceTest.php (testOnlyConfirmedMembersReachABlast, testConfirmedMemberWithWithdrawnConsentIsSkipped) and tests/Unit/Service/BlastServiceTest.php (testSendBlastQueuesCompliantSkipsNonCompliant).
 
 - **GIVEN** a mailing list holding one confirmed, one pending and one unsubscribed subscription
 - **WHEN** a blast targeting that list is sent

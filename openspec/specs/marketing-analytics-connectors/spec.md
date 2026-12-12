@@ -19,7 +19,6 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 
 #### Scenario: An inactive credential is reported, never called
 
-@e2e exclude the CI instance has no credential broker rows and no Matomo. Asserted by tests/Unit/Service/Matomo/MatomoReportServiceTest.php (testRefusesWhenTheCredentialIsNotActive, testReportsNotConfiguredWithoutAReference, testMakesNoCallWhenItRefuses).
 - **WHEN** the referenced credential's status is `relink_needed`
 - **THEN** the report answers `connected: false` with reason `relink_needed` and no call leaves the instance
 
@@ -29,13 +28,11 @@ Reads site analytics into pipelinq through OpenConnector sources: three Matomo r
 
 #### Scenario: A campaign row is matched onto our own campaign
 
-@e2e exclude no Matomo instance is reachable from CI. Asserted by tests/Unit/Service/Matomo/MatomoReportServiceTest.php (testMatchesACampaignRowOntoOurUtmCampaign, testKeepsAnUnmatchedRowAndMarksIt).
 - **WHEN** Matomo reports a campaign whose name equals a Pipelinq campaign's `utmCampaign`
 - **THEN** the row carries that campaign's id and name, and a row matching nothing is returned with `matched: false`
 
 #### Scenario: Every request is a read
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Matomo/MatomoReportServiceTest.php (testEveryRequestIsAGetWithAReadMethod, testRequestsCarryFormatJsonAndTheConfiguredSite).
 - **WHEN** the three reports are read
 - **THEN** each request is a GET carrying `module=API`, `format=JSON`, the configured `idSite` and a Matomo API method that only reads
 
@@ -45,7 +42,6 @@ This change MUST NOT add a Google Analytics 4 connector and MUST NOT add a Bing 
 
 #### Scenario: No connector ships for a source that is out of scope
 
-@e2e exclude the absence of a class is a repository property. Asserted by tests/Unit/Service/Matomo/MatomoReportServiceTest.php (testNoGa4OrBingOrDataForSeoConnectorShips).
 - **WHEN** the services this change adds are enumerated
 - **THEN** none of them names GA4, Bing Webmaster Tools or DataForSEO
 
@@ -55,19 +51,16 @@ This change MUST NOT add a Google Analytics 4 connector and MUST NOT add a Bing 
 
 #### Scenario: An unanswerable network is unknown with a reason
 
-@e2e exclude the audit needs a connected account and a reachable network, and the CI instance has neither. Asserted by tests/Unit/Service/Social/ConnectionAuditServiceTest.php (testLinkedInIsUnknownWithAReason, testNeverReportsFalseForAnUnanswerableNetwork).
 - **WHEN** a client carries a LinkedIn handle and a LinkedIn account is connected
 - **THEN** both directions are `unknown` and the row names why, and neither direction is `false`
 
 #### Scenario: A hidden Mastodon list is unknown, not false
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Social/ConnectionAuditServiceTest.php (testAHiddenMastodonListIsUnknownWithItsOwnReason).
 - **WHEN** a Mastodon instance refuses the following list
 - **THEN** that row is `unknown` with the instance's refusal as its reason, and other rows are unaffected
 
 #### Scenario: A client with no handle is not audited
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/Social/ConnectionAuditServiceTest.php (testAClientWithNoHandleProducesNoRow).
 - **WHEN** a client carries no social profile
 - **THEN** no `socialConnection` is written for it
 

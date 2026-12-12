@@ -137,7 +137,6 @@ A rule leaf's `field` MAY be a dotted path `arrayProp.subProp`, naming a sub-pro
 - **WHEN** the rule tree is validated
 - **THEN** validation SHALL return a "field not declared" error
 
-@e2e exclude the segment rule-builder UI that would let a marketer pick a dotted field is not yet wired to a page (SegmentBuilder exists as a reusable component; the field list is supplied by a future SegmentEditor surface) — this requirement covers the SegmentService validation/evaluation engine only, exercised by PHPUnit (SegmentServiceTest)
 
 ### Requirement: Stored rules read as one group
 
@@ -158,14 +157,12 @@ NOT rewrite the stored segment. The validator SHALL refuse a tree deeper than
 
 #### Scenario: A list of leaves is one AND group
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/SegmentServiceTest.php (testLeafListRulesReadAsOneAndGroup).
 - **GIVEN** a preview request with `rules` = a JSON list of two leaves
 - **WHEN** it is validated
 - **THEN** it passes and is counted as an AND of the two
 
 #### Scenario: A tree past the depth cap is refused
 
-@e2e exclude the editor cannot build past one inner group, so only an API caller reaches this. Asserted by tests/Unit/Service/SegmentServiceTest.php (testTreeDeeperThanFiveGroupsIsRefused).
 - **WHEN** a tree six groups deep is validated
 - **THEN** validation fails with the path of the sixth group
 
@@ -187,7 +184,6 @@ come from the session, never from the request.
 
 #### Scenario: Another privileged user edits a segment
 
-@e2e exclude two signed-in users in one run; asserted by tests/Unit/Controller/SegmentControllerTest.php (testUpdateAllowsAnyPrivilegedUser).
 - **GIVEN** a segment created by user A in `sales`
 - **WHEN** user B in `sales` saves a changed tree
 - **THEN** the change is stored and `createdBy` stays A
@@ -205,7 +201,6 @@ the same count and the same members.
 
 #### Scenario: The board's segment is narrowed in OpenRegister
 
-@e2e exclude which engine counted is not visible in a browser; the count is the same either way. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testRootAndPushesCompilableChildren).
 - **GIVEN** AND(place equals Zuiddrecht, OR(industry equals horeca, industry equals detailhandel), pipelinqLastContactAt after a date)
 - **WHEN** the size is estimated
 - **THEN** OpenRegister receives AND(place eq Zuiddrecht, OR(industry eq horeca, industry eq detailhandel))
@@ -220,7 +215,6 @@ the same count and the same members.
 
 #### Scenario: Not equal keeps empty values
 
-@e2e exclude operator semantics. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testNotEqualsCompilesWithIsNull).
 - **GIVEN** customers with `type` "vereniging", "bedrijf" and no `type`
 - **WHEN** the rule is `type notEquals vereniging`
 - **THEN** the customers with "bedrijf" and with no `type` are counted

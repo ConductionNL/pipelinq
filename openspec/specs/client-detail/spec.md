@@ -22,7 +22,6 @@ GET /api/clients/{id}/business SHALL read the client with the caller's rights an
 - THEN it reads "1 project: <title>, planned. No invoices for this resident." with a link Further in Shillinq
 
 #### Scenario: A reader without the right to read invoices
-@e2e exclude needs a second account without shillinq roles, which the shared e2e instance does not have; ClientBusinessInvoiceRightsTest asserts it in PHPUnit through the controller
 - GIVEN a resident with two invoices in shillinq, and a reader who may not read shillinq's invoices
 - WHEN the business card loads for that reader
 - THEN it has no invoice sentence

@@ -470,7 +470,6 @@ The quote detail page MUST show all eight fields of the Offerte card without a "
 
 #### Scenario: a draft quote
 
-@e2e exclude Asserted in tests/vitest/quotesBoardLook.spec.js; the pixel check against board PqQuote covers the drawn cards.
 
 - GIVEN a draft quote made from a lead
 - WHEN the user opens the quote

@@ -52,4 +52,3 @@ pipelinq MUST NOT retain any internal `AvgRequests`/`AvgIntake`/`AvgRequestDetai
 - **THEN** no internal `AvgRequests`/`AvgIntake`/`AvgRequestDetail` route, page component or menu entry MUST remain
 - **AND** opening a former AVG path in pipelinq MUST NOT render an AVG page
 
-@e2e exclude Verified live in the change's task 4.2 (pipelinq's former AVG paths fall through to the werkplek; OpenRegister's /avg answers its case surface); the surface itself is OpenRegister's and covered by its own e2e.

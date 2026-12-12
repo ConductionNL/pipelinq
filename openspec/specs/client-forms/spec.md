@@ -16,7 +16,6 @@ Every place that creates a client SHALL use the New client dialog (`ClientCreate
 - THEN the dialog SHALL have started with the name "Acme"
 - AND the lead form SHALL still be open with Acme selected as the client
 
-@e2e exclude asserted with the real ClientCreateDialog in tests/vitest/clientForms.spec.js.
 
 #### Scenario: Create a client from the contact picker
 
@@ -24,7 +23,6 @@ Every place that creates a client SHALL use the New client dialog (`ClientCreate
 - WHEN the user creates a client from its client picker
 - THEN the New client dialog SHALL open, not a generic schema form
 
-@e2e exclude nextcloud-vue picks the page's createModal when no createOverride is set; asserted on the manifest in tests/vitest/clientForms.spec.js.
 
 ### Requirement: Client edit asks for name and email
 
@@ -37,7 +35,6 @@ The client edit form SHALL let the user change the name, email address and phone
 - THEN the client SHALL carry the new name
 - AND pipelinq SHALL write the change back to the linked Nextcloud Contact
 
-@e2e exclude the write-back is a store plugin, asserted in tests/vitest/clientForms.spec.js.
 
 ### Requirement: No conflicting language on a new party
 
@@ -49,7 +46,6 @@ A new client or contact person SHALL NOT receive a `language` value by default. 
 - WHEN the client is saved
 - THEN it SHALL NOT carry `language: 'nl'`
 
-@e2e exclude a schema default, asserted by tests/Unit/Settings/PlainFormHelpTest.php.
 
 ### Requirement: Forms show plain help
 
@@ -61,7 +57,6 @@ The create and edit forms for clients, contact persons, tasks, products and deal
 - WHEN it renders the client field
 - THEN its help SHALL read "The client this person works for." and not "UUID reference to the parent client object"
 
-@e2e exclude schema text, asserted on the merged register by tests/Unit/Settings/PlainFormHelpTest.php.
 
 ### Requirement: Errors wait for the user
 
@@ -73,7 +68,6 @@ The New client and New lead forms SHALL NOT show a validation error for a field 
 - WHEN nothing has been typed yet
 - THEN no "Name is required", "Title is required" or "Client is required" SHALL show
 
-@e2e exclude asserted with the real forms in tests/vitest/clientForms.spec.js and tests/vitest/leadFormErrorTiming.spec.js.
 
 #### Scenario: A save attempt
 
@@ -81,7 +75,6 @@ The New client and New lead forms SHALL NOT show a validation error for a field 
 - WHEN the user tries to save
 - THEN "Title is required" SHALL show and nothing SHALL be saved
 
-@e2e exclude asserted in tests/vitest/leadFormErrorTiming.spec.js.
 
 ### Requirement: A client's name, email and phone can be saved from the client page (REQ-R3-001)
 
@@ -91,7 +84,6 @@ SHALL still be written back to the linked Nextcloud Contact.
 
 #### Scenario: Change a client's phone
 
-@e2e exclude The schema half is asserted on the merged register in tests/Unit/Settings/ReviewRound3RegisterTest.php; tests/e2e/workflows/client-crud.spec.ts renames a client through the object API.
 - GIVEN a client without a phone number
 - WHEN the user enters a phone number in the client Edit dialog and saves
 - THEN the client SHALL carry the phone number

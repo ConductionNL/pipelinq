@@ -287,7 +287,6 @@ A Nextcloud Forms form SHALL feed pipelinq only through a published `webForm` th
 - **WHEN** someone submits it
 - **THEN** nothing is created in pipelinq
 
-@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by PHPUnit (FormsSubmissionListenerTest, FormsQuestionReaderTest) and owed in the live pass (decision 139)
 
 ### Requirement: The intake forms list shows each form's submits this month and whether it needs a check
 
@@ -313,7 +312,6 @@ The Intake forms list SHALL show, for each published form, how many submits it t
 - **WHEN** it takes its first submit on 1 December
 - **THEN** its count this month is 1
 
-@e2e exclude the counts and the check need published forms with submits on a live instance; asserted by PHPUnit (WebFormSubmissionCountTest, WebFormOverviewTest, WebFormIntakeServiceTest, WebFormCheckControllerTest) and Vitest (intakeForms.spec.js), and owed in the live pass (decision 139)
 
 ### Requirement: An admin publishes a website form from its page after the check
 
@@ -334,7 +332,6 @@ Each website form SHALL have its own page in the admin settings, reached from th
 - **WHEN** the save is refused
 - **THEN** the refusal is shown and the form stays as it was
 
-@e2e exclude needs a live instance with OpenRegister's form destination validator; asserted by Vitest (webFormPublish.spec.js, mounted) and PHPUnit (WebFormCheckControllerTest, WebFormBindingListenerTest), and owed in the live pass (decision 139)
 
 ### Requirement: An admin links each question of a Nextcloud Forms form to a field of the destination
 
@@ -355,7 +352,6 @@ The page of a website form bound to a Nextcloud Forms form SHALL offer a binding
 - **WHEN** an admin links the question "Foto" to Attachment and saves
 - **THEN** the mapping holds the new link and the same fixed values
 
-@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormBinding.spec.js, mounted) and PHPUnit (WebFormBindingOptionsTest, WebFormCheckControllerTest), and owed in the live pass (decision 139)
 
 ### Requirement: An admin links a form from Nextcloud Forms as a draft website form
 
@@ -371,7 +367,6 @@ The Intake forms list SHALL offer "Link a form from Nextcloud Forms" (board PqIn
 - **WHEN** they open Link a form from Nextcloud Forms
 - **THEN** the dialog says there is no form to link
 
-@e2e exclude needs a Nextcloud Forms install on a live instance; asserted by Vitest (webFormLink.spec.js, mounted), and owed in the live pass (decision 139)
 
 ## Dependencies
 - Pipelinq contact, lead, and request entities (OpenRegister schemas)

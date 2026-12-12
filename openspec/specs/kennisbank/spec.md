@@ -51,7 +51,6 @@ The knowledge widget SHALL search xWiki through the leaf and SHALL list each hit
 
 #### Scenario: A team lead searches the knowledge base on the operational dashboard
 
-`@e2e exclude` needs an xWiki server, which `tests/e2e/ci-seed.sh` does not provision; the unreachable-xWiki case is covered by tests/e2e/spec-coverage/kennisbank.spec.ts.
 
 - **GIVEN** the xwiki leaf is registered
 - **WHEN** a team lead searches in "Zoek in de kennisbank" on the operational dashboard
@@ -71,7 +70,6 @@ pipelinq SHALL NOT offer an article list, an article editor, a category tree, ar
 
 #### Scenario: No knowledge base entry in the menu
 
-`@e2e exclude` a code-absence assertion, verified by inspecting `src/manifest.json` and `appinfo/routes.php`.
 
 - **GIVEN** the pipelinq menu
 - **WHEN** a user looks for the knowledge base

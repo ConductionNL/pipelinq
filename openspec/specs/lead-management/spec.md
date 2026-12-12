@@ -643,7 +643,6 @@ The lead editing and lead-product linking screens implemented in this app MUST p
 
 #### Scenario: Documented operations are available
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for lead editing and lead-product linking screens
@@ -659,7 +658,6 @@ Operations for lead editing and lead-product linking screens MUST read their inp
 
 #### Scenario: Results reflect live state
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN CRM data backing lead editing and lead-product linking screens
 - WHEN a documented operation runs
@@ -676,7 +674,6 @@ Operations for lead editing and lead-product linking screens MUST tolerate missi
 
 #### Scenario: Missing input does not crash the flow
 
-@e2e exclude component/store method contract; page surface covered by real-UI spec-coverage tests + Vitest unit tests
 
 - GIVEN an operation for lead editing and lead-product linking screens is called with absent or invalid input
 - WHEN it executes
@@ -688,7 +685,6 @@ Operations for lead editing and lead-product linking screens MUST tolerate missi
 The system SHALL support creating leads from external channels beyond manual entry. This includes web form submissions, email parsing, and integration with the prospect discovery module. External lead capture reduces data entry and ensures no potential opportunity is missed.
 
 #### Scenario: Create lead from prospect discovery widget
-@e2e exclude V1 prospect feature; not yet implemented
 
 - GIVEN the prospect discovery widget displays a prospect "TechBedrijf BV" (KVK: 12345678, SBI: 62 - IT-dienstverlening, fitScore: 82%, city: Amsterdam)
 - WHEN the user clicks "Lead aanmaken" (Create Lead) on the prospect card
@@ -700,7 +696,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND a success notification MUST be displayed: "Lead created from prospect: TechBedrijf BV"
 
 #### Scenario: Create lead via public web form API
-@e2e exclude API endpoint; covered by Newman
 
 - GIVEN an admin has configured a lead capture endpoint with allowed fields (title, description, contactEmail, contactName, source)
 - WHEN an external system POSTs to `/api/public/lead-capture/{apiKey}` with valid data
@@ -710,7 +705,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND the system MUST return HTTP 201 with the created lead's ID
 
 #### Scenario: Reject lead capture with invalid API key
-@e2e exclude API auth; covered by Newman
 
 - GIVEN a public lead capture endpoint
 - WHEN an external system POSTs to `/api/public/lead-capture/{invalidKey}`
@@ -719,7 +713,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 - AND the system SHOULD log the failed attempt for security monitoring
 
 #### Scenario: Create lead from inbound email
-@e2e exclude V1 email integration; not yet implemented
 
 - GIVEN n8n workflow configured with an email-to-lead trigger
 - WHEN a new email arrives at the configured inbox matching lead capture rules
@@ -736,7 +729,6 @@ The system SHALL support creating leads from external channels beyond manual ent
 The system SHALL support scoring leads based on configurable qualification criteria to help sales teams prioritize effort. Scoring provides an objective measure complementing the subjective pipeline stage progression.
 
 #### Scenario: Configure scoring criteria in admin settings
-@e2e exclude V1 scoring; not yet implemented
 
 - GIVEN the admin navigates to Pipelinq settings
 - WHEN they open the "Lead Scoring" section
@@ -754,7 +746,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 - AND the admin MUST be able to adjust point values
 
 #### Scenario: Auto-calculate qualification score on lead save
-@e2e exclude backend scoring; covered by PHPUnit
 
 - GIVEN a lead "Gemeente XYZ digitalisering" with value EUR 50,000, linked client, source "referral", priority "high", expectedCloseDate in 15 days
 - WHEN the lead is saved or updated
@@ -824,7 +815,6 @@ The system SHALL support converting a lead into a client record when the lead re
 The system SHALL support automated lead assignment based on configurable rules to distribute incoming leads fairly across the sales team.
 
 #### Scenario: Configure round-robin assignment
-@e2e exclude Enterprise assignment feature; not yet implemented
 
 - GIVEN the admin navigates to Pipelinq settings -> "Assignment Rules"
 - WHEN they enable round-robin assignment and select users "jan", "maria", "pieter"
@@ -833,7 +823,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND the rotation MUST cycle: jan -> maria -> pieter -> jan -> ...
 
 #### Scenario: Round-robin assignment on lead creation
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN round-robin is enabled with users ["jan", "maria", "pieter"] and the last assigned user was "jan"
 - WHEN a new lead is created (via form, API, or prospect conversion) without specifying an assignee
@@ -842,7 +831,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND if "maria" is disabled or deleted from Nextcloud, the system MUST skip to "pieter"
 
 #### Scenario: Manual assignment overrides round-robin
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN round-robin is enabled
 - WHEN a user explicitly selects an assignee during lead creation
@@ -850,7 +838,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 - AND the round-robin counter MUST NOT advance (the explicit choice does not consume a rotation slot)
 
 #### Scenario: Assignment based on lead source
-@e2e exclude Enterprise backend; covered by PHPUnit
 
 - GIVEN the admin has configured source-based assignment rules:
   - source "website" -> assign to "jan"
@@ -877,7 +864,6 @@ The system SHALL detect and help resolve duplicate leads to maintain data qualit
 - AND the user MUST be able to click "View existing" to navigate to the potential duplicate
 
 #### Scenario: Detect duplicate by client and similar value
-@e2e exclude backend dedup; covered by PHPUnit
 
 - GIVEN an existing lead for client "Acme Corp" with value EUR 50,000, source "website"
 - WHEN a user creates a new lead for the same client "Acme Corp" with value EUR 50,000
@@ -931,7 +917,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 - AND the admin SHOULD be warned before removing a tag used by existing leads
 
 #### Scenario: Auto-tag leads based on source
-@e2e exclude backend automation; covered by PHPUnit
 
 - GIVEN the admin has configured auto-tagging rules:
   - source "website" -> tag "inbound"
@@ -948,7 +933,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 The system MUST support automated nurturing workflows that trigger actions based on lead stage, age, or score. Nurturing workflows are implemented as n8n workflows triggered by OpenRegister object events.
 
 #### Scenario: Configure stage-based follow-up reminders
-@e2e exclude Enterprise feature; not yet implemented
 
 - GIVEN an n8n workflow configured to listen for lead stage changes
 - WHEN a lead enters the "Contacted" stage
@@ -957,7 +941,6 @@ The system MUST support automated nurturing workflows that trigger actions based
 - AND if the lead moves to a different stage before the reminder triggers, the reminder MUST be cancelled
 
 #### Scenario: Nurture stale leads with automated notifications
-@e2e exclude Enterprise automation; not yet implemented
 
 - GIVEN an n8n workflow configured with a stale lead trigger (threshold: 14 days)
 - WHEN a lead has had no activity for 14 days and is in a non-closed stage
@@ -965,7 +948,6 @@ The system MUST support automated nurturing workflows that trigger actions based
 - AND the workflow SHOULD offer quick actions in the notification: "Add Note", "View Lead", "Markeer als verloren" (Mark as Lost)
 
 #### Scenario: Escalate high-value stale leads
-@e2e exclude Enterprise automation; not yet implemented
 
 - GIVEN an n8n workflow configured for escalation
 - WHEN a lead with value above EUR 50,000 has been stale for more than 7 days
@@ -1046,7 +1028,6 @@ The system MUST support attaching products as line items to leads to detail the 
   - lineTotal: EUR 500
 
 #### Scenario: Calculate lead value from line items
-@e2e exclude backend calculation; covered by PHPUnit
 
 - GIVEN a lead with line items:
   - Cloud Server License: qty 10, unitPrice EUR 500, discount 10% -> lineTotal EUR 4,500
@@ -1078,7 +1059,6 @@ The Leads list MUST have a sortable "Score" column showing the stored qualificat
 
 #### Scenario: Old lead without a score
 
-@e2e exclude OpenRegister calculates the score on every save, so no lead without one can be created on a live instance; the dash is asserted in tests/vitest/leadScoreBadge.spec.js (LeadScoreCell shows a dash for a lead saved before the score existed)
 
 - **GIVEN** a lead saved before the score existed has no stored score
 - **WHEN** Sanne views the list

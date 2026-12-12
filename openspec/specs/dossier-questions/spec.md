@@ -116,13 +116,11 @@ own heading, "Replies from the customer", never under "Answer to the customer".
 The `askQuestion` action SHALL name its subject and its question in `requiredFields`, so the portal asks both as required, and SHALL name `occurredAt` as its `createdAtField`, so the ticket carries the moment it was asked and Mijn vragen shows it under "Gesteld".
 
 #### Scenario: The question is required
-@e2e exclude declaration contract; covered by PortalContributionProviderTest::testAContactQuestionNeedsItsTextAndIsDated
 - **GIVEN** a resident opens the question form on the contact page
 - **WHEN** the form is drawn
 - **THEN** "Uw vraag" carries no "niet verplicht" mark and an empty question is refused
 
 #### Scenario: The question is dated
-@e2e exclude the stamp is written by portaliq; covered by PortalContributionProviderTest and portaliq CreateBodyTest
 - **GIVEN** a resident sends a question from the contact page
 - **WHEN** she opens Mijn vragen
 - **THEN** "Gesteld" shows the day she asked it
@@ -136,7 +134,6 @@ pipelinq SHALL contribute a create action `askQuestion` to the citizen and clien
 - WHEN she fills in Onderwerp and Uw vraag and sends
 - THEN a request ticket with channel `portal` and her reference is filed
 - AND it is listed under Mijn vragen
-- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testAResidentAsksAQuestionWithoutADossier` and portaliq's contact form tests
 
 ### Requirement: The question text is required on the portal form
 
@@ -147,7 +144,6 @@ The `askAboutDossier` action MUST name `question` in its `requiredFields`, and `
 - WHEN the form shows
 - THEN "Uw vraag" carries no "(niet verplicht)"
 - AND sending without a question names the empty field
-- @e2e exclude declaration contract; covered by PHPUnit `PortalContributionProviderTest::testCitizenAndClientMayAskAndReply` and portaliq's REQ-SMF-023 tests
 
 ### Requirement: A resident asks a question about a dossier they own (REQ-QCD-001)
 

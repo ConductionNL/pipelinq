@@ -237,7 +237,6 @@ The system MUST provide a "Send to invoicing" action on a running contract (stat
 - AND a direct endpoint call MUST be refused with a not-available error
 
 #### Scenario: Failed handoff leaves the contract untouched
-- @e2e exclude fault injection — the GIVEN is "an implementer whose target creation fails", and there is no way to make the handoff engine throw from a browser against a live instance without breaking the instance for every other spec in the suite.
 - GIVEN an implementer whose target creation fails
 - WHEN the handoff is triggered
 - THEN the contract MUST remain unchanged and the failure MUST be reported to the user
@@ -282,4 +281,3 @@ When a user moves a contract to `renewed`, the system SHALL draft the successor 
 - THEN a draft contract for Acme exists that starts on 1 January 2027
 - AND it has the same lines, interval and value as C-2026-004
 - AND it names C-2026-004 as its predecessor
-- @e2e exclude covered by PHPUnit `ContractServiceTest` over the successor draft

@@ -43,13 +43,11 @@ A blast that belongs to no campaign MUST be decorated exactly as it is today. Re
 
 #### Scenario: A partial campaign falls back per parameter
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testAPartialCampaignFallsBackPerParameter).
 - **WHEN** the campaign sets `utmSource` and nothing else
 - **THEN** `utm_source` is the campaign's, and `utm_medium` and `utm_campaign` keep their per-blast values
 
 #### Scenario: A blast without a campaign is unchanged
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testAddsAllFourParametersToABareLink, testABlastWithoutACampaignIsUnchanged) and tests/Unit/Service/BlastServiceTest.php (testDispatchDecoratesTheTemplateBodyWithCampaignParameters).
 - **WHEN** a blast has no `campaignId`
 - **THEN** the four parameters are `email`, `email`, the blast slug and the blast id, as before this change
 
@@ -67,7 +65,6 @@ On success the campaign MUST record the returned `pageId`, `route`, `publicUrl` 
 
 #### Scenario: Portaliq's error reaches the marketer unchanged
 
-@e2e exclude same reason: portaliq is absent on the CI instance, so the only reachable code is the `portaliq_missing` branch, which the next scenario covers. Asserted by tests/Unit/Service/LandingPageProvisioningServiceTest.php (testSurfacesDuplicateRouteVerbatim, testSurfacesInvalidFormVerbatim, testRecordsNothingOnFailure).
 - **WHEN** portaliq answers `duplicate_route`
 - **THEN** the response's `error` is `duplicate_route` and the campaign is not modified
 
@@ -119,13 +116,11 @@ A lead with exactly one touchpoint MUST report the same value under all three mo
 
 #### Scenario: The three models divide one lead's value differently
 
-@e2e exclude the arithmetic of three models over a seeded touchpoint log is a computation, not a rendering; the page shows one model at a time and cannot demonstrate the split. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testFirstTouchGivesTheEarliestTouchpointTheWholeValue, testLastTouchGivesTheLatestTouchpointTheWholeValue, testLinearSplitsEvenlyOverDistinctTouchpoints).
 - **WHEN** a lead worth 3000 has an email click, a site visit and a form submit
 - **THEN** first touch gives 3000 to the click, last touch gives 3000 to the submit, and linear gives 1000 to each
 
 #### Scenario: One touchpoint means the models agree
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testASingleTouchpointMakesTheThreeModelsAgree).
 - **WHEN** a lead has one touchpoint
 - **THEN** all three models attribute its whole value to that touchpoint
 
@@ -143,19 +138,16 @@ The report MUST name the basis per lead and MUST total per basis, so a reader ca
 
 #### Scenario: A paid invoice closes the lead
 
-@e2e exclude the CI instance does not install shillinq, so no AR invoice exists to read. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAPaidInvoiceClosesTheLead) and tests/Unit/Service/ShillinqInvoiceReaderTest.php (testReadsOnlyPaidInvoicesInTheWindow).
 - **WHEN** the lead's client maps to a shillinq customer with a paid AR invoice of 4840 in the window
 - **THEN** the lead's attributed value is 4840 and its basis is `paid_invoice`
 
 #### Scenario: A won lead closes it when there is no invoice
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAWonLeadClosesWhenThereIsNoInvoice, testShillinqAbsentFallsBackToTheWonLead).
 - **WHEN** the client has no shillinq mapping, or shillinq is not installed, and the lead is won
 - **THEN** the lead's attributed value is the lead's own value and its basis is `won_lead`
 
 #### Scenario: One invoice counts once across two leads
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignAttributionServiceTest.php (testAnInvoiceCountsOnceAcrossTwoLeadsOfTheSameClient).
 - **WHEN** two leads of the same client both resolve to the same paid invoice
 - **THEN** the campaign's attributed value counts that invoice once
 

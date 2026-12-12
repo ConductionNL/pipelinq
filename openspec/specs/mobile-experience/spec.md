@@ -21,7 +21,6 @@ Phone numbers, email addresses and postal addresses on client and contact pages 
 - **WHEN** Pieter taps the address
 - **THEN** the phone's map app opens with the address
 
-@e2e exclude a Playwright browser has no map app to open; the geo: link and its query are asserted in tests/vitest/phoneOnTheRoad.spec.js (ContactLinks opens the map app with the address) and tests/vitest/visitLog.spec.js (tap links)
 
 ### Requirement: My work works as a phone list (REQ-MOB-002)
 

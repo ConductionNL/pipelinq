@@ -118,7 +118,6 @@ empty credentials map, never throw to the destination/upload caller.
 
 **Files**: `lib/Service/Export/ExportDestinationService.php`, `lib/Service/Export/ExportUploadService.php`
 
-@e2e exclude backend credential-resolution mechanism — covered by PHPUnit
 against a mocked `ObjectServiceInterface`; no browser-observable UI
 difference (the connectivity-test/upload endpoints already existed and their
 request/response shape is unchanged)

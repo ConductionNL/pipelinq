@@ -24,14 +24,12 @@ both ways with the Nextcloud contact as the vCard NICKNAME property.
 - GIVEN contact Hanna de Wit without a preferred name
 - WHEN a KCC agent opens ContactDetail
 - THEN the header shows Hanna de Wit and no preferred name
-- @e2e exclude covered by the second test in `tests/e2e/preferred-name.spec.ts`, which is tagged with the scenario above
 
 #### Scenario: A nickname set in Nextcloud Contacts arrives in pipelinq
 
 - GIVEN a contact whose Nextcloud contact gets the nickname Hanneke in the Contacts app
 - WHEN the contact syncs
 - THEN ContactDetail shows preferred name Hanneke
-- @e2e exclude needs a card changed in the Contacts app; covered by PHPUnit on `ContactDataBuilder` and `ContactVcardPropertyBuilder`, both directions
 
 ### Requirement: The preferred name is used where a person is addressed (REQ-CPN-002)
 
@@ -56,18 +54,15 @@ fallback, from the `fullName` or `name` its caller supplies.
 - GIVEN a mail template starting with Beste {{preferredName}}
 - WHEN it is sent to a contact without a preferred name
 - THEN the mail starts with Beste and the contact's full name
-- @e2e exclude needs a mail transport and a sent blast; covered by PHPUnit from the caller, `MailTransportServiceTest::testSendOneDeliveryGreetsTheRecipientByTheirPreferredName`
 
 #### Scenario: A mailing greets Jan by his preferred name
 
 - GIVEN a campaign template starting with Beste {{preferredName}}
 - WHEN it is sent to contact Johannes Jansen with preferred name Jan
 - THEN the subject and both bodies of the mail read Jan
-- @e2e exclude needs a mail transport and a sent blast; covered by the same PHPUnit test
 
 #### Scenario: A subscriber known only by an address gets no name
 
 - GIVEN a mailing list member who signed up with only an email address
 - WHEN a template with {{preferredName}} is sent to them
 - THEN the variable renders empty
-- @e2e exclude covered by the same PHPUnit test and by `RecipientNameReaderTest`

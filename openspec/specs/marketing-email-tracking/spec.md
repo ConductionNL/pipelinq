@@ -36,14 +36,12 @@ but records nothing.
 
 #### Scenario: Valid pixel hit records the open
 
-@e2e exclude a VALID token is an HMAC signed with a per-instance secret that no browser can mint, and the assertion is about stored `blastDelivery` fields (`openedAt`, `status`) plus a `totals` roll-up that nothing renders per-delivery; asserted by tests/Unit/Controller/BlastTrackingControllerTest.php (testOpenWithValidTokenRecordsAndReturnsPixel) and tests/Unit/Service/TrackingLinkServiceTest.php (testOpenTokenRoundTrip, testRecordOpenSetsOpenedAtAndUpdatesTotals). The fail-closed half of this requirement IS asserted end to end by tests/e2e/spec-coverage/marketing.spec.ts ("a tampered open token still returns the 1x1 pixel and never 500s").
 - **WHEN** a recipient's mail client loads the pixel with a valid token for a delivered `blastDelivery`
 - **THEN** the endpoint returns a 1×1 GIF and sets `openedAt` (only if unset) and transitions the delivery `status` to `opened`
 - **AND** the per-blast `totals.opened` is refreshed via `updateBlastTotals()`
 
 #### Scenario: Repeated opens do not double-count the first open
 
-@e2e exclude idempotency is a comparison of a stored timestamp BEFORE and AFTER a second valid-token hit — the token cannot be minted from a browser and neither the timestamp nor the un-incremented counter is rendered anywhere; asserted by tests/Unit/Service/TrackingLinkServiceTest.php (testRecordOpenIsIdempotent).
 - **WHEN** the same pixel is loaded a second time
 - **THEN** `openedAt` (first-open timestamp) is unchanged and `totals.opened` still counts the delivery once
 
@@ -61,7 +59,6 @@ attacker-supplied location — it SHALL return a 4xx.
 
 #### Scenario: Valid click records and redirects
 
-@e2e exclude same reason as the valid pixel hit — the target URL is carried INSIDE an HMAC-signed token a browser cannot mint, and the recorded effect (`firstClickAt`, `clickedUrls`, `totals.clicked`, the AttributionService hand-off) is stored state rather than rendered output; asserted by tests/Unit/Controller/BlastTrackingControllerTest.php (testClickWithValidTokenRedirectsAndRecords) and tests/Unit/Service/TrackingLinkServiceTest.php (testClickTokenRoundTrip, testRecordClickDelegatesToAttributionServiceAndUpdatesTotals, testRecordClickNoOpWhenDeliveryMissing). The refusal half IS asserted end to end by tests/e2e/spec-coverage/marketing.spec.ts ("a tampered click token is refused and produces no redirect").
 - **WHEN** a recipient clicks a tracked link with a valid token
 - **THEN** the endpoint records the click (sets `firstClickAt` if unset, appends the URL to `clickedUrls`, bumps `status` toward `clicked`) and 302-redirects to the decoded target URL
 - **AND** `totals.clicked` is refreshed and `utm_campaign` attribution is preserved via the existing `AttributionService::recordClick()` path
@@ -91,7 +88,6 @@ email address, name, or any other personal identifier.
 
 ### Requirement: Render-time injection is feature-flagged with a provider fallback
 
-@e2e exclude injection happens at per-delivery RENDER time, inside the mail body handed to openconnector — which the CI instance does not install (.github/workflows/code-quality.yml pins `additional-apps` to openregister and planninq) — so the rendered email never exists in a browser run, and "unchanged from today" is a diff between two never-displayed strings. Asserted by tests/Unit/Service/TrackingLinkServiceTest.php (testInjectTrackingRewritesLinksAndAppendsPixel, testInjectTrackingLeavesUnsubscribeLinkUntouched, testInjectTrackingNoOpOnEmptyInput) and, across the flag, by tests/Unit/Service/BlastServiceTest.php (testSendOneDeliveryInjectsTrackingWhenFlagOn, testSendOneDeliveryDoesNotInjectTrackingWhenFlagOff).
 
 A `TrackingLinkService` SHALL rewrite `<a href>` links to the click-redirect and
 append the open pixel to a blast email at per-delivery render time, only when the
@@ -143,7 +139,6 @@ It MUST NOT carry a client id, an email address, an IP address or a user agent.
 
 #### Scenario: No portal configured sends nothing and still records
 
-@e2e exclude the "still records" half needs a valid HMAC token a browser cannot mint, and the "sends nothing" half is the ABSENCE of a call on a service the CI instance does not install. Asserted by tests/Unit/Service/TrafficEventEmitterTest.php (testSkipsWhenNoPortalIsConfigured) and tests/Unit/Service/TrackingLinkServiceTest.php (testRecordOpenSetsOpenedAtAndUpdatesTotals, which runs with a never-configured emitter).
 - **WHEN** `blast.traffic_portal` is empty and a valid open or click token is recorded
 - **THEN** nothing is sent to Portaliq and the delivery is recorded exactly as before
 
@@ -153,7 +148,6 @@ It MUST NOT carry a client id, an email address, an IP address or a user agent.
 
 #### Scenario: A failing ingest never loses the record
 
-@e2e exclude a throwing ingest needs Portaliq installed AND a valid HMAC token, neither of which the CI instance has; the surviving `blastDelivery` write is stored state, not rendered output. Asserted by tests/Unit/Service/TrafficEventEmitterTest.php (testSwallowsAThrowingIngest, testSwallowsAnUnresolvableIngestService) and tests/Unit/Service/TrackingLinkServiceTest.php (testRecordOpenSurvivesAThrowingEmitter); the pixel-still-answers half by tests/Unit/Controller/BlastTrackingControllerTest.php (the record call is wrapped in a Throwable guard).
 - **WHEN** `ingest()` throws or the service cannot be resolved
 - **THEN** the delivery is still recorded, the totals are still refreshed, the failure is logged at warning, and the pixel or redirect still answers
 

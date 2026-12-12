@@ -49,7 +49,6 @@ Describes, after the fact (spec round of 2026-10-07), how pipelinq decides who m
 
 `PosAccessPolicy` SHALL let a user drive a cashier-level transition (confirm, settle, park, resume) on a POS transaction when the user is a Nextcloud admin, the transaction's own `cashier`, or a member of the group in app config `pos_group` (default `pos`). Refund and refund completion SHALL need a Nextcloud admin or a member of the group in `pos_manager_group` (default empty, so admins only). The detailed guard wiring is the `pos-lifecycle-guard-adoption` spec.
 
-@e2e exclude after-the-fact spec of shipped behaviour (spec round 2026-10-07); covered by the POS guard PHPUnit tests.
 
 #### Scenario: A cashier settles their own sale
 - WHEN the user named as `cashier` on a POS transaction settles it

@@ -215,7 +215,6 @@ After an install that wrote every component, pipelinq MUST record the item's slu
 
 #### Scenario: an installed item with an update
 
-@e2e exclude Asserted in tests/Unit/Service/Store/StoreInstallLedgerTest.php and tests/Unit/Controller/StoreControllerTest.php; the pixel check against board PqStore covers the drawn page.
 
 - GIVEN Routering voor de servicedesk installed at 2.0.1 and the registry offering 2.1.0
 - WHEN the marketplace page searches
@@ -223,7 +222,6 @@ After an install that wrote every component, pipelinq MUST record the item's slu
 
 #### Scenario: a refused install is not recorded
 
-@e2e exclude Asserted in tests/Unit/Controller/StoreControllerTest.php.
 
 - GIVEN a marketplace item whose only component is a lead
 - WHEN an administrator installs it
@@ -235,7 +233,6 @@ Pipelinq MUST list the local configuration objects a marketplace item of a kind 
 
 #### Scenario: publish the Woo pipeline
 
-@e2e exclude Asserted in tests/Unit/Service/Store/StoreTemplateAssemblerTest.php and tests/Unit/Controller/StoreControllerTest.php; the dialog is covered by nextcloud-vue's CnStorePagePublish test.
 
 - GIVEN the pipeline "Woo-vragen" on this instance and the store's registry is `local`
 - WHEN an administrator publishes "Pipeline voor Woo-vragen" 1.0.0 of kind pipeline with that pipeline chosen
@@ -243,7 +240,6 @@ Pipelinq MUST list the local configuration objects a marketplace item of a kind 
 
 #### Scenario: someone who may not publish
 
-@e2e exclude Asserted in tests/Unit/Controller/StoreControllerTest.php.
 
 - GIVEN a user who is not an administrator
 - WHEN they publish

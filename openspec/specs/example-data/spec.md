@@ -16,7 +16,6 @@ When the example records are loaded, every user field (`format: user`, `format: 
 - THEN every user field of every example record SHALL be `admin` or empty
 - AND OpenRegister SHALL skip no record for a `format: user` mismatch
 
-@e2e exclude asserted against the real descriptor and the merged schemas in tests/Unit/Service/Demo/DemoRegisterImporterTest.php.
 
 ### Requirement: Example-looking reference records are example data
 
@@ -28,7 +27,6 @@ The skills "Vergunningen" and "WMO / Zorg", the SLA policy "Goud-tier klant-SLA"
 - WHEN the register is imported and the default skills are created
 - THEN none of these four records SHALL exist
 
-@e2e exclude a property of the descriptors and of DefaultSkillService, asserted by tests/Unit/Settings/RegisterCarriesNoExampleDataTest.php and tests/Unit/Service/DefaultSkillServiceTest.php.
 
 #### Scenario: Loading the example data
 
@@ -54,7 +52,6 @@ a draft), 10 templates and 5 cash shifts.
 The app SHALL ship `lib/Settings/example-sets/<set>.json` fragments in the format of OpenRegister's example-set loader, next to and independent of `pipelinq:demo:seed`. A fragment SHALL refer to cast members only through `{{cast:key.field}}`, SHALL use relative dates only, SHALL use mail addresses on the set's `.example` domain only, SHALL write no BSN, and SHALL declare only keys the target schema declares.
 
 #### Scenario: The Zuiddrecht fragment validates statically
-@e2e exclude static data check, not a UI flow: covered by tests/example-sets/validate_example_set.py
 
 - **GIVEN** `lib/Settings/example-sets/zuiddrecht.json` and the cast in OpenRegister's `lib/Settings/example-sets/zuiddrecht.json`
 - **WHEN** `python3 -I tests/example-sets/validate_example_set.py` runs against the merged register schemas

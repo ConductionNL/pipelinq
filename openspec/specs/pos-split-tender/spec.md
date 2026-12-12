@@ -11,7 +11,6 @@ The tender type list MUST read the tender type schema of the configured register
 
 #### Scenario: another schema was read first
 
-@e2e exclude Asserted in tests/Unit/Service/PosTenderServiceTest.php; the pixel check against board PqAdminPointOfSale covers the drawn list.
 
 - GIVEN the tender types Contant, Pin, Cadeaubon and Op rekening
 - AND an earlier call in the request left the application schema as the context

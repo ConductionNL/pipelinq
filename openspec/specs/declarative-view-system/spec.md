@@ -282,14 +282,12 @@ buildiq (or its old app id openbuild) is enabled for the current user. Without
 it, pipelinq MUST use the bundled manifest and MUST NOT send the request.
 
 #### Scenario: buildiq is not installed
-@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js with the library's real useAppStatus; checked live on :8099.
 - **GIVEN** an instance where buildiq and openbuild are not enabled
 - **WHEN** a user opens any pipelinq page
 - **THEN** no request MUST go to `/apps/buildiq/api/app-overrides/pipelinq`
 - **AND** the page MUST render from the bundled manifest
 
 #### Scenario: buildiq is installed
-@e2e exclude Asserted in tests/vitest/persistedOverrides.spec.js.
 - **GIVEN** an instance where buildiq is enabled and holds an override for pipelinq
 - **WHEN** a user opens any pipelinq page
 - **THEN** pipelinq MUST request `/apps/buildiq/api/app-overrides/pipelinq` once

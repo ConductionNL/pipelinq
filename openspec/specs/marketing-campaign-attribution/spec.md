@@ -11,19 +11,16 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 #### Scenario: Absent parameters are added
 
-@e2e exclude decoration happens at send time inside the mail body handed to openconnector, which the CI instance does not install (`.github/workflows/code-quality.yml` pins `additional-apps` to openregister and planninq), so the decorated body never exists in a browser run. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testAddsAllFourParametersToABareLink, testAppendsToAnExistingQueryString) and tests/Unit/Service/BlastServiceTest.php (testDispatchDecoratesTheTemplateBodyWithCampaignParameters).
 - **WHEN** a blast body link has no `utm_*` parameters
 - **THEN** the sent link carries `utm_source=email`, `utm_medium=email`, `utm_campaign=<slug>` and `utm_content=<blast id>`
 
 #### Scenario: Author-written parameters are kept
 
-@e2e exclude same reason: the decorated body is only observable in the send path. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testKeepsParametersTheAuthorWrote).
 - **WHEN** a link already carries `utm_campaign=spring`
 - **THEN** `utm_campaign` stays `spring` and only the missing parameters are appended
 
 #### Scenario: Unsubscribe, merge-tag, anchor and mailto links are untouched
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testLeavesUnsubscribeMergeTagUntouched, testSkipsMailtoTelAndAnchors).
 - **WHEN** the body contains `{{unsubscribe_link}}`, `href="#top"`, `href="mailto:..."` or `href="tel:..."`
 - **THEN** those anchors are returned byte for byte
 
@@ -35,7 +32,6 @@ Every `<a href>` in a blast body MUST be decorated with `utm_source=email`, `utm
 
 #### Scenario: The setting turns decoration off
 
-@e2e exclude same reason as the first scenario. Asserted by tests/Unit/Service/CampaignLinkDecoratorTest.php (testDoesNothingWhenTheSettingIsOff).
 - **WHEN** `blast.utm_auto` is `false`
 - **THEN** the body is returned unchanged
 
@@ -69,7 +65,6 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 
 #### Scenario: The assertion is signed RS256 with the required claims
 
-@e2e exclude a JWT is a string handed to Google; nothing renders it. Asserted by tests/Unit/Service/SearchConsole/GoogleServiceAccountAuthTest.php (testAssertionCarriesTheClaimsAndVerifiesWithThePublicKey, testTokenExchangePostsTheAssertion).
 - **WHEN** an assertion is built for a key at time `t`
 - **THEN** its header is `{alg: RS256, typ: JWT}`, its claims are `iss`, `scope`, `aud`, `iat` = `t`, `exp` = `t` + 3600, and the signature verifies with the key's public half
 
@@ -81,7 +76,6 @@ A daily `SearchConsoleImportJob` MUST pull the last three days of `searchanalyti
 
 #### Scenario: Nothing is imported without a key or properties
 
-@e2e exclude same reason. Asserted by tests/Unit/Service/SearchConsole/SearchConsoleImportServiceTest.php (testSkipsWithoutAKey, testSkipsWithoutProperties).
 - **WHEN** the key or the property list is empty
 - **THEN** no HTTP request is made and the result reports zero properties
 
@@ -107,6 +101,5 @@ The Pipelinq admin settings page MUST show a "Marketing traffic" section with th
 
 #### Scenario: Top queries aggregate clicks over the window
 
-@e2e exclude a populated table needs imported rows the rig cannot fetch from Google; seeding them through OpenRegister would test the object API, not the import. Asserted by tests/Unit/Service/SearchConsole/SearchQueryReportServiceTest.php (testAggregatesPerQueryAcrossDaysAndPages, testPositionIsImpressionWeighted, testOrdersByClicksAndHonoursTheLimit).
 - **WHEN** a query appears on three days and two pages
 - **THEN** one row sums its clicks and impressions and reports the weighted position

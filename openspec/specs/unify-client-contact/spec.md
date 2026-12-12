@@ -59,7 +59,6 @@ The system SHALL add a `contactsUid` property to the existing `contactmoment` sc
 
 The system SHALL keep the Nextcloud Contact authoritative for `name`/`email`/`phone`/`address`/`org` and SHALL refresh the pipelinq denormalised mirror fields from it using the EXISTING `ContactVcardService`/`ContactSyncService::syncToContacts()` flow — without adding a new sync service or a new identity key. A user MAY edit `name`, `email` and `phone` on the client or contact edit form; the system SHALL then write the change back to the linked Nextcloud Contact through the same `syncToContacts()` flow (`POST /api/contacts-sync/write-back`), so the contact stays authoritative and the next refresh does not undo the edit. It SHALL resolve/match an existing Nextcloud Contact through the OpenRegister `contacts-actions` integration provider (ADR-019) before creating one, and MUST NOT hard-code a cross-app HTTP call (ADR-022).
 
-@e2e exclude reuse of an implemented service — verified by PHPUnit asserting the existing ContactVcardService is invoked and no new sync class is introduced; the write-back after an edit is asserted by tests/vitest/clientForms.spec.js.
 
 #### Scenario: Mirror fields refresh from the authoritative contact
 - GIVEN a `client` linked to a Nextcloud Contact by `contactsUid`
@@ -121,7 +120,6 @@ The migration SHALL, for each existing `contactmoment` linked to a `client` by U
 
 The system SHALL keep the three top-level nav entries `Clients` (order 20), `Contacts` (order 30), and `Contactmomenten` (order 70) in `src/manifest.json`, with routes `/clients`, `/contacts`, `/contactmomenten` unchanged. They are distinct surfaces (relationship/account, contact-person role, interaction log); only the duplicate identity STORAGE is removed, not any nav entry or route.
 
-@e2e exclude nav-preservation assertion — covered by the existing pipelinq nav e2e; this change removes no route.
 
 #### Scenario: No nav entry or route is removed
 - GIVEN the pipelinq nav with `Clients`, `Contacts`, `Contactmomenten`
@@ -152,7 +150,6 @@ The `client` schema SHALL carry `accountOwner`, a Nextcloud user id (`format: us
 Every description a contact or client form shows MUST be English source text, with a Dutch translation in `l10n/nl.json`. Engineering rationale MUST live in `x-notes`, which forms do not show. A description the form shows MUST fit inline (120 characters, in both languages), so the form does not cut it at the first sentence.
 
 #### Scenario: The contact create dialog in English
-@e2e exclude Asserted in tests/vitest/r6ContactActivityRelationsCopy.spec.js over the merged schema: no visible contact or client description is Dutch, each has a Dutch translation, and the BSN verified and confidentiality texts fit inline.
 - **GIVEN** a user whose Nextcloud runs in English
 - **WHEN** the user opens the contact create dialog
 - **THEN** the "BSN verified" and "Confidentiality" fields MUST show English help text in full

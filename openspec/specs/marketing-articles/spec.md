@@ -17,7 +17,6 @@ pipelinq SHALL NOT store marketing articles. Where pipelinq needs an article (an
 
 #### Scenario: Without portaliq the block renders empty and nothing fails
 
-@e2e exclude needs an instance without portaliq; covered by ArticleServiceTest with the app manager reporting portaliq absent.
 
 - **GIVEN** portaliq is not installed
 - **WHEN** a blast built on a template with `{{articles}}` is sent

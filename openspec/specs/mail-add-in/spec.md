@@ -66,12 +66,10 @@ right the Contacts page asks.
 - GIVEN a colleague is signed in to Nextcloud in their browser
 - WHEN a page on another site posts to the log call without an `Authorization` header
 - THEN the call answers 403 and no contact moment exists
-- @e2e exclude a header-level refusal; covered by PHPUnit `MailAddInControllerTest::testACallWithoutItsOwnCredentialsDoesNothing`
 
 #### Scenario: A record the colleague may not read takes no contact moment
 
 - GIVEN a contact the colleague may not read
 - WHEN the pane logs a mail on that contact
 - THEN the call answers 404 and no contact moment exists
-- @e2e exclude needs a second account with narrower rights; covered by PHPUnit `OpenMailServiceTest::testNothingIsLoggedOnARecordTheCallerMayNotRead`
 

@@ -59,7 +59,6 @@ The engine MUST resolve exactly one `sla_policy` per tracked object at creation 
 
 Deadline computation MUST respect the policy's `holidayCalendar` and `calendar` (business-hours window), excluding Dutch national holidays.
 
-`@e2e exclude` pure date arithmetic in `HolidayCalendarService` / `BusinessHoursCalculator` with no HTTP or browser surface — a computed deadline is only ever written into an object's `slaStatus`, which no tracked object carries (see the product bug on "Policy resolution at object creation"). Asserted by `tests/Unit/Service/DutchHolidayCalendarTest.php` (`testFiveWorkingDaysAcrossWeekend`, `testWeekendsAreNotWorkingDays`, `testFiveWorkingDaysAcrossKoningsdag`, `testExtraHolidays`), `tests/Unit/Service/HolidayCalendarServiceTest.php` (`testKoningsdagIsHoliday`, `testNoneCalendarReturnsFalse`, `testLustrumTenantOverride`) and `tests/Unit/Service/SlaEngineServiceTest.php` (`testInitialiseStatusAddsTargets`, `testPauseResumeRoundtrip`).
 
 #### Scenario: Business-hours deadline across weekend
 
@@ -214,7 +213,6 @@ When `consumedPercentage` crosses an escalation `triggerAt` threshold, the engin
 
 Administrators MUST be able to attach an SLA tier (`bronze` … `platinum`) to a customer organisation or to a specific contract, and the engine MUST honour the most-specific scope.
 
-`@e2e exclude` tier/scope resolution is the same in-process computation as "Policy resolution at object creation" — `SlaEngineService::resolvePolicyForObject()` running during an object-save event — and no HTTP surface reports which policy won, because the resolved snapshot is written to an `slaStatus` that no tracked object carries (measured live: 0 of 86 seeded tickets). The seeded policy set the tier match runs against is read back through the real object API in `tests/e2e/spec-coverage/sla-engine-and-escalation.spec.ts`.
 
 #### Scenario: Contract-level tier overrides organisation-level
 
@@ -390,7 +388,6 @@ Every change to an `sla_policy` (create, update, deactivate, target-edit) MUST b
 - AND its `slaStatus.targets[*].dueAt` MUST NOT be retroactively recomputed
 - (Policy immutability: the binding is the snapshot at object creation time)
 
-`@e2e exclude` policy immutability is the ABSENCE of a recompute — `SlaObjectUpdatedListener` never calls `resolvePolicyForObject()` (grep: 0 occurrences in that file) — and observing it needs an in-flight object carrying an `slaStatus` snapshot, which no tracked object has (measured live: 0 of 86 seeded tickets). Snapshot construction asserted by `tests/Unit/Service/SlaEngineServiceTest.php` (`testInitialiseStatusAddsTargets`).
 
 ### Requirement: An admin keeps the closing days on the admin page
 
@@ -447,7 +444,6 @@ The admin page's Algemeen tab SHALL show an SLA-beleid section (board PqAdmin), 
 
 The set of recognised holiday calendars MUST be configurable without code change, sourced from a JSON file shipped per locale and overridable per-tenant via OpenRegister.
 
-`@e2e exclude` calendar sets are resolved from per-locale JSON plus `IAppConfig` overrides inside `HolidayCalendarService`, with no HTTP or browser surface of their own — the only consumer is the deadline maths that writes into an object's `slaStatus`. Asserted by `tests/Unit/Service/HolidayCalendarServiceTest.php` (`testCompositeCalendarUnion`, `testLustrumTenantOverride`, `testBevrijdingsdagLustrum`, `testNoneCalendarReturnsFalse`) and `tests/Unit/Service/DutchHolidayCalendarTest.php` (`testExtraHolidays`, `testBevrijdingsdagOnlyInLustrumYears`).
 
 #### Scenario: Composite calendar (NL + BE)
 
