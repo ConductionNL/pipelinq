@@ -14,9 +14,13 @@
  *   @e2e callback-management::creating-a-task
  *   @e2e callback-management::create-callback-with-phone-number-override
  *   @e2e callback-management::the-task-list
+ *   @e2e callback-management::view-callback-attempt-history
  *
- * Tasks are made through the OpenRegister API (or on the page) and removed
- * afterwards; the Dutch reader is the admin, switched to Dutch for one test.
+ * Tasks are made through the OpenRegister API (or on the page) with a subject
+ * unique to the run. crmTask is an archival schema, so OpenRegister refuses to
+ * delete them (403 SCHEMA_ARCHIVAL_IMMUTABLE): the clean-up tries, and the
+ * retention job removes them later. The Dutch reader is the admin, switched to
+ * Dutch for one test.
  *
  * @spec openspec/specs/callback-management/spec.md
  */
@@ -197,6 +201,37 @@ test('Plan a callback names the task kinds in words and keeps the callback numbe
 	// The backoffice agent sees that number up front, as the call to make.
 	await gotoAppRoute(page, `/tasks/${id}`)
 	await expect(page.getByRole('main').getByText(/(Call|Bel) \+31 6 98765432/).first()).toBeVisible({ timeout: 20000 })
+})
+
+test('the Attempts tab lists the logged attempts in order with their number', async ({ page }) => {
+	const id = await makeTask({ type: 'callbackRequest', subject: `Pogingen ${RUN}`, status: 'open', priority: 'normal', callbackPhoneNumber: '+31 6 22223333' })
+	// Two attempts were logged earlier, the second with a note.
+	for (const attempt of [{ result: 'Geen gehoor' }, { result: 'Voicemail ingesproken', notes: 'Na 17:00 nog eens proberen' }]) {
+		const logged = await api.post(`/index.php/apps/pipelinq/api/callbacks/${id}/attempts`, { data: attempt })
+		expect(logged.ok(), `logging an attempt: ${logged.status()} ${(await logged.text()).slice(0, 200)}`).toBeTruthy()
+	}
+
+	await gotoAppRoute(page, `/tasks/${id}`)
+	const tab = page.getByRole('tab', { name: /^(Attempts|Pogingen)\s*2$/ })
+	await expect(tab).toBeVisible({ timeout: 20000 })
+	await tab.click()
+	const rows = page.getByRole('tabpanel').locator('tbody tr')
+	await expect(rows).toHaveCount(2)
+	await expect(rows.nth(0)).toContainText('Geen gehoor')
+	await expect(rows.nth(1)).toContainText('Voicemail ingesproken')
+	await expect(rows.nth(1)).toContainText('Na 17:00 nog eens proberen')
+	// Each row carries the day it was logged.
+	const today = new Date().getDate()
+	await expect(rows.nth(0)).toContainText(new RegExp(`(?<!\\d)${today}(?!\\d)`))
+
+	// A third attempt from the page itself shows up in the list and the count.
+	await page.getByRole('tab', { name: /^(Overview|Overzicht)/ }).click()
+	const card = finishCard(page)
+	await card.getByRole('textbox').fill('Weer geen gehoor')
+	await card.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ }).click()
+	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, { timeout: 20000 })
+	await page.reload()
+	await expect(page.getByRole('tab', { name: /^(Attempts|Pogingen)\s*3$/ })).toBeVisible({ timeout: 20000 })
 })
 
 test('a Dutch reader sees the task list in words', async ({ page }) => {

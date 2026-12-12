@@ -649,7 +649,8 @@ OC.L10N.register(
         "The estimation scales could not be loaded.": "The estimation scales could not be loaded.",
         "The set could not be saved.": "The set could not be saved.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "One set is active per scope. Turn {active} off first to activate {set} for {scope}.",
-        "the active set": "the active set"
+        "the active set": "the active set",
+        "No attempts logged yet.": "No attempts logged yet."
     },
     "nplurals=2; plural=(n != 1);"
 )
