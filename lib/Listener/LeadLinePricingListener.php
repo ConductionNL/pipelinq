@@ -33,6 +33,7 @@ use OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 
 /**
  * Prices a lead line from the client's price lists before it is written, and
@@ -46,17 +47,19 @@ class LeadLinePricingListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param LeadLinePricer       $pricer    Decides the line's price.
-	 * @param IAppConfig           $appConfig Holds the lead line schema id.
-	 * @param LeadLineVariantCheck $variants  Refuses a variant code the product lacks.
+	 * The pricer and the variant check are resolved from the container only
+	 * for a lead line: this listener runs on every object create and update
+	 * of every app, and building them for the rest is work nobody asked for.
+	 *
+	 * @param IAppConfig         $appConfig Holds the lead line schema id.
+	 * @param ContainerInterface $container Builds the pricer and the variant check for a lead line.
 	 *
 	 * @spec openspec/changes/products-price-lists/tasks.md#task-1.4
 	 * @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#29.1
 	 */
 	public function __construct(
-		private readonly LeadLinePricer $pricer,
 		private readonly IAppConfig $appConfig,
-		private readonly LeadLineVariantCheck $variants,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -99,14 +102,14 @@ class LeadLinePricingListener implements IEventListener {
 		}
 
 		$line    = array_merge((array)$entity->getObject(), $event->getModifiedData());
-		$refusal = $this->variants->refusal(line: $line);
+		$refusal = $this->container->get(LeadLineVariantCheck::class)->refusal(line: $line);
 		if ($refusal !== null) {
 			$event->setErrors(['message' => $refusal]);
 			$event->stopPropagation();
 			return;
 		}
 
-		$figures = $this->pricer->figures(line: $line, old: $old);
+		$figures = $this->container->get(LeadLinePricer::class)->figures(line: $line, old: $old);
 		if ($figures !== []) {
 			$event->setModifiedData(array_merge($event->getModifiedData(), $figures));
 		}

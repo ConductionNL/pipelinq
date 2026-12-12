@@ -126,19 +126,20 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Constructor.
 	 *
+	 * The Shillinq AP service and the failure notifier are resolved from the
+	 * container only once an approved expense is in hand: this listener runs
+	 * on every object create and update of every app, and building them for
+	 * the rest is work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ShillinqApServiceInterface $apService The Shillinq AP service.
-	 * @param ApSyncNotifierInterface $notifier The admin failure notifier.
 	 * @param IEventDispatcher $eventDispatcher The event dispatcher (for ExpenseApprovedEvent fan-out).
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
+	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, AP service and notifier lookup).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
-		private ShillinqApServiceInterface $apService,
-		private ApSyncNotifierInterface $notifier,
 		private IEventDispatcher $eventDispatcher,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
@@ -226,7 +227,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		// un-approved, already synced, or the webhook unconfigured since.
 		if (($data['status'] ?? '') !== 'approved'
 			|| ($data['apSyncStatus'] ?? null) === 'synced'
-			|| $this->apService->shouldDispatch() === false
+			|| $this->apService()->shouldDispatch() === false
 		) {
 			return;
 		}
@@ -270,7 +271,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		}
 
 		// Webhook not configured: silent no-op (REQ-AP-002 Scenario 6).
-		if ($this->apService->shouldDispatch() === false) {
+		if ($this->apService()->shouldDispatch() === false) {
 			return null;
 		}
 
@@ -308,7 +309,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 	 */
 	private function dispatchApproval(string $uuid, array $data): void {
 		$approvedBy = (string)($data['approvedBy'] ?? '');
-		$approvedAt = (string)($data['approvedAt'] ?? $this->apService->now());
+		$approvedAt = (string)($data['approvedAt'] ?? $this->apService()->now());
 
 		// Re-emit a domain event so consumers downstream of the listener can
 		// observe the same approval signal without coupling to OR events
@@ -326,7 +327,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		$data['apSyncStatus'] = 'pending';
 		$this->persist(uuid: $uuid, data: $data);
 
-		$success = $this->apService->dispatchApEvent(
+		$success = $this->apService()->dispatchApEvent(
 			expense: $data + ['uuid' => $uuid],
 			approvedBy: $approvedBy,
 			approvedAt: $approvedAt
@@ -334,7 +335,7 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 
 		if ($success === true) {
 			$data['apSyncStatus'] = 'synced';
-			$data['apSyncedAt'] = $this->apService->now();
+			$data['apSyncedAt'] = $this->apService()->now();
 			$this->persist(uuid: $uuid, data: $data);
 			return;
 		}
@@ -342,11 +343,20 @@ class ExpenseApprovalListener implements IEventListener, DeferredObjectWork {
 		// Dispatch failed after retries (REQ-AP-003 Scenario 10): mark failed and notify admins.
 		$data['apSyncStatus'] = 'failed';
 		$this->persist(uuid: $uuid, data: $data);
-		$this->notifier->notifyFailure(
+		$this->container->get(ApSyncNotifierInterface::class)->notifyFailure(
 			expenseTitle: (string)($data['title'] ?? ''),
 			uuid: $uuid
 		);
 	}//end dispatchApproval()
+
+	/**
+	 * The Shillinq AP service, built on first use.
+	 *
+	 * @return ShillinqApServiceInterface
+	 */
+	private function apService(): ShillinqApServiceInterface {
+		return $this->container->get(ShillinqApServiceInterface::class);
+	}//end apService()
 
 	/**
 	 * Whether the entity belongs to the expense schema.
