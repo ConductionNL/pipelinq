@@ -1,6 +1,6 @@
 {
 	"set": "conduction",
-	"$comment": "pipelinq's part of the Conduction example set: Conduction's clients for the dashboard on cloud.conduction.nl (board conduction/LpToday) and the two client portals that share this one client list, Mijn Conduction (boards conduction/Pt*) and Mijn commonground.nu (boards commonground/Pt*). Nine organisations from OpenRegister's cast are clients, each with its segment as the boards print it (Gemeente Zuiddrecht: Common Ground+ · SLA Plus; Gemeente Delft: Common Ground+ · SLA Basis; Hoeksche Waard: ConNext · support; Veldhuis Engineering: ConNext · Support light; Gemeente Noorderwaard: commonground.nu · pakket Gemeente), with their contact persons (Zuiddrecht's six, Fatima el Idrissi the main contact; Bram Koster at Veldhuis; Sanne de Vries at Noorderwaard). Consultant Noor de Vries owns the three clients LpToday's Mijn klanten lists, account manager Fenna Smit the others, Joris Bakker Noorderwaard. Contracts and service levels: CON-2024-031 for Zuiddrecht (4.840 euro a month to 31 December 2027) under SLA Plus; Delft under SLA Basis; Veldhuis on Support light (390 euro a month, eight hours); Noorderwaard on pakket Gemeente (420 licences at 3 euro plus 2 TB storage, 1.340 euro a month). Tickets carry the boards' references: Zuiddrecht has three open (T-2026-0871 waits on the client, T-2026-0866 is in progress, T-2026-0859 is new) of 44, the other 41 resolved (the drawn four here, 37 earlier ones in conduction.d); Veldhuis has two open, Noorderwaard four open and one closed. Contact moments: Zuiddrecht's 42 (the four PqCustomer draws, the seven messages of PtMessages, 31 earlier ones in conduction.d). PqCustomer's Traject card is the lead Uitbreiding met Decidiq in stage Offerte with Noor's task to send the quote by Monday. Ticket categories are the apps a client reports on, open to clients in the portal. appConfig makes Team Dienstverlening the CRM group and keeps the setup wizard and the tour out of the way. Days are offsets from the boards' day.",
+	"$comment": "pipelinq's part of the Conduction example set: Conduction's clients for the dashboard on cloud.conduction.nl (board conduction/LpToday) and the two client portals that share this one client list, Mijn Conduction (boards conduction/Pt*) and Mijn commonground.nu (boards commonground/Pt*). Nine organisations from OpenRegister's cast are clients, each with its segment as the boards print it (Gemeente Zuiddrecht: Common Ground+ · SLA Plus; Gemeente Delft: Common Ground+ · SLA Basis; Hoeksche Waard: ConNext · support; Veldhuis Engineering: ConNext · Support light; Gemeente Noorderwaard: commonground.nu · pakket Gemeente), with their contact persons (Zuiddrecht's six, Fatima el Idrissi the main contact; Bram Koster at Veldhuis; Sanne de Vries at Noorderwaard). Consultant Noor de Vries owns Zuiddrecht, Delft and Hoeksche Waard, account manager Fenna Smit the others, Joris Bakker Noorderwaard. Contracts and service levels: CON-2024-031 for Zuiddrecht (4.840 euro a month to 31 December 2027) under SLA Plus; Delft under SLA Basis; Veldhuis on Support light (390 euro a month, eight hours); Noorderwaard on pakket Gemeente (420 licences at 3 euro plus 2 TB storage, 1.340 euro a month). Tickets carry the boards' references: Zuiddrecht has three open (T-2026-0871 waits on the client, T-2026-0866 is in progress, T-2026-0859 is new) of 44, the other 41 resolved (the drawn four here, 37 earlier ones in conduction.d); Veldhuis has two open, Noorderwaard four open and one closed. Contact moments: Zuiddrecht's 42 (the four PqCustomer draws, the seven messages of PtMessages, 31 earlier ones in conduction.d). LpToday's Mijn leads are Noor's four open leads in the pipeline Uitbreidingen bij klanten, each with its next step as a task: Uitbreiding met Decidiq (Zuiddrecht, Offerte, 24.000 euro; PqCustomer's Traject card, with Noor's task to send the quote by Monday), Learniq voor 640 medewerkers (Delft, Intake, 18.500 euro), Filinq naast OpenCatalogi (Hoeksche Waard, Aanvraag ontvangen, 9.800 euro) and Dossiq naar 120 gebruikers (Veldhuis, Akkoord en inrichting, 6.400 euro): 58.700 euro open, 24.290 weighted by the stage probabilities. Ticket categories are the apps a client reports on, open to clients in the portal. appConfig makes Team Dienstverlening the CRM group and keeps the setup wizard and the tour out of the way. Days are offsets from the boards' day.",
 	"appConfig": [
 		{
 			"key": "crm_group",
@@ -1036,12 +1036,84 @@
 				"status": "open",
 				"priority": "normal",
 				"probability": 50,
+				"value": 24000,
 				"currency": "EUR",
 				"assignee": "{{cast:noor.uid}}",
 				"stageEnteredAt": "{{datetime:0 10:00}}",
 				"category": "Decidiq",
 				"expectedCloseDate": "{{date:51}}",
 				"description": "Aanvraag van 12 december via het portaal. 40 gebruikers, start februari. Besluitvorming van college en raad, met publicatie naar OpenCatalogi en een koppeling met iBabs."
+			}
+		},
+		{
+			"key": "cd-lead-learniq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Learniq voor 640 medewerkers",
+				"client": "{{object:cd-client-delft.id}}",
+				"contact": "{{object:cd-contact-kees.id}}",
+				"source": "kwartaalgesprek",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Intake",
+				"stageOrder": 2,
+				"status": "open",
+				"priority": "normal",
+				"probability": 30,
+				"value": 18500,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-4 15:30}}",
+				"category": "Learniq",
+				"expectedCloseDate": "{{date:80}}",
+				"description": "Delft wil de e-learning voor alle 640 medewerkers in Learniq, met inloggen via de eigen SSO. Intake op donderdag met Kees en HR."
+			}
+		},
+		{
+			"key": "cd-lead-filinq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Filinq naast OpenCatalogi",
+				"client": "{{object:cd-client-hoekschewaard.id}}",
+				"source": "portal",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Aanvraag ontvangen",
+				"stageOrder": 1,
+				"status": "open",
+				"priority": "normal",
+				"probability": 10,
+				"value": 9800,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-1 09:10}}",
+				"category": "Filinq",
+				"expectedCloseDate": "{{date:110}}",
+				"description": "Aanvraag via het portaal: documenten uit Filinq direct publiceren in OpenCatalogi. Eerst terugbellen om de vraag scherp te krijgen."
+			}
+		},
+		{
+			"key": "cd-lead-dossiq",
+			"register": "pipelinq",
+			"schema": "lead",
+			"data": {
+				"title": "Dossiq naar 120 gebruikers",
+				"client": "{{object:cd-client-veldhuis.id}}",
+				"contact": "{{object:cd-contact-bramkoster.id}}",
+				"source": "contract",
+				"pipeline": "{{object:cd-pipeline-uitbreidingen.id}}",
+				"stage": "Akkoord en inrichting",
+				"stageOrder": 4,
+				"status": "open",
+				"priority": "normal",
+				"probability": 90,
+				"value": 6400,
+				"currency": "EUR",
+				"assignee": "{{cast:noor.uid}}",
+				"stageEnteredAt": "{{datetime:-2 11:00}}",
+				"category": "Dossiq",
+				"expectedCloseDate": "{{date:40}}",
+				"description": "Veldhuis gaat van 40 naar 120 gebruikers in Dossiq. Akkoord is binnen, de inrichting van de nieuwe afdelingen plannen we in januari."
 			}
 		},
 		{
@@ -1734,6 +1806,62 @@
 				"contactId": "{{object:cd-contact-fatima.id}}",
 				"createdBy": "{{cast:noor.uid}}",
 				"description": "Vaste prijs voor implementatie en inrichting, eerst op acceptatie. De app zelf is gratis, beheer en support vallen in SLA Plus."
+			}
+		},
+		{
+			"key": "cd-task-intake-learniq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Intake Learniq met Gemeente Delft",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:6 14:00}}",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-delft.id}}",
+				"leadId": "{{object:cd-lead-learniq.id}}",
+				"contactId": "{{object:cd-contact-kees.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Intake in Talk met Kees en HR: aantallen, SSO en welke cursussen eerst over moeten."
+			}
+		},
+		{
+			"key": "cd-task-terugbellen-filinq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "callbackRequest",
+				"subject": "Hoeksche Waard terugbellen over Filinq",
+				"status": "open",
+				"priority": "normal",
+				"preferredTimeSlot": "Deze week",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-hoekschewaard.id}}",
+				"leadId": "{{object:cd-lead-filinq.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Vraag uit het portaal: kan Filinq naast OpenCatalogi draaien, en hoe publiceren we vanuit Filinq?"
+			}
+		},
+		{
+			"key": "cd-task-inrichting-dossiq",
+			"register": "pipelinq",
+			"schema": "crmTask",
+			"data": {
+				"type": "followUpTask",
+				"subject": "Inrichting Dossiq bij Veldhuis plannen",
+				"status": "open",
+				"priority": "normal",
+				"deadline": "{{datetime:24 12:00}}",
+				"assigneeUserId": "{{cast:noor.uid}}",
+				"assigneeGroupId": "{{cast:dienstverlening.gid}}",
+				"clientId": "{{object:cd-client-veldhuis.id}}",
+				"leadId": "{{object:cd-lead-dossiq.id}}",
+				"contactId": "{{object:cd-contact-bramkoster.id}}",
+				"createdBy": "{{cast:noor.uid}}",
+				"description": "Twee dagen inrichting voor de nieuwe afdelingen, in januari. Bram Koster stemt de data af."
 			}
 		}
 	]

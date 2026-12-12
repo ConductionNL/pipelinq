@@ -6,3 +6,4 @@
 - [x] 1.4 `ConductionExampleSetTest`
 - [x] 1.5 `salesContract` in the pipelinq register, so the set's contracts install
 - [x] 1.6 Installed on a fresh Nextcloud 34 with OpenRegister main: every object written and found
+- [x] 1.7 LpToday's Mijn leads: value on the Decidiq lead, three more open leads for `noor` with their next-step tasks
