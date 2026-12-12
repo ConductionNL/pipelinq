@@ -185,7 +185,6 @@ Work; All tickets shows it in both states.
 - **AND** no unassigned ticket appears
 
 #### Scenario: Picking work up moves it
-@e2e exclude mutates a shared instance — assigning a ticket rewrites demo data other suites read
 
 - **WHEN** an agent assigns themselves an unassigned ticket from `/queue`
 - **THEN** the ticket appears on their `/my-work`

@@ -199,6 +199,35 @@ async function expandCollapsedAncestors(link: Locator): Promise<void> {
 }
 
 /**
+ * Wait for `link` to be in the DOM, opening closed navigation groups one by
+ * one when it is not.
+ *
+ * NcAppNavigationItem in @nextcloud/vue 9 renders a closed group's children
+ * only once the group is opened, so a leaf relocated under Customer Support
+ * (Queue, All tickets, My Work) is not in the DOM at page load at all, and
+ * waiting for it to be attached timed out before expandCollapsedAncestors()
+ * ever ran. Each closed group's own "Open menu" toggle is pressed in turn
+ * until the leaf appears; groups opened that way stay open, as a user's would.
+ */
+async function attachNavEntry(page: Page, link: Locator): Promise<void> {
+	if (await link.waitFor({ state: 'attached', timeout: 3000 }).then(() => true, () => false)) {
+		return
+	}
+	const nav = page.locator('#app-navigation-vue')
+	const closed = nav.getByRole('button', { name: 'Open menu' })
+	const total = await closed.count().catch(() => 0)
+	for (let i = 0; i < total; i++) {
+		const toggle = closed.first()
+		if (!(await toggle.count().catch(() => 0))) break
+		await toggle.click().catch(() => {})
+		if (await link.waitFor({ state: 'attached', timeout: 1500 }).then(() => true, () => false)) {
+			return
+		}
+	}
+	await link.waitFor({ state: 'attached', timeout: 10000 })
+}
+
+/**
  * Locate a sidebar LEAF entry by its MANIFEST PAGE ID and make it reachable.
  *
  * Prefer this over {@link revealNavEntry} in any spec that is not specifically
@@ -229,12 +258,12 @@ export async function revealNavEntryByTestId(
 	const entry = page
 		.locator(`#app-navigation-vue [data-testid="cn-nav-entry-${pageId}"]`)
 		.first()
-	await entry.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, entry)
 	// The testid may sit on the <li> or on the anchor itself depending on the
 	// entry's shape (a group caption carries a button as well as a link), so
 	// resolve to the anchor without assuming which.
 	const link = entry.locator('xpath=descendant-or-self::a[1]').first()
-	await link.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, link)
 	if (!(await link.isVisible().catch(() => false))) {
 		await expandCollapsedAncestors(link)
 		if (!(await link.isVisible().catch(() => false))) {
@@ -282,7 +311,7 @@ export async function revealNavEntry(page: Page, label: string): Promise<Locator
 	//  (a) a standard NcAppNavigation GROUP — the leaf sits inside a
 	//      `li.app-navigation-entry--collapsible`; OR
 	//  (b) the NcAppNavigationSettings foldout — see openSettingsFoldout().
-	await link.waitFor({ state: 'attached', timeout: 10000 })
+	await attachNavEntry(page, link)
 	if (!(await link.isVisible().catch(() => false))) {
 		await expandCollapsedAncestors(link)
 		if (!(await link.isVisible().catch(() => false))) {
