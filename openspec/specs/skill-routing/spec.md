@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend routing engine — skill matching and advisory routing logic are PHP service operations; covered by PHPUnit
-
 Skill-based routing enables intelligent work distribution by matching requests to agents based on their expertise areas. Skills are defined by admins, assigned to agents via profiles, and matched against request categories to generate advisory routing suggestions. The system is advisory-only (no auto-assignment) to maintain human accountability.
 
 **Standards**: Schema.org (`DefinedTerm` for skills, `Person` for agent profiles)
@@ -153,6 +151,7 @@ The system SHALL calculate an agent's current workload as the count of open item
 The system SHALL create default skills during the repair step to provide an out-of-box experience for Dutch government (KCC) use cases.
 
 #### Scenario: Default skills created on install
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 - **WHEN** the Pipelinq repair step runs and no skills exist
 - **THEN** the system SHALL create the following default skills:
   - "Algemene Dienstverlening" with categories ["algemeen"]

@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude draft/unbuilt spec — embeddable intake forms not yet implemented; no UI surface to test
-
 Provide embeddable HTML forms for external websites that create contacts and leads in Pipelinq upon submission. Forms are customizable in styling, support spam protection, and can be embedded via iframe or JavaScript snippet on any website.
 
 ## Context
@@ -120,6 +118,7 @@ Public forms MUST include multiple layers of spam protection.
 **Feature tier**: MVP
 
 #### Scenario: Honeypot field
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 - GIVEN a published form
 - THEN a hidden honeypot field MUST be included (hidden via CSS, not `type="hidden"`)
 - AND the honeypot field MUST have a realistic name (e.g., "website" or "company_url")
@@ -127,12 +126,14 @@ Public forms MUST include multiple layers of spam protection.
 - AND discarded submissions MUST be logged for monitoring
 
 #### Scenario: Time-based bot detection
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 - GIVEN a published form
 - THEN a hidden timestamp field MUST record when the form was loaded
 - AND submissions completed in less than 3 seconds MUST be flagged as suspicious
 - AND flagged submissions MUST be logged but still processed (soft detection, not rejection)
 
 #### Scenario: Rate limiting per IP
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a public form endpoint
 - WHEN more than 10 submissions arrive from the same IP within 5 minutes
 - THEN subsequent submissions MUST be rejected with HTTP 429 (Too Many Requests)
@@ -170,6 +171,7 @@ The system MUST provide public (non-authenticated) API routes for form rendering
 - AND the response MUST include appropriate security headers (X-Frame-Options: ALLOWALL for embedding, CSP with form-action self)
 
 #### Scenario: Public form submission endpoint
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a published form with slug "contact-formulier"
 - WHEN a POST request is made to `/apps/pipelinq/public/forms/contact-formulier/submit`
 - THEN the endpoint MUST accept multipart/form-data (for file uploads) or application/json
@@ -201,6 +203,7 @@ The system MUST provide public (non-authenticated) API routes for form rendering
 Pipelinq SHALL NOT ship an in-app form builder or store form responses. Form authoring and responses SHALL live in the app that builds the form: Nextcloud Forms through the OpenRegister forms leaf (`integration-forms`), or the fleet form (buildiq-authored, portaliq-hosted). A response SHALL reach pipelinq only as the destination object a checked binding creates. Survey responses are their own destination (see `customer-satisfaction`), not a response store of this capability.
 
 #### Scenario: Bespoke form builder and schemas are removed
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 - **GIVEN** the migrate-forms-to-forms-leaf change is applied
 - **THEN** `src/views/forms/FormBuilder.vue`, the `CnFormBuilder` usage, and the public-submit controller and route of the builder SHALL be removed
 - **AND** the `intakeForm` and `intakeSubmission` schemas SHALL be retired

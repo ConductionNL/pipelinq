@@ -10,8 +10,6 @@ status: in-progress
 
 Measured state (28 Nov 2026, change product-service-catalogue-public): built are the catalogue fields on `product` (a service is a product of `type: service`), the publication window with the anonymous read of a published, current service through OpenRegister, the Catalogue card and Published from column on the product pages, and the UPL list import (REQ-PSC-001). Not built: a separate `pdc` register, multilingual content, SLA definitions, zaaktype links, versioning, bundling, analytics and the IPDC taxonomy below.
 
-@e2e exclude backend API spec — PDC public read-only API, UPL conformance, and zaaktype linking are backend/API concerns; covered by Newman and PHPUnit
-
 Implement a government product and service catalog (PDC - Producten- en Dienstencatalogus) as a core Pipelinq capability for CRM-driven citizen service delivery, conforming to the Uniforme Productnamenlijst (UPL) and Single Digital Gateway (SDG) standards. The PDC integrates with Pipelinq's existing product entities and CRM workflows, enabling KCC (Klant Contact Centrum) agents to look up products during citizen interactions, link products to contact moments, and initiate service requests. Products MUST support structured content blocks, publication lifecycle, target audience classification, pricing, multilingual content for cross-border EU access, zaaktype linking, versioning, bundling, and analytics. The catalog MUST expose a public read-only API for integration with municipal websites, citizen portals, and the SDG Your Europe portal.
 
 **Source**: Gap identified in cross-platform analysis; mandated standard for Dutch municipalities. IPDC (Interbestuurlijke Producten- en Dienstencatalogus) is the national reference catalog; municipalities maintain local PDC instances that reference IPDC entries and extend them with local pricing, procedures, and channel information.
@@ -90,6 +88,7 @@ Products MUST be classifiable by SDG doelgroep (target audience) for EU cross-bo
 - **AND** the product MUST appear in the SDG feed under that life event category
 
 #### Scenario: SDG feed generation
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** 25 published products with SDG doelgroep classifications
 - **WHEN** the scheduled `SdgFeedExportJob` (QueuedJob) runs
 - **THEN** the job MUST generate a JSON feed conforming to the SDG information exchange format
@@ -113,6 +112,7 @@ Product information MUST be organized in structured content blocks for consisten
 - **AND** the standard block types MUST include at minimum: `beschrijving`, `procedure`, `kosten`, `voorwaarden`, `termijn`, `contact`, `aanvraag`, `bijzonderheden`, `bezwaar`
 
 #### Scenario: Content block ordering
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product with 6 content blocks
 - **WHEN** the admin reorders blocks by setting `volgorde` (integer) on each block
 - **THEN** the public API MUST return content blocks sorted by `volgorde` ascending
@@ -130,6 +130,7 @@ Products MUST have a publication state controlling visibility in the public cata
 - **AND** the status transition MUST be recorded in the audit trail with action `publicatie`
 
 #### Scenario: Depublish a product with redirect
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a published product `Paspoort aanvragen` accessible at `/api/pdc/products/{uuid}`
 - **WHEN** the admin sets `publicatieStatus` to `gearchiveerd`
 - **THEN** the product MUST be removed from the public listing API
@@ -137,6 +138,7 @@ Products MUST have a publication state controlling visibility in the public cata
 - **AND** the product MUST remain accessible to authenticated admin users with status indicator `gearchiveerd`
 
 #### Scenario: Scheduled depublication
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 - **GIVEN** a published product with `depublicatieDatum` of `2026-12-31`
 - **WHEN** the `PublicationLifecycleJob` (TimedJob, runs hourly) executes after `2026-12-31`
 - **THEN** the product `publicatieStatus` MUST be automatically set to `gearchiveerd`
@@ -201,6 +203,7 @@ Product content MUST support at minimum Dutch (nl) and English (en) for SDG cros
 - **AND** the base (Dutch) content MUST also be stored in the top-level product properties
 
 #### Scenario: Content negotiation via Accept-Language header
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a published product with Dutch and English translations
 - **WHEN** an unauthenticated client requests `GET /api/pdc/products/{uuid}` with `Accept-Language: en`
 - **THEN** the API MUST return the English translation of `publicNaam`, `samenvatting`, and `contentBlokken`
@@ -226,18 +229,21 @@ The public API is OpenRegister's object API on the `product` schema of the pipel
 - **AND** the response MUST include pagination headers: `X-Total-Count: 120`, `X-Page: 1`, `X-Limit: 30` per ADR-002
 
 #### Scenario: Public product detail
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a published product `Paspoort aanvragen` with UUID `abc-123`
 - **WHEN** an unauthenticated client requests `GET /api/pdc/products/abc-123`
 - **THEN** the response MUST include the full product with all content blocks, tariffs, channels, and application links
 - **AND** concept and archived products MUST return HTTP 404 for unauthenticated requests
 
 #### Scenario: Filter products by theme and audience
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** 120 published products across 8 themes
 - **WHEN** a client requests `GET /api/pdc/products?thema=Identiteit&doelgroepen[]=burger`
 - **THEN** only products matching both filters MUST be returned
 - **AND** faceted counts MUST be available via `GET /api/pdc/products?_facets[]=thema&_facets[]=doelgroepen` returning category counts
 
 #### Scenario: Full-text search across product content
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** 120 published products
 - **WHEN** a client requests `GET /api/pdc/products?_search=rijbewijs`
 - **THEN** the search MUST match against `publicNaam`, `samenvatting`, `trefwoorden`, and content block `inhoud` fields
@@ -248,6 +254,7 @@ The public API is OpenRegister's object API on the `product` schema of the pipel
 Products MUST declare through which channels they can be accessed or requested by citizens. Channels include online (webformulier), physical (balie/loket), telephone, email, and post. Each channel MAY have its own application link and availability hours.
 
 #### Scenario: Product available via multiple channels
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Paspoort aanvragen`
 - **WHEN** the admin configures channels:
   - `{ "kanaal": "balie", "locatie": "Stadskantoor", "beschikbaar": true, "afspraakNodig": true, "afspraakUrl": "https://gemeente.nl/afspraak" }`
@@ -257,6 +264,7 @@ Products MUST declare through which channels they can be accessed or requested b
 - **AND** the public API MUST return channel information with the product detail
 
 #### Scenario: Channel temporarily unavailable
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product with an online channel
 - **WHEN** the admin sets `beschikbaar` to `false` with `melding`: `Tijdelijk niet beschikbaar wegens onderhoud`
 - **THEN** the public API MUST include the channel with `beschikbaar: false` and the maintenance message
@@ -267,6 +275,7 @@ Products MUST declare through which channels they can be accessed or requested b
 Products MUST include service level parameters that inform citizens about expected processing times and quality commitments. SLA definitions follow the IPDC `doorlooptijd` pattern.
 
 #### Scenario: Product with processing time SLA
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Omgevingsvergunning`
 - **WHEN** the admin sets `slaDefinitie`:
   - `{ "doorlooptijdDagen": 56, "wettelijkeTermijnDagen": 56, "type": "regulier" }`
@@ -309,6 +318,7 @@ Product content changes MUST be tracked with version numbers, enabling rollback 
 - **AND** the audit trail entry MUST record the specific field changes: `{"tarieven[0].bedrag": {"old": 75.80, "new": 79.50}}`
 
 #### Scenario: Rollback to previous product version
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Paspoort aanvragen` at `productVersie` `2.2` with an error in the pricing
 - **WHEN** the admin reverts to version `2.1` via `POST /api/objects/{register}/{schema}/{id}/revert?version=2.1`
 - **THEN** the product content MUST be restored to the version `2.1` state
@@ -328,6 +338,7 @@ Some government services are delivered as a bundle of related products (e.g., "V
 - **AND** the public API MUST return the bundle with expanded sub-product summaries (name + samenvatting)
 
 #### Scenario: Bundle does not duplicate sub-product content
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a bundle product `Verhuizen` referencing 3 sub-products
 - **WHEN** the sub-product `Adreswijziging` updates its pricing
 - **THEN** the bundle MUST reflect the updated pricing when the sub-product is expanded in the API response
@@ -350,6 +361,7 @@ The catalog MUST track product view counts and search frequency to surface popul
 - **AND** products with zero views MUST be flagged for review (potential content or discoverability issues)
 
 #### Scenario: Search analytics for content gaps
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** search queries against the PDC public API
 - **WHEN** a search term `hondenbelasting` returns zero results 50 times in one month
 - **THEN** the system MUST log the zero-result search term with frequency
@@ -360,6 +372,7 @@ The catalog MUST track product view counts and search frequency to surface popul
 Products MUST be classifiable using the IPDC thema taxonomy and the gemeentelijke taakvelden taxonomy. Categorization enables faceted navigation in citizen portals and KCC werkplek.
 
 #### Scenario: Assign IPDC theme to product
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Gehandicaptenparkeerkaart`
 - **WHEN** the admin sets `thema`: `Zorg en gezondheid`
 - **AND** `taakveld`: `6.6 Maatwerkvoorzieningen (WMO)` (BBV taakveld)
@@ -377,6 +390,7 @@ Products MUST be classifiable using the IPDC thema taxonomy and the gemeentelijk
 Products MUST include one or more links to application forms or initiation points, keyed by channel. Links MUST support both internal (Nextcloud-hosted forms) and external URLs.
 
 #### Scenario: Product with online application link
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Paspoort aanvragen` with online channel
 - **WHEN** the admin configures:
   - `aanvraagLinks`: `[{ "kanaal": "online", "url": "https://gemeente.nl/formulieren/paspoort", "label": "Direct aanvragen", "extern": true }]`
@@ -384,6 +398,7 @@ Products MUST include one or more links to application forms or initiation point
 - **AND** the link MUST open in a new window indicator (`extern: true`)
 
 #### Scenario: Product with appointment booking link
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** a product `Paspoort aanvragen` that requires a physical visit
 - **WHEN** the admin configures:
   - `aanvraagLinks`: `[{ "kanaal": "balie", "url": "https://gemeente.nl/afspraak-maken?product=paspoort", "label": "Afspraak maken", "extern": true }]`
@@ -412,6 +427,7 @@ The UPL (Uniforme Productnamenlijst) maintained by VNG/Logius MUST be importable
 A service in the catalogue SHALL be a `product` object with `type: service`, not a separate schema. The `product` schema SHALL carry, additively: `audience` (SDG target groups), `uplReference` (URI from the UPL list), `tariffs` (a table of rows with label, amount and conditions), `publishFrom` and `publishUntil`, `summary`, `contentBlocks`, `applyUrl` and `channels`. A service SHALL be readable without login exactly when it is published in OpenRegister and the current date lies between `publishFrom` and `publishUntil` (or `publishUntil` is empty); otherwise an anonymous read SHALL return 404. The public read SHALL use OpenRegister's public object API with its filters, search, facets and pagination; pipelinq SHALL NOT add a controller that re-serves the objects.
 
 #### Scenario: A published service is public
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the service "Passport application" with `publishFrom` yesterday, published, with two tariff rows
 - WHEN an anonymous client reads the published products of type service through OpenRegister's public API
 - THEN "Passport application" is returned with its summary, audience, UPL reference and both tariff rows

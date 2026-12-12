@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend integration — vCard sync via Nextcloud IManager is a PHP service; covered by PHPUnit
-
 Sync Pipelinq clients and contacts with Nextcloud Contacts via IManager to eliminate duplicate data entry and keep address books current.
 
 Contact **matching and scoring** (deciding whether an incoming vCard already corresponds to an existing Pipelinq client/contact, and how confident that correspondence is) is delegated to OpenRegister's `contacts-actions` integration provider (`ContactMatchingService`), registered through OpenRegister's `pluggable-integration-registry`. Pipelinq MUST NOT carry its own bespoke matching/scoring algorithm; it consumes the provider's output and applies the resulting link. The write-back, import field-mapping, and addressbook-targeting concerns described below remain Pipelinq's responsibility — only the matching/scoring decision is provider-owned.
@@ -432,6 +430,7 @@ When a Nextcloud contact's `EMAIL`/`TEL` properties carry `TYPE` information (th
 On upgrade, every existing `client` and `contact` object whose `emails[]`/`phones[]` array is missing or empty SHALL have that array seeded from its legacy scalar `email`/`phone` field, as a single entry with `kind: "work"`, `primary: true` and `verified: false`. A record whose array is already non-empty SHALL NOT be modified. The backfill SHALL be idempotent: running it again SHALL make no further change.
 
 #### Scenario: A legacy record gets its arrays seeded
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** a client with `email: "info@acme.example"` and no `emails` property
 - **WHEN** the backfill repair step runs

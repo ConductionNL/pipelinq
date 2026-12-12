@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend integration — notes use Nextcloud ICommentsManager; entity detail tabs unbuilt as standalone UI surface; covered by PHPUnit
-
 Add internal notes/comments to all Pipelinq entities (clients, contacts, leads, requests) using Nextcloud's ICommentsManager, enabling team collaboration and context tracking. Notes serve as the primary collaboration mechanism for CRM users, supporting categorized note types, rich text, @mentions, attachments, and privacy controls to match the workflows of government KCC and commercial sales teams.
 
 **Standards**: Nextcloud Comments API (`OCP\Comments\ICommentsManager`), Nextcloud Activity API, Nextcloud Notifications API, OpenRegister Object Interactions pattern
@@ -52,6 +50,7 @@ Users MUST be able to create, view, and delete notes on any Pipelinq entity (cli
 - **AND** the notes input MUST still be available for creating the first note
 
 #### Scenario: Notes on all four entity types
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** the `EntityNotes` Vue component receives an `objectType` prop
 - **THEN** it MUST work with `pipelinq_client`, `pipelinq_contact`, `pipelinq_lead`, and `pipelinq_request`
 - **AND** the backend `NotesService::VALID_TYPES` constant MUST include all four types
@@ -170,6 +169,7 @@ Notes MUST be displayed in a timeline format that provides clear chronological c
 - **AND** the current user's own notes MUST show a delete button (tertiary NcButton)
 
 #### Scenario: Note list performance with many notes
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - **GIVEN** an entity has more than 50 notes
 - **WHEN** the notes are loaded
 - **THEN** the API MUST return at most 200 notes (the current `limit` parameter)
@@ -355,12 +355,14 @@ The notes system MUST use Nextcloud's `ICommentsManager` as its storage backend,
 - **AND** the `NotesController` MUST validate the object type against `NotesService::VALID_TYPES` before any operation
 
 #### Scenario: Comment cleanup on entity deletion
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 - **GIVEN** an entity with associated notes is deleted
 - **WHEN** the deletion is processed
 - **THEN** all comments MUST be removed via `ICommentsManager::deleteCommentsAtObject($objectType, $objectId)`
 - **AND** orphaned comments MUST NOT remain in the database
 
 #### Scenario: Backend cleanup hook via OpenRegister event
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 - **GIVEN** an entity is deleted via the OpenRegister ObjectService (not via the frontend)
 - **WHEN** the `ObjectDeletedEvent` is dispatched
 - **THEN** an event listener MUST call `NotesService::deleteAllNotes()` for the deleted entity

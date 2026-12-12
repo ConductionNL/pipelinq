@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend delta spec — complaint schema and SLA logic are OR-object CRUD and PHP service; covered by PHPUnit
-
 Add complaint registration and tracking to Pipelinq, enabling KCC agents and CRM users to register, categorize, follow up on, and resolve customer complaints. Complaints are linked to contacts and organizations with SLA-based deadline tracking and full audit trail.
 
 **Main spec ref**: [client-management/spec.md](../../../../specs/client-management/spec.md)
@@ -22,6 +20,7 @@ Add complaint registration and tracking to Pipelinq, enabling KCC agents and CRM
 The system MUST define a `complaint` schema in the Pipelinq register configuration with all required fields for complaint registration.
 
 #### Scenario: Schema includes all required properties
+@e2e exclude pure data rule: a register/schema invariant that no page renders
 
 - GIVEN the Pipelinq register configuration
 - WHEN the complaint schema is loaded
@@ -204,6 +203,7 @@ MUST NOT mutate the complaint's deadline or status.
 **Feature tier**: V1
 
 #### Scenario: Job warns on overdue open complaints
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN register and complaint_schema are configured
 - AND an open complaint (status `new` or `in_progress`) has a `slaDeadline` in the past
@@ -212,6 +212,7 @@ MUST NOT mutate the complaint's deadline or status.
 - AND it MUST NOT log a warning for complaints whose status is `resolved` or `rejected`
 
 #### Scenario: Job skips when not configured
+@e2e exclude background job: runs from Nextcloud cron, not from a page; no browser surface
 
 - GIVEN register or complaint_schema is empty
 - WHEN the timed SLA sweep job runs

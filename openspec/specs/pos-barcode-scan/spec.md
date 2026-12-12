@@ -21,8 +21,6 @@ status: done
 
 Define the requirements for barcode input capture and product lookup in the pipelinq POS context. This spec covers HID keyboard-wedge detection, BarcodeDetector API camera scanning, product resolution (including variant-level), and error handling. The implementation provides a composable scanning layer (`useBarcodeScanner`, `useBarcodeProductLookup`) and a unified `BarcodeScanner.vue` component.
 
-@e2e exclude HID/camera scanning, composable scan logic, and server-authoritative barcode resolution have no deterministic Playwright surface (require physical scanner hardware, camera/BarcodeDetector device APIs, and a seeded product+variant fixture); covered by Vitest component tests and PHPUnit/Newman.
-
 ## Implementation notes (as built)
 
 - The unified scanner is wired into **`src/views/products/ProductBarcodeSearch.vue`** — the design referenced `ProductList.vue`, which does not exist in this app. Scenarios written against `ProductList.vue` apply to `ProductBarcodeSearch.vue`.
@@ -65,6 +63,7 @@ The `useBarcodeScanner` composable MUST detect input from USB/Bluetooth HID keyb
 - AND a subsequent new sequence starts fresh
 
 #### Scenario: Composable cleaned up on unmount
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN `useBarcodeScanner` is used in a component that is subsequently unmounted
 - THEN the global `keydown` event listener MUST be removed
@@ -77,6 +76,7 @@ The `useBarcodeScanner` composable MUST detect input from USB/Bluetooth HID keyb
 When `BarcodeDetector` is available in the browser, `useBarcodeScanner` MUST support opening a camera stream and resolving barcodes using `BarcodeDetector.detect()`.
 
 #### Scenario: Camera scan resolves EAN-13
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN `BarcodeDetector` is available (`'BarcodeDetector' in window` is true)
 - AND the user clicks the camera button in `BarcodeScanner.vue`
@@ -91,6 +91,7 @@ When `BarcodeDetector` is available in the browser, `useBarcodeScanner` MUST sup
 - THEN `useBarcodeScanner` MUST emit `scan("012345678905")`
 
 #### Scenario: Camera closes after scan
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN camera mode is active
 - WHEN a barcode is detected and `scan` is emitted
@@ -98,6 +99,7 @@ When `BarcodeDetector` is available in the browser, `useBarcodeScanner` MUST sup
 - AND the `<video>` stream MUST be stopped (`stream.getTracks().forEach(t => t.stop())`)
 
 #### Scenario: Camera closes on manual dismiss
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN camera mode is active with the overlay visible
 - WHEN the user clicks the "Camera sluiten" button or presses Escape
@@ -111,6 +113,7 @@ When `BarcodeDetector` is available in the browser, `useBarcodeScanner` MUST sup
 When `BarcodeDetector` is not supported by the browser, `BarcodeScanner.vue` MUST degrade gracefully to HID-only mode without errors.
 
 #### Scenario: Camera button hidden when BarcodeDetector unavailable
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN the browser does not support `BarcodeDetector` (`'BarcodeDetector' in window` is false)
 - WHEN `BarcodeScanner.vue` is rendered
@@ -118,6 +121,7 @@ When `BarcodeDetector` is not supported by the browser, `BarcodeScanner.vue` MUS
 - AND the HID text input MUST be visible and functional
 
 #### Scenario: No JavaScript error thrown
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN `BarcodeDetector` is not in `window`
 - WHEN `useBarcodeScanner` initializes
@@ -211,6 +215,7 @@ When `BarcodeScanner.vue` is integrated into `ProductBarcodeSearch.vue`, the vie
 - AND no error message MUST be displayed
 
 #### Scenario: Not-found shows Dutch error
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN a scan returns `{ status: 'not_found' }` (or `{ status: 'invalid' }`)
 - THEN the view MUST display `t('pipelinq', 'No product found for barcode {barcode}', { barcode })`
@@ -218,11 +223,13 @@ When `BarcodeScanner.vue` is integrated into `ProductBarcodeSearch.vue`, the vie
 - AND it MUST be dismissed automatically after 5 seconds or on the next scan
 
 #### Scenario: Ambiguous match shows Dutch error
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN a scan returns `{ status: 'ambiguous' }`
 - THEN the view MUST display `t('pipelinq', 'Multiple products found for barcode {barcode}', { barcode })`
 
 #### Scenario: Loading state shown during lookup
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a scan event is received
 - WHEN `useBarcodeProductLookup` is awaiting a server response
@@ -230,6 +237,7 @@ When `BarcodeScanner.vue` is integrated into `ProductBarcodeSearch.vue`, the vie
 - AND the HID text input MUST be disabled during the lookup to prevent double-scans
 
 #### Scenario: i18n keys present in both locale files
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN `l10n/en.json` and `l10n/nl.json`
 - THEN both files MUST contain all 8 translation keys defined in `design.md`

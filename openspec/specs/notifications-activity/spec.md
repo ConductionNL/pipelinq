@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend notification engine — dispatch logic and OR activity stream events are PHP services; covered by PHPUnit
-
 Deliver real-time notifications and a team-visible activity timeline for CRM events so users stay informed about leads, requests, and collaboration actions. This spec covers the notification dispatch logic, activity stream integration, per-category user preferences, notification rendering, and CRM-specific event types including SLA breach warnings, deal won celebrations, and quote lifecycle events.
 
 **Feature tier:** V1 (core notifications), Enterprise (SLA, advanced events)
@@ -294,12 +292,14 @@ The system MUST track notification effectiveness metrics.
 - AND the data SHOULD be available for admin review
 
 #### Scenario: Response time tracking
+@e2e exclude timing property: a response-time budget a page test cannot measure reliably
 - GIVEN a notification is sent for a lead assignment
 - WHEN the assignee first opens the lead after receiving the notification
 - THEN the system SHOULD record the response time
 - AND average response times SHOULD be available in the analytics view
 
 #### Scenario: Notification volume monitoring
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the Prometheus metrics endpoint at `lib/Controller/MetricsController.php`
 - THEN CRM notification counts SHOULD be exposed as metrics
 - AND the metrics SHOULD be broken down by: subject type, delivery channel, and outcome (sent, suppressed by user settings)
@@ -436,6 +436,7 @@ transactional email templates beyond the OR `email` channel's subject-as-body.
 - AND no imperative `NotificationService` method MUST be added for it
 
 #### Scenario: Assignee / stage / status notifications stay imperative
+@e2e exclude in-process event listener: fires inside a PHP request with no screen of its own
 
 - GIVEN the directed "to you" notifications dispatched by `ObjectEventHandlerService` via `NotificationService`
 - WHEN evaluated against the OR notification contract
@@ -561,6 +562,7 @@ Each watchers block SHALL be spelled `{"watchers": true}`, a boolean with no
 on import.
 
 #### Scenario: The register imports without a partial import
+@e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - GIVEN a Nextcloud instance with OpenRegister on a version that includes object watchers
 - WHEN pipelinq's register is imported after an upgrade
