@@ -555,12 +555,13 @@ class DemoSeedServiceTest extends TestCase {
 		self::assertCount(2, $contracts);
 
 		// Every booking points at a seeded client, service and resource, with
-		// the seed-file keys gone, and falls in the week the seed runs.
+		// the seed-file keys gone, and falls in the week the seed fills: the
+		// current week on a weekday, the coming one on a Saturday or Sunday.
 		$uuidsOf = static fn (string $schema): array => array_column(
 			array_filter($savedPayloads, static fn (array $p): bool => $p['schema'] === $schema),
 			'uuid'
 		);
-		$monday = (new \DateTimeImmutable('monday this week'))->setTime(0, 0);
+		$monday = (new DemoSeedValues())->weekMonday(today: new \DateTimeImmutable());
 		$bookings = array_filter($savedPayloads, static fn (array $p): bool => $p['schema'] === '32');
 		self::assertCount(24, $bookings);
 		foreach ($bookings as $booking) {
