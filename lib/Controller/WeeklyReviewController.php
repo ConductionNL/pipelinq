@@ -89,7 +89,7 @@ class WeeklyReviewController extends Controller {
 	 *
 	 * @param string $weekStarting The Monday, `YYYY-MM-DD`. Empty means last week.
 	 *
-	 * @return JSONResponse The stored review.
+	 * @return JSONResponse The stored review, or 400 when the week is not a date.
 	 *
 	 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 	 */
@@ -100,6 +100,11 @@ class WeeklyReviewController extends Controller {
 			return $denied;
 		}
 
+		// A week that is not a date would silently become this week's review.
+		if ($this->isDateOrEmpty(day: $weekStarting) === false) {
+			return new JSONResponse(['error' => 'weekStarting must be a date (YYYY-MM-DD)'], Http::STATUS_BAD_REQUEST);
+		}
+
 		$review = $this->reviews->generate(weekStarting: $weekStarting);
 		if ($review === null) {
 			return new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
@@ -107,4 +112,24 @@ class WeeklyReviewController extends Controller {
 
 		return new JSONResponse($review);
 	}//end generate()
+
+	/**
+	 * Whether a requested week is empty (last week) or a real calendar date.
+	 *
+	 * @param string $day The requested day.
+	 *
+	 * @return bool True when it is empty or a `YYYY-MM-DD` date.
+	 */
+	private function isDateOrEmpty(string $day): bool {
+		$day = trim($day);
+		if ($day === '') {
+			return true;
+		}
+
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $parts) !== 1) {
+			return false;
+		}
+
+		return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+	}//end isDateOrEmpty()
 }//end class

@@ -134,6 +134,20 @@ class WeeklyReviewControllerTest extends TestCase {
 	}//end testGenerateAnswersTheStoredReview()
 
 	/**
+	 * A week that is not a calendar date is refused, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testGenerateRefusesAWeekThatIsNotADate(): void {
+		$this->reviews->expects($this->never())->method('generate');
+
+		foreach (['bogus', '2026-02-30', '24-08-2026', 'next monday'] as $week) {
+			$response = $this->controller()->generate($week);
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus(), $week);
+		}
+	}//end testGenerateRefusesAWeekThatIsNotADate()
+
+	/**
 	 * The review carries campaign and customer numbers, so it takes the same
 	 * privilege check the campaign report takes.
 	 *
