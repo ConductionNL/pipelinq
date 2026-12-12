@@ -28,12 +28,12 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Middleware;
 
-use Exception;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\ParameterOutOfRangeException;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
+use Throwable;
 
 /**
  * Turns the dispatcher's out-of-range parameter into a 400 JSON answer.
@@ -47,15 +47,15 @@ class ParameterRangeMiddleware extends Middleware {
 	 *
 	 * @param mixed     $controller The controller.
 	 * @param string    $methodName The method.
-	 * @param Exception $exception  What was thrown.
+	 * @param Throwable $exception  What was thrown (Throwable: newer OCP declares it, and it accepts NC34's Exception).
 	 *
 	 * @return Response The 400 answer.
 	 *
-	 * @throws Exception Any exception that is not an out-of-range parameter.
+	 * @throws Throwable Anything that is not an out-of-range parameter.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
 	 */
-	public function afterException($controller, $methodName, Exception $exception): Response {
+	public function afterException($controller, $methodName, Throwable $exception): Response {
 		if ($exception instanceof ParameterOutOfRangeException === false) {
 			throw $exception;
 		}
