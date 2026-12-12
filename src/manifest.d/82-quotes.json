@@ -1,4 +1,13 @@
 {
+	"menu": [
+		{
+			"id": "Quotes",
+			"label": "Quotes",
+			"icon": "FileDocumentEditOutline",
+			"route": "Quotes",
+			"order": 42
+		}
+	],
 	"pages": [
 		{
 			"id": "Quotes",
@@ -30,6 +39,22 @@
 						"labelField": "name"
 					},
 					{
+						"key": "subtotal",
+						"label": "Subtotal",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 2
+						}
+					},
+					{
+						"key": "total",
+						"label": "Total",
+						"formatter": "objectCurrency",
+						"formatterOptions": {
+							"decimals": 2
+						}
+					},
+					{
 						"key": "status",
 						"label": "Status",
 						"widget": "badge",
@@ -45,12 +70,8 @@
 						}
 					},
 					{
-						"key": "total",
-						"label": "Total",
-						"formatter": "objectCurrency",
-						"formatterOptions": {
-							"decimals": 2
-						}
+						"key": "sentAt",
+						"label": "Sent on"
 					},
 					{
 						"key": "expiresAt",
@@ -82,6 +103,20 @@
 						"label": "Accepted",
 						"filter": {
 							"status": "accepted"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Rejected",
+						"filter": {
+							"status": "rejected"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Expired",
+						"filter": {
+							"status": "expired"
 						},
 						"showCount": true
 					}
