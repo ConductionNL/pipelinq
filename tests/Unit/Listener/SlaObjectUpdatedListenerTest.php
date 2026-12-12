@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -308,9 +309,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectCreatedListener(
-			$engine,
 			$this->schemaMap(),
-			$this->container(),
+			new ServiceMapContainer(services: [SlaEngineServiceInterface::class => $engine], fallback: $this->container()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),

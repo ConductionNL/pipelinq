@@ -46,6 +46,9 @@ namespace OCA\Pipelinq\Tests\Integration;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
+use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
+use OCA\Pipelinq\Tests\Unit\Listener\ServiceMapContainer;
 use OCA\Pipelinq\Event\ExpenseApprovedEvent;
 use OCA\Pipelinq\Listener\ExpenseApprovalListener;
 use OCA\Pipelinq\Service\ApSyncNotifier;
@@ -371,10 +374,14 @@ class ExpenseApSyncTest extends TestCase {
 
 		return new ExpenseApprovalListener(
 			schemaMapService: $schemaMap,
-			apService: $apService,
-			notifier: ($notifier ?? $this->createMock(ApSyncNotifier::class)),
 			eventDispatcher: $dispatcher,
-			container: $container,
+			container: new ServiceMapContainer(
+				services: [
+					ShillinqApServiceInterface::class => $apService,
+					ApSyncNotifierInterface::class => ($notifier ?? $this->createMock(ApSyncNotifier::class)),
+				],
+				fallback: $container
+			),
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $logger,
