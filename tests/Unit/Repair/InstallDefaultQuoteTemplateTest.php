@@ -40,6 +40,7 @@ use RuntimeException;
  * whether they ran as the system (RBAC off), as a repair step has no user.
  *
  * @covers \OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate
+ * @uses \OCA\Pipelinq\Support\FleetAppId
  */
 class InstallDefaultQuoteTemplateTest extends TestCase {
 

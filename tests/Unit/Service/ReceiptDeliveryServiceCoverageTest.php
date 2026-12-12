@@ -60,6 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Pipelinq\AppInfo\OpenRegisterAutoloader
  * @uses   \OCA\Pipelinq\Service\ReceiptAction
  * @uses   \OCA\Pipelinq\Service\ReceiptLayout
+ * @uses   \OCA\Pipelinq\Service\Quote\QuoteDocumentData
  */
 class ReceiptDeliveryServiceCoverageTest extends TestCase {
 
