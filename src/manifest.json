@@ -6640,7 +6640,7 @@
 						"title": "Stages",
 						"showTitle": false,
 						"icon": "ChevronDoubleRight",
-						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`. A side exit (`offPath`, the lost stage) is left off unless the lead is in it: board PqLead's strip ends at Gewonnen.",
+						"_note": "The board's stage strip at the top of the Overview tab: the stages of the lead's own pipeline, read from the pipeline record, with the current one from `stage`. A side exit (`offPath`, the lost stage) is left off unless the lead is in it: board PqLead's strip ends at Gewonnen. A click writes `stage` (`transition.kind: field`); the lead's lifecycle is on `status`, whose moves never match a stage name, so the lifecycle kind left every stage disabled. LeadStageStatusListener sets `status` from the stage landed on: won, lost, or open again (lead-management 33-36).",
 						"content": {
 							"currentField": "stage",
 							"stagesEndpoint": {
@@ -6653,7 +6653,7 @@
 								"offPathField": "offPath"
 							},
 							"transition": {
-								"kind": "lifecycle"
+								"kind": "field"
 							},
 							"variant": "bars"
 						}
@@ -7572,9 +7572,73 @@
 							"field": "@self.frozen",
 							"op": "notEmpty"
 						}
+					},
+					{
+						"id": "reopen",
+						"type": "api-call",
+						"label": "Reopen",
+						"icon": "Restore",
+						"method": "POST",
+						"url": "/apps/openregister/api/objects/@objectId/transition",
+						"payload": {
+							"action": "reopen"
+						},
+						"confirm": true,
+						"confirmTitle": "Reopen this lead?",
+						"confirmMessage": "The lead is open again and counts in the open pipeline.",
+						"successMessage": "Lead reopened.",
+						"errorMessage": "Could not reopen this lead.",
+						"visibleWhen": {
+							"field": "status",
+							"op": "in",
+							"value": [
+								"won",
+								"lost"
+							]
+						}
+					},
+					{
+						"id": "delete-lead",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/lead/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete this lead?",
+						"confirmMessage": "The lead is deleted. This cannot be undone here.",
+						"confirmLabel": "Delete",
+						"successMessage": "Lead deleted.",
+						"errorMessage": "Could not delete this lead.",
+						"onSuccessRoute": "Leads",
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "won"
+						}
+					},
+					{
+						"id": "delete-won-lead",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/lead/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete this lead?",
+						"confirmMessage": "This lead is marked as Won. Are you sure you want to delete it?",
+						"confirmLabel": "Delete",
+						"successMessage": "Lead deleted.",
+						"errorMessage": "Could not delete this lead.",
+						"onSuccessRoute": "Leads",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "won"
+						}
 					}
 				],
-				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged.",
+				"_quickActionsNote": "Board PqLead (design-system main, 7 Dec): Log contact, Close as won and Close as lost on the header, then Edit and More; Send reminder, Record acceptance, Log a visit and the rest under More; primaryActionByStage is unchanged. Under More too: Reopen on a won or lost lead (lead-management 35, the lifecycle reopen) and Delete (lead-management 6), which on a won lead warns that it is won; both stay out of quickActions, which the page caps at three before visibleWhen.",
 				"quickActions": [
 					"log-contact",
 					"close-won",

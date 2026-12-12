@@ -11365,7 +11365,17 @@ OC.L10N.register(
         "Remove stage": "Fase verwijderen",
         "The items of stage {stage} could not be moved; the pipeline is not saved.": "De items van fase {stage} konden niet worden verplaatst; de pipeline is niet opgeslagen.",
         "_This stage has %n item. It will be moved to the new first stage ({stage})._::_This stage has %n items. They will be moved to the new first stage ({stage})._": ["Deze fase heeft %n item. Het wordt verplaatst naar de nieuwe eerste fase ({stage}).","Deze fase heeft %n items. Ze worden verplaatst naar de nieuwe eerste fase ({stage})."],
-        "_This stage has %n item. It will be moved to the previous stage ({stage})._::_This stage has %n items. They will be moved to the previous stage ({stage})._": ["Deze fase heeft %n item. Het wordt verplaatst naar de vorige fase ({stage}).","Deze fase heeft %n items. Ze worden verplaatst naar de vorige fase ({stage})."]
+        "_This stage has %n item. It will be moved to the previous stage ({stage})._::_This stage has %n items. They will be moved to the previous stage ({stage})._": ["Deze fase heeft %n item. Het wordt verplaatst naar de vorige fase ({stage}).","Deze fase heeft %n items. Ze worden verplaatst naar de vorige fase ({stage})."],
+        "Reopen": "Heropenen",
+        "Reopen this lead?": "Deze lead heropenen?",
+        "The lead is open again and counts in the open pipeline.": "De lead staat weer open en telt mee in de open pipeline.",
+        "Lead reopened.": "Lead heropend.",
+        "Could not reopen this lead.": "Deze lead kon niet worden heropend.",
+        "Delete this lead?": "Deze lead verwijderen?",
+        "The lead is deleted. This cannot be undone here.": "De lead wordt verwijderd. Dit kun je hier niet ongedaan maken.",
+        "Lead deleted.": "Lead verwijderd.",
+        "Could not delete this lead.": "Deze lead kon niet worden verwijderd.",
+        "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?"
     },
     "nplurals=2; plural=(n != 1);"
 )
