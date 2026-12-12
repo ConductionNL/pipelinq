@@ -2578,7 +2578,8 @@ OC.L10N.register(
         "Choose a reason for the refund": "Wählen Sie einen Grund für die Rückerstattung",
         "Call back on {subject.callbackPhoneNumber}": "Rückruf unter {subject.callbackPhoneNumber}",
         "Preferred time to call: {subject.preferredTimeSlot}": "Gewünschte Rückrufzeit: {subject.preferredTimeSlot}",
-        "Three attempts without an answer. Consider finishing this task with the result.": "Drei Versuche ohne Antwort. Erwägen Sie, diese Aufgabe mit dem Ergebnis abzuschließen."
+        "Three attempts without an answer. Consider finishing this task with the result.": "Drei Versuche ohne Antwort. Erwägen Sie, diese Aufgabe mit dem Ergebnis abzuschließen.",
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Noch keine Rückrufe oder Folgeaufgaben. Fügen Sie eine hinzu, um den nächsten Schritt zu dieser Anfrage zu planen."
     },
     "nplurals=2; plural=(n != 1);"
 )

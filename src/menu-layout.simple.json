@@ -2009,6 +2009,11 @@
 									"showTitle": true
 								},
 								{
+									"widgetId": "ticket-tasks",
+									"label": "Tasks",
+									"countFrom": "widget"
+								},
+								{
 									"widgetId": "ticket-related-all",
 									"label": "Related",
 									"countFrom": "widget"
