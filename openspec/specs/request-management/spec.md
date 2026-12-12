@@ -85,15 +85,17 @@ The system MUST support creating, reading, updating, and deleting request record
 - **WHEN** the user updates the description, priority, category, or channel of a request with status `new`
 - **THEN** the system MUST persist the changes to the OpenRegister object
 
-#### Scenario: Delete a request
-- **WHEN** the user deletes a request with status `new` or `in_progress`
-- **THEN** the system MUST remove the OpenRegister object
-- **THEN** the request MUST no longer appear in list views
+#### Scenario: A request is not deleted by hand
+- **GIVEN** a request is a ticket, and the ticket schema carries `x-openregister-archival` (unify-ticket-supertype)
+- **WHEN** the user opens the tickets list or the queue
+- **THEN** a row MUST NOT offer a Delete action
+- **THEN** the selection bar MUST NOT offer a mass Delete
+- **THEN** a request leaves the register only through its retention term (ArchivalRetentionTask), whatever its status, `converted` with a `caseReference` included
 
-#### Scenario: Delete a converted request is blocked
-- **WHEN** the user attempts to delete a request with status `converted` and a `caseReference`
-- **THEN** the system MUST prevent deletion
-- **THEN** the system MUST display an error that converted requests with active case links cannot be deleted
+#### Scenario: A delete through the API is refused
+- **WHEN** a client sends a DELETE for a ticket to OpenRegister's objects API
+- **THEN** OpenRegister MUST refuse it with `SCHEMA_ARCHIVAL_IMMUTABLE`
+- **THEN** the ticket MUST stay unchanged
 
 ---
 
