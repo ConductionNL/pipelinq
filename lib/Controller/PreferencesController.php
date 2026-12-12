@@ -240,6 +240,6 @@ class PreferencesController extends Controller {
 	 */
 	private function sanitizeKey(string $key): string {
 		$safe = preg_replace(pattern: '/[^a-z0-9-]/', replacement: '', subject: strtolower($key));
-		return substr((string)$safe, offset: 0, length: 64);
+		return substr((string)$safe, offset: 0, length: 59);
 	}//end sanitizeKey()
 }//end class
