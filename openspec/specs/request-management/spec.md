@@ -207,7 +207,6 @@ The system MUST provide a detail view with proper layout including core info, cl
 The system MUST allow assigning a request to a Nextcloud user via a user picker dropdown.
 
 #### Scenario: Assign a request to a user
-@e2e exclude requires Nextcloud users and data
 - **WHEN** user assigns a request to "Jan de Vries" via the user picker
 - **THEN** the `assignedTo` field MUST be set to Jan's Nextcloud user UID
 
