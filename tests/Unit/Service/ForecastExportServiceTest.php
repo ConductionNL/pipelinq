@@ -168,7 +168,7 @@ class ForecastExportServiceTest extends TestCase {
 
 		$service = new ForecastExportService(
 			appConfig: $this->appConfig,
-			forecastService: $this->createMock(ForecastService::class),
+			forecastService: $this->passThroughForecast(),
 			reportingService: $this->createMock(ReportingService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->fakeObjectService($rows),
@@ -204,7 +204,7 @@ class ForecastExportServiceTest extends TestCase {
 
 		$service = new ForecastExportService(
 			appConfig: $this->appConfig,
-			forecastService: $this->createMock(ForecastService::class),
+			forecastService: $this->passThroughForecast(),
 			reportingService: $this->createMock(ReportingService::class),
 			logger: $this->createMock(LoggerInterface::class),
 			objectService: $this->fakeObjectService($rows),
@@ -214,4 +214,61 @@ class ForecastExportServiceTest extends TestCase {
 		$this->assertSame(['USD' => $usd], $snapshots[0]['exchange_rates']);
 		$this->assertSame([], $snapshots[1]['exchange_rates']);
 	}//end testExchangeRatesPassThrough()
+
+	/**
+	 * Only the newest snapshot of each owner carries the manager's override; older weeks stay as taken.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/forecast-roll-up-and-categories/spec.md#REQ-FRC-006-02
+	 */
+	public function testTheNewestSnapshotPerOwnerCarriesTheOverride(): void {
+		$rows = [
+			['owner_id' => 'r1', 'level' => 'rep', 'period_id' => 'p1', 'as_of_date' => '2026-10-05', 'commit_amount' => 50000],
+			['owner_id' => 'r1', 'level' => 'rep', 'period_id' => 'p1', 'as_of_date' => '2026-10-12', 'commit_amount' => 75000],
+			['owner_id' => 'r2', 'level' => 'rep', 'period_id' => 'p1', 'as_of_date' => '2026-10-12', 'commit_amount' => 10000],
+		];
+
+		$forecast = $this->createMock(ForecastService::class);
+		$forecast->expects($this->exactly(2))->method('applyOverrides')->willReturnCallback(
+			static function (array $figures, array $scope): array {
+				if ($scope === ['owner_id' => 'r1', 'period_id' => 'p1', 'level' => 'rep']) {
+					$figures['commit'] = 60000.0;
+					$figures['commit_override_id'] = 'o1';
+					$figures['commit_override_reason'] = 'Execution risk';
+				}
+
+				return $figures;
+			}
+		);
+
+		$service = new ForecastExportService(
+			appConfig: $this->appConfig,
+			forecastService: $forecast,
+			reportingService: $this->createMock(ReportingService::class),
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: $this->fakeObjectService($rows),
+		);
+
+		$snapshots = $service->exportSnapshots(periodId: 'p1', level: 'rep', ownerId: null, limit: 10, offset: 0)['snapshots'];
+		$this->assertSame(50000.0, $snapshots[0]['commit']);
+		$this->assertNull($snapshots[0]['commit_override_reason']);
+		$this->assertSame(60000.0, $snapshots[1]['commit']);
+		$this->assertSame(75000.0, $snapshots[1]['original_commit']);
+		$this->assertSame('Execution risk', $snapshots[1]['commit_override_reason']);
+		$this->assertSame(10000.0, $snapshots[2]['commit']);
+		$this->assertSame(10000.0, $snapshots[2]['original_commit']);
+		$this->assertNull($snapshots[2]['commit_override_id']);
+	}//end testTheNewestSnapshotPerOwnerCarriesTheOverride()
+
+	/**
+	 * A forecast service whose override step changes nothing.
+	 *
+	 * @return ForecastService
+	 */
+	private function passThroughForecast(): ForecastService {
+		$forecast = $this->createMock(ForecastService::class);
+		$forecast->method('applyOverrides')->willReturnArgument(0);
+		return $forecast;
+	}//end passThroughForecast()
 }//end class
