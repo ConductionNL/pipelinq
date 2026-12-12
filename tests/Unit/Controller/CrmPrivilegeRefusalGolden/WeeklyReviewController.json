@@ -63,19 +63,14 @@
     },
     "generate privileged": {
         "class": "OCP\\AppFramework\\Http\\JSONResponse",
-        "status": 502,
+        "status": 400,
         "data": {
-            "error": "write_failed"
+            "error": "weekStarting must be a date (YYYY-MM-DD)"
         },
         "trace": [
             {
                 "ObjectOwnerAccessPolicy::isPrivileged": [
                     "crm-user"
-                ]
-            },
-            {
-                "WeeklyReviewServiceInterface::generate": [
-                    "sample-weekStarting"
                 ]
             }
         ]
