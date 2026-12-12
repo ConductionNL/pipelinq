@@ -447,9 +447,14 @@ const registry = {
 	},
 	LeadForecastTab: {
 		kind: 'widget',
-		component: LeadForecastTab,
-		...SIDEBAR_TAB_META,
-		_note: 'Lead-detail sidebar tab: forecast-category selector with closed-deal lock indicator, large-commit justification modal and category history. Server-side DealUpdatedListener is the authoritative enforcer; this tab is the UX. Wiring into LeadDetail.config.sidebar.tabs is a monolith manifest.json edit deferred under ADR-037 (do not edit the monolith from a feature build).',
+		component: sectionWidget(
+			'LeadForecastTab',
+			LeadForecastTab,
+			({ objectId, objectData }) => ({ leadId: String(objectId), objectData }),
+			{ card: true },
+		),
+		...PANEL_WIDGET_META,
+		_note: 'The forecast category card in the lead page side column (REQ-FRC-001-02..04): selector with closed-deal lock, large-commit justification modal, and the category history read from the lead audit trail. It saves the change itself; DealUpdatedListener re-decides it after the write.',
 	},
 
 	// --- Leads list with lead-management enhancements. ---
