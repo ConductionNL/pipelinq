@@ -53,10 +53,12 @@ function bind(state) {
 const line = (extra = {}) => ({ originalLine: 'ol1', returnedQuantity: '2', taxAmount: 1, lineTotal: 10, valid: true, ...extra })
 
 describe('PosRefundForm.save', () => {
-	it('refuses no lines, no receipt and a quantity over the original, in that order', async () => {
+	it('refuses no receipt, no lines, no reason and a quantity over the original, in that order', async () => {
 		const cases = [
-			[{ selectedLines: [] , refund: {} }, 'Select at least one item to return'],
+			[{ selectedLines: [], refund: {} }, 'Original receipt is required'],
 			[{ selectedLines: [line({ valid: false })], refund: {} }, 'Original receipt is required'],
+			[{ selectedLines: [], refund: { originalTransaction: 'tx1' } }, 'Select at least one item to return'],
+			[{ selectedLines: [line({ valid: false })], refund: { originalTransaction: 'tx1' } }, 'Choose a reason for the refund'],
 			[{ selectedLines: [line(), line({ valid: false })] }, 'Returned quantity may not exceed the original quantity'],
 		]
 		for (const [state, message] of cases) {
@@ -88,9 +90,9 @@ describe('PosRefundForm.save', () => {
 		await ctx.save()
 		expect(saveObject.mock.calls[0][1]).toMatchObject({ status: 'pending', cashier: '' })
 		expect(saveObject.mock.calls[1][1].refund).toBe('route-id')
-		const kept = bind({ selectedLines: [line()], refund: { originalTransaction: 'tx', status: 'done', cashier: 'me' } })
+		const kept = bind({ selectedLines: [line()], refund: { originalTransaction: 'tx', refundReason: 'damaged', status: 'done', cashier: 'me' } })
 		await kept.save()
-		expect(kept.objectStore.saveObject.mock.calls[0][1]).toEqual({ originalTransaction: 'tx', status: 'done', cashier: 'me' })
+		expect(kept.objectStore.saveObject.mock.calls[0][1]).toEqual({ originalTransaction: 'tx', refundReason: 'damaged', status: 'done', cashier: 'me' })
 	})
 
 	it('says it failed when the refund is not saved or a save throws', async () => {
