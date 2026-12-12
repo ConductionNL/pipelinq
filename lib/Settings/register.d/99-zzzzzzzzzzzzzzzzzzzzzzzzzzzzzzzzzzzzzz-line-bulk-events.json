@@ -1,5 +1,5 @@
 {
-  "_note": "Quote and lead lines saved from a form go through OpenRegister's bulk save (CnChildRecordsField posts the rows to /api/v1/bulk/{register}/{schema}/save), which dispatches no object events unless the schema switches fireEventsOnBulkWrites on. Without them LineTotalsListener never ran for lines saved in the quote or lead form, so the quote's subtotal, VAT, total and lineCount and the lead's value stayed stale. Named to merge after every earlier line fragment so its version wins: salesQuoteLine 1.2.0 -> 1.3.0, leadProduct 1.5.0 -> 1.6.0.",
+  "_note": "Quote and lead lines saved from a form go through OpenRegister's bulk save (CnChildRecordsField posts the rows to /api/v1/bulk/{register}/{schema}/save), which dispatches no object events unless the schema switches fireEventsOnBulkWrites on. Without them LineTotalsListener never ran for lines saved in the quote or lead form, so the quote's subtotal, VAT, total and lineCount and the lead's value stayed stale. Named to merge after every earlier line fragment so its version wins: salesQuoteLine 1.2.0 -> 1.3.0, leadProduct 1.5.0 -> 1.6.0. With the events firing, the lead roll-up still failed on every line save (bulk or single): LineRollUp patches the lead's calculatedValue and OpenRegister refuses a readOnly property in a patch ('Cannot modify readOnly property: calculatedValue'), so the lead's calculated value never followed its lines. Not readOnly any more, as salesQuote.lineCount 1.8.0; the lead page keeps it read-only (overrides.calculatedValue.editable false): lead 1.15.0 -> 1.16.0.",
   "components": {
     "schemas": {
       "salesQuoteLine": {
@@ -14,6 +14,15 @@
         "version": "1.6.0",
         "configuration": {
           "fireEventsOnBulkWrites": true
+        }
+      },
+      "lead": {
+        "slug": "lead",
+        "version": "1.16.0",
+        "properties": {
+          "calculatedValue": {
+            "readOnly": false
+          }
         }
       }
     }

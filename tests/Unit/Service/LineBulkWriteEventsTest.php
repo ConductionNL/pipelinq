@@ -55,5 +55,10 @@ class LineBulkWriteEventsTest extends TestCase {
 		$this->assertArrayHasKey(key: 'x-openregister-mcp', array: $schemas['leadProduct']['configuration']);
 		$this->assertSame(expected: '1.6.0', actual: $schemas['leadProduct']['version'] ?? null);
 		$this->assertSame(expected: '1.3.0', actual: $schemas['salesQuoteLine']['version'] ?? null);
+
+		// LineRollUp patches the lead's calculatedValue; OpenRegister refuses a readOnly property in a patch.
+		$this->assertFalse(condition: (bool)($schemas['lead']['properties']['calculatedValue']['readOnly'] ?? false));
+		$this->assertSame(expected: 'number', actual: $schemas['lead']['properties']['calculatedValue']['type'] ?? null);
+		$this->assertSame(expected: '1.16.0', actual: $schemas['lead']['version'] ?? null);
 	}//end testBothLineSchemasFireTheirEventsOnABulkWrite()
 }//end class
