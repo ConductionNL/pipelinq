@@ -19,6 +19,7 @@
  *   @e2e callback-management::select-group-assignment
  *   @e2e callback-management::create-callback-assigned-to-group
  *   @e2e callback-management::select-user-assignment
+ *   @e2e callback-management::claim-group-task
  *
  * Tasks are made through the OpenRegister API (or on the page) with a subject
  * unique to the run. crmTask is an archival schema, so OpenRegister refuses to
@@ -289,6 +290,30 @@ test('a task assigned to a colleague keeps the colleague and no group', async ({
 	const task = await saveAndRead(page, dialog, subject)
 	expect(task.assigneeUserId).toBe(ADMIN.username)
 	expect(task.assigneeGroupId ?? null).toBeNull()
+})
+
+test('claiming a group task makes it the claimer\'s and moves it to their own list', async ({ page }) => {
+	// The admin is a member of the group "admin".
+	const subject = `Oppakken uit de groep ${RUN}`
+	const id = await makeTask({ type: 'callbackRequest', subject, status: 'open', priority: 'normal', assigneeGroupId: 'admin' })
+
+	await gotoAppRoute(page, `/tasks/${id}`)
+	await page.getByRole('button', { name: /^(More|Meer)$/ }).click()
+	await page.getByRole('menuitem', { name: /^(Claim|Oppakken|In behandeling nemen)$/ }).click()
+
+	await expect.poll(async () => (await readTask(id)).status, { timeout: 20000 }).toBe('in_progress')
+	const task = await readTask(id)
+	expect(task.assigneeUserId).toBe(ADMIN.username)
+	expect(task.assigneeGroupId ?? null).toBeNull()
+
+	// It is now in the claimer's own list (Mine), no longer unassigned.
+	await gotoAppRoute(page, '/tasks')
+	const lenses = page.getByRole('group', { name: /Quick filters|Snelfilters/ })
+	await lenses.getByRole('button', { name: /^(Mine|Mijn)\b/ }).click()
+	await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(subject)
+	await expect(page.locator('tbody tr', { hasText: subject })).toBeVisible({ timeout: 20000 })
+	await lenses.getByRole('button', { name: /^(Unassigned|Niet toegewezen)\b/ }).click()
+	await expect(page.locator('tbody tr', { hasText: subject })).toHaveCount(0, { timeout: 20000 })
 })
 
 test('the Attempts tab lists the logged attempts in order with their number', async ({ page }) => {
