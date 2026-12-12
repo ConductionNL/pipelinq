@@ -8123,6 +8123,35 @@
 						}
 					},
 					{
+						"id": "task-attempts",
+						"type": "field-list",
+						"title": "Attempts",
+						"icon": "Phone",
+						"_note": "callback-management Task Detail View, View callback attempt history: the attempts logged with Log attempt (POST /api/callbacks/{id}/attempts), oldest first as they were logged, read-only. The tab names their number.",
+						"content": {
+							"field": "attempts",
+							"variant": "table",
+							"readOnly": true,
+							"columns": [
+								{
+									"header": "When",
+									"path": "timestamp",
+									"format": "date"
+								},
+								{
+									"header": "Result",
+									"path": "result",
+									"strong": true
+								},
+								{
+									"header": "Notes",
+									"path": "notes"
+								}
+							],
+							"emptyText": "No attempts logged yet."
+						}
+					},
+					{
 						"id": "task-files",
 						"type": "integration",
 						"integrationId": "files",
@@ -8152,6 +8181,11 @@
 										"task-files"
 									],
 									"label": "Overview"
+								},
+								{
+									"widgetId": "task-attempts",
+									"label": "Attempts",
+									"countField": "attempts"
 								},
 								{
 									"widgetId": "task-history",

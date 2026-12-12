@@ -2573,7 +2573,8 @@ OC.L10N.register(
         "The estimation scales could not be loaded.": "Die Schätzskalen konnten nicht geladen werden.",
         "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Pro Bereich ist ein Satz aktiv. Schalten Sie zuerst {active} aus, um {set} für {scope} zu aktivieren.",
-        "the active set": "den aktiven Satz"
+        "the active set": "den aktiven Satz",
+        "No attempts logged yet.": "Noch keine Versuche erfasst."
     },
     "nplurals=2; plural=(n != 1);"
 )
