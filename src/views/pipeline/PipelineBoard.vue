@@ -610,8 +610,8 @@ import PipelineCard from './PipelineCard.vue'
 import { downloadCsv } from '../../services/csvExport.js'
 import { compareCallFirst } from '../../services/leadScore.js'
 import { formatDate } from '../../services/localeUtils.js'
-import { choosePipeline, findOrphanedLeads } from '../../services/pipelineOrphans.js'
 import { findLinkedPipeline } from '../../services/pipelineDeepLink.js'
+import { choosePipeline, findOrphanedLeads } from '../../services/pipelineOrphans.js'
 import { stageLimit } from '../../services/pipelinePayload.js'
 import {
 	formatAge,
