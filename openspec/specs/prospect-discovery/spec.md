@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend API integration — KVK/OpenCorporates registry search and ICP scoring are PHP service calls; covered by PHPUnit and Newman
-
 The prospect discovery capability enables sales teams to find new potential clients by searching public company registries (KVK Handelsregister, OpenCorporates) against a configurable Ideal Customer Profile (ICP). Results are displayed in a dashboard widget, scored by fit, with existing clients excluded. This transforms prospecting from a manual external research task into an integrated, data-driven workflow within the CRM.
 
 **Feature tier**: V1
@@ -98,6 +96,7 @@ The system MUST integrate with the KVK Handelsregister Zoeken API as the primary
 - AND the system MUST handle pagination (up to 100 results per page)
 
 #### Scenario: Search KVK by SBI code and location
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN ICP criteria with SBI codes ["62", "63"] and province "Noord-Holland"
 - WHEN the system queries the KVK API
 - THEN the system MUST construct a query combining SBI prefix filter with location filter
@@ -105,6 +104,7 @@ The system MUST integrate with the KVK Handelsregister Zoeken API as the primary
 - AND the system MUST issue separate API calls per SBI code if the API does not support multi-SBI queries, then merge results
 
 #### Scenario: Search KVK by company size class
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN ICP criteria with employeeCountMin=50 and employeeCountMax=250
 - WHEN the system queries the KVK API
 - THEN the system MUST map the employee range to KVK size classes (e.g., "0001-0004" for 50-249)
@@ -118,6 +118,7 @@ The system MUST integrate with the KVK Handelsregister Zoeken API as the primary
 - AND previously cached results (if any) MUST still be displayed
 
 #### Scenario: KVK API rate limiting
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN the KVK API responds with HTTP 429 (Too Many Requests)
 - WHEN the system receives this response
 - THEN the system MUST respect the Retry-After header
@@ -137,6 +138,7 @@ The system MUST integrate with the KVK Handelsregister Zoeken API as the primary
 The system MUST integrate with the OpenCorporates API as a supplementary data source, providing international company data and additional context for Dutch companies.
 
 #### Scenario: OpenCorporates search
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN OpenCorporates is enabled in admin settings (optional)
 - WHEN the prospect discovery service executes a search
 - THEN the system MUST call the OpenCorporates API with company name keywords and jurisdiction filter
@@ -307,6 +309,7 @@ The system MUST provide a dashboard widget displaying the top prospects matching
 The system MUST cache prospect search results to minimize API calls and improve dashboard performance.
 
 #### Scenario: Cache fresh results
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a successful API search
 - WHEN results are returned
 - THEN the system MUST cache the results in APCu with a TTL of 1 hour
@@ -356,6 +359,7 @@ The system MUST enrich prospect data with additional information from publicly a
 - AND the user MUST be able to trigger a re-enrichment via a "Refresh data" action
 
 #### Scenario: Enrichment failure handling
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 - GIVEN a prospect for which enrichment sources are unavailable
 - WHEN the system attempts enrichment
 - THEN the system MUST still display the prospect with base KVK data

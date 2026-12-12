@@ -10,8 +10,6 @@ status: done
 
 Enable printing and emailing of receipts from POS transactions to thermal printers and customer email addresses. Receipts are generated from customizable templates with optional legal invoice mode for Dutch VAT compliance on high-value transactions (≥ EUR 100).
 
-@e2e exclude thermal-printer spooling (ESC/POS over a socket), live SMTP delivery, and template rendering have no deterministic Playwright surface (require printer hardware, environment-gated SMTP, and seeded transaction+template fixtures); the ESC/POS byte stream, IMailer send path, and placeholder template engine are covered by PHPUnit and Newman.
-
 > **Implementation note**: rendering uses a safe placeholder template engine (no Twig / no expression evaluation), so a malicious template body cannot execute code or trigger SSRF. Tax lines reuse the persisted `invoiceBreakdown` from PosTransactionService (never re-derived). Live thermal-printer spooling and live SMTP delivery are environment-gated; the ESC/POS byte stream and the IMailer send path are implemented and audited.
 
 ---
@@ -23,6 +21,7 @@ Enable printing and emailing of receipts from POS transactions to thermal printe
 When a user triggers "Print Receipt" on a transaction detail view and selects a template and printer, the system MUST render the receipt using the selected template, generate ESC/POS commands, connect to the configured printer, and return success or failure status.
 
 #### Scenario: Print successful to available printer
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a transaction with €45.50 total and a "Standard Receipt" template
 - WHEN the user clicks "Print Receipt" → selects printer "192.168.1.100:9100" → template "Standaard Bonnetje"
@@ -220,6 +219,7 @@ Every print and email action MUST be logged to receiptPrintLog for compliance au
 The system MUST support standard ESC/POS thermal printers (Star, Epson, AURA) via socket connection and MUST generate valid ESC/POS command sequences.
 
 #### Scenario: Connect to printer and detect status
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN a printer at IP 192.168.1.100, port 9100
 - WHEN the system initiates a socket connection
@@ -377,6 +377,7 @@ A user MUST be able to reprint a receipt for a transaction without creating a du
 Receipt templates MUST support language variables for multi-language receipts without template duplication.
 
 #### Scenario: Template uses i18n keys
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - GIVEN a template with {{ t('Thank you for your purchase') }}
 - WHEN rendered in Dutch language context
@@ -395,6 +396,7 @@ Receipt templates MUST support language variables for multi-language receipts wi
 The system MUST be able to check the status of a configured printer without sending a receipt.
 
 #### Scenario: Check printer online status
+@e2e exclude real device: the outcome is on a receipt printer, scanner or other hardware a browser test cannot attach
 
 - GIVEN the admin clicks "Test Printer" in Settings
 - WHEN the system sends an ESC/POS status request

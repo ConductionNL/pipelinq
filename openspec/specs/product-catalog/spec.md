@@ -6,8 +6,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude backend data model — product and category CRUD are OR-object operations; product CRUD UI is a future V1 surface not yet built; covered by PHPUnit
-
 The product catalog allows Pipelinq users to manage the products and services their organization sells. Products are central to accurate pipeline valuation — instead of manually estimating lead values, sales reps attach specific products (with quantities and prices) to leads. Product categories provide hierarchical grouping for organization and reporting.
 
 **Feature tier**: V1 (core product CRUD), Enterprise (variants, bundles, price books)
@@ -489,17 +487,20 @@ The system MUST expose product catalog data through the standard OpenRegister AP
 **Feature tier**: V1
 
 #### Scenario: List products via API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN an authenticated API consumer
 - WHEN they call `GET /index.php/apps/openregister/api/objects/{register}/{schema}` with the product schema
 - THEN the response MUST return a paginated list of products in JSON format
 - AND the response MUST support `_search`, `_limit`, `_offset`, `_order`, and filter parameters
 
 #### Scenario: Filter products by status via API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN an external system that only wants active products
 - WHEN they call the product list endpoint with `status=active`
 - THEN the response MUST only include products with status "active"
 
 #### Scenario: Create a product via API
+@e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 - GIVEN a valid API authentication token
 - WHEN a POST request is sent with name, unitPrice, and type
 - THEN a new Product object MUST be created in the pipelinq register

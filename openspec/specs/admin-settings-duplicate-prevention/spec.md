@@ -8,8 +8,6 @@ status: done
 
 Prevent administrators from creating duplicate tag values in the `TagManager` component used on the admin settings page (lead sources and request channels). Duplicate detection is case-insensitive and runs client-side before any emit. A clear error message is displayed when a duplicate is detected; no data is submitted.
 
-@e2e exclude client-side TagManager component logic (saveNew/saveRename emit guards, NcNoteCard visibility) and l10n key-presence assertions, rendered on the Nextcloud admin-settings framework page (PHP AdminSettings.php, not an in-app Vue router surface per ADR-004); covered by Vitest component unit tests.
-
 ## Requirements
 
 ### Requirement: Duplicate detection on add [MVP]
@@ -82,6 +80,7 @@ When renaming an existing tag via `TagManager.saveRename()` (REQ-ASDP-002), the 
 The duplicate error (REQ-ASDP-003) MUST be displayed using the existing `NcNoteCard` component with `type="error"` already present in `TagManager.vue`. The error MUST be cleared when the user cancels the add or rename action.
 
 #### Scenario: Error shown in NcNoteCard
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** a duplicate is detected in `saveNew()` or `saveRename()`
 - **THEN** the `NcNoteCard` with `type="error"` MUST become visible below the tag list
@@ -99,18 +98,21 @@ The duplicate error (REQ-ASDP-003) MUST be displayed using the existing `NcNoteC
 The error message (REQ-ASDP-004) MUST be translated using the `t()` function with keys present in both `l10n/en.json` and `l10n/nl.json`. No hardcoded strings are permitted per ADR-007.
 
 #### Scenario: English translation key present
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** the `l10n/en.json` file
 - **THEN** it MUST contain the key `"An item with the name \"{name}\" already exists."`
 - **AND** its value MUST be the identity string: `"An item with the name \"{name}\" already exists."`
 
 #### Scenario: Dutch translation present
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** the `l10n/nl.json` file
 - **THEN** it MUST contain the same key `"An item with the name \"{name}\" already exists."`
 - **AND** its Dutch value MUST be `"Er bestaat al een item met de naam \"{name}\"."`
 
 #### Scenario: t() call uses correct key
+@e2e exclude code-shape rule: asserted by reading source, l10n or manifest files, not by driving a page
 
 - **GIVEN** the TagManager component
 - **WHEN** a duplicate is detected
