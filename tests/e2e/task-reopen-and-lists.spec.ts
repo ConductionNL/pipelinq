@@ -9,12 +9,15 @@
  * brings the Finish card back, the Mine lens lists the agent's own tasks
  * deadline first with the overdue one on top, Plan a callback can plan an
  * information request, and a list row names a task's kind, subject, handler,
- * time limit, priority and status, with a red leading edge while it is overdue.
+ * time limit, priority and status, with a red leading edge while it is overdue,
+ * and the Kind and Status column filters narrow the list by the words a reader
+ * picks, alone and together.
  *
  *   @e2e callback-management::reopen-a-completed-task
  *   @e2e callback-management::personal-task-list
  *   @e2e callback-management::create-information-request-task
  *   @e2e callback-management::task-list-card-layout
+ *   @e2e callback-management::filter-tasks-by-type-and-status
  *
  * Tasks are made through the OpenRegister API (or on the page) with a subject
  * unique to the run. crmTask is an archival schema, so OpenRegister refuses to
@@ -286,4 +289,79 @@ test('a task list row names the task in words and an overdue open task carries t
 	await expect(row(onTime)).not.toHaveClass(/cn-row--overdue/)
 	await expect(row(finished)).not.toHaveClass(/cn-row--overdue/)
 	await expect(row(onTime).locator('td').first()).not.toHaveCSS('box-shadow', /inset/)
+})
+
+/**
+ * Tick options in a column's filter and apply them.
+ *
+ * @param page The page.
+ * @param column The column's name (Kind, Status).
+ * @param options The options to tick; an empty list clears the column's filter.
+ */
+async function filterColumn(page: Page, column: string, options: string[]): Promise<void> {
+	await page.getByRole('button', { name: `Filter by ${column}` }).click()
+	if (options.length === 0) {
+		await page.getByRole('button', { name: /^(Clear|Wissen)$/ }).click()
+		return
+	}
+	for (const option of options) {
+		await page.getByRole('checkbox', { name: option, exact: true }).check({ force: true })
+	}
+	await page.getByRole('button', { name: /^(Apply|Toepassen)$/ }).click()
+}
+
+test('the Kind and Status column filters narrow the task list, alone and together', async ({ page }) => {
+	const tag = `filters${RUN}${test.info().repeatEachIndex}${test.info().retry}`
+	const callback = `Terugbellen ${tag}`
+	const followUp = `Opvolgen ${tag}`
+	const busyFollowUp = `Bezig opvolgen ${tag}`
+	const question = `Informatievraag ${tag}`
+	await makeTask({ type: 'callbackRequest', subject: callback, status: 'open', priority: 'normal' })
+	await makeTask({ type: 'followUpTask', subject: followUp, status: 'open', priority: 'normal' })
+	const busy = await makeTask({ type: 'followUpTask', subject: busyFollowUp, status: 'open', priority: 'normal' })
+	await transition(busy, 'claim')
+	const done = await makeTask({ type: 'informationRequest', subject: question, status: 'open', priority: 'low' })
+	await transition(done, 'claim')
+	await transition(done, 'complete')
+
+	// The column filter opens below the header with its Apply button at the
+	// bottom; at 720 pixels high that button falls off the screen.
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await gotoAppRoute(page, '/tasks')
+	await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(tag)
+	const rows = page.locator('tbody tr', { hasText: tag })
+	await expect(rows).toHaveCount(4, { timeout: 20000 })
+
+	// The Kind filter offers the kinds in words; Follow-up task keeps the two follow-ups.
+	await page.getByRole('button', { name: 'Filter by Kind' }).click()
+	for (const kind of ['Callback request', 'Follow-up task', 'Information request']) {
+		await expect(page.getByRole('checkbox', { name: kind, exact: true })).toBeAttached()
+	}
+	await page.keyboard.press('Escape')
+	await filterColumn(page, 'Kind', ['Follow-up task'])
+	await expect(rows).toHaveCount(2, { timeout: 20000 })
+	await expect(page.locator('tbody tr', { hasText: followUp }).first()).toBeVisible()
+	await expect(page.locator('tbody tr', { hasText: busyFollowUp })).toBeVisible()
+	for (const row of await rows.all()) {
+		await expect(row).toContainText('Follow-up task')
+	}
+
+	// With Status In progress as well, only the follow-up someone is on.
+	await page.getByRole('button', { name: 'Filter by Status' }).click()
+	for (const status of ['Open', 'In progress', 'Completed', 'Expired']) {
+		await expect(page.getByRole('checkbox', { name: status, exact: true })).toBeAttached()
+	}
+	await page.keyboard.press('Escape')
+	await filterColumn(page, 'Status', ['In progress'])
+	await expect(rows).toHaveCount(1, { timeout: 20000 })
+	await expect(rows.first()).toContainText(busyFollowUp)
+
+	// All kinds again, Status Completed: only the answered information request.
+	await filterColumn(page, 'Kind', [])
+	await filterColumn(page, 'Status', [])
+	await expect(rows).toHaveCount(4, { timeout: 20000 })
+	await filterColumn(page, 'Status', ['Completed'])
+	await expect(rows).toHaveCount(1, { timeout: 20000 })
+	await expect(rows.first()).toContainText(question)
+	await expect(rows.first()).toContainText('Information request')
 })
