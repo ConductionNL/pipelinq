@@ -1121,7 +1121,6 @@ The system MUST remember per-user pipeline view preferences so that returning to
 - AND the list MUST show the previously selected pipeline's data
 
 #### Scenario: Remember filter state
-@e2e exclude user preference persistence; backend concern
 
 - GIVEN user "jan" who applied filters: entity type = "Leads only", assignee = "jan"
 - WHEN "jan" returns to the pipeline view after navigating elsewhere
@@ -1129,7 +1128,6 @@ The system MUST remember per-user pipeline view preferences so that returning to
 - AND the board MUST display the filtered results
 
 #### Scenario: Preferences are per-user
-@e2e exclude user preference persistence; backend concern
 
 - GIVEN user "jan" prefers list view on "Enterprise Pipeline"
 - AND user "piet" prefers kanban view on "Sales Pipeline"

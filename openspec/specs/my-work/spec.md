@@ -51,7 +51,6 @@ The system MUST provide a "My Work" view showing all leads and requests assigned
 Within each temporal group, items MUST be sorted by priority first, then by due date ascending.
 
 #### Scenario: Default sort order within groups
-@e2e exclude requires multiple assigned items
 - WHEN the user views My Work
 - THEN within each group, items MUST be sorted by priority (urgent > high > normal > low), then by due date ascending
 
@@ -160,12 +159,10 @@ The system SHALL support including items from Procest (cases and tasks assigned 
 Each item MUST follow a consistent card layout showing entity badge, title, stage/status, pipeline, value (leads), due date, and priority.
 
 #### Scenario: Lead card in My Work
-@e2e exclude requires assigned lead data
 - WHEN a lead is displayed
 - THEN it MUST show [LEAD] badge, title, stage, pipeline name, value, expected close date, and priority badge
 
 #### Scenario: Request card in My Work
-@e2e exclude requires assigned request data
 - WHEN a request is displayed
 - THEN it MUST show [REQ] badge, title, status, due date, and priority badge
 
