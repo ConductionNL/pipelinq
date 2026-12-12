@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * Pipelinq QuoteFromLeadCreatingListener.
+ *
+ * A quote made on a lead takes the lead's client and contact before it is
+ * stored, so a quote made from the lead page (which only passes the lead and
+ * its title) names the client it is for and the contact who receives it.
+ * A client or contact the quote already carries is kept.
+ *
+ * @category Listener
+ * @package  OCA\Pipelinq\Listener
+ *
+ * @author    Conduction <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://github.com/ConductionNL/pipelinq
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Pipelinq\Listener;
+
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
+use OCA\Pipelinq\Kernel\AppIdentity;
+use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
+use OCP\EventDispatcher\Event;
+use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
+
+/**
+ * Fills a new quote's client and contact from its lead.
+ *
+ * @template-implements IEventListener<Event>
+ *
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+ */
+class QuoteFromLeadCreatingListener implements IEventListener {
+	/**
+	 * The quote fields a lead hands on.
+	 *
+	 * @var string[]
+	 */
+	private const INHERITED = ['client', 'contact'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig                  $appConfig Reads the salesQuote schema id.
+	 * @param MainRegisterReaderInterface $leads     Reads the lead as the user who makes the quote.
+	 */
+	public function __construct(
+		private readonly IAppConfig $appConfig,
+		private readonly MainRegisterReaderInterface $leads,
+	) {
+	}//end __construct()
+
+	/**
+	 * Fill the client and contact of a quote that is being created on a lead.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-enterprise
+	 */
+	public function handle(Event $event): void {
+		if (($event instanceof ObjectCreatingEvent) === false) {
+			return;
+		}
+
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuote_schema', '');
+		$entity = $event->getObject();
+		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
+			return;
+		}
+
+		$quote   = array_merge((array)$entity->getObject(), (array)$event->getModifiedData());
+		$missing = array_values(
+			array_filter(self::INHERITED, static fn (string $field): bool => self::isEmpty(value: $quote[$field] ?? null))
+		);
+		$leadId  = '';
+		if (is_string($quote['lead'] ?? null) === true) {
+			$leadId = trim($quote['lead']);
+		}
+
+		if ($missing === [] || $leadId === '') {
+			return;
+		}
+
+		$lead = $this->leads->findAsCaller(schemaKey: 'lead', id: $leadId);
+		if ($lead === null) {
+			return;
+		}
+
+		$fill = [];
+		foreach ($missing as $field) {
+			if (self::isEmpty(value: $lead[$field] ?? null) === false) {
+				$fill[$field] = $lead[$field];
+			}
+		}
+
+		if ($fill !== []) {
+			// Merge, never replace: another listener may already have modified the data.
+			$event->setModifiedData(array_merge((array)$event->getModifiedData(), $fill));
+		}
+	}//end handle()
+
+	/**
+	 * Whether a reference is unset.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for null, an empty string or an empty array.
+	 */
+	private static function isEmpty(mixed $value): bool {
+		return $value === null || $value === '' || $value === [];
+	}//end isEmpty()
+}//end class
