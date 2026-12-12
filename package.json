@@ -75,7 +75,7 @@
     "@nextcloud/prettier-config": "^1.2.0",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.0.4",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@swc/core": "^1.16.22",
     "@typescript-eslint/parser": "^8.75.0",
     "@vitejs/plugin-vue": "^6.0.0",
