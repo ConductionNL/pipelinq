@@ -2579,7 +2579,13 @@ OC.L10N.register(
         "Call back on {subject.callbackPhoneNumber}": "Rappeler au {subject.callbackPhoneNumber}",
         "Preferred time to call: {subject.preferredTimeSlot}": "Heure de rappel souhaitée : {subject.preferredTimeSlot}",
         "Three attempts without an answer. Consider finishing this task with the result.": "Trois tentatives sans réponse. Envisagez de terminer cette tâche avec le résultat.",
-        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Aucun rappel ni suivi pour l'instant. Ajoutez-en un pour planifier la prochaine étape de cette demande."
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Aucun rappel ni suivi pour l'instant. Ajoutez-en un pour planifier la prochaine étape de cette demande.",
+        "Reassign to a colleague": "Réattribuer à un collègue",
+        "Back to a group": "Renvoyer à un groupe",
+        "Task reassigned.": "Tâche réattribuée.",
+        "Colleague": "Collègue",
+        "Group": "Groupe",
+        "Deadline: %s": "Échéance : %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

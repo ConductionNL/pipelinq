@@ -11382,7 +11382,11 @@ OC.L10N.register(
         "Call back on {subject.callbackPhoneNumber}": "Terugbellen op {subject.callbackPhoneNumber}",
         "Preferred time to call: {subject.preferredTimeSlot}": "Voorkeurstijd om te bellen: {subject.preferredTimeSlot}",
         "Three attempts without an answer. Consider finishing this task with the result.": "Drie pogingen zonder antwoord. Overweeg deze taak af te ronden met het resultaat.",
-        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Nog geen terugbelverzoeken of vervolgtaken. Voeg er een toe om de volgende stap voor deze vraag te plannen."
+        "No callbacks or follow-ups yet. Add one to plan the next step on this request.": "Nog geen terugbelverzoeken of vervolgtaken. Voeg er een toe om de volgende stap voor deze vraag te plannen.",
+        "Reassign to a colleague": "Toewijzen aan een collega",
+        "Back to a group": "Terug naar een groep",
+        "Task reassigned.": "Taak opnieuw toegewezen.",
+        "Deadline: %s": "Uiterlijk: %s"
     },
     "nplurals=2; plural=(n != 1);"
 )

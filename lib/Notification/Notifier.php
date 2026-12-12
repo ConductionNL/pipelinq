@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Notification;
 
 use OCA\Pipelinq\Kernel\AppIdentity;
+use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
@@ -238,7 +239,33 @@ class Notifier implements INotifier {
 
 		$notification->setParsedSubject($parsed);
 		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+
+		$deadline = (string)($context['params']['deadline'] ?? '');
+		if (in_array($notification->getSubject(), ['task_assigned', 'task_reassigned'], true) === true && $deadline !== '') {
+			$notification->setParsedMessage($l->t('Deadline: %s', [$this->readableDeadline(l: $l, deadline: $deadline)]));
+		}
 	}//end applyAssignmentSubject()
+
+	/**
+	 * A task deadline as the reader's language writes a date and time; the
+	 * stored text when it is not a date.
+	 *
+	 * @param IL10N  $l        The translator.
+	 * @param string $deadline The stored deadline (ISO 8601).
+	 *
+	 * @return string The deadline to show.
+	 *
+	 * @spec openspec/specs/callback-management/spec.md#requirement-task-notification-integration
+	 */
+	private function readableDeadline(IL10N $l, string $deadline): string {
+		try {
+			$formatted = $l->l('datetime', new \DateTimeImmutable($deadline), ['width' => 'short']);
+		} catch (\Exception $e) {
+			return $deadline;
+		}
+
+		return is_string($formatted) === true ? $formatted : $deadline;
+	}//end readableDeadline()
 
 	/**
 	 * A follow-up reminder: a meeting linked to a lead starts soon, or a follow-up task falls due.

@@ -301,4 +301,44 @@ class CallbackControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 	}//end testReassignReturnsSuccessWithValidData()
+
+	/**
+	 * The task page's reassign form sends the task field it fills: a colleague
+	 * as assigneeUserId, a group as assigneeGroupId.
+	 *
+	 * @return array<string, array{0: array<int, array<int, string>>, 1: string, 2: string}>
+	 */
+	public static function reassignFormProvider(): array {
+		return [
+			'colleague' => [[['assignee', '', ''], ['assigneeUserId', '', 'mark'], ['assigneeGroupId', '', '']], 'mark', 'user'],
+			'group'     => [[['assignee', '', ''], ['assigneeUserId', '', ''], ['assigneeGroupId', '', 'vergunningen']], 'vergunningen', 'group'],
+		];
+	}//end reassignFormProvider()
+
+	/**
+	 * Test reassign reads the form fields of the task page.
+	 *
+	 * @param array<int, array<int, string>> $params       The request parameters.
+	 * @param string                         $assignee     The expected assignee.
+	 * @param string                         $assigneeType The expected assignee type.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('reassignFormProvider')]
+	public function testReassignReadsTheTaskFormFields(array $params, string $assignee, string $assigneeType): void {
+		$this->request->method('getParam')->willReturnMap($params);
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$taskData = ['id' => 'task-123', 'status' => 'in_progress', 'subject' => 'Call'];
+		$this->scheduledTaskService->method('getScheduledTask')->willReturn($taskData);
+		$this->callbackService->expects($this->once())->method('applyReassignment')
+			->with($taskData, $assignee, $assigneeType)->willReturn($taskData);
+		$this->callbackService->expects($this->once())->method('addAttempt')
+			->with($taskData, 'hertoegewezen', '')->willReturn($taskData);
+		$this->scheduledTaskService->method('updateScheduledTask')->willReturn($taskData);
+
+		$response = $this->controller->reassign('task-123');
+
+		$this->assertSame(200, $response->getStatus());
+	}//end testReassignReadsTheTaskFormFields()
 }//end class
