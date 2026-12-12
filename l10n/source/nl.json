@@ -11792,6 +11792,7 @@
         "Lead deleted.": "Lead verwijderd.",
         "Could not delete this lead.": "Deze lead kon niet worden verwijderd.",
         "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?",
-        "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen."
+        "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen.",
+        "Choose a reason for the refund": "Kies een reden voor de retour"
     }
 }

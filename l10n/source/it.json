@@ -2698,7 +2698,8 @@
         "The estimation scales could not be loaded.": "Impossibile caricare le scale di stima.",
         "The set could not be saved.": "Impossibile salvare il set.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Per ambito è attivo un solo set. Disattiva prima {active} per attivare {set} per {scope}.",
-        "the active set": "il set attivo"
+        "the active set": "il set attivo",
+        "Choose a reason for the refund": "Scegli un motivo per il rimborso"
     },
     "plurals": null
 }
