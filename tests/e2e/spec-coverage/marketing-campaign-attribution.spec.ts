@@ -137,7 +137,7 @@ test.describe('Marketing traffic settings', () => {
 		})
 	})
 
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#admin-settings-show-the-utm-toggle-and-search-console-fields
+	// @e2e marketing-campaign-attribution::admin-settings-show-the-utm-toggle-and-search-console-fields
 	test('the admin settings page shows the campaign parameters switch and the Search Console fields', async ({
 		page,
 	}) => {
@@ -277,7 +277,7 @@ test.describe('Campaign performance without a portal', () => {
 		expect(missing.status).toBe(404)
 	})
 
-	// @e2e openspec/changes/marketing-campaign-attribution/specs/marketing-campaign-attribution/spec.md#no-portal-configured-reports-not-connected
+	// @e2e marketing-campaign-attribution::no-portal-configured-reports-not-connected
 	test('the blast performance page says "Not connected to a portal" in the Attribution tab', async ({
 		page,
 	}) => {

@@ -189,7 +189,7 @@ test.describe('Search intelligence pages', () => {
 		expect(proposals.json?.from).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-competitor-watches/spec.md#the-page-renders-its-empty-state-and-names-the-setting
+	// @e2e marketing-competitor-watches::the-page-renders-its-empty-state-and-names-the-setting
 	test('the Competitors page is reachable and names the setting that is missing', async ({
 		page,
 	}) => {
@@ -360,7 +360,7 @@ test.describe('Marketing intelligence settings', () => {
 		})
 	})
 
-	// @e2e openspec/changes/marketing-search-intelligence/specs/marketing-analytics-connectors/spec.md#the-section-shows-the-fields-and-no-secret-input
+	// @e2e marketing-analytics-connectors::the-section-shows-the-fields-and-no-secret-input
 	test('the admin settings show the Marketing intelligence section', async ({
 		page,
 	}) => {
