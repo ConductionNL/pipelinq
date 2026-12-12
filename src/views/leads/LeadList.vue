@@ -154,6 +154,9 @@ export default {
 					label: t('pipelinq', 'Priority'),
 					width: '125px',
 					formatter: 'enumText',
+					// Ranked, not alphabetical: the lead schema's priority is
+					// x-enum-ranked (lead-management scenarios 19/44).
+					sortable: true,
 				},
 				{
 					key: 'assignee',
