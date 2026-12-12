@@ -8075,10 +8075,15 @@
 								"attempts": {
 									"label": "Callback Attempts"
 								},
+								"resultText": {
+									"hidden": false
+								},
 								"description": {
+									"hidden": false,
 									"gridColumn": 2
 								},
 								"contactMomentSummary": {
+									"hidden": false,
 									"gridColumn": 2
 								}
 							},
