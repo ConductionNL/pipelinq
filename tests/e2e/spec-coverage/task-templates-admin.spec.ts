@@ -103,6 +103,23 @@ test('a template that fills in nothing cannot be saved', async ({ page }) => {
 	await expect(page.getByTestId('task-template-submit')).toBeDisabled()
 })
 
+// @e2e callback-management::a-term-of-zero-is-refused
+test('a term of zero working days is named and not saved', async ({ page }) => {
+	await page.goto('/settings/admin/pipelinq')
+	const section = page.locator('.task-templates')
+	await expect(section).toBeVisible({ timeout: 20000 })
+	const name = `Termijn nul ${stamp}`
+	await page.getByTestId('task-template-name').fill(name)
+	await page.getByTestId('task-template-subject').fill('Terugbellen')
+	await page.getByTestId('task-template-term').fill('0')
+	await expect(section.locator('.record-templates__problem')).toContainText(/The term is a whole number of working days from 1 to 365\.|De termijn is een heel aantal werkdagen van 1 tot 365\./)
+	await expect(page.getByTestId('task-template-submit')).toBeDisabled()
+
+	// Nothing was kept under that name.
+	const list = await api(page, 'GET', `${TEMPLATES}?register=pipelinq&schema=crmTask`)
+	expect((list.json?.results ?? []).some((template: any) => template.name === name)).toBe(false)
+})
+
 // @e2e callback-management::agent-plans-a-callback-from-a-template
 test('Plan a callback offers the template and fills the form', async ({ page }) => {
 	await gotoAppRoute(page, '/')
@@ -151,6 +168,7 @@ function workingDaysAhead(days: number, from = new Date()): string {
 }
 
 // @e2e callback-management::a-callback-within-two-working-days
+// @e2e callback-management::a-template-nobody-used
 // @e2e callback-management::a-template-in-use
 test('a template term fills the deadline, and the task it starts is counted', async ({ page }) => {
 	await gotoAppRoute(page, '/')
