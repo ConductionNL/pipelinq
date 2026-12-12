@@ -79,3 +79,9 @@ Found while writing it (12 Dec 2026), left as they are and not asserted:
 - `GET /api/contacts/{id}/preference-link` mints a signed link for a contact that does not exist.
 - `POST /api/weekly-review/generate` accepts `week: "bogus"` and creates a review for the current week.
 - `PUT /api/prospect-settings` answers 200 `saved` for `maxResults: "bogus"`.
+
+`lib/Middleware/ParameterRangeMiddleware.php` (12 Dec 2026) handles a `limit` that Nextcloud's dispatcher rejects.
+The dispatcher range-checks every int parameter named `limit` (1..500), and a value outside that range used to answer
+a bare 500 page. Mailing lists, templates, blasts, segments, client cases, social performance and Search Console now
+answer 400 with a problem body: `detail` `parameter_out_of_range`, plus `parameter`, `value`, `min` and `max`. The
+error-path collection asserts this on segments, templates and blasts.
