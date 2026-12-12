@@ -161,7 +161,294 @@
 			]
 		},
 		{
-			"name": "05 contact moment leaf",
+			"name": "05 list limits (dispatcher range check)",
+			"item": [
+				{
+					"name": "GET api/segments?limit=1000 as admin is refused with 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/segments?limit=1000",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ep_admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"a problem body that says why and carries no data\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status).to.equal(400);",
+									"    pm.expect(b.title).to.be.a(\"string\");",
+									"    pm.expect(b.detail).to.include(\"parameter_out_of_range\");",
+									"    pm.expect(b).to.not.have.property(\"results\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/templates?limit=abc as admin is refused with 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/templates?limit=abc",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ep_admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"a problem body that says why and carries no data\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status).to.equal(400);",
+									"    pm.expect(b.title).to.be.a(\"string\");",
+									"    pm.expect(b.detail).to.include(\"parameter_out_of_range\");",
+									"    pm.expect(b).to.not.have.property(\"results\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/blasts?limit=0 as admin is refused with 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/blasts?limit=0",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ep_admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"a problem body that says why and carries no data\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status).to.equal(400);",
+									"    pm.expect(b.title).to.be.a(\"string\");",
+									"    pm.expect(b.detail).to.include(\"parameter_out_of_range\");",
+									"    pm.expect(b).to.not.have.property(\"results\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/segments?limit=1000 as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/segments?limit=1000",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{nonAdminUsername}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ep_user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"the non-admin is refused ([400, 403])\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET api/segments?limit=1000 anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/segments?limit=1000",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "10 contact moment leaf",
 			"item": [
 				{
 					"name": "GET api/leaves/contact-moments/{missing} as admin is refused with 403",
@@ -392,7 +679,7 @@
 			]
 		},
 		{
-			"name": "10 party leaf",
+			"name": "15 party leaf",
 			"item": [
 				{
 					"name": "GET api/leaves/party/{missing} as admin is refused with 403",
@@ -559,7 +846,7 @@
 			]
 		},
 		{
-			"name": "15 programme cycles",
+			"name": "20 programme cycles",
 			"item": [
 				{
 					"name": "GET api/programme-cycles/{missing}/chart as admin is refused with 403",
@@ -790,7 +1077,7 @@
 			]
 		},
 		{
-			"name": "20 staff profile",
+			"name": "25 staff profile",
 			"item": [
 				{
 					"name": "GET api/staff/newman-no-such-user/profile as admin is refused with 404",
@@ -957,7 +1244,7 @@
 			]
 		},
 		{
-			"name": "25 kcc werkplek availability",
+			"name": "30 kcc werkplek availability",
 			"item": [
 				{
 					"name": "PUT api/kcc-werkplek/availability as admin is refused with 400",
@@ -1190,7 +1477,7 @@
 			]
 		},
 		{
-			"name": "30 background service account",
+			"name": "35 background service account",
 			"item": [
 				{
 					"name": "PUT api/background/service-account as admin is refused with 400",
