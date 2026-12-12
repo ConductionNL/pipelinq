@@ -262,9 +262,7 @@ test('the ticket list paginates and page 2 shows different rows', async ({
  * that a browser can drive live in request-list-filters.spec.ts and
  * request-detail-lifecycle.spec.ts):
  * @e2e exclude create-a-request-linked-to-a-client — requires existing client seed data
- * @e2e exclude create-a-request-with-all-optional-fields — requires seed data
- * @e2e exclude update-request-fields — requires existing request record
- * @e2e exclude delete-a-request — requires existing request record
+ * @e2e exclude delete-a-request — the ticket schema is x-openregister-archival, so OpenRegister refuses every user delete (SCHEMA_ARCHIVAL_IMMUTABLE); spec and schema disagree, queued for a decision
  * @e2e exclude delete-a-converted-request-is-blocked — backend referential integrity; covered by PHPUnit
  * @e2e exclude invalid-transition-new-to-converted — backend state machine; covered by PHPUnit
  * @e2e exclude quick-status-change-from-list-view — requires existing request data
