@@ -49,6 +49,11 @@ class QuoteDocumentDataTest extends TestCase {
 		$this->assertSame(expected: 'sent', actual: (new QuoteDocumentData())->openQuote(quotes: [$quotes[0], $quotes[3]])['title']);
 		$this->assertNull(actual: (new QuoteDocumentData())->openQuote(quotes: [$quotes[3]]));
 		$this->assertSame(expected: 2, actual: (new QuoteDocumentData())->metadata(lead: [], quote: ['version' => '2'])['version']);
+		// A title that is not text falls back to the lead's; a numeric one is kept as text.
+		$this->assertSame(
+			expected: ['title' => 'Lead title', 'version' => 1, 'adviser' => '42', 'paymentTerm' => ''],
+			actual: (new QuoteDocumentData())->metadata(lead: ['title' => 'Lead title'], quote: ['title' => ['nl' => 'x'], 'assignee' => 42, 'paymentTerm' => null, 'version' => 1])
+		);
 	}//end testTheOpenQuoteIsTheNewestDraftElseSent()
 
 	/**
