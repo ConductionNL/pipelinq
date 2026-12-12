@@ -68,14 +68,12 @@ The system MUST allow creating contactmomenten via the OpenRegister API. The `ag
 - AND `channelMetadata` MUST default to `{}`
 
 #### Scenario: Create a contactmoment linked to a client and request
-@e2e exclude requires client and request seed data
 
 - **WHEN** a user creates a contactmoment with subject "Status update bouwvergunning", channel "email", client UUID "abc-123", and request UUID "def-456"
 - **THEN** the contactmoment MUST store both reference UUIDs
 - AND the contactmoment MUST appear in both the client's and the request's linked contactmomenten
 
 #### Scenario: Create a contactmoment with channel metadata
-@e2e exclude requires form interaction and data
 
 - **WHEN** a user creates a contactmoment with channel "telefoon" and channelMetadata `{"gespreksduur": "PT4M23S", "richting": "inkomend"}`
 - **THEN** the channelMetadata object MUST be stored as-is on the contactmoment

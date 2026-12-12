@@ -246,7 +246,6 @@ The admin settings page MUST provide a button to re-run the register configurati
 The admin settings MUST provide full CRUD operations for pipelines. Pipelines are stored as OpenRegister objects with schema `pipeline`. Stages are stored as a JSON array within each pipeline object (`pipeline.stages[]`), not as separate OpenRegister objects.
 
 #### Scenario: List all pipelines
-@e2e exclude requires existing pipeline data
 - GIVEN the system has 2 pipelines: "Sales Pipeline" (default, 7 stages) and "Service Pipeline" (5 stages)
 - WHEN the admin views the Pipelines section
 - THEN the `PipelineManager` component MUST fetch pipelines via `objectStore.fetchCollection('pipeline', { _limit: 100 })`
@@ -400,7 +399,6 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 - AND only one pipeline MUST have `isDefault = true` at any time
 
 #### Scenario: Default pipeline indicator
-@e2e exclude requires default pipeline data
 - GIVEN "Sales Pipeline" is the default
 - WHEN the admin views the pipeline list
 - THEN "Sales Pipeline" MUST display a yellow star icon (`<Star>` with class `default-star`, color `var(--color-warning)`)
@@ -453,7 +451,6 @@ The admin settings MUST allow customizing the list of available lead source valu
 - AND each source MUST display as a chip/pill with inline remove button (x)
 
 #### Scenario: Add a custom source
-@e2e exclude requires form interaction; creates side-effect data
 - GIVEN the admin clicks "+ Add Source"
 - WHEN the inline input appears and they type "Trade Show" and press Enter
 - THEN `leadSourcesStore.addSource('Trade Show')` MUST be called
@@ -491,7 +488,6 @@ The admin settings MUST allow customizing the list of available request channel 
 - AND tags MUST be fetched via `requestChannelsStore.fetchChannels()` on mount
 
 #### Scenario: Add a custom channel
-@e2e exclude requires form interaction; creates side-effect data
 - GIVEN the admin clicks "+ Add Channel"
 - WHEN they enter "Service Desk" and press Enter
 - THEN `requestChannelsStore.addChannel('Service Desk')` MUST be called

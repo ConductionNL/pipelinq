@@ -764,7 +764,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 - AND scores below 40 SHOULD be shown as "cold"
 
 #### Scenario: Sort leads by qualification score
-@e2e exclude requires scored lead data
 
 - GIVEN multiple leads with different qualification scores
 - WHEN the user sorts the lead list by "Score" descending
@@ -789,7 +788,6 @@ The system SHALL support converting a lead into a client record when the lead re
 - AND a contact person record SHOULD be created and linked to both the client and the lead
 
 #### Scenario: Link lead to existing client via search
-@e2e exclude requires lead and client data
 
 - GIVEN a lead "Website Redesign" with no linked client
 - WHEN the user clicks "Link Client" and searches for "Gemeente Utrecht"
@@ -854,7 +852,6 @@ The system SHALL support automated lead assignment based on configurable rules t
 The system SHALL detect and help resolve duplicate leads to maintain data quality. Deduplication checks during creation and provides a merge interface for existing duplicates.
 
 #### Scenario: Warn on potential duplicate during creation
-@e2e exclude requires existing leads
 
 - GIVEN an existing lead titled "Gemeente Utrecht Website Redesign" linked to client "Gemeente Utrecht"
 - WHEN a user creates a new lead with title "Website Redesign Gemeente Utrecht"
@@ -871,7 +868,6 @@ The system SHALL detect and help resolve duplicate leads to maintain data qualit
 - AND the warning MUST be more prominent than a title-only match
 
 #### Scenario: Merge two duplicate leads
-@e2e exclude requires duplicate lead data
 
 - GIVEN two leads:
   - Lead A: "Acme Digitalization" (value: EUR 25,000, source: "website", stage: "Contacted", notes: 3)
@@ -899,7 +895,6 @@ The system SHALL support tagging leads with user-defined labels beyond the singl
 - AND the tags MUST be displayed on the kanban card (if configured in card settings)
 
 #### Scenario: Filter leads by tag
-@e2e exclude requires tagged lead data
 
 - GIVEN 10 leads: 4 tagged "government", 3 tagged "enterprise", 2 tagged both "government" and "enterprise", 1 untagged
 - WHEN the user filters the lead list by tag "government"
@@ -1038,7 +1033,6 @@ The system MUST support attaching products as line items to leads to detail the 
 - AND the lead detail MUST show both the individual line items and the total value
 
 #### Scenario: Remove product line item
-@e2e exclude requires existing lead with line items
 
 - GIVEN a lead with 3 line items totaling EUR 10,000
 - WHEN the user removes one line item worth EUR 3,000

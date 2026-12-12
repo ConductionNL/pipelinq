@@ -35,7 +35,6 @@ The system MUST support creating client records of type `person` or `organizatio
 - AND the client MUST appear in the client list immediately
 
 #### Scenario: Create an organization client with full fields
-@e2e exclude requires form interaction with test data creation
 
 - GIVEN a user with CRM access
 - WHEN they submit a new client form with name "Gemeente Utrecht", type "organization", email "info@utrecht.nl", telephone "+31 30 286 0000", website "https://www.utrecht.nl", taxID "12345678", and address "Stadsplateau 1, 3521 AZ Utrecht"
@@ -239,7 +238,6 @@ The system MUST provide a list view of all clients with search, sort, filter, an
 - THEN the order MUST be: "Acme B.V.", "Gemeente Utrecht", "Jan de Vries"
 
 #### Scenario: Paginate client list
-@e2e exclude requires sufficient test data
 
 - GIVEN 45 clients and a page size of 20
 - WHEN the user views page 1
@@ -815,7 +813,6 @@ The system MUST support hierarchical organization structures where a client orga
 **Feature tier**: V1
 
 #### Scenario: Set a parent organization
-@e2e exclude requires existing org data
 
 - GIVEN an organization client "Acme Netherlands B.V."
 - AND an organization client "Acme Corporation" (the global holding company)
@@ -878,7 +875,6 @@ The system MUST support tagging and categorizing clients for segmentation purpos
 - AND the tags MUST be visible in the client list view
 
 #### Scenario: Filter clients by tag
-@e2e exclude requires tagged test data
 
 - GIVEN 20 clients, 8 of which have the tag "overheid"
 - WHEN the user filters the client list by tag "overheid"
@@ -1186,7 +1182,6 @@ The system MUST provide a unified interaction timeline on the client detail view
 - AND events MUST be visually distinguished by type (create, update, stage change, note, resolution, contactmoment)
 
 #### Scenario: Timeline supports filtering by event type
-@e2e exclude requires timeline data
 
 - GIVEN a client with 50 timeline events of various types
 - WHEN the user filters the timeline by "Leads only"
