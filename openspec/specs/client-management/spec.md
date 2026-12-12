@@ -1444,7 +1444,7 @@ reaches CnAppRoot.
 #### Scenario: The contact person list on the client page
 - **GIVEN** a user with an English interface opens a client
 - **WHEN** they look at the contact person list
-- **THEN** the button MUST read "Contactpersoon toevoegen" (Add contact person)
+- **THEN** the button MUST read "Add contact person"
 - **AND** a user with a Dutch interface MUST read "Contactpersoon toevoegen"
 
 ### Requirement: Cards on the client page follow a contact added on that page
