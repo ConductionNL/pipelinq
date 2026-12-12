@@ -1,0 +1,221 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * A task worked from its page and its list (board PqTask, PqTasks): the
+ * "Finish this task" card logs an attempt or finishes an open or in-progress
+ * callback in one click, Plan a callback offers the task kinds in words and
+ * keeps a callback number that the task page then offers to call, and a
+ * Dutch reader sees the task list's kind, status and priority in words.
+ *
+ *   @e2e callback-management::an-attempt-without-an-answer
+ *   @e2e callback-management::finishing-an-open-task
+ *   @e2e callback-management::finishing
+ *   @e2e callback-management::creating-a-task
+ *   @e2e callback-management::create-callback-with-phone-number-override
+ *   @e2e callback-management::the-task-list
+ *
+ * Tasks are made through the OpenRegister API (or on the page) and removed
+ * afterwards; the Dutch reader is the admin, switched to Dutch for one test.
+ *
+ * @spec openspec/specs/callback-management/spec.md
+ */
+import type { APIRequestContext, Page } from '@playwright/test'
+
+import { expect, request, test } from '@playwright/test'
+import { resolveBaseUrl } from './base-url.ts'
+import { gotoAppRoute } from './helpers/pipelinq.ts'
+
+const BASE_URL = resolveBaseUrl()
+const RUN = Date.now().toString(36)
+const TASKS = '/index.php/apps/openregister/api/objects/pipelinq/crmTask'
+const ADMIN = {
+	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
+	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
+}
+
+let api: APIRequestContext
+const made: string[] = []
+
+/**
+ * Make one task and remember it for the clean-up.
+ *
+ * @param data The task.
+ * @return The new task's id.
+ */
+async function makeTask(data: Record<string, unknown>): Promise<string> {
+	const response = await api.post(TASKS, { data })
+	expect(response.ok(), `creating a task: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const body = await response.json()
+	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
+	made.push(id)
+	return id
+}
+
+/**
+ * Move a task to in progress the way the page does, through the lifecycle's claim.
+ *
+ * @param id The task's id.
+ */
+async function claim(id: string): Promise<void> {
+	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action: 'claim' } })
+	expect(response.ok(), `claiming task ${id}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+}
+
+/**
+ * Read a task back as OpenRegister keeps it.
+ *
+ * @param id The task's id.
+ * @return The task.
+ */
+async function readTask(id: string): Promise<Record<string, any>> {
+	const response = await api.get(`${TASKS}/${id}`)
+	expect(response.ok(), `reading task ${id}: ${response.status()}`).toBeTruthy()
+	return await response.json()
+}
+
+/**
+ * The "Finish this task" card on a task page.
+ *
+ * @param page The page.
+ */
+function finishCard(page: Page) {
+	return page.getByRole('region', { name: /^(Finish this task|Deze taak afronden)$/ })
+}
+
+/**
+ * Set the signed-in admin's language.
+ *
+ * @param value nl or en.
+ */
+async function speak(value: 'nl' | 'en'): Promise<void> {
+	// One call each way: Nextcloud rate-limits edits of a user's settings.
+	const response = await api.put(`/ocs/v2.php/cloud/users/${ADMIN.username}`, { form: { key: 'language', value } })
+	expect(response.ok(), `setting the language to ${value}: ${response.status()}`).toBeTruthy()
+}
+
+test.beforeAll(async () => {
+	api = await request.newContext({
+		baseURL: BASE_URL,
+		httpCredentials: ADMIN,
+		extraHTTPHeaders: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' },
+	})
+})
+
+test.afterAll(async () => {
+	for (const id of made) {
+		await api.delete(`${TASKS}/${id}`)
+	}
+	await api.dispose()
+})
+
+test('an attempt without an answer is added to the attempt log and the card says so', async ({ page }) => {
+	const id = await makeTask({ type: 'callbackRequest', subject: `Geen gehoor ${RUN}`, status: 'open', priority: 'normal', callbackPhoneNumber: '+31 6 12345678' })
+
+	await gotoAppRoute(page, `/tasks/${id}`)
+	const card = finishCard(page)
+	await expect(card).toBeVisible({ timeout: 20000 })
+	await card.getByRole('textbox').fill('Geen gehoor, voicemail ingesproken')
+	await card.getByRole('button', { name: /^(Log attempt|Poging vastleggen)$/ }).click()
+	await expect(card).toContainText(/Attempt logged\.|Poging vastgelegd\./, { timeout: 20000 })
+
+	const task = await readTask(id)
+	expect(Array.isArray(task.attempts), JSON.stringify(task).slice(0, 400)).toBeTruthy()
+	expect(task.attempts).toHaveLength(1)
+	expect(JSON.stringify(task.attempts[0])).toContain('Geen gehoor, voicemail ingesproken')
+	// An attempt does not finish the task.
+	expect(task.status).not.toBe('completed')
+})
+
+test('finishing an open task claims and completes it with the result in one click', async ({ page }) => {
+	const id = await makeTask({ type: 'callbackRequest', subject: `Open afronden ${RUN}`, status: 'open', priority: 'normal' })
+
+	await gotoAppRoute(page, `/tasks/${id}`)
+	const card = finishCard(page)
+	await expect(card).toBeVisible({ timeout: 20000 })
+	await card.getByRole('textbox').fill('Burger geinformeerd over doorlooptijd')
+	await card.getByRole('button', { name: /^(Finish|Afronden)$/ }).click()
+
+	await expect.poll(async () => (await readTask(id)).status, { timeout: 20000 }).toBe('completed')
+	const task = await readTask(id)
+	expect(task.resultText).toBe('Burger geinformeerd over doorlooptijd')
+	expect(task.completedAt).toBeTruthy()
+})
+
+test('finishing a task in progress completes it and the card leaves the page', async ({ page }) => {
+	const id = await makeTask({ type: 'callbackRequest', subject: `Bezig afronden ${RUN}`, status: 'open', priority: 'high' })
+	await claim(id)
+	expect((await readTask(id)).status).toBe('in_progress')
+
+	await gotoAppRoute(page, `/tasks/${id}`)
+	const card = finishCard(page)
+	await expect(card).toBeVisible({ timeout: 20000 })
+	await card.getByRole('textbox').fill('Teruggebeld, vraag beantwoord')
+	await card.getByRole('button', { name: /^(Finish|Afronden)$/ }).click()
+
+	await expect(page.getByRole('heading', { name: /^(Finish this task|Deze taak afronden)$/ })).toHaveCount(0, { timeout: 20000 })
+	const task = await readTask(id)
+	expect(task.status).toBe('completed')
+	expect(task.resultText).toBe('Teruggebeld, vraag beantwoord')
+	// The page's status pill follows.
+	await expect(page.getByRole('main')).toContainText(/Completed|Afgerond/)
+})
+
+test('Plan a callback names the task kinds in words and keeps the callback number the task page offers', async ({ page }) => {
+	await gotoAppRoute(page, '/tasks')
+	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	const dialog = page.getByRole('dialog')
+	await expect(dialog).toBeVisible({ timeout: 20000 })
+
+	// Creating a task: the Type list reads in words, never the stored codes.
+	const type = dialog.getByRole('combobox', { name: /^(Type|Soort)$/ })
+	await expect(type).toBeVisible()
+	await type.click()
+	const options = page.getByRole('option')
+	await expect(options.filter({ hasText: /^\s*(Callback request|Terugbelverzoek)\s*$/ })).toHaveCount(1)
+	await expect(options.filter({ hasText: /^\s*(Follow-up task|Opvolgtaak)\s*$/ })).toHaveCount(1)
+	await expect(options.filter({ hasText: /^\s*(Information request|Informatievraag)\s*$/ })).toHaveCount(1)
+	await expect(page.getByRole('listbox')).not.toContainText(/callbackRequest|followUpTask|informationRequest/)
+	await page.keyboard.press('Escape')
+
+	// A callback number different from any client's.
+	const subject = `Terugbellen over status vergunning ${RUN}`
+	await dialog.getByLabel(/^(Subject|Onderwerp)/).first().fill(subject)
+	await dialog.getByLabel(/^(Callback number|Callback phone number|Terugbelnummer)/i).first().fill('+31 6 98765432')
+	await dialog.getByRole('button', { name: /^(Create|Save|Aanmaken|Opslaan|Plan)/ }).last().click()
+	await expect(dialog).toHaveCount(0, { timeout: 20000 })
+
+	const found = await api.get(`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`)
+	const task = ((await found.json()).results ?? []).find((row: any) => row.subject === subject)
+	expect(task, 'the planned callback is kept').toBeTruthy()
+	const id = String(task.id ?? task['@self']?.id ?? task.uuid)
+	made.push(id)
+	expect(task.callbackPhoneNumber).toBe('+31 6 98765432')
+	expect(task.type).toBe('callbackRequest')
+	expect(task.status ?? 'open').toBe('open')
+
+	// The backoffice agent sees that number up front, as the call to make.
+	await gotoAppRoute(page, `/tasks/${id}`)
+	await expect(page.getByRole('main').getByText(/(Call|Bel) \+31 6 98765432/).first()).toBeVisible({ timeout: 20000 })
+})
+
+test('a Dutch reader sees the task list in words', async ({ page }) => {
+	test.setTimeout(90000)
+	const subject = `Lijstwoorden ${RUN}`
+	await claim(await makeTask({ type: 'callbackRequest', subject, status: 'open', priority: 'normal' }))
+
+	await speak('nl')
+	try {
+		await gotoAppRoute(page, '/tasks')
+		// Narrow the list to this run's task, so a full list cannot page it away.
+		await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(subject)
+		const row = page.locator('tbody tr', { hasText: subject })
+		await expect(row).toBeVisible({ timeout: 30000 })
+		await expect(row).toContainText('Terugbelverzoek')
+		await expect(row).toContainText('In behandeling')
+		await expect(row).toContainText('Normaal')
+		await expect(row).not.toContainText(/callbackRequest|in_progress|\bnormal\b/)
+	} finally {
+		await speak('en')
+	}
+})
