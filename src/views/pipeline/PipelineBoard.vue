@@ -611,6 +611,7 @@ import { downloadCsv } from '../../services/csvExport.js'
 import { compareCallFirst } from '../../services/leadScore.js'
 import { formatDate } from '../../services/localeUtils.js'
 import { choosePipeline, findOrphanedLeads } from '../../services/pipelineOrphans.js'
+import { findLinkedPipeline } from '../../services/pipelineDeepLink.js'
 import { stageLimit } from '../../services/pipelinePayload.js'
 import {
 	formatAge,
@@ -1081,6 +1082,16 @@ export default {
 		'objectStore.liveLastEventAt': function () {
 			this.onLiveEvent()
 		},
+
+		/**
+		 * A link to `/pipeline?pipeline=` followed while the board is open.
+		 *
+		 * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 */
+		'$route.query.pipeline': async function () {
+			const id = this.linkedPipelineId()
+			if (id) await this.selectPipeline(id)
+		},
 	},
 
 	/**
@@ -1102,7 +1113,7 @@ export default {
 			// The select is live while the leads load: a pipeline chosen in the
 			// meantime stays chosen (found live: the opening choice overwrote it).
 			if (!this.selectedPipelineId) {
-				this.selectedPipelineId = choosePipeline(this.pipelines, this.allLeads)
+				this.selectedPipelineId = this.linkedPipelineId() || choosePipeline(this.pipelines, this.allLeads)
 				await this.fetchPipelineItems()
 			}
 		}
@@ -1387,6 +1398,16 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-18
 		 * @spec openspec/changes/archive/2026-05-31-2026-03-20-pipeline/tasks.md#task-1.1
 		 */
+		/**
+		 * The pipeline the address names with `?pipeline=<id or slug>`.
+		 *
+		 * @return {string|null} Its id, or null when none or no match.
+		 * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 */
+		linkedPipelineId() {
+			return findLinkedPipeline(this.pipelines, this.$route?.query?.pipeline)
+		},
+
 		/**
 		 * The board look's pipeline select chose a pipeline.
 		 *

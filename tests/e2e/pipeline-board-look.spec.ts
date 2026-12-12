@@ -364,6 +364,44 @@ test.describe('the pipeline board in the board look', () => {
 	})
 
 	/*
+	 * @e2e pipeline::a-link-names-the-pipeline-by-its-id
+	 */
+	test('a link with ?pipeline=<id> opens the board on that pipeline', async ({ page }) => {
+		const linked = await seedPipeline('linked by id')
+		const title = (await seedLeads(1, 'linked', linked, 'Voorstel'))[0]
+
+		await gotoAppRoute(page, `/pipeline?pipeline=${encodeURIComponent(linked)}`)
+		await expect(pipelineSelect(page)).toHaveValue(linked, { timeout: 30_000 })
+		await expect(card(page, title)).toBeVisible({ timeout: 30_000 })
+	})
+
+	/*
+	 * @e2e pipeline::a-link-names-the-pipeline-by-its-slug
+	 */
+	test('a link with ?pipeline=<slug of the title> opens the board on that pipeline', async ({ page }) => {
+		const linked = await seedPipeline('Uitbreidingen bij klanten')
+		const title = (await seedLeads(1, 'slug', linked, 'Nieuw'))[0]
+
+		await gotoAppRoute(page, `/pipeline?pipeline=${RUN}-uitbreidingen-bij-klanten`)
+		await expect(pipelineSelect(page)).toHaveValue(linked, { timeout: 30_000 })
+		await expect(card(page, title)).toBeVisible({ timeout: 30_000 })
+	})
+
+	/*
+	 * @e2e pipeline::a-link-names-no-pipeline-that-exists
+	 */
+	test('a link naming no pipeline opens the board where it opens by itself', async ({ page }) => {
+		const id = await seedPipeline('unlinked')
+		await seedLead('unlinked', id, 'Nieuw')
+
+		await openBoardAsItOpens(page)
+		const opening = await pipelineSelect(page).inputValue()
+		await gotoAppRoute(page, '/pipeline?pipeline=bestaat-niet')
+		await expect(page.locator('.kanban-column').first()).toBeVisible({ timeout: 30_000 })
+		await expect(pipelineSelect(page)).toHaveValue(opening)
+	})
+
+	/*
 	 * @e2e pipeline::download-the-board
 	 */
 	test('Download saves the leads the board shows as a CSV file', async ({ page }) => {
