@@ -42,11 +42,12 @@ class LeadStageStatusListenerTest extends TestCase {
 	/**
 	 * The listener over one pipeline.
 	 *
-	 * @param bool $readable Whether the pipeline can be read.
+	 * @param bool|null $readable       Whether the pipeline can be read; null when it finds nothing.
+	 * @param string    $pipelineSchema The configured pipeline schema id.
 	 *
 	 * @return LeadStageStatusListener The listener.
 	 */
-	private function listener(bool $readable = true): LeadStageStatusListener {
+	private function listener(?bool $readable = true, string $pipelineSchema = 's-pipeline'): LeadStageStatusListener {
 		$pipeline = new ObjectEntity();
 		$pipeline->setUuid('p-1');
 		$pipeline->setObject(
@@ -64,6 +65,8 @@ class LeadStageStatusListenerTest extends TestCase {
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		if ($readable === true) {
 			$objects->method('find')->willReturn($pipeline);
+		} else if ($readable === null) {
+			$objects->method('find')->willReturn(null);
 		} else {
 			$objects->method('find')->willThrowException(new RuntimeException('gone'));
 		}
@@ -72,7 +75,7 @@ class LeadStageStatusListenerTest extends TestCase {
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => [
 				'register' => 'r-1',
-				'pipeline_schema' => 's-pipeline',
+				'pipeline_schema' => $pipelineSchema,
 				'lead_schema' => 's-lead',
 			][$key] ?? $default
 		);
@@ -171,4 +174,26 @@ class LeadStageStatusListenerTest extends TestCase {
 		$this->listener()->handle($creating);
 		$this->assertSame([], (array)$creating->getModifiedData());
 	}//end testLeavesEverythingElseAlone()
+
+	/**
+	 * Without a configured pipeline schema there is no stage to read, so a
+	 * move to a closing stage leaves the lead's status alone.
+	 *
+	 * @return void
+	 */
+	public function testNoPipelineSchemaLeavesTheStatus(): void {
+		$event = new ObjectUpdatingEvent(
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Won', 'status' => 'open']),
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Contacted', 'status' => 'open'])
+		);
+		$this->listener(true, '')->handle($event);
+		$this->assertSame([], (array)$event->getModifiedData());
+
+		$event = new ObjectUpdatingEvent(
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Won', 'status' => 'open']),
+			$this->entity('s-lead', ['pipeline' => 'p-1', 'stage' => 'Contacted', 'status' => 'open'])
+		);
+		$this->listener()->handle($event);
+		$this->assertNotSame([], (array)$event->getModifiedData(), 'the same move with the schema configured does close the lead');
+	}//end testNoPipelineSchemaLeavesTheStatus()
 }//end class

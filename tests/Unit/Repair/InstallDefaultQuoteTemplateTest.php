@@ -219,6 +219,28 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	}//end testWithoutFilinqNothingIsWritten()
 
 	/**
+	 * Without OpenRegister's object service the step warns and writes nothing;
+	 * it names itself for the repair log.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegisterNothingIsWritten(): void {
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isInstalled')->willReturn(true);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('not registered'));
+		$step = new InstallDefaultQuoteTemplate(appManager: $appManager, container: $container, logger: new NullLogger());
+
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->once())->method('warning')
+			->with('OpenRegister is unavailable, so no default quote template was installed.');
+		$step->run(output: $output);
+
+		$this->assertSame(expected: [], actual: $this->objects->rows);
+		$this->assertStringContainsString(needle: 'default quote template', haystack: $step->getName());
+	}//end testWithoutOpenRegisterNothingIsWritten()
+
+	/**
 	 * The shipped template reads the data Versturen hands filinq and is sandbox-safe.
 	 *
 	 * @return void
