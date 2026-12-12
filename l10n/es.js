@@ -2574,6 +2574,7 @@ OC.L10N.register(
         "The set could not be saved.": "No se pudo guardar el conjunto.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Por ámbito hay un conjunto activo. Desactive primero {active} para activar {set} para {scope}.",
         "the active set": "el conjunto activo",
+        "No attempts logged yet.": "Aún no se ha registrado ningún intento.",
         "Choose a reason for the refund": "Elija un motivo para el reembolso"
     },
     "nplurals=2; plural=(n != 1);"

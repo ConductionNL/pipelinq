@@ -11377,6 +11377,7 @@ OC.L10N.register(
         "Could not delete this lead.": "Deze lead kon niet worden verwijderd.",
         "This lead is marked as Won. Are you sure you want to delete it?": "Deze lead staat op Gewonnen. Weet je zeker dat je hem wilt verwijderen?",
         "The forecast category could not be saved.": "De prognosecategorie kon niet worden opgeslagen.",
+        "No attempts logged yet.": "Nog geen pogingen vastgelegd.",
         "Choose a reason for the refund": "Kies een reden voor de retour"
     },
     "nplurals=2; plural=(n != 1);"

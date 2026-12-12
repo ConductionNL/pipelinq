@@ -11792,6 +11792,7 @@
         "Could not delete this lead.": "Could not delete this lead.",
         "This lead is marked as Won. Are you sure you want to delete it?": "This lead is marked as Won. Are you sure you want to delete it?",
         "The forecast category could not be saved.": "The forecast category could not be saved.",
+        "No attempts logged yet.": "No attempts logged yet.",
         "Choose a reason for the refund": "Choose a reason for the refund"
     }
 }

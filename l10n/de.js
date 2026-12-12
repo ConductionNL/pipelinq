@@ -2574,6 +2574,7 @@ OC.L10N.register(
         "The set could not be saved.": "Der Satz konnte nicht gespeichert werden.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Pro Bereich ist ein Satz aktiv. Schalten Sie zuerst {active} aus, um {set} für {scope} zu aktivieren.",
         "the active set": "den aktiven Satz",
+        "No attempts logged yet.": "Noch keine Versuche erfasst.",
         "Choose a reason for the refund": "Wählen Sie einen Grund für die Rückerstattung"
     },
     "nplurals=2; plural=(n != 1);"

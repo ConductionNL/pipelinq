@@ -2699,6 +2699,7 @@
         "The set could not be saved.": "L'ensemble n'a pas pu être enregistré.",
         "One set is active per scope. Turn {active} off first to activate {set} for {scope}.": "Un seul ensemble est actif par portée. Désactivez d’abord {active} pour activer {set} pour {scope}.",
         "the active set": "l'ensemble actif",
+        "No attempts logged yet.": "Aucune tentative enregistrée pour l'instant.",
         "Choose a reason for the refund": "Choisissez un motif pour le remboursement"
     },
     "plurals": null
