@@ -42,7 +42,7 @@
                 "condition": {
                   "or": [
                     { ">": [{ "var": "object.lineCount" }, 0] },
-                    { "and": [{ "==": [{ "var": "object.lineCount" }, null] }, { ">": [{ "var": "object.subtotal" }, 0] }] }
+                    { "and": [{ "===": [{ "var": "object.lineCount" }, null] }, { ">": [{ "var": "object.subtotal" }, 0] }] }
                   ]
                 },
                 "message": {
