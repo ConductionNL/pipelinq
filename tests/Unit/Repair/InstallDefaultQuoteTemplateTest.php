@@ -26,6 +26,7 @@ namespace OCA\Pipelinq\Tests\Unit\Repair;
 
 use Exception;
 use OCA\Pipelinq\Repair\InstallDefaultQuoteTemplate;
+use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,20 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 	 * @var object
 	 */
 	private object $filinq;
+
+	/**
+	 * How many operations the step handed the system account.
+	 *
+	 * @var int
+	 */
+	private int $accountRuns = 0;
+
+	/**
+	 * How many templates were written inside those operations.
+	 *
+	 * @var int
+	 */
+	private int $writesInAccount = 0;
 
 	/**
 	 * Set up an empty filinq.
@@ -146,7 +161,20 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 			}
 		);
 
-		return new InstallDefaultQuoteTemplate(appManager: $appManager, container: $container, logger: new NullLogger());
+		// The writes run through the system account (occ runs without a user); the fake counts the
+		// operations it was handed and runs them.
+		$account = $this->createMock(originalClassName: SystemServiceAccount::class);
+		$account->method('runAsCurrentOrSystem')->willReturnCallback(
+			callback: function (callable $operation): mixed {
+				$this->accountRuns++;
+				$before = count($this->filinq->rows);
+				$result = $operation();
+				$this->writesInAccount += (count($this->filinq->rows) - $before);
+				return $result;
+			}
+		);
+
+		return new InstallDefaultQuoteTemplate(appManager: $appManager, container: $container, logger: new NullLogger(), account: $account);
 	}//end step()
 
 	/**
@@ -167,6 +195,19 @@ class InstallDefaultQuoteTemplateTest extends TestCase {
 		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
 		$this->assertCount(expectedCount: 1, haystack: $this->filinq->rows);
 	}//end testInstallsAndPublishesTheTemplateOnce()
+
+	/**
+	 * The lookup and the write run as pipelinq's system account: `occ app:enable` has no user,
+	 * and OpenRegister refuses filinq's create for Anonymous.
+	 *
+	 * @return void
+	 */
+	public function testWritesRunThroughTheSystemAccount(): void {
+		$this->step()->run(output: $this->createMock(originalClassName: IOutput::class));
+
+		$this->assertSame(expected: 1, actual: $this->accountRuns);
+		$this->assertSame(expected: 1, actual: $this->writesInAccount);
+	}//end testWritesRunThroughTheSystemAccount()
 
 	/**
 	 * A copy the administrator edited is left exactly as it is.

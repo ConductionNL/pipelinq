@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Repair;
 
 use OCA\Pipelinq\Service\Letter\FilinqLetterAdapter;
+use OCA\Pipelinq\Service\SystemServiceAccount;
 use OCA\Pipelinq\Support\FleetAppId;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
@@ -73,15 +74,17 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager        $appManager The app manager.
-	 * @param ContainerInterface $container  Resolves filinq's services.
-	 * @param LoggerInterface    $logger     Logger.
-	 * @param string|null        $source     The template file; the shipped one when null.
+	 * @param IAppManager          $appManager The app manager.
+	 * @param ContainerInterface   $container  Resolves filinq's services.
+	 * @param LoggerInterface      $logger     Logger.
+	 * @param SystemServiceAccount $account    The account the writes run as when nobody is signed in.
+	 * @param string|null          $source     The template file; the shipped one when null.
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly SystemServiceAccount $account,
 		private readonly ?string $source=null,
 	) {
 	}//end __construct()
@@ -120,15 +123,27 @@ class InstallDefaultQuoteTemplate implements IRepairStep {
 		}
 
 		try {
-			if ($this->exists(resolver: $resolver) === true) {
+			// `occ app:enable` and `occ upgrade` run without a user: OpenRegister
+			// refuses filinq's write for Anonymous, so it runs as pipelinq's system account.
+			$installed = $this->account->runAsCurrentOrSystem(
+				operation: function () use ($templates, $resolver): bool {
+					if ($this->exists(resolver: $resolver) === true) {
+						return false;
+					}
+
+					$created = (array) $templates->createTemplate($this->template());
+					$id      = (string) ($created['id'] ?? ($created['uuid'] ?? ($created['@self']['id'] ?? '')));
+					if ($id !== '') {
+						$templates->publishTemplate($id);
+					}
+
+					return true;
+				}
+			);
+
+			if ($installed === false) {
 				$output->info('The default quote template is already in filinq; it is kept as it is.');
 				return;
-			}
-
-			$created = (array) $templates->createTemplate($this->template());
-			$id      = (string) ($created['id'] ?? ($created['uuid'] ?? ($created['@self']['id'] ?? '')));
-			if ($id !== '') {
-				$templates->publishTemplate($id);
 			}
 
 			$output->info('Installed the default quote template in filinq.');
