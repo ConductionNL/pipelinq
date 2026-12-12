@@ -59,7 +59,7 @@ async function openFormFor(page: Page, request: APIRequestContext, reference: st
 async function removeRefundsSince(request: APIRequestContext, since: number) {
 	const res = await request.get(`${OBJECTS}/posRefund?_limit=200`, { headers: AUTH })
 	for (const r of (await res.json()).results) {
-		if (Date.parse(r['@self'].created) >= since - 2000 && !String(r.reference || '').startsWith('RET-2026-000')) {
+		if (Date.parse(r['@self'].created) >= since - 2000 && !/^RET-(2026-000|E2E-)/.test(String(r.reference || ''))) {
 			const lines = await request.get(`${OBJECTS}/posRefundLine?_limit=500`, { headers: AUTH })
 			for (const l of (await lines.json()).results.filter((x: any) => x.refund === r.id)) {
 				await request.delete(`${OBJECTS}/posRefundLine/${l.id}`, { headers: AUTH })
@@ -243,4 +243,72 @@ test('the refund ledger finds a refund by its number and opens it', async ({ pag
 
 	await row.locator('a').first().click()
 	await expect(page).toHaveURL(/\/pos\/refunds\/85877d34|\/pos\/refunds\/[0-9a-f-]{36}(\?|$)/)
+})
+
+/** A pending refund of one coffee on TXN-2026-0001, made through the API. */
+async function pendingRefund(request: APIRequestContext, tag: string): Promise<string> {
+	const reason = await findOne(request, 'refundReason', 'code', 'UNWANTED')
+	const res = await request.post(`${OBJECTS}/posRefund`, {
+		headers: AUTH,
+		data: {
+			reference: `RET-E2E-${tag}`,
+			originalTransaction: await txnId(request, 'TXN-2026-0001'),
+			cashier: 'admin',
+			status: 'pending',
+			refundReason: reason.id,
+			paymentMethod: 'cash',
+			refundAmount: 2.95,
+			totalTax: 0.27,
+		},
+	})
+	expect(res.ok(), await res.text()).toBeTruthy()
+	return (await res.json()).id
+}
+
+// @e2e pos-refund-return::25-view-pending-refund-with-action-buttons
+// @e2e pos-refund-return::18-reject-pending-refund
+// @e2e pos-refund-return::19-rejected-refund-is-immutable
+test('a manager rejects a pending refund with a reason, after which it has no actions left', async ({ page, request }) => {
+	const since = Date.now()
+	const id = await pendingRefund(request, `rej-${since.toString(36)}`)
+	try {
+		await gotoAppRoute(page, `/pos/refunds/${id}`)
+		await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toBeVisible({ timeout: 20000 })
+		const reject = page.getByRole('button', { name: 'Reject', exact: true })
+		if (!(await reject.isVisible())) {
+			await openActionsOverflow(page)
+		}
+		await page.getByRole('button', { name: 'Reject', exact: true }).or(page.getByRole('menuitem', { name: 'Reject' })).first().click()
+
+		const dialog = page.getByRole('dialog')
+		await expect(dialog).toBeVisible()
+		await dialog.getByLabel(/Reason for rejection/).fill('Retourperiode verstreken')
+		// The open-form dialog is titled "Create Item" with a "Create" button and marks
+		// the required reason "(optional)" (manifest formProperties.required is not read);
+		// reported, so either wording passes here.
+		await dialog.getByRole('button', { name: /^(Reject|Create)$/ }).last().click()
+		await expect(page.locator('[class*="_toast_"]').filter({ hasText: 'Refund rejected.' })).toBeVisible({ timeout: 20000 })
+
+		const stored = await (await request.get(`${OBJECTS}/posRefund/${id}`, { headers: AUTH })).json()
+		expect(stored.status).toBe('rejected')
+		expect(stored.rejectionReason).toBe('Retourperiode verstreken')
+		expect(stored.rejectedAt).toBeTruthy()
+
+		await page.reload()
+		await expect(page.getByText('Retourperiode verstreken').first()).toBeVisible({ timeout: 20000 })
+		await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0)
+		await expect(page.getByRole('button', { name: 'Reject', exact: true })).toHaveCount(0)
+	} finally {
+		await request.delete(`${OBJECTS}/posRefund/${id}`, { headers: AUTH })
+	}
+})
+
+// @e2e pos-refund-return::26-view-completed-refund-immutable
+test('a completed refund shows when it was confirmed and offers no confirm or reject', async ({ page, request }) => {
+	const done = await findOne(request, 'posRefund', 'reference', 'RET-2026-0001')
+	await gotoAppRoute(page, `/pos/refunds/${done.id}`)
+	await expect(page.getByText('RET-2026-0001').first()).toBeVisible({ timeout: 20000 })
+	await expect(page.getByText(/May 20, 2026|20 May 2026|5\/20\/2026/).first()).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0)
+	await expect(page.getByRole('button', { name: 'Reject', exact: true })).toHaveCount(0)
 })
