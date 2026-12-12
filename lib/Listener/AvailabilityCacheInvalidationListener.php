@@ -159,7 +159,6 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 	 */
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
-		/** @var AvailabilityServiceInterface $availability */
 		$availability = $this->container->get(AvailabilityServiceInterface::class);
 		if (($entry['kind'] ?? '') === 'resource') {
 			$availability->invalidateResource(resourceId: $uuid);
