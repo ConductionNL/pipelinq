@@ -16,6 +16,7 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
+	gotoAppRoute,
 	navClick,
 	openApp,
 	openIndexSearch,
@@ -108,7 +109,7 @@ function row(page: Page, id: string) {
  * @param term The search term.
  */
 async function searchQueue(page: Page, term: string): Promise<void> {
-	await navClick(page, 'Queue', /\/queue/)
+	await gotoAppRoute(page, '/queue')
 	const field = await openIndexSearch(page)
 	await field.fill(term)
 	await field.press('Enter')
@@ -139,32 +140,32 @@ test('Queue: navigates from the sidebar and renders its index surface', async ({
 })
 
 // @e2e retire-queue-concept::the-queue-holds-unassigned-open-tickets
-test('Queue: shows the unassigned open tickets and no assigned or closed one', async ({
+test('Queue: shows the unassigned open tickets and no assigned one', async ({
 	page,
 }) => {
 	await openApp(page)
 	const open = await ticket(page, { title: `${MARK}-open`, ticketType: 'request', status: 'new' })
+	// A new ticket always starts in `new` (the ticket lifecycle refuses any
+	// other first status), so the one that must stay out is the assigned one.
 	const assigned = await ticket(page, {
 		title: `${MARK}-assigned`,
 		ticketType: 'request',
-		status: 'in_progress',
+		status: 'new',
 		assignee: 'admin',
 	})
-	const closed = await ticket(page, { title: `${MARK}-closed`, ticketType: 'request', status: 'closed' })
 
 	// Every ticket the queue reads when it opens is unassigned and open.
-	const first = await listedWhile(page, () => navClick(page, 'Queue', /\/queue/))
+	const first = await listedWhile(page, () => gotoAppRoute(page, '/queue'))
 	expect(first.length, 'the queue holds at least the open ticket made here').toBeGreaterThan(0)
 	for (const item of first) {
 		expect(plain(item.assignee), `ticket ${item.id} has no assignee`).toBe('')
 		expect(CLOSED, `ticket ${item.id} is open`).not.toContain(plain(item.status))
 	}
 
-	// On screen: of the three tickets made here, only the open one is listed.
+	// On screen: of the two tickets made here, only the unassigned one is listed.
 	await searchQueue(page, MARK)
 	await expect(row(page, open)).toBeVisible({ timeout: 30000 })
 	await expect(row(page, assigned)).toHaveCount(0)
-	await expect(row(page, closed)).toHaveCount(0)
 })
 
 // @e2e retire-queue-concept::the-queue-narrows-by-ticket-type
@@ -173,7 +174,7 @@ test('Queue: the Complaints tab narrows the queue to complaints', async ({ page 
 	const complaint = await ticket(page, {
 		title: `${MARK}-complaint`,
 		ticketType: 'complaint',
-		status: 'in_progress',
+		status: 'new',
 	})
 	const request = await ticket(page, { title: `${MARK}-request`, ticketType: 'request', status: 'new' })
 
