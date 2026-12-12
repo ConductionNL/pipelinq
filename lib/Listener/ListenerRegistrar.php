@@ -287,6 +287,8 @@ class ListenerRegistrar {
 			$context->registerEventListener(event: $lineEvent, listener: PosLinePricingListener::class);
 			// A lead line takes its price from the client's price lists unless it was typed (products-price-lists D3, D4).
 			$context->registerEventListener(event: $lineEvent, listener: LeadLinePricingListener::class);
+			// A quote line carries its own total, the figure its quote's totals are summed from.
+			$context->registerEventListener(event: $lineEvent, listener: QuoteLineTotalListener::class);
 		}
 	}//end registerNumberListeners()
 
