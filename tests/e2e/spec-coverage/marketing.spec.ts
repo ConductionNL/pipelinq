@@ -254,6 +254,7 @@ test.describe('Blast performance dashboard', () => {
 	 * the threshold and the pending branch for real.
 	 */
 	// @e2e openspec/specs/marketing-analytics/spec.md#test-unavailable-if-n500
+	// @e2e marketing::a-test-without-enough-data
 	test('the A/B tab withholds significance below 500 delivered per variant', async ({
 		page,
 	}) => {
@@ -338,6 +339,9 @@ test.describe('Blast performance dashboard', () => {
 			await expect(
 				card.locator('.performance-dashboard__ab-verdict'),
 			).toHaveCount(0)
+			// Variant A clicks 25% against B's 11%, yet without enough data no
+			// variant may carry the "Higher click rate" pill.
+			await expect(card.getByText('Higher click rate')).toHaveCount(0)
 
 			await assertNoHardError(page)
 		} finally {
@@ -363,6 +367,7 @@ test.describe('Blast performance dashboard', () => {
 	 * branch from the pending one.
 	 */
 	// @e2e openspec/specs/marketing-analytics/spec.md#significance-test-once-n500-and-24h-elapsed
+	// @e2e marketing::a-decided-test
 	test('the A/B tab computes a p-value once both arms clear 500 delivered and 24h', async ({
 		page,
 	}) => {
@@ -390,7 +395,7 @@ test.describe('Blast performance dashboard', () => {
 				delivered: 600,
 				bounced: 40,
 				opened: 300,
-				clicked: 60,
+				clicked: 12,
 				unsubscribed: 0,
 				complained: 0,
 			},
@@ -405,7 +410,7 @@ test.describe('Blast performance dashboard', () => {
 				delivered: 600,
 				bounced: 40,
 				opened: 300,
-				clicked: 12,
+				clicked: 60,
 				unsubscribed: 0,
 				complained: 0,
 			},
@@ -437,6 +442,17 @@ test.describe('Blast performance dashboard', () => {
 			await expect(verdict).toContainText(
 				/significantly higher|Not significant/i,
 			)
+
+			// Variant B clicked 10% against A's 2%: B alone carries the
+			// "Higher click rate" pill.
+			const variantB = card
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant B' }) })
+			const variantA = card
+				.locator('.performance-dashboard__ab-variant')
+				.filter({ has: page.getByRole('heading', { name: 'Variant A' }) })
+			await expect(variantB.getByText('Higher click rate')).toBeVisible()
+			await expect(variantA.getByText('Higher click rate')).toHaveCount(0)
 
 			// A p-value was actually computed and rendered, not merely a label.
 			await expect(
