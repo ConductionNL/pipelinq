@@ -259,4 +259,53 @@ class ConductionExampleSetTest extends TestCase {
 		$this->assertSame(expected: $stages[$lead['stage']], actual: $lead['stageOrder']);
 		$this->assertSame(expected: 'Offerte Decidiq versturen', actual: $this->rows(schema: 'crmTask')[0]['subject']);
 	}//end testTheDecidiqExtensionSitsAtOfferte()
+
+	/**
+	 * LpToday's Mijn leads: Noor's four open leads with their values, totals and next steps.
+	 *
+	 * @return void
+	 */
+	public function testNoorsOpenLeadsMatchLpToday(): void {
+		$pipeline = $this->rows(schema: 'pipeline')[0];
+		$stages   = array_column($pipeline['stages'], null, 'name');
+		$leads    = array_values(array_filter(
+			$this->rows(schema: 'lead'),
+			static fn (array $lead): bool => $lead['assignee'] === '{{cast:noor.uid}}' && $lead['status'] === 'open'
+		));
+
+		$this->assertSame(
+			expected: [
+				['Uitbreiding met Decidiq', '{{object:cd-client-zuiddrecht.id}}', 'Offerte', 24000],
+				['Learniq voor 640 medewerkers', '{{object:cd-client-delft.id}}', 'Intake', 18500],
+				['Filinq naast OpenCatalogi', '{{object:cd-client-hoekschewaard.id}}', 'Aanvraag ontvangen', 9800],
+				['Dossiq naar 120 gebruikers', '{{object:cd-client-veldhuis.id}}', 'Akkoord en inrichting', 6400],
+			],
+			actual: array_map(static fn (array $lead): array => [$lead['title'], $lead['client'], $lead['stage'], $lead['value']], $leads)
+		);
+
+		$open     = 0;
+		$weighted = 0;
+		foreach ($leads as $lead) {
+			$this->assertSame(expected: '{{object:cd-pipeline-uitbreidingen.id}}', actual: $lead['pipeline']);
+			$this->assertSame(expected: $stages[$lead['stage']]['order'], actual: $lead['stageOrder']);
+			$this->assertSame(expected: $stages[$lead['stage']]['probability'], actual: $lead['probability']);
+			$open     += $lead['value'];
+			$weighted += $lead['value'] * $lead['probability'] / 100;
+		}
+
+		$this->assertSame(expected: 58700, actual: $open);
+		$this->assertEquals(expected: 24290, actual: $weighted);
+
+		$nextSteps = array_column(
+			array_filter(
+				$this->rows(schema: 'crmTask'),
+				static fn (array $task): bool => $task['status'] === 'open' && $task['assigneeUserId'] === '{{cast:noor.uid}}'
+			),
+			'subject',
+			'leadId'
+		);
+		foreach (['decidiq', 'learniq', 'filinq', 'dossiq'] as $key) {
+			$this->assertArrayHasKey(key: '{{object:cd-lead-'.$key.'.id}}', array: $nextSteps);
+		}
+	}//end testNoorsOpenLeadsMatchLpToday()
 }//end class
