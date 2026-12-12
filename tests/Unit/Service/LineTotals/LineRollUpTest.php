@@ -76,7 +76,7 @@ class LineRollUpTest extends TestCase {
 		$lines = [['quantity' => 2, 'unitPrice' => 100, 'discount' => 10], ['quantity' => 1, 'unitPrice' => 20]];
 		$this->rollUp(lines: $lines)->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 		$this->assertSame(['register' => '1', 'schema' => '40', 'quote' => 'q-1'], $this->asked);
-		$this->assertSame(['q-1' => ['subtotal' => 200.0, 'vatAmount' => 18.0, 'total' => 218.0]], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 200.0, 'vatAmount' => 18.0, 'total' => 218.0, 'lineCount' => 2]], $this->patched);
 	}
 
 	/**
@@ -101,7 +101,7 @@ class LineRollUpTest extends TestCase {
 
 	public function testTheLastQuoteLineRemovedLeavesZero(): void {
 		$this->rollUp(lines: [])->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
-		$this->assertSame(['q-1' => ['subtotal' => 0.0, 'vatAmount' => 0.0, 'total' => 0.0]], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 0.0, 'vatAmount' => 0.0, 'total' => 0.0, 'lineCount' => 0]], $this->patched);
 	}
 
 	public function testAnyOtherObjectIsLeftAlone(): void {
