@@ -2064,7 +2064,10 @@ export default {
 .cn-look-board.pipeline-board > .cn-page-header :deep(.cn-page-header__description) {
 	grid-column: 1 / -1;
 	grid-row: 2;
-	margin: 0;
+	/* nextcloud-vue's standalone-header rule (look-board.css, a selector of
+	   nine :not() classes) gives the description a 12.4px top margin, which
+	   put the count line 18px under the title row instead of 6px. */
+	margin: 0 !important;
 }
 
 .cn-look-board.pipeline-board > .cn-page-header > .button-vue {
