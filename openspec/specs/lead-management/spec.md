@@ -777,7 +777,6 @@ The system SHALL support scoring leads based on configurable qualification crite
 The system SHALL support converting a lead into a client record when the lead reaches a sufficient qualification stage. Unlike EspoCRM's atomic conversion that creates separate Account + Contact + Opportunity, Pipelinq's unified model keeps the lead as the deal record and promotes the associated entity to a full client.
 
 #### Scenario: Convert lead with no existing client
-@e2e exclude requires existing lead record
 
 - GIVEN a lead "Acme Corp Infrastructure Upgrade" in stage "Qualified" with no linked client
 - AND the lead has contact name "Petra Jansen", email "petra@acme.nl"
@@ -967,7 +966,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND each lead's weighted value (`value * probability / 100`) MUST come from the `x-openregister-calculations.weightedValue` annotation on the `lead` schema (see the archival+calc slice) rather than a re-implemented frontend formula; stage/pipeline aggregation over those per-lead values remains a view concern. Cross-schema lead-value aggregation from `leadProduct` line items is a separate, view-level summation (not a single-object calculation annotation).
 
 #### Scenario: Lead conversion rate by source
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads from multiple sources over a configurable date range
 - WHEN the user views the "Source Performance" report
@@ -980,7 +978,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND sources MUST be sorted by conversion rate descending
 
 #### Scenario: Lead aging report
-@e2e exclude analytics; V1 feature
 
 - GIVEN leads in various pipeline stages
 - WHEN the user views the "Lead Aging" report
@@ -993,7 +990,6 @@ The system SHALL provide reporting and analytics for lead management performance
 - AND clicking a category MUST filter the lead list to show those leads
 
 #### Scenario: Won/lost analysis
-@e2e exclude analytics; V1 feature
 
 - GIVEN closed leads (won and lost) over the past 12 months
 - WHEN the user views the "Win/Loss Analysis" report

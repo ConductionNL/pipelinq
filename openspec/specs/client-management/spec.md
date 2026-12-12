@@ -155,7 +155,6 @@ The system MUST validate client data according to schema rules and field format 
 **Feature tier**: MVP
 
 #### Scenario: Validate email format
-@e2e exclude server-side validation; covered by PHPUnit
 
 - GIVEN a user creating or updating a client
 - WHEN they enter "not-an-email" in the email field
@@ -164,7 +163,6 @@ The system MUST validate client data according to schema rules and field format 
 - AND valid formats such as "info@gemeente-utrecht.nl" MUST be accepted
 
 #### Scenario: Validate telephone format
-@e2e exclude server-side validation; covered by PHPUnit
 
 - GIVEN a user creating or updating a client
 - WHEN they enter a telephone number
@@ -172,7 +170,6 @@ The system MUST validate client data according to schema rules and field format 
 - AND the system SHOULD reject clearly invalid input such as "abc" or "12"
 
 #### Scenario: Validate website URL format
-@e2e exclude server-side validation; covered by PHPUnit
 
 - GIVEN a user creating or updating a client
 - WHEN they enter "not a url" in the website field
@@ -180,7 +177,6 @@ The system MUST validate client data according to schema rules and field format 
 - AND valid formats such as "https://www.utrecht.nl" and "http://acme.nl" MUST be accepted
 
 #### Scenario: Validate name maximum length
-@e2e exclude server-side validation; covered by PHPUnit
 
 - GIVEN a user creating a client
 - WHEN they enter a name exceeding 255 characters
@@ -269,7 +265,6 @@ The system MUST provide a detail view for each client showing all properties, su
 - AND the type MUST be displayed as "Organization"
 
 #### Scenario: View person client detail
-@e2e exclude requires existing client record
 
 - GIVEN a person client "Jan de Vries" with email "jan@devries.nl"
 - WHEN the user navigates to the client detail view
@@ -278,7 +273,6 @@ The system MUST provide a detail view for each client showing all properties, su
 - AND the taxID field SHOULD NOT be prominently displayed for person clients
 
 #### Scenario: Display summary statistics
-@e2e exclude requires existing client with linked entities
 
 - GIVEN a client "Acme Corporation" with 2 open leads (total value EUR 25,000), 3 won leads (total value EUR 42,000), and 1 open request
 - WHEN the user views the client detail
@@ -476,7 +470,6 @@ The system MUST sync client data with Nextcloud's built-in Contacts app via `OCP
 **Feature tier**: MVP
 
 #### Scenario: Search existing Nextcloud contacts when creating a client
-@e2e exclude Nextcloud Contacts integration
 
 - GIVEN Nextcloud contacts "Jan de Vries (jan@devries.nl)" and "Maria Garcia" exist in the user's address book
 - WHEN the user creates a new client and types "Jan" in the name field
@@ -493,7 +486,6 @@ The system MUST sync client data with Nextcloud's built-in Contacts app via `OCP
 - AND subsequent updates to the client SHOULD propagate to the linked vCard
 
 #### Scenario: Link existing Nextcloud contact to client
-@e2e exclude Nextcloud Contacts integration
 
 - GIVEN a Nextcloud contact "Jan de Vries" with UID "abc-123-def"
 - AND a Pipelinq client "Jan de Vries" exists but has no linked contact
@@ -694,7 +686,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 **Feature tier**: V1
 
 #### Scenario: Auto-complete organization from KVK number
-@e2e exclude KVK API integration; covered by PHPUnit
+@e2e exclude external system: the KVK Handelsregister API (api.kvk.nl) is not reachable from the test stack; the lookup is asserted in PHPUnit with a mocked client
 
 - GIVEN a user creating a new organization client
 - WHEN they enter KVK number "12345678" in the KVK field
@@ -704,7 +696,7 @@ The system MUST support looking up Dutch organizations via the KVK (Kamer van Ko
 - AND the KVK number MUST be stored on the client object in a `kvkNumber` field
 
 #### Scenario: Search KVK by company name
-@e2e exclude KVK API integration; covered by PHPUnit
+@e2e exclude external system: the KVK Handelsregister API (api.kvk.nl) is not reachable from the test stack; the lookup is asserted in PHPUnit with a mocked client
 
 - GIVEN a user creating a new organization client
 - WHEN they enter "Conduction" in the company name field and click a "Search KVK" action
@@ -891,7 +883,6 @@ The system MUST support tagging and categorizing clients for segmentation purpos
 - AND deleting a tag MUST remove it from all clients that have it
 
 #### Scenario: Tag auto-complete on client form
-@e2e exclude requires existing tags
 
 - GIVEN existing tags "overheid", "onderwijs", "zorg", "bedrijfsleven"
 - WHEN the user adds a tag to a client and types "over"
@@ -961,7 +952,6 @@ The system SHALL provide analytics about the client lifecycle, including acquisi
 **Feature tier**: Enterprise
 
 #### Scenario: Client acquisition over time
-@e2e exclude analytics; V1 feature
 
 - GIVEN 50 clients created between January and June
 - WHEN the user views the client lifecycle analytics dashboard
@@ -969,7 +959,6 @@ The system SHALL provide analytics about the client lifecycle, including acquisi
 - AND the chart MUST support drill-down to see which clients were created in each period
 
 #### Scenario: Client revenue contribution
-@e2e exclude analytics; V1 feature
 
 - GIVEN a client "Acme B.V." with leads: 3 won (EUR 42,000), 2 open (EUR 25,000), 1 lost (EUR 10,000)
 - WHEN the user views the client's revenue analytics on the detail page
@@ -981,7 +970,6 @@ The system SHALL provide analytics about the client lifecycle, including acquisi
 - AND the system SHOULD show a revenue trend chart over time (monthly won revenue)
 
 #### Scenario: Client retention status
-@e2e exclude analytics; V1 feature
 
 - GIVEN clients with the following patterns:
   - "Active Client A": had contact in the last 12 months
@@ -1131,7 +1119,6 @@ The system MUST support exporting clients in multiple formats with configurable 
 **Feature tier**: V1
 
 #### Scenario: Export with field selection
-@e2e exclude export UI; V1 feature
 
 - GIVEN 50 clients in the system
 - WHEN the user clicks "Export" and selects fields: name, type, email, phone, industry
@@ -1205,7 +1192,6 @@ The system MUST provide a unified interaction timeline on the client detail view
 - AND the same click-through behavior MUST apply to requests, contacts, contactmomenten, and other referenced entities
 
 #### Scenario: Contactmoment quick-log from timeline
-@e2e exclude requires existing client with timeline
 
 - GIVEN a user is viewing a client's timeline
 - WHEN the user clicks "Log contactmoment" above the timeline
