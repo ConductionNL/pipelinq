@@ -81,7 +81,6 @@ The system MUST support updating all properties of an existing client. Updates M
 **Feature tier**: MVP
 
 #### Scenario: Update a client email
-@e2e exclude requires existing test data
 
 - GIVEN an existing client "Jan de Vries" with no email
 - WHEN the user updates the email to "jan@devries.nl"
@@ -90,7 +89,6 @@ The system MUST support updating all properties of an existing client. Updates M
 - AND the client detail view MUST reflect the updated email
 
 #### Scenario: Update a client type from person to organization
-@e2e exclude requires existing test data
 
 - GIVEN an existing person client "Jan de Vries Consultancy"
 - WHEN the user changes the type to "organization"
@@ -98,7 +96,6 @@ The system MUST support updating all properties of an existing client. Updates M
 - AND existing properties (name, email, telephone) MUST be preserved
 
 #### Scenario: Edit form pre-populates existing values
-@e2e exclude requires existing test data
 
 - GIVEN an existing client "Gemeente Utrecht" is opened for editing
 - WHEN the edit form loads
@@ -106,7 +103,6 @@ The system MUST support updating all properties of an existing client. Updates M
 - AND the user can modify any field and save
 
 #### Scenario: Clear an optional field
-@e2e exclude requires existing test data
 
 - GIVEN an existing client "Gemeente Utrecht" with email "info@utrecht.nl"
 - WHEN the user clears the email field and saves
@@ -122,7 +118,6 @@ The system MUST support deleting client records. Deletion of clients with active
 **Feature tier**: MVP
 
 #### Scenario: Delete a client with no linked entities
-@e2e exclude requires seed data
 
 - GIVEN an existing client "Test B.V." with no linked leads, requests, or contact persons
 - WHEN the user deletes the client
@@ -130,7 +125,6 @@ The system MUST support deleting client records. Deletion of clients with active
 - AND the client MUST no longer appear in the client list
 
 #### Scenario: Delete a client with linked contact persons
-@e2e exclude requires seed data
 
 - GIVEN an existing client "Acme B.V." with two linked contact persons
 - WHEN the user deletes the client
@@ -226,14 +220,12 @@ The system MUST provide a list view of all clients with search, sort, filter, an
 - AND the results MUST NOT include "Jan de Vries" or "Acme B.V."
 
 #### Scenario: Search clients by email
-@e2e exclude requires test data
 
 - GIVEN a client "Acme B.V." with email "info@acme.nl"
 - WHEN the user searches for "acme.nl"
 - THEN the results MUST include "Acme B.V."
 
 #### Scenario: Filter clients by type
-@e2e exclude requires test data
 
 - GIVEN 10 person clients and 5 organization clients
 - WHEN the user filters by type "organization"
@@ -241,7 +233,6 @@ The system MUST provide a list view of all clients with search, sort, filter, an
 - AND the filter MUST be clearable to show all clients again
 
 #### Scenario: Sort clients by name
-@e2e exclude requires test data
 
 - GIVEN clients "Gemeente Utrecht", "Acme B.V.", "Jan de Vries"
 - WHEN the user sorts by name ascending
@@ -302,7 +293,6 @@ The system MUST provide a detail view for each client showing all properties, su
   - Client since date (creation date)
 
 #### Scenario: Display linked contact persons
-@e2e exclude requires existing data
 
 - GIVEN a client "Acme Corporation" with contact persons "Petra Jansen (Sales Manager)" and "Mark de Groot (CTO)"
 - WHEN the user views the client detail
@@ -311,7 +301,6 @@ The system MUST provide a detail view for each client showing all properties, su
 - AND a button to add a new contact person MUST be visible
 
 #### Scenario: Display linked leads
-@e2e exclude requires existing data
 
 - GIVEN a client "Acme Corporation" with leads "Acme Corp deal (Qualified, EUR 5,000)" and "Acme expansion (New, EUR 20,000)"
 - WHEN the user views the client detail
@@ -320,7 +309,6 @@ The system MUST provide a detail view for each client showing all properties, su
 - AND clicking a lead MUST navigate to the lead detail view
 
 #### Scenario: Display linked requests
-@e2e exclude requires existing data
 
 - GIVEN a client "Acme Corporation" with request "IT Support #42 (In Progress)"
 - WHEN the user views the client detail
@@ -388,7 +376,6 @@ The system MUST support updating and deleting contact persons. Changes MUST be r
 **Feature tier**: MVP
 
 #### Scenario: Update a contact person role
-@e2e exclude requires existing data
 
 - GIVEN a contact person "Jan Jansen" with role "Projectleider" linked to "Gemeente Utrecht"
 - WHEN the user changes the role to "Programmamanager"
@@ -396,7 +383,6 @@ The system MUST support updating and deleting contact persons. Changes MUST be r
 - AND the audit trail MUST record the change
 
 #### Scenario: Delete a contact person
-@e2e exclude requires existing data
 
 - GIVEN a contact person "Petra Jansen" linked to "Acme B.V."
 - WHEN the user deletes the contact person
@@ -405,7 +391,6 @@ The system MUST support updating and deleting contact persons. Changes MUST be r
 - AND leads or requests that reference this contact SHOULD have their contact reference cleared
 
 #### Scenario: Reassign a contact person to a different client
-@e2e exclude requires existing data
 
 - GIVEN a contact person "Mark de Groot" linked to "Acme B.V."
 - WHEN the user changes the client reference to "TechCorp B.V."
@@ -428,7 +413,6 @@ The system MUST provide a way to list and search contact persons across all clie
 - AND the list MUST support pagination
 
 #### Scenario: Search contact persons by name
-@e2e exclude requires test data
 
 - GIVEN contact persons "Jan Jansen", "Petra Jansen", "Mark de Groot"
 - WHEN the user searches for "Jansen"
@@ -457,7 +441,6 @@ The system MUST support linking leads to clients. A lead's `client` property ref
 - AND the lead MUST appear on the "Gemeente Utrecht" client detail under "Leads"
 
 #### Scenario: View all leads for a client
-@e2e exclude requires existing data
 
 - GIVEN a client "Acme B.V." with 3 linked leads
 - WHEN the user views the client detail
@@ -480,7 +463,6 @@ The system MUST support linking requests to clients. A request's `client` proper
 - AND the request MUST appear on the client detail under "Requests"
 
 #### Scenario: View all requests for a client
-@e2e exclude requires existing data
 
 - GIVEN a client "Gemeente Utrecht" with 2 linked requests
 - WHEN the user views the client detail
@@ -1221,7 +1203,6 @@ The system MUST provide a unified interaction timeline on the client detail view
 - AND the system MUST indicate the total number of events
 
 #### Scenario: Timeline shows linked entity details
-@e2e exclude requires linked data
 
 - GIVEN a timeline event "Lead 'Website Redesign' moved to Qualified"
 - WHEN the user clicks on the lead name in the timeline

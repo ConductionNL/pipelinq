@@ -274,14 +274,12 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 - AND the stages section MUST show "No stages yet. Add at least one stage."
 
 #### Scenario: Edit pipeline title and properties
-@e2e exclude requires existing pipeline
 - GIVEN an existing pipeline "Sales Pipeline"
 - WHEN the admin clicks the Edit button, changes the title to "B2B Sales Pipeline", and saves
 - THEN the pipeline MUST be updated via `objectStore.saveObject('pipeline', pipelineData)`
 - AND the pipeline list MUST refresh to show the new title
 
 #### Scenario: Delete a pipeline
-@e2e exclude requires existing pipeline
 - GIVEN a pipeline "Old Pipeline" that is NOT the default pipeline
 - WHEN the admin clicks the Delete button
 - THEN the system MUST count affected items by querying OpenRegister for leads and requests with `pipeline=<id>`
@@ -312,7 +310,6 @@ The admin settings MUST provide full CRUD operations for pipelines. Pipelines ar
 The admin settings MUST provide CRUD operations for stages within each pipeline via the `PipelineForm` component. Stages are stored as a JSON array on the pipeline object, each with: `name`, `order`, `probability`, `isClosed`, `isWon`, and `color`.
 
 #### Scenario: List stages for a pipeline
-@e2e exclude requires existing pipeline with stages
 - GIVEN the admin is editing "Sales Pipeline" in the PipelineForm
 - THEN the form MUST list all stages sorted by their `order` field (via `sortedStages` computed)
 - AND each stage row MUST show: drag handle, up/down reorder buttons, order number, name field, probability field (number input), color picker, isClosed switch, isWon switch (disabled unless isClosed is true), and a delete button
@@ -374,13 +371,11 @@ The admin settings MUST provide CRUD operations for stages within each pipeline 
 The PipelineForm MUST allow administrators to configure property mappings that define which schemas participate in the pipeline and how objects are placed into columns.
 
 #### Scenario: Add a property mapping
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - WHEN they click "Add mapping"
 - THEN a new mapping row MUST appear with fields: Schema slug (text, placeholder "e.g. lead, request"), Column property (text, defaulting to "stage"), and Totals property (text, optional, placeholder "e.g. value")
 
 #### Scenario: Configure multiple schema mappings
-@e2e exclude requires existing pipelines
 - GIVEN a pipeline with mappings for "lead" (column: "stage", totals: "value") and "request" (column: "stage", totals: null)
 - WHEN the pipeline is saved
 - THEN the `propertyMappings` array MUST be serialized as part of the pipeline object
@@ -399,7 +394,6 @@ The PipelineForm MUST allow administrators to configure property mappings that d
 The admin settings MUST allow selecting one pipeline as the default. The default pipeline is used when creating new leads or requests that are not explicitly assigned to a pipeline.
 
 #### Scenario: Set default pipeline
-@e2e exclude requires existing pipelines
 - GIVEN pipelines "Sales Pipeline" (default) and "Service Pipeline" exist
 - WHEN the admin edits "Service Pipeline" and sets `isDefault=true`
 - THEN `PipelineManager.onSave()` MUST iterate all other pipelines that have `isDefault=true` and save them with `isDefault: false` via `objectStore.saveObject()`
@@ -431,14 +425,12 @@ The admin settings MUST allow selecting one pipeline as the default. The default
 The PipelineForm MUST allow associating a pipeline with a saved view to define which schemas are displayed in the pipeline board.
 
 #### Scenario: Select a view for a pipeline
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - THEN a "View" dropdown (NcSelect) MUST be displayed, populated from `getViews()` (via `viewService.js`)
 - AND the dropdown MUST be clearable (optional association)
 - AND selecting a view MUST set `form.viewId` on the pipeline
 
 #### Scenario: Totals label configuration
-@e2e exclude requires existing pipeline
 - GIVEN the admin is editing a pipeline
 - THEN a "Totals label" text field MUST be displayed with placeholder "e.g. EUR, hours, items"
 - AND the help text MUST explain: "Label shown next to column totals. Leave empty to hide totals."
@@ -455,7 +447,6 @@ The admin settings MUST allow customizing the list of available lead source valu
 - THEN `SystemTagService::ensureDefaults()` MUST create the following lead sources with objectType `pipelinq_lead_source`: `website`, `email`, `phone`, `referral`, `partner`, `campaign`, `social_media`, `event`, `other`
 
 #### Scenario: List lead sources
-@e2e exclude requires existing sources
 - GIVEN the admin views the Lead Sources section
 - THEN the `TagManager` component MUST render with title "Lead Sources" and add label "+ Add Source"
 - AND tags MUST be fetched via `leadSourcesStore.fetchSources()` on mount
@@ -476,7 +467,6 @@ The admin settings MUST allow customizing the list of available lead source valu
 - AND upon confirmation, `leadSourcesStore.removeSource(id)` MUST be called
 
 #### Scenario: Rename a source via double-click
-@e2e exclude requires existing sources
 - GIVEN lead source "social_media" exists
 - WHEN the admin double-clicks on the chip label
 - THEN the chip MUST switch to edit mode with an inline text input pre-filled with "social_media"

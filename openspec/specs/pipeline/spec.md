@@ -262,7 +262,6 @@ The system MUST enforce validation rules on stage configuration to maintain pipe
 The system MUST provide a kanban board view for each pipeline showing stages as columns and leads/requests as cards. Request cards MUST be visually distinct from lead cards.
 
 #### Scenario: Kanban card display - request card
-@e2e exclude requires seed data in pipeline
 - **WHEN** a request "IT Support Request #42" with priority "urgent" and assigned to "jan" is rendered on the kanban board
 - **THEN** the card MUST display an entity type badge [REQ] in a different color from leads (e.g., orange)
 - **THEN** the card MUST display the title, priority badge, and assignee avatar
@@ -359,7 +358,6 @@ Each stage column on the kanban board MUST display aggregate information in its 
 The system MUST allow creating new entities directly from within a stage column on the kanban board. On mixed pipelines, the quick-create form MUST include an entity type selector.
 
 #### Scenario: Add request from stage column on mixed pipeline
-@e2e exclude requires existing pipeline with stages
 - **WHEN** user clicks "+ Add" on a stage column of a mixed pipeline and selects "Request"
 - **THEN** the quick-create form MUST show request-appropriate fields (title, priority)
 - **THEN** the created request MUST appear on the correct stage column with a [REQ] badge
@@ -840,7 +838,6 @@ The system SHALL support configurable automation actions triggered when a lead o
 The pipeline kanban and list views MUST support filtering and searching items to help users focus on specific subsets of leads or requests. This is a fundamental CRM capability present in all competitors (EspoCRM, Krayin, Twenty, BottleCRM).
 
 #### Scenario: Search by title within pipeline
-@e2e exclude requires seed data in pipeline
 
 - GIVEN a pipeline with 50 leads across all stages
 - WHEN the user types "Gemeente" in the pipeline search bar
@@ -850,7 +847,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the list view MUST filter the same way if active
 
 #### Scenario: Filter by assignee
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads assigned to users "jan", "piet", and "klaas"
 - WHEN the user selects assignee filter "jan"
@@ -858,7 +854,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the filter MUST persist when switching between kanban and list views
 
 #### Scenario: Filter by priority
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads at priorities: urgent (2), high (5), normal (30), low (8)
 - WHEN the user selects priority filter "urgent" and "high"
@@ -866,7 +861,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND column counts and values MUST reflect filtered results
 
 #### Scenario: Filter by due date range
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with leads having various expected close dates
 - WHEN the user selects the date filter "Overdue" (expectedCloseDate < today)
@@ -874,7 +868,6 @@ The pipeline kanban and list views MUST support filtering and searching items to
 - AND the filter MUST also support: "This week", "This month", "This quarter", "Custom range"
 
 #### Scenario: Combined filters
-@e2e exclude requires seed data
 
 - GIVEN a pipeline with 100 leads
 - WHEN the user applies multiple filters: assignee = "jan", priority = "high", entity type = "Leads only"
@@ -1036,7 +1029,6 @@ The system SHALL provide exportable pipeline reports that summarize pipeline per
 The system SHALL track the outcome of closed leads with structured reason data to enable analysis of why deals are won or lost. This is a standard CRM feature in EspoCRM (close reason field on opportunities), Krayin (lost reason on leads), and all enterprise CRMs.
 
 #### Scenario: Record loss reason when moving to Lost stage
-@e2e exclude requires seed data and stage transition UI
 
 - GIVEN a lead "Gemeente XYZ" in stage "Negotiation"
 - WHEN the user drags the lead to the "Lost" stage
@@ -1047,7 +1039,6 @@ The system SHALL track the outcome of closed leads with structured reason data t
 - AND the lead MUST store the `lostReason` and `lostReasonNotes` fields
 
 #### Scenario: Record win details when moving to Won stage
-@e2e exclude requires seed data and stage transition UI
 
 - GIVEN a lead "BigCorp deal" in stage "Proposal"
 - WHEN the user moves the lead to the "Won" stage

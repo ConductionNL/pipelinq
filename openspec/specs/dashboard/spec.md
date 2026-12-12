@@ -25,21 +25,18 @@ The dashboard SHALL be the contact centre dashboard (pipelinq/PqDashboard) with 
 The dashboard MUST display a row of four KPI summary cards at the top of the page using `CnStatsBlock` components, providing headline metrics at a glance. Each card MUST suppress its title bar (`showTitle: false`) and render in horizontal orientation.
 
 #### Scenario: Display open leads count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Leads" KPI card MUST display the count of leads whose `stage` name does NOT appear in any pipeline stage where `isClosed = true`
 - AND the card MUST use the `TrendingUp` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Leads view filtered by `status=open`
 
 #### Scenario: Display open requests count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Open Requests" KPI card MUST display the count of requests with `status` equal to `new` or `in_progress`
 - AND the card MUST use the `FileDocument` icon with `variant="primary"`
 - AND clicking the card MUST navigate to the Requests view filtered by `status=open`
 
 #### Scenario: Display pipeline total value
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Pipeline Value" KPI card MUST display the sum of `value` for all leads in non-closed stages
 - AND the value MUST be formatted as EUR currency with Dutch locale (e.g., "EUR 125.200")
@@ -47,7 +44,6 @@ The dashboard MUST display a row of four KPI summary cards at the top of the pag
 - AND clicking the card MUST navigate to the Pipeline view
 
 #### Scenario: Display overdue items count
-@e2e exclude OR API aggregation; no stable test data
 - WHEN the user views the dashboard
 - THEN the "Overdue" KPI card MUST display the combined count of:
   - Leads in non-closed stages with `expectedCloseDate` in the past
