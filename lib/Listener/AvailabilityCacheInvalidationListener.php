@@ -34,6 +34,7 @@ use OCA\Pipelinq\Kernel\Contracts\AvailabilityServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 
 /**
  * Expire cached availability when a resource or a service changes.
@@ -65,12 +66,16 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 	/**
 	 * Constructor.
 	 *
-	 * @param AvailabilityServiceInterface $availability The availability engine that owns the cache.
+	 * The availability engine is resolved from the container in the deferred
+	 * run only: this listener runs on every object write of every app, and
+	 * building the engine for the rest is work nobody asked for.
+	 *
+	 * @param ContainerInterface $container DI container (the availability engine that owns the cache).
 	 * @param IAppConfig $appConfig The app configuration (schema ids).
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 */
 	public function __construct(
-		private AvailabilityServiceInterface $availability,
+		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 	) {
@@ -154,8 +159,10 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 	 */
 	public function runDeferredWork(array $entry): void {
 		$uuid = (string)($entry['uuid'] ?? '');
+		/** @var AvailabilityServiceInterface $availability */
+		$availability = $this->container->get(AvailabilityServiceInterface::class);
 		if (($entry['kind'] ?? '') === 'resource') {
-			$this->availability->invalidateResource(resourceId: $uuid);
+			$availability->invalidateResource(resourceId: $uuid);
 			return;
 		}
 
@@ -165,7 +172,7 @@ class AvailabilityCacheInvalidationListener implements IEventListener, DeferredO
 				$types = [];
 			}
 
-			$this->availability->invalidateForResourceTypes(resourceTypes: $types);
+			$availability->invalidateForResourceTypes(resourceTypes: $types);
 		}
 	}//end runDeferredWork()
 
