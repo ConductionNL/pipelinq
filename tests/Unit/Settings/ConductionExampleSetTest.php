@@ -44,7 +44,12 @@ class ConductionExampleSetTest extends TestCase {
 	 */
 	private function objects(): array {
 		$dir     = __DIR__.'/../../../lib/Settings/example-sets';
-		$files   = array_merge([$dir.'/conduction.json'], (glob($dir.'/conduction.d/*.json') ?: []));
+		$parts   = glob($dir.'/conduction.d/*.json');
+		if ($parts === false) {
+			$parts = [];
+		}
+
+		$files   = array_merge([$dir.'/conduction.json'], $parts);
 		$objects = [];
 		foreach ($files as $file) {
 			$part = json_decode((string) file_get_contents($file), true);
