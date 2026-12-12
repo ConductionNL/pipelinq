@@ -7,12 +7,14 @@
  * Complete on one in progress, Reopen on a finished one), Reopen gives a
  * finished task a new deadline and a "heropend" entry on its attempt log and
  * brings the Finish card back, the Mine lens lists the agent's own tasks
- * deadline first with the overdue one on top, and Plan a callback can plan an
- * information request.
+ * deadline first with the overdue one on top, Plan a callback can plan an
+ * information request, and a list row names a task's kind, subject, handler,
+ * time limit, priority and status, with a red leading edge while it is overdue.
  *
  *   @e2e callback-management::reopen-a-completed-task
  *   @e2e callback-management::personal-task-list
  *   @e2e callback-management::create-information-request-task
+ *   @e2e callback-management::task-list-card-layout
  *
  * Tasks are made through the OpenRegister API (or on the page) with a subject
  * unique to the run. crmTask is an archival schema, so OpenRegister refuses to
@@ -243,4 +245,45 @@ test('Plan a callback plans an information request, which the list names in word
 	await expect(row).toBeVisible({ timeout: 20000 })
 	await expect(row).toContainText(/Information request|Informatievraag/)
 	await expect(row).not.toContainText('informationRequest')
+})
+
+test('a task list row names the task in words and an overdue open task carries the red edge', async ({ page }) => {
+	const day = 24 * 3600 * 1000
+	const tag = `rijen${RUN}${test.info().repeatEachIndex}${test.info().retry}`
+	const overdue = `Te laat ${tag}`
+	const onTime = `Op tijd ${tag}`
+	const finished = `Klaar na termijn ${tag}`
+	await makeTask({ type: 'callbackRequest', subject: overdue, status: 'open', priority: 'high', assigneeUserId: ADMIN.username, deadline: new Date(Date.now() - day).toISOString() })
+	await makeTask({ type: 'followUpTask', subject: onTime, status: 'open', priority: 'normal', assigneeUserId: ADMIN.username, deadline: new Date(Date.now() + 3 * day).toISOString() })
+	const done = await makeTask({ type: 'informationRequest', subject: finished, status: 'open', priority: 'low', deadline: new Date(Date.now() - 2 * day).toISOString() })
+	await transition(done, 'claim')
+	await transition(done, 'complete')
+
+	await gotoAppRoute(page, '/tasks')
+	await page.getByPlaceholder(/^(Search this list|Zoek in deze lijst)$/).fill(tag)
+	const row = (subject: string) => page.locator('tbody tr', { hasText: subject })
+	await expect(page.locator('tbody tr', { hasText: tag })).toHaveCount(3, { timeout: 20000 })
+
+	// Kind, subject, handler, time limit, priority and status, in words.
+	const late = row(overdue)
+	await expect(late).toContainText('Callback request')
+	await expect(late).toContainText(ADMIN.username)
+	await expect(late).toContainText('High')
+	await expect(late).toContainText('Open')
+	await expect(late).toContainText(/ago|yesterday/i)
+	await expect(late).not.toContainText(/callbackRequest|\bhigh\b/)
+	await expect(row(onTime)).toContainText('Follow-up task')
+	// A time limit days away reads as its date.
+	const inThreeDays = new Date(Date.now() + 3 * day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+	await expect(row(onTime)).toContainText(inThreeDays)
+	await expect(row(finished)).toContainText('Information request')
+	await expect(row(finished)).toContainText('Completed')
+
+	// The overdue open task has the red leading edge; one on time and a
+	// finished one past its deadline do not.
+	await expect(late).toHaveClass(/cn-row--overdue/)
+	await expect(late.locator('td').first()).toHaveCSS('box-shadow', /inset/)
+	await expect(row(onTime)).not.toHaveClass(/cn-row--overdue/)
+	await expect(row(finished)).not.toHaveClass(/cn-row--overdue/)
+	await expect(row(onTime).locator('td').first()).not.toHaveCSS('box-shadow', /inset/)
 })
