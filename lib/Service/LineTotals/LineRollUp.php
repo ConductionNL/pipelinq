@@ -154,7 +154,7 @@ class LineRollUp implements LineRollUpInterface {
 	 *
 	 * @param LineParent $parent The parent.
 	 *
-	 * @return array<string, float> The totals, or nothing for a lead without lines.
+	 * @return array<string, float|int> The totals (a quote also its lineCount), or nothing for a lead without lines.
 	 */
 	private function patchFor(LineParent $parent): array {
 		$lines = $this->linesOf(parent: $parent);
@@ -166,7 +166,11 @@ class LineRollUp implements LineRollUpInterface {
 			return $this->math->leadPatch(lines: $lines, lead: $this->dataOf(objectId: $parent->parentId));
 		}
 
-		return $this->math->quoteTotals(lines: $lines, vatRate: $this->vatRateOf(quoteId: $parent->parentId));
+		// The line count lets the send transition refuse a quote without lines.
+		return array_merge(
+			$this->math->quoteTotals(lines: $lines, vatRate: $this->vatRateOf(quoteId: $parent->parentId)),
+			['lineCount' => count($lines)]
+		);
 	}//end patchFor()
 
 	/**
