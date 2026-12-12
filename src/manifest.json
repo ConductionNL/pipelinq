@@ -8412,6 +8412,7 @@
 						"id": "task-reassign-user",
 						"type": "open-form",
 						"label": "Reassign to a colleague",
+						"adminOnly": true,
 						"icon": "AccountArrowRight",
 						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
 						"formProperties": {
@@ -8424,6 +8425,7 @@
 						"id": "task-reassign-group",
 						"type": "open-form",
 						"label": "Back to a group",
+						"adminOnly": true,
 						"icon": "AccountGroup",
 						"endpoint": { "url": "/apps/pipelinq/api/callbacks/@objectId/reassign", "method": "POST" },
 						"formProperties": {

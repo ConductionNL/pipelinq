@@ -190,9 +190,15 @@ The system MUST support tracking tasks through their lifecycle: open, in_behande
 
 ### Requirement: Task Reassignment
 
-The system MUST allow reassigning tasks to a different user or group.
+The system MUST allow reassigning tasks to a different user or group. Reassigning is an administrator action: `POST /api/callbacks/{id}/reassign` refuses a non-administrator with 403, and the task page MUST show "Reassign to a colleague" and "Back to a group" to administrators only (decision 12 Dec 2026: opening it would widen who can move another agent's task). An agent handing over a task they hold themselves waits for a scoped self-reassign (current assignee only) to be specified; the two scenarios below are carried out by an administrator until then.
 
 **Feature tier**: MVP
+
+#### Scenario: A non-administrator is not offered reassignment
+
+- **GIVEN** an agent who is not an administrator opens an open task
+- **THEN** the page MUST NOT show "Reassign to a colleague" or "Back to a group"
+- AND an administrator opening the same task MUST see both
 
 #### Scenario: Reassign to different colleague
 
