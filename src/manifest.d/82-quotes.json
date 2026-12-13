@@ -121,6 +121,14 @@
 						"showCount": true
 					}
 				],
+				"addLabel": "New quote",
+				"includeFields": [
+					"title",
+					"client",
+					"contact",
+					"lead",
+					"vatRate"
+				],
 				"showViewAction": false,
 				"actions": [
 					{
@@ -236,7 +244,11 @@
 						"type": "navigate",
 						"label": "Back to the lead",
 						"icon": "TrendingUp",
-						"target": "/leads/@object.lead"
+						"target": "/leads/@object.lead",
+						"visibleWhen": {
+							"field": "lead",
+							"op": "notEmpty"
+						}
 					},
 					{
 						"id": "quote-pdf",
