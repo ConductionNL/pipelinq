@@ -50,7 +50,7 @@ describe('ProspectSettings', () => {
 		answer({ ok: true, body: { employeeCountMin: 5, employeeCountMax: 50, provinces: ['NH'], legalForms: ['BV'], excludeInactive: false, kvkApiKey: '***configured***', openCorporatesEnabled: true, sbiCodes: ['62', '63'], keywords: ['ict'] } })
 		const ctx = bind({})
 		await ctx.fetchSettings()
-		expect(fetch).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/prospects/settings', { headers })
+		expect(fetch).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/prospect-settings', { headers })
 		expect(ctx.form).toEqual({ employeeCountMin: 5, employeeCountMax: 50, provinces: ['NH'], legalForms: ['BV'], excludeInactive: false, kvkApiKey: '***configured***', openCorporatesEnabled: true })
 		expect([ctx.sbiCodesText, ctx.keywordsText, ctx.loading]).toEqual(['62, 63', 'ict', false])
 	})
@@ -72,7 +72,7 @@ describe('ProspectSettings', () => {
 		answer({ ok: true }, { ok: true }, { ok: false }, new Error('x'))
 		const ctx = bind({ form: { employeeCountMin: 1, kvkApiKey: '***configured***' }, sbiCodesText: ' 62, ,63 ', keywordsText: '' })
 		await ctx.save()
-		expect(fetch).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/api/prospects/settings', { method: 'PUT', headers, body: JSON.stringify({ employeeCountMin: 1, sbiCodes: ['62', '63'], keywords: [] }) })
+		expect(fetch).toHaveBeenLastCalledWith('/index.php/apps/pipelinq/api/prospect-settings', { method: 'PUT', headers, body: JSON.stringify({ employeeCountMin: 1, sbiCodes: ['62', '63'], keywords: [] }) })
 		expect([ctx.message, ctx.messageType, ctx.saving]).toEqual(['ICP settings saved successfully', 'success', false])
 		ctx.form = { kvkApiKey: 'new-key' }
 		await ctx.save()
