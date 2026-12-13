@@ -3809,6 +3809,7 @@ OC.L10N.register(
         "Skipped": "Overgeslagen",
         "Skipped (overlap)": "Overgeslagen (overlap)",
         "Slug": "Slug",
+        "A stable name for links to this pipeline, such as /pipeline?pipeline=uitbreidingen-bij-klanten. Lower case letters, digits and hyphens.": "Een vaste naam voor links naar deze pijplijn, zoals /pipeline?pipeline=uitbreidingen-bij-klanten. Kleine letters, cijfers en streepjes.",
         "Social": "Sociaal",
         "Social Account": "Social account",
         "Social Connection": "Sociale connectie",

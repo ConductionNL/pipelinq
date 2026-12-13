@@ -974,6 +974,7 @@
 			"schema": "pipeline",
 			"data": {
 				"title": "Uitbreidingen bij klanten",
+				"slug": "uitbreidingen-bij-klanten",
 				"description": "Van een aanvraag in het portaal tot een app die live staat: intake, offerte, akkoord en inrichting.",
 				"isDefault": false,
 				"propertyMappings": [

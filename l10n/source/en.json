@@ -3882,6 +3882,7 @@
         "Skipped (overlap)": "Skipped (overlap)",
         "Skipped: this customer is being chased for an unpaid invoice": "Skipped: this customer is being chased for an unpaid invoice",
         "Slug": "Slug",
+        "A stable name for links to this pipeline, such as /pipeline?pipeline=uitbreidingen-bij-klanten. Lower case letters, digits and hyphens.": "A stable name for links to this pipeline, such as /pipeline?pipeline=uitbreidingen-bij-klanten. Lower case letters, digits and hyphens.",
         "Social": "Social",
         "Social Account": "Social Account",
         "Social Connection": "Social Connection",

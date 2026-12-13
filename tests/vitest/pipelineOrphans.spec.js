@@ -132,6 +132,7 @@ describe('PipelineBoard opening', () => {
 			]),
 			fetchPipelineItems: vi.fn(),
 			syncLiveSubscriptions: vi.fn(),
+			linkedPipelineId: () => null,
 		}
 
 		await board.mounted.call(ctx)
