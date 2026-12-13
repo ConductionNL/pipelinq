@@ -54,7 +54,11 @@ class LineBulkWriteEventsTest extends TestCase {
 		$this->assertSame(expected: '{{ product }}', actual: $schemas['leadProduct']['configuration']['objectNameField'] ?? null);
 		$this->assertArrayHasKey(key: 'x-openregister-mcp', array: $schemas['leadProduct']['configuration']);
 		$this->assertSame(expected: '1.6.0', actual: $schemas['leadProduct']['version'] ?? null);
-		$this->assertSame(expected: '1.3.0', actual: $schemas['salesQuoteLine']['version'] ?? null);
+		// A floor, not a pin: a later fragment (quote-delete-cascade, 1.4.0) may raise it again.
+		$this->assertTrue(
+			condition: version_compare((string) ($schemas['salesQuoteLine']['version'] ?? '0'), '1.3.0', '>='),
+			message: 'salesQuoteLine must stay at 1.3.0 or later so an upgrade re-imports the bulk-events flag'
+		);
 
 		// LineRollUp patches the lead's calculatedValue; OpenRegister refuses a readOnly property in a patch.
 		$this->assertFalse(condition: (bool)($schemas['lead']['properties']['calculatedValue']['readOnly'] ?? false));
