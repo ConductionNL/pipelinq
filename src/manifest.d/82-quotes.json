@@ -281,6 +281,17 @@
 						}
 					},
 					{
+						"id": "open-request",
+						"type": "navigate",
+						"label": "Open the request",
+						"icon": "TicketOutline",
+						"target": "/tickets/@object.request",
+						"visibleWhen": {
+							"field": "request",
+							"op": "notEmpty"
+						}
+					},
+					{
 						"id": "copy-lead-products",
 						"type": "api-call",
 						"label": "Copy the lead's products",
@@ -678,15 +689,52 @@
 									"label": "Convert to order",
 									"icon": "FileDocumentOutline",
 									"method": "POST",
-									"url": "/apps/openregister/api/objects/@objectId/transition",
-									"payload": {
-										"action": "toOrder"
-									},
+									"url": "/apps/pipelinq/api/quotes/@objectId/request",
 									"visibleWhen": {
 										"field": "status",
 										"value": "accepted"
 									},
-									"successMessage": "The quote is now an order."
+									"successMessage": "The quote is now an order. A request was made for it."
+								},
+								{
+									"id": "quote-open-request",
+									"type": "navigate",
+									"label": "Open the request",
+									"icon": "TicketOutline",
+									"target": "/tickets/@object.request",
+									"visibleWhen": {
+										"field": "request",
+										"op": "notEmpty"
+									}
+								},
+								{
+									"id": "quote-to-order-again",
+									"type": "api-call",
+									"label": "Convert again",
+									"icon": "FileDocumentOutline",
+									"method": "POST",
+									"url": "/apps/pipelinq/api/quotes/@objectId/request",
+									"payload": {
+										"force": true
+									},
+									"confirm": true,
+									"confirmTitle": "This quote has already been converted",
+									"confirmMessage": "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.",
+									"confirmLabel": "Make another request",
+									"successMessage": "A second request was made for the quote.",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "status",
+												"op": "eq",
+												"value": "ordered"
+											},
+											{
+												"field": "request",
+												"op": "notEmpty"
+											}
+										]
+									}
 								}
 							],
 							"footnote": "Convert to order is available once the client accepts the quote."

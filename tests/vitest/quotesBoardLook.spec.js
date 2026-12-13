@@ -135,7 +135,10 @@ describe('quote page parts as the PqQuote board draws them', () => {
 
 	it('offers converting to an order once accepted, below the stages', () => {
 		const order = detail.config.widgets.find((w) => w.id === widget('side-status').content.sections[1].widgetId)
-		expect(order.content.actions[0]).toMatchObject({ type: 'api-call', payload: { action: 'toOrder' }, visibleWhen: { field: 'status', value: 'accepted' } })
+		// Convert to order makes a request for the quote and moves it to ordered (product-catalog-quoting, quote-to-order conversion).
+		expect(order.content.actions[0]).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/pipelinq/api/quotes/@objectId/request', visibleWhen: { field: 'status', value: 'accepted' } })
+		expect(order.content.actions[1]).toMatchObject({ type: 'navigate', label: 'Open the request', target: '/tickets/@object.request' })
+		expect(order.content.actions[2]).toMatchObject({ label: 'Convert again', payload: { force: true }, confirm: true, confirmTitle: 'This quote has already been converted' })
 		expect(order.content.footnote).toBe('Convert to order is available once the client accepts the quote.')
 	})
 

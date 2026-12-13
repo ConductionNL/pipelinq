@@ -11813,6 +11813,16 @@
         "Quote {title} sent for %1$s": "Quote {title} sent for %1$s",
         "Quote %1$s accepted for %2$s": "Quote %1$s accepted for %2$s",
         "Quote {title} accepted for %1$s": "Quote {title} accepted for %1$s",
-        "No quotes for this client yet.": "No quotes for this client yet."
+        "No quotes for this client yet.": "No quotes for this client yet.",
+        "Convert again": "Convert again",
+        "This quote has already been converted": "This quote has already been converted",
+        "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.": "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.",
+        "Make another request": "Make another request",
+        "A second request was made for the quote.": "A second request was made for the quote.",
+        "The quote is now an order. A request was made for it.": "The quote is now an order. A request was made for it.",
+        "The request this accepted quote was converted to. Set by Convert to order.": "The request this accepted quote was converted to. Set by Convert to order.",
+        "The accepted quote this request was made from (Convert to order on the quote).": "The accepted quote this request was made from (Convert to order on the quote).",
+        "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).": "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).",
+        "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines.": "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines."
     }
 }
