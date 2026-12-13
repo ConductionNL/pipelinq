@@ -2211,7 +2211,7 @@
 				],
 				"columns": [
 					"name",
-					"type",
+					{ "key": "type", "width": "150px", "_note": "The kind of party as a pill (Organisatie, Persoon): wide enough that the pill never breaks letter by letter (conduction/Shell, pixel round 1)." },
 					"industry",
 					"email",
 					"phone",
