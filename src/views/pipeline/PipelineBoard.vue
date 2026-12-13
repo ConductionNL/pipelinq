@@ -1393,12 +1393,6 @@ export default {
 		},
 
 		/**
-		 * Fetches items for the selected pipeline and resets the search query.
-		 *
-		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-18
-		 * @spec openspec/changes/archive/2026-05-31-2026-03-20-pipeline/tasks.md#task-1.1
-		 */
-		/**
 		 * The pipeline the address names with `?pipeline=<id or slug>`.
 		 *
 		 * @return {string|null} Its id, or null when none or no match.
@@ -1408,6 +1402,12 @@ export default {
 			return findLinkedPipeline(this.pipelines, this.$route?.query?.pipeline)
 		},
 
+		/**
+		 * Fetches items for the selected pipeline and resets the search query.
+		 *
+		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-18
+		 * @spec openspec/changes/archive/2026-05-31-2026-03-20-pipeline/tasks.md#task-1.1
+		 */
 		/**
 		 * The board look's pipeline select chose a pipeline.
 		 *
