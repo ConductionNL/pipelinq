@@ -2587,7 +2587,8 @@ OC.L10N.register(
         "Group": "Gruppo",
         "Deadline: %s": "Scadenza: %s",
         "Result: %s": "Esito: %s",
-        "Client: %s": "Cliente: %s"
+        "Client: %s": "Cliente: %s",
+        "No quotes for this client yet.": "Nessun preventivo per questo cliente."
     },
     "nplurals=2; plural=(n != 1);"
 )
