@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\SlaObjectCreatedListener;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SchemaMapService;
@@ -76,9 +77,11 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 	/**
 	 * A container whose ObjectService reads and writes $this->stored.
 	 *
+	 * @param SlaEngineService|null $engine The SLA engine it hands out, if any.
+	 *
 	 * @return ContainerInterface The container.
 	 */
-	private function container(): ContainerInterface {
+	private function container(?SlaEngineService $engine=null): ContainerInterface {
 		$test = $this;
 		$objectService = new class($test) {
 			/**
@@ -129,7 +132,15 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 		};
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($objectService);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($engine, $objectService): object {
+				if ($id === SlaEngineServiceInterface::class && $engine !== null) {
+					return $engine;
+				}
+
+				return $objectService;
+			}
+		);
 		return $container;
 	}//end container()
 
@@ -247,9 +258,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectUpdatedListener(
-			$this->engine(),
 			$this->schemaMap(),
-			$this->container(),
+			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
@@ -279,9 +289,8 @@ class SlaObjectUpdatedListenerTest extends TestCase {
 
 		$deferral = new RecordingDeferralService();
 		$listener = new SlaObjectUpdatedListener(
-			$this->engine(),
 			$this->schemaMap(),
-			$this->container(),
+			$this->container(engine: $this->engine()),
 			$this->appConfig(),
 			$deferral,
 			$this->createMock(LoggerInterface::class),
