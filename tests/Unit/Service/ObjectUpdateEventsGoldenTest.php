@@ -166,6 +166,9 @@ class ObjectUpdateEventsGoldenTest extends TestCase {
 			);
 		}
 
-		return new ObjectEventHandlerService(schemaMapService: $schemas, dispatcher: $dispatcher, diffService: new ObjectUpdateDiffService());
+		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($dispatcher);
+
+		return new ObjectEventHandlerService(schemaMapService: $schemas, container: $container, diffService: new ObjectUpdateDiffService());
 	}//end handler()
 }//end class
