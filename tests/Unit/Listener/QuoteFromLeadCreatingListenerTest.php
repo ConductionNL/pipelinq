@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCA\Pipelinq\Listener\QuoteFromLeadCreatingListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -59,7 +60,10 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 			}
 		);
 
-		return new QuoteFromLeadCreatingListener(appConfig: $config, leads: $reader);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(MainRegisterReaderInterface::class)->willReturn($reader);
+
+		return new QuoteFromLeadCreatingListener(appConfig: $config, container: $container);
 	}//end listener()
 
 	/**
@@ -150,4 +154,39 @@ class QuoteFromLeadCreatingListenerTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $event->getModifiedData());
 	}//end testOthersAreLeftAlone()
+
+	/**
+	 * Cases where the lead reader is never built.
+	 *
+	 * @return array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	public static function readerNotNeeded(): array {
+		return [
+			'another schema' => ['71', ['lead' => 'l-1']],
+			'no lead' => ['70', ['title' => 'Offerte']],
+			'both already set' => ['70', ['lead' => 'l-1', 'client' => 'c-9', 'contact' => 'p-9']],
+		];
+	}//end readerNotNeeded()
+
+	/**
+	 * The lead reader (and OpenRegister's object service behind it) is resolved
+	 * only for a quote whose lead must be read, not on every create.
+	 *
+	 * @param string               $schema The schema id.
+	 * @param array<string, mixed> $data   The object.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('readerNotNeeded')]
+	public function testTheReaderIsResolvedOnlyWhenALeadMustBeRead(string $schema, array $data): void {
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => (['salesQuote_schema' => '70'][$key] ?? $default)
+		);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		(new QuoteFromLeadCreatingListener(appConfig: $config, container: $container))
+			->handle($this->creating(schema: $schema, data: $data));
+	}//end testTheReaderIsResolvedOnlyWhenALeadMustBeRead()
 }//end class
