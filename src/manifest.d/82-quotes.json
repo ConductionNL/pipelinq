@@ -127,7 +127,8 @@
 					"client",
 					"contact",
 					"lead",
-					"vatRate"
+					"vatRate",
+					"lines"
 				],
 				"showViewAction": false,
 				"actions": [
