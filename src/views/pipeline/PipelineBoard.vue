@@ -1086,7 +1086,7 @@ export default {
 		/**
 		 * A link to `/pipeline?pipeline=` followed while the board is open.
 		 *
-		 * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
 		 */
 		'$route.query.pipeline': async function () {
 			const id = this.linkedPipelineId()
@@ -1396,7 +1396,7 @@ export default {
 		 * The pipeline the address names with `?pipeline=<id or slug>`.
 		 *
 		 * @return {string|null} Its id, or null when none or no match.
-		 * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+		 * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
 		 */
 		linkedPipelineId() {
 			return findLinkedPipeline(this.pipelines, this.$route?.query?.pipeline)

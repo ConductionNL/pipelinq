@@ -5,7 +5,7 @@
  *
  * `/pipeline?pipeline=<id or slug>` opens the board on that pipeline.
  *
- * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md
+ * @spec openspec/specs/pipeline/spec.md
  */
 
 import fs from 'fs'
