@@ -17939,6 +17939,13 @@
 								"exec": [
 									"pm.test(\"GET /api/products/{id}/stock as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.title===\"Not Found\", \"b.title===\\\"Not Found\\\"\").to.equal(true);",
+									"    pm.expect(b.state===\"not-found\", \"b.state===\\\"not-found\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -18001,6 +18008,13 @@
 								"exec": [
 									"pm.test(\"GET /api/products/{id}/stock as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.title===\"Not Found\", \"b.title===\\\"Not Found\\\"\").to.equal(true);",
+									"    pm.expect(b.state===\"not-found\", \"b.state===\\\"not-found\\\"\").to.equal(true);",
 									"});"
 								]
 							}
