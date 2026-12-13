@@ -358,7 +358,7 @@ When a lead line is created, changed or deleted, the system MUST write the sum o
 
 When a lead line is created, changed or deleted, the system MUST write the lead's value as the sum of its line totals. A lead without lines MUST keep the value typed by hand.
 
-#### Scenario: A line is added
+#### Scenario: A line is added and the server keeps the lead value
 
 - GIVEN a lead with no lines and no value
 - WHEN a line with total 3.000 is added

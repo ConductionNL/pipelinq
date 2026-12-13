@@ -224,7 +224,7 @@ The complaint SLA deadline computation implemented in this app MUST provide the 
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for complaint SLA computation
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for complaint SLA deadline computation
@@ -238,7 +238,7 @@ Operations for complaint SLA deadline computation MUST read their inputs from th
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for complaint SLA computation
 
 - GIVEN CRM data backing complaint SLA deadline computation
 - WHEN a documented operation runs
@@ -253,7 +253,7 @@ Operations for complaint SLA deadline computation MUST tolerate missing, empty, 
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for complaint SLA computation
 
 - GIVEN an operation for complaint SLA deadline computation is called with absent or invalid input
 - WHEN it executes
@@ -266,7 +266,7 @@ The complaint registration screens implemented in this app MUST provide the oper
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for complaint UI
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for complaint registration screens
@@ -280,7 +280,7 @@ Operations for complaint registration screens MUST read their inputs from the re
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for complaint UI
 
 - GIVEN CRM data backing complaint registration screens
 - WHEN a documented operation runs
@@ -295,7 +295,7 @@ Operations for complaint registration screens MUST tolerate missing, empty, or m
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for complaint UI
 
 - GIVEN an operation for complaint registration screens is called with absent or invalid input
 - WHEN it executes

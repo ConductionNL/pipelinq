@@ -658,7 +658,7 @@ The prospect discovery, ICP configuration and external company lookups implement
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for prospect discovery and ICP
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for prospect discovery, ICP configuration and external company lookups
@@ -672,7 +672,7 @@ Operations for prospect discovery, ICP configuration and external company lookup
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for prospect discovery and ICP
 
 - GIVEN CRM data backing prospect discovery, ICP configuration and external company lookups
 - WHEN a documented operation runs
@@ -687,7 +687,7 @@ Operations for prospect discovery, ICP configuration and external company lookup
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for prospect discovery and ICP
 
 - GIVEN an operation for prospect discovery, ICP configuration and external company lookups is called with absent or invalid input
 - WHEN it executes
@@ -700,7 +700,7 @@ The prospect discovery cards implemented in this app MUST provide the operations
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for prospect UI
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for prospect discovery cards
@@ -714,7 +714,7 @@ Operations for prospect discovery cards MUST read their inputs from the relevant
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for prospect UI
 
 - GIVEN CRM data backing prospect discovery cards
 - WHEN a documented operation runs
@@ -729,7 +729,7 @@ Operations for prospect discovery cards MUST tolerate missing, empty, or malform
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for prospect UI
 
 - GIVEN an operation for prospect discovery cards is called with absent or invalid input
 - WHEN it executes

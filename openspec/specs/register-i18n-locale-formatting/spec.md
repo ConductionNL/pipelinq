@@ -123,7 +123,7 @@ The `formatRelativeTime(dateStr)` function (REQ-I18N-004) MUST return a locale-a
 - **WHEN** `formatRelativeTime(dateStr)` is called
 - **THEN** it MUST return a string equivalent to "2 hours ago"
 
-#### Scenario: Empty or null input returns empty string
+#### Scenario: Empty or null input returns empty string for relative time
 
 - **GIVEN** any user locale
 - **WHEN** `formatRelativeTime(null)` or `formatRelativeTime("")` is called

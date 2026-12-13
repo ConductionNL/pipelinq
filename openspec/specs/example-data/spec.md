@@ -147,7 +147,7 @@ four moments with the channel as a pill, and MUST NOT change the page for an ins
 The `frankendesk` example set SHALL give client Stadt Freiburg the master entity ref Dossiq's frankendesk set gives the
 same organisation, so the organisation page's Zaken card lists its cases.
 
-#### Scenario: Inês opens Stadt Freiburg
+#### Scenario: Inês opens Stadt Freiburg and reads its cases
 
 - **GIVEN** Dossiq's and Pipelinq's `frankendesk` example sets are installed
 - **WHEN** Inês opens the organisation page of Stadt Freiburg
