@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\Pipelinq\Service;
 
 use OCA\Pipelinq\Service\Gdpr\PipelinqApRegulatorEscalateProvider;
+use OCA\Pipelinq\Service\Gdpr\DeferredBsnIdentityVerifyProvider;
 use OCA\Pipelinq\Service\Gdpr\PipelinqBsnIdentityVerifyProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
@@ -166,7 +167,14 @@ class ServiceRegistrar {
 		
 		try {
 			$identityRegistry = $container->get($identityClass);
-			$identityRegistry->addProvider($container->get(PipelinqBsnIdentityVerifyProvider::class));
+			// A stand-in: boot runs on every request, the BRP client chain is
+			// built only when a DSAR case asks for a verification.
+			$identityRegistry->addProvider(
+				new DeferredBsnIdentityVerifyProvider(
+					container: $container,
+					logger: $container->get(LoggerInterface::class)
+				)
+			);
 		} catch (Throwable $e) {
 			// OpenRegister absent or the identity-verify seam not present — the
 			// NL pack selector resolves OR's fail-closed default (unverified).
