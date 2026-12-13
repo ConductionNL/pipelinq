@@ -524,6 +524,24 @@
 									"currencyField": "currency"
 								},
 								{
+									"label": "Of which {vatBreakdown.0.rate}%",
+									"path": "vatBreakdown.0.amount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
+									"label": "Of which {vatBreakdown.1.rate}%",
+									"path": "vatBreakdown.1.amount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
+									"label": "Of which {vatBreakdown.2.rate}%",
+									"path": "vatBreakdown.2.amount",
+									"format": "currency",
+									"currencyField": "currency"
+								},
+								{
 									"label": "Total incl. VAT",
 									"path": "total",
 									"format": "currency",

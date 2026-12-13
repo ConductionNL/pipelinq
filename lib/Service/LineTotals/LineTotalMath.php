@@ -87,6 +87,33 @@ class LineTotalMath {
 	}//end vatLabel()
 
 	/**
+	 * The VAT per rate, lowest rate first, for a quote whose lines are taxed
+	 * at more than one rate: [{rate: 9, amount: 45.0}, {rate: 21, amount: 210.0}].
+	 * A quote at one rate gets an empty list, so its totals show the one VAT row.
+	 *
+	 * @param array<int, array<string, mixed>> $lines   The quote lines.
+	 * @param float                            $vatRate The quote's VAT rate in percent.
+	 *
+	 * @return array<int, array{rate: float, amount: float}> The VAT per rate.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-two-rates
+	 */
+	public function vatBreakdown(array $lines, float $vatRate): array {
+		$groups = $this->vatGroups(lines: $lines, vatRate: $vatRate);
+		if (count($groups) < 2) {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($groups as $rate => $group) {
+			$rows[] = ['rate' => (float) $rate, 'amount' => $group['vat']];
+		}
+
+		usort($rows, static fn (array $a, array $b): int => $a['rate'] <=> $b['rate']);
+		return $rows;
+	}//end vatBreakdown()
+
+	/**
 	 * The quote's lines grouped by the rate they are taxed at, with each
 	 * group's net amount and VAT.
 	 *

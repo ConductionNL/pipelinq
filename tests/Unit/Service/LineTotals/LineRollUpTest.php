@@ -76,7 +76,7 @@ class LineRollUpTest extends TestCase {
 		$lines = [['quantity' => 2, 'unitPrice' => 100, 'discount' => 10], ['quantity' => 1, 'unitPrice' => 20]];
 		$this->rollUp(lines: $lines)->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 		$this->assertSame(['register' => '1', 'schema' => '40', 'quote' => 'q-1'], $this->asked);
-		$this->assertSame(['q-1' => ['subtotal' => 200.0, 'vatAmount' => 18.0, 'total' => 218.0, 'lineCount' => 2, 'vatLabel' => '9%']], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 200.0, 'vatAmount' => 18.0, 'total' => 218.0, 'lineCount' => 2, 'vatLabel' => '9%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	/**
@@ -108,12 +108,12 @@ class LineRollUpTest extends TestCase {
 	public function testALineWithARateOfItsOwnIsTaxedAtIt(): void {
 		$lines = [['quantity' => 1, 'unitPrice' => 1000], ['quantity' => 1, 'unitPrice' => 500, 'vatRate' => 21]];
 		$this->rollUp(lines: $lines)->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
-		$this->assertSame(['q-1' => ['subtotal' => 1500.0, 'vatAmount' => 195.0, 'total' => 1695.0, 'lineCount' => 2, 'vatLabel' => '9%, 21%']], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 1500.0, 'vatAmount' => 195.0, 'total' => 1695.0, 'lineCount' => 2, 'vatLabel' => '9%, 21%', 'vatBreakdown' => [['rate' => 9.0, 'amount' => 90.0], ['rate' => 21.0, 'amount' => 105.0]]]], $this->patched);
 	}
 
 	public function testTheLastQuoteLineRemovedLeavesZero(): void {
 		$this->rollUp(lines: [])->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
-		$this->assertSame(['q-1' => ['subtotal' => 0.0, 'vatAmount' => 0.0, 'total' => 0.0, 'lineCount' => 0, 'vatLabel' => '9%']], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 0.0, 'vatAmount' => 0.0, 'total' => 0.0, 'lineCount' => 0, 'vatLabel' => '9%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	public function testAnyOtherObjectIsLeftAlone(): void {

@@ -2713,7 +2713,12 @@
         "Deadline: %s": "Échéance : %s",
         "Result: %s": "Résultat : %s",
         "Client: %s": "Client : %s",
-        "No quotes for this client yet.": "Aucun devis pour ce client pour le moment."
+        "No quotes for this client yet.": "Aucun devis pour ce client pour le moment.",
+        "Of which {vatBreakdown.0.rate}%": "Dont {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "Dont {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "Dont {vatBreakdown.2.rate}%",
+        "VAT per rate": "TVA par taux",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "La TVA par taux, du plus bas au plus haut, lorsque les lignes sont taxées à plusieurs taux. Mise à jour à partir des lignes."
     },
     "plurals": null
 }

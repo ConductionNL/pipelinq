@@ -97,7 +97,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 1, 'unitPrice' => 100]], parent: $parent)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 
-		$this->assertSame(['q-1' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%']], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%', 'vatBreakdown' => []]], $this->patched);
 		$this->assertSame(['q-1'], $this->foundIds);
 	}
 
@@ -105,7 +105,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 2, 'unitPrice' => 50]], parent: null)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-9']));
 
-		$this->assertSame(['q-9' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%']], $this->patched);
+		$this->assertSame(['q-9' => ['subtotal' => 100.0, 'vatAmount' => 21.0, 'total' => 121.0, 'lineCount' => 1, 'vatLabel' => '21%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	public function testANumericStringVatRateIsUsed(): void {
@@ -113,7 +113,7 @@ class LineRollUpEdgeCasesTest extends TestCase {
 		$this->rollUp(lines: [['quantity' => 3, 'unitPrice' => 10]], parent: $parent)
 			->apply(line: self::entity(schema: '40', data: ['quote' => 'q-1']));
 
-		$this->assertSame(['q-1' => ['subtotal' => 30.0, 'vatAmount' => 0.0, 'total' => 30.0, 'lineCount' => 1, 'vatLabel' => '0%']], $this->patched);
+		$this->assertSame(['q-1' => ['subtotal' => 30.0, 'vatAmount' => 0.0, 'total' => 30.0, 'lineCount' => 1, 'vatLabel' => '0%', 'vatBreakdown' => []]], $this->patched);
 	}
 
 	public function testPlainArrayRowsAreReadAsLineData(): void {

@@ -146,8 +146,9 @@ describe('quote page parts as the PqQuote board draws them', () => {
 		const lines = widget('quote-lines').content
 		expect(lines).toMatchObject({ tableBleed: true, rowTitle: 'strong', createDefaults: { kind: 'catalogue' } })
 		expect(lines.addActions).toEqual([{ label: 'Add own line', icon: 'Pencil', createDefaults: { kind: 'own' } }])
-		expect(lines.totals.map((t) => t.path)).toEqual(['subtotal', 'vatAmount', 'total'])
-		expect(lines.totals[2].emphasis).toBe(true)
+		// The per-rate rows (vatBreakdown.N) show only on a quote with lines at more than one rate.
+		expect(lines.totals.map((t) => t.path)).toEqual(['subtotal', 'vatAmount', 'vatBreakdown.0.amount', 'vatBreakdown.1.amount', 'vatBreakdown.2.amount', 'total'])
+		expect(lines.totals[5].emphasis).toBe(true)
 		expect(detail.config.layout.map((item) => item.widgetId)).not.toContain('quote-totals')
 	})
 })
@@ -206,6 +207,7 @@ describe('the quote form, line names and the VAT rate', () => {
 		// The line roll-up stores the rates as vatLabel ("21%", or "9%, 21%" with a line at its own rate).
 		expect(vat.label).toBe('VAT {vatLabel}')
 		expect(nl['VAT {vatLabel}']).toBe('Btw {vatLabel}')
+		expect(nl['Of which {vatBreakdown.0.rate}%']).toBe('Waarvan {vatBreakdown.0.rate}%')
 	})
 })
 

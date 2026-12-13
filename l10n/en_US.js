@@ -664,7 +664,12 @@ OC.L10N.register(
         "Deadline: %s": "Deadline: %s",
         "Result: %s": "Result: %s",
         "Client: %s": "Client: %s",
-        "No quotes for this client yet.": "No quotes for this client yet."
+        "No quotes for this client yet.": "No quotes for this client yet.",
+        "Of which {vatBreakdown.0.rate}%": "Of which {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "Of which {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "Of which {vatBreakdown.2.rate}%",
+        "VAT per rate": "VAT per rate",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -2588,7 +2588,12 @@ OC.L10N.register(
         "Deadline: %s": "Frist: %s",
         "Result: %s": "Ergebnis: %s",
         "Client: %s": "Kunde: %s",
-        "No quotes for this client yet.": "Noch keine Angebote für diesen Kunden."
+        "No quotes for this client yet.": "Noch keine Angebote für diesen Kunden.",
+        "Of which {vatBreakdown.0.rate}%": "Davon {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "Davon {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "Davon {vatBreakdown.2.rate}%",
+        "VAT per rate": "MwSt. je Satz",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "Die MwSt. je Satz, niedrigster Satz zuerst, wenn die Positionen zu mehr als einem Satz besteuert werden. Wird aus den Positionen aktualisiert."
     },
     "nplurals=2; plural=(n != 1);"
 )
