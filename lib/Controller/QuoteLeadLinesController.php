@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * "Copy the lead's products" on a quote made from a lead.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
  */
 class QuoteLeadLinesController extends Controller {
 	/**
@@ -69,7 +69,7 @@ class QuoteLeadLinesController extends Controller {
 	 *
 	 * @return JSONResponse `{available, count}`, or 401/404.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	#[NoAdminRequired]
 	public function offer(string $id): JSONResponse {
@@ -96,7 +96,7 @@ class QuoteLeadLinesController extends Controller {
 	 *
 	 * @return JSONResponse `{lines}` copied, or the refusal.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	#[NoAdminRequired]
 	public function copy(string $id): JSONResponse {

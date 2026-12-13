@@ -447,7 +447,9 @@ OC.L10N.register(
         "%n time": ["%n time","%n times"],
         "_%n time_::_%n times_": ["%n time","%n times"],
         "_This stage has %n item. It will be moved to the new first stage ({stage})._::_This stage has %n items. They will be moved to the new first stage ({stage})._": ["This stage has %n item. It will be moved to the new first stage ({stage}).","This stage has %n items. They will be moved to the new first stage ({stage})."],
-        "_This stage has %n item. It will be moved to the previous stage ({stage})._::_This stage has %n items. They will be moved to the previous stage ({stage})._": ["This stage has %n item. It will be moved to the previous stage ({stage}).","This stage has %n items. They will be moved to the previous stage ({stage})."]
+        "_This stage has %n item. It will be moved to the previous stage ({stage})._::_This stage has %n items. They will be moved to the previous stage ({stage})._": ["This stage has %n item. It will be moved to the previous stage ({stage}).","This stage has %n items. They will be moved to the previous stage ({stage})."],
+        "_Quote %1$s expires in %2$s day_::_Quote %1$s expires in %2$s days_": ["Quote %1$s expires in %2$s day","Quote %1$s expires in %2$s days"],
+        "_Quote {title} expires in %1$s day_::_Quote {title} expires in %1$s days_": ["Quote {title} expires in %1$s day","Quote {title} expires in %1$s days"]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -11812,6 +11812,16 @@
         "Client: %s": "Klant: %s",
         "Quote %1$s sent for %2$s": "Offerte %1$s verstuurd voor %2$s",
         "Quote {title} sent for %1$s": "Offerte {title} verstuurd voor %1$s",
+        "Quote %1$s has expired": "Offerte %1$s is verlopen",
+        "Quote {title} has expired": "Offerte {title} is verlopen",
+        "_Quote %1$s expires in %2$s day_::_Quote %1$s expires in %2$s days_": [
+            "Offerte %1$s verloopt over %2$s dag",
+            "Offerte %1$s verloopt over %2$s dagen"
+        ],
+        "_Quote {title} expires in %1$s day_::_Quote {title} expires in %1$s days_": [
+            "Offerte {title} verloopt over %1$s dag",
+            "Offerte {title} verloopt over %1$s dagen"
+        ],
         "Quote %1$s accepted for %2$s": "Offerte %1$s geaccepteerd voor %2$s",
         "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
         "No quotes for this client yet.": "Nog geen offertes voor deze klant.",
