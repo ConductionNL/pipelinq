@@ -1585,6 +1585,36 @@
 						}
 					},
 					{
+						"id": "quotes-awaiting",
+						"type": "stat",
+						"title": "Quotes awaiting response",
+						"content": {
+							"label": "Quotes awaiting response",
+							"variant": "warning",
+							"route": {
+								"name": "Quotes"
+							},
+							"format": {
+								"style": "number",
+								"decimals": 0
+							},
+							"source": {
+								"register": "pipelinq",
+								"schema": "salesQuote",
+								"metric": "count",
+								"filter": {
+									"status": "sent",
+									"expiresAt": {
+										"gte": "@today",
+										"lte": "@today+7d"
+									}
+								}
+							},
+							"layout": "stacked",
+							"caption": "sent quotes that expire within 7 days"
+						}
+					},
+					{
 						"id": "lead-conversion",
 						"type": "stat",
 						"title": "Lead conversion",
@@ -2070,6 +2100,16 @@
 						"gridY": 23,
 						"gridWidth": 6,
 						"gridHeight": 5,
+						"sizeToContent": true
+					},
+					{
+						"id": "21",
+						"widgetId": "quotes-awaiting",
+						"gridX": 6,
+						"gridY": 23,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false,
 						"sizeToContent": true
 					}
 				],

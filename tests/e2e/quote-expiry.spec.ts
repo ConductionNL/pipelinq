@@ -10,6 +10,11 @@
  *
  *   @e2e product-catalog-quoting::auto-expire-overdue-quotes
  *   @e2e product-catalog-quoting::quote-expiry-warning
+ *   @e2e product-catalog-quoting::dashboard-integration
+ *
+ * The operational dashboard's "Quotes awaiting response" tile counts the sent
+ * quotes that expire within seven days: a quote sent with five days left adds
+ * one, a quote with twenty days left does not.
  *
  * The leads, quotes and lines are made through the OpenRegister API as the
  * administrator and removed afterwards; sending happens on the page.
@@ -176,5 +181,34 @@ test.describe('quote expiry', () => {
 		// The assignee hears about both.
 		await expectNotification(page, `Quote ${overdue.number} has expired`)
 		await expectNotification(page, `Quote ${soon.number} expires in 2 days`)
+	})
+
+	test('the dashboard counts sent quotes that expire within seven days', async ({ page }) => {
+		test.setTimeout(300_000)
+		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const first = ((await pipelines.json()).results ?? [])[0]
+		const pipeline = String(first.id ?? first['@self']?.id)
+
+		/**
+		 * The number on the dashboard's tile.
+		 *
+		 * @return The count shown.
+		 */
+		async function tile(): Promise<number> {
+			await gotoAppRoute(page, '/operational')
+			await dismissWalkthrough(page)
+			await dismissSupportDialog(page)
+			const card = page.locator('.grid-stack-item, [data-widget-id], section, article').filter({ hasText: 'sent quotes that expire within 7 days' }).last()
+			await expect(card).toBeVisible({ timeout: 60_000 })
+			await expect(card).toContainText(/\d/, { timeout: 30_000 })
+			const text = (await card.innerText()).replace('sent quotes that expire within 7 days', '').replace(/7 days/g, '')
+			return Number((text.match(/\d+/) ?? ['NaN'])[0])
+		}
+
+		const before = await tile()
+		expect(Number.isNaN(before), 'the tile shows a number').toBe(false)
+		await sentQuote(page, pipeline, 'later', day(20))
+		await sentQuote(page, pipeline, 'week', day(5))
+		await expect.poll(tile, { timeout: 60_000, intervals: [3_000] }).toBe(before + 1)
 	})
 })
