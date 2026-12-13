@@ -46,6 +46,7 @@ Request management handles the intake and tracking of requests (verzoeken) — s
 |------|------------|
 | `new` | `in_progress`, `rejected`, `completed` |
 | `in_progress` | `completed`, `rejected`, `converted` |
+| `awaiting_customer` | `in_progress`, `completed`, `rejected`, `converted` |
 | `completed` | (terminal -- no transitions allowed) |
 | `rejected` | (terminal -- no transitions allowed) |
 | `converted` | (terminal -- no transitions allowed) |
