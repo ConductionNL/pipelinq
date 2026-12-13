@@ -445,6 +445,37 @@ test.describe.serial('pipeline settings', () => {
 		await expect(select.locator('option', { hasText: new RegExp(`^${RUN} created$`) })).toHaveCount(0)
 	})
 
+	// @e2e pipeline::2-create-a-mixed-entity-pipeline
+	test('a pipeline mapped for leads and requests lists both kinds and keeps both mappings', async ({ page }) => {
+		const title = `${RUN} mixed`
+		await openAdmin(page)
+		await page.getByRole('button', { name: 'Add pipeline' }).click()
+		const dialog = page.getByRole('dialog').filter({ hasText: 'New pipeline' })
+		await dialog.getByLabel('Title', { exact: true }).fill(title)
+		await dialog.getByRole('button', { name: 'Add stage' }).click()
+		await dialog.getByLabel('Stage name').fill('Open')
+		for (const [index, [schema, column]] of [['lead', 'stage'], ['request', 'status']].entries()) {
+			await dialog.getByRole('button', { name: 'Add mapping' }).click()
+			await dialog.getByLabel('Schema slug').nth(index).fill(schema)
+			await dialog.getByLabel('Column property').nth(index).fill(column)
+		}
+		await dialog.getByRole('button', { name: 'Create' }).click()
+		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
+
+		const card = adminCard(page, title)
+		await expect(card).toBeVisible({ timeout: 20_000 })
+		await expect(card.locator('.entity-type-badge')).toHaveText('lead, request')
+
+		const ids = await pipelinesTitled(title)
+		expect(ids).toHaveLength(1)
+		pipelines.add(ids[0])
+		const stored = await (await api.get(`${OR}/pipeline/${ids[0]}`)).json()
+		expect((stored.propertyMappings ?? []).map((m: { schemaSlug: string }) => m.schemaSlug)).toEqual(['lead', 'request'])
+
+		await gotoAppRoute(page, '/pipeline')
+		await expect(page.getByTestId('pipeline-select').locator('select').locator('option', { hasText: title })).toHaveCount(1, { timeout: 30_000 })
+	})
+
 	// @e2e pipeline::54-admin-deletes-last-non-closed-stage
 	test('removing the last open stage is refused and the stored pipeline keeps it', async ({ page }) => {
 		const title = `${RUN} last open`
