@@ -114,22 +114,23 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	/**
 	 * Constructor.
 	 *
+	 * The forecast deal service and lead rotation are resolved from the
+	 * container in the deferred run only: this listener runs on every object
+	 * create of every app, and building them for the rest is work nobody
+	 * asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ForecastDealServiceInterface $dealService The forecast deal lifecycle service.
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
+	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, deal service and rotation lookup).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
-	 * @param LeadRotationServiceInterface|null $rotation Assigns a new lead in turn when switched on.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
-		private ForecastDealServiceInterface $dealService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
 		private LoggerInterface $logger,
-		private ?LeadRotationServiceInterface $rotation=null,
 	) {
 	}//end __construct()
 
@@ -193,7 +194,7 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$mutated = $this->dealService->applyDefaultCategory($data);
+		$mutated = $this->container->get(ForecastDealServiceInterface::class)->applyDefaultCategory($data);
 		$rotated = $this->rotate(data: ($mutated ?? $data));
 		if ($rotated !== null) {
 			$mutated = $rotated;
@@ -253,12 +254,26 @@ class DealCreatedListener implements IEventListener, DeferredObjectWork {
 	 * @spec openspec/changes/pipeline-lead-rotation/specs/lead-rotation/spec.md#requirement-new-unassigned-leads-are-assigned-in-turn-req-lrt-001
 	 */
 	private function rotate(array $data): ?array {
-		if ($this->rotation === null || $this->rotation->isEnabled() === false) {
+		$rotation = $this->rotation();
+		if ($rotation === null || $rotation->isEnabled() === false) {
 			return null;
 		}
 
-		return $this->rotation->assign(lead: $data);
+		return $rotation->assign(lead: $data);
 	}//end rotate()
+
+	/**
+	 * The lead rotation, or null when it cannot be built (it is optional).
+	 *
+	 * @return LeadRotationServiceInterface|null
+	 */
+	private function rotation(): ?LeadRotationServiceInterface {
+		try {
+			return $this->container->get(LeadRotationServiceInterface::class);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end rotation()
 
 	/**
 	 * Whether the entity belongs to the lead (deal) schema.

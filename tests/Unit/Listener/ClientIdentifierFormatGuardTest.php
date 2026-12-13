@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use Psr\Container\ContainerInterface;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -63,7 +65,7 @@ class ClientIdentifierFormatGuardTest extends TestCase {
 		);
 
 		return new ClientIdentifierFormatGuard(
-			identifiers: $rules,
+			container: new FakeContainer(services: [ClientIdentifierServiceInterface::class => $rules]),
 			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => '7'])
 		);
 	}//end guard()
@@ -149,4 +151,22 @@ class ClientIdentifierFormatGuardTest extends TestCase {
 		$this->assertFalse(condition: $client->isPropagationStopped());
 		$this->assertSame(expected: [], actual: $this->asked);
 	}//end testOtherObjectsAreNotLookedAt()
+
+	/**
+	 * The format rules are not even built for another schema or a client
+	 * without identifiers: the guard runs on every save of every app.
+	 *
+	 * @return void
+	 */
+	public function testTheRulesAreOnlyBuiltForAClientWithIdentifiers(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$guard = new ClientIdentifierFormatGuard(
+			container: $container,
+			appConfig: $this->createConfiguredMock(originalClassName: IAppConfig::class, configuration: ['getValueString' => '7'])
+		);
+
+		$guard->handle(new ObjectCreatingEvent(object: $this->object(schema: '8', data: ['identifiers' => 'x'])));
+		$guard->handle(new ObjectCreatingEvent(object: $this->object(schema: '7', data: ['name' => 'Bakkerij'])));
+	}//end testTheRulesAreOnlyBuiltForAClientWithIdentifiers()
 }//end class
