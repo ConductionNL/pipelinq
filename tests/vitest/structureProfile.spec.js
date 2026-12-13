@@ -151,7 +151,7 @@ describe('the full profile', () => {
 		})
 	})
 
-	it('still counts 58 entries: 45 main, 3 footer, 10 settings, 0 integrations', () => {
+	it('still counts 59 entries: 46 main, 3 footer, 10 settings, 0 integrations', () => {
 		const menu = build(fullFile).menu
 		const count = (name) =>
 			flat(menu.filter((entry) => (entry.section || 'main') === name)).length
@@ -170,8 +170,10 @@ describe('the full profile', () => {
 		// (website-forms-submit-into-tickets 3.5) sits in the settings next to
 		// Website submissions, as PqIntakeForm draws it. The mobile timer
 		// (time-entry-mobile-offline 2.1, board PqMobile) is a main entry of its own.
-		expect(flat(menu)).toHaveLength(58)
-		expect(count('main')).toBe(45)
+		// Quotes (product-catalog-quoting, Quote list view) sits under the Dashboard
+		// group after Leads; the simple menu reaches it from the Sales module card.
+		expect(flat(menu)).toHaveLength(59)
+		expect(count('main')).toBe(46)
 		expect(count('footer')).toBe(3)
 		expect(count('settings')).toBe(10)
 		expect(count('integrations')).toBe(0)

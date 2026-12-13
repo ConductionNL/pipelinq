@@ -93,6 +93,7 @@ import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import CloseCircleOutline from 'vue-material-design-icons/CloseCircleOutline.vue'
 import Cog from 'vue-material-design-icons/Cog.vue'
+import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import Counter from 'vue-material-design-icons/Counter.vue'
 import CreditCardOutline from 'vue-material-design-icons/CreditCardOutline.vue'
 import CubeOutline from 'vue-material-design-icons/CubeOutline.vue'
@@ -323,6 +324,7 @@ export default {
 	Close,
 	CloseCircleOutline,
 	Cog,
+	ContentCopy,
 	Counter,
 	CreditCardOutline,
 	CurrencyEur,

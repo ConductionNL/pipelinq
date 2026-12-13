@@ -1585,6 +1585,36 @@
 						}
 					},
 					{
+						"id": "quotes-awaiting",
+						"type": "stat",
+						"title": "Quotes awaiting response",
+						"content": {
+							"label": "Quotes awaiting response",
+							"variant": "warning",
+							"route": {
+								"name": "Quotes"
+							},
+							"format": {
+								"style": "number",
+								"decimals": 0
+							},
+							"source": {
+								"register": "pipelinq",
+								"schema": "salesQuote",
+								"metric": "count",
+								"filter": {
+									"status": "sent",
+									"expiresAt": {
+										"gte": "@today",
+										"lte": "@today+7d"
+									}
+								}
+							},
+							"layout": "stacked",
+							"caption": "sent quotes that expire within 7 days"
+						}
+					},
+					{
 						"id": "lead-conversion",
 						"type": "stat",
 						"title": "Lead conversion",
@@ -2070,6 +2100,16 @@
 						"gridY": 23,
 						"gridWidth": 6,
 						"gridHeight": 5,
+						"sizeToContent": true
+					},
+					{
+						"id": "21",
+						"widgetId": "quotes-awaiting",
+						"gridX": 6,
+						"gridY": 23,
+						"gridWidth": 6,
+						"gridHeight": 2,
+						"showTitle": false,
 						"sizeToContent": true
 					}
 				],
@@ -2633,6 +2673,64 @@
 							"allowCreate": true,
 							"addLabel": "New request",
 							"emptyText": "No open requests yet. Add one to get started."
+						}
+					},
+					{
+						"id": "client-quotes",
+						"type": "object-list",
+						"title": "Quotes",
+						"icon": "FileDocumentEditOutline",
+						"_note": "product-catalog-quoting client-quote-history: every quote made for this client, with its number, the lead it was made on, its status and total. Its own tab, because an organisation has no Sales tab and B2B quotes go to organisations.",
+						"content": {
+							"register": "pipelinq",
+							"schema": "salesQuote",
+							"extend": ["lead"],
+							"filter": {
+								"client": "@objectId"
+							},
+							"sort": {
+								"field": "updatedAt",
+								"dir": "desc"
+							},
+							"columns": [
+								{
+									"key": "number",
+									"label": "Number"
+								},
+								{
+									"key": "lead.title",
+									"label": "Lead"
+								},
+								{
+									"key": "status",
+									"label": "Status",
+									"enum": ["draft", "sent", "accepted", "rejected", "expired", "ordered"],
+									"enumLabels": { "draft": "Draft", "sent": "Sent", "accepted": "Accepted", "rejected": "Rejected", "expired": "Expired", "ordered": "Ordered" },
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"draft": "default",
+											"sent": "info",
+											"accepted": "success",
+											"rejected": "error",
+											"expired": "warning",
+											"ordered": "teal"
+										}
+									}
+								},
+								{
+									"key": "total",
+									"label": "Total",
+									"format": {
+										"style": "currency",
+										"currency": "@config.currency"
+									}
+								}
+							],
+							"allowCreate": false,
+							"limit": 25,
+							"rowRoute": "QuoteDetail",
+							"emptyText": "No quotes for this client yet."
 						}
 					},
 					{
@@ -3971,6 +4069,12 @@
 										"op": "eq",
 										"value": "person"
 									}
+								},
+								{
+									"id": "client-quotes-tab",
+									"widgetId": "client-quotes",
+									"label": "Quotes",
+									"countFrom": "widget"
 								},
 								{
 									"widgetId": "client-files",
@@ -6883,8 +6987,23 @@
 									"label": "Title"
 								},
 								{
+									"key": "version",
+									"label": "Version"
+								},
+								{
 									"key": "status",
-									"label": "Status"
+									"label": "Status",
+									"widget": "badge",
+									"widgetProps": {
+										"colorMap": {
+											"draft": "default",
+											"sent": "info",
+											"accepted": "success",
+											"rejected": "error",
+											"expired": "warning",
+											"ordered": "teal"
+										}
+									}
 								},
 								{
 									"key": "total",

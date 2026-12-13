@@ -91,9 +91,12 @@ describe('ForecastDashboard', () => {
 	})
 
 	it('warns when the team is far below quota close to the end of the quarter', async () => {
+		expect((await mountDashboard()).vm.atRisk).toBe(false)
+		// daysRemaining is computed from today, so move the clock to 20 June:
+		// ten days before the second quarter closes.
+		vi.setSystemTime(new Date(2026, 5, 20, 12))
 		const w = await mountDashboard()
-		expect(w.vm.atRisk).toBe(false)
-		w.vm.daysRemaining = 10
+		expect(w.vm.daysRemaining).toBe(10)
 		expect(w.vm.atRisk).toBe(true)
 		expect(w.vm.atRiskMessage).toBe('This team is 65% below quota with 10 days to close. Action recommended.')
 	})

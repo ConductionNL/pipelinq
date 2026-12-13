@@ -135,7 +135,10 @@ describe('quote page parts as the PqQuote board draws them', () => {
 
 	it('offers converting to an order once accepted, below the stages', () => {
 		const order = detail.config.widgets.find((w) => w.id === widget('side-status').content.sections[1].widgetId)
-		expect(order.content.actions[0]).toMatchObject({ type: 'api-call', payload: { action: 'toOrder' }, visibleWhen: { field: 'status', value: 'accepted' } })
+		// Convert to order makes a request for the quote and moves it to ordered (product-catalog-quoting, quote-to-order conversion).
+		expect(order.content.actions[0]).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/pipelinq/api/quotes/@objectId/request', visibleWhen: { field: 'status', value: 'accepted' } })
+		expect(order.content.actions[1]).toMatchObject({ type: 'navigate', label: 'Open the request', target: '/tickets/@object.request' })
+		expect(order.content.actions[2]).toMatchObject({ label: 'Convert again', payload: { force: true }, confirm: true, confirmTitle: 'This quote has already been converted' })
 		expect(order.content.footnote).toBe('Convert to order is available once the client accepts the quote.')
 	})
 
@@ -143,8 +146,9 @@ describe('quote page parts as the PqQuote board draws them', () => {
 		const lines = widget('quote-lines').content
 		expect(lines).toMatchObject({ tableBleed: true, rowTitle: 'strong', createDefaults: { kind: 'catalogue' } })
 		expect(lines.addActions).toEqual([{ label: 'Add own line', icon: 'Pencil', createDefaults: { kind: 'own' } }])
-		expect(lines.totals.map((t) => t.path)).toEqual(['subtotal', 'vatAmount', 'total'])
-		expect(lines.totals[2].emphasis).toBe(true)
+		// The per-rate rows (vatBreakdown.N) show only on a quote with lines at more than one rate.
+		expect(lines.totals.map((t) => t.path)).toEqual(['subtotal', 'vatAmount', 'vatBreakdown.0.amount', 'vatBreakdown.1.amount', 'vatBreakdown.2.amount', 'total'])
+		expect(lines.totals[5].emphasis).toBe(true)
 		expect(detail.config.layout.map((item) => item.widgetId)).not.toContain('quote-totals')
 	})
 })
@@ -195,13 +199,15 @@ describe('the quote form, line names and the VAT rate', () => {
 		expect(columns).toEqual(['name', 'description', 'quantity', 'unitPrice', 'discount', 'total'])
 	})
 
-	it('keeps the VAT rate on the quote and names it in the totals', () => {
+	it('keeps the VAT rate on the quote and names the rates in the totals', () => {
 		expect(part.salesQuote.properties.vatRate).toMatchObject({ type: 'number', default: 21 })
 		expect(part.salesQuote.version).toBe('1.1.0')
 		expect(part.salesQuoteLine.version).toBe('1.1.0')
 		const vat = widget('quote-lines').content.totals.find((t) => t.path === 'vatAmount')
-		expect(vat.label).toBe('VAT {vatRate}%')
-		expect(nl['VAT {vatRate}%']).toBe('Btw {vatRate}%')
+		// The line roll-up stores the rates as vatLabel ("21%", or "9%, 21%" with a line at its own rate).
+		expect(vat.label).toBe('VAT {vatLabel}')
+		expect(nl['VAT {vatLabel}']).toBe('Btw {vatLabel}')
+		expect(nl['Of which {vatBreakdown.0.rate}%']).toBe('Waarvan {vatBreakdown.0.rate}%')
 	})
 })
 

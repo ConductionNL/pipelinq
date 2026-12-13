@@ -37,6 +37,7 @@ use OCA\Pipelinq\Kernel\AppIdentity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 
 /**
  * Refuses a client whose identifiers are malformed.
@@ -50,11 +51,15 @@ class ClientIdentifierFormatGuard implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ClientIdentifierServiceInterface $identifiers The format rules.
-	 * @param IAppConfig                       $appConfig   The client schema id.
+	 * The format rules are resolved from the container only when a client is
+	 * saved with identifiers: this listener runs on every object create and
+	 * update of every app.
+	 *
+	 * @param ContainerInterface $container Resolves the format rules (ClientIdentifierServiceInterface).
+	 * @param IAppConfig         $appConfig The client schema id.
 	 */
 	public function __construct(
-		private readonly ClientIdentifierServiceInterface $identifiers,
+		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
@@ -98,7 +103,7 @@ class ClientIdentifierFormatGuard implements IEventListener {
 			return;
 		}
 
-		$problems = $this->identifiers->problemsIn(identifiers: $data['identifiers']);
+		$problems = $this->container->get(ClientIdentifierServiceInterface::class)->problemsIn(identifiers: $data['identifiers']);
 		if ($problems === []) {
 			return;
 		}

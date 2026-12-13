@@ -133,6 +133,13 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: TaskAssignedListener::class);
 		// A reopened task gets a new deadline and a 'heropend' attempt (callback-management, Reopen a completed task).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TaskReopenListener::class);
+		// A sent quote taken back to draft loses its sent and expiry dates (product-catalog-quoting, Recall quote for editing).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteRecallListener::class);
+		// A quote the client accepted sets its lead's value to the quote subtotal (product-catalog-quoting, Accept quote updates lead).
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: QuoteAcceptedLeadValueListener::class);
+		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: QuoteNotificationListener::class);
+		// A quote sent to the client is dated: sent today, expiring after the admin's quote days (product-catalog-quoting, Send quote to client).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteSendDatesListener::class);
 		// Two variants of one product never share their values or their code,
 		// from any screen (specify-capability-rows 29.1).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ProductVariantGuard::class);
@@ -269,6 +276,8 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: TicketPhoneE164Listener::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TicketPhoneE164Listener::class);
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteNumberCreatingListener::class);
+		// A quote made on a lead takes the lead's client and contact (product-catalog-quoting, Create a quote from a lead).
+		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: QuoteFromLeadCreatingListener::class);
 		// A client's identifiers keep their schemes' formats on every write (clients-registry-numbers-and-enrichment D2).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ClientIdentifierFormatGuard::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ClientIdentifierFormatGuard::class);
@@ -287,6 +296,8 @@ class ListenerRegistrar {
 			$context->registerEventListener(event: $lineEvent, listener: PosLinePricingListener::class);
 			// A lead line takes its price from the client's price lists unless it was typed (products-price-lists D3, D4).
 			$context->registerEventListener(event: $lineEvent, listener: LeadLinePricingListener::class);
+			// A quote line stores its own total, however it was written (product-catalog-quoting, Line item discount calculation).
+			$context->registerEventListener(event: $lineEvent, listener: QuoteLineTotalListener::class);
 		}
 	}//end registerNumberListeners()
 

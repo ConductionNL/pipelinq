@@ -30,6 +30,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Kernel\Contracts\ForecastDealServiceInterface;
 use OCA\Pipelinq\Listener\DealCreatedListener;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Service\ForecastDealService;
@@ -129,7 +130,6 @@ class DealCreatedListenerTest extends TestCase {
 		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->listener = new DealCreatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $this->appConfig,
 			deferral: $this->deferral,
@@ -256,7 +256,20 @@ class DealCreatedListenerTest extends TestCase {
 				}
 			}//end saveObject()
 		};
-		$this->container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn(value: $objects);
+		$deals = $this->deals;
+		$this->container->method('get')->willReturnCallback(
+			callback: static function (string $id) use ($objects, $deals): object {
+				if ($id === ForecastDealServiceInterface::class) {
+					return $deals;
+				}
+
+				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+					return $objects;
+				}
+
+				throw new \RuntimeException('No service '.$id);
+			}
+		);
 		return $objects;
 	}//end objects()
 
@@ -356,7 +369,6 @@ class DealCreatedListenerTest extends TestCase {
 		$this->deals->expects($this->never())->method('applyDefaultCategory');
 		$listener = new DealCreatedListener(
 			schemaMapService: $this->schemaMap,
-			dealService: $this->deals,
 			container: $this->container,
 			appConfig: $appConfig,
 			deferral: $this->deferral,

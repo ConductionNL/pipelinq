@@ -295,7 +295,7 @@ The dashboard screens implemented in this app MUST provide the operations enumer
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for dashboard UI
 
 
 - GIVEN the frontend component/store is loaded
@@ -310,7 +310,7 @@ Operations for dashboard screens MUST read their inputs from the relevant CRM en
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for dashboard UI
 
 
 - GIVEN CRM data backing dashboard screens
@@ -326,7 +326,7 @@ Operations for dashboard screens MUST tolerate missing, empty, or malformed inpu
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for dashboard UI
 
 
 - GIVEN an operation for dashboard screens is called with absent or invalid input
@@ -340,7 +340,7 @@ The dashboard widgets implemented in this app MUST provide the operations enumer
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for dashboard widget UI
 
 
 - GIVEN the frontend component/store is loaded
@@ -355,7 +355,7 @@ Operations for dashboard widgets MUST read their inputs from the relevant CRM en
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for dashboard widget UI
 
 
 - GIVEN CRM data backing dashboard widgets
@@ -371,7 +371,7 @@ Operations for dashboard widgets MUST tolerate missing, empty, or malformed inpu
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for dashboard widget UI
 
 
 - GIVEN an operation for dashboard widgets is called with absent or invalid input

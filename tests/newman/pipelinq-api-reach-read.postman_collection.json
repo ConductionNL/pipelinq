@@ -10384,7 +10384,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"available\");",
-									"    pm.expect(b).to.have.property(\"reason\");",
+									"    pm.expect(b.available).to.be.a('boolean');",
+									"    pm.expect(b.templates).to.be.an('array');",
+									"    if (b.available === false) { pm.expect(b.reason).to.be.a('string').and.not.empty; }",
 									"    pm.expect(b).to.have.property(\"templates\");",
 									"});"
 								]
@@ -10453,7 +10455,9 @@
 									"    pm.expect(b).to.be.an('object');",
 									"    pm.expect(Array.isArray(b)).to.equal(false);",
 									"    pm.expect(b).to.have.property(\"available\");",
-									"    pm.expect(b).to.have.property(\"reason\");",
+									"    pm.expect(b.available).to.be.a('boolean');",
+									"    pm.expect(b.templates).to.be.an('array');",
+									"    if (b.available === false) { pm.expect(b.reason).to.be.a('string').and.not.empty; }",
 									"    pm.expect(b).to.have.property(\"templates\");",
 									"});"
 								]
@@ -17935,6 +17939,13 @@
 								"exec": [
 									"pm.test(\"GET /api/products/{id}/stock as a non-admin user answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.title===\"Not Found\", \"b.title===\\\"Not Found\\\"\").to.equal(true);",
+									"    pm.expect(b.state===\"not-found\", \"b.state===\\\"not-found\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -17997,6 +18008,13 @@
 								"exec": [
 									"pm.test(\"GET /api/products/{id}/stock as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.title===\"Not Found\", \"b.title===\\\"Not Found\\\"\").to.equal(true);",
+									"    pm.expect(b.state===\"not-found\", \"b.state===\\\"not-found\\\"\").to.equal(true);",
 									"});"
 								]
 							}

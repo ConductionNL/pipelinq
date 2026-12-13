@@ -112,17 +112,26 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	private const DEFAULT_RESOLVED_STATUSES = ['resolved', 'completed', 'closed', 'handled'];
 
 	/**
+	 * The SLA engine, once resolved.
+	 *
+	 * @var SlaEngineServiceInterface|null
+	 */
+	private ?SlaEngineServiceInterface $engine = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SlaEngineServiceInterface $engine SLA engine.
+	 * The SLA engine is resolved from the container in the deferred run only:
+	 * this listener runs on every object update of every app, and building
+	 * the engine for the rest is work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService Schema → entity-type map.
-	 * @param ContainerInterface $container DI container.
+	 * @param ContainerInterface $container DI container (OR ObjectService, SLA engine).
 	 * @param IAppConfig $appConfig App config.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
-		private SlaEngineServiceInterface $engine,
 		private SchemaMapServiceInterface $schemaMapService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
@@ -130,6 +139,19 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		private LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The SLA engine, resolved on first use.
+	 *
+	 * @return SlaEngineServiceInterface
+	 */
+	private function engine(): SlaEngineServiceInterface {
+		if ($this->engine === null) {
+			$this->engine = $this->container->get(SlaEngineServiceInterface::class);
+		}
+
+		return $this->engine;
+	}//end engine()
 
 	/**
 	 * Handle a dispatched event.
@@ -325,7 +347,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		$slaStatus = $this->applyResolution(slaStatus: $slaStatus, status: $status, now: $now);
 
 		// Re-evaluate target statuses and fire escalations.
-		$slaStatus['targets'] = $this->engine->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
+		$slaStatus['targets'] = $this->engine()->evaluateTargets(($slaStatus['targets'] ?? []), $policy, $now);
 
 		$slaStatus = $this->applyEscalations(slaStatus: $slaStatus, type: $type, uuid: $uuid, policy: $policy);
 
@@ -352,7 +374,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		$alreadyFired = (int)($slaStatus['currentEscalationLevel'] ?? 0);
 		$targets = $slaStatus['targets'];
-		$result = $this->engine->executeEscalations($policy, $type, $uuid, $targets, $targets, $alreadyFired);
+		$result = $this->engine()->executeEscalations($policy, $type, $uuid, $targets, $targets, $alreadyFired);
 		if ($result['eventIds'] !== []) {
 			$slaStatus['targets'] = $this->withBreachEvents(targets: $slaStatus['targets'], eventIds: $result['eventIds']);
 		}
@@ -383,11 +405,11 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 		$currentlyPaused = (($slaStatus['pausedAt'] ?? null) !== null);
 
 		if ($isPauseStatus === true && $currentlyPaused === false) {
-			return $this->engine->pauseTimer($slaStatus, $now);
+			return $this->engine()->pauseTimer($slaStatus, $now);
 		}
 
 		if ($isPauseStatus === false && $currentlyPaused === true) {
-			return $this->engine->resumeTimer($slaStatus, $policy, $now);
+			return $this->engine()->resumeTimer($slaStatus, $policy, $now);
 		}
 
 		return $slaStatus;
@@ -424,7 +446,7 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 
 		// Mark resolution target met; acknowledgement/firstResponse are
 		// updated by application-level transitions (out of engine scope).
-		return $this->engine->markTargetMet($slaStatus, 'resolution', $now);
+		return $this->engine()->markTargetMet($slaStatus, 'resolution', $now);
 	}//end applyResolution()
 
 	/**
@@ -435,9 +457,9 @@ class SlaObjectUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @return ?array<string, mixed> Policy data, or null.
 	 */
 	private function loadPolicy(string $policyId): ?array {
-		$policies = $this->engine->loadActivePolicies();
+		$policies = $this->engine()->loadActivePolicies();
 		foreach ($policies as $policy) {
-			if ($this->engine->policyIdentity($policy) === $policyId) {
+			if ($this->engine()->policyIdentity($policy) === $policyId) {
 				return $policy;
 			}
 		}

@@ -34,6 +34,13 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Pipelinq\Service\LinePricing\LeadLineVariantCheck
  */
 class LeadLinePricingListenerTest extends TestCase {
+	/**
+	 * The container the listener resolves its services from.
+	 *
+	 * @var ServiceMapContainer|null
+	 */
+	private ?ServiceMapContainer $container = null;
+
 
 	/**
 	 * A new lead line gets its price merged into what is stored.
@@ -119,6 +126,7 @@ class LeadLinePricingListenerTest extends TestCase {
 		$this->listener(resolves: false)->handle(event: $event);
 
 		$this->assertSame(expected: [], actual: $event->getModifiedData());
+		$this->assertSame(expected: [], actual: $this->container->requested, message: 'Nothing is built for another schema.');
 	}//end testAnotherSchemaIsLeftAlone()
 
 	/**
@@ -164,9 +172,13 @@ class LeadLinePricingListenerTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $args = []): string => vsprintf($text, $args));
 
 		return new LeadLinePricingListener(
-			pricer: new LeadLinePricer(catalog: $catalog, reader: $reader),
 			appConfig: $appConfig,
-			variants: new LeadLineVariantCheck(reader: $reader, l10n: $l10n)
+			container: $this->container = new ServiceMapContainer(
+				services: [
+					LeadLinePricer::class => new LeadLinePricer(catalog: $catalog, reader: $reader),
+					LeadLineVariantCheck::class => new LeadLineVariantCheck(reader: $reader, l10n: $l10n),
+				]
+			)
 		);
 	}//end listener()
 }//end class

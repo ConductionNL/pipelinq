@@ -9567,6 +9567,7 @@
         "Signs the quote": "Signs the quote",
         "Not yet sent": "Not yet sent",
         "VAT {vatRate}%": "VAT {vatRate}%",
+        "VAT {vatLabel}": "VAT {vatLabel}",
         "The VAT percentage the quote's VAT is worked out at.": "The VAT percentage the quote's VAT is worked out at.",
         "The event this newsletter invites to.": "The event this newsletter invites to.",
         "The line's name on the quote: the product's name, or your own for a line of your own.": "The line's name on the quote: the product's name, or your own for a line of your own.",
@@ -11807,6 +11808,36 @@
         "Task reassigned.": "Task reassigned.",
         "Deadline: %s": "Deadline: %s",
         "Result: %s": "Result: %s",
-        "Client: %s": "Client: %s"
+        "Client: %s": "Client: %s",
+        "Quote %1$s sent for %2$s": "Quote %1$s sent for %2$s",
+        "Quote {title} sent for %1$s": "Quote {title} sent for %1$s",
+        "Quote %1$s has expired": "Quote %1$s has expired",
+        "Quote {title} has expired": "Quote {title} has expired",
+        "_Quote %1$s expires in %2$s day_::_Quote %1$s expires in %2$s days_": [
+            "Quote %1$s expires in %2$s day",
+            "Quote %1$s expires in %2$s days"
+        ],
+        "_Quote {title} expires in %1$s day_::_Quote {title} expires in %1$s days_": [
+            "Quote {title} expires in %1$s day",
+            "Quote {title} expires in %1$s days"
+        ],
+        "Quote %1$s accepted for %2$s": "Quote %1$s accepted for %2$s",
+        "Quote {title} accepted for %1$s": "Quote {title} accepted for %1$s",
+        "No quotes for this client yet.": "No quotes for this client yet.",
+        "Convert again": "Convert again",
+        "This quote has already been converted": "This quote has already been converted",
+        "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.": "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.",
+        "Make another request": "Make another request",
+        "A second request was made for the quote.": "A second request was made for the quote.",
+        "The quote is now an order. A request was made for it.": "The quote is now an order. A request was made for it.",
+        "The request this accepted quote was converted to. Set by Convert to order.": "The request this accepted quote was converted to. Set by Convert to order.",
+        "The accepted quote this request was made from (Convert to order on the quote).": "The accepted quote this request was made from (Convert to order on the quote).",
+        "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).": "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).",
+        "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines.": "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines.",
+        "Of which {vatBreakdown.0.rate}%": "Of which {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "Of which {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "Of which {vatBreakdown.2.rate}%",
+        "VAT per rate": "VAT per rate",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines."
     }
 }

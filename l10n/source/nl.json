@@ -9603,6 +9603,7 @@
         "Signs the quote": "Tekent de offerte",
         "Not yet sent": "Nog niet verstuurd",
         "VAT {vatRate}%": "Btw {vatRate}%",
+        "VAT {vatLabel}": "Btw {vatLabel}",
         "The VAT percentage the quote's VAT is worked out at.": "Het btw-percentage waarmee de btw van de offerte wordt berekend.",
         "The event this newsletter invites to.": "Het evenement waarvoor deze nieuwsbrief uitnodigt.",
         "The line's name on the quote: the product's name, or your own for a line of your own.": "De naam van de regel op de offerte: de naam van het product, of je eigen naam voor een eigen regel.",
@@ -11808,6 +11809,36 @@
         "Task reassigned.": "Taak opnieuw toegewezen.",
         "Deadline: %s": "Uiterlijk: %s",
         "Result: %s": "Resultaat: %s",
-        "Client: %s": "Klant: %s"
+        "Client: %s": "Klant: %s",
+        "Quote %1$s sent for %2$s": "Offerte %1$s verstuurd voor %2$s",
+        "Quote {title} sent for %1$s": "Offerte {title} verstuurd voor %1$s",
+        "Quote %1$s has expired": "Offerte %1$s is verlopen",
+        "Quote {title} has expired": "Offerte {title} is verlopen",
+        "_Quote %1$s expires in %2$s day_::_Quote %1$s expires in %2$s days_": [
+            "Offerte %1$s verloopt over %2$s dag",
+            "Offerte %1$s verloopt over %2$s dagen"
+        ],
+        "_Quote {title} expires in %1$s day_::_Quote {title} expires in %1$s days_": [
+            "Offerte {title} verloopt over %1$s dag",
+            "Offerte {title} verloopt over %1$s dagen"
+        ],
+        "Quote %1$s accepted for %2$s": "Offerte %1$s geaccepteerd voor %2$s",
+        "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s",
+        "No quotes for this client yet.": "Nog geen offertes voor deze klant.",
+        "Convert again": "Opnieuw omzetten",
+        "This quote has already been converted": "Deze offerte is al omgezet",
+        "This quote has already been converted. Its request is linked here (Open the request). Confirm only to make a second request.": "Deze offerte is al omgezet. Het verzoek staat hier gekoppeld (Verzoek openen). Bevestig alleen om een tweede verzoek te maken.",
+        "Make another request": "Nog een verzoek maken",
+        "A second request was made for the quote.": "Er is een tweede verzoek voor de offerte gemaakt.",
+        "The quote is now an order. A request was made for it.": "De offerte is nu een opdracht. Er is een verzoek voor gemaakt.",
+        "The request this accepted quote was converted to. Set by Convert to order.": "Het verzoek waarnaar deze geaccepteerde offerte is omgezet. Gezet door Omzetten naar opdracht.",
+        "The accepted quote this request was made from (Convert to order on the quote).": "De geaccepteerde offerte waaruit dit verzoek is gemaakt (Omzetten naar opdracht op de offerte).",
+        "The VAT percentage of this line, when it differs from the quote's rate (for example 9 for goods on a quote at 21).": "Het btw-percentage van deze regel, als dat afwijkt van het tarief van de offerte (bijvoorbeeld 9 voor goederen op een offerte tegen 21).",
+        "The rates the quote's VAT is worked out at, such as 21% or 9%, 21%. Kept up to date from the lines.": "De tarieven waartegen de btw van de offerte wordt berekend, zoals 21% of 9%, 21%. Wordt bijgehouden vanuit de regels.",
+        "Of which {vatBreakdown.0.rate}%": "Waarvan {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "Waarvan {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "Waarvan {vatBreakdown.2.rate}%",
+        "VAT per rate": "Btw per tarief",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "De btw per tarief, laagste tarief eerst, als de regels tegen meer dan één tarief belast worden. Wordt bijgewerkt vanuit de regels."
     }
 }

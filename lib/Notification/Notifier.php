@@ -56,6 +56,10 @@ class Notifier implements INotifier {
 		'request_status_changed' => 'change',
 		'note_added' => 'change',
 		'lead_won' => 'change',
+		'quote_sent' => 'quote',
+		'quote_accepted' => 'quote',
+		'quote_expired' => 'quote',
+		'quote_expiring' => 'quote',
 		'forecast_snapshot_partial_failure' => 'system',
 		'wip_sync_failed' => 'system',
 		'billing_handoff_failed' => 'system',
@@ -196,6 +200,7 @@ class Notifier implements INotifier {
 			'social' => $this->applySocialSubject(notification: $notification, context: $context),
 			'watch' => $this->applyWatchSubject(notification: $notification, context: $context),
 			'export' => $this->applyExportSubject(notification: $notification, context: $context),
+			'quote' => $this->applyQuoteSubject(notification: $notification, context: $context),
 			default => throw new UnknownNotificationException(),
 		};
 	}//end applyNotificationSubject()
@@ -382,6 +387,48 @@ class Notifier implements INotifier {
 		$notification->setParsedSubject($parsed);
 		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
 	}//end applyChangeSubject()
+
+	/**
+	 * A quote sent or accepted: "Quote {quoteNumber} sent for {leadTitle}".
+	 *
+	 * @param INotification $notification The notification.
+	 * @param array<string, mixed> $context The translator (`l`), the parameters, the title and the rich parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
+	 */
+	private function applyQuoteSubject(INotification $notification, array $context): void {
+		['l' => $l, 'params' => $params, 'title' => $title] = $context;
+		$lead = (string)($params['leadTitle'] ?? '');
+		[$parsed, $rich] = match ($notification->getSubject()) {
+			'quote_sent' => [$l->t('Quote %1$s sent for %2$s', [$title, $lead]), $l->t('Quote {title} sent for %1$s', [$lead])],
+			'quote_expired' => [$l->t('Quote %1$s has expired', [$title]), $l->t('Quote {title} has expired')],
+			'quote_expiring' => self::expiringSubject(l: $l, title: $title, days: (int)($params['days'] ?? 0)),
+			default => [$l->t('Quote %1$s accepted for %2$s', [$title, $lead]), $l->t('Quote {title} accepted for %1$s', [$lead])],
+		};
+
+		$notification->setParsedSubject($parsed);
+		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+	}//end applyQuoteSubject()
+
+	/**
+	 * "Quote {number} expires in {days} days", plural-aware.
+	 *
+	 * @param \OCP\IL10N $l     The translator.
+	 * @param string      $title The quote number.
+	 * @param int         $days  Days left.
+	 *
+	 * @return array{0: string, 1: string} The parsed and the rich subject.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-quote-expiry-warning
+	 */
+	private static function expiringSubject(\OCP\IL10N $l, string $title, int $days): array {
+		return [
+			$l->n('Quote %1$s expires in %2$s day', 'Quote %1$s expires in %2$s days', $days, [$title, $days]),
+			$l->n('Quote {title} expires in %1$s day', 'Quote {title} expires in %1$s days', $days, [$days]),
+		];
+	}//end expiringSubject()
 
 	/**
 	 * A background job reporting a failure: forecast snapshots, WIP sync,

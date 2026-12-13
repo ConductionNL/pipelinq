@@ -51,6 +51,7 @@ use OCA\Pipelinq\Kernel\Contracts\ClientManagementIntegrationInterface;
 use OCA\Pipelinq\Kernel\Contracts\SchemaMapServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Container\ContainerInterface;
 
 /**
  * Contact and client deletion reaches the consent stores.
@@ -64,11 +65,16 @@ class ContactErasedListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ClientManagementIntegrationInterface $integration Erases the consent history.
-	 * @param SchemaMapServiceInterface            $schemaMap   Tells a contact from other objects.
+	 * The integration (consent service and integriq client) is resolved from
+	 * the container only when a contact or client is erased: this listener
+	 * runs on every object update and delete of every app, and building it
+	 * for the rest is work nobody asked for.
+	 *
+	 * @param ContainerInterface        $container Resolves the integration that erases the consent history.
+	 * @param SchemaMapServiceInterface $schemaMap Tells a contact from other objects.
 	 */
 	public function __construct(
-		private readonly ClientManagementIntegrationInterface $integration,
+		private readonly ContainerInterface $container,
 		private readonly SchemaMapServiceInterface $schemaMap,
 	) {
 	}//end __construct()
@@ -94,7 +100,7 @@ class ContactErasedListener implements IEventListener {
 			return;
 		}
 
-		$this->integration->onContactDeleted(contactId: (string)$object->getUuid());
+		$this->container->get(ClientManagementIntegrationInterface::class)->onContactDeleted(contactId: (string)$object->getUuid());
 	}//end handle()
 
 	/**

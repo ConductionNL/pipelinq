@@ -217,6 +217,13 @@ return \OCA\Pipelinq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'quote#recipient', 'url' => '/api/leads/{id}/quotes/recipient', 'verb' => 'GET'],
         ['name' => 'quote#remind', 'url' => '/api/leads/{id}/quotes/reminder', 'verb' => 'POST'],
         ['name' => 'quote#requestSignature', 'url' => '/api/leads/{id}/quotes/signing', 'verb' => 'POST'],
+        // The next version of a sent, accepted, rejected or expired quote (product-catalog-quoting, Duplicate quote as new version).
+        ['name' => 'quoteVersion#create', 'url' => '/api/quotes/{id}/versions', 'verb' => 'POST'],
+        // An accepted quote becomes a request; a second conversion asks first (product-catalog-quoting, Quote-to-order conversion).
+        ['name' => 'quoteRequest#create', 'url' => '/api/quotes/{id}/request', 'verb' => 'POST'],
+        // A quote made from a lead offers to take over the lead's product lines (product-catalog-quoting, Quote inherits lead products).
+        ['name' => 'quoteLeadLines#offer', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'GET'],
+        ['name' => 'quoteLeadLines#copy', 'url' => '/api/quotes/{id}/lead-lines', 'verb' => 'POST'],
         // Surveys migrated to the OpenRegister forms leaf (NC Forms app) —
         // see openspec/changes/migrate-forms-to-forms-leaf.
 

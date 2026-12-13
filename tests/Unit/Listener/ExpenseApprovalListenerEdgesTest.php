@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\ApSyncNotifierInterface;
+use OCA\Pipelinq\Kernel\Contracts\ShillinqApServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
@@ -121,10 +123,14 @@ class ExpenseApprovalListenerEdgesTest extends TestCase {
 
 		return new ExpenseApprovalListener(
 			schemaMapService: $this->schemaMap,
-			apService: $this->apService,
-			notifier: $this->createMock(originalClassName: ApSyncNotifier::class),
 			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-			container: $container,
+			container: new ServiceMapContainer(
+				services: [
+					ShillinqApServiceInterface::class => $this->apService,
+					ApSyncNotifierInterface::class => $this->createMock(originalClassName: ApSyncNotifier::class),
+				],
+				fallback: $container
+			),
 			appConfig: $appConfig,
 			deferral: $this->deferral,
 			logger: $this->logger,

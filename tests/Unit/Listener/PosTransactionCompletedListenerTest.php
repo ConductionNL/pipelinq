@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
+use OCA\Pipelinq\Kernel\Contracts\LoyaltyEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -90,7 +92,7 @@ class PosTransactionCompletedListenerTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($configuredPos);
 
-		return new PosTransactionCompletedListener($engine,
+		return new PosTransactionCompletedListener(new FakeContainer(services: [LoyaltyEngineServiceInterface::class => $engine]),
 			$schemaMap,
 			$appConfig,
 			$this->createMock(LoggerInterface::class)
@@ -292,7 +294,7 @@ class PosTransactionCompletedListenerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Pipelinq: loyalty listener failed; POS flow unaffected', ['exception' => 'ledger offline']);
-		$listener = new PosTransactionCompletedListener($engine, $schemaMap, $this->createMock(IAppConfig::class), $logger);
+		$listener = new PosTransactionCompletedListener(new FakeContainer(services: [LoyaltyEngineServiceInterface::class => $engine]), $schemaMap, $this->createMock(IAppConfig::class), $logger);
 
 		$listener->handle(new ObjectCreatedEvent($this->entity('schema-pos', ['status' => 'settled', 'customer' => 'c-1'])));
 	}//end testAnEngineFailureIsLoggedAndSwallowed()

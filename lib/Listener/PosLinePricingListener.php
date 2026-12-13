@@ -27,9 +27,11 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Service\PosCart\PosCartObjects;
 use OCA\Pipelinq\Service\PosCart\PosLinePricer;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Container\ContainerInterface;
 
 /**
  * Overwrites the figures of a posTransactionLine being created or changed with the server's.
@@ -45,12 +47,19 @@ class PosLinePricingListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param PosLinePricer $pricer Prices the line.
+	 * The pricer (and the till service behind it) is resolved from the
+	 * container only for a till line: this listener runs on every object
+	 * create and update of every app, and building it for the rest is work
+	 * nobody asked for.
+	 *
+	 * @param PosCartObjects     $objects   Knows the till line schema.
+	 * @param ContainerInterface $container Builds the pricer for a till line.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-till-server-priced-lines/tasks.md#task-1
 	 */
 	public function __construct(
-		private readonly PosLinePricer $pricer,
+		private readonly PosCartObjects $objects,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -69,12 +78,13 @@ class PosLinePricingListener implements IEventListener {
 		}
 
 		$entity = $this->entityOf(event: $event);
-		if ($this->pricer->objects->isLineSchema(schemaId: (string)$entity->getSchema()) === false) {
+		if ($this->objects->isLineSchema(schemaId: (string)$entity->getSchema()) === false) {
 			return;
 		}
 
-		$line = array_merge($entity->getObject(), $event->getModifiedData());
-		$event->setModifiedData(array_merge($event->getModifiedData(), $this->pricer->figures(line: $line)));
+		$pricer = $this->container->get(PosLinePricer::class);
+		$line   = array_merge($entity->getObject(), $event->getModifiedData());
+		$event->setModifiedData(array_merge($event->getModifiedData(), $pricer->figures(line: $line)));
 	}//end handle()
 
 	/**

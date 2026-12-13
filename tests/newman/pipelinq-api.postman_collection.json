@@ -60,7 +60,14 @@
       "key": "nonAdminPassword",
       "value": "",
       "description": "Supplied by tests/newman/ci-seed.sh. See nonAdminUsername."
-    }
+    },
+    { "key": "plRecordId", "value": "" },
+    { "key": "plPartyA", "value": "" },
+    { "key": "plPartyB", "value": "" },
+    { "key": "plPartyC", "value": "" },
+    { "key": "plLinkA", "value": "" },
+    { "key": "plLinkB", "value": "" },
+    { "key": "plLinkC", "value": "" }
   ],
   "item": [
     {
@@ -1161,6 +1168,489 @@
                   "  var json = pm.response.json();",
                   "  pm.expect(json.pagination.total).to.eql(Number(pm.collectionVariables.get('segmentTotalBefore')));",
                   "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Party links (party-kind-registry)",
+      "description": "Write, refuse, end and re-link through pipelinq's own routes (REQ-PKR-004/005). Anonymous and non-admin calls live in pipelinq-api-reach-write.",
+      "item": [
+        {
+          "name": "GET /api/party-kinds - an undeclared record type is offered every active kind",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-kinds?recordType=newman:case:party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('plRecordId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('plPartyA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('plPartyB', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('plPartyC', pm.variables.replaceIn('{{$guid}}'));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('echoes the record type, nothing declared', () => { pm.expect(b.recordType).to.eql('newman:case:party-links'); pm.expect(b.declared).to.eql(false); });",
+                  "pm.test('aanvrager is offered and holds one party', () => { const k = b.kinds.find(x => x.code === 'aanvrager'); pm.expect(k, 'aanvrager').to.be.an('object'); pm.expect(k.maxPerRecord).to.eql(1); pm.expect(k.active).to.eql(true); });",
+                  "pm.test('every offered kind is active', () => b.kinds.forEach(k => pm.expect(k.active, k.code).to.eql(true)));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links - link an aanvrager (201 with the link id)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"party\": \"{{plPartyA}}\",\n  \"kind\": \"aanvrager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "const l = pm.response.json().partyLink;",
+                  "const today = new Date().toISOString().slice(0, 10);",
+                  "pm.test('the link carries the id DELETE takes', () => pm.expect(l.id).to.be.a('string').and.match(/^[0-9a-f-]{36}$/));",
+                  "pm.test('the link is what was written, valid from today', () => { pm.expect(l.party).to.eql(pm.collectionVariables.get('plPartyA')); pm.expect(l.kind).to.eql('aanvrager'); pm.expect(l.recordType).to.eql('newman:case:party-links'); pm.expect(l.recordId).to.eql(pm.collectionVariables.get('plRecordId')); pm.expect(l.validFrom).to.eql(today); });",
+                  "pm.collectionVariables.set('plLinkA', l.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links - a second aanvrager is refused naming the holder (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"party\": \"{{plPartyB}}\",\n  \"kind\": \"aanvrager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('the refusal names the party holding the slot', () => pm.expect(pm.response.json().error).to.eql('This record already holds a aanvrager: party ' + pm.collectionVariables.get('plPartyA') + '.'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET partyLink by register and schema slug - the link is stored under the pipelinq register",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/pipelinq/partyLink?recordId={{plRecordId}}",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 (partyLink is linked to the pipelinq register)', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('exactly the written link', () => { pm.expect(b.total).to.eql(1); pm.expect(b.results[0].id).to.eql(pm.collectionVariables.get('plLinkA')); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /api/party-links/{id} - ending stamps validUntil and keeps the record",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links/{{plLinkA}}",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const l = pm.response.json().partyLink;",
+                  "const today = new Date().toISOString().slice(0, 10);",
+                  "pm.test('the ended link is valid until today', () => { pm.expect(l.validUntil).to.eql(today); pm.expect(l.party).to.eql(pm.collectionVariables.get('plPartyA')); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links - after ending, a new aanvrager may be linked",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"party\": \"{{plPartyB}}\",\n  \"kind\": \"aanvrager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "const l = pm.response.json().partyLink;",
+                  "pm.test('a new link with its own id', () => { pm.expect(l.id).to.be.a('string').and.not.eql(pm.collectionVariables.get('plLinkA')); pm.expect(l.party).to.eql(pm.collectionVariables.get('plPartyB')); });",
+                  "pm.collectionVariables.set('plLinkB', l.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links/import - judged by the same rule, landed rows carry ids",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links/import",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"rows\": [\n    {\n      \"party\": \"{{plPartyC}}\",\n      \"kind\": \"aanvrager\"\n    },\n    {\n      \"party\": \"{{plPartyC}}\",\n      \"kind\": \"belanghebbende\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('the second aanvrager is refused naming the holder', () => { pm.expect(b.refused).to.have.length(1); pm.expect(b.refused[0].kind).to.eql('aanvrager'); pm.expect(b.refused[0].reason).to.eql('This record already holds a aanvrager: party ' + pm.collectionVariables.get('plPartyB') + '.'); });",
+                  "pm.test('the belanghebbende lands with its id', () => { pm.expect(b.linked).to.have.length(1); pm.expect(b.linked[0].kind).to.eql('belanghebbende'); pm.expect(b.linked[0].id).to.be.a('string').and.match(/^[0-9a-f-]{36}$/); });",
+                  "pm.collectionVariables.set('plLinkC', b.linked.length ? b.linked[0].id : '');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links - a missing party is refused (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"kind\": \"aanvrager\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('names what is required', () => pm.expect(pm.response.json().error).to.eql('A record type, a record and a party are required.'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/party-links - a missing kind is refused (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordType\": \"newman:case:party-links\",\n  \"recordId\": \"{{plRecordId}}\",\n  \"party\": \"{{plPartyC}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('names the missing kind', () => pm.expect(pm.response.json().error).to.eql('A party kind is required.'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /api/party-links/{id} - an unknown link (404)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/index.php/apps/pipelinq/api/party-links/00000000-0000-4000-8000-000000000000",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('says the link could not be read', () => pm.expect(pm.response.json().error).to.eql('That party link could not be read.'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: delete party link plLinkA",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/pipelinq/partyLink/{{plLinkA}}",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('link removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: delete party link plLinkB",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/pipelinq/partyLink/{{plLinkB}}",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('link removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: delete party link plLinkC",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/index.php/apps/openregister/api/objects/pipelinq/partyLink/{{plLinkC}}",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('link removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
                 ],
                 "type": "text/javascript"
               }

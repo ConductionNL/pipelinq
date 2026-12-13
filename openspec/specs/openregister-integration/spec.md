@@ -1193,7 +1193,7 @@ The application shell navigation implemented in this app MUST provide the operat
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for application shell
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for application shell navigation
@@ -1207,7 +1207,7 @@ Operations for application shell navigation MUST read their inputs from the rele
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for application shell
 
 - GIVEN CRM data backing application shell navigation
 - WHEN a documented operation runs
@@ -1222,7 +1222,7 @@ Operations for application shell navigation MUST tolerate missing, empty, or mal
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for application shell
 
 - GIVEN an operation for application shell navigation is called with absent or invalid input
 - WHEN it executes
@@ -1235,7 +1235,7 @@ The frontend API service helpers implemented in this app MUST provide the operat
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for frontend service layer
 @e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN the frontend component/store is loaded
@@ -1250,7 +1250,7 @@ Operations for frontend API service helpers MUST read their inputs from the rele
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for frontend service layer
 @e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN CRM data backing frontend API service helpers
@@ -1266,7 +1266,7 @@ Operations for frontend API service helpers MUST tolerate missing, empty, or mal
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for frontend service layer
 @e2e exclude HTTP contract: the scenario is an API call and response with no page in between; asserted in Newman, not in a browser
 
 - GIVEN an operation for frontend API service helpers is called with absent or invalid input
@@ -1296,7 +1296,7 @@ out of scope.
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for frontend state stores
 
 - GIVEN the frontend component/store is loaded
 - WHEN a caller invokes one of the documented operations for Pinia store actions and getters
@@ -1310,7 +1310,7 @@ Operations for Pinia store actions and getters MUST read their inputs from the r
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for frontend state stores
 
 - GIVEN CRM data backing Pinia store actions and getters
 - WHEN a documented operation runs
@@ -1325,7 +1325,7 @@ Operations for Pinia store actions and getters MUST tolerate missing, empty, or 
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for frontend state stores
 
 - GIVEN an operation for Pinia store actions and getters is called with absent or invalid input
 - WHEN it executes
@@ -1811,7 +1811,7 @@ to this app's own rows.
 
 The config key SHALL remain `booking_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The booking slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `booking` schema
@@ -1842,7 +1842,7 @@ to this app's own rows.
 
 The config key SHALL remain `resource_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The resource slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `resource` schema
@@ -1871,7 +1871,7 @@ to this app's own rows.
 
 The config key SHALL remain `service_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The service slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `service` schema
@@ -1902,7 +1902,7 @@ line, an i18n string, a notification body, or the lead schema's free-text
 A repair step SHALL rename the row IN PLACE before the register import, scoped
 to this app's own rows.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The message slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `message` schema
@@ -1988,7 +1988,7 @@ to this app's own rows.
 The config keys SHALL remain `portalAccount_schema` and `portalSession_schema`.
 They are live persisted state.
 
-#### Scenario: Both slugs are renamed in place
+#### Scenario: Both portal slugs are renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying `portalAccount` and `portalSession`
@@ -2020,7 +2020,7 @@ to this app's own rows.
 
 The config key SHALL remain `task_schema`.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The task slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `task` schema
@@ -2050,7 +2050,7 @@ The rename SHALL NOT touch `expense` where it is a Nextcloud notification
 `objectType`. `ExpenseApprovalListener` SHALL move, because it compares against
 `SchemaMapService::resolveEntityType()`, whose value follows the slug.
 
-#### Scenario: Both slugs are renamed in place
+#### Scenario: Both last slugs are renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying `expense` and `mergeOperation`
@@ -2087,7 +2087,7 @@ basis. That value appears in three register fragments and in
 `ComplianceService`, and rewriting it would change the legal ground a consent
 record claims.
 
-#### Scenario: The slug is renamed in place
+#### Scenario: The contract slug is renamed in place
 @e2e exclude repair step / migration: runs on install or upgrade, not from a page; no browser surface
 
 - **GIVEN** an install carrying a pipelinq-owned `contract` schema

@@ -296,7 +296,7 @@ The contact linkage, contactmoment service and email sync implemented in this ap
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for contact communications and sync
 
 
 - GIVEN the backend service/controller is loaded
@@ -311,7 +311,7 @@ Operations for contact linkage, contactmoment service and email sync MUST read t
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for contact communications and sync
 
 
 - GIVEN CRM data backing contact linkage, contactmoment service and email sync
@@ -327,7 +327,7 @@ Operations for contact linkage, contactmoment service and email sync MUST tolera
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for contact communications and sync
 
 
 - GIVEN an operation for contact linkage, contactmoment service and email sync is called with absent or invalid input
@@ -341,7 +341,7 @@ The contact detail, relationships and quick-log screens implemented in this app 
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for contact 360 UI
 
 
 - GIVEN the frontend component/store is loaded
@@ -356,7 +356,7 @@ Operations for contact detail, relationships and quick-log screens MUST read the
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for contact 360 UI
 
 
 - GIVEN CRM data backing contact detail, relationships and quick-log screens
@@ -372,7 +372,7 @@ Operations for contact detail, relationships and quick-log screens MUST tolerate
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for contact 360 UI
 
 
 - GIVEN an operation for contact detail, relationships and quick-log screens is called with absent or invalid input

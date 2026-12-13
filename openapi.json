@@ -19774,6 +19774,54 @@
                 }
             }
         },
+        "/quotes/{id}/versions": {
+            "post": {
+                "operationId": "quote-version-create",
+                "summary": "POST /api/quotes/{id}/versions: make the next version of a quote",
+                "description": "POST /api/quotes/{id}/versions: make the next version of a sent, accepted, rejected or expired quote, as a new draft one version higher, with the lines copied and a number of its own. Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a draft (409: edit it instead), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new draft: `{id, number, version, lines, url}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/booking-link": {
             "get": {
                 "operationId": "booking-link-show",

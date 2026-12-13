@@ -24,7 +24,15 @@ describe('the task finish card', () => {
 
 	it('sits between the task and its documents while the task is open', () => {
 		const overview = config.widgets.find((w) => w.id === 'task-panels').content.tabs[0]
-		expect(overview.widgetIds).toEqual(['task-data', 'task-finish', 'task-files'])
+		// The callback number, preferred time and attempts hint come first (#5040).
+		expect(overview.widgetIds).toEqual([
+			'task-callback-number',
+			'task-preferred-time',
+			'task-attempts-limit',
+			'task-data',
+			'task-finish',
+			'task-files',
+		])
 		expect(nl[card.title]).toBe('Deze taak afronden')
 		expect(card.visibleWhen).toEqual({ field: 'status', op: 'in', value: ['open', 'in_progress'] })
 	})

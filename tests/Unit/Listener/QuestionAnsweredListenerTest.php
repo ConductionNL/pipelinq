@@ -26,6 +26,7 @@ use OCA\Pipelinq\Listener\QuestionAnsweredListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -65,7 +66,10 @@ class QuestionAnsweredListenerTest extends TestCase {
 		$this->notice = $this->createMock(QuestionAnsweredNoticeInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new QuestionAnsweredListener($map, $this->notice, $this->logger);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap([[QuestionAnsweredNoticeInterface::class, $this->notice]]);
+
+		return new QuestionAnsweredListener(schemaMap: $map, container: $container, logger: $this->logger);
 	}//end listener()
 
 	/**
@@ -125,6 +129,21 @@ class QuestionAnsweredListenerTest extends TestCase {
 		$listener->handle(new ObjectUpdatedEvent(newObject: $this->entity(['status' => 'answered']), oldObject: null));
 		$listener->handle(new Event());
 	}//end testOtherUpdatesAreIgnored()
+
+	/**
+	 * The notice is not even resolved for an update of another schema.
+	 *
+	 * @return void
+	 */
+	public function testNoticeIsNotResolvedForOtherSchemas(): void {
+		$map = $this->createMock(SchemaMapServiceInterface::class);
+		$map->method('resolveEntityType')->willReturn('lead');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$listener = new QuestionAnsweredListener(schemaMap: $map, container: $container, logger: $this->createMock(LoggerInterface::class));
+		$listener->handle(new ObjectUpdatedEvent(newObject: $this->entity(['status' => 'won'], 'sch-lead'), oldObject: $this->entity([], 'sch-lead')));
+	}//end testNoticeIsNotResolvedForOtherSchemas()
 
 	/**
 	 * A failing notice is logged and never escapes the listener.

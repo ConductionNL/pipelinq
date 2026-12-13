@@ -6783,6 +6783,12 @@
 								"exec": [
 									"pm.test(\"POST /api/booking-links/{token}/bookings as anonymous answers one of 404, 429\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([404, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.outcome===\"unknown-link\", \"b.outcome===\\\"unknown-link\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -35062,6 +35068,11 @@
 								"exec": [
 									"pm.test(\"POST /api/messaging-webhooks/whatsapp/{providerId} as anonymous answers one of 422, 429\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([422, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===\"providerUnknown\", \"b.status===\\\"providerUnknown\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -35120,6 +35131,11 @@
 								"exec": [
 									"pm.test(\"POST /api/messaging-webhooks/sms/{providerId} as anonymous answers one of 422, 429\", function () {",
 									"    pm.expect(pm.response.code).to.be.oneOf([422, 429]);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===\"providerUnknown\", \"b.status===\\\"providerUnknown\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -35975,6 +35991,13 @@
 								"exec": [
 									"pm.test(\"POST /api/messaging/providers/{id}/test as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.reachable===false, \"b.reachable===false\").to.equal(true);",
+									"    pm.expect(typeof b.cause===\"string\" && b.cause.length>0, \"typeof b.cause===\\\"string\\\" && b.cause.length>0\").to.equal(true);",
 									"});"
 								]
 							}
@@ -47337,6 +47360,12 @@
 								"exec": [
 									"pm.test(\"POST /api/brp/lookup as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===400, \"b.status===400\").to.equal(true);",
+									"    pm.expect(b.errorCode===\"doelbinding-missing\", \"b.errorCode===\\\"doelbinding-missing\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -47548,6 +47577,13 @@
 								"exec": [
 									"pm.test(\"POST /api/brp/contact/{id}/reveal-address as admin answers 404\", function () {",
 									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===404, \"b.status===404\").to.equal(true);",
+									"    pm.expect(b.errorCode===\"not-found\", \"b.errorCode===\\\"not-found\\\"\").to.equal(true);",
+									"    pm.expect(typeof b.errorMessage===\"string\", \"typeof b.errorMessage===\\\"string\\\"\").to.equal(true);",
 									"});"
 								]
 							}
@@ -47753,6 +47789,13 @@
 								"exec": [
 									"pm.test(\"POST /api/brp/opt-out as admin answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an(\"object\");",
+									"    pm.expect(b.status===400, \"b.status===400\").to.equal(true);",
+									"    pm.expect(b.errorCode===\"invalid-bsn\", \"b.errorCode===\\\"invalid-bsn\\\"\").to.equal(true);",
+									"    pm.expect(typeof b.errorMessage===\"string\", \"typeof b.errorMessage===\\\"string\\\"\").to.equal(true);",
 									"});"
 								]
 							}

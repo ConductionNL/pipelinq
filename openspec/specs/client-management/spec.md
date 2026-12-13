@@ -593,7 +593,7 @@ The system tag CRUD and assignment implemented in this app MUST provide the oper
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for system tag management
 
 
 - GIVEN the backend service/controller is loaded
@@ -608,7 +608,7 @@ Operations for system tag CRUD and assignment MUST read their inputs from the re
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for system tag management
 
 
 - GIVEN CRM data backing system tag CRUD and assignment
@@ -624,7 +624,7 @@ Operations for system tag CRUD and assignment MUST tolerate missing, empty, or m
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for system tag management
 
 
 - GIVEN an operation for system tag CRUD and assignment is called with absent or invalid input
@@ -638,7 +638,7 @@ The client management screens implemented in this app MUST provide the operation
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for client UI
 
 
 - GIVEN the frontend component/store is loaded
@@ -653,7 +653,7 @@ Operations for client management screens MUST read their inputs from the relevan
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for client UI
 
 
 - GIVEN CRM data backing client management screens
@@ -669,7 +669,7 @@ Operations for client management screens MUST tolerate missing, empty, or malfor
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for client UI
 
 
 - GIVEN an operation for client management screens is called with absent or invalid input

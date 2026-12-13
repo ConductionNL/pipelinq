@@ -174,12 +174,13 @@ describe('ForecastDashboard rendered', () => {
 	})
 
 	it('shows the at-risk warning once the quarter is nearly over', async () => {
+		expect((await render()).find('.note-card').exists()).toBe(false)
+
+		// daysRemaining is computed from today: five days before the quarter closes.
+		vi.setSystemTime(new Date(2026, 5, 25, 12))
 		const wrapper = await render()
-		expect(wrapper.find('.note-card').exists()).toBe(false)
 
-		wrapper.vm.daysRemaining = 5
-		await flushPromises()
-
+		expect(wrapper.vm.daysRemaining).toBe(5)
 		expect(wrapper.find('.note-card').text()).toBe(wrapper.vm.atRiskMessage)
 	})
 

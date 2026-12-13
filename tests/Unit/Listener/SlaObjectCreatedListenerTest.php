@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Pipelinq\Tests\Unit\Listener;
 
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
@@ -49,6 +50,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/specs/sla-management/spec.md
  */
 class SlaObjectCreatedListenerTest extends TestCase {
+	/**
+	 * The container the listener resolves its services from.
+	 *
+	 * @var ServiceMapContainer|null
+	 */
+	private ?ServiceMapContainer $container = null;
+
 
 	private const ENTRY = ['handler' => 'sla-object-created', 'uuid' => 'ticket-1', 'schema' => 'schema-ticket', 'type' => 'request'];
 
@@ -206,13 +214,16 @@ class SlaObjectCreatedListenerTest extends TestCase {
 				default => $default,
 			}
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$this->container = new ServiceMapContainer(
+			services: [
+				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
+				SlaEngineServiceInterface::class => $this->engine,
+			]
+		);
 
 		return new SlaObjectCreatedListener(
-			engine: $this->engine,
 			schemaMapService: $map,
-			container: $container,
+			container: $this->container,
 			appConfig: $config,
 			deferral: $this->deferral,
 			logger: $this->logger
@@ -252,6 +263,11 @@ class SlaObjectCreatedListenerTest extends TestCase {
 			actual: $this->deferral->entries
 		);
 		$this->assertSame(expected: ['sla-object-created|ticket-1', 'sla-object-created|ticket-2'], actual: $this->deferral->dedupeKeys);
+		$this->assertNotContains(
+			needle: SlaEngineServiceInterface::class,
+			haystack: $this->container->requested,
+			message: 'The SLA engine is built in the deferred run only.'
+		);
 	}//end testANewRequestOrComplaintTicketIsQueued()
 
 	/**
