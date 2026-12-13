@@ -285,6 +285,35 @@ test.describe('pipeline board', () => {
 		await expect(page.getByTestId('pipeline-select').locator('select')).toHaveValue(boardId)
 	})
 
+	// @e2e pipeline::search-by-title-within-pipeline
+	test('searching by title, in any case, keeps only matching cards, updates the counts and keeps empty columns', async ({ page }) => {
+		await openBoard(page)
+		const search = page.getByRole('searchbox', { name: 'Search the pipeline' })
+		await search.fill(`${RUN} ALPHA`.toUpperCase())
+
+		const qualified = column(page, 'Qualified')
+		await expect(qualified.locator('.pipeline-card')).toHaveCount(1)
+		await expect(qualified.locator('.pipeline-card')).toContainText(`${RUN} alpha`)
+		await expect(qualified.getByTestId('column-count')).toHaveText('1')
+		await expect(qualified.locator('.column-value')).toHaveText(/^(EUR\s*)?20[,.]000$/)
+
+		// A column with nothing matching stays on the board, reading zero.
+		const intake = column(page, 'Intake')
+		await expect(intake).toBeVisible()
+		await expect(intake.locator('.pipeline-card')).toHaveCount(0)
+		await expect(intake.getByTestId('column-count')).toHaveText('0')
+
+		// The list view filters the same way.
+		await page.getByRole('button', { name: /^(Table|Tabel)$/ }).first().click()
+		const rows = page.locator('.pipeline-board__list table tr.list-row')
+		await expect(rows).toHaveCount(1)
+		await expect(rows.first()).toContainText(`${RUN} alpha`)
+
+		// Clearing the search brings the whole pipeline back.
+		await search.fill('')
+		await expect(rows).toHaveCount(7)
+	})
+
 	// @e2e pipeline::58-switch-between-pipelines
 	test('choosing another pipeline in the selector shows its stages and cards', async ({ page }) => {
 		await openBoard(page)
@@ -414,6 +443,99 @@ test.describe.serial('pipeline settings', () => {
 		const select = page.getByTestId('pipeline-select').locator('select')
 		await expect(select.locator('option', { hasText: `${RUN} created (Q2)` })).toHaveCount(1, { timeout: 30_000 })
 		await expect(select.locator('option', { hasText: new RegExp(`^${RUN} created$`) })).toHaveCount(0)
+	})
+
+	// @e2e pipeline::2-create-a-mixed-entity-pipeline
+	test('a pipeline mapped for leads and requests lists both kinds and keeps both mappings', async ({ page }) => {
+		const title = `${RUN} mixed`
+		await openAdmin(page)
+		await page.getByRole('button', { name: 'Add pipeline' }).click()
+		const dialog = page.getByRole('dialog').filter({ hasText: 'New pipeline' })
+		await dialog.getByLabel('Title', { exact: true }).fill(title)
+		await dialog.getByRole('button', { name: 'Add stage' }).click()
+		await dialog.getByLabel('Stage name').fill('Open')
+		for (const [index, [schema, column]] of [['lead', 'stage'], ['request', 'status']].entries()) {
+			await dialog.getByRole('button', { name: 'Add mapping' }).click()
+			await dialog.getByLabel('Schema slug').nth(index).fill(schema)
+			await dialog.getByLabel('Column property').nth(index).fill(column)
+		}
+		await dialog.getByRole('button', { name: 'Create' }).click()
+		await expect(dialog).toHaveCount(0, { timeout: 20_000 })
+
+		const card = adminCard(page, title)
+		await expect(card).toBeVisible({ timeout: 20_000 })
+		await expect(card.locator('.entity-type-badge')).toHaveText('lead, request')
+
+		const ids = await pipelinesTitled(title)
+		expect(ids).toHaveLength(1)
+		pipelines.add(ids[0])
+		const stored = await (await api.get(`${OR}/pipeline/${ids[0]}`)).json()
+		expect((stored.propertyMappings ?? []).map((m: { schemaSlug: string }) => m.schemaSlug)).toEqual(['lead', 'request'])
+
+		await gotoAppRoute(page, '/pipeline')
+		await expect(page.getByTestId('pipeline-select').locator('select').locator('option', { hasText: title })).toHaveCount(1, { timeout: 30_000 })
+	})
+
+	// @e2e pipeline::54-admin-deletes-last-non-closed-stage
+	test('removing the last open stage is refused and the stored pipeline keeps it', async ({ page }) => {
+		const title = `${RUN} last open`
+		const id = await seedPipeline(title, [
+			{ name: 'Active', order: 0, probability: 10 },
+			{ name: 'Finished', order: 1, isClosed: true, isWon: true },
+		])
+		await openAdmin(page)
+		await adminCard(page, title).getByRole('button', { name: `Edit pipeline ${title}` }).click()
+		const dialog = page.getByRole('dialog').filter({ hasText: 'Edit pipeline' })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.getByLabel('Stage name')).toHaveCount(2)
+		await dialog.getByRole('button', { name: 'Remove stage Active' }).click()
+		await expect(dialog.getByLabel('Stage name')).toHaveCount(1)
+		await expect(dialog.getByText('Pipeline must have at least one non-closed stage')).toBeVisible()
+		await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled()
+		await dialog.getByRole('button', { name: 'Cancel' }).click()
+		await expect(dialog).toHaveCount(0)
+
+		const stored = await (await api.get(`${OR}/pipeline/${id}`)).json()
+		expect((stored.stages ?? []).map((st: { name: string }) => st.name)).toEqual(['Active', 'Finished'])
+	})
+
+	// @e2e pipeline::57-set-default-pipeline
+	test('making another pipeline the default moves the star and clears the old default', async ({ page }) => {
+		const before = await api.get(`${OR}/pipeline?_limit=200`)
+		const previous = ((await before.json()).results ?? [])
+			.filter((p: Record<string, unknown>) => p.isDefault === true)
+			.map((p: Record<string, unknown>) => idOf(p))
+		const makeDefault = async (title: string): Promise<void> => {
+			await adminCard(page, title).getByRole('button', { name: `Edit pipeline ${title}` }).click()
+			const dialog = page.getByRole('dialog').filter({ hasText: 'Edit pipeline' })
+			await expect(dialog).toBeVisible()
+			await dialog.getByText('Default pipeline', { exact: true }).click()
+			await dialog.getByRole('button', { name: 'Save' }).click()
+			await expect(dialog).toHaveCount(0, { timeout: 20_000 })
+		}
+		try {
+			await openAdmin(page)
+			await makeDefault(BOARD_TITLE)
+			await expect(adminCard(page, BOARD_TITLE).locator('.default-star')).toBeVisible({ timeout: 20_000 })
+			await makeDefault(OTHER_TITLE)
+			await expect(adminCard(page, OTHER_TITLE).locator('.default-star')).toBeVisible({ timeout: 20_000 })
+			await expect(adminCard(page, BOARD_TITLE).locator('.default-star')).toHaveCount(0, { timeout: 20_000 })
+			await expect(page.locator('.pipeline-list .default-star')).toHaveCount(1)
+
+			await expect.poll(async () => (await (await api.get(`${OR}/pipeline/${otherId}`)).json()).isDefault).toBe(true)
+			expect((await (await api.get(`${OR}/pipeline/${boardId}`)).json()).isDefault).toBeFalsy()
+		} finally {
+			// Hand the default back so the run leaves the install as it found it.
+			for (const id of previous) {
+				const stored = await (await api.get(`${OR}/pipeline/${id}`)).json()
+				await api.put(`${OR}/pipeline/${id}`, { data: { ...stored, isDefault: true } })
+			}
+			for (const id of [boardId, otherId]) {
+				if (previous.includes(id)) continue
+				const stored = await (await api.get(`${OR}/pipeline/${id}`)).json()
+				await api.put(`${OR}/pipeline/${id}`, { data: { ...stored, isDefault: false } })
+			}
+		}
 	})
 
 	// @e2e pipeline::5-delete-a-pipeline-with-no-items
