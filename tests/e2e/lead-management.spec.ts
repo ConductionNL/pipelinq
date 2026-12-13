@@ -175,7 +175,8 @@ async function openBoardCard(page: Page, title: string, navigate = true): Promis
 		await expect(page.getByTestId('pipeline-select')).toBeVisible({ timeout: 30_000 })
 		const select = page.getByTestId('pipeline-select').locator('select')
 		if (await select.count()) {
-			await select.selectOption({ label: pipeline.title })
+			// By id: an option reads '<title> (<types>)' when the pipeline names its entity types.
+			await select.selectOption(String(pipeline.id))
 		}
 		await page.getByPlaceholder('Search the pipeline').fill(RUN)
 	}
