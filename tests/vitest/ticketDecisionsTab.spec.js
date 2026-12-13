@@ -54,10 +54,13 @@ describe('the ticket page declares a Decisions tab', () => {
 		// Call tab of a recorded call (contact-moments-call-review) and the
 		// Website chat tab of a chat ticket (requests-web-chat-and-bot).
 		// Contact moments and Related sit between Overview and Decisions, as
-		// boards PqTicketContactMoments and PqTicketRelated draw them (#4792).
+		// boards PqTicketContactMoments and PqTicketRelated draw them (#4792);
+		// the Tasks tab of the callbacks planned from the request (#5050) sits
+		// between them.
 		expect(panels.content.tabs.map((tab) => tab.label)).toEqual([
 			'Overview',
 			'Contact moments',
+			'Tasks',
 			'Related',
 			'Decisions',
 			'Call',
