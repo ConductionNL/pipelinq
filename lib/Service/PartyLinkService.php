@@ -118,12 +118,14 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	private function saveLink(array $draft): array {
 		$link = $draft + ['validFrom' => (new DateTimeImmutable('today'))->format('Y-m-d')];
 
-		$refusal = $this->write(object: $link);
-		if ($refusal !== null) {
-			return $refusal + ['error' => 'The party link could not be saved.'];
+		$saved = $this->save(object: $link);
+		if ($saved['refusal'] !== null) {
+			return $saved['refusal'] + ['error' => 'The party link could not be saved.'];
 		}
 
-		return ['status' => 201, 'partyLink' => $link];
+		// The id is what DELETE /api/party-links/{linkId} takes: without it a
+		// caller can write a link and never end it.
+		return ['status' => 201, 'partyLink' => ['id' => $saved['id']] + $link];
 	}//end saveLink()
 
 	/**
@@ -207,8 +209,9 @@ class PartyLinkService implements PartyLinkServiceInterface {
 		$landed = [];
 		foreach ($accepted as $row) {
 			$link = ['party' => $row['party'], 'kind' => $row['kind']] + $record + ['validFrom' => (new DateTimeImmutable('today'))->format('Y-m-d')];
-			if ($this->write(object: $link) === null) {
-				$landed[] = $link;
+			$saved = $this->save(object: $link);
+			if ($saved['refusal'] === null) {
+				$landed[] = ['id' => $saved['id']] + $link;
 			}
 		}
 
@@ -230,16 +233,31 @@ class PartyLinkService implements PartyLinkServiceInterface {
 	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-party-link-with-an-unaccepted-kind-shall-be-refused-on-the-write-req-pkr-004
 	 */
 	private function write(array $object, ?string $uuid = null): ?array {
+		return $this->save(object: $object, uuid: $uuid)['refusal'];
+	}//end write()
+
+	/**
+	 * Save one party link and say which uuid it landed under.
+	 *
+	 * @param array<string, mixed> $object The link.
+	 * @param string|null          $uuid   The link's uuid, for an update.
+	 *
+	 * @return array{refusal: array{status: int, error?: string}|null, id: string} The refusal (null when the
+	 *   write landed) and the saved link's uuid ('' when it did not land).
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
+	 */
+	private function save(array $object, ?string $uuid = null): array {
 		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', '');
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'partyLink_schema', '');
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('PartyLinkService: the party link surface is not configured');
 
-			return ['status' => 500];
+			return ['refusal' => ['status' => 500], 'id' => ''];
 		}
 
 		try {
-			$this->objectService->saveObject(
+			$entity = $this->objectService->saveObject(
 				object: $object,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: $register, schema: $schema),
@@ -247,14 +265,14 @@ class PartyLinkService implements PartyLinkServiceInterface {
 				)
 			);
 
-			return null;
+			return ['refusal' => null, 'id' => (string)($entity->getUuid() ?? '')];
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'PartyLinkService: the party link could not be saved',
 				['exception' => $e->getMessage()]
 			);
 
-			return (new ValidationRefusal())->forFailure(failure: $e) ?? ['status' => 500];
+			return ['refusal' => ((new ValidationRefusal())->forFailure(failure: $e) ?? ['status' => 500]), 'id' => ''];
 		}
-	}//end write()
+	}//end save()
 }//end class

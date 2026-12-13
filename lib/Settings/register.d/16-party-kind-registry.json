@@ -1,6 +1,11 @@
 {
   "_note": "party-kinds-accepted-per-case-type. One vocabulary of party kinds for the fleet, held here, and a declaration per record type of which kinds it accepts. pipelinq holds no case type and no editor for one: the acceptance target is an opaque `<app>:<schema>:<type>` string it stores and matches and never interprets.",
   "components": {
+    "registers": {
+      "pipelinq": {
+        "schemas": ["partyKind", "partyKindAcceptance", "partyLink"]
+      }
+    },
     "schemas": {
       "partyKind": {
         "slug": "partyKind",
