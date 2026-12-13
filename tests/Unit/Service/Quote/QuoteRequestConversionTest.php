@@ -24,6 +24,8 @@ namespace OCA\Pipelinq\Tests\Unit\Service\Quote;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Service\Quote\QuoteRequestConversion;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
@@ -37,12 +39,13 @@ use RuntimeException;
  */
 final class QuoteRequestConversionTest extends TestCase {
 	/**
-	 * Only an accepted quote is converted.
+	 * An accepted quote is converted, an ordered one again; nothing else.
 	 *
 	 * @return void
 	 */
 	public function testOnlyAnAcceptedQuoteIsConverted(): void {
 		$this->assertTrue(QuoteRequestConversion::allowed(quote: ['status' => 'accepted']));
+		$this->assertTrue(QuoteRequestConversion::allowed(quote: ['status' => 'ordered']));
 		foreach (['draft', 'sent', 'rejected', 'expired', ''] as $status) {
 			$this->assertFalse(QuoteRequestConversion::allowed(quote: ['status' => $status]), $status);
 		}
@@ -84,13 +87,14 @@ final class QuoteRequestConversionTest extends TestCase {
 				['name' => 'Advies', 'quantity' => 10, 'total' => 1000],
 				['name' => 'Reiskosten', 'quantity' => 1, 'total' => 250.5],
 				['name' => '', 'quantity' => 1, 'total' => 0],
+				['name' => '', 'description' => 'Eigen regel', 'quantity' => 3],
 			]
 		);
 
 		$this->assertSame(
 			[
 				'title'       => 'Nieuw kantoor (OFF-2026-0042)',
-				'description' => "Nieuw kantoor\n- 10 x Advies: EUR 1.000,00\n- 1 x Reiskosten: EUR 250,50",
+				'description' => "Nieuw kantoor\n- 10 x Advies: EUR 1.000,00\n- 1 x Reiskosten: EUR 250,50\n- 3 x Eigen regel",
 				'status'      => 'new',
 				'priority'    => 'normal',
 				'quote'       => 'quote-1',
@@ -128,7 +132,7 @@ final class QuoteRequestConversionTest extends TestCase {
 	}//end testTheQuoteKeepsTheRequest()
 
 	/**
-	 * Convert saves a request ticket from the sorted lines and links the quote to it.
+	 * Convert saves a request ticket from the sorted lines, links the quote to it and makes it an order.
 	 *
 	 * @return void
 	 */
@@ -172,13 +176,45 @@ final class QuoteRequestConversionTest extends TestCase {
 			}
 		);
 
-		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config());
+		$lifecycle = $this->createMock(TransitionEngine::class);
+		$lifecycle->expects($this->once())->method('transition')->with('quote-1', 'toOrder')->willReturn($this->createMock(ObjectEntity::class));
+
+		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), lifecycle: $lifecycle);
 		$made    = $service->convert(quoteId: 'quote-1', quote: ['title' => 'Werk', 'status' => 'accepted']);
 
 		$this->assertSame(['id' => 'req-1', 'title' => 'Werk'], $made);
 		$this->assertSame('quote-1', $saved['uuid']);
 		$this->assertSame('req-1', $saved['object']['request']);
 	}//end testConvertSavesTheRequestAndLinksTheQuote()
+
+	/**
+	 * A quote that is already an order gets another request but no second transition.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderedQuoteIsNotTransitionedAgain(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('findAll')->willReturn([]);
+		$objects->method('saveObject')->willReturn($this->createMock(ObjectEntityInterface::class));
+		$tickets = $this->createMock(TicketService::class);
+		$tickets->expects($this->once())->method('save')->willReturn(
+			new class {
+				/**
+				 * The stored data.
+				 *
+				 * @return array<string, mixed> The data.
+				 */
+				public function getObject(): array {
+					return ['id' => 'req-2'];
+				}//end getObject()
+			}
+		);
+		$lifecycle = $this->createMock(TransitionEngine::class);
+		$lifecycle->expects($this->never())->method('transition');
+
+		$service = new QuoteRequestConversion(objects: $objects, tickets: $tickets, appConfig: $this->config(), lifecycle: $lifecycle);
+		$this->assertSame('req-2', $service->convert(quoteId: 'quote-1', quote: ['status' => 'ordered', 'request' => 'req-1'])['id']);
+	}//end testAnOrderedQuoteIsNotTransitionedAgain()
 
 	/**
 	 * Without the register set up nothing is made.

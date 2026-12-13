@@ -38,7 +38,7 @@ use OCP\IUserSession;
 use RuntimeException;
 
 /**
- * Convert an accepted quote to a request ("Omzetten naar verzoek" on the quote page).
+ * Convert an accepted quote to a request ("Convert to order" on the quote page, "Omzetten naar verzoek" in the spec).
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
@@ -70,7 +70,7 @@ class QuoteRequestController extends Controller {
 	 * A quote converted before answers 409 with the existing request and its
 	 * page, unless the body says `force: true` (the user confirmed a duplicate).
 	 * Refuses: no user (401), a quote or lead the caller may not read (404),
-	 * a quote that is not accepted (409), a register that is not set up (500).
+	 * a quote that is not accepted or ordered (409), a register that is not set up (500).
 	 *
 	 * @param string $id    The quote.
 	 * @param bool   $force Make another request although one exists.
@@ -92,7 +92,7 @@ class QuoteRequestController extends Controller {
 		}
 
 		if (QuoteRequestConversion::allowed(quote: $quote) === false) {
-			return new JSONResponse(['message' => 'Only an accepted quote is converted to a request.'], Http::STATUS_CONFLICT);
+			return new JSONResponse(['message' => 'Only an accepted quote is converted to an order.'], Http::STATUS_CONFLICT);
 		}
 
 		$existing = QuoteRequestConversion::existingRequest(quote: $quote);

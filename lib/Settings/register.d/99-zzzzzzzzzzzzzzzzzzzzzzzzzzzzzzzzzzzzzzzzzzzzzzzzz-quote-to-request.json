@@ -9,7 +9,7 @@
                     "request": {
                         "type": "string",
                         "title": "Request",
-                        "description": "The request this accepted quote was converted to. Set by Convert to request.",
+                        "description": "The request this accepted quote was converted to. Set by Convert to order.",
                         "format": "uuid",
                         "$ref": "ticket"
                     }
@@ -22,7 +22,7 @@
                     "quote": {
                         "type": "string",
                         "title": "Quote",
-                        "description": "The accepted quote this request was made from (Convert to request on the quote).",
+                        "description": "The accepted quote this request was made from (Convert to order on the quote).",
                         "format": "uuid",
                         "$ref": "salesQuote"
                     }

@@ -27,18 +27,20 @@ namespace OCA\Pipelinq\Service\Quote;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Service\TicketService;
 use OCP\IAppConfig;
 use RuntimeException;
 
 /**
- * "Convert to request" on an accepted quote.
+ * "Convert to order" on an accepted quote: it becomes a request and an order.
  *
  * The request carries the quote's client, contact and lead, a reference to
  * the quote, and a description made of the quote's title and lines. The quote
  * keeps a reference to the request, so its page links to it and a second
- * conversion is noticed.
+ * conversion is noticed. The quote then moves to `ordered` through its
+ * lifecycle (toOrder).
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
  */
@@ -56,16 +58,18 @@ class QuoteRequestConversion {
 	 * @param ObjectServiceInterface $objects   OpenRegister's object service.
 	 * @param TicketService          $tickets   The ticket register.
 	 * @param IAppConfig             $appConfig App config, source of the register and schema ids.
+	 * @param TransitionEngine|null  $lifecycle Runs the quote's toOrder transition.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objects,
 		private readonly TicketService $tickets,
 		private readonly IAppConfig $appConfig,
+		private readonly ?TransitionEngine $lifecycle=null,
 	) {
 	}//end __construct()
 
 	/**
-	 * Whether a quote may be converted: only an accepted quote is.
+	 * Whether a quote may be converted: an accepted quote, or an ordered one again.
 	 *
 	 * @param array<string, mixed> $quote The quote.
 	 *
@@ -74,7 +78,7 @@ class QuoteRequestConversion {
 	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public static function allowed(array $quote): bool {
-		return ($quote['status'] ?? '') === 'accepted';
+		return in_array(($quote['status'] ?? ''), ['accepted', 'ordered'], true);
 	}//end allowed()
 
 	/**
@@ -139,6 +143,8 @@ class QuoteRequestConversion {
 	 * @param string                           $currency The quote's currency.
 	 *
 	 * @return string The description.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-to-order-conversion-enterprise
 	 */
 	public static function description(string $title, array $lines, string $currency): string {
 		$rows = [];
@@ -147,7 +153,11 @@ class QuoteRequestConversion {
 		}
 
 		foreach ($lines as $line) {
-			$name = trim((string) ($line['name'] ?? ($line['description'] ?? '')));
+			$name = trim((string) ($line['name'] ?? ''));
+			if ($name === '') {
+				$name = trim((string) ($line['description'] ?? ''));
+			}
+
 			if ($name === '') {
 				continue;
 			}
@@ -165,7 +175,7 @@ class QuoteRequestConversion {
 	}//end description()
 
 	/**
-	 * Make the request and record it on the quote.
+	 * Make the request, record it on the quote and move an accepted quote to ordered.
 	 *
 	 * @param string               $quoteId The quote's id.
 	 * @param array<string, mixed> $quote   The quote as the caller read it.
@@ -207,6 +217,10 @@ class QuoteRequestConversion {
 			)
 		);
 
+		if (($quote['status'] ?? '') === 'accepted' && $this->lifecycle !== null) {
+			$this->lifecycle->transition(objectId: $quoteId, action: 'toOrder');
+		}
+
 		return ['id' => $id, 'title' => (string) $request['title']];
 	}//end convert()
 
@@ -235,7 +249,11 @@ class QuoteRequestConversion {
 	 * @return string The text.
 	 */
 	private static function amount(mixed $value, bool $decimals): string {
-		$number = (float) (is_numeric($value) === true ? $value : 0);
+		$number = 0.0;
+		if (is_numeric($value) === true) {
+			$number = (float) $value;
+		}
+
 		if ($decimals === true) {
 			return number_format($number, 2, ',', '.');
 		}
