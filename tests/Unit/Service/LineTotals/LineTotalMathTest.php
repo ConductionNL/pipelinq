@@ -52,6 +52,24 @@ class LineTotalMathTest extends TestCase {
 		$this->assertSame(0.01, (new LineTotalMath())->quoteTotals(lines: $lines, vatRate: 21)['vatAmount']);
 	}
 
+	/**
+	 * Two rates: 1000 at 21% and 500 at 9% give VAT 210.00 and 45.00, lowest rate first.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-two-rates
+	 */
+	public function testTheVatIsBrokenDownPerRateLowestFirst(): void {
+		$math  = new LineTotalMath();
+		$lines = [['quantity' => 1, 'unitPrice' => 1000], ['quantity' => 1, 'unitPrice' => 500, 'vatRate' => 9]];
+		$this->assertSame([['rate' => 9.0, 'amount' => 45.0], ['rate' => 21.0, 'amount' => 210.0]], $math->vatBreakdown(lines: $lines, vatRate: 21));
+		$this->assertSame(['subtotal' => 1500.0, 'vatAmount' => 255.0, 'total' => 1755.0], $math->quoteTotals(lines: $lines, vatRate: 21));
+	}
+
+	public function testAQuoteAtOneRateHasNoBreakdown(): void {
+		$math = new LineTotalMath();
+		$this->assertSame([], $math->vatBreakdown(lines: [['quantity' => 2, 'unitPrice' => 10], ['quantity' => 1, 'unitPrice' => 5, 'vatRate' => 21]], vatRate: 21));
+		$this->assertSame([], $math->vatBreakdown(lines: [], vatRate: 21));
+	}
+
 	public function testTheVatLabelNamesEveryRateLowestFirst(): void {
 		$math  = new LineTotalMath();
 		$lines = [['quantity' => 1, 'unitPrice' => 1, 'vatRate' => 21], ['quantity' => 1, 'unitPrice' => 1, 'vatRate' => 0], ['quantity' => 1, 'unitPrice' => 1, 'vatRate' => 9]];

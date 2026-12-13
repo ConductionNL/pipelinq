@@ -2588,7 +2588,12 @@ OC.L10N.register(
         "Deadline: %s": "Plazo: %s",
         "Result: %s": "Resultado: %s",
         "Client: %s": "Cliente: %s",
-        "No quotes for this client yet.": "Todavía no hay presupuestos para este cliente."
+        "No quotes for this client yet.": "Todavía no hay presupuestos para este cliente.",
+        "Of which {vatBreakdown.0.rate}%": "De los cuales {vatBreakdown.0.rate}%",
+        "Of which {vatBreakdown.1.rate}%": "De los cuales {vatBreakdown.1.rate}%",
+        "Of which {vatBreakdown.2.rate}%": "De los cuales {vatBreakdown.2.rate}%",
+        "VAT per rate": "IVA por tipo",
+        "The VAT per rate, lowest rate first, when the lines are taxed at more than one rate. Kept up to date from the lines.": "El IVA por tipo, del más bajo al más alto, cuando las líneas tributan a más de un tipo. Se actualiza a partir de las líneas."
     },
     "nplurals=2; plural=(n != 1);"
 )
