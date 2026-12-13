@@ -16,19 +16,57 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import {
 	assertNoHardError,
+	gotoAppRoute,
 	navClick,
 	openApp,
+	openIndexSearch,
 	trackPipelinqErrors,
 } from '../helpers/pipelinq.ts'
 
+/** OpenRegister's objects endpoint for tickets. */
+const TICKETS = '/index.php/apps/openregister/api/objects/pipelinq/ticket'
+
+/** The statuses the queue's base filter leaves out (manifest page Queue). */
+const CLOSED = ['resolved', 'completed', 'rejected', 'converted', 'closed']
+
+/** A marker in every title this spec writes, so a search finds only its own tickets. */
+const MARK = `e2e-queue-${Date.now().toString(36)}`
+
+/** Tickets this run made, removed in afterAll. */
+const made: string[] = []
+
 /**
- * The total the ticket index request reports while `open` navigates to it.
+ * Create a ticket through OpenRegister and remember it for cleanup.
+ *
+ * @param page An admin page.
+ * @param data The ticket.
+ * @return The new ticket's id.
+ */
+async function ticket(page: Page, data: Record<string, unknown>): Promise<string> {
+	const token = (await (await page.request.get('/index.php/csrftoken')).json()).token
+	const res = await page.request.post(TICKETS, {
+		headers: { requesttoken: token, 'Content-Type': 'application/json' },
+		data,
+	})
+	expect(res.status(), `create ticket: ${await res.text()}`).toBeLessThan(300)
+	const body = await res.json()
+	const id = String(body.id ?? body['@self']?.id ?? '')
+	expect(id, 'the new ticket has an id').not.toBe('')
+	made.push(id)
+	return id
+}
+
+/**
+ * The tickets of the queue's next list read, while `act` runs.
  *
  * @param page The page.
- * @param open Navigates to the index.
- * @return The `total` of the index's first list request.
+ * @param act What makes the page read its list.
+ * @return The results of that read.
  */
-async function indexTotal(page: Page, open: () => Promise<unknown>): Promise<number> {
+async function listedWhile(
+	page: Page,
+	act: () => Promise<unknown>,
+): Promise<Record<string, any>[]> {
 	// The list read, not the one-row `_facets` read the page sends beside it.
 	const listed = page.waitForResponse(
 		(res) => /\/objects\/pipelinq\/ticket\?/.test(res.url())
@@ -37,12 +75,55 @@ async function indexTotal(page: Page, open: () => Promise<unknown>): Promise<num
 			&& res.request().method() === 'GET',
 		{ timeout: 30000 },
 	)
-	await open()
-	const body = await (await listed).json()
-	return Number(body.total)
+	await act()
+	return (await (await listed).json()).results ?? []
 }
 
-// Navigation smoke only: the scenario below is asserted by the row-count test.
+/**
+ * The value of a ticket field that may come back as a string or a reference.
+ *
+ * @param value The stored value.
+ * @return The value as a string, '' when empty.
+ */
+function plain(value: unknown): string {
+	if (value && typeof value === 'object') {
+		return String((value as Record<string, unknown>).id ?? '')
+	}
+	return value === null || value === undefined ? '' : String(value)
+}
+
+/**
+ * The row of one ticket on the index.
+ *
+ * @param page The page.
+ * @param id The ticket id.
+ */
+function row(page: Page, id: string) {
+	return page.locator(`[data-testid="cn-object-row"][data-testid-row-id="${id}"]`)
+}
+
+/**
+ * Open the queue and search it for this run's marker.
+ *
+ * @param page The page.
+ * @param term The search term.
+ */
+async function searchQueue(page: Page, term: string): Promise<void> {
+	await gotoAppRoute(page, '/queue')
+	const field = await openIndexSearch(page)
+	await field.fill(term)
+	await field.press('Enter')
+}
+
+test.afterAll(async ({ browser }) => {
+	const page = await browser.newPage()
+	const token = (await (await page.request.get('/index.php/csrftoken')).json()).token
+	for (const id of made) {
+		await page.request.delete(`${TICKETS}/${id}`, { headers: { requesttoken: token } })
+	}
+	await page.close()
+})
+
 test('Queue: navigates from the sidebar and renders its index surface', async ({
 	page,
 }) => {
@@ -59,68 +140,60 @@ test('Queue: navigates from the sidebar and renders its index surface', async ({
 })
 
 // @e2e retire-queue-concept::the-queue-holds-unassigned-open-tickets
-test('Queue: holds strictly fewer rows than the unfiltered ticket index', async ({
+test('Queue: shows the unassigned open tickets and no assigned one', async ({
 	page,
 }) => {
 	await openApp(page)
-
-	// The seeded register carries assigned tickets, so a queue that returned the
-	// same count as All tickets means the base filter never reached the query.
-	// Compared on the TOTAL each index request reports, not on the rows drawn:
-	// both lists are paged at 20, so once the instance holds more than a page
-	// of either, the drawn rows are 20 and 20 whatever the filter did.
-	// The ticket index opens on a lens ('All open' by default), not on every
-	// ticket. Mid-suite the first totals read were equal (50 and 50) while they
-	// differ when the spec runs alone, so the comparison is made against the
-	// 'All' lens: that is the unfiltered index whichever lens the page opened
-	// on, and the queue's base filter can only take tickets away from it.
-	const content = page.locator('#content-vue')
-	await navClick(page, 'All tickets', /\/tickets/)
-	await expect(content.locator('table tbody tr').first()).toBeVisible({
-		timeout: 15000,
+	const open = await ticket(page, { title: `${MARK}-open`, ticketType: 'request', status: 'new' })
+	// A new ticket always starts in `new` (the ticket lifecycle refuses any
+	// other first status), so the one that must stay out is the assigned one.
+	const assigned = await ticket(page, {
+		title: `${MARK}-assigned`,
+		ticketType: 'request',
+		status: 'new',
+		assignee: 'admin',
 	})
-	const allLens = content.getByRole('button', { name: /^All(\s+\d+)?$/ }).first()
-	const allTotal = await indexTotal(page, () => allLens.click())
-	await expect(allLens).toHaveAttribute('aria-pressed', 'true')
 
-	const queueTotal = await indexTotal(page, () => navClick(page, 'Queue', /\/queue/))
-	await expect(
-		content.locator('table tbody tr, .cn-index-page__empty').first(),
-	).toBeVisible({ timeout: 15000 })
+	// Every ticket the queue reads when it opens is unassigned and open.
+	const first = await listedWhile(page, () => gotoAppRoute(page, '/queue'))
+	expect(first.length, 'the queue holds at least the open ticket made here').toBeGreaterThan(0)
+	for (const item of first) {
+		expect(plain(item.assignee), `ticket ${item.id} has no assignee`).toBe('')
+		expect(CLOSED, `ticket ${item.id} is open`).not.toContain(plain(item.status))
+	}
 
-	expect(allTotal, 'the instance holds tickets').toBeGreaterThan(0)
-	expect(
-		queueTotal,
-		'the queue is a filtered slice of the ticket index, never the whole of it',
-	).toBeLessThan(allTotal)
+	// On screen: of the two tickets made here, only the unassigned one is listed.
+	await searchQueue(page, MARK)
+	await expect(row(page, open)).toBeVisible({ timeout: 30000 })
+	await expect(row(page, assigned)).toHaveCount(0)
 })
 
 // @e2e retire-queue-concept::the-queue-narrows-by-ticket-type
-test('Queue: the ticket-type tabs narrow the queue', async ({ page }) => {
+test('Queue: the Complaints tab narrows the queue to complaints', async ({ page }) => {
 	await openApp(page)
-	await navClick(page, 'Queue', /\/queue/)
-
-	const content = page.locator('#content-vue')
-	await expect(content.locator('table tbody tr').first()).toBeVisible({
-		timeout: 15000,
+	const complaint = await ticket(page, {
+		title: `${MARK}-complaint`,
+		ticketType: 'complaint',
+		status: 'new',
 	})
-	const before = await content.locator('table tbody tr').count()
+	const request = await ticket(page, { title: `${MARK}-request`, ticketType: 'request', status: 'new' })
+
+	await searchQueue(page, MARK)
+	await expect(row(page, complaint)).toBeVisible({ timeout: 30000 })
+	await expect(row(page, request)).toBeVisible()
 
 	// CnIndexPage renders the quickFilters strip as toggle buttons
-	// (aria-pressed), as the Tickets lenses are; it was a tablist before. The
-	// name carries the count (showCount), so it is matched from its start.
-	const complaints = content.getByRole('button', { name: /^Complaints/ }).first()
-	await complaints.click()
-	await expect(complaints).toHaveAttribute('aria-pressed', 'true')
-	await expect(
-		content.locator('table tbody tr, .cn-index-page__empty').first(),
-	).toBeVisible({ timeout: 15000 })
-	const after = await content.locator('table tbody tr').count()
-
-	expect(
-		after,
-		'narrowing to one ticketType cannot widen the result set',
-	).toBeLessThanOrEqual(before)
+	// (aria-pressed). The name carries the count (showCount), so it is
+	// matched from its start.
+	const tab = page.locator('#content-vue').getByRole('button', { name: /^Complaints/ }).first()
+	const narrowed = await listedWhile(page, () => tab.click())
+	await expect(tab).toHaveAttribute('aria-pressed', 'true')
+	for (const item of narrowed) {
+		expect(plain(item.ticketType), `ticket ${item.id} is a complaint`).toBe('complaint')
+		expect(plain(item.assignee), `ticket ${item.id} has no assignee`).toBe('')
+	}
+	await expect(row(page, complaint)).toBeVisible({ timeout: 30000 })
+	await expect(row(page, request)).toHaveCount(0)
 })
 
 // @e2e retire-queue-concept::an-empty-queue-says-so
