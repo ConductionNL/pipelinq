@@ -250,6 +250,46 @@
 							"op": "eq",
 							"value": true
 						}
+					},
+					{
+						"id": "delete-quote",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"variant": "error",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/salesQuote/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete quote",
+						"confirmMessage": "The quote and its lines are deleted. This cannot be undone.",
+						"confirmLabel": "Delete",
+						"successMessage": "Quote deleted.",
+						"onSuccessRoute": "Quotes",
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "accepted"
+						}
+					},
+					{
+						"id": "delete-accepted-quote",
+						"type": "api-call",
+						"label": "Delete",
+						"icon": "TrashCanOutline",
+						"variant": "error",
+						"method": "DELETE",
+						"url": "/apps/openregister/api/objects/pipelinq/salesQuote/@objectId",
+						"confirm": true,
+						"confirmTitle": "Delete quote",
+						"confirmMessage": "This quote has been accepted. Deleting it will not affect the linked lead value. The quote and its lines are deleted. This cannot be undone.",
+						"confirmLabel": "Delete",
+						"successMessage": "Quote deleted.",
+						"onSuccessRoute": "Quotes",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "accepted"
+						}
 					}
 				],
 				"quickActions": [
