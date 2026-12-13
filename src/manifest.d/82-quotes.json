@@ -252,6 +252,22 @@
 						}
 					},
 					{
+						"id": "new-version",
+						"type": "api-call",
+						"label": "New version",
+						"icon": "ContentCopy",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/versions",
+						"successMessage": "New version made.",
+						"openResponse": "url",
+						"refresh": false,
+						"visibleWhen": {
+							"field": "status",
+							"op": "neq",
+							"value": "draft"
+						}
+					},
+					{
 						"id": "delete-quote",
 						"type": "api-call",
 						"label": "Delete",
