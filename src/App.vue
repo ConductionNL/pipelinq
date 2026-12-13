@@ -13,6 +13,7 @@
 <template>
 	<CnAppRoot
 		:aiCompanion="true"
+		:supportDialog="supportDialog"
 		:manifest="manifest"
 		:registry="appRegistry"
 		:cellWidgets="cellWidgets"
@@ -74,6 +75,7 @@ import {
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import { loadState } from '@nextcloud/initial-state'
 import { translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { computed, defineAsyncComponent, reactive } from 'vue'
@@ -180,6 +182,10 @@ export default {
 
 	data() {
 		return {
+			// The first-open support note ("Steun Pipelinq"): off for the whole
+			// install when the app setting `show_support_note` is `false`
+			// (DashboardController), as a demo or a paying customer sets it.
+			supportDialog: loadState('pipelinq', 'show_support_note', true) !== false,
 			objectSidebarState: reactive({
 				active: false,
 				open: true,

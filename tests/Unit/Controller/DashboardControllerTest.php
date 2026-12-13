@@ -401,6 +401,54 @@ class DashboardControllerTest extends TestCase {
 	}//end testPageCarriesAnEmptyDeltaForNothingUsable()
 
 	/**
+	 * The `show_support_note` initial state for a stored app setting (null: not set).
+	 *
+	 * @param string|null $stored The stored value, or null when the setting is absent.
+	 *
+	 * @return mixed The provided initial state.
+	 */
+	private function supportNoteFor(?string $stored): mixed {
+		$provided     = [];
+		$initialState = $this->createMock(IInitialState::class);
+		$initialState->method('provideInitialState')->willReturnCallback(
+			function (string $key, mixed $value) use (&$provided): void {
+				$provided[$key] = $value;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === 'show_support_note' && $stored !== null ? $stored : $default)
+		);
+
+		$controller = new DashboardController(
+			$this->createMock(IRequest::class),
+			$initialState,
+			$appConfig,
+			new MenuStructure(),
+			$this->createMock(IAppManager::class),
+			$this->createMock(SemanticHandoffService::class),
+		);
+		$controller->page();
+
+		$this->assertArrayHasKey('show_support_note', $provided);
+
+		return $provided['show_support_note'];
+	}//end supportNoteFor()
+
+	/**
+	 * The support note opens unless the install set `show_support_note` to false.
+	 *
+	 * @return void
+	 */
+	public function testPageCarriesWhetherTheSupportNoteMayOpen(): void {
+		$this->assertTrue($this->supportNoteFor(stored: null));
+		$this->assertTrue($this->supportNoteFor(stored: 'true'));
+		$this->assertTrue($this->supportNoteFor(stored: ''));
+		$this->assertFalse($this->supportNoteFor(stored: 'false'));
+		$this->assertFalse($this->supportNoteFor(stored: ' FALSE '));
+	}//end testPageCarriesWhetherTheSupportNoteMayOpen()
+
+	/**
 	 * The lazy initial states of a page built with the given readers.
 	 *
 	 * @param PreferencesController|null $preferences The preferences reader.

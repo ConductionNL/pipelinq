@@ -55,6 +55,11 @@ class DashboardController extends Controller {
 	public const MANIFEST_DELTA_KEY = 'manifest_delta';
 
 	/**
+	 * The app setting that, set to `false`, keeps the first-open support note ("Steun Pipelinq") from opening for anyone.
+	 */
+	public const SUPPORT_NOTE_KEY = 'show_support_note';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -146,12 +151,28 @@ class DashboardController extends Controller {
 
 		$this->initialState->provideInitialState('case_target', $caseTarget);
 		$this->initialState->provideInitialState(self::MANIFEST_DELTA_KEY, $this->manifestDelta());
+		$this->initialState->provideInitialState(self::SUPPORT_NOTE_KEY, $this->showsSupportNote());
 		$this->initialState->provideLazyInitialState('walkthrough_preferences', fn (): ?array => $this->walkthroughPreferences());
 		$this->initialState->provideLazyInitialState('settings', fn (): ?array => $this->settingsAnswer());
 		$this->initialState->provideLazyInitialState('user_preferences', fn (): ?array => $this->userPreferences());
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
 	}//end page()
+
+	/**
+	 * Whether the first-open support note may open: only the app setting `show_support_note` = `false` turns it off.
+	 *
+	 * An install (a demo, a customer that already pays) sets it with
+	 * `occ config:app:set pipelinq show_support_note --value=false`; every
+	 * other value, and no value, keeps the note.
+	 *
+	 * @return bool True when the note may open.
+	 */
+	private function showsSupportNote(): bool {
+		$stored = strtolower(trim($this->appConfig->getValueString(AppIdentity::APP_ID, self::SUPPORT_NOTE_KEY, 'true')));
+
+		return $stored !== 'false';
+	}//end showsSupportNote()
 
 	/**
 	 * The install's own manifest delta, or an empty map when none is set or it is not a JSON object.

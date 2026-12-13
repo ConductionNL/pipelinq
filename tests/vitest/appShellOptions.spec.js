@@ -230,3 +230,22 @@ describe('App shell: methods', () => {
 		}
 	})
 })
+
+describe('App shell: the support note', () => {
+	afterEach(() => {
+		document.querySelectorAll('[id^="initial-state-pipelinq-show_support_note"]').forEach((el) => el.remove())
+	})
+
+	it('lets the support note open when the install says nothing', () => {
+		expect(App.data.call({}).supportDialog).toBe(true)
+	})
+
+	it('keeps the support note closed when the install set show_support_note to false', () => {
+		const input = document.createElement('input')
+		input.type = 'hidden'
+		input.id = 'initial-state-pipelinq-show_support_note'
+		input.value = btoa(JSON.stringify(false))
+		document.body.appendChild(input)
+		expect(App.data.call({}).supportDialog).toBe(false)
+	})
+})
