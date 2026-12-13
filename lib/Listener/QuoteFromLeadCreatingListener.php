@@ -33,6 +33,7 @@ use OCA\Pipelinq\Kernel\Contracts\MainRegisterReaderInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 
 /**
  * Fills a new quote's client and contact from its lead.
@@ -52,12 +53,17 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig                  $appConfig Reads the salesQuote schema id.
-	 * @param MainRegisterReaderInterface $leads     Reads the lead as the user who makes the quote.
+	 * The lead reader is resolved from the container only for a quote that
+	 * needs its lead read: this listener runs on every object create of every
+	 * app, and building the reader (and OpenRegister's object service behind
+	 * it) for the rest is work nobody asked for.
+	 *
+	 * @param IAppConfig         $appConfig Reads the salesQuote schema id.
+	 * @param ContainerInterface $container Resolves the lead reader on first use.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly MainRegisterReaderInterface $leads,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -94,7 +100,9 @@ class QuoteFromLeadCreatingListener implements IEventListener {
 			return;
 		}
 
-		$lead = $this->leads->findAsCaller(schemaKey: 'lead', id: $leadId);
+		// Reads the lead as the user who makes the quote.
+		$leads = $this->container->get(MainRegisterReaderInterface::class);
+		$lead  = $leads->findAsCaller(schemaKey: 'lead', id: $leadId);
 		if ($lead === null) {
 			return;
 		}
