@@ -195,13 +195,14 @@ describe('the quote form, line names and the VAT rate', () => {
 		expect(columns).toEqual(['name', 'description', 'quantity', 'unitPrice', 'discount', 'total'])
 	})
 
-	it('keeps the VAT rate on the quote and names it in the totals', () => {
+	it('keeps the VAT rate on the quote and names the rates in the totals', () => {
 		expect(part.salesQuote.properties.vatRate).toMatchObject({ type: 'number', default: 21 })
 		expect(part.salesQuote.version).toBe('1.1.0')
 		expect(part.salesQuoteLine.version).toBe('1.1.0')
 		const vat = widget('quote-lines').content.totals.find((t) => t.path === 'vatAmount')
-		expect(vat.label).toBe('VAT {vatRate}%')
-		expect(nl['VAT {vatRate}%']).toBe('Btw {vatRate}%')
+		// The line roll-up stores the rates as vatLabel ("21%", or "9%, 21%" with a line at its own rate).
+		expect(vat.label).toBe('VAT {vatLabel}')
+		expect(nl['VAT {vatLabel}']).toBe('Btw {vatLabel}')
 	})
 })
 

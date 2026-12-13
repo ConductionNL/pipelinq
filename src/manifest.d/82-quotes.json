@@ -507,7 +507,7 @@
 									"currencyField": "currency"
 								},
 								{
-									"label": "VAT {vatRate}%",
+									"label": "VAT {vatLabel}",
 									"path": "vatAmount",
 									"format": "currency",
 									"currencyField": "currency"
