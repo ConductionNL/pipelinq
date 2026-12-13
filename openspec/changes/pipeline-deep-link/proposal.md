@@ -7,7 +7,8 @@ The Conduction dashboard (board conduction/LpToday, card Mijn leads) links "Pijp
 - `/pipeline?pipeline=<id or slug>` opens the board on that pipeline. The value matches a pipeline's id, then its slug: the object's own slug, or its title as a slug (`uitbreidingen-bij-klanten`).
 - A value that matches nothing opens the board as it opens by itself.
 - Following such a link while the board is open switches the pipeline.
+- A pipeline gets an optional `slug` field (pipeline schema 3.5.0), so a link keeps working when the title changes. The Conduction example set gives Uitbreidingen bij klanten the slug `uitbreidingen-bij-klanten`. The dashboard's Mijn leads card links to `/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`.
 
 ## Impact
 
-`src/services/pipelineDeepLink.js` (new), `src/views/pipeline/PipelineBoard.vue`. No data or API change.
+`src/services/pipelineDeepLink.js` (new), `src/views/pipeline/PipelineBoard.vue`, `lib/Settings/register.d/99-…-pipeline-slug.json` (new, an optional field: existing pipelines stay valid), `lib/Settings/example-sets/conduction.json`. No API change.

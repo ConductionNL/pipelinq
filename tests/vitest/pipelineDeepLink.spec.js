@@ -8,6 +8,8 @@
  * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md
  */
 
+import fs from 'fs'
+import path from 'path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { findLinkedPipeline, pipelineSlug } from '../../src/services/pipelineDeepLink.js'
 
@@ -126,5 +128,30 @@ describe('PipelineBoard with ?pipeline=', () => {
 		const ctx = boardContext({ pipeline: 'bestaat-niet' })
 		await board.mounted.call(ctx)
 		expect(ctx.selectedPipelineId).toBe('p-sales')
+	})
+})
+
+describe('the Conduction example set\'s pipeline Uitbreidingen bij klanten', () => {
+	const ROOT = path.resolve(__dirname, '../..')
+	const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
+	const set = read('lib/Settings/example-sets/conduction.json')
+	const entry = set.objects.find((o) => o.key === 'cd-pipeline-uitbreidingen')
+
+	it('carries the stable slug the dashboard\'s Mijn leads card links to', () => {
+		expect(entry.data.slug).toBe('uitbreidingen-bij-klanten')
+		const created = { id: 'uuid-made-on-install', ...entry.data }
+		expect(findLinkedPipeline([created], 'uitbreidingen-bij-klanten')).toBe('uuid-made-on-install')
+	})
+
+	it('keeps the link working when the title changes', () => {
+		const renamed = { id: 'uuid-made-on-install', ...entry.data, title: 'Uitbreidingen 2027' }
+		expect(findLinkedPipeline([renamed], 'uitbreidingen-bij-klanten')).toBe('uuid-made-on-install')
+	})
+
+	it('is a field the pipeline schema declares', () => {
+		const file = fs.readdirSync(path.join(ROOT, 'lib/Settings/register.d')).find((f) => f.endsWith('-pipeline-slug.json'))
+		const schema = read('lib/Settings/register.d/' + file).components.schemas.pipeline
+		expect(schema.properties.slug.type).toBe('string')
+		expect(new RegExp(schema.properties.slug.pattern).test(entry.data.slug)).toBe(true)
 	})
 })

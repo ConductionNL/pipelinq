@@ -20,3 +20,19 @@ The pipeline board SHALL read the `pipeline` query parameter of its address. The
 
 - **WHEN** a user opens `/pipeline?pipeline=bestaat-niet`
 - **THEN** the board opens where the open leads are, as without the parameter
+
+### Requirement: A pipeline can carry a stable slug for links (REQ-PDL-002)
+
+A pipeline SHALL accept an optional `slug`: lower case letters, digits and hyphens. A link that names this slug SHALL open the board on that pipeline, also after its title changes. The Conduction example set SHALL give the pipeline Uitbreidingen bij klanten the slug `uitbreidingen-bij-klanten`, the value the Conduction dashboard's Mijn leads card links to.
+
+#### Scenario: The dashboard links to the example set's pipeline
+
+- **GIVEN** the Conduction example set is installed
+- **WHEN** a user clicks Pijplijn Uitbreidingen on the Mijn leads card, a link to `/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`
+- **THEN** the board shows Uitbreidingen bij klanten
+
+#### Scenario: The link survives a new title
+
+- **GIVEN** the pipeline with slug `uitbreidingen-bij-klanten` is renamed to Uitbreidingen 2027
+- **WHEN** a user opens `/pipeline?pipeline=uitbreidingen-bij-klanten`
+- **THEN** the board shows Uitbreidingen 2027
