@@ -11,6 +11,7 @@
  *   @e2e product-catalog-quoting::thirty-seventy
  *   @e2e product-catalog-quoting::footer-from-the-settings
  *   @e2e product-catalog-quoting::no-iban-no-label
+ *   @e2e product-catalog-quoting::a-term-in-words-stays-words
  *
  * The run seeds through the API a client, a lead with two lines and a draft
  * salesQuote on it, and sets the organisation details. The quote is then sent
@@ -199,7 +200,7 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		const inverterId = await create('product', { name: `E2E omvormer ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 1150 })
 		await create('leadProduct', { lead: leadId, product: panelId, name: `E2E paneel ${RUN}`, notes: 'zwart paneel', quantity: 12, unit: 'piece', unitPrice: 215, vatRate: 0 })
 		await create('leadProduct', { lead: leadId, product: inverterId, name: `E2E omvormer ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 1150, vatRate: 0 })
-		await create('salesQuote', { title: `twaalf panelen ${RUN}`, lead: leadId, client: clientId, status: 'draft', version: 2, assignee: ADMIN.username, paymentTerm: '30% bij opdracht, 70% na oplevering' })
+		const quoteId = await create('salesQuote', { title: `twaalf panelen ${RUN}`, lead: leadId, client: clientId, status: 'draft', version: 2, assignee: ADMIN.username, paymentTerm: '30% bij opdracht, 70% na oplevering' })
 
 		await setSettings(SENDER)
 		const { number, text } = await sendAndRead(page, leadId, String(template?.name))
@@ -226,6 +227,15 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		const withoutIban = await sendAndRead(page, leadId, String(template?.name))
 		expect(withoutIban.text).toContain('Chamber of Commerce 90614233')
 		expect(withoutIban.text).not.toContain('IBAN')
+
+		const term = await api.patch(`${OR}/salesQuote/${quoteId}`, { data: { paymentTerm: 'binnen 14 dagen na oplevering' } })
+		expect(term.ok(), `changing the payment term: ${term.status()}`).toBeTruthy()
+		const inWords = await sendAndRead(page, leadId, String(template?.name))
+		expect(inWords.text.replace(/\s+/g, ' ').toLowerCase()).toContain('binnen 14 dagen na oplevering')
+		expect(inWords.text).not.toContain('BIJ OPDRACHT')
+		expect(inWords.text).not.toContain('1,119.00')
+		expect(inWords.text).not.toContain('2,611.00')
+		expect(inWords.text).toMatch(/Total\s+€ 3,730\.00/)
 	})
 
 	test('an IBAN that fails the mod-97 check is refused and the stored one stays', async () => {
