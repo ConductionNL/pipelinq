@@ -436,7 +436,6 @@ payment method is on file.
 
 ### Requirement: REQ-APT-012 Walk-In Queue
 
-@e2e exclude the operator surface these scenarios describe (WalkInQueuePanel, "Call next" / "Serve" / "Abandon") has no entry point: src/components/bookings/WalkInQueuePanel.vue is referenced by no manifest page, no menu entry and no registry entry, so no route renders it and a browser cannot reach the buttons; the queue behaviour itself is asserted by tests/Unit/Service/WalkInQueueServiceTest.php (testCreateTicketSeatsWaitingAndComputesEta, testCallNextPicksOldestWaitingAndAssignsResource, testServeTicketStampsActualServedAt, testAbandonTicketTransitionsToAbandoned) and tests/Unit/BackgroundJob/WalkInQueueRebalanceJobTest.php.
 
 The system MUST support walk-in arrivals (WalkInTicket) for businesses that mix
 scheduled and unscheduled service.
@@ -444,12 +443,14 @@ scheduled and unscheduled service.
 **Feature tier**: V1
 
 #### Scenario: Walk-in ticket created on arrival
+@e2e exclude the /walk-in page has no add action (showAdd false), so a browser cannot create a ticket; creation with status waiting and the computed estimatedReadyAt are asserted by tests/Unit/Service/WalkInQueueServiceTest.php (testCreateTicketSeatsWaitingAndComputesEta).
 
 - **GIVEN** a customer walks into a barbershop without an appointment
 - **WHEN** staff creates a WalkInTicket with `serviceId: (haircut)`, `displayName: "Mr. Jansen"`
 - **THEN** a WalkInTicket MUST be created with `status: "waiting"`, `arrivedAt: now`, and `estimatedReadyAt` computed from gaps in the current schedule
 
 #### Scenario: Queue rebalances as appointments complete
+@e2e exclude background job: WalkInQueueRebalanceJob recalculates estimatedReadyAt off the page; asserted by tests/Unit/BackgroundJob/WalkInQueueRebalanceJobTest.php.
 
 - **GIVEN** the queue has 3 waiting customers
 - **WHEN** a staff member completes an appointment (Booking status → completed)

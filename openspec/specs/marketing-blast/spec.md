@@ -118,7 +118,7 @@ A campaign template SHALL be able to name articles, in the order the marketer ch
 
 #### Scenario: The articles block renders into the HTML body
 
-@e2e exclude the substitution happens inside `BlastService::renderTemplate()` on the way to an openconnector send, and the CI instance installs no openconnector, so no browser run reaches a rendered body. Asserted by tests/Unit/Service/ArticleRenderingTest.php (testHtmlBlockRendersTitleSummaryAndHero, testTemplateWithoutMarkerIsUnchanged).
+@e2e exclude the substitution happens inside `BlastService::renderTemplate()` on the way to an openconnector send, and the CI instance installs no openconnector, so no browser run reaches a rendered body. Asserted by tests/Unit/Service/ArticleServiceTest.php (testHtmlBlockRendersTitleSummaryAndHero, testTemplateWithoutMarkerIsUnchanged).
 
 - **GIVEN** a campaign template whose HTML body carries `{{articles}}` and which names two published articles
 - **WHEN** a delivery is rendered from that template
