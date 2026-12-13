@@ -11811,6 +11811,16 @@
         "Client: %s": "Client: %s",
         "Quote %1$s sent for %2$s": "Quote %1$s sent for %2$s",
         "Quote {title} sent for %1$s": "Quote {title} sent for %1$s",
+        "Quote %1$s has expired": "Quote %1$s has expired",
+        "Quote {title} has expired": "Quote {title} has expired",
+        "_Quote %1$s expires in %2$s day_::_Quote %1$s expires in %2$s days_": [
+            "Quote %1$s expires in %2$s day",
+            "Quote %1$s expires in %2$s days"
+        ],
+        "_Quote {title} expires in %1$s day_::_Quote {title} expires in %1$s days_": [
+            "Quote {title} expires in %1$s day",
+            "Quote {title} expires in %1$s days"
+        ],
         "Quote %1$s accepted for %2$s": "Quote %1$s accepted for %2$s",
         "Quote {title} accepted for %1$s": "Quote {title} accepted for %1$s",
         "No quotes for this client yet.": "No quotes for this client yet.",
