@@ -39,7 +39,6 @@ Each kanban column header MUST display the total EUR value of leads in that stag
 - AND the value MUST be sortable by clicking the column header
 
 #### Scenario: Value includes product-calculated totals
-@e2e exclude requires lead-product data
 - GIVEN a lead with a value auto-calculated from LeadProduct line items
 - WHEN the stage revenue is computed
 - THEN the lead's current value (whether manual or product-calculated) MUST be included in the stage total
@@ -62,7 +61,6 @@ Leads that have not been modified for 14 or more days MUST be visually flagged a
 - THEN the lead row MUST show a "Stale" badge inline with the title
 
 #### Scenario: Non-stale items show no badge
-@e2e exclude requires data with known staleness state
 - GIVEN a lead was modified less than 14 days ago
 - THEN no stale indicator MUST be shown
 

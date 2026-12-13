@@ -16,4 +16,3 @@ organisation SHALL link to it.
 - **GIVEN** a client of type organization
 - **WHEN** the agent chooses "Organisation page"
 - **THEN** the organisation page opens with the key facts, establishments, officers and contact moments of that client
-- @e2e exclude {needs the kvk example set data and a nextcloud-vue release; checked live after both land}
