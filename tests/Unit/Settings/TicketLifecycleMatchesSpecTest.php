@@ -66,6 +66,20 @@ class TicketLifecycleMatchesSpecTest extends TestCase {
 		}
 	}
 
+	public function testEveryMoveTheRequestScreensOfferIsAllowed(): void {
+		// src/services/requestStatus.js STATUS_TRANSITIONS: the status select and the board offer these.
+		$offered = [
+			'new'               => ['in_progress', 'awaiting_customer', 'rejected', 'completed'],
+			'in_progress'       => ['awaiting_customer', 'completed', 'rejected', 'converted'],
+			'awaiting_customer' => ['in_progress', 'completed', 'rejected'],
+		];
+		foreach ($offered as $from => $targets) {
+			foreach ($targets as $to) {
+				$this->assertTrue($this->allows(from: $from, to: $to), "{$from} -> {$to}");
+			}
+		}
+	}
+
 	public function testTerminalStatusesLeadNowhere(): void {
 		foreach ($this->transitions() as $name => $transition) {
 			foreach (['completed', 'rejected', 'converted'] as $terminal) {
