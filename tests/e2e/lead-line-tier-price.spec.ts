@@ -12,9 +12,7 @@
  * OpenRegister API and removed afterwards; the line is added with the lead
  * page's "Add product".
  *
- * negotiated-price is not covered here yet: the lead page offers no row edit,
- * and its Edit form sends nothing on Save when only a line's price changed
- * (queued for nextcloud-vue, 12 Dec 2026).
+ * negotiated-price is covered by lead-line-negotiated-price.spec.ts (row Edit).
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-a-line-is-filled-from-the-catalogue-req-qslice-001
  */

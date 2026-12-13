@@ -6956,6 +6956,7 @@
 							],
 							"tableFrame": true,
 							"allowEdit": true,
+							"editable": true,
 							"limit": 25,
 							"emptyText": "No products quoted on this deal yet. Add a line to build the quote.",
 							"addLabel": "Add product",
