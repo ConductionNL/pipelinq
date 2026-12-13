@@ -164,6 +164,60 @@ class PartyLinkServiceTail2Test extends TestCase {
 	}//end testEndRefusedBySchemaIs422()
 
 	/**
+	 * A written link answers 201 with the uuid it landed under, which is what
+	 * DELETE /api/party-links/{linkId} takes.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-kind-registry/spec.md#requirement-a-kind-declared-single-shall-refuse-a-second-holder-on-one-record-req-pkr-005
+	 */
+	public function testLinkAnswersWithTheSavedUuid(): void {
+		$this->registry->method('mayLink')->willReturn(['allowed' => true, 'reason' => '']);
+		$saved = $this->entity([]);
+		$saved->method('getUuid')->willReturn('link-uuid-1');
+		$this->objects->expects($this->once())->method('saveObject')->willReturn($saved);
+
+		$result = $this->service()->link(recordType: 'app:case:t', recordId: 'rec-1', party: ' p1 ', kind: 'aanvrager');
+
+		$this->assertSame(201, $result['status']);
+		$this->assertSame(
+			[
+				'id'         => 'link-uuid-1',
+				'party'      => 'p1',
+				'kind'       => 'aanvrager',
+				'recordType' => 'app:case:t',
+				'recordId'   => 'rec-1',
+				'validFrom'  => (new DateTimeImmutable('today'))->format('Y-m-d'),
+			],
+			$result['partyLink']
+		);
+	}//end testLinkAnswersWithTheSavedUuid()
+
+	/**
+	 * Every link an import lands carries its uuid; a row whose write failed is not listed.
+	 *
+	 * @return void
+	 */
+	public function testImportListsEachLandedLinkWithItsUuid(): void {
+		$this->registry->method('judgeBatch')->willReturn(
+			['accepted' => [['party' => 'p1', 'kind' => 'k'], ['party' => 'p2', 'kind' => 'k']], 'refused' => []]
+		);
+		$first = $this->entity([]);
+		$first->method('getUuid')->willReturn('link-a');
+		$this->objects->method('saveObject')->willReturnOnConsecutiveCalls(
+			$first,
+			$this->throwException(new RuntimeException('down'))
+		);
+
+		$result = $this->service()->import(recordType: 'app:case:t', recordId: 'rec-1', rows: []);
+
+		$this->assertSame(200, $result['status']);
+		$this->assertCount(1, $result['linked']);
+		$this->assertSame('link-a', $result['linked'][0]['id']);
+		$this->assertSame('p1', $result['linked'][0]['party']);
+	}//end testImportListsEachLandedLinkWithItsUuid()
+
+	/**
 	 * A stored entity serialising to the given data.
 	 *
 	 * @param array<string, mixed> $data The data.
