@@ -11812,6 +11812,7 @@
         "Quote %1$s sent for %2$s": "Quote %1$s sent for %2$s",
         "Quote {title} sent for %1$s": "Quote {title} sent for %1$s",
         "Quote %1$s accepted for %2$s": "Quote %1$s accepted for %2$s",
-        "Quote {title} accepted for %1$s": "Quote {title} accepted for %1$s"
+        "Quote {title} accepted for %1$s": "Quote {title} accepted for %1$s",
+        "No quotes for this client yet.": "No quotes for this client yet."
     }
 }
