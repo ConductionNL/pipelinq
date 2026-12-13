@@ -26,9 +26,12 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\Pipelinq\Kernel\Contracts\BerichtenboxServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\TicketServiceInterface;
 use OCA\Pipelinq\Listener\BerichtenboxZaakStatusListener;
 use OCA\Pipelinq\Service\BerichtenboxService;
 use OCA\Pipelinq\Service\TicketService;
+use OCA\Pipelinq\Tests\Unit\Service\WebForm\Fakes\FakeContainer;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -92,8 +95,12 @@ class BerichtenboxZaakStatusListenerQueueTest extends TestCase {
 
 		$listener = new BerichtenboxZaakStatusListener(
 			appConfig: $config,
-			berichtenbox: $service,
-			ticketService: $this->createMock(originalClassName: TicketService::class),
+			container: new FakeContainer(
+				services: [
+					BerichtenboxServiceInterface::class => $service,
+					TicketServiceInterface::class => $this->createMock(originalClassName: TicketService::class),
+				]
+			),
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
 		);
 
