@@ -923,7 +923,7 @@ class TicketService implements TicketServiceInterface {
 		name: 'completeTicket',
 		subject: 'ticket',
 		action: 'complete',
-		description: 'Resolve a request ticket successfully (in_progress to completed), by id. Allowed for the '
+		description: 'Resolve a request ticket successfully (new or in_progress to completed), by id. Allowed for the '
 			. 'assignee. A ticket in another state answers conflict.',
 		readOnlyHint: false,
 		destructiveHint: true,
@@ -947,7 +947,7 @@ class TicketService implements TicketServiceInterface {
 		name: 'convertTicket',
 		subject: 'ticket',
 		action: 'convert',
-		description: 'Convert a request ticket into a case (new, in_progress or awaiting_customer to converted), '
+		description: 'Convert a request ticket into a case (in_progress or awaiting_customer to converted), '
 			. 'by id. Allowed for the assignee. A ticket in another state answers conflict.',
 		readOnlyHint: false,
 		destructiveHint: true,

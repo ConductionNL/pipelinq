@@ -1,0 +1,23 @@
+{
+  "_note": "request-management Allowed Status Transitions (coordinator DECISION 12 Dec 17:13Z, delegated by Ruben: the spec and src/services/requestStatus.js are canon): a new request may be completed straight away, and only a request in progress or waiting for the customer converts to a case (the hand-over route already answers 'Conversion is only available from in_progress'). complete gains `new`; convert loses `new`. Named to merge after every earlier ticket fragment so its version wins: ticket 1.15.0 -> 1.16.0.",
+  "components": {
+    "schemas": {
+      "ticket": {
+        "slug": "ticket",
+        "version": "1.16.0",
+        "configuration": {
+          "x-openregister-lifecycle": {
+            "transitions": {
+              "complete": {
+                "from": ["new", "in_progress"]
+              },
+              "convert": {
+                "from": ["in_progress", "awaiting_customer"]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
