@@ -135,6 +135,8 @@ class ListenerRegistrar {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: TaskReopenListener::class);
 		// A sent quote taken back to draft loses its sent and expiry dates (product-catalog-quoting, Recall quote for editing).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteRecallListener::class);
+		// A quote sent to the client is dated: sent today, expiring after the admin's quote days (product-catalog-quoting, Send quote to client).
+		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: QuoteSendDatesListener::class);
 		// Two variants of one product never share their values or their code,
 		// from any screen (specify-capability-rows 29.1).
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ProductVariantGuard::class);
