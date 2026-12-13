@@ -35,9 +35,10 @@ describe('task page', () => {
 		expect(Object.keys(config.nextStep.stages)).toEqual(['open', 'in_progress'])
 	})
 
-	it('puts the task in an Overview tab beside History, the related records aside', () => {
+	it('puts the task in an Overview tab beside Attempts and History, the related records aside', () => {
 		const tabs = config.widgets.find((w) => w.id === 'task-panels').content.tabs
-		expect(tabs.map((tab) => tab.label)).toEqual(['Overview', 'History'])
+		// Attempts lists the callback attempts (#5040).
+		expect(tabs.map((tab) => tab.label)).toEqual(['Overview', 'Attempts', 'History'])
 		expect(config.sideColumn[0]).toBe('task-related')
 	})
 

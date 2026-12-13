@@ -542,6 +542,7 @@ describe('the body', () => {
 			'Overview',
 			'Overview',
 			'Contact moments',
+			'Tasks',
 			'Related',
 			'Decisions',
 			'Call',
@@ -559,6 +560,7 @@ describe('the body', () => {
 		)
 		expect(counted.map((tab) => tab.label)).toEqual([
 			'Contact moments',
+			'Tasks',
 			'Related',
 		])
 		const data = simple.widgets.find((widget) => widget.id === 'ticket-data')
