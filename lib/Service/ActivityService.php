@@ -246,6 +246,30 @@ class ActivityService {
 	}//end publishDealLost()
 
 	/**
+	 * Publish a quote sent or accepted, in the Quotes category, in the stream
+	 * of one user (the author's own stream when none is named).
+	 *
+	 * @param string               $subject      quote_sent or quote_accepted.
+	 * @param array<string, mixed> $parameters   The quote number (title) and the lead's title (leadTitle).
+	 * @param string               $objectId     The quote id.
+	 * @param ?string              $affectedUser The user whose stream shows it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
+	 */
+	public function publishQuoteChange(string $subject, array $parameters, string $objectId, ?string $affectedUser=null): void {
+		$texts = [
+			'title'     => (string)($parameters['title'] ?? ''),
+			'leadTitle' => (string)($parameters['leadTitle'] ?? ''),
+		];
+		$this->publish(
+			subject: new ActivitySubject(subject: $subject, type: 'pipelinq_quotes', parameters: $texts),
+			object: new ActivityObject(objectType: 'quote', objectId: $objectId, affectedUser: $affectedUser)
+		);
+	}//end publishQuoteChange()
+
+	/**
 	 * Publish an activity event.
 	 *
 	 * @param ActivitySubject $subject What the activity says.

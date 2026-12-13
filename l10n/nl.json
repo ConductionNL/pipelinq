@@ -253,6 +253,7 @@
         "paid": "betaald",
         "Enter the counted amount.": "Vul het getelde bedrag in.",
         "Invalid account": "Ongeldig account",
+        "Quotes": "Offertes",
         "today": "vandaag",
         "melding": "Melding",
         "Last contact": "Laatste contact",
@@ -678,6 +679,10 @@
         "This IBAN is not valid. Check the number and try again.": "Dit IBAN klopt niet. Controleer het nummer en probeer het opnieuw.",
         "Deadline: %s": "Uiterlijk: %s",
         "Result: %s": "Resultaat: %s",
-        "Client: %s": "Klant: %s"
+        "Client: %s": "Klant: %s",
+        "Quote %1$s sent for %2$s": "Offerte %1$s verstuurd voor %2$s",
+        "Quote {title} sent for %1$s": "Offerte {title} verstuurd voor %1$s",
+        "Quote %1$s accepted for %2$s": "Offerte %1$s geaccepteerd voor %2$s",
+        "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s"
     }
 }

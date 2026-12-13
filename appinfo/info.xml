@@ -399,6 +399,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
             <setting>OCA\Pipelinq\Activity\Setting\StageStatusSetting</setting>
             <setting>OCA\Pipelinq\Activity\Setting\NoteSetting</setting>
             <setting>OCA\Pipelinq\Activity\Setting\DealSetting</setting>
+            <setting>OCA\Pipelinq\Activity\Setting\QuoteSetting</setting>
         </settings>
         <filters>
             <filter>OCA\Pipelinq\Activity\Filter</filter>
