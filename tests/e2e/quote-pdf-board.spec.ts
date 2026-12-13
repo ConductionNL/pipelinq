@@ -8,15 +8,15 @@
  * subtotal, VAT and total, the payment term as instalments, and the sender's
  * KVK, VAT number and IBAN in the footer, with no IBAN label when no IBAN is set.
  *
- *   @e2e quote-pdf-follows-the-board::the-quote-pdf-carries-what-board-docofferte-prints
- *   @e2e quote-pdf-follows-the-board::a-payment-term-in-percentages-is-printed-as-instalments
- *   @e2e quote-pdf-follows-the-board::no-iban-no-label
+ *   @e2e product-catalog-quoting::thirty-seventy
+ *   @e2e product-catalog-quoting::footer-from-the-settings
+ *   @e2e product-catalog-quoting::no-iban-no-label
  *
- * Everything goes through the API: the run seeds a client, a contact, a lead
- * with two lines and a draft salesQuote on it, sets the organisation details,
- * sends the quote with pipelinq's default template `quote-default` (installed
- * by InstallDefaultQuoteTemplate) and reads the pdf filinq filed back over
- * WebDAV. The page flow of Send quote is quote-from-lead.spec.ts.
+ * The run seeds through the API a client, a lead with two lines and a draft
+ * salesQuote on it, and sets the organisation details. The quote is then sent
+ * from the lead page (Send quote, pipelinq's default template `quote-default`
+ * installed by InstallDefaultQuoteTemplate, Send quote) and the pdf filinq
+ * filed, named in the dialog's result, is read back over WebDAV.
  *
  * The pdf's text is read with poppler's `pdftotext`; without it, or without
  * filinq and the template, the test skips rather than pass. It needs a mail
@@ -27,7 +27,7 @@
  * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-a-payment-term-in-percentages-is-printed-as-instalments-req-qpdf-002
  * @spec openspec/changes/archive/2026-12-11-quote-pdf-follows-the-board/specs/product-catalog-quoting/spec.md#requirement-the-sender-comes-from-the-administrations-settings-req-qpdf-003
  */
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
@@ -35,6 +35,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveBaseUrl } from './base-url.ts'
+import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -93,18 +94,18 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
 }
 
 /**
- * The id of pipelinq's default quote template, or null when filinq or the template is missing.
+ * Pipelinq's default quote template, or null when filinq or the template is missing.
  *
- * @return The template id.
+ * @return The template's id and name.
  */
-async function defaultTemplate(): Promise<string | null> {
+async function defaultTemplate(): Promise<{ id: string, name: string } | null> {
 	const response = await api.get(`${API}/letters/templates`)
 	if (!response.ok()) {
 		return null
 	}
 	const body = await response.json()
 	const template = (body.templates ?? []).find((row: { slug?: string }) => row.slug === 'quote-default')
-	return body.available === true && template ? String(template.id) : null
+	return body.available === true && template ? { id: String(template.id), name: String(template.name) } : null
 }
 
 /**
@@ -118,18 +119,36 @@ async function setSettings(values: Record<string, string>): Promise<void> {
 }
 
 /**
- * Send the quote and return the text of the pdf filinq filed.
+ * Send the quote from the lead page and return the text of the pdf filinq filed.
  *
+ * @param page The page.
  * @param leadId The lead.
- * @param templateId The template.
+ * @param templateName The template to pick in the dialog.
  * @return The quote number and the pdf's text.
  */
-async function sendAndRead(leadId: string, templateId: string): Promise<{ number: string, text: string }> {
-	const sent = await api.post(`${API}/leads/${leadId}/quotes`, { data: { templateId } })
-	expect(sent.ok(), `sending the quote: ${sent.status()} ${(await sent.text()).slice(0, 300)}`).toBeTruthy()
-	const body = await sent.json()
-	const path = String(body.path ?? '')
-	expect(path, 'the send names the filed copy').toMatch(/\.pdf$/)
+async function sendAndRead(page: Page, leadId: string, templateName: string): Promise<{ number: string, text: string }> {
+	await gotoAppRoute(page, `/leads/${leadId}`)
+	await dismissWalkthrough(page)
+	await dismissSupportDialog(page)
+	await clickHeaderAction(page, 'Send quote')
+	await expect(page.getByTestId('quote-modal')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
+	const select = page.getByTestId('quote-template')
+	await expect(select).toBeVisible()
+	if (!((await select.textContent()) ?? '').includes(templateName)) {
+		await select.locator('.vs__dropdown-toggle').click()
+		await page.getByRole('option', { name: templateName, exact: true }).first().click()
+	}
+	await page.getByTestId('quote-send').click()
+
+	const result = page.getByTestId('quote-result')
+	await expect(result).toBeVisible({ timeout: 90_000 })
+	const shown = (await result.textContent()) ?? ''
+	const number = shown.match(/Quote (\S+) was sent/)?.[1] ?? ''
+	expect(number, 'the result names the quote number').not.toBe('')
+	const path = shown.match(/A copy is filed at (.+\.pdf)\./)?.[1]?.trim() ?? ''
+	expect(path, 'the result names the filed copy').toMatch(/\.pdf$/)
+	await page.getByTestId('cn-dialog-close').click()
 
 	const davPath = path.replace(/^\/([^/]+)\/files\//, '/remote.php/dav/files/$1/')
 	const file = await api.get(davPath.split('/').map(encodeURIComponent).join('/'))
@@ -140,11 +159,14 @@ async function sendAndRead(leadId: string, templateId: string): Promise<{ number
 	writeFileSync(pdf, await file.body())
 	const pages = execFileSync('pdfinfo', [pdf]).toString().match(/Pages:\s+(\d+)/)?.[1]
 	expect(pages, 'the quote has two pages').toBe('2')
-	if (body.contactMomentId) {
-		made.push({ schema: 'ticket', id: String(body.contactMomentId) })
+	const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '20' } })
+	for (const row of ((await moments.json()).results ?? []) as Array<Record<string, unknown>>) {
+		if (row.title === `Quote ${number}`) {
+			made.push({ schema: 'ticket', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+		}
 	}
 
-	return { number: String(body.number), text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString() }
+	return { number, text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString() }
 }
 
 test.describe('the quote pdf follows board DocOfferte', () => {
@@ -163,11 +185,11 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		await api.dispose()
 	})
 
-	test('the pdf carries the quote, its instalments and the sender; no IBAN, no label', async () => {
+	test('the pdf carries the quote, its instalments and the sender; no IBAN, no label', async ({ page }) => {
 		test.setTimeout(240_000)
 		test.skip(!hasPdftotext(), 'poppler pdftotext is not installed on this machine')
-		const templateId = await defaultTemplate()
-		test.skip(templateId === null, 'filinq or pipelinq\'s quote-default template is not on this instance')
+		const template = await defaultTemplate()
+		test.skip(template === null, 'filinq or pipelinq\'s quote-default template is not on this instance')
 
 		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
@@ -180,7 +202,7 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		await create('salesQuote', { title: `twaalf panelen ${RUN}`, lead: leadId, client: clientId, status: 'draft', version: 2, assignee: ADMIN.username, paymentTerm: '30% bij opdracht, 70% na oplevering' })
 
 		await setSettings(SENDER)
-		const { number, text } = await sendAndRead(leadId, String(templateId))
+		const { number, text } = await sendAndRead(page, leadId, String(template?.name))
 
 		expect(text).toContain(number)
 		expect(text).toContain(`Quote: twaalf panelen ${RUN}`)
@@ -201,7 +223,7 @@ test.describe('the quote pdf follows board DocOfferte', () => {
 		expect(text).toContain('page 2 of 2')
 
 		await setSettings({ receipt_company_iban: '' })
-		const withoutIban = await sendAndRead(leadId, String(templateId))
+		const withoutIban = await sendAndRead(page, leadId, String(template?.name))
 		expect(withoutIban.text).toContain('Chamber of Commerce 90614233')
 		expect(withoutIban.text).not.toContain('IBAN')
 	})
