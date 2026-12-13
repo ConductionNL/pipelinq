@@ -5,8 +5,9 @@
  * A quote is sent from a lead's lines and logged as an outbound contact
  * moment that names the copy filed in Files (products-quote-from-lead task 7).
  *
- *   @e2e products-quote-from-lead::send-to-the-contact
- *   @e2e products-quote-from-lead::no-recipient
+ *   @e2e product-catalog-quoting::send-to-the-contact
+ *   @e2e product-catalog-quoting::no-recipient
+ *   @e2e product-catalog-quoting::second-send
  *
  * The run seeds, through OpenRegister's object API, a client and a contact
  * with an email address, a lead on them, two products and two lines on the
@@ -20,14 +21,21 @@
  * in the pipelinq namespace, `GET /api/letters/templates` answers
  * `available: false` or no templates and the test skips rather than pass.
  *
- * Not run yet: it needs an instance with filinq, a quote template and a mail
- * transport. Everything it made is removed afterwards.
+ * It needs an instance with filinq, a quote template and a mail transport.
+ * With MAILPIT_URL set the mail itself is read back: it goes to the contact
+ * and carries the PDF. Everything it made is removed afterwards.
+ *
+ * Second send: after a quantity changes the quote is sent again from the
+ * page; it gets a new number and a new PDF, and the first PDF in Files is
+ * byte for byte what it was.
  *
  * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-quote-is-sent-as-a-pdf-and-logged-req-qslice-002
+ * @spec openspec/changes/archive/2026-11-25-products-quote-from-lead/specs/product-catalog-quoting/spec.md#requirement-a-sent-quote-does-not-change-afterwards-req-qslice-004
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
+import { createHash } from 'node:crypto'
 import { resolveBaseUrl } from './base-url.ts'
 import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
 
@@ -103,6 +111,67 @@ async function openSendQuote(page: Page, leadId: string): Promise<void> {
 	await expect(page.getByTestId('quote-modal')).toBeVisible({ timeout: 30_000 })
 }
 
+/**
+ * Send the quote from the open dialog and read the result.
+ *
+ * @param page The page with the Send quote dialog open.
+ * @return The quote number and the path of the filed copy.
+ */
+async function sendFromDialog(page: Page): Promise<{ number: string, path: string }> {
+	await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
+	await expect(page.getByTestId('quote-template')).toBeVisible()
+	// The dialog picks the template itself only when there is one. With
+	// several (the Zuiddrecht set ships a quote and a letter template) the
+	// agent chooses: take the quote, else the first.
+	if (await page.getByTestId('quote-send').isDisabled()) {
+		await page.getByTestId('quote-template').locator('.vs__dropdown-toggle').click()
+		const quote = page.getByRole('option', { name: /offerte|quote/i }).first()
+		await (await quote.count() ? quote : page.getByRole('option').first()).click()
+	}
+	await page.getByTestId('quote-send').click()
+
+	const result = page.getByTestId('quote-result')
+	await expect(result).toBeVisible({ timeout: 90_000 })
+	await expect(result).toContainText(EMAIL)
+	const text = (await result.textContent()) ?? ''
+	const number = text.match(/Quote (\S+) was sent/)?.[1] ?? ''
+	expect(number, 'the result names the quote number').not.toBe('')
+	await expect(result).toContainText('A copy is filed at')
+	const path = text.match(/A copy is filed at (.+\.pdf)\./)?.[1]?.trim() ?? ''
+	expect(path, 'the result names the filed pdf').not.toBe('')
+	return { number, path }
+}
+
+/**
+ * The bytes of a filed copy, read back over WebDAV and hashed.
+ *
+ * @param path The filed copy as the send names it, `/<user>/files/...`.
+ * @return The sha256 of the file.
+ */
+async function fileHash(path: string): Promise<string> {
+	const dav = path.replace(/^\/([^/]+)\/files\//, '/remote.php/dav/files/$1/')
+	const file = await api.get(dav.split('/').map(encodeURIComponent).join('/'))
+	expect(file.ok(), `reading ${path}: ${file.status()}`).toBeTruthy()
+	return createHash('sha256').update(await file.body()).digest('hex')
+}
+
+/**
+ * Seed a client and contact with EMAIL, a lead on them and two lines.
+ *
+ * @param label Tells this test's objects apart.
+ * @return The lead id and the id of its first line.
+ */
+async function leadWithTwoLines(label: string): Promise<{ leadId: string, lineId: string }> {
+	const clientId = await create('client', { name: `E2E Quote client ${label} ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-${label}-mail`, email: EMAIL })
+	const contactId = await create('contact', { name: `E2E Quote contact ${label} ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-quote-${RUN}-${label}-contact` })
+	const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor ${label}`, client: clientId, contact: contactId, status: 'open', pipeline: await anyPipeline() })
+	const adviceId = await create('product', { name: `E2E Advies ${label} ${RUN}`, type: 'service', status: 'active', unit: 'hour', unitPrice: 100 })
+	const deskId = await create('product', { name: `E2E Bureau ${label} ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 500 })
+	const lineId = await create('leadProduct', { lead: leadId, product: adviceId, name: `E2E Advies ${label} ${RUN}`, quantity: 10, unit: 'hour', unitPrice: 100 })
+	await create('leadProduct', { lead: leadId, product: deskId, name: `E2E Bureau ${label} ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 500 })
+	return { leadId, lineId }
+}
+
 test.describe('a quote sent from a lead', () => {
 	test.beforeAll(async () => {
 		api = await request.newContext({
@@ -123,33 +192,23 @@ test.describe('a quote sent from a lead', () => {
 		test.setTimeout(180_000)
 		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
 
-		const clientId = await create('client', { name: `E2E Quote client ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-mail`, email: EMAIL })
-		const contactId = await create('contact', { name: `E2E Quote contact ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-quote-${RUN}-contact` })
-		const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor`, client: clientId, contact: contactId, status: 'open', pipeline: await anyPipeline() })
-		const adviceId = await create('product', { name: `E2E Advies ${RUN}`, type: 'service', status: 'active', unit: 'hour', unitPrice: 100 })
-		const deskId = await create('product', { name: `E2E Bureau ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 500 })
-		await create('leadProduct', { lead: leadId, product: adviceId, name: `E2E Advies ${RUN}`, quantity: 10, unit: 'hour', unitPrice: 100 })
-		await create('leadProduct', { lead: leadId, product: deskId, name: `E2E Bureau ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 500 })
+		const { leadId } = await leadWithTwoLines('send')
 
 		await openSendQuote(page, leadId)
-		await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
-		await expect(page.getByTestId('quote-template')).toBeVisible()
-		// The dialog picks the template itself only when there is one. With
-		// several (the Zuiddrecht set ships a quote and a letter template) the
-		// agent chooses: take the quote, else the first.
-		if (await page.getByTestId('quote-send').isDisabled()) {
-			await page.getByTestId('quote-template').locator('.vs__dropdown-toggle').click()
-			const quote = page.getByRole('option', { name: /offerte|quote/i }).first()
-			await (await quote.count() ? quote : page.getByRole('option').first()).click()
-		}
-		await page.getByTestId('quote-send').click()
+		const { number, path } = await sendFromDialog(page)
 
-		const result = page.getByTestId('quote-result')
-		await expect(result).toBeVisible({ timeout: 90_000 })
-		await expect(result).toContainText(EMAIL)
-		const number = ((await result.textContent()) ?? '').match(/Quote (\S+) was sent/)?.[1] ?? ''
-		expect(number, 'the result names the quote number').not.toBe('')
-		await expect(result).toContainText('A copy is filed at')
+		const mailpit = (process.env.MAILPIT_URL ?? '').replace(/\/+$/, '')
+		if (mailpit !== '') {
+			const search = await api.get(`${mailpit}/api/v1/search`, { params: { query: `to:"${EMAIL}"` } })
+			expect(search.ok(), `searching the mail: ${search.status()}`).toBeTruthy()
+			const found = ((await search.json()).messages ?? []) as Array<{ ID: string }>
+			expect(found.length, `a mail to ${EMAIL}`).toBeGreaterThan(0)
+			const mail = await (await api.get(`${mailpit}/api/v1/message/${found[0].ID}`)).json()
+			expect(String(mail.Subject)).toContain(number)
+			const attached = ((mail.Attachments ?? []) as Array<{ FileName: string, ContentType: string }>)
+			expect(attached.map((a) => a.FileName), 'the quote pdf is attached').toContain(path.split('/').pop())
+			expect(attached.find((a) => a.FileName === path.split('/').pop())?.ContentType).toBe('application/pdf')
+		}
 
 		const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '10' } })
 		expect(moments.ok(), `reading the contact moments: ${moments.status()}`).toBeTruthy()
@@ -160,9 +219,43 @@ test.describe('a quote sent from a lead', () => {
 		expect(String(moment?.description ?? '')).toContain('A copy is filed at')
 		made.push({ schema: 'ticket', id: String(moment?.id ?? (moment?.['@self'] as Record<string, unknown>)?.id) })
 
-		await page.getByRole('button', { name: 'Close' }).click()
+		await page.getByTestId('cn-dialog-close').click()
 		await page.reload()
 		await expect(page.getByText(`Quote ${number}`).first()).toBeVisible({ timeout: 30_000 })
+	})
+
+	test('a second send after a change makes a new quote and leaves the first pdf as it was', async ({ page }) => {
+		test.setTimeout(240_000)
+		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
+
+		const { leadId, lineId } = await leadWithTwoLines('again')
+
+		await openSendQuote(page, leadId)
+		const first = await sendFromDialog(page)
+		const firstHash = await fileHash(first.path)
+
+		const changed = await api.patch(`${OR}/leadProduct/${lineId}`, { data: { quantity: 12 } })
+		expect(changed.ok(), `changing the quantity: ${changed.status()} ${(await changed.text()).slice(0, 300)}`).toBeTruthy()
+
+		await page.reload()
+		await expect(page.getByText(`Quote ${first.number}`).first()).toBeVisible({ timeout: 30_000 })
+		await dismissWalkthrough(page)
+		await dismissSupportDialog(page)
+		await clickHeaderAction(page, 'Send quote')
+		await expect(page.getByTestId('quote-modal')).toBeVisible({ timeout: 30_000 })
+		const second = await sendFromDialog(page)
+
+		expect(second.number, 'the second send gets its own number').not.toBe(first.number)
+		expect(second.path, 'the second send files its own pdf').not.toBe(first.path)
+		expect(await fileHash(first.path), `${first.path} is unchanged`).toBe(firstHash)
+		expect(await fileHash(second.path)).not.toBe(firstHash)
+
+		const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '10' } })
+		const rows = ((await moments.json()).results ?? []) as Array<Record<string, unknown>>
+		expect(rows.map((row) => row.title)).toEqual(expect.arrayContaining([`Quote ${first.number}`, `Quote ${second.number}`]))
+		for (const row of rows) {
+			made.push({ schema: 'ticket', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+		}
 	})
 
 	test('a lead without an email address to send to sends nothing', async ({ page }) => {
