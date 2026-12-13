@@ -30,10 +30,13 @@ namespace OCA\Pipelinq\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Pipelinq\Kernel\AppIdentity;
 use OCA\Pipelinq\Kernel\Contracts\WebFormBindingCheckInterface;
-use OCA\Pipelinq\Kernel\Contracts\WebFormFinderInterface;
+use OCA\Pipelinq\Service\WebForm\WebFormFinder;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -49,15 +52,20 @@ class WebFormBindingListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param WebFormFinderInterface       $finder Knows the webForm schema id.
-	 * @param WebFormBindingCheckInterface $check  Judges the form against its destination.
-	 * @param LoggerInterface     $logger Logger.
+	 * The binding check (with the form finder, OpenRegister's object service
+	 * and the Forms reader behind it) is resolved from the container only for
+	 * a webForm: this listener runs on every object create and update of every
+	 * app, and building that graph for the rest is work nobody asked for.
+	 *
+	 * @param IAppConfig         $appConfig The webForm schema id.
+	 * @param ContainerInterface $container Resolves the binding check on first use.
+	 * @param LoggerInterface    $logger    Logger.
 	 *
 	 * @spec exclude constructor wiring only; it makes no decision a requirement can describe
 	 */
 	public function __construct(
-		private readonly WebFormFinderInterface $finder,
-		private readonly WebFormBindingCheckInterface $check,
+		private readonly IAppConfig $appConfig,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -97,7 +105,7 @@ class WebFormBindingListener implements IEventListener {
 	 * @return void
 	 */
 	private function judge(ObjectEntity $entity, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
-		$schema = $this->finder->schemaId();
+		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, WebFormFinder::SCHEMA_KEY, '');
 		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
 			return;
 		}
@@ -106,7 +114,7 @@ class WebFormBindingListener implements IEventListener {
 		$form['id'] = (string)$entity->getUuid();
 
 		try {
-			$findings = $this->check->findings(form: $form);
+			$findings = $this->container->get(WebFormBindingCheckInterface::class)->findings(form: $form);
 		} catch (Throwable $e) {
 			$this->logger->error('Pipelinq: a website form could not be checked against its destination.', ['exception' => $e]);
 			$findings = [
