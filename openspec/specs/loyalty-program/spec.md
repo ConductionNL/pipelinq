@@ -357,8 +357,8 @@ query performance caching (which is refreshed daily).
 #### Scenario: Period filtering works (REQ-LOY-008-02)
 
 - GIVEN the dashboard with a default period (last 90 days)
-- WHEN an administrator selects "Last 12 Months"
-- THEN all metrics MUST recalculate for the 12-month window
+- WHEN an administrator selects "Last 365 days"
+- THEN all metrics MUST recalculate for the 365-day window
 - AND data MUST be pulled from ledger entries within the date range
 - AND charts MUST update without page reload
 
@@ -378,10 +378,11 @@ query performance caching (which is refreshed daily).
 - GIVEN a programme with tiers "Zilver" (0 points), "Goud" (500 points), "Platina" (2000 points)
 - AND 1000 "Zilver", 200 "Goud", 50 "Platina" active accounts
 - WHEN the tier distribution widget renders
-- THEN one bar per tier MUST show:
-  - 1000 in "Zilver" (64%)
-  - 200 in "Goud" (13%)
-  - 50 in "Platina" (3%)
+- THEN one bar per tier, in tier order, MUST show the tier name and its number of accounts:
+  - 1000 in "Zilver"
+  - 200 in "Goud"
+  - 50 in "Platina"
+- AND each bar's length MUST be relative to the largest tier (Zilver full, Goud 20%, Platina 5%)
 - AND a table under the bars MUST list the number of accounts per tier
 
 ### Requirement: IFRS 15 / RJ 270 Compliance (REQ-LOY-009)
