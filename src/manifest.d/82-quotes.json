@@ -280,6 +280,30 @@
 						}
 					},
 					{
+						"id": "copy-lead-products",
+						"type": "api-call",
+						"label": "Copy the lead's products",
+						"icon": "ContentCopy",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/lead-lines",
+						"successMessage": "The lead's products are on the quote.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "status",
+									"op": "eq",
+									"value": "draft"
+								},
+								{
+									"endpoint": "/apps/pipelinq/api/quotes/@objectId/lead-lines",
+									"field": "available",
+									"op": "eq",
+									"value": true
+								}
+							]
+						}
+					},
+					{
 						"id": "delete-quote",
 						"type": "api-call",
 						"label": "Delete",
