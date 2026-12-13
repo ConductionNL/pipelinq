@@ -102,18 +102,28 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	private const PERSIST_FAILURE_MESSAGE = 'Pipelinq: failed to persist forecast_category correction on deal update';
 
 	/**
+	 * The forecast deal service, once resolved.
+	 *
+	 * @var ForecastDealServiceInterface|null
+	 */
+	private ?ForecastDealServiceInterface $dealService = null;
+
+	/**
 	 * Constructor.
 	 *
+	 * The forecast deal service is resolved from the container only for an
+	 * updated lead: this listener runs on every object update of every app,
+	 * and building the service (and its lifecycle graph) for the rest is
+	 * work nobody asked for.
+	 *
 	 * @param SchemaMapServiceInterface $schemaMapService The schema map service.
-	 * @param ForecastDealServiceInterface $dealService The forecast deal lifecycle service.
-	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService lookup).
+	 * @param ContainerInterface $container The DI container (OpenRegister ObjectService, forecast deal service).
 	 * @param IAppConfig $appConfig The app configuration.
 	 * @param ListenerDeferralService $deferral The actor-forwarding deferral service.
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
 		private SchemaMapServiceInterface $schemaMapService,
-		private ForecastDealServiceInterface $dealService,
 		private ContainerInterface $container,
 		private IAppConfig $appConfig,
 		private ListenerDeferralService $deferral,
@@ -197,9 +207,9 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 	 * @return bool True when a correction job is needed.
 	 */
 	private function needsCorrection(array $oldData, array $newData): bool {
-		return ($this->dealService->validateTransition(oldData: $oldData, newData: $newData) === null
-			&& $this->dealService->applyReopenReset(oldData: $oldData, newData: $newData) === null
-			&& $this->dealService->applySlip(oldData: $oldData, newData: $newData) === null) === false;
+		return ($this->dealService()->validateTransition(oldData: $oldData, newData: $newData) === null
+			&& $this->dealService()->applyReopenReset(oldData: $oldData, newData: $newData) === null
+			&& $this->dealService()->applySlip(oldData: $oldData, newData: $newData) === null) === false;
 	}//end needsCorrection()
 
 	/**
@@ -245,7 +255,7 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 		}
 
 		// Re-decided against CURRENT data, not replayed from the captured payload.
-		$error = $this->dealService->validateTransition(oldData: $oldData, newData: $current);
+		$error = $this->dealService()->validateTransition(oldData: $oldData, newData: $current);
 		if ($error !== null) {
 			$this->logger->warning(
 				'Pipelinq: rejected forecast_category transition; reverting',
@@ -255,17 +265,30 @@ class DealUpdatedListener implements IEventListener, DeferredObjectWork {
 			return;
 		}
 
-		$reset = $this->dealService->applyReopenReset(oldData: $oldData, newData: $current);
+		$reset = $this->dealService()->applyReopenReset(oldData: $oldData, newData: $current);
 		if ($reset !== null) {
 			$this->persist(uuid: $uuid, data: $reset);
 			return;
 		}
 
-		$slipped = $this->dealService->applySlip(oldData: $oldData, newData: $current);
+		$slipped = $this->dealService()->applySlip(oldData: $oldData, newData: $current);
 		if ($slipped !== null) {
 			$this->persist(uuid: $uuid, data: $slipped);
 		}
 	}//end runDeferredWork()
+
+	/**
+	 * The forecast deal service, resolved on first use.
+	 *
+	 * @return ForecastDealServiceInterface
+	 */
+	private function dealService(): ForecastDealServiceInterface {
+		if ($this->dealService === null) {
+			$this->dealService = $this->container->get(ForecastDealServiceInterface::class);
+		}
+
+		return $this->dealService;
+	}//end dealService()
 
 	/**
 	 * The deal with the refused part of the update undone.

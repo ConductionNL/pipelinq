@@ -25,6 +25,7 @@ namespace OCA\Pipelinq\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Pipelinq\BackgroundJob\DeferredObjectListenerJob;
+use OCA\Pipelinq\Kernel\Contracts\SlaEngineServiceInterface;
 use OCA\Pipelinq\Listener\DeferredWorkGuard;
 use OCA\Pipelinq\Listener\SlaObjectUpdatedListener;
 use OCA\Pipelinq\Service\SchemaMapService;
@@ -216,10 +217,14 @@ class SlaObjectUpdatedListenerGuardsTest extends TestCase {
 			}
 		);
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($this->objects);
+		$container->method('get')->willReturnCallback(
+			fn (string $id): object => match ($id) {
+				SlaEngineServiceInterface::class => $this->engine,
+				'OCA\OpenRegister\Service\ObjectService' => $this->objects,
+			}
+		);
 
 		return new SlaObjectUpdatedListener(
-			engine: $this->engine,
 			schemaMapService: $map,
 			container: $container,
 			appConfig: $config,
