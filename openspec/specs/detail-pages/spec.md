@@ -72,7 +72,7 @@ ticket page. The full profile SHALL keep the follow row on those pages.
 - **THEN** the header ends in its breadcrumb line, without "Volgen"
 - **AND** the tabs start directly under the next-step card
 
-#### Scenario: Full profile keeps following
+#### Scenario: Full profile keeps following on task, Z report and social post pages
 
 - **WHEN** an administrator sets the full structure profile
 - **THEN** the task, Z report and social post pages draw the follow row as before

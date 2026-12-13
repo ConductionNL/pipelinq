@@ -335,7 +335,7 @@ The activity publishing and notification delivery implemented in this app MUST p
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for activity and notification dispatch
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for activity publishing and notification delivery
@@ -349,7 +349,7 @@ Operations for activity publishing and notification delivery MUST read their inp
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for activity and notification dispatch
 
 - GIVEN CRM data backing activity publishing and notification delivery
 - WHEN a documented operation runs
@@ -364,7 +364,7 @@ Operations for activity publishing and notification delivery MUST tolerate missi
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for activity and notification dispatch
 
 - GIVEN an operation for activity publishing and notification delivery is called with absent or invalid input
 - WHEN it executes
@@ -377,7 +377,7 @@ The object lifecycle event dispatch and deep-link registration implemented in th
 
 **Feature tier**: V1
 
-#### Scenario: Documented operations are available
+#### Scenario: Documented operations are available for domain event dispatch
 
 - GIVEN the backend service/controller is loaded
 - WHEN a caller invokes one of the documented operations for object lifecycle event dispatch and deep-link registration
@@ -391,7 +391,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST r
 
 **Feature tier**: V1
 
-#### Scenario: Results reflect live state
+#### Scenario: Results reflect live state for domain event dispatch
 
 - GIVEN CRM data backing object lifecycle event dispatch and deep-link registration
 - WHEN a documented operation runs
@@ -406,7 +406,7 @@ Operations for object lifecycle event dispatch and deep-link registration MUST t
 
 **Feature tier**: V1
 
-#### Scenario: Missing input does not crash the flow
+#### Scenario: Missing input does not crash the flow for domain event dispatch
 
 - GIVEN an operation for object lifecycle event dispatch and deep-link registration is called with absent or invalid input
 - WHEN it executes
@@ -584,7 +584,7 @@ The ticket and lead pages SHALL let a user add a colleague as a follower, after 
 
 Adding a colleague to a ticket or lead SHALL let that colleague open and change it, also when their own role would not give them that record. Removing them SHALL take that access away again.
 
-#### Scenario: Sanne adds Jeroen to her ticket
+#### Scenario: Sanne adds Jeroen to her ticket and he can work on it
 - GIVEN ticket "Parking permit" assigned to Sanne, which Jeroen's role does not let him read
 - WHEN Sanne adds Jeroen to the ticket
 - THEN Jeroen can open the ticket and change its status

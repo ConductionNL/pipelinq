@@ -10,7 +10,7 @@ The BI export pages: the shared tab strip over jobs, runs and destinations, and 
 The jobs, destinations and runs lists SHALL each show one tab strip linking all three, each tab with the count of its
 list, the open list's tab marked.
 
-#### Scenario: Board PqBiExport
+#### Scenario: Board PqBiExport tab strip
 
 - **WHEN** an admin opens BI-export
 - **THEN** the tabs read "Taken", "Bestemmingen" and "Uitvoeringen" with their counts, and "Taken" is open
@@ -48,7 +48,7 @@ van elke maand om 04:00") with the expression beneath it, and an expression it c
 datasets SHALL show as chips, and its destination with the destination's type beneath the name. A partial last run
 SHALL say how many of its expected files it wrote ("2 van 3 bestanden"): a run records one expected file per dataset.
 
-#### Scenario: Board PqBiExport
+#### Scenario: Board PqBiExport schedule in words
 
 - **GIVEN** a weekly job on `0 3 * * 1` with datasets `appointmentBooking`, writing to "Regionaal datameer" (Azure Data Lake), whose last run wrote 2 of 3 files
 - **THEN** its row reads "Maandag om 03:00" over `0 3 * * 1`, the chip "appointmentBooking", "Regionaal datameer" over "Azure Data Lake", and "Gedeeltelijk" over "5 okt, 03:12 · 2 van 3 bestanden"
