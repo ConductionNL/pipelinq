@@ -525,7 +525,6 @@ The system SHALL support tracking service level agreement (SLA) response and res
 The system MUST support performing actions on multiple requests at once from the list view. Bulk actions reduce repetitive work for request handlers processing a high volume of incoming requests.
 
 #### Scenario: Select multiple requests for bulk status change
-@e2e exclude requires multiple existing requests
 - **GIVEN** user views the request list with checkboxes enabled (selectable mode)
 - **WHEN** user selects 5 requests with status `new` and clicks "Change status" from the bulk actions bar
 - **THEN** the system MUST display a status picker showing only transitions valid for ALL selected requests
@@ -533,14 +532,12 @@ The system MUST support performing actions on multiple requests at once from the
 - **THEN** a success notification MUST indicate "5 requests updated"
 
 #### Scenario: Bulk assignment
-@e2e exclude requires multiple existing requests
 - **GIVEN** user selects 3 unassigned requests from the list
 - **WHEN** user clicks "Assign" from the bulk actions bar and selects user "Maria van Dijk"
 - **THEN** all 3 requests MUST have their `assignee` field set to Maria's UID
 - **THEN** Maria MUST receive a single notification summarizing the 3 assigned requests
 
 #### Scenario: Bulk delete
-@e2e exclude requires multiple existing requests
 - **GIVEN** user selects 4 requests, 3 with status `new` and 1 with status `converted`
 - **WHEN** user clicks "Delete" from the bulk actions bar
 - **THEN** the system MUST display a confirmation dialog listing the 3 deletable requests
@@ -592,21 +589,18 @@ The system MUST provide reporting capabilities for request management performanc
 - **THEN** the chart MUST use the standard status colors (blue, amber, green, red, purple)
 
 #### Scenario: Request volume over time
-@e2e exclude analytics; V1 feature
 - **GIVEN** the system has request data spanning 3 months
 - **WHEN** user views the request reporting section
 - **THEN** the system MUST display a line chart showing new requests created per week
 - **THEN** the chart MUST support toggling between daily, weekly, and monthly intervals
 
 #### Scenario: Average handling time KPI
-@e2e exclude analytics; V1 feature
 - **GIVEN** 20 completed requests exist with varying durations from `new` to `completed`
 - **WHEN** user views the request KPI cards on the dashboard
 - **THEN** the system MUST display the average handling time across all completed requests
 - **THEN** the KPI card MUST show trend direction (improving or declining) compared to the previous period
 
 #### Scenario: Assignment workload distribution
-@e2e exclude analytics; V1 feature
 - **GIVEN** 30 requests are distributed across 5 assignees
 - **WHEN** user views the reporting section
 - **THEN** the system MUST display a bar chart showing open request count per assignee

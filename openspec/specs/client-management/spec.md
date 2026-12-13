@@ -338,7 +338,6 @@ The system MUST support creating contact persons linked to client organizations.
 - AND the contact person MUST appear on the client detail view under "Contact Persons"
 
 #### Scenario: Create a contact person with minimal fields
-@e2e exclude requires OR write
 
 - GIVEN an organization client "Acme B.V."
 - WHEN the user adds a contact person with only name "Petra Jansen" and the client reference
@@ -873,7 +872,6 @@ The system MUST support tagging and categorizing clients for segmentation purpos
 - AND the filter MUST support multiple tag selection (AND logic: clients must have all selected tags)
 
 #### Scenario: Manage tag vocabulary
-@e2e exclude admin tag management; not separately testable without data
 
 - GIVEN a user with admin access
 - WHEN they navigate to CRM settings
@@ -1072,7 +1070,6 @@ The system MUST provide a guided CSV import workflow with column mapping, previe
 **Feature tier**: V1
 
 #### Scenario: Upload and preview CSV
-@e2e exclude file upload UI; requires file fixture
 
 - GIVEN a user with CRM access
 - WHEN they upload a CSV file "clients_export_2025.csv" with 100 rows
@@ -1081,7 +1078,6 @@ The system MUST provide a guided CSV import workflow with column mapping, previe
 - AND the system MUST detect the character encoding (UTF-8, ISO-8859-1)
 
 #### Scenario: Map CSV columns to client fields
-@e2e exclude import wizard; requires file fixture
 
 - GIVEN a CSV with headers: "Bedrijfsnaam", "E-mail", "Telefoon", "Postcode", "Type"
 - WHEN the mapping step is displayed
@@ -1099,7 +1095,6 @@ The system MUST provide a guided CSV import workflow with column mapping, previe
 - AND the import summary MUST show: 95 created, 5 duplicates (with chosen action)
 
 #### Scenario: Import progress and error handling
-@e2e exclude requires file fixture
 
 - GIVEN a CSV with 500 rows, 12 of which have validation errors
 - WHEN the import is running
@@ -1265,7 +1260,6 @@ The system MUST support converting KVK prospect discovery results directly into 
 - AND the prospect MUST be removed from the discovery results
 
 #### Scenario: Convert prospect to client with lead
-@e2e exclude V1 prospect feature
 
 - GIVEN a prospect "TechStart B.V." from the discovery results
 - WHEN the user clicks "Create Client + Lead"
