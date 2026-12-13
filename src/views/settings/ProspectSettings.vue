@@ -178,7 +178,7 @@ const MASKED_KEY = '***configured***'
  */
 function settingsRequest(init) {
 	return fetch(
-		generateUrl('/apps/pipelinq/api/prospects/settings'),
+		generateUrl('/apps/pipelinq/api/prospect-settings'),
 		{
 			...init,
 			headers: jsonRequestHeaders(),

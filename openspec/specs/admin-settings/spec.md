@@ -517,13 +517,13 @@ The admin settings MUST include an Ideal Customer Profile (ICP) configuration se
 #### Scenario: Load existing ICP settings
 - GIVEN ICP settings have been previously saved
 - WHEN the ProspectSettings component mounts
-- THEN it MUST fetch settings from `GET /apps/pipelinq/api/prospects/settings`
+- THEN it MUST fetch settings from `GET /apps/pipelinq/api/prospect-settings`
 - AND populate the form with the returned values
 - AND the KVK API Key MUST display as `***configured***` if previously set (never expose the raw key)
 
 #### Scenario: Save ICP settings
 - GIVEN the admin fills in the ICP form and clicks "Save ICP Settings"
-- THEN the form MUST PUT to `/apps/pipelinq/api/prospects/settings` with the payload
+- THEN the form MUST PUT to `/apps/pipelinq/api/prospect-settings` with the payload
 - AND SBI codes and keywords MUST be parsed from comma-separated strings to arrays
 - AND if the KVK API key shows `***configured***`, it MUST be omitted from the payload (do not overwrite with the mask)
 - AND a success NcNoteCard MUST display "ICP settings saved successfully"
@@ -1022,7 +1022,7 @@ Implemented:
 - `src/views/settings/PipelineManager.vue` -- pipeline CRUD: list view with title/default star/schema label/stage count/stage preview, add/edit/delete. Default pipeline protection (cannot delete default), affected items count via OpenRegister queries, first-pipeline auto-default, prevent unsetting default without replacement.
 - `src/views/settings/PipelineForm.vue` -- pipeline edit overlay with: title (required), description, view selector, default toggle, totals label, property mappings (schema slug / column property / totals property), stage management with drag-and-drop (vuedraggable) and up/down buttons, stage fields (name required, probability, color picker, isClosed/isWon switches), validation (title required, at least one stage, at least one non-closed stage, isWon requires isClosed).
 - `src/views/settings/TagManager.vue` -- reusable tag/chip manager with add (inline input), remove (with usage check and confirm), rename (double-click to edit inline), keyboard shortcuts (Enter to save, Escape to cancel).
-- `src/views/settings/ProspectSettings.vue` -- ICP configuration form with 9 fields, fetches/saves via `/api/prospects/settings`, masks KVK API key.
+- `src/views/settings/ProspectSettings.vue` -- ICP configuration form with 9 fields, fetches/saves via `/api/prospect-settings`, masks KVK API key.
 - `src/views/settings/UserSettings.vue` -- per-user notification preferences dialog with 3 toggles (assignments, stage/status changes, notes), saves per-toggle via PUT.
 - `lib/Controller/LeadSourceController.php` / `lib/Controller/RequestChannelController.php` -- CRUD endpoints for lead sources and request channels.
 - `lib/Service/SystemTagService.php` + `lib/Service/SystemTagCrudService.php` -- manages lead sources and request channels as system tags.
