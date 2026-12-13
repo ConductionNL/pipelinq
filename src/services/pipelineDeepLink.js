@@ -4,7 +4,7 @@
  *
  * The pipeline a link names: `/pipeline?pipeline=<id or slug>`.
  *
- * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md
+ * @spec openspec/specs/pipeline/spec.md
  */
 
 /**
@@ -14,7 +14,7 @@
  *
  * @param {string} title The title.
  * @return {string} The slug, empty for an empty title.
- * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+ * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
  */
 export function pipelineSlug(title) {
 	return String(title || '')
@@ -32,7 +32,7 @@ export function pipelineSlug(title) {
  * @param {Array<object>} pipelines The pipelines.
  * @param {string|Array<string>|null|undefined} ref The `pipeline` query value.
  * @return {string|null} The pipeline id, or null when no pipeline matches.
- * @spec openspec/changes/pipeline-deep-link/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
+ * @spec openspec/specs/pipeline/spec.md#requirement-a-link-opens-the-board-on-the-pipeline-it-names-req-pdl-001
  */
 export function findLinkedPipeline(pipelines, ref) {
 	const value = Array.isArray(ref) ? ref[0] : ref
