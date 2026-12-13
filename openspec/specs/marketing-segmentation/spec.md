@@ -208,7 +208,7 @@ the same count and the same members.
 
 #### Scenario: Both paths agree on every seed segment
 
-@e2e exclude a parity property over seed data. Asserted by tests/Unit/Service/SegmentQueryCompilerTest.php (testCompiledAndPhpPathsAgreeOnSeedSegments).
+@e2e exclude a parity property over seed data. Asserted by tests/Unit/Service/SegmentServiceNarrowingTest.php (testCompiledAndPhpPathsAgreeOnSeedSegments).
 - **GIVEN** every segment in the shipped and example seed data
 - **WHEN** each is counted through OpenRegister and through the PHP path
 - **THEN** the counts are equal
