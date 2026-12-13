@@ -1,0 +1,33 @@
+{
+    "$comment": "product-catalog-quoting, Quote-to-order conversion: an accepted quote becomes a request (a ticket of type request) through POST /api/quotes/{id}/request. The request carries the quote reference; the quote carries the request it was converted to, so its page links to it and a second conversion asks first. salesQuote 1.11.0 -> 1.12.0, ticket 1.17.0 -> 1.18.0.",
+    "components": {
+        "schemas": {
+            "salesQuote": {
+                "slug": "salesQuote",
+                "version": "1.12.0",
+                "properties": {
+                    "request": {
+                        "type": "string",
+                        "title": "Request",
+                        "description": "The request this accepted quote was converted to. Set by Convert to request.",
+                        "format": "uuid",
+                        "$ref": "ticket"
+                    }
+                }
+            },
+            "ticket": {
+                "slug": "ticket",
+                "version": "1.18.0",
+                "properties": {
+                    "quote": {
+                        "type": "string",
+                        "title": "Quote",
+                        "description": "The accepted quote this request was made from (Convert to request on the quote).",
+                        "format": "uuid",
+                        "$ref": "salesQuote"
+                    }
+                }
+            }
+        }
+    }
+}

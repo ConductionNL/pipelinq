@@ -281,6 +281,68 @@
 						}
 					},
 					{
+						"id": "convert-to-request",
+						"type": "api-call",
+						"label": "Convert to request",
+						"icon": "TicketOutline",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/request",
+						"successMessage": "Request made from the quote.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "status",
+									"op": "eq",
+									"value": "accepted"
+								},
+								{
+									"field": "request",
+									"op": "empty"
+								}
+							]
+						}
+					},
+					{
+						"id": "open-request",
+						"type": "navigate",
+						"label": "Open the request",
+						"icon": "TicketOutline",
+						"target": "/tickets/@object.request",
+						"visibleWhen": {
+							"field": "request",
+							"op": "notEmpty"
+						}
+					},
+					{
+						"id": "convert-to-request-again",
+						"type": "api-call",
+						"label": "Convert to request",
+						"icon": "TicketOutline",
+						"method": "POST",
+						"url": "/apps/pipelinq/api/quotes/@objectId/request",
+						"payload": {
+							"force": true
+						},
+						"confirm": true,
+						"confirmTitle": "This quote has already been converted",
+						"confirmMessage": "This quote has already been converted. Its request is linked under Request on this page (Open the request). Confirm only to make a second request.",
+						"confirmLabel": "Make another request",
+						"successMessage": "Request made from the quote.",
+						"visibleWhen": {
+							"all": [
+								{
+									"field": "status",
+									"op": "eq",
+									"value": "accepted"
+								},
+								{
+									"field": "request",
+									"op": "notEmpty"
+								}
+							]
+						}
+					},
+					{
 						"id": "copy-lead-products",
 						"type": "api-call",
 						"label": "Copy the lead's products",
@@ -365,7 +427,8 @@
 								"sentAt",
 								"expiresAt",
 								"assignee",
-								"paymentTerm"
+								"paymentTerm",
+								"request"
 							],
 							"overrides": {
 								"assignee": {
@@ -402,6 +465,12 @@
 								"paymentTerm": {
 									"order": 7,
 									"hint": "Printed on the PDF"
+								},
+								"request": {
+									"editable": false,
+									"order": 8,
+									"hint": "Made by Convert to request",
+									"emptyValue": "Not converted"
 								}
 							},
 							"fieldLook": "input"
