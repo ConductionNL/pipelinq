@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use RuntimeException;
  * and the quote itself has none yet; the user takes it ("Copy the lead's
  * products") or leaves it (skips it). Copying twice is refused.
  *
- * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+ * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
  */
 class QuoteLeadLines {
 	/**
@@ -67,7 +67,7 @@ class QuoteLeadLines {
 	 *
 	 * @return string The lead id.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public static function leadOf(array $quote): string {
 		$lead = $quote['lead'] ?? '';
@@ -94,7 +94,7 @@ class QuoteLeadLines {
 	 *
 	 * @return array<string, mixed> The quote line.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public static function quoteLine(array $line, string $quoteId, int $sortOrder): array {
 		$quantity  = self::number(value: ($line['quantity'] ?? 1), fallback: 1.0);
@@ -147,7 +147,7 @@ class QuoteLeadLines {
 	 *
 	 * @return array{available: bool, count: int} The offer.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public function offer(string $quoteId, array $quote): array {
 		$leadId = self::leadOf(quote: $quote);
@@ -174,7 +174,7 @@ class QuoteLeadLines {
 	 * @throws QuoteRefusedException When the offer does not stand (not a draft, no lead, no lead lines, or lines already there).
 	 * @throws RuntimeException      When the register was never imported.
 	 *
-	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-entity-and-lifecycle-enterprise
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-line-items-enterprise
 	 */
 	public function copy(string $quoteId, array $quote): int {
 		if ($this->offer(quoteId: $quoteId, quote: $quote)['available'] === false) {

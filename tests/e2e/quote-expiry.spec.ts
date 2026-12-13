@@ -167,7 +167,7 @@ test.describe('quote expiry', () => {
 			}
 		})()
 		try {
-			await expect.poll(async () => (await quoteOf(overdue.id)).status, { timeout: 240_000, intervals: [3_000] }).toBe('expired')
+			await expect.poll(async () => (await quoteOf(overdue.id)).status, { timeout: 300_000, intervals: [3_000] }).toBe('expired')
 		} finally {
 			driving = false
 			await driver

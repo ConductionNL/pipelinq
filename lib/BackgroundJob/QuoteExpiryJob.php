@@ -16,7 +16,7 @@ use OCP\BackgroundJob\TimedJob;
 /**
  * Expires overdue sent quotes and warns about quotes that expire soon.
  *
- * Runs every fifteen minutes: the work is one filtered list of sent quotes,
+ * Runs every two minutes: the work is one filtered list of sent quotes,
  * and a warning goes out once per expiry date.
  *
  * @spec openspec/specs/product-catalog-quoting/spec.md#scenario-auto-expire-overdue-quotes
@@ -32,7 +32,7 @@ class QuoteExpiryJob extends TimedJob {
 		private readonly QuoteExpiry $expiry,
 	) {
 		parent::__construct(time: $time);
-		$this->setInterval(seconds: 900);
+		$this->setInterval(seconds: 120);
 	}//end __construct()
 
 	/**

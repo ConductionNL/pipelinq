@@ -65,6 +65,8 @@ class QuoteExpiry {
 	 * @param DateTimeImmutable    $today Today (midnight).
 	 *
 	 * @return array{0: string, 1: int} ['expire'|'warn'|'none', days left].
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management
 	 */
 	public static function decide(array $quote, DateTimeImmutable $today): array
 	{
@@ -95,6 +97,8 @@ class QuoteExpiry {
 	 * @param mixed $value The stored value.
 	 *
 	 * @return DateTimeImmutable|null Midnight of that day, or null.
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management
 	 */
 	public static function day(mixed $value): ?DateTimeImmutable
 	{
@@ -116,6 +120,8 @@ class QuoteExpiry {
 	 * @param DateTimeImmutable|null $today Today, for tests.
 	 *
 	 * @return array{expired: int, warned: int}
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-lifecycle-management
 	 */
 	public function run(?DateTimeImmutable $today=null): array
 	{
