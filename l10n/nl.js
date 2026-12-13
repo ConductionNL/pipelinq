@@ -11393,7 +11393,11 @@ OC.L10N.register(
         "Task reassigned.": "Taak opnieuw toegewezen.",
         "Deadline: %s": "Uiterlijk: %s",
         "Result: %s": "Resultaat: %s",
-        "Client: %s": "Klant: %s"
+        "Client: %s": "Klant: %s",
+        "Quote %1$s sent for %2$s": "Offerte %1$s verstuurd voor %2$s",
+        "Quote {title} sent for %1$s": "Offerte {title} verstuurd voor %1$s",
+        "Quote %1$s accepted for %2$s": "Offerte %1$s geaccepteerd voor %2$s",
+        "Quote {title} accepted for %1$s": "Offerte {title} geaccepteerd voor %1$s"
     },
     "nplurals=2; plural=(n != 1);"
 )

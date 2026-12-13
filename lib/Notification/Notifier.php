@@ -56,6 +56,8 @@ class Notifier implements INotifier {
 		'request_status_changed' => 'change',
 		'note_added' => 'change',
 		'lead_won' => 'change',
+		'quote_sent' => 'quote',
+		'quote_accepted' => 'quote',
 		'forecast_snapshot_partial_failure' => 'system',
 		'wip_sync_failed' => 'system',
 		'billing_handoff_failed' => 'system',
@@ -196,6 +198,7 @@ class Notifier implements INotifier {
 			'social' => $this->applySocialSubject(notification: $notification, context: $context),
 			'watch' => $this->applyWatchSubject(notification: $notification, context: $context),
 			'export' => $this->applyExportSubject(notification: $notification, context: $context),
+			'quote' => $this->applyQuoteSubject(notification: $notification, context: $context),
 			default => throw new UnknownNotificationException(),
 		};
 	}//end applyNotificationSubject()
@@ -382,6 +385,28 @@ class Notifier implements INotifier {
 		$notification->setParsedSubject($parsed);
 		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
 	}//end applyChangeSubject()
+
+	/**
+	 * A quote sent or accepted: "Quote {quoteNumber} sent for {leadTitle}".
+	 *
+	 * @param INotification $notification The notification.
+	 * @param array<string, mixed> $context The translator (`l`), the parameters, the title and the rich parameters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/product-catalog-quoting/spec.md#requirement-quote-notifications-and-activity-enterprise
+	 */
+	private function applyQuoteSubject(INotification $notification, array $context): void {
+		['l' => $l, 'params' => $params, 'title' => $title] = $context;
+		$lead = (string)($params['leadTitle'] ?? '');
+		[$parsed, $rich] = match ($notification->getSubject()) {
+			'quote_sent' => [$l->t('Quote %1$s sent for %2$s', [$title, $lead]), $l->t('Quote {title} sent for %1$s', [$lead])],
+			default => [$l->t('Quote %1$s accepted for %2$s', [$title, $lead]), $l->t('Quote {title} accepted for %1$s', [$lead])],
+		};
+
+		$notification->setParsedSubject($parsed);
+		$notification->setRichSubject(subject: $rich, parameters: $context['richParams']);
+	}//end applyQuoteSubject()
 
 	/**
 	 * A background job reporting a failure: forecast snapshots, WIP sync,
