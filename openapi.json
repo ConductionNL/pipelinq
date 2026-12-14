@@ -19822,6 +19822,152 @@
                 }
             }
         },
+        "/quotes/{id}/lead-lines": {
+            "get": {
+                "operationId": "quote-lead-lines-offer",
+                "summary": "GET /api/quotes/{id}/lead-lines: whether the lead's products are on offer for this quote",
+                "description": "GET /api/quotes/{id}/lead-lines: whether a quote made from a lead may take over the lead's product lines, and how many there are. A register that is not set up answers `available: false` with a message instead of an error. Refuses: no user (401), a quote or lead the caller may not read (404). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`{available, count}`, with `message` when the offer cannot be made.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "quote-lead-lines-copy",
+                "summary": "POST /api/quotes/{id}/lead-lines: copy the lead's products onto the quote",
+                "description": "POST /api/quotes/{id}/lead-lines: copy the lead's product lines onto the quote. Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not a draft, has no lead products or already has lines (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`{lines}`: the lines copied onto the quote.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/quotes/{id}/request": {
+            "post": {
+                "operationId": "quote-request-create",
+                "summary": "POST /api/quotes/{id}/request: make a request from an accepted quote",
+                "description": "POST /api/quotes/{id}/request: make a request (a ticket of type request) from an accepted quote. A quote converted before answers 409 with the existing request and its page, unless `force` is true (the user confirmed a duplicate). Refuses, in this order: no user (401), a quote or lead the caller may not read (404), a quote that is not accepted or ordered, or already converted without `force` (409), a register that is not set up (500). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "quote"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The quote id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "force",
+                        "in": "query",
+                        "required": false,
+                        "description": "Make another request although one exists.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "The new request: `{id, title, url}`.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
         "/booking-link": {
             "get": {
                 "operationId": "booking-link-show",

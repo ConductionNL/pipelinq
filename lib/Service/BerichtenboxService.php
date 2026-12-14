@@ -1190,6 +1190,8 @@ class BerichtenboxService implements BerichtenboxServiceInterface {
 	 * @param array $payload Payload.
 	 *
 	 * @return array
+	 *
+	 * @psalm-suppress UnusedReturnValue queueOutboundMessage() returns it to its caller, which may discard it.
 	 */
 	private function saveMessage(array $payload): array {
 		[$register, $schema] = $this->messageConfig();
