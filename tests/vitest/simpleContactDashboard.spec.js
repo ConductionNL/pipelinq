@@ -73,7 +73,11 @@ function propertiesOf(schema) {
 	}
 	return merged
 }
-const SCHEMAS = { ticket: propertiesOf('ticket'), crmTask: propertiesOf('crmTask'), client: propertiesOf('client') }
+const SCHEMAS = {
+	ticket: propertiesOf('ticket'),
+	crmTask: propertiesOf('crmTask'),
+	client: propertiesOf('client'),
+}
 
 /**
  * A source filter as the query a list reads: `{ a: { lt: x } }` is `a[lt]=x`.
@@ -128,7 +132,9 @@ describe('the dashboard', () => {
 		// workspace flag; nothing else about a kept widget may change.
 		const withoutInCall = ({ visibleWhen, ...rest }) => rest
 		for (const widget of before.widgets) {
-			expect(withoutInCall(byId[widget.id]), widget.id).toEqual(withoutInCall(widget))
+			expect(withoutInCall(byId[widget.id]), widget.id).toEqual(
+				withoutInCall(widget),
+			)
 		}
 		expect(simple.widgets).toHaveLength(before.widgets.length + added.length)
 		expect(added).toHaveLength(15)
@@ -187,7 +193,10 @@ describe('the dashboard', () => {
 		// repeats it.
 		expect(simple.showHeader).toBe(true)
 		expect(simple.greeting).toEqual({ label: 'Contact centre' })
-		expect(simple.descriptionSource).toEqual({ url: '/apps/pipelinq/api/kcc-werkplek/state', path: 'availabilityLine' })
+		expect(simple.descriptionSource).toEqual({
+			url: '/apps/pipelinq/api/kcc-werkplek/state',
+			path: 'availabilityLine',
+		})
 		expect(simple.actionsPlacement).toBe('start')
 		expect(page(builtSimple, 'KccWerkplek').title).toBe('My customer contact')
 		expect(byId['simple-greeting']).toBeUndefined()
@@ -236,7 +245,10 @@ describe('the dashboard', () => {
 			card.actions.filter((action) => action.primary === true),
 		).toHaveLength(1)
 		expect(card.actions[0].primary).toBe(true)
-		expect(card.actions[0].route).toEqual({ name: 'TicketDetail', params: { id: '@subject.id' } })
+		expect(card.actions[0].route).toEqual({
+			name: 'TicketDetail',
+			params: { id: '@subject.id' },
+		})
 	})
 
 	it('shows the type of a waiting ticket as a pill with the labels the ticket page uses', () => {
@@ -336,18 +348,33 @@ describe('the dashboard', () => {
 
 	it('words the first ticket as the board does: who asks about what, and through which channel', async () => {
 		const card = byId['simple-first-today'].content
-		expect(card.title).toBe('Question from {subject.clientName} about {subject.title}')
+		expect(card.title).toBe(
+			'Question from {subject.clientName} about {subject.title}',
+		)
 		expect(card.fallbackTitle).toBe('{subject.title}')
-		expect(card.reason).toBe('Via {subject.channel|enumWord} · waiting {subject.waitingDays} days for an answer.')
-		expect(nl[card.title]).toBe('Vraag van {subject.clientName} over {subject.title}')
-		const { CELL_FORMATTERS } = await import('../../src/services/cellFormatters.js')
-		expect(CELL_FORMATTERS.enumWord('phone').toLowerCase()).toBe(CELL_FORMATTERS.enumWord('phone'))
+		expect(card.reason).toBe(
+			'Via {subject.channel|enumWord} · waiting {subject.waitingDays} days for an answer.',
+		)
+		expect(nl[card.title]).toBe(
+			'Vraag van {subject.clientName} over {subject.title}',
+		)
+		const { CELL_FORMATTERS } =
+			await import('../../src/services/cellFormatters.js')
+		expect(CELL_FORMATTERS.enumWord('phone').toLowerCase()).toBe(
+			CELL_FORMATTERS.enumWord('phone'),
+		)
 		expect(CELL_FORMATTERS.enumWord('')).toBe('')
 	})
 
 	it('marks each latest contact with the small board dot and offers the example client', () => {
-		expect(byId['simple-latest-contact'].content.dot).toEqual({ color: 'var(--color-primary-element)', size: 10 })
-		expect(byId['simple-client-in-focus'].content.link).toEqual({ label: 'See an example', value: '@config.example_client?' })
+		expect(byId['simple-latest-contact'].content.dot).toEqual({
+			color: 'var(--color-primary-element)',
+			size: 10,
+		})
+		expect(byId['simple-client-in-focus'].content.link).toEqual({
+			label: 'See an example',
+			value: '@config.example_client?',
+		})
 	})
 
 	it('opens with no client in focus, so the search is empty and the client cards ask for one', () => {
@@ -425,26 +452,38 @@ describe('the attention card asks a question OpenRegister can answer', () => {
 	})
 
 	it.each([
-		[{ found: true, id: 'T1', title: 'Afvalpas werkt niet bij de container', clientName: 'M. de Graaf', waitingDays: 3 }, true],
+		[
+			{
+				found: true,
+				id: 'T1',
+				title: 'Afvalpas werkt niet bij de container',
+				clientName: 'M. de Graaf',
+				waitingDays: 3,
+			},
+			true,
+		],
 		[{ found: false }, false],
-	])('names the first ticket the endpoint answers (%o): %s', async (answer, met) => {
-		const asked = []
-		vi.stubGlobal(
-			'fetch',
-			vi.fn(async (url) => {
-				asked.push(String(url))
-				return { ok: true, status: 200, json: async () => answer }
-			}),
-		)
-		const cond = card().visibleWhen
-		const sink = {}
-		// The library's own reader and comparison, as the dashboard runs them.
-		const actual = await readVisibleWhenValue(cond, {}, sink)
-		expect(compareVisibleWhen(actual, cond.op, cond.value, {})).toBe(met)
-		expect(asked).toHaveLength(1)
-		expect(asked[0]).toContain('/apps/pipelinq/api/worklist/first')
-		expect(sink.row).toEqual(answer)
-	})
+	])(
+		'names the first ticket the endpoint answers (%o): %s',
+		async (answer, met) => {
+			const asked = []
+			vi.stubGlobal(
+				'fetch',
+				vi.fn(async (url) => {
+					asked.push(String(url))
+					return { ok: true, status: 200, json: async () => answer }
+				}),
+			)
+			const cond = card().visibleWhen
+			const sink = {}
+			// The library's own reader and comparison, as the dashboard runs them.
+			const actual = await readVisibleWhenValue(cond, {}, sink)
+			expect(compareVisibleWhen(actual, cond.op, cond.value, {})).toBe(met)
+			expect(asked).toHaveLength(1)
+			expect(asked[0]).toContain('/apps/pipelinq/api/worklist/first')
+			expect(sink.row).toEqual(answer)
+		},
+	)
 
 	it('shows dates in the lists as dates, not as stored text', () => {
 		const widgets = page(builtSimple, 'KccWerkplek').config.widgets.filter(
@@ -454,7 +493,9 @@ describe('the attention card asks a question OpenRegister can answer', () => {
 		let dates = 0
 		for (const widget of widgets) {
 			const text = JSON.stringify(widget.content)
-			for (const [, field, format] of text.matchAll(/\{([\w.]+)(?:\|(\w+))?\}/g)) {
+			for (const [, field, format] of text.matchAll(
+				/\{([\w.]+)(?:\|(\w+))?\}/g,
+			)) {
 				const property = SCHEMAS[widget.content.schema][field]
 				if (property?.format === 'date-time') {
 					dates += 1
@@ -468,12 +509,17 @@ describe('the attention card asks a question OpenRegister can answer', () => {
 
 describe('the board PqDashboard', () => {
 	const simple = page(builtSimple, 'KccWerkplek').config
-	const byId = Object.fromEntries(simple.widgets.map((widget) => [widget.id, widget]))
+	const byId = Object.fromEntries(
+		simple.widgets.map((widget) => [widget.id, widget]),
+	)
 
-	it('draws the side column at the board\'s 320 pixels beside the main column', () => {
+	it("draws the side column at the board's 320 pixels beside the main column", () => {
 		expect(simple.gridSideColumn).toEqual({ width: 320 })
 		for (const id of ['simple-callback-list', 'simple-latest-contact']) {
-			expect(simple.layout.find((entry) => entry.widgetId === id).gridX, id).toBe(8)
+			expect(
+				simple.layout.find((entry) => entry.widgetId === id).gridX,
+				id,
+			).toBe(8)
 		}
 	})
 
@@ -495,18 +541,27 @@ describe('the board PqDashboard', () => {
 		expect(simple.gridMargin).toBe(10)
 	})
 
-	it('writes the availability button at the header buttons\' 14px', () => {
-		const style = read('src', 'components', 'werkplek', 'WerkplekAgentStatus.vue').split('<style')[1]
+	it("writes the availability button at the header buttons' 14px", () => {
+		const style = read(
+			'src',
+			'components',
+			'werkplek',
+			'WerkplekAgentStatus.vue',
+		).split('<style')[1]
 		const toggle = style.match(/\.werkplek-agent-status__toggle \{([^}]*)\}/)[1]
 		expect(toggle).toMatch(/font-size: 14px;/)
 	})
 
-	it('draws the log form\'s summary three rows high', () => {
+	it("draws the log form's summary three rows high", () => {
 		expect(byId.interaction.content.summaryRows).toBe(3)
 	})
 
 	it('rules above the first row of every list, as under the card title', () => {
-		for (const id of ['simple-waiting-list', 'simple-callback-list', 'simple-latest-contact']) {
+		for (const id of [
+			'simple-waiting-list',
+			'simple-callback-list',
+			'simple-latest-contact',
+		]) {
 			expect(byId[id].content.ruleAbove, id).toBe(true)
 		}
 	})
@@ -526,13 +581,26 @@ describe('the board PqDashboard', () => {
 
 	it('names every channel the seeded contact moments use', () => {
 		const labels = byId['simple-per-channel'].content.labels
-		for (const channel of ['telefoon', 'phone', 'email', 'balie', 'web', 'portal', 'chat', 'brief', 'sms', 'whatsapp']) {
+		for (const channel of [
+			'telefoon',
+			'phone',
+			'email',
+			'balie',
+			'web',
+			'portal',
+			'chat',
+			'brief',
+			'sms',
+			'whatsapp',
+		]) {
 			expect(labels[channel], channel).toBeTruthy()
 		}
 	})
 
 	it('names the client search for what it does', () => {
-		expect(byId['simple-client-in-focus'].content.objectSource.ariaLabel).toBe('Client search')
+		expect(byId['simple-client-in-focus'].content.objectSource.ariaLabel).toBe(
+			'Client search',
+		)
 	})
 })
 
@@ -549,9 +617,11 @@ describe('the tickets list', () => {
 			// dashboard number that links here counts it. Every other view is
 			// untouched.
 			const changed = {
-				'All': { default: true, filter: { 'ticketType[ne]': 'interaction' } },
+				All: { default: true, filter: { 'ticketType[ne]': 'interaction' } },
 				'All open': { default: false },
-				'Waiting for customer': { filter: { assignee: '@me', status: 'awaiting_customer' } },
+				'Waiting for customer': {
+					filter: { assignee: '@me', status: 'awaiting_customer' },
+				},
 			}
 			const expected = { ...old, ...(changed[old.label] || {}) }
 			expect(view(old.label), old.label).toEqual({
@@ -677,21 +747,60 @@ describe('the words', () => {
 
 describe('the werkplek in a call (board PqWorkspaceCustomer)', () => {
 	const page = () => simpleFile.pages.find((item) => item.id === 'KccWerkplek')
-	const who = () => page().configAppend.widgets.find((widget) => widget.id === 'simple-call-who')
+	const who = () =>
+		page().configAppend.widgets.find((widget) => widget.id === 'simple-call-who')
 
 	it('names the caller in the title while the call is on', () => {
-		expect(page().config.titleWhen).toEqual([{ when: { workspace: 'callActive', op: 'eq', value: true }, title: 'Call with {workspace.selectedClientName}' }])
+		expect(page().config.titleWhen).toEqual([
+			{
+				when: { workspace: 'callActive', op: 'eq', value: true },
+				title: 'Call with {workspace.selectedClientName}',
+			},
+		])
 	})
 
 	it('says who is calling: the customer in the call, what was checked, the source, preference and language', () => {
 		expect(who().type).toBe('facts')
-		expect(who().visibleWhen).toEqual({ workspace: 'callActive', op: 'eq', value: true })
-		expect(who().content.source).toEqual({ register: 'pipelinq', schema: 'client', id: '@workspace.selectedClient' })
-		expect(who().content.fields.map((field) => field.path || field.as || field.label)).toEqual(['name', 'line', 'identityCheck', 'Source', 'source', 'preferredChannel', 'language'])
+		expect(who().visibleWhen).toEqual({
+			workspace: 'callActive',
+			op: 'eq',
+			value: true,
+		})
+		expect(who().content.source).toEqual({
+			register: 'pipelinq',
+			schema: 'client',
+			id: '@workspace.selectedClient',
+		})
+		expect(
+			who().content.fields.map(
+				(field) => field.path || field.as || field.label,
+			),
+		).toEqual([
+			'name',
+			'line',
+			'identityCheck',
+			'Source',
+			'source',
+			'preferredChannel',
+			'language',
+		])
 		// "Bron: BRP, opgezocht 10:24, vastgelegd"; the client's own source stays as "Aangemeld via".
-		expect(who().content.fields.find((field) => field.label === 'Source').template).toBe('{identityVerifiedVia}, looked up {identityVerifiedAt:today-time}, recorded')
+		expect(
+			who().content.fields.find((field) => field.label === 'Source').template,
+		).toBe(
+			'{identityVerifiedVia}, looked up {identityVerifiedAt:today-time}, recorded',
+		)
 		// "Opzoeken in de BRP" verifies the identity of the customer in the call.
-		expect(who().content.actions).toEqual([{ type: 'open-modal', target: 'BrpClientCheckDialog', label: 'Look up in the BRP', props: { clientId: '@source.id' }, variant: 'tonal', icon: 'CardAccountDetailsOutline' }])
+		expect(who().content.actions).toEqual([
+			{
+				type: 'open-modal',
+				target: 'BrpClientCheckDialog',
+				label: 'Look up in the BRP',
+				props: { clientId: '@source.id' },
+				variant: 'tonal',
+				icon: 'CardAccountDetailsOutline',
+			},
+		])
 	})
 })
 

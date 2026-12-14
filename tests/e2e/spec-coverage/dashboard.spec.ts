@@ -272,7 +272,10 @@ test('dashboard shows no-requests empty state', async ({ page }) => {
 	// Inside the app content: page-wide, the "0" matched the first hidden
 	// header notification ("10 minutes ago") whenever the user had one.
 	await expect(
-		page.locator('#content-vue').getByText(/No requests yet|No items found|0/).first(),
+		page
+			.locator('#content-vue')
+			.getByText(/No requests yet|No items found|0/)
+			.first(),
 	).toBeVisible({ timeout: 15000 })
 })
 
@@ -311,7 +314,9 @@ test('dashboard client overview links to all clients', async ({ page }) => {
 	await gotoOperational(page)
 	const overview = page.getByRole('group', { name: 'client-overview' })
 	await expect(overview).toBeVisible({ timeout: 15000 })
-	await expect(overview.getByText('View all clients').first()).toBeVisible({ timeout: 15000 })
+	await expect(overview.getByText('View all clients').first()).toBeVisible({
+		timeout: 15000,
+	})
 })
 
 // @e2e openspec/specs/dashboard/spec.md#interactive-element-accessibility
@@ -593,7 +598,10 @@ test.describe('Navi widget', () => {
 
 		// The widget's manifest title is the chrome the grid paints around it.
 		await expect(
-			page.locator('#content-vue').getByText(/^(Ask Navi|Vraag het Navi)$/).first(),
+			page
+				.locator('#content-vue')
+				.getByText(/^(Ask Navi|Vraag het Navi)$/)
+				.first(),
 		).toBeVisible({ timeout: 20000 })
 	})
 
@@ -725,7 +733,9 @@ test('Analytics: the cross-module KPIs are fetched from /api/analytics/overview 
 	await expect(content.getByText('Lead conversion').first()).toBeVisible({
 		timeout: 20000,
 	})
-	await expect(content.getByText('Average request turnaround').first()).toBeVisible()
+	await expect(
+		content.getByText('Average request turnaround').first(),
+	).toBeVisible()
 	await expect(content.getByRole('region', { name: 'Contacts' })).toBeVisible()
 
 	// POPULATED, not merely labelled: CnStatWidget swaps the value for
@@ -981,9 +991,9 @@ test('Report Export: the card shows one line and a CSV and a PDF button', async 
 	await openOperationalInteractive(page)
 	const panel = await reportExportPanel(page)
 
-	await expect(
-		panel.locator('.report-export__text'),
-	).toHaveText(/Export these figures for the chosen period\.|Exporteer deze cijfers voor de gekozen periode\./)
+	await expect(panel.locator('.report-export__text')).toHaveText(
+		/Export these figures for the chosen period\.|Exporteer deze cijfers voor de gekozen periode\./,
+	)
 	const buttons = panel.locator('.report-export__buttons').getByRole('button')
 	await expect(buttons).toHaveCount(2)
 	await expect(buttons.nth(0)).toHaveText(/CSV/)
@@ -1000,7 +1010,9 @@ test('Report Export: CSV downloads the overview figures for the chosen period', 
 	const panel = await reportExportPanel(page)
 
 	const overview = page.waitForResponse(
-		(res) => res.url().includes('/apps/pipelinq/api/analytics/overview') && res.request().method() === 'GET',
+		(res) =>
+			res.url().includes('/apps/pipelinq/api/analytics/overview')
+			&& res.request().method() === 'GET',
 	)
 	const [download] = await Promise.all([
 		page.waitForEvent('download', { timeout: 20000 }),
@@ -1029,13 +1041,19 @@ test('Report Export: PDF opens the browser print dialog', async ({ page }) => {
 	const panel = await reportExportPanel(page)
 
 	await page.evaluate(() => {
-		const w = window as unknown as { __printed: number, print: () => void }
+		const w = window as unknown as { __printed: number; print: () => void }
 		w.__printed = 0
-		w.print = () => { w.__printed += 1 }
+		w.print = () => {
+			w.__printed += 1
+		}
 	})
 	await panel.getByRole('button', { name: /PDF/ }).click()
 	await expect
-		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.poll(() =>
+			page.evaluate(
+				() => (window as unknown as { __printed: number }).__printed,
+			),
+		)
 		.toBe(1)
 	// The export is the browser's own: no export route of the app is called.
 	expect(
@@ -1085,9 +1103,11 @@ test('Report Export: both exports are reached and used from the keyboard', async
 	const pdf = panel.getByRole('button', { name: /PDF/ })
 
 	await page.evaluate(() => {
-		const w = window as unknown as { __printed: number, print: () => void }
+		const w = window as unknown as { __printed: number; print: () => void }
 		w.__printed = 0
-		w.print = () => { w.__printed += 1 }
+		w.print = () => {
+			w.__printed += 1
+		}
 	})
 
 	// Tab goes from CSV to PDF and on out of the card: focus is not trapped.
@@ -1109,7 +1129,11 @@ test('Report Export: both exports are reached and used from the keyboard', async
 	await pdf.focus()
 	await page.keyboard.press('Space')
 	await expect
-		.poll(() => page.evaluate(() => (window as unknown as { __printed: number }).__printed))
+		.poll(() =>
+			page.evaluate(
+				() => (window as unknown as { __printed: number }).__printed,
+			),
+		)
 		.toBe(1)
 })
 

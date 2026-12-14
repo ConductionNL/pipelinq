@@ -11,7 +11,10 @@
   - ContactRelationships.vue.
   -->
 <template>
-	<CnDialog width="confirm" :name="t('pipelinq', 'Remove relationship')" @closing="$emit('close')">
+	<CnDialog
+		width="confirm"
+		:name="t('pipelinq', 'Remove relationship')"
+		@closing="$emit('close')">
 		<p>
 			{{
 				t('pipelinq', 'Remove the relationship between {from} and {to}?', {

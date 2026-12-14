@@ -11,7 +11,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const layout = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
 
 /**
  * Every object in a JSON tree with this id.

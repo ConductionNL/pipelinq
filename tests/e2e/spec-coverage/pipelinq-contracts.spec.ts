@@ -74,10 +74,18 @@ async function api(
  *
  * @return The created id.
  */
-async function create(page: Page, schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	page: Page,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await api(page, 'POST', `${OBJECTS}/${schema}`, data)
-	expect(res.status, `create ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(300)
-	const id = (res.body.id ?? (res.body['@self'] as Record<string, unknown> | undefined)?.id) as string
+	expect(
+		res.status,
+		`create ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(300)
+	const id = (res.body.id
+		?? (res.body['@self'] as Record<string, unknown> | undefined)?.id) as string
 	expect(id, `create ${schema} returned no id`).toBeTruthy()
 	return id
 }
@@ -90,7 +98,10 @@ async function create(page: Page, schema: string, data: Record<string, unknown>)
  *
  * @return The contact and contract ids.
  */
-async function seedContract(page: Page, number: string): Promise<{ contactId: string; contractId: string }> {
+async function seedContract(
+	page: Page,
+	number: string,
+): Promise<{ contactId: string; contractId: string }> {
 	const clientId = await create(page, 'client', {
 		name: `E2E Sportcentrum ${STAMP}`,
 		type: 'organization',
@@ -113,7 +124,9 @@ async function seedContract(page: Page, number: string): Promise<{ contactId: st
 	return { contactId, contractId }
 }
 
-test('pipelinq-contracts: the contact page lists the contract made with that person', async ({ page }) => {
+test('pipelinq-contracts: the contact page lists the contract made with that person', async ({
+	page,
+}) => {
 	await openApp(page)
 	const number = `E2E-${STAMP}-1`
 	const { contactId, contractId } = await seedContract(page, number)
@@ -125,7 +138,9 @@ test('pipelinq-contracts: the contact page lists the contract made with that per
 	await expect(page).toHaveURL(new RegExp(contractId), { timeout: 15000 })
 })
 
-test('pipelinq-contracts: a contract without a renewal outcome can be changed', async ({ page }) => {
+test('pipelinq-contracts: a contract without a renewal outcome can be changed', async ({
+	page,
+}) => {
 	await openApp(page)
 	const { contractId } = await seedContract(page, `E2E-${STAMP}-2`)
 
@@ -133,10 +148,17 @@ test('pipelinq-contracts: a contract without a renewal outcome can be changed', 
 	expect(stored.status).toBe(200)
 	expect([null, undefined, '']).toContain(stored.body.renewalLeadOutcome)
 
-	const changed = await api(page, 'PATCH', `${OBJECTS}/salesContract/${contractId}`, {
-		title: `E2E Onderhoud sportvelden ${STAMP} (gewijzigd)`,
-	})
-	expect(changed.status, JSON.stringify(changed.body).slice(0, 300)).toBeLessThan(300)
+	const changed = await api(
+		page,
+		'PATCH',
+		`${OBJECTS}/salesContract/${contractId}`,
+		{
+			title: `E2E Onderhoud sportvelden ${STAMP} (gewijzigd)`,
+		},
+	)
+	expect(changed.status, JSON.stringify(changed.body).slice(0, 300)).toBeLessThan(
+		300,
+	)
 
 	const reread = await api(page, 'GET', `${OBJECTS}/salesContract/${contractId}`)
 	expect(reread.body.title).toBe(`E2E Onderhoud sportvelden ${STAMP} (gewijzigd)`)

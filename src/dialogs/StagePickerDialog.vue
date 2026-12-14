@@ -9,7 +9,10 @@
   - inside its parent (ADR-004); it was extracted out of PipelineCard.vue.
   -->
 <template>
-	<CnDialog width="form" :name="t('pipelinq', 'Move to stage')" @closing="$emit('close')">
+	<CnDialog
+		width="form"
+		:name="t('pipelinq', 'Move to stage')"
+		@closing="$emit('close')">
 		<div class="dialog-list">
 			<NcButton
 				v-for="stage in stages"

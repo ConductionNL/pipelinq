@@ -11,9 +11,25 @@ const store = vi.hoisted(() => ({ fetchObject: vi.fn(), saveObject: vi.fn() }))
 const http = vi.hoisted(() => ({ post: vi.fn(), get: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (match, key) => vars[key]) }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextArea: {}, NcTextField: {} }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, vars = {}) =>
+		path.replace(/\{(\w+)\}/g, (match, key) => vars[key]),
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextArea: {},
+	NcTextField: {},
+}))
 vi.mock('../../src/components/SavedReplyPicker.vue', () => ({ default: {} }))
 vi.mock('../../src/modals/SendMessageModal.vue', () => ({ default: {} }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
@@ -24,7 +40,9 @@ let conversation
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	reply = (await import('../../src/components/CustomerReplySection.vue')).default
-	conversation = (await import('../../src/views/messaging/MessagingConversationSection.vue')).default
+	conversation = (
+		await import('../../src/views/messaging/MessagingConversationSection.vue')
+	).default
 }, 60000)
 
 beforeEach(() => {
@@ -56,17 +74,33 @@ describe('CustomerReplySection.save', () => {
 
 	it('saves the answer, waiting for the customer when asked', async () => {
 		store.fetchObject.mockResolvedValue({ id: 'x', status: 'open', title: 'T' })
-		store.saveObject.mockImplementation(async (type, next) => ({ ...next, saved: true }))
+		store.saveObject.mockImplementation(async (type, next) => ({
+			...next,
+			saved: true,
+		}))
 		const c = ctx({})
 		const pending = reply.methods.save.call(c, true)
 		expect(c.busy).toBe(true)
 		expect(c.notice).toBe('')
 		await pending
-		expect(c.answersAfter).toHaveBeenCalledWith({ id: 'x', status: 'open', title: 'T' }, 'Hello')
-		expect(store.saveObject).toHaveBeenCalledWith('ticket', { id: 't1', status: 'awaiting_customer', title: 'T', customerMessage: 'Hello', portalAnswers: ['answers'] })
+		expect(c.answersAfter).toHaveBeenCalledWith(
+			{ id: 'x', status: 'open', title: 'T' },
+			'Hello',
+		)
+		expect(store.saveObject).toHaveBeenCalledWith('ticket', {
+			id: 't1',
+			status: 'awaiting_customer',
+			title: 'T',
+			customerMessage: 'Hello',
+			portalAnswers: ['answers'],
+		})
 		expect(c.ticket.saved).toBe(true)
 		expect(c.$emit).toHaveBeenCalledWith('saved', c.ticket)
-		expect(c).toMatchObject({ notice: 'The answer is saved. The customer can read it on the portal.', noticeType: 'success', busy: false })
+		expect(c).toMatchObject({
+			notice: 'The answer is saved. The customer can read it on the portal.',
+			noticeType: 'success',
+			busy: false,
+		})
 		const keep = ctx({})
 		await reply.methods.save.call(keep, false)
 		expect(store.saveObject.mock.calls[1][1].status).toBe('open')
@@ -76,7 +110,11 @@ describe('CustomerReplySection.save', () => {
 		store.fetchObject.mockResolvedValue(null)
 		const c = ctx({})
 		await reply.methods.save.call(c, false)
-		expect(c).toMatchObject({ notice: 'Could not save the answer.', noticeType: 'error', busy: false })
+		expect(c).toMatchObject({
+			notice: 'Could not save the answer.',
+			noticeType: 'error',
+			busy: false,
+		})
 		expect(store.saveObject).not.toHaveBeenCalled()
 		store.fetchObject.mockResolvedValue({ id: 't1' })
 		store.saveObject.mockResolvedValue(null)
@@ -120,13 +158,17 @@ describe('MessagingConversationSection.resend', () => {
 		expect(c.resending).toBe('m1')
 		expect(c.resendErrors).toEqual({ other: 'kept', m1: '' })
 		await pending
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/messaging/messages/m1/resend')
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/messaging/messages/m1/resend',
+		)
 		expect(c.onSent).toHaveBeenCalled()
 		expect(c.resending).toBe('')
 	})
 
 	it('opens the WhatsApp composer when a template is required', async () => {
-		http.post.mockRejectedValue({ response: { data: { status: 'template-required' } } })
+		http.post.mockRejectedValue({
+			response: { data: { status: 'template-required' } },
+		})
 		const c = ctx({})
 		await conversation.methods.resend.call(c, { id: 'm1' })
 		expect(c).toMatchObject({ composerChannel: 'whatsapp', showComposer: true })
@@ -146,7 +188,9 @@ describe('MessagingConversationSection.resend', () => {
 			expect(c.onSent).not.toHaveBeenCalled()
 		}
 		http.post.mockClear()
-		await conversation.methods.resend.call(ctx({ resending: 'm9' }), { id: 'm1' })
+		await conversation.methods.resend.call(ctx({ resending: 'm9' }), {
+			id: 'm1',
+		})
 		expect(http.post).not.toHaveBeenCalled()
 	})
 })

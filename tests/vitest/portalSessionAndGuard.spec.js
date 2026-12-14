@@ -30,9 +30,12 @@ for (const view of [
 	vi.doMock(view, () => ({ default: { name: view } }))
 }
 
-const { clearToken, getToken, portalApi, setToken } = await import('../../src/portal/portalApi.js')
-const { installPortalGuard, isAuthenticated } = await import('../../src/portal/portalRoutes.js')
-const { default: PortalSessionWarning } = await import('../../src/portal/components/PortalSessionWarning.vue')
+const { clearToken, getToken, portalApi, setToken } =
+	await import('../../src/portal/portalApi.js')
+const { installPortalGuard, isAuthenticated } =
+	await import('../../src/portal/portalRoutes.js')
+const { default: PortalSessionWarning } =
+	await import('../../src/portal/components/PortalSessionWarning.vue')
 
 const NOW = Date.parse('2026-11-13T10:00:00Z')
 
@@ -72,7 +75,11 @@ describe('portal route guard', () => {
 
 	it('lets public routes through, and sends everyone else without a session to the login page', () => {
 		let guard
-		installPortalGuard({ beforeEach: (fn) => { guard = fn } })
+		installPortalGuard({
+			beforeEach: (fn) => {
+				guard = fn
+			},
+		})
 		const next = vi.fn()
 
 		guard({ meta: { public: true } }, {}, next)
@@ -94,7 +101,13 @@ describe('portal session warning', () => {
 	function mountWarning(path = '/dashboard') {
 		const router = { currentRoute: { value: { path } }, push: vi.fn() }
 		const wrapper = mount(PortalSessionWarning, {
-			global: { mocks: { $router: router, t: (app, text, vars = {}) => text.replace('{seconds}', vars.seconds) } },
+			global: {
+				mocks: {
+					$router: router,
+					t: (app, text, vars = {}) =>
+						text.replace('{seconds}', vars.seconds),
+				},
+			},
 		})
 		return { wrapper, router }
 	}
@@ -108,7 +121,9 @@ describe('portal session warning', () => {
 
 		vi.setSystemTime(NOW + 75 * 1000)
 		await vi.advanceTimersByTimeAsync(1000)
-		expect(wrapper.find('[role="alert"]').text()).toContain('Your session expires in 44 seconds.')
+		expect(wrapper.find('[role="alert"]').text()).toContain(
+			'Your session expires in 44 seconds.',
+		)
 	})
 
 	it('hides without a session', async () => {
@@ -142,7 +157,9 @@ describe('portal session warning', () => {
 
 	it('extends the session with the new expiry and hides', async () => {
 		sessionFor(30)
-		vi.spyOn(portalApi, 'extendSession').mockResolvedValue({ expiresAt: new Date(NOW + 3600 * 1000).toISOString() })
+		vi.spyOn(portalApi, 'extendSession').mockResolvedValue({
+			expiresAt: new Date(NOW + 3600 * 1000).toISOString(),
+		})
 		const { wrapper } = mountWarning()
 		await vi.advanceTimersByTimeAsync(1000)
 
@@ -151,7 +168,9 @@ describe('portal session warning', () => {
 
 		expect(getToken()).toBe('tok-1')
 		expect(wrapper.vm.visible).toBe(false)
-		expect(window.sessionStorage.getItem('pipelinq-portal-expires')).toBe(new Date(NOW + 3600 * 1000).toISOString())
+		expect(window.sessionStorage.getItem('pipelinq-portal-expires')).toBe(
+			new Date(NOW + 3600 * 1000).toISOString(),
+		)
 	})
 
 	it('ends the session when it cannot be extended', async () => {
@@ -167,7 +186,9 @@ describe('portal session warning', () => {
 
 	it('logs out, even when the server call fails', async () => {
 		sessionFor(30)
-		const logout = vi.spyOn(portalApi, 'logout').mockRejectedValue(new Error('offline'))
+		const logout = vi
+			.spyOn(portalApi, 'logout')
+			.mockRejectedValue(new Error('offline'))
 		const { wrapper, router } = mountWarning()
 		await vi.advanceTimersByTimeAsync(1000)
 

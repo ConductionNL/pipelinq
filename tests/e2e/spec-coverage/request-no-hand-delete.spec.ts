@@ -24,7 +24,12 @@ const title = `Verzoek nd${Date.now().toString(36)}`
 let id = ''
 
 /** One JSON call issued from inside the logged-in page. */
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<{ status: number; json: any; text: string }> {
+async function api(
+	page: Page,
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ status: number; json: any; text: string }> {
 	return await page.evaluate(
 		async ({ method, path, body }) => {
 			const res = await fetch(path, {
@@ -52,7 +57,12 @@ async function api(page: Page, method: string, path: string, body?: unknown): Pr
 test.beforeAll(async ({ browser }) => {
 	const page = await browser.newPage()
 	await openApp(page)
-	const res = await api(page, 'POST', `${OR}/ticket`, { title, ticketType: 'request', priority: 'normal', channel: 'email' })
+	const res = await api(page, 'POST', `${OR}/ticket`, {
+		title,
+		ticketType: 'request',
+		priority: 'normal',
+		channel: 'email',
+	})
 	expect(res.status, res.text).toBeLessThan(300)
 	id = String(res.json?.id || res.json?.['@self']?.id || res.json?.uuid)
 	await page.close()
@@ -60,7 +70,9 @@ test.beforeAll(async ({ browser }) => {
 
 /** Narrow the list to the run's request with the search field. */
 async function findOwnRow(page: Page): Promise<void> {
-	const field = page.locator('#content-vue input.cn-actions-bar__search-input').first()
+	const field = page
+		.locator('#content-vue input.cn-actions-bar__search-input')
+		.first()
 	await expect(field).toBeVisible({ timeout: 30_000 })
 	await field.fill(title)
 	const rows = page.locator('#content-vue tbody tr').filter({ hasText: title })
@@ -81,18 +93,26 @@ async function expectNoRowDelete(page: Page): Promise<void> {
 async function expectNoMassDelete(page: Page): Promise<void> {
 	const row = page.locator('#content-vue tbody tr').filter({ hasText: title })
 	await row.locator('input[type="checkbox"]').first().check({ force: true })
-	await expect(page.locator('#content-vue')).toContainText(/1 selected/i, { timeout: 15_000 })
+	await expect(page.locator('#content-vue')).toContainText(/1 selected/i, {
+		timeout: 15_000,
+	})
 	await expect(page.getByText('Delete selected', { exact: true })).toHaveCount(0)
-	const toggle = page.locator('#content-vue [data-testid="cn-actions"] button').first()
+	const toggle = page
+		.locator('#content-vue [data-testid="cn-actions"] button')
+		.first()
 	if (await toggle.isVisible()) {
 		await toggle.click()
-		await expect(page.getByRole('menuitem').first()).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByRole('menuitem').first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(page.getByRole('menuitem', { name: /Delete/ })).toHaveCount(0)
 		await page.keyboard.press('Escape')
 	}
 }
 
-test('the tickets list offers no Delete on a request, single or mass', async ({ page }) => {
+test('the tickets list offers no Delete on a request, single or mass', async ({
+	page,
+}) => {
 	test.setTimeout(120_000)
 	await openApp(page)
 	await navClick(page, 'All tickets', /\/tickets/)

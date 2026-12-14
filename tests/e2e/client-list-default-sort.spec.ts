@@ -31,11 +31,31 @@ const made: string[] = []
 
 test.describe('the client list as it opens', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
 		// Made in reverse order, and named so they sort to the top of the list.
-		for (const name of ['AAA Zuiderpark', 'AAA Molenwijk', 'AAA Buurtvereniging Oost']) {
-			const response = await api.post(`${OR}/client`, { data: { name: `${name} ${RUN}`, type: 'organization', contactsUid: `e2e-sort-${RUN}-${made.length}` } })
-			expect(response.ok(), `creating ${name}: ${response.status()}`).toBeTruthy()
+		for (const name of [
+			'AAA Zuiderpark',
+			'AAA Molenwijk',
+			'AAA Buurtvereniging Oost',
+		]) {
+			const response = await api.post(`${OR}/client`, {
+				data: {
+					name: `${name} ${RUN}`,
+					type: 'organization',
+					contactsUid: `e2e-sort-${RUN}-${made.length}`,
+				},
+			})
+			expect(
+				response.ok(),
+				`creating ${name}: ${response.status()}`,
+			).toBeTruthy()
 			made.push(String((await response.json()).id))
 		}
 	})
@@ -47,28 +67,51 @@ test.describe('the client list as it opens', () => {
 		await api.dispose()
 	})
 
-	test('the rows run alphabetically by name and the Name column head shows as sorted', async ({ page }) => {
+	test('the rows run alphabetically by name and the Name column head shows as sorted', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await gotoAppRoute(page, '/clients')
 		const rows = page.locator('#content-vue table tbody tr')
 		await expect(rows.first()).toBeVisible({ timeout: 60_000 })
 
-		const header = page.locator('#content-vue').getByRole('columnheader', { name: /^Name/ }).first()
+		const header = page
+			.locator('#content-vue')
+			.getByRole('columnheader', { name: /^Name/ })
+			.first()
 		await expect(header).toHaveAttribute('aria-sort', 'ascending')
 		for (const other of ['Client type', 'Email', 'Phone']) {
-			const head = page.locator('#content-vue').getByRole('columnheader', { name: new RegExp(`^${other}`) }).first()
-			await expect(head, `${other} is not the sorted column`).not.toHaveAttribute('aria-sort', /ascending|descending/)
+			const head = page
+				.locator('#content-vue')
+				.getByRole('columnheader', { name: new RegExp(`^${other}`) })
+				.first()
+			await expect(
+				head,
+				`${other} is not the sorted column`,
+			).not.toHaveAttribute('aria-sort', /ascending|descending/)
 		}
 
 		// The page's names, in the order shown, are in name order.
-		const names = await page.locator('#content-vue table tbody tr').evaluateAll((trs) => trs.map((tr) => {
-			const cells = Array.from(tr.querySelectorAll('td'))
-			const head = Array.from(tr.closest('table')?.querySelectorAll('thead th') ?? []).findIndex((th) => /^Name/.test((th.textContent ?? '').trim()))
-			return (cells[head]?.textContent ?? '').trim()
-		}))
+		const names = await page
+			.locator('#content-vue table tbody tr')
+			.evaluateAll((trs) =>
+				trs.map((tr) => {
+					const cells = Array.from(tr.querySelectorAll('td'))
+					const head = Array.from(
+						tr.closest('table')?.querySelectorAll('thead th') ?? [],
+					).findIndex((th) => /^Name/.test((th.textContent ?? '').trim()))
+					return (cells[head]?.textContent ?? '').trim()
+				}),
+			)
 		const ours = names.filter((name) => name.endsWith(RUN))
-		expect(ours).toEqual([`AAA Buurtvereniging Oost ${RUN}`, `AAA Molenwijk ${RUN}`, `AAA Zuiderpark ${RUN}`])
-		const sorted = [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+		expect(ours).toEqual([
+			`AAA Buurtvereniging Oost ${RUN}`,
+			`AAA Molenwijk ${RUN}`,
+			`AAA Zuiderpark ${RUN}`,
+		])
+		const sorted = [...names].sort((a, b) =>
+			a.localeCompare(b, undefined, { sensitivity: 'base' }),
+		)
 		expect(names).toEqual(sorted)
 	})
 })

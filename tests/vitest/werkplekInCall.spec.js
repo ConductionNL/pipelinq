@@ -18,24 +18,36 @@ import { h, ref } from 'vue'
 
 const cti = vi.hoisted(() => ({ screenPop: vi.fn() }))
 vi.mock('../../src/services/ctiApi.js', () => cti)
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: {} })) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(() => Promise.resolve({ data: {} })) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		emits: ['click'],
 		render() {
-			return h('button', { onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	},
 }))
-const store = vi.hoisted(() => ({ fetchObject: vi.fn(() => Promise.resolve({ id: 'c-1', name: 'Sanne de Vries' })) }))
+const store = vi.hoisted(() => ({
+	fetchObject: vi.fn(() => Promise.resolve({ id: 'c-1', name: 'Sanne de Vries' })),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/components/werkplek/WerkplekAgentStatus.vue', () => ({ default: { render: () => h('span', { class: 'agent-status' }) } }))
+vi.mock('../../src/components/werkplek/WerkplekAgentStatus.vue', () => ({
+	default: { render: () => h('span', { class: 'agent-status' }) },
+}))
 
 let Header
 
 beforeAll(async () => {
-	Header = (await import('../../src/views/werkplek/widgets/WerkplekHeaderActions.vue')).default
+	Header = (
+		await import('../../src/views/werkplek/widgets/WerkplekHeaderActions.vue')
+	).default
 })
 
 beforeEach(() => {
@@ -72,7 +84,12 @@ describe('werkplek in-call state', () => {
 	})
 
 	it('looks a previewed number up as a real call would, and only reads', async () => {
-		cti.screenPop.mockResolvedValue({ matches: [{ _matchType: 'contact', id: 'p-1' }, { _matchType: 'client', id: 'c-9', name: 'Henk Bakker' }] })
+		cti.screenPop.mockResolvedValue({
+			matches: [
+				{ _matchType: 'contact', id: 'p-1' },
+				{ _matchType: 'client', id: 'c-9', name: 'Henk Bakker' },
+			],
+		})
 		const { workspace } = await mountOn('?inCallPreview=0612345678')
 		expect(cti.screenPop).toHaveBeenCalledWith('0612345678')
 		expect(workspace.value.selectedClient).toBe('c-9')
@@ -90,7 +107,9 @@ describe('werkplek in-call state', () => {
 	})
 
 	it('starts no call for a preview without a client match, a failed lookup or a blank address', async () => {
-		cti.screenPop.mockResolvedValueOnce({ matches: [null, { _matchType: 'contact', id: 'p-1' }] })
+		cti.screenPop.mockResolvedValueOnce({
+			matches: [null, { _matchType: 'contact', id: 'p-1' }],
+		})
 		const unmatched = await mountOn('?inCallPreview=0612345678')
 		expect(unmatched.workspace.value.callActive).toBeUndefined()
 		cti.screenPop.mockRejectedValueOnce(new Error('down'))
@@ -107,7 +126,9 @@ describe('werkplek in-call state', () => {
 	})
 
 	it('names a previewed client without a name from the store, by its uuid', async () => {
-		cti.screenPop.mockResolvedValueOnce({ matches: [{ _matchType: 'client', uuid: 'u-7' }] })
+		cti.screenPop.mockResolvedValueOnce({
+			matches: [{ _matchType: 'client', uuid: 'u-7' }],
+		})
 		const { workspace } = await mountOn('?inCallPreview=%200612%20')
 		expect(cti.screenPop).toHaveBeenCalledWith('0612')
 		expect(workspace.value.selectedClient).toBe('u-7')

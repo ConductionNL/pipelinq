@@ -15,7 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 const manifest = readJson('src', 'manifest.json')
 const widgets = manifest.pages.flatMap((page) => page.config?.widgets || [])
 const widget = (id) => widgets.find((candidate) => candidate.id === id)
@@ -31,19 +33,26 @@ describe('the ticket related side card (PqTicket)', () => {
 	it('links the appointments that name this ticket, with subject and date', () => {
 		const [bookings, ...rest] = related.content.extraSources
 		expect(rest).toHaveLength(0)
-		expect(bookings.endpoint).toBe('/apps/openregister/api/objects/pipelinq/appointmentBooking?ticket=@objectId')
+		expect(bookings.endpoint).toBe(
+			'/apps/openregister/api/objects/pipelinq/appointmentBooking?ticket=@objectId',
+		)
 		expect(bookings.path).toBe('results')
 		expect(bookings.itemLabel).toBe('Appointment: {subject}, {startAt|longdate}')
-		expect(bookings.rowRoute).toEqual({ name: 'BookingDetail', params: { id: '{id}' } })
+		expect(bookings.rowRoute).toEqual({
+			name: 'BookingDetail',
+			params: { id: '{id}' },
+		})
 	})
 
 	it('has the link label in Dutch and English', () => {
 		const label = related.content.extraSources[0].itemLabel
-		expect(readJson('l10n', 'source', 'nl.json').translations[label]).toBe('Afspraak: {subject}, {startAt|longdate}')
+		expect(readJson('l10n', 'source', 'nl.json').translations[label]).toBe(
+			'Afspraak: {subject}, {startAt|longdate}',
+		)
 		expect(readJson('l10n', 'source', 'en.json').translations[label]).toBe(label)
 	})
 
-	it('leaves the task\'s related rows as they are (board PqTask draws rows)', () => {
+	it("leaves the task's related rows as they are (board PqTask draws rows)", () => {
 		expect(widget('task-related').content?.layout).toBeUndefined()
 	})
 })

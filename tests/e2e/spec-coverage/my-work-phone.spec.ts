@@ -64,36 +64,57 @@ test.afterAll(async () => {
 	await api.dispose()
 })
 
-test('the lens chips carry their counts and the chosen one reads', async ({ page }) => {
+test('the lens chips carry their counts and the chosen one reads', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/my-work')
-	const chips = page.locator('.cn-segmented-control--phone-pills .cn-segmented-control__option')
+	const chips = page.locator(
+		'.cn-segmented-control--phone-pills .cn-segmented-control__option',
+	)
 	// The counts arrive after the chips: wait for the first one to carry its number.
 	await expect(chips.first()).toHaveText(/All\s*\d+/)
-	const labels = (await chips.allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim())
+	const labels = (await chips.allInnerTexts()).map((t) =>
+		t.replace(/\s+/g, ' ').trim(),
+	)
 	expect(labels[0]).toMatch(/^All \d+$/)
 	expect(labels.some((l) => /^Tickets \d+$/.test(l))).toBe(true)
-	const chosen = page.locator('.cn-segmented-control--phone-pills .cn-segmented-control__option--checked')
-	const [color, background] = await chosen.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+	const chosen = page.locator(
+		'.cn-segmented-control--phone-pills .cn-segmented-control__option--checked',
+	)
+	const [color, background] = await chosen.evaluate((el) => [
+		getComputedStyle(el).color,
+		getComputedStyle(el).backgroundColor,
+	])
 	expect(color).not.toBe(background)
 })
 
-test('the Overdue heading stays at the top while its rows scroll', async ({ page }) => {
+test('the Overdue heading stays at the top while its rows scroll', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/my-work')
-	const heading = page.locator('.cn-record-list__group-heading', { hasText: /overdue/i }).first()
+	const heading = page
+		.locator('.cn-record-list__group-heading', { hasText: /overdue/i })
+		.first()
 	await expect(heading).toBeVisible()
 	const scrollArea = page.locator('.app-content, #app-content').first()
 	const areaTop = (await scrollArea.boundingBox())!.y
 	await heading.scrollIntoViewIfNeeded()
-	await scrollArea.evaluate((el) => { el.scrollTop += 200 })
+	await scrollArea.evaluate((el) => {
+		el.scrollTop += 200
+	})
 	await page.waitForTimeout(300)
 	const top = (await heading.boundingBox())!.y
 	expect(Math.abs(top - areaTop)).toBeLessThanOrEqual(2)
 })
 
-test('the header holds one Actions button that offers New ticket and New contact', async ({ page }) => {
+test('the header holds one Actions button that offers New ticket and New contact', async ({
+	page,
+}) => {
 	await gotoAppRoute(page, '/my-work')
 	await expect(page.getByTestId('cn-dashboard-page-header-actions')).toHaveCount(0)
-	await expect(page.getByTestId('cn-dashboard-page-layout-panel-button')).toHaveCount(0)
+	await expect(
+		page.getByTestId('cn-dashboard-page-layout-panel-button'),
+	).toHaveCount(0)
 	await page.getByRole('button', { name: 'Actions' }).first().click()
 	await expect(page.getByRole('menuitem', { name: 'New ticket' })).toBeVisible()
 	await expect(page.getByRole('menuitem', { name: 'New contact' })).toBeVisible()

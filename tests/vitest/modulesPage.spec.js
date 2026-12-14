@@ -107,7 +107,10 @@ describe('the Modules page, through the page renderer', () => {
 		const { router } = await openModules()
 		for (const module of page.config.modules) {
 			for (const target of module.pages) {
-				expect(router.hasRoute(target.route), `${module.id} ${target.route}`).toBe(true)
+				expect(
+					router.hasRoute(target.route),
+					`${module.id} ${target.route}`,
+				).toBe(true)
 			}
 		}
 		for (const card of page.config.cards.filter((item) => item.route)) {
@@ -117,8 +120,12 @@ describe('the Modules page, through the page renderer', () => {
 
 	it('shows the six modules and the rest as two list cards, each row a link to its own page', async () => {
 		const { wrapper } = await openModules()
-		expect(wrapper.find('[data-testid="cn-link-cards-page"]').exists()).toBe(true)
-		expect(wrapper.find('[data-testid="cn-link-cards-modules"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="cn-link-cards-page"]').exists()).toBe(
+			true,
+		)
+		expect(wrapper.find('[data-testid="cn-link-cards-modules"]').exists()).toBe(
+			true,
+		)
 		const rows = wrapper.findAll('[data-testid="cn-link-card"]')
 		expect(rows).toHaveLength(page.config.cards.length)
 		const hrefs = rows.map((row) => row.attributes('href'))
@@ -154,7 +161,11 @@ describe('the Modules page, through the page renderer', () => {
 			page.config.modulesTitle,
 			page.config.footnote,
 			...Object.values(page.config.categories),
-			...page.config.modules.flatMap((module) => [module.label, module.description, ...module.pages.map((item) => item.label)]),
+			...page.config.modules.flatMap((module) => [
+				module.label,
+				module.description,
+				...module.pages.map((item) => item.label),
+			]),
 			...page.config.cards.flatMap((card) => [card.label, card.description]),
 		]
 		for (const text of strings) {

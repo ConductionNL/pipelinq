@@ -17,7 +17,9 @@ function read(file) {
 	return readFileSync(resolve(__dirname, '../../', file), 'utf8')
 }
 
-const store = JSON.parse(read('src/manifest.json')).pages.find((page) => page.id === 'Store')
+const store = JSON.parse(read('src/manifest.json')).pages.find(
+	(page) => page.id === 'Store',
+)
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the store page (board PqStore)', () => {
@@ -30,19 +32,31 @@ describe('the store page (board PqStore)', () => {
 
 	it('counts the registry in its description and offers a Connectors lens', () => {
 		expect(store.config.description).toContain('{count}')
-		expect(nl[store.config.description]).toBe('Sjablonen en connectors voor Pipelinq, {count} in de registry')
-		expect(store.config.kindLenses).toEqual([{ kind: 'connector', label: 'Connectors' }])
+		expect(nl[store.config.description]).toBe(
+			'Sjablonen en connectors voor Pipelinq, {count} in de registry',
+		)
+		expect(store.config.kindLenses).toEqual([
+			{ kind: 'connector', label: 'Connectors' },
+		])
 		expect(store.config.kinds).toContain('connector')
 	})
 
 	it('lets an administrator publish a template from the page', () => {
 		expect(store.config.publishable).toBe(true)
-		expect(read('appinfo/routes.php')).toMatch(/'store#publish',\s*'url' => '\/api\/store\/publish'/)
-		expect(read('appinfo/routes.php')).toMatch(/'store#publishable',\s*'url' => '\/api\/store\/publishable'/)
+		expect(read('appinfo/routes.php')).toMatch(
+			/'store#publish',\s*'url' => '\/api\/store\/publish'/,
+		)
+		expect(read('appinfo/routes.php')).toMatch(
+			/'store#publishable',\s*'url' => '\/api\/store\/publishable'/,
+		)
 	})
 
 	it('names the three templates that ship with pipelinq', () => {
-		expect(store.config.builtIn.map((item) => item.slug)).toEqual(['b2b-sales-pipeline', 'service-desk-routing', 'retail-pos-setup'])
+		expect(store.config.builtIn.map((item) => item.slug)).toEqual([
+			'b2b-sales-pipeline',
+			'service-desk-routing',
+			'retail-pos-setup',
+		])
 	})
 
 	it('labels every kind in Dutch', () => {

@@ -12,13 +12,19 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('../../src/services/receiptTemplates.js', () => ({ loadActiveReceiptTemplates: vi.fn(async () => []) }))
+vi.mock('../../src/services/receiptTemplates.js', () => ({
+	loadActiveReceiptTemplates: vi.fn(async () => []),
+}))
 
 describe('choosing a receipt template', () => {
 	it('keeps the choice and reloads the preview with it', async () => {
 		const mixin = (await import('../../src/mixins/receiptModalMixin.js')).default
 		const template = { id: 'tpl-2', label: 'Kort' }
-		const ctx = { ...mixin.data(), fetchPreview: vi.fn(async () => ({ text: 'Bon met Kort' })), showPreview: vi.fn() }
+		const ctx = {
+			...mixin.data(),
+			fetchPreview: vi.fn(async () => ({ text: 'Bon met Kort' })),
+			showPreview: vi.fn(),
+		}
 		ctx.loadPreview = mixin.methods.loadPreview.bind(ctx)
 		await mixin.methods.selectTemplate.call(ctx, template)
 		expect(ctx.selectedTemplate).toBe(template)
@@ -31,7 +37,8 @@ describe('choosing a receipt template', () => {
 
 describe('the touched-fields watcher', () => {
 	it('snapshots a missing form as empty and marks the fields typed after it', async () => {
-		const mixin = (await import('../../src/mixins/touchedErrorsMixin.js')).default
+		const mixin = (await import('../../src/mixins/touchedErrorsMixin.js'))
+			.default
 		const handler = mixin.watch.form.handler
 		const ctx = mixin.data()
 		handler.call(ctx, null)

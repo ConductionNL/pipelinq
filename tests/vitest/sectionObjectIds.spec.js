@@ -13,18 +13,31 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+}))
 vi.mock('../../src/dialogs/ConvertToCaseDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/services/billingHandoffApi.js', () => ({ getBillingHandoffAvailability: vi.fn(), sendToBilling: vi.fn() }))
+vi.mock('../../src/services/billingHandoffApi.js', () => ({
+	getBillingHandoffAvailability: vi.fn(),
+	sendToBilling: vi.fn(),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
 const sections = {}
 
 beforeAll(async () => {
 	globalThis.t = (_app, text) => text
-	sections.billing = (await import('../../src/components/billing/ClientBillingHandoffSection.vue')).default
-	sections.contract = (await import('../../src/views/contracts/ContractInvoicingSection.vue')).default
-	sections.request = (await import('../../src/views/requests/RequestConversionSection.vue')).default
+	sections.billing = (
+		await import('../../src/components/billing/ClientBillingHandoffSection.vue')
+	).default
+	sections.contract = (
+		await import('../../src/views/contracts/ContractInvoicingSection.vue')
+	).default
+	sections.request = (
+		await import('../../src/views/requests/RequestConversionSection.vue')
+	).default
 }, 60000)
 
 const hosts = [
@@ -50,7 +63,9 @@ describe.each([
 	})
 
 	it('prefers its own prop', () => {
-		expect(resolvedId({ [prop]: 'p1', cnSectionContext: { objectId: 'o' } })).toBe('p1')
+		expect(
+			resolvedId({ [prop]: 'p1', cnSectionContext: { objectId: 'o' } }),
+		).toBe('p1')
 		expect(resolvedId({ [prop]: 'p2', cnSectionContext: null })).toBe('p2')
 	})
 })

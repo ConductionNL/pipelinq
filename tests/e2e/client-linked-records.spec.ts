@@ -50,9 +50,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -67,7 +73,11 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The client's id.
  */
 async function client(name: string, type = 'organization'): Promise<string> {
-	return await create('client', { name: `${RUN} ${name}`, type, contactsUid: `e2e-clr-${RUN}-${made.length}` })
+	return await create('client', {
+		name: `${RUN} ${name}`,
+		type,
+		contactsUid: `e2e-clr-${RUN}-${made.length}`,
+	})
 }
 
 /**
@@ -78,8 +88,17 @@ async function client(name: string, type = 'organization'): Promise<string> {
  * @param extra Role, email and so on.
  * @return The contact's id.
  */
-async function contact(name: string, clientId: string, extra: Record<string, unknown> = {}): Promise<string> {
-	return await create('contact', { name: `${RUN} ${name}`, client: clientId, contactsUid: `e2e-clr-${RUN}-${made.length}`, ...extra })
+async function contact(
+	name: string,
+	clientId: string,
+	extra: Record<string, unknown> = {},
+): Promise<string> {
+	return await create('contact', {
+		name: `${RUN} ${name}`,
+		client: clientId,
+		contactsUid: `e2e-clr-${RUN}-${made.length}`,
+		...extra,
+	})
 }
 
 /**
@@ -89,7 +108,10 @@ async function contact(name: string, clientId: string, extra: Record<string, unk
  * @param id The object.
  * @return The object, or null when it is gone.
  */
-async function stored(schema: string, id: string): Promise<Record<string, unknown> | null> {
+async function stored(
+	schema: string,
+	id: string,
+): Promise<Record<string, unknown> | null> {
 	const response = await api.get(`${OR}/${schema}/${id}`)
 	return response.ok() ? await response.json() : null
 }
@@ -118,15 +140,25 @@ async function clientTab(page: Page, id: string, tab: RegExp): Promise<Locator> 
  */
 async function editContact(page: Page, id: string): Promise<Locator> {
 	await gotoAppRoute(page, `/contacts/${id}`)
-	await page.locator('#content-vue').getByRole('button', { name: 'Edit', exact: true }).first().click()
+	await page
+		.locator('#content-vue')
+		.getByRole('button', { name: 'Edit', exact: true })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog', { name: 'Edit' })
-	await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		dialog.getByRole('textbox', { name: 'Name', exact: true }),
+	).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
 
-test.describe('a client\'s linked records and its contact persons', () => {
+test.describe("a client's linked records and its contact persons", () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -136,29 +168,52 @@ test.describe('a client\'s linked records and its contact persons', () => {
 		await api.dispose()
 	})
 
-	test('the Contact persons tab lists both contacts with name, role and e-mail, and offers Add', async ({ page }) => {
+	test('the Contact persons tab lists both contacts with name, role and e-mail, and offers Add', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const id = await client('Acme Corporation')
-		await contact('Petra Jansen', id, { role: 'Sales Manager', email: `petra-${RUN}@acme.example` })
-		await contact('Mark de Groot', id, { role: 'CTO', email: `mark-${RUN}@acme.example` })
+		await contact('Petra Jansen', id, {
+			role: 'Sales Manager',
+			email: `petra-${RUN}@acme.example`,
+		})
+		await contact('Mark de Groot', id, {
+			role: 'CTO',
+			email: `mark-${RUN}@acme.example`,
+		})
 
 		const panel = await clientTab(page, id, /^Contact persons/)
-		const petra = panel.getByRole('row').filter({ hasText: `${RUN} Petra Jansen` })
-		const mark = panel.getByRole('row').filter({ hasText: `${RUN} Mark de Groot` })
+		const petra = panel
+			.getByRole('row')
+			.filter({ hasText: `${RUN} Petra Jansen` })
+		const mark = panel
+			.getByRole('row')
+			.filter({ hasText: `${RUN} Mark de Groot` })
 		await expect(petra).toContainText('Sales Manager', { timeout: 30_000 })
 		await expect(petra).toContainText(`petra-${RUN}@acme.example`)
 		await expect(mark).toContainText('CTO')
 		await expect(mark).toContainText(`mark-${RUN}@acme.example`)
-		await expect(panel.getByRole('button', { name: 'Add contact person' })).toBeVisible()
+		await expect(
+			panel.getByRole('button', { name: 'Add contact person' }),
+		).toBeVisible()
 	})
 
-	test('the Sales tab lists every lead of the client with stage and value, and a lead opens its page', async ({ page }) => {
+	test('the Sales tab lists every lead of the client with stage and value, and a lead opens its page', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the leads on').toBeTruthy()
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the leads on',
+		).toBeTruthy()
 		const pipelineId = String(pipeline.id ?? pipeline['@self']?.id)
-		const stages = ((pipeline.stages ?? []) as Array<{ name: string }>).map((stage) => stage.name)
+		const stages = ((pipeline.stages ?? []) as Array<{ name: string }>).map(
+			(stage) => stage.name,
+		)
 		expect(stages.length, 'the pipeline has stages').toBeGreaterThan(1)
 		const id = await client('Acme Person', 'person')
 		const leads = [
@@ -168,62 +223,129 @@ test.describe('a client\'s linked records and its contact persons', () => {
 		]
 		const ids: string[] = []
 		for (const lead of leads) {
-			ids.push(await create('lead', { ...lead, status: 'open', pipeline: pipelineId, client: id }))
+			ids.push(
+				await create('lead', {
+					...lead,
+					status: 'open',
+					pipeline: pipelineId,
+					client: id,
+				}),
+			)
 		}
 
 		const panel = await clientTab(page, id, /^Sales/)
 		for (const lead of leads) {
 			const row = panel.getByRole('row').filter({ hasText: lead.title })
-			await expect(row, `${lead.title} is listed`).toHaveCount(1, { timeout: 30_000 })
+			await expect(row, `${lead.title} is listed`).toHaveCount(1, {
+				timeout: 30_000,
+			})
 			await expect(row).toContainText(lead.stage)
-			await expect(row).toContainText(new RegExp(`${lead.value}|${lead.value.toLocaleString('en-US')}|${lead.value.toLocaleString('nl-NL')}`))
+			await expect(row).toContainText(
+				new RegExp(
+					`${lead.value}|${lead.value.toLocaleString('en-US')}|${lead.value.toLocaleString('nl-NL')}`,
+				),
+			)
 		}
 
-		await panel.getByRole('row').filter({ hasText: `${RUN} Acme expansion` }).getByText(`${RUN} Acme expansion`).click()
-		await expect(page).toHaveURL(new RegExp(`/leads/${ids[1]}`), { timeout: 30_000 })
-		await expect(page.locator('main').getByRole('heading', { name: `${RUN} Acme expansion` }).first()).toBeVisible({ timeout: 60_000 })
+		await panel
+			.getByRole('row')
+			.filter({ hasText: `${RUN} Acme expansion` })
+			.getByText(`${RUN} Acme expansion`)
+			.click()
+		await expect(page).toHaveURL(new RegExp(`/leads/${ids[1]}`), {
+			timeout: 30_000,
+		})
+		await expect(
+			page
+				.locator('main')
+				.getByRole('heading', { name: `${RUN} Acme expansion` })
+				.first(),
+		).toBeVisible({ timeout: 60_000 })
 	})
 
-	test('the Tickets tab lists both requests with title and status, and a request opens its page', async ({ page }) => {
+	test('the Tickets tab lists both requests with title and status, and a request opens its page', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const id = await client('Gemeente Utrecht')
-		const first = await create('ticket', { title: `${RUN} IT Support 42`, ticketType: 'request', status: 'new', client: id })
-		await create('ticket', { title: `${RUN} Nieuwe laptop`, ticketType: 'request', status: 'new', client: id })
+		const first = await create('ticket', {
+			title: `${RUN} IT Support 42`,
+			ticketType: 'request',
+			status: 'new',
+			client: id,
+		})
+		await create('ticket', {
+			title: `${RUN} Nieuwe laptop`,
+			ticketType: 'request',
+			status: 'new',
+			client: id,
+		})
 
 		const panel = await clientTab(page, id, /^Tickets/)
 		const requests = panel.getByRole('region', { name: 'Requests' })
 		for (const title of [`${RUN} IT Support 42`, `${RUN} Nieuwe laptop`]) {
 			const row = requests.getByRole('row').filter({ hasText: title })
-			await expect(row, `${title} is listed`).toHaveCount(1, { timeout: 30_000 })
+			await expect(row, `${title} is listed`).toHaveCount(1, {
+				timeout: 30_000,
+			})
 			await expect(row).toContainText(/\bNew\b/)
 		}
 
 		await requests.getByText(`${RUN} IT Support 42`).click()
 		await expect(page).toHaveURL(new RegExp(first), { timeout: 30_000 })
-		await expect(page.locator('main').getByRole('heading', { name: new RegExp(`${RUN} IT Support 42`) }).first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page
+				.locator('main')
+				.getByRole('heading', { name: new RegExp(`${RUN} IT Support 42`) })
+				.first(),
+		).toBeVisible({ timeout: 60_000 })
 	})
 
-	test('a contact person\'s role changed in Edit is stored and in the audit trail', async ({ page }) => {
+	test("a contact person's role changed in Edit is stored and in the audit trail", async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const id = await client('Gemeente Utrecht Rol')
 		const jan = await contact('Jan Jansen', id, { role: 'Projectleider' })
 
 		const dialog = await editContact(page, jan)
-		await expect(dialog.getByRole('textbox', { name: /^Role/ })).toHaveValue('Projectleider')
+		await expect(dialog.getByRole('textbox', { name: /^Role/ })).toHaveValue(
+			'Projectleider',
+		)
 		await dialog.getByRole('textbox', { name: /^Role/ }).fill('Programmamanager')
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
-		await expect.poll(async () => (await stored('contact', jan))?.role, { timeout: 15_000 }).toBe('Programmamanager')
+		await expect
+			.poll(async () => (await stored('contact', jan))?.role, {
+				timeout: 15_000,
+			})
+			.toBe('Programmamanager')
 		await page.reload()
-		await expect(page.locator('main')).toContainText('Programmamanager', { timeout: 60_000 })
-		const trail = await api.get(`${OR}/contact/${jan}/audit-trails`, { params: { _limit: '100' } })
-		const entries = ((await trail.json()).results ?? []) as Array<Record<string, unknown>>
-		expect(entries.some((entry) => entry.action === 'update' && entry.user === ADMIN.username
-			&& Object.keys((entry.changed ?? {}) as Record<string, unknown>).includes('role'))).toBe(true)
+		await expect(page.locator('main')).toContainText('Programmamanager', {
+			timeout: 60_000,
+		})
+		const trail = await api.get(`${OR}/contact/${jan}/audit-trails`, {
+			params: { _limit: '100' },
+		})
+		const entries = ((await trail.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
+		expect(
+			entries.some(
+				(entry) =>
+					entry.action === 'update'
+					&& entry.user === ADMIN.username
+					&& Object.keys(
+						(entry.changed ?? {}) as Record<string, unknown>,
+					).includes('role'),
+			),
+		).toBe(true)
 	})
 
-	test('a contact person moved to another client leaves the first client page and shows on the second', async ({ page }) => {
+	test('a contact person moved to another client leaves the first client page and shows on the second', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const acme = await client('Acme Move')
 		const techcorp = await client('TechCorp Move')
@@ -233,18 +355,34 @@ test.describe('a client\'s linked records and its contact persons', () => {
 		const picker = dialog.getByRole('combobox', { name: /^Client/ })
 		await picker.click()
 		await picker.fill(`${RUN} TechCorp`)
-		await page.getByRole('option').filter({ hasText: `${RUN} TechCorp Move` }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: `${RUN} TechCorp Move` })
+			.first()
+			.click()
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
-		await expect.poll(async () => (await stored('contact', mark))?.client, { timeout: 15_000 }).toBe(techcorp)
+		await expect
+			.poll(async () => (await stored('contact', mark))?.client, {
+				timeout: 15_000,
+			})
+			.toBe(techcorp)
 
 		const onTechcorp = await clientTab(page, techcorp, /^Contact persons/)
-		await expect(onTechcorp.getByRole('row').filter({ hasText: `${RUN} Mark de Groot Move` })).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			onTechcorp
+				.getByRole('row')
+				.filter({ hasText: `${RUN} Mark de Groot Move` }),
+		).toHaveCount(1, { timeout: 30_000 })
 		const onAcme = await clientTab(page, acme, /^Contact persons/)
-		await expect(onAcme.getByRole('row').filter({ hasText: `${RUN} Mark de Groot Move` })).toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			onAcme.getByRole('row').filter({ hasText: `${RUN} Mark de Groot Move` }),
+		).toHaveCount(0, { timeout: 30_000 })
 	})
 
-	test('a search for a surname in the contact list finds those contacts and not the others', async ({ page }) => {
+	test('a search for a surname in the contact list finds those contacts and not the others', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const id = await client('Acme Search')
 		await contact('Jan Jansen Zoek', id)
@@ -256,12 +394,21 @@ test.describe('a client\'s linked records and its contact persons', () => {
 		await expect(rows.first()).toBeVisible({ timeout: 60_000 })
 		const field = await openIndexSearch(page)
 		await field.fill(`${RUN} Jansen`)
-		await expect(rows.filter({ hasText: `${RUN} Jan Jansen Zoek` })).toHaveCount(1, { timeout: 30_000 })
-		await expect(rows.filter({ hasText: `${RUN} Petra Jansen Zoek` })).toHaveCount(1)
-		await expect(rows.filter({ hasText: `${RUN} Mark de Groot Zoek` })).toHaveCount(0)
+		await expect(rows.filter({ hasText: `${RUN} Jan Jansen Zoek` })).toHaveCount(
+			1,
+			{ timeout: 30_000 },
+		)
+		await expect(
+			rows.filter({ hasText: `${RUN} Petra Jansen Zoek` }),
+		).toHaveCount(1)
+		await expect(
+			rows.filter({ hasText: `${RUN} Mark de Groot Zoek` }),
+		).toHaveCount(0)
 	})
 
-	test('a contact person deleted from the contact list is gone from the client page', async ({ page }) => {
+	test('a contact person deleted from the contact list is gone from the client page', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const id = await client('Acme Delete')
 		const petra = await contact('Petra Jansen Weg', id, { role: 'Inkoper' })
@@ -272,15 +419,27 @@ test.describe('a client\'s linked records and its contact persons', () => {
 		const field = await openIndexSearch(page)
 		await field.fill(`${RUN} Petra Jansen Weg`)
 		await expect(rows).toHaveCount(1, { timeout: 30_000 })
-		await page.getByRole('button', { name: `Actions for ${RUN} Petra Jansen Weg` }).click()
+		await page
+			.getByRole('button', { name: `Actions for ${RUN} Petra Jansen Weg` })
+			.click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
-		const confirm = page.getByRole('dialog').filter({ hasText: /delete/i }).last()
+		const confirm = page
+			.getByRole('dialog')
+			.filter({ hasText: /delete/i })
+			.last()
 		await expect(confirm).toBeVisible({ timeout: 15_000 })
-		await confirm.getByRole('button', { name: /^(Delete|Confirm|Yes)$/ }).last().click()
-		await expect.poll(async () => await stored('contact', petra), { timeout: 30_000 }).toBeNull()
+		await confirm
+			.getByRole('button', { name: /^(Delete|Confirm|Yes)$/ })
+			.last()
+			.click()
+		await expect
+			.poll(async () => await stored('contact', petra), { timeout: 30_000 })
+			.toBeNull()
 
 		const panel = await clientTab(page, id, /^Contact persons/)
-		await expect(panel.getByRole('button', { name: 'Add contact person' })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			panel.getByRole('button', { name: 'Add contact person' }),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(panel.getByText(`${RUN} Petra Jansen Weg`)).toHaveCount(0)
 	})
 })

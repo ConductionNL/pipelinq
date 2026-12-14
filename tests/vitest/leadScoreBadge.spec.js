@@ -22,7 +22,8 @@ import { h } from 'vue'
 /** The settings answer the page carries; a test sets it. */
 let pageSettings = null
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (key === 'settings' && pageSettings !== null ? pageSettings : fallback),
+	loadState: (app, key, fallback) =>
+		key === 'settings' && pageSettings !== null ? pageSettings : fallback,
 }))
 
 /** A date ten days from now, inside the default 30-day window. */
@@ -174,12 +175,24 @@ describe('LeadScoreExplanation', () => {
 		}
 		try {
 			const w = mount(LeadScoreExplanation, {
-				props: { lead: { value: 5000, client: 'c-1', qualificationScore: 70 } },
+				props: {
+					lead: { value: 5000, client: 'c-1', qualificationScore: 70 },
+				},
 				global: globalMixin,
 			})
-			const rows = w.findAll('li').map((li) => li.findAll('span').map((span) => span.text()).join(' '))
-			expect(rows).toEqual(['Value above the threshold +20', 'Client linked +50'])
-			expect(w.find('.lead-score-explanation__qualified').text()).toBe('Qualified: 50 points or more')
+			const rows = w.findAll('li').map((li) =>
+				li
+					.findAll('span')
+					.map((span) => span.text())
+					.join(' '),
+			)
+			expect(rows).toEqual([
+				'Value above the threshold +20',
+				'Client linked +50',
+			])
+			expect(w.find('.lead-score-explanation__qualified').text()).toBe(
+				'Qualified: 50 points or more',
+			)
 		} finally {
 			pageSettings = null
 		}
@@ -237,7 +250,9 @@ describe('callers', () => {
 			/<LeadScoreBadge/,
 		)
 		const board = read('src/views/pipeline/PipelineBoard.vue')
-		expect(board).toMatch(/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/)
+		expect(board).toMatch(
+			/\{ key: 'score', label: this\.t\('pipelinq', 'Score'\) \}/,
+		)
 		expect(board).toMatch(/compareCallFirst/)
 	})
 })

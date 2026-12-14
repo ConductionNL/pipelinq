@@ -23,7 +23,10 @@
 		">
 		<!-- Adding one is the section's title-row button, as the board draws it. -->
 		<template #actions>
-			<NcButton class="cn-button--tonal" variant="secondary" @click="$refs.list.createNew()">
+			<NcButton
+				class="cn-button--tonal"
+				variant="secondary"
+				@click="$refs.list.createNew()">
 				<template #icon>
 					<Plus :size="16" />
 				</template>

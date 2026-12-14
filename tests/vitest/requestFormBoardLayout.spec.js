@@ -47,12 +47,23 @@ vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({
 }))
 vi.mock('../../src/dialogs/ClientBrpLookupDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/ClientKvkLookupDialog.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientLookupsApi.js', () => ({ createLookedUpClient: async () => null, fetchBrpAccess: async () => false, lookupFailed: () => {} }))
+vi.mock('../../src/services/clientLookupsApi.js', () => ({
+	createLookedUpClient: async () => null,
+	fetchBrpAccess: async () => false,
+	lookupFailed: () => {},
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnResourceSelect: { name: 'CnResourceSelect', render: () => null },
 	CnSearchSelect: {
 		name: 'CnSearchSelect',
-		props: ['modelValue', 'options', 'loading', 'filterable', 'inputLabel', 'placeholder'],
+		props: [
+			'modelValue',
+			'options',
+			'loading',
+			'filterable',
+			'inputLabel',
+			'placeholder',
+		],
 		emits: ['search', 'update:modelValue'],
 		render: () => null,
 	},
@@ -60,7 +71,15 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 vi.mock('@nextcloud/vue', () => {
 	const field = (name) => ({
 		name,
-		props: ['label', 'modelValue', 'ariaLabelCombobox', 'options', 'error', 'helperText', 'getOptionLabel'],
+		props: [
+			'label',
+			'modelValue',
+			'ariaLabelCombobox',
+			'options',
+			'error',
+			'helperText',
+			'getOptionLabel',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('label', { 'data-label': this.ariaLabelCombobox || this.label })
@@ -101,11 +120,21 @@ vi.mock('@nextcloud/vue', () => {
 	}
 })
 
-vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'request' }) } }))
-vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'melding' }) } }))
-vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'complaint' }) } }))
-vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'interaction' }) } }))
-vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({ default: { render: () => h('i', { 'data-icon': 'clock' }) } }))
+vi.mock('vue-material-design-icons/MessageTextOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'request' }) },
+}))
+vi.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'melding' }) },
+}))
+vi.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'complaint' }) },
+}))
+vi.mock('vue-material-design-icons/PhoneOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'interaction' }) },
+}))
+vi.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	default: { render: () => h('i', { 'data-icon': 'clock' }) },
+}))
 
 globalThis.t = (_app, text, vars) =>
 	vars ? text.replace('{name}', vars.name) : text
@@ -179,19 +208,34 @@ describe('RequestForm board layout', () => {
 
 	it('names the priority and the status, not their stored values', async () => {
 		const wrapper = await mountForm({ boardLayout: true })
-		const priority = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('ariaLabelCombobox') === 'Priority')
+		const priority = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.props('ariaLabelCombobox') === 'Priority')
 		// NcSelect draws an option's `label`, so the options carry it and
 		// `reduce` keeps the stored code in the form (see readableValues.spec.js).
-		expect(priority.props('options')).toContainEqual({ value: 'normal', label: 'Normal' })
-		const status = wrapper.findAllComponents({ name: 'NcSelect' }).find((c) => c.props('ariaLabelCombobox') === 'Status')
+		expect(priority.props('options')).toContainEqual({
+			value: 'normal',
+			label: 'Normal',
+		})
+		const status = wrapper
+			.findAllComponents({ name: 'NcSelect' })
+			.find((c) => c.props('ariaLabelCombobox') === 'Status')
 		if (status) {
-			expect(status.props('options').every((o) => typeof o.label === 'string' && o.label !== o.value)).toBe(true)
+			expect(
+				status
+					.props('options')
+					.every(
+						(o) => typeof o.label === 'string' && o.label !== o.value,
+					),
+			).toBe(true)
 		}
 	})
 
 	it('does not call the subject missing before anyone typed in it', async () => {
 		const wrapper = await mountForm({ boardLayout: true })
-		const subject = wrapper.findAllComponents({ name: 'NcTextField' }).find((c) => c.props('label') === 'Subject')
+		const subject = wrapper
+			.findAllComponents({ name: 'NcTextField' })
+			.find((c) => c.props('label') === 'Subject')
 		expect(subject.props('error')).toBe(false)
 		subject.vm.$emit('update:modelValue', '')
 		await flushPromises()
@@ -201,7 +245,9 @@ describe('RequestForm board layout', () => {
 
 	it('draws New client as the tonal pill', async () => {
 		const wrapper = await mountForm({ boardLayout: true })
-		const button = wrapper.findAll('button').find((b) => b.text() === 'New client')
+		const button = wrapper
+			.findAll('button')
+			.find((b) => b.text() === 'New client')
 		expect(button.classes()).toContain('cn-button--tonal')
 	})
 
@@ -227,34 +273,68 @@ describe('RequestForm board layout', () => {
 })
 
 describe('RequestForm board layout: the client search', () => {
-	const SANNE = { id: 'c-1', name: 'Sanne de Vries', type: 'person', address: 'Lindelaan 14' }
-	const OOST = { id: 'c-2', name: 'Buurtvereniging Oost', type: 'organization', address: '' }
+	const SANNE = {
+		id: 'c-1',
+		name: 'Sanne de Vries',
+		type: 'person',
+		address: 'Lindelaan 14',
+	}
+	const OOST = {
+		id: 'c-2',
+		name: 'Buurtvereniging Oost',
+		type: 'organization',
+		address: '',
+	}
 
-	it('draws Client as the search field, not the edit form\'s picker', async () => {
+	it("draws Client as the search field, not the edit form's picker", async () => {
 		const wrapper = await mountForm({ boardLayout: true })
 		const search = wrapper.findComponent({ name: 'CnSearchSelect' })
 		expect(search.exists()).toBe(true)
 		expect(search.props('inputLabel')).toBe('Client')
 		expect(search.props('filterable')).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnResourceSelect' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnResourceSelect' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('lists the matching clients with initials, their kind and their address', async () => {
 		storeMock.fetchCollectionForOptions.mockResolvedValueOnce([SANNE, OOST])
 		const wrapper = await mountForm({ boardLayout: true })
-		wrapper.findComponent({ name: 'CnSearchSelect' }).vm.$emit('search', 'de Vries')
+		wrapper
+			.findComponent({ name: 'CnSearchSelect' })
+			.vm.$emit('search', 'de Vries')
 		await flushPromises()
-		expect(storeMock.fetchCollectionForOptions).toHaveBeenCalledWith('client', { _search: 'de Vries', _limit: 20 })
-		expect(wrapper.findComponent({ name: 'CnSearchSelect' }).props('options')).toEqual([
-			{ id: 'c-1', label: 'Sanne de Vries', secondary: 'Resident · Lindelaan 14 · Known', avatar: true },
-			{ id: 'c-2', label: 'Buurtvereniging Oost', secondary: 'Organisation · Known', avatar: true },
+		expect(storeMock.fetchCollectionForOptions).toHaveBeenCalledWith('client', {
+			_search: 'de Vries',
+			_limit: 20,
+		})
+		expect(
+			wrapper.findComponent({ name: 'CnSearchSelect' }).props('options'),
+		).toEqual([
+			{
+				id: 'c-1',
+				label: 'Sanne de Vries',
+				secondary: 'Resident · Lindelaan 14 · Known',
+				avatar: true,
+			},
+			{
+				id: 'c-2',
+				label: 'Buurtvereniging Oost',
+				secondary: 'Organisation · Known',
+				avatar: true,
+			},
 		])
 	})
 
 	it('keeps the newest search when an older answer arrives late', async () => {
 		let answerOld
 		storeMock.fetchCollectionForOptions
-			.mockImplementationOnce(() => new Promise((resolve) => { answerOld = resolve }))
+			.mockImplementationOnce(
+				() =>
+					new Promise((resolve) => {
+						answerOld = resolve
+					}),
+			)
 			.mockResolvedValueOnce([OOST])
 		const wrapper = await mountForm({ boardLayout: true })
 		const search = wrapper.findComponent({ name: 'CnSearchSelect' })
@@ -268,15 +348,22 @@ describe('RequestForm board layout: the client search', () => {
 
 	it('puts a picked client on the request', async () => {
 		const wrapper = await mountForm({ boardLayout: true })
-		wrapper.findComponent({ name: 'CnSearchSelect' }).vm.$emit('update:modelValue', 'c-1')
+		wrapper
+			.findComponent({ name: 'CnSearchSelect' })
+			.vm.$emit('update:modelValue', 'c-1')
 		expect(wrapper.vm.form.client).toBe('c-1')
 	})
 
 	it('names the client the dialog opened with', async () => {
 		storeMock.fetchObject.mockResolvedValueOnce(SANNE)
-		const wrapper = await mountForm({ boardLayout: true, preLinkedClient: 'c-1' })
+		const wrapper = await mountForm({
+			boardLayout: true,
+			preLinkedClient: 'c-1',
+		})
 		expect(storeMock.fetchObject).toHaveBeenCalledWith('client', 'c-1')
-		expect(wrapper.findComponent({ name: 'CnSearchSelect' }).props('options')[0].label).toBe('Sanne de Vries')
+		expect(
+			wrapper.findComponent({ name: 'CnSearchSelect' }).props('options')[0]
+				.label,
+		).toBe('Sanne de Vries')
 	})
 })
-

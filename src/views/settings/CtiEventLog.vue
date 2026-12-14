@@ -10,10 +10,7 @@
 <template>
 	<!-- Board PqAdminConnections draws the webhook log inside the CTI card:
 	     embedded, it is a sub-part with its own heading, not a section. -->
-	<component
-		:is="rootComponent"
-		v-bind="rootProps"
-		data-testid="cti-event-log">
+	<component :is="rootComponent" v-bind="rootProps" data-testid="cti-event-log">
 		<template v-if="embedded">
 			<h3 id="cti-event-log-heading" class="cti-event-log__heading">
 				{{ heading }}

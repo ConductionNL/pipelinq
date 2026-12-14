@@ -143,7 +143,9 @@ describe('enums on the client, lead and service pages', () => {
 		})
 		expect(p('lead', 'status').open).toBe('Open')
 		expect(p('lead', 'priority').normal).toBe('Normal')
-		expect(p('appointmentService', 'cancellationPolicy').free).toBe('Free to cancel')
+		expect(p('appointmentService', 'cancellationPolicy').free).toBe(
+			'Free to cancel',
+		)
 		expect(
 			schemas.appointmentService.properties.multiStep.items.properties
 				.resourceType['x-enum-labels'].staff,
@@ -202,7 +204,9 @@ describe('the hand-written forms and the service page use the same labels', () =
 		// NcSelect draws an option's `label`; getOptionLabel on bare codes showed "normal".
 		const requestForm = read('src', 'views', 'requests', 'RequestForm.vue')
 		expect(requestForm).not.toContain(':getOptionLabel=')
-		expect(requestForm).not.toContain("priorityOptions: ['low', 'normal', 'high', 'urgent'],")
+		expect(requestForm).not.toContain(
+			"priorityOptions: ['low', 'normal', 'high', 'urgent'],",
+		)
 	})
 })
 

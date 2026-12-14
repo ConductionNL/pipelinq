@@ -30,7 +30,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveBaseUrl } from './base-url.ts'
-import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -88,7 +93,12 @@ async function quotesAvailable(): Promise<boolean> {
 		return false
 	}
 	const body = await response.json()
-	return body.available === true && (body.templates ?? []).some((row: { slug?: string }) => row.slug === 'quote-default')
+	return (
+		body.available === true
+		&& (body.templates ?? []).some(
+			(row: { slug?: string }) => row.slug === 'quote-default',
+		)
+	)
 }
 
 /**
@@ -113,9 +123,10 @@ async function readValue(key: string): Promise<string | null> {
  * @param value The value.
  */
 async function writeValue(key: string, value: string | null): Promise<void> {
-	const response = value === null
-		? await api.delete(`${CONFIG}/${key}`)
-		: await api.post(`${CONFIG}/${key}`, { form: { value } })
+	const response =
+		value === null
+			? await api.delete(`${CONFIG}/${key}`)
+			: await api.post(`${CONFIG}/${key}`, { form: { value } })
 	expect(response.ok(), `${key} could be written`).toBe(true)
 }
 
@@ -126,9 +137,15 @@ async function writeValue(key: string, value: string | null): Promise<void> {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -146,11 +163,40 @@ async function leadWithUnratedLine(label: string): Promise<string> {
 	const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
 	const pipeline = ((await pipelines.json()).results ?? [])[0]
 	expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-	const clientId = await create('client', { name: `E2E Quote settings ${label} ${RUN}`, type: 'organization', contactsUid: `e2e-qset-${RUN}-${label}`, email: EMAIL })
-	const contactId = await create('contact', { name: `E2E Quote settings contact ${label} ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-qset-${RUN}-${label}-c` })
-	const leadId = await create('lead', { title: `E2E-QSET-${RUN} ${label}`, client: clientId, contact: contactId, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id) })
-	const productId = await create('product', { name: `E2E maatwerk ${label} ${RUN}`, type: 'service', status: 'active', unit: 'piece', unitPrice: 1000 })
-	await create('leadProduct', { lead: leadId, product: productId, name: `E2E maatwerk ${label} ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 1000 })
+	const clientId = await create('client', {
+		name: `E2E Quote settings ${label} ${RUN}`,
+		type: 'organization',
+		contactsUid: `e2e-qset-${RUN}-${label}`,
+		email: EMAIL,
+	})
+	const contactId = await create('contact', {
+		name: `E2E Quote settings contact ${label} ${RUN}`,
+		email: EMAIL,
+		client: clientId,
+		contactsUid: `e2e-qset-${RUN}-${label}-c`,
+	})
+	const leadId = await create('lead', {
+		title: `E2E-QSET-${RUN} ${label}`,
+		client: clientId,
+		contact: contactId,
+		status: 'open',
+		pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+	})
+	const productId = await create('product', {
+		name: `E2E maatwerk ${label} ${RUN}`,
+		type: 'service',
+		status: 'active',
+		unit: 'piece',
+		unitPrice: 1000,
+	})
+	await create('leadProduct', {
+		lead: leadId,
+		product: productId,
+		name: `E2E maatwerk ${label} ${RUN}`,
+		quantity: 1,
+		unit: 'piece',
+		unitPrice: 1000,
+	})
 	return leadId
 }
 
@@ -174,7 +220,11 @@ function inDays(days: number): string {
  * @param validUntil The date the dialog must propose.
  * @return The number, the path of the filed copy and the pdf's text.
  */
-async function sendFromLead(page: Page, leadId: string, validUntil: string): Promise<{ number: string, path: string, text: string }> {
+async function sendFromLead(
+	page: Page,
+	leadId: string,
+	validUntil: string,
+): Promise<{ number: string; path: string; text: string }> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
@@ -183,8 +233,14 @@ async function sendFromLead(page: Page, leadId: string, validUntil: string): Pro
 	await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
 	await expect(page.locator('#quote-modal-valid-until')).toHaveValue(validUntil)
 	if (await page.getByTestId('quote-send').isDisabled()) {
-		await page.getByTestId('quote-template').locator('.vs__dropdown-toggle').click()
-		await page.getByRole('option', { name: /^quote$/i }).first().click()
+		await page
+			.getByTestId('quote-template')
+			.locator('.vs__dropdown-toggle')
+			.click()
+		await page
+			.getByRole('option', { name: /^quote$/i })
+			.first()
+			.click()
 	}
 	await page.getByTestId('quote-send').click()
 
@@ -195,9 +251,16 @@ async function sendFromLead(page: Page, leadId: string, validUntil: string): Pro
 	const path = shown.match(/A copy is filed at (.+\.pdf)\./)?.[1]?.trim() ?? ''
 	expect(path, 'the result names the filed copy').toMatch(/\.pdf$/)
 
-	const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '20' } })
-	for (const row of ((await moments.json()).results ?? []) as Array<Record<string, unknown>>) {
-		made.push({ schema: 'ticket', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+	const moments = await api.get(`${OR}/ticket`, {
+		params: { lead: leadId, channel: 'quote', _limit: '20' },
+	})
+	for (const row of ((await moments.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>) {
+		made.push({
+			schema: 'ticket',
+			id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+		})
 	}
 
 	const davPath = path.replace(/^\/([^/]+)\/files\//, '/remote.php/dav/files/$1/')
@@ -205,12 +268,19 @@ async function sendFromLead(page: Page, leadId: string, validUntil: string): Pro
 	expect(file.ok(), `reading the filed pdf: ${file.status()}`).toBeTruthy()
 	const pdf = join(mkdtempSync(join(tmpdir(), 'quote-settings-')), 'quote.pdf')
 	writeFileSync(pdf, await file.body())
-	return { number, path, text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString() }
+	return {
+		number,
+		path,
+		text: execFileSync('pdftotext', ['-layout', pdf, '-']).toString(),
+	}
 }
 
 test.describe('the quote settings reach the next quote sent', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			extraHTTPHeaders: HEADERS,
+		})
 		for (const key of KEYS) {
 			previous[key] = await readValue(key)
 		}
@@ -227,14 +297,27 @@ test.describe('the quote settings reach the next quote sent', () => {
 	})
 
 	test.beforeEach(async () => {
-		test.skip(!hasPdftotext(), 'poppler pdftotext is not installed on this machine')
-		test.skip(!(await quotesAvailable()), 'filinq or pipelinq\'s quote-default template is not on this instance')
-		for (const key of ['quote_number_format', 'quote_valid_days', 'quote_default_vat_class', 'quote_pdf_folder']) {
+		test.skip(
+			!hasPdftotext(),
+			'poppler pdftotext is not installed on this machine',
+		)
+		test.skip(
+			!(await quotesAvailable()),
+			"filinq or pipelinq's quote-default template is not on this instance",
+		)
+		for (const key of [
+			'quote_number_format',
+			'quote_valid_days',
+			'quote_default_vat_class',
+			'quote_pdf_folder',
+		]) {
 			await writeValue(key, null)
 		}
 	})
 
-	test('with nothing stored a quote is numbered OFF-year-0000, holds thirty days, is taxed high and filed by filinq', async ({ page }) => {
+	test('with nothing stored a quote is numbered OFF-year-0000, holds thirty days, is taxed high and filed by filinq', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const leadId = await leadWithUnratedLine('defaults')
 
@@ -247,7 +330,9 @@ test.describe('the quote settings reach the next quote sent', () => {
 		expect(path, 'filinq files it in its own folder').not.toContain('/Pipelinq/')
 	})
 
-	test('the format, days, VAT rate and folder saved on the admin page apply to the next quote', async ({ page }) => {
+	test('the format, days, VAT rate and folder saved on the admin page apply to the next quote', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const leadId = await leadWithUnratedLine('admin')
 		await writeValue('quote_number_counter_year', String(YEAR))
@@ -259,11 +344,18 @@ test.describe('the quote settings reach the next quote sent', () => {
 		await format.scrollIntoViewIfNeeded()
 		await format.fill('Q-{jaar}-{volgnummer:6}')
 		await page.getByTestId('quote-settings-days').fill('14')
-		await page.getByTestId('quote-settings-vat').locator('.vs__dropdown-toggle').click()
+		await page
+			.getByTestId('quote-settings-vat')
+			.locator('.vs__dropdown-toggle')
+			.click()
 		await page.getByRole('option', { name: '9%', exact: true }).click()
-		await page.getByTestId('quote-settings-folder').fill('/Pipelinq/Offertes/{jaar}')
+		await page
+			.getByTestId('quote-settings-folder')
+			.fill('/Pipelinq/Offertes/{jaar}')
 		await page.getByTestId('quote-settings-save').click()
-		await expect.poll(() => readValue('quote_number_format'), { timeout: 15_000 }).toBe('Q-{jaar}-{volgnummer:6}')
+		await expect
+			.poll(() => readValue('quote_number_format'), { timeout: 15_000 })
+			.toBe('Q-{jaar}-{volgnummer:6}')
 		expect(await readValue('quote_valid_days')).toBe('14')
 		expect(await readValue('quote_default_vat_class')).toBe('low')
 		expect(await readValue('quote_pdf_folder')).toBe('/Pipelinq/Offertes/{jaar}')

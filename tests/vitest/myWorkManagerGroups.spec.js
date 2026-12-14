@@ -17,7 +17,10 @@ import sections from '../../src/views/settings/adminSections.json'
 import { adminPageSource } from './support/adminPageSource.js'
 
 const settingsPage = adminPageSource()
-const settingsService = readFileSync(resolve(__dirname, '../../lib/Service/SettingsService.php'), 'utf8')
+const settingsService = readFileSync(
+	resolve(__dirname, '../../lib/Service/SettingsService.php'),
+	'utf8',
+)
 
 describe('team manager groups setting', () => {
 	it('is a text field in the My work section, saved in the app config', () => {

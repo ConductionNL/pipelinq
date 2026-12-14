@@ -13,7 +13,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { pipelineStagesPayload, stageLimit } from '../../src/services/pipelinePayload.js'
+import {
+	pipelineStagesPayload,
+	stageLimit,
+} from '../../src/services/pipelinePayload.js'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
@@ -47,7 +50,8 @@ const root = resolve(__dirname, '../..')
 let board
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => vars[key] ?? m)
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, key) => vars[key] ?? m)
 	board = (await import('../../src/views/pipeline/PipelineBoard.vue')).default
 })
 
@@ -71,14 +75,22 @@ describe('stage limit payload', () => {
 	})
 
 	it('is declared on the stage in the pipeline schema', () => {
-		const register = JSON.parse(readFileSync(resolve(root, 'lib/Settings/pipelinq_register.json'), 'utf8'))
-		const stage = register.components.schemas.pipeline.properties.stages.items.properties
+		const register = JSON.parse(
+			readFileSync(
+				resolve(root, 'lib/Settings/pipelinq_register.json'),
+				'utf8',
+			),
+		)
+		const stage =
+			register.components.schemas.pipeline.properties.stages.items.properties
 		expect(stage.maxItems).toMatchObject({ type: 'integer', minimum: 1 })
 	})
 })
 
 describe('board column header', () => {
-	const ctx = (count) => ({ getStageItems: () => Array.from({ length: count }, (v, i) => ({ id: i })) })
+	const ctx = (count) => ({
+		getStageItems: () => Array.from({ length: count }, (v, i) => ({ id: i })),
+	})
 
 	it('shows the count against the limit and a full state', () => {
 		const proposal = { name: 'Proposal', maxItems: 8 }
@@ -96,7 +108,12 @@ describe('board column header', () => {
 
 describe('pipeline editor', () => {
 	it('offers the limit on open stages only', () => {
-		const source = readFileSync(resolve(root, 'src/dialogs/PipelineFormDialog.vue'), 'utf8')
-		expect(source).toMatch(/<NcTextField\s+v-if="!stage\.isClosed"\s+:modelValue="String\(stage\.maxItems \?\? ''\)"\s+:label="t\('pipelinq', 'Limit'\)"/)
+		const source = readFileSync(
+			resolve(root, 'src/dialogs/PipelineFormDialog.vue'),
+			'utf8',
+		)
+		expect(source).toMatch(
+			/<NcTextField\s+v-if="!stage\.isClosed"\s+:modelValue="String\(stage\.maxItems \?\? ''\)"\s+:label="t\('pipelinq', 'Limit'\)"/,
+		)
 	})
 })

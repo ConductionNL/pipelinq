@@ -27,7 +27,10 @@
 		<NcLoadingIcon v-if="loading" />
 		<div v-else-if="form" class="web-form-publish">
 			<dl class="web-form-publish__facts">
-				<div v-for="fact in facts" :key="fact.label" class="web-form-publish__fact">
+				<div
+					v-for="fact in facts"
+					:key="fact.label"
+					class="web-form-publish__fact">
 					<dt>{{ fact.label }}</dt>
 					<dd>{{ fact.value }}</dd>
 				</div>
@@ -38,7 +41,12 @@
 				</li>
 			</ul>
 			<p class="web-form-publish__hint">
-				{{ t('pipelinq', 'Publishing checks the key and the required fields and refuses on any finding.') }}
+				{{
+					t(
+						'pipelinq',
+						'Publishing checks the key and the required fields and refuses on any finding.',
+					)
+				}}
 			</p>
 		</div>
 		<p v-else class="web-form-publish__unread">
@@ -52,7 +60,14 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcLoadingIcon } from '@nextcloud/vue'
-import { checkForm, findingLines, publishFacts, publishForm, readWebForm, refusalText } from '../utils/webFormPublish.js'
+import {
+	checkForm,
+	findingLines,
+	publishFacts,
+	publishForm,
+	readWebForm,
+	refusalText,
+} from '../utils/webFormPublish.js'
 
 export default {
 	name: 'WebFormPublishModal',
@@ -90,7 +105,12 @@ export default {
 
 		/** @spec openspec/specs/public-intake-forms/spec.md#requirement-an-admin-publishes-a-website-form-from-its-page-after-the-check */
 		canPublish() {
-			return this.form !== null && this.checked && this.findings.length === 0 && !this.publishing
+			return (
+				this.form !== null
+				&& this.checked
+				&& this.findings.length === 0
+				&& !this.publishing
+			)
 		},
 	},
 
@@ -110,7 +130,9 @@ export default {
 			this.form = await readWebForm(this.formId)
 			try {
 				if (this.form) {
-					this.findings = findingLines((await checkForm(this.form)).findings)
+					this.findings = findingLines(
+						(await checkForm(this.form)).findings,
+					)
 					this.checked = true
 				}
 			} catch (error) {
@@ -134,7 +156,12 @@ export default {
 			this.publishing = true
 			try {
 				await publishForm(this.formId)
-				showSuccess(t('pipelinq', 'Published. Submits of this form now become what it names.'))
+				showSuccess(
+					t(
+						'pipelinq',
+						'Published. Submits of this form now become what it names.',
+					),
+				)
 				this.$emit('close')
 				window.location.reload()
 			} catch (error) {

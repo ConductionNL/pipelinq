@@ -24,21 +24,36 @@ vi.mock('@nextcloud/dialogs', () => dialogsMock)
 const csvExportMock = vi.hoisted(() => ({ downloadBlob: vi.fn() }))
 vi.mock('../../src/services/csvExport.js', () => csvExportMock)
 vi.mock('@nextcloud/vue', () => ({
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('div', { class: 'loading-stub' }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('div', { class: 'loading-stub' }),
+	},
 	NcButton: {
 		name: 'NcButton',
 		props: ['variant'],
 		emits: ['click'],
-		setup: (props, { slots, emit }) => () => h('button', { onClick: () => emit('click') }, slots.default?.()),
+		setup:
+			(props, { slots, emit }) =>
+			() =>
+				h('button', { onClick: () => emit('click') }, slots.default?.()),
 	},
 }))
 
-globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => String(vars[key] ?? whole))
-const mountOptions = (props = {}) => ({ props, global: { mocks: { t: globalThis.t } } })
+globalThis.t = (app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => String(vars[key] ?? whole))
+function mountOptions(props = {}) {
+	return {
+		props,
+		global: { mocks: { t: globalThis.t } },
+	}
+}
 
-const { default: ChannelComparisonSection } = await import('../../src/components/rapportage/ChannelComparisonSection.vue')
-const { default: ChannelDistributionSection } = await import('../../src/components/rapportage/ChannelDistributionSection.vue')
-const { default: AgentPerformanceSection } = await import('../../src/components/rapportage/AgentPerformanceSection.vue')
+const { default: ChannelComparisonSection } =
+	await import('../../src/components/rapportage/ChannelComparisonSection.vue')
+const { default: ChannelDistributionSection } =
+	await import('../../src/components/rapportage/ChannelDistributionSection.vue')
+const { default: AgentPerformanceSection } =
+	await import('../../src/components/rapportage/AgentPerformanceSection.vue')
 
 const CHANNELS = '/index.php/apps/pipelinq/api/rapportage/channels'
 const SLA = '/index.php/apps/pipelinq/api/rapportage/sla'
@@ -54,7 +69,9 @@ const EXPORT = '/index.php/apps/pipelinq/api/rapportage/export'
 function serve(byUrl) {
 	axiosMock.get.mockImplementation((url) => {
 		const body = byUrl[url]
-		return body instanceof Error ? Promise.reject(body) : Promise.resolve({ data: body ?? {} })
+		return body instanceof Error
+			? Promise.reject(body)
+			: Promise.resolve({ data: body ?? {} })
 	})
 }
 
@@ -67,10 +84,15 @@ beforeEach(() => {
 describe('ChannelComparisonSection', () => {
 	it('asks the channels report for the period', async () => {
 		serve({ [CHANNELS]: { perChannel: {} } })
-		mount(ChannelComparisonSection, mountOptions({ period: 'week', granularity: 'hourly' }))
+		mount(
+			ChannelComparisonSection,
+			mountOptions({ period: 'week', granularity: 'hourly' }),
+		)
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'week' } })
+		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, {
+			params: { period: 'week' },
+		})
 		expect(axiosMock.get).not.toHaveBeenCalledWith(SLA)
 	})
 
@@ -78,24 +100,63 @@ describe('ChannelComparisonSection', () => {
 		serve({
 			[CHANNELS]: {
 				perChannel: {
-					fax: { total: 3, share: 10, fcrRate: 0, avgHandlingTime: '1:00', avgHandlingSeconds: 60, slaCompliance: 100, slaStatus: 'green', previous: null },
-					telefoon: { total: 27, share: 90, fcrRate: 70, avgHandlingTime: '4:30', avgHandlingSeconds: 270, slaCompliance: 81.5, slaStatus: 'red', previous: { total: 30, share: 80, fcrRate: 60, avgHandlingSeconds: 300, slaCompliance: 90 } },
+					fax: {
+						total: 3,
+						share: 10,
+						fcrRate: 0,
+						avgHandlingTime: '1:00',
+						avgHandlingSeconds: 60,
+						slaCompliance: 100,
+						slaStatus: 'green',
+						previous: null,
+					},
+					telefoon: {
+						total: 27,
+						share: 90,
+						fcrRate: 70,
+						avgHandlingTime: '4:30',
+						avgHandlingSeconds: 270,
+						slaCompliance: 81.5,
+						slaStatus: 'red',
+						previous: {
+							total: 30,
+							share: 80,
+							fcrRate: 60,
+							avgHandlingSeconds: 300,
+							slaCompliance: 90,
+						},
+					},
 				},
 			},
 		})
 		const wrapper = mount(ChannelComparisonSection, mountOptions())
 		await flushPromises()
 
-		const rows = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((tr) => tr.findAll('td').map((td) => td.text()))
 		expect(rows).toEqual([
-			['Phone', '27 ▼ 10%', '4:30 ▼ 0:30', '70% ▲ 10%', '81.5% ▼ 8%', '90%, was 80%'],
+			[
+				'Phone',
+				'27 ▼ 10%',
+				'4:30 ▼ 0:30',
+				'70% ▲ 10%',
+				'81.5% ▼ 8%',
+				'90%, was 80%',
+			],
 			['fax', '3', '1:00', '0%', '100%', '10%'],
 		])
-		const sla = wrapper.findAll('tbody tr').map((tr) => tr.findAll('td')[4].classes())
+		const sla = wrapper
+			.findAll('tbody tr')
+			.map((tr) => tr.findAll('td')[4].classes())
 		expect(sla[0]).toContain('channel-comparison__sla--red')
 		expect(sla[1]).toContain('channel-comparison__sla--green')
-		expect(wrapper.findAll('tbody tr')[0].classes()).toContain('channel-comparison__row--shifted')
-		expect(wrapper.find('.channel-comparison__dot').attributes('style')).toContain('background: rgb(76, 132, 219)')
+		expect(wrapper.findAll('tbody tr')[0].classes()).toContain(
+			'channel-comparison__row--shifted',
+		)
+		expect(
+			wrapper.find('.channel-comparison__dot').attributes('style'),
+		).toContain('background: rgb(76, 132, 219)')
 		expect(wrapper.vm.channelRows[1].color).toBe('#95a5a6')
 	})
 
@@ -103,7 +164,12 @@ describe('ChannelComparisonSection', () => {
 		serve({
 			[CHANNELS]: {
 				perChannel: {
-					telefoon: { total: 27, share: 90, fcrRate: 70, slaCompliance: 80 },
+					telefoon: {
+						total: 27,
+						share: 90,
+						fcrRate: 70,
+						slaCompliance: 80,
+					},
 					email: { total: 3, share: 10, fcrRate: 90, slaCompliance: 95 },
 				},
 			},
@@ -112,9 +178,13 @@ describe('ChannelComparisonSection', () => {
 		await flushPromises()
 
 		await wrapper.find('[data-testid="channel-sort-fcrRate"]').trigger('click')
-		expect(wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid'))).toEqual(['channel-row-email', 'channel-row-telefoon'])
+		expect(
+			wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid')),
+		).toEqual(['channel-row-email', 'channel-row-telefoon'])
 		await wrapper.find('[data-testid="channel-sort-fcrRate"]').trigger('click')
-		expect(wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid'))).toEqual(['channel-row-telefoon', 'channel-row-email'])
+		expect(
+			wrapper.findAll('tbody tr').map((tr) => tr.attributes('data-testid')),
+		).toEqual(['channel-row-telefoon', 'channel-row-email'])
 	})
 
 	it('treats a missing perChannel as no channels', async () => {
@@ -122,7 +192,9 @@ describe('ChannelComparisonSection', () => {
 		const wrapper = mount(ChannelComparisonSection, mountOptions())
 		await flushPromises()
 
-		expect(wrapper.find('.channel-comparison__empty').text()).toBe('No data available for the selected period')
+		expect(wrapper.find('.channel-comparison__empty').text()).toBe(
+			'No data available for the selected period',
+		)
 		expect(wrapper.find('table').exists()).toBe(false)
 	})
 
@@ -142,14 +214,25 @@ describe('ChannelComparisonSection', () => {
 describe('ChannelDistributionSection', () => {
 	it('renders each channel with its share of the total, rounded', async () => {
 		serve({ [CHANNELS]: { distribution: { telefoon: 2, email: 1 } } })
-		const wrapper = mount(ChannelDistributionSection, mountOptions({ period: 'week' }))
+		const wrapper = mount(
+			ChannelDistributionSection,
+			mountOptions({ period: 'week' }),
+		)
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, { params: { period: 'week' } })
+		expect(axiosMock.get).toHaveBeenCalledWith(CHANNELS, {
+			params: { period: 'week' },
+		})
 		const bars = wrapper.findAll('.channel-distribution__bar')
-		expect(bars.map((b) => b.find('.channel-distribution__label').text())).toEqual(['Phone', 'Email'])
-		expect(bars.map((b) => b.find('.channel-distribution__count').text())).toEqual(['2 (67%)', '1 (33%)'])
-		expect(bars[0].find('.channel-distribution__fill').attributes('style')).toContain('width: 67%')
+		expect(
+			bars.map((b) => b.find('.channel-distribution__label').text()),
+		).toEqual(['Phone', 'Email'])
+		expect(
+			bars.map((b) => b.find('.channel-distribution__count').text()),
+		).toEqual(['2 (67%)', '1 (33%)'])
+		expect(
+			bars[0].find('.channel-distribution__fill').attributes('style'),
+		).toContain('width: 67%')
 	})
 
 	it('shows zero percent rather than dividing by zero when every count is zero', async () => {
@@ -169,27 +252,52 @@ describe('ChannelDistributionSection', () => {
 		await flushPromises()
 
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('.channel-distribution__empty').text()).toBe('No contact moments registered for this period')
+		expect(wrapper.find('.channel-distribution__empty').text()).toBe(
+			'No contact moments registered for this period',
+		)
 	})
 
 	it('fetches the CSV export for its period and hands the file to the browser', async () => {
 		const file = new Blob(['Section;Item;Metric;Value'])
-		axiosMock.get.mockImplementation((url) => Promise.resolve(url === EXPORT
-			? { data: file, headers: { 'content-disposition': 'attachment; filename="rapportage-2026-11-09-2026-11-16.csv"' } }
-			: { data: {} }))
-		const wrapper = mount(ChannelDistributionSection, mountOptions({ period: 'week' }))
+		axiosMock.get.mockImplementation((url) =>
+			Promise.resolve(
+				url === EXPORT
+					? {
+							data: file,
+							headers: {
+								'content-disposition':
+									'attachment; filename="rapportage-2026-11-09-2026-11-16.csv"',
+							},
+						}
+					: { data: {} },
+			),
+		)
+		const wrapper = mount(
+			ChannelDistributionSection,
+			mountOptions({ period: 'week' }),
+		)
 		await flushPromises()
 
 		await wrapper.find('button').trigger('click')
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith(EXPORT, { params: { period: 'week' }, responseType: 'blob' })
-		expect(csvExportMock.downloadBlob).toHaveBeenCalledWith('rapportage-2026-11-09-2026-11-16.csv', file)
+		expect(axiosMock.get).toHaveBeenCalledWith(EXPORT, {
+			params: { period: 'week' },
+			responseType: 'blob',
+		})
+		expect(csvExportMock.downloadBlob).toHaveBeenCalledWith(
+			'rapportage-2026-11-09-2026-11-16.csv',
+			file,
+		)
 		expect(dialogsMock.showError).not.toHaveBeenCalled()
 	})
 
 	it('says so when the export is refused, and downloads nothing', async () => {
-		axiosMock.get.mockImplementation((url) => (url === EXPORT ? Promise.reject(new Error('412')) : Promise.resolve({ data: {} })))
+		axiosMock.get.mockImplementation((url) =>
+			url === EXPORT
+				? Promise.reject(new Error('412'))
+				: Promise.resolve({ data: {} }),
+		)
 		const wrapper = mount(ChannelDistributionSection, mountOptions())
 		await flushPromises()
 
@@ -197,7 +305,9 @@ describe('ChannelDistributionSection', () => {
 		await flushPromises()
 
 		expect(csvExportMock.downloadBlob).not.toHaveBeenCalled()
-		expect(dialogsMock.showError).toHaveBeenCalledWith('The report could not be exported.')
+		expect(dialogsMock.showError).toHaveBeenCalledWith(
+			'The report could not be exported.',
+		)
 	})
 })
 
@@ -216,15 +326,25 @@ describe('AgentPerformanceSection', () => {
 	 * @param {object} wrapper The section.
 	 * @return {string[]}
 	 */
-	const order = (wrapper) => wrapper.findAll('tbody tr').map((tr) => tr.find('td').text())
+	const order = (wrapper) =>
+		wrapper.findAll('tbody tr').map((tr) => tr.find('td').text())
 
 	it('lists agents with at least one contact, busiest first, with defaults filled in', async () => {
 		serve({ [AGENTS]: { agents } })
-		const wrapper = mount(AgentPerformanceSection, mountOptions({ period: 'month' }))
+		const wrapper = mount(
+			AgentPerformanceSection,
+			mountOptions({ period: 'month' }),
+		)
 		await flushPromises()
 
-		expect(axiosMock.get).toHaveBeenCalledWith(AGENTS, { params: { period: 'month' } })
-		expect(wrapper.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))).toEqual([
+		expect(axiosMock.get).toHaveBeenCalledWith(AGENTS, {
+			params: { period: 'month' },
+		})
+		expect(
+			wrapper
+				.findAll('tbody tr')
+				.map((tr) => tr.findAll('td').map((td) => td.text())),
+		).toEqual([
 			['bob', '9', '0:00', '50%'],
 			['alice', '5', '3:10', '80%'],
 			['erin', '2', '1:05', '0%'],
@@ -236,14 +356,19 @@ describe('AgentPerformanceSection', () => {
 		const wrapper = mount(AgentPerformanceSection, mountOptions())
 		await flushPromises()
 
-		expect(wrapper.findAll('.agent-performance__summary-value').map((v) => v.text())).toEqual(['16', '43%'])
+		expect(
+			wrapper
+				.findAll('.agent-performance__summary-value')
+				.map((v) => v.text()),
+		).toEqual(['16', '43%'])
 	})
 
 	it('re-sorts on a header click and flips direction on a second click', async () => {
 		serve({ [AGENTS]: { agents } })
 		const wrapper = mount(AgentPerformanceSection, mountOptions())
 		await flushPromises()
-		const header = (label) => wrapper.findAll('th').find((th) => th.text() === label)
+		const header = (label) =>
+			wrapper.findAll('th').find((th) => th.text() === label)
 
 		await header('Agent').trigger('click')
 		expect(order(wrapper)).toEqual(['erin', 'bob', 'alice'])
@@ -271,7 +396,9 @@ describe('AgentPerformanceSection', () => {
 		await flushPromises()
 
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('.agent-performance__empty').text()).toBe('No agent data available')
+		expect(wrapper.find('.agent-performance__empty').text()).toBe(
+			'No agent data available',
+		)
 		expect(wrapper.vm.teamStats).toEqual({ totalContacts: 0, avgFcr: 0 })
 	})
 })

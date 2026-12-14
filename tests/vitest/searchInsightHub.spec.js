@@ -25,7 +25,9 @@ const nl = JSON.parse(read('l10n/source/nl.json')).translations
 describe('the search insight page header', () => {
 	it('is a CnPageHeader titled Search insight with Download and buildiq', () => {
 		expect(hub).toMatch(/<CnPageHeader[\s\S]*?'Search insight'/)
-		expect(hub).toMatch(/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/)
+		expect(hub).toMatch(
+			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
+		)
 		expect(nl['Search insight']).toBe('Zoekinzicht')
 	})
 
@@ -37,8 +39,12 @@ describe('the search insight page header', () => {
 
 describe('the four sections', () => {
 	it('draws search queries, keywords, competitors and the connection audit in that order', () => {
-		const order = ['Search queries', 'Keywords', 'Competitors', 'Connection audit']
-			.map((title) => hub.indexOf(`t('pipelinq', '${title}')`))
+		const order = [
+			'Search queries',
+			'Keywords',
+			'Competitors',
+			'Connection audit',
+		].map((title) => hub.indexOf(`t('pipelinq', '${title}')`))
 		expect(order.every((at) => at > 0)).toBe(true)
 		expect([...order].sort((a, b) => a - b)).toEqual(order)
 	})
@@ -59,32 +65,48 @@ describe('the four sections', () => {
 
 describe('the sections as board PqSearchInsights draws them (pl3 10, 11, 13-24)', () => {
 	it('draws the table heads on the board head ground with the sorted label in the muted ink', () => {
-		expect(hub).not.toMatch(/--cn-board-table-head-bg: var\(--color-main-background\)/)
-		expect(hub).toMatch(/th\[aria-sort\] \.cn-table-header__sort\)[\s\S]*?color: inherit/)
+		expect(hub).not.toMatch(
+			/--cn-board-table-head-bg: var\(--color-main-background\)/,
+		)
+		expect(hub).toMatch(
+			/th\[aria-sort\] \.cn-table-header__sort\)[\s\S]*?color: inherit/,
+		)
 	})
 
 	it('draws the competitor watches as one framed table without a sub-heading when embedded', () => {
-		expect(competitors).toMatch(/<h3 v-if="!embedded">\{\{ t\('pipelinq', 'Watches'\) \}\}<\/h3>/)
+		expect(competitors).toMatch(
+			/<h3 v-if="!embedded">\{\{ t\('pipelinq', 'Watches'\) \}\}<\/h3>/,
+		)
 		expect(competitors).toMatch(/<CnDataTable[^>]*\bframed\b/)
 	})
 
 	it('shows the outcome as a status pill and Run now as a secondary button', () => {
-		expect(competitors).toMatch(/<CnStatusBadge[\s\S]*?:variant="outcomeVariant\(watch\)"[\s\S]*?:label="outcomeLabel\(watch\)"/)
+		expect(competitors).toMatch(
+			/<CnStatusBadge[\s\S]*?:variant="outcomeVariant\(watch\)"[\s\S]*?:label="outcomeLabel\(watch\)"/,
+		)
 		expect(competitors).toMatch(/variant="secondary"[\s\S]*?'Run now'/)
 		expect(competitors).not.toMatch(/variant="tertiary"[\s\S]{0,80}'Run now'/)
 	})
 
 	it('names only the kind a watch follows when embedded, and keeps the target on the full page', () => {
-		expect(competitors).toMatch(/<span v-if="!embedded" class="competitors__target"/)
+		expect(competitors).toMatch(
+			/<span v-if="!embedded" class="competitors__target"/,
+		)
 	})
 
 	it('sums up what changed in one line when embedded', () => {
-		expect(competitors).toMatch(/v-if="embedded"[\s\S]*?class="competitors__changed"/)
-		expect(nl['{competitor} published "{title}", relevance {score}']).toBe('{competitor} publiceerde "{title}", relevantie {score}')
+		expect(competitors).toMatch(
+			/v-if="embedded"[\s\S]*?class="competitors__changed"/,
+		)
+		expect(nl['{competitor} published "{title}", relevance {score}']).toBe(
+			'{competitor} publiceerde "{title}", relevantie {score}',
+		)
 	})
 
 	it('drops the per-page table of a two-pages finding when embedded', () => {
-		expect(keywords).toMatch(/<div v-if="!embedded" class="keyword-intel__scroll">\s*<table class="keyword-intel__table">\s*<thead>\s*<tr>\s*<th scope="col">\s*\{\{ t\('pipelinq', 'Page'\) \}\}/)
+		expect(keywords).toMatch(
+			/<div v-if="!embedded" class="keyword-intel__scroll">\s*<table class="keyword-intel__table">\s*<thead>\s*<tr>\s*<th scope="col">\s*\{\{ t\('pipelinq', 'Page'\) \}\}/,
+		)
 	})
 
 	it('draws Check again as a tonal pill', () => {

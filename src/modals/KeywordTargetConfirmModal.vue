@@ -85,12 +85,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcSelect,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import { confirmPayload } from '../services/keywordIntel.js'
 
 export default {

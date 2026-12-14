@@ -14,12 +14,10 @@ import { authorizationHeader } from './credentials.js'
 
 /** Thrown when Nextcloud no longer accepts the stored app password. */
 export class SignedOutError extends Error {
-
 	constructor() {
 		super('signed out')
 		this.name = 'SignedOutError'
 	}
-
 }
 
 /**
@@ -70,8 +68,10 @@ export function createApi({ fetch, urls, credentials }) {
 
 	return {
 		lookup: (email) => post(urls.lookupUrl, { email }),
-		addContact: ({ name, email, client = '' }) => post(urls.contactUrl, { name, email, client }),
-		logMail: ({ entityType, entityId, subject, sentAt, preview }) => post(urls.logUrl, { entityType, entityId, subject, sentAt, preview }),
+		addContact: ({ name, email, client = '' }) =>
+			post(urls.contactUrl, { name, email, client }),
+		logMail: ({ entityType, entityId, subject, sentAt, preview }) =>
+			post(urls.logUrl, { entityType, entityId, subject, sentAt, preview }),
 	}
 }
 

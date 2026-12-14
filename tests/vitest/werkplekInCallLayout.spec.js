@@ -15,25 +15,38 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 
 describe('werkplek in-call layout (PqWorkspaceCustomer)', () => {
 	const entry = (page.config.layoutWhen || [])[0]
 
 	it('switches layout while a call is on', () => {
-		expect(entry.when).toEqual({ workspace: 'callActive', op: 'eq', value: true })
+		expect(entry.when).toEqual({
+			workspace: 'callActive',
+			op: 'eq',
+			value: true,
+		})
 	})
 
-	it('puts each in-call card in the board\'s column, top to bottom', () => {
-		const cards = entry.layout.filter((item) => item.widgetId !== 'simple-call-actions')
-		const column = (x) => cards
-			.filter((item) => item.gridX === x)
-			.sort((a, b) => a.gridY - b.gridY)
-			.map((item) => item.widgetId)
+	it("puts each in-call card in the board's column, top to bottom", () => {
+		const cards = entry.layout.filter(
+			(item) => item.widgetId !== 'simple-call-actions',
+		)
+		const column = (x) =>
+			cards
+				.filter((item) => item.gridX === x)
+				.sort((a, b) => a.gridY - b.gridY)
+				.map((item) => item.widgetId)
 		expect(column(0)).toEqual(['simple-call-who'])
 		expect(column(4)).toEqual(['interaction', 'simple-call-matters'])
-		expect(column(8)).toEqual(['knowledge', 'simple-call-tasks', 'simple-call-earlier'])
+		expect(column(8)).toEqual([
+			'knowledge',
+			'simple-call-tasks',
+			'simple-call-earlier',
+		])
 		for (const item of cards) {
 			expect(item.gridWidth, item.widgetId).toBe(4)
 		}
@@ -52,6 +65,10 @@ describe('werkplek in-call layout (PqWorkspaceCustomer)', () => {
 	})
 
 	it('keeps the page layout without a call', () => {
-		expect(page.config.layout.some((item) => item.widgetId === 'simple-first-today')).toBe(true)
+		expect(
+			page.config.layout.some(
+				(item) => item.widgetId === 'simple-first-today',
+			),
+		).toBe(true)
 	})
 })

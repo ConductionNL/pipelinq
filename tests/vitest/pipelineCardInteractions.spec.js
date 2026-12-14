@@ -17,33 +17,66 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const stub = (name) => ({ name, render: () => null })
 const toasts = []
-vi.mock('@nextcloud/vue', () => ({ NcActionButton: stub('NcActionButton'), NcActions: { name: 'NcActions', template: '<div><slot /></div>' } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcActionButton: stub('NcActionButton'),
+	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
+}))
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (m) => toasts.push(['error', m]),
 	showSuccess: (m) => toasts.push(['success', m]),
 }))
-vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({ default: stub('LeadScoreBadge') }))
-vi.mock('../../src/dialogs/AssigneePickerDialog.vue', () => ({ default: stub('AssigneePickerDialog') }))
-vi.mock('../../src/dialogs/PriorityPickerDialog.vue', () => ({ default: stub('PriorityPickerDialog') }))
-vi.mock('../../src/dialogs/StagePickerDialog.vue', () => ({ default: stub('StagePickerDialog') }))
+vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({
+	default: stub('LeadScoreBadge'),
+}))
+vi.mock('../../src/dialogs/AssigneePickerDialog.vue', () => ({
+	default: stub('AssigneePickerDialog'),
+}))
+vi.mock('../../src/dialogs/PriorityPickerDialog.vue', () => ({
+	default: stub('PriorityPickerDialog'),
+}))
+vi.mock('../../src/dialogs/StagePickerDialog.vue', () => ({
+	default: stub('StagePickerDialog'),
+}))
 vi.mock('../../src/services/userDisplayName.js', () => ({
 	cachedUserDisplayName: vi.fn(async (uid) => `Name of ${uid}`),
-	initialsOf: (name) => name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase(),
+	initialsOf: (name) =>
+		name
+			.split(' ')
+			.map((p) => p[0])
+			.join('')
+			.slice(0, 2)
+			.toUpperCase(),
 	listAssignableUserIds: vi.fn(async () => ['ann', 'bob']),
 }))
 const store = { saveObject: vi.fn() }
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => ({ config: {} }) }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => ({ config: {} }),
+}))
 
-const { default: PipelineCard } = await import('../../src/views/pipeline/PipelineCard.vue')
+const { default: PipelineCard } =
+	await import('../../src/views/pipeline/PipelineCard.vue')
 
-const item = { id: 'l1', title: 'Fleet renewal', stage: 'New', priority: 'normal', _entityType: 'lead', _schemaSlug: 'lead' }
+const item = {
+	id: 'l1',
+	title: 'Fleet renewal',
+	stage: 'New',
+	priority: 'normal',
+	_entityType: 'lead',
+	_schemaSlug: 'lead',
+}
 
 /**
  * Mount a card without stages, so the stages default applies.
@@ -88,7 +121,11 @@ describe('opening the card', () => {
 		const opened = w.emitted('open')
 		expect(opened).toHaveLength(3)
 		expect(opened.map(([emitted]) => emitted)).toEqual([item, item, item])
-		expect(opened.map(([, event]) => event.type)).toEqual(['click', 'auxclick', 'keydown'])
+		expect(opened.map(([, event]) => event.type)).toEqual([
+			'click',
+			'auxclick',
+			'keydown',
+		])
 	})
 
 	it('opens on Space without scrolling the page', async () => {
@@ -114,12 +151,18 @@ describe('opening the card', () => {
 		expect(title.text()).toBe('Fleet renewal')
 
 		await title.trigger('click')
-		expect(w.emitted('open')).toEqual([[item, expect.objectContaining({ type: 'click' })]])
+		expect(w.emitted('open')).toEqual([
+			[item, expect.objectContaining({ type: 'click' })],
+		])
 	})
 
 	it('opens once on Enter on the title: the native click of the button is prevented', async () => {
 		const w = await mountCard()
-		const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+		const event = new KeyboardEvent('keydown', {
+			key: 'Enter',
+			bubbles: true,
+			cancelable: true,
+		})
 
 		w.find('.pipeline-card__title').element.dispatchEvent(event)
 
@@ -188,7 +231,10 @@ describe('the card menu', () => {
 
 		await w.vm.onPickPriority('urgent')
 
-		expect(store.saveObject).toHaveBeenCalledWith('lead', expect.objectContaining({ id: 'l1', priority: 'urgent' }))
+		expect(store.saveObject).toHaveBeenCalledWith(
+			'lead',
+			expect.objectContaining({ id: 'l1', priority: 'urgent' }),
+		)
 		expect(toasts).toEqual([['error', 'Failed to update priority.']])
 		expect(w.emitted('refresh')).toBeUndefined()
 		expect(w.vm.priorityMenuOpen).toBe(false)
@@ -199,7 +245,10 @@ describe('the board-look card', () => {
 	it('carries the lead score, as board PqPipeline draws it under the chance', async () => {
 		const w = shallowMount(PipelineCard, {
 			props: { item: { ...item, value: 18000 }, boardLook: true },
-			global: { mocks: { t: globalThis.t, n: globalThis.n }, stubs: { NcActions: false } },
+			global: {
+				mocks: { t: globalThis.t, n: globalThis.n },
+				stubs: { NcActions: false },
+			},
 		})
 		await flushPromises()
 		expect(w.classes()).toContain('pipeline-card--board')

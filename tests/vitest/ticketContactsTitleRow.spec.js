@@ -13,8 +13,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const layout = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const layout = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * Every object in the layout, depth first.
@@ -36,7 +40,11 @@ function objects(node, found = []) {
 describe('the ticket contact moments title row', () => {
 	const all = objects(layout)
 	const list = all.find((node) => node.id === 'ticket-contactmoments')
-	const tab = all.find((node) => node.widgetId === 'ticket-contactmoments' && node.label === 'Contact moments')
+	const tab = all.find(
+		(node) =>
+			node.widgetId === 'ticket-contactmoments'
+			&& node.label === 'Contact moments',
+	)
 
 	it('puts Log contact in the title row with the phone icon', () => {
 		expect(list.content.addPlacement).toBe('header')
@@ -46,8 +54,12 @@ describe('the ticket contact moments title row', () => {
 
 	it('says how many are on the ticket under the title, which the tab shows', () => {
 		expect(tab.showTitle).toBe(true)
-		expect(list.content.headerSubtitle).toBe('{total} on this ticket, newest first')
-		expect(nl[list.content.headerSubtitle]).toBe('{total} bij dit ticket, nieuwste eerst')
+		expect(list.content.headerSubtitle).toBe(
+			'{total} on this ticket, newest first',
+		)
+		expect(nl[list.content.headerSubtitle]).toBe(
+			'{total} bij dit ticket, nieuwste eerst',
+		)
 		expect(list.content.sort).toEqual({ field: 'occurredAt', dir: 'desc' })
 	})
 })

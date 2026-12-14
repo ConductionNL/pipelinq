@@ -78,7 +78,11 @@
 			}}
 		</NcNoteCard>
 		<p v-if="lastImportAt" class="marketing-traffic__hint">
-			{{ t('pipelinq', 'Last import: {when}', { when: relativeMoment(lastImportAt) }) }}
+			{{
+				t('pipelinq', 'Last import: {when}', {
+					when: relativeMoment(lastImportAt),
+				})
+			}}
 		</p>
 
 		<div class="marketing-traffic__actions">

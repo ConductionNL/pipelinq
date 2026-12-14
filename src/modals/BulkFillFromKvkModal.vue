@@ -13,7 +13,14 @@
 <template>
 	<CnDialog
 		:name="t('pipelinq', 'Fill in from KvK')"
-		:eyebrow="n('pipelinq', '%n record selected', '%n records selected', selectedIds.length)"
+		:eyebrow="
+			n(
+				'pipelinq',
+				'%n record selected',
+				'%n records selected',
+				selectedIds.length,
+			)
+		"
 		size="normal"
 		:noClose="committing"
 		data-testid="bulk-fill-kvk-dialog"
@@ -24,14 +31,25 @@
 
 		<div class="bulk-fill-kvk">
 			<p>
-				{{ t('pipelinq', 'Each selected organisation with a KvK number is looked up in the KvK. Only empty fields are filled: place, legal form and industry. A field that holds a value is never overwritten.') }}
+				{{
+					t(
+						'pipelinq',
+						'Each selected organisation with a KvK number is looked up in the KvK. Only empty fields are filled: place, legal form and industry. A field that holds a value is never overwritten.',
+					)
+				}}
 			</p>
 
-			<NcNoteCard v-if="refusal" type="error" data-testid="bulk-fill-kvk-refusal">
+			<NcNoteCard
+				v-if="refusal"
+				type="error"
+				data-testid="bulk-fill-kvk-refusal">
 				{{ refusal }}
 			</NcNoteCard>
 
-			<div v-else-if="preview" class="bulk-fill-kvk__summary" data-testid="bulk-fill-kvk-summary">
+			<div
+				v-else-if="preview"
+				class="bulk-fill-kvk__summary"
+				data-testid="bulk-fill-kvk-summary">
 				<CnStatusBadge
 					v-for="badge in summaryBadges"
 					:key="badge.variant"
@@ -39,7 +57,6 @@
 					:variant="badge.variant" />
 			</div>
 		</div>
-
 	</CnDialog>
 </template>
 
@@ -106,10 +123,26 @@ export default {
 		 * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-4.2
 		 */
 		summaryBadges() {
-			const badges = [{ label: this.n('pipelinq', '%n record will change', '%n records will change', this.summary.changed), variant: 'primary' }]
+			const badges = [
+				{
+					label: this.n(
+						'pipelinq',
+						'%n record will change',
+						'%n records will change',
+						this.summary.changed,
+					),
+
+					variant: 'primary',
+				},
+			]
 			if (this.summary.skipped > 0) {
 				badges.push({
-					label: this.n('pipelinq', '%n is skipped: it already has these values or has no KvK number', '%n are skipped: they already have these values or have no KvK number', this.summary.skipped),
+					label: this.n(
+						'pipelinq',
+						'%n is skipped: it already has these values or has no KvK number',
+						'%n are skipped: they already have these values or have no KvK number',
+						this.summary.skipped,
+					),
 					variant: 'default',
 				})
 			}

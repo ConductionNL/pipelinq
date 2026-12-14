@@ -28,7 +28,9 @@ vi.mock('@nextcloud/router', () => ({
 	generateOcsUrl: (path) => `/ocs/v2.php/${path}`,
 }))
 vi.mock('../../src/components/LabelSelect.vue', () => ({ default: {} }))
-vi.mock('../../src/services/clientDuplicates.js', () => ({ findClientDuplicate: vi.fn() }))
+vi.mock('../../src/services/clientDuplicates.js', () => ({
+	findClientDuplicate: vi.fn(),
+}))
 
 let form
 let axios
@@ -38,7 +40,8 @@ beforeAll(async () => {
 	globalThis.t = (app, text) => text
 	form = (await import('../../src/views/clients/ClientForm.vue')).default
 	axios = (await import('@nextcloud/axios')).default
-	findClientDuplicate = (await import('../../src/services/clientDuplicates.js')).findClientDuplicate
+	findClientDuplicate = (await import('../../src/services/clientDuplicates.js'))
+		.findClientDuplicate
 }, 60000)
 
 beforeEach(() => {
@@ -57,9 +60,18 @@ afterEach(() => {
  * @return {object} The context
  */
 function context(extra = {}) {
-	const ctx = { ...form.data.call({ initialName: '' }), client: {}, boardLayout: false, $emit: vi.fn(), ...extra }
+	const ctx = {
+		...form.data.call({ initialName: '' }),
+		client: {},
+		boardLayout: false,
+		$emit: vi.fn(),
+		...extra,
+	}
 	for (const [name, getter] of Object.entries(form.computed)) {
-		Object.defineProperty(ctx, name, { get: getter.bind(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: getter.bind(ctx),
+			configurable: true,
+		})
 	}
 	for (const [name, method] of Object.entries(form.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -76,14 +88,29 @@ describe('ClientForm duplicate check', () => {
 	})
 
 	it('shows a client found by e-mail with a link to it', async () => {
-		findClientDuplicate.mockResolvedValue({ id: 'c-1', name: 'Acme', field: 'email' })
+		findClientDuplicate.mockResolvedValue({
+			id: 'c-1',
+			name: 'Acme',
+			field: 'email',
+		})
 		const resolve = vi.fn(() => ({ href: '/clients/c-1' }))
 		const ctx = context({ $router: { resolve } })
 		ctx.form = { ...ctx.form, email: 'a@b.nl', name: 'Acme' }
 		await ctx.checkDuplicate()
-		expect(findClientDuplicate).toHaveBeenCalledWith({ email: 'a@b.nl', name: 'Acme' })
-		expect(resolve).toHaveBeenCalledWith({ name: 'ClientDetail', params: { id: 'c-1' } })
-		expect(ctx.duplicate).toEqual({ id: 'c-1', name: 'Acme', field: 'email address', href: '/clients/c-1' })
+		expect(findClientDuplicate).toHaveBeenCalledWith({
+			email: 'a@b.nl',
+			name: 'Acme',
+		})
+		expect(resolve).toHaveBeenCalledWith({
+			name: 'ClientDetail',
+			params: { id: 'c-1' },
+		})
+		expect(ctx.duplicate).toEqual({
+			id: 'c-1',
+			name: 'Acme',
+			field: 'email address',
+			href: '/clients/c-1',
+		})
 	})
 
 	it('names the field for a name match and has no link without a router', async () => {
@@ -102,7 +129,11 @@ describe('ClientForm duplicate check', () => {
 
 	it('drops an answer for a name the user has since changed', async () => {
 		let answer
-		findClientDuplicate.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		findClientDuplicate.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const ctx = context({ duplicate: null })
 		ctx.form = { ...ctx.form, name: 'Acm' }
 		const pending = ctx.checkDuplicate()
@@ -164,16 +195,22 @@ describe('ClientForm watchers', () => {
 
 describe('ClientForm languages', () => {
 	it('loads the languages and preselects the user language for a new client', async () => {
-		axios.get.mockResolvedValue({ data: { languages: ['en', 'nl'], instanceDefault: 'en' } })
+		axios.get.mockResolvedValue({
+			data: { languages: ['en', 'nl'], instanceDefault: 'en' },
+		})
 		const ctx = context()
 		await ctx.loadLanguages()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/correspondence-languages')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/correspondence-languages',
+		)
 		expect(ctx.languages).toEqual(['en', 'nl'])
 		expect(ctx.form.correspondenceLanguage).toBe('nl')
 	})
 
 	it('keeps the language of an existing client or one already chosen', async () => {
-		axios.get.mockResolvedValue({ data: { languages: ['en', 'nl'], instanceDefault: 'en' } })
+		axios.get.mockResolvedValue({
+			data: { languages: ['en', 'nl'], instanceDefault: 'en' },
+		})
 		const existing = context({ client: { id: 'c-1' } })
 		existing.form = { ...existing.form, correspondenceLanguage: '' }
 		await existing.loadLanguages()
@@ -215,15 +252,26 @@ describe('ClientForm account owner search', () => {
 	})
 
 	it('offers the users the autocomplete answers, labelled', async () => {
-		axios.get.mockResolvedValue({ data: { ocs: { data: [{ id: 'ann', label: 'Ann' }, { id: 'bob' }] } } })
+		axios.get.mockResolvedValue({
+			data: { ocs: { data: [{ id: 'ann', label: 'Ann' }, { id: 'bob' }] } },
+		})
 		const ctx = context()
 		const pending = ctx.searchUsers('an')
 		expect(ctx.searchingUsers).toBe(true)
 		await pending
 		expect(axios.get).toHaveBeenCalledWith('/ocs/v2.php/core/autocomplete/get', {
-			params: { search: 'an', itemType: 'pipelinq', itemId: 'client', 'shareTypes[]': 0, limit: 20 },
+			params: {
+				search: 'an',
+				itemType: 'pipelinq',
+				itemId: 'client',
+				'shareTypes[]': 0,
+				limit: 20,
+			},
 		})
-		expect(ctx.userOptions).toEqual([{ id: 'ann', displayName: 'Ann' }, { id: 'bob', displayName: 'bob' }])
+		expect(ctx.userOptions).toEqual([
+			{ id: 'ann', displayName: 'Ann' },
+			{ id: 'bob', displayName: 'bob' },
+		])
 		expect(ctx.searchingUsers).toBe(false)
 	})
 
@@ -259,12 +307,24 @@ describe('ClientForm.onSave', () => {
 		const ctx = context({ client: { id: 'c-9' } })
 		ctx.form = { ...ctx.form, name: 'Anna', type: 'person' }
 		ctx.onSave()
-		expect(ctx.$emit).toHaveBeenCalledWith('save', { ...ctx.form, id: 'c-9', '@type': 'schema:Person' })
+		expect(ctx.$emit).toHaveBeenCalledWith('save', {
+			...ctx.form,
+			id: 'c-9',
+			'@type': 'schema:Person',
+		})
 	})
 
 	it('saves the value typed in a field an administrator added to the client schema', () => {
 		const ctx = context()
-		ctx.customFields = [{ key: 'contractNumber', label: 'Contract number', kind: 'text', options: [] }, { key: 'employees', label: 'Employees', kind: 'number', options: [] }]
+		ctx.customFields = [
+			{
+				key: 'contractNumber',
+				label: 'Contract number',
+				kind: 'text',
+				options: [],
+			},
+			{ key: 'employees', label: 'Employees', kind: 'number', options: [] },
+		]
 		ctx.customValues = { contractNumber: 'RC-2026-017', employees: '' }
 		ctx.form = { ...ctx.form, name: 'Acme', type: 'organization' }
 		ctx.onSave()
@@ -275,11 +335,21 @@ describe('ClientForm.onSave', () => {
 
 	it('clears an added field emptied on an existing client', () => {
 		const ctx = context({ client: { id: 'c-9' } })
-		ctx.customFields = [{ key: 'contractNumber', label: 'Contract number', kind: 'text', options: [] }]
+		ctx.customFields = [
+			{
+				key: 'contractNumber',
+				label: 'Contract number',
+				kind: 'text',
+				options: [],
+			},
+		]
 		ctx.customValues = { contractNumber: '  ' }
 		ctx.form = { ...ctx.form, name: 'Acme', type: 'organization' }
 		ctx.onSave()
-		expect(ctx.$emit).toHaveBeenCalledWith('save', expect.objectContaining({ id: 'c-9', contractNumber: null }))
+		expect(ctx.$emit).toHaveBeenCalledWith(
+			'save',
+			expect.objectContaining({ id: 'c-9', contractNumber: null }),
+		)
 	})
 
 	it('saves the chosen kind of party, and clears a stored kind that was unset', () => {
@@ -287,19 +357,28 @@ describe('ClientForm.onSave', () => {
 		ctx.partyKind = 'k-bedrijf'
 		ctx.form = { ...ctx.form, name: 'Acme', type: 'organization' }
 		ctx.onSave()
-		expect(ctx.$emit).toHaveBeenCalledWith('save', expect.objectContaining({ partyKind: 'k-bedrijf' }))
+		expect(ctx.$emit).toHaveBeenCalledWith(
+			'save',
+			expect.objectContaining({ partyKind: 'k-bedrijf' }),
+		)
 
 		const edited = context({ client: { id: 'c-9', partyKind: 'k-bedrijf' } })
 		edited.partyKind = null
 		edited.form = { ...edited.form, name: 'Acme', type: 'organization' }
 		edited.onSave()
-		expect(edited.$emit).toHaveBeenCalledWith('save', expect.objectContaining({ id: 'c-9', partyKind: null }))
+		expect(edited.$emit).toHaveBeenCalledWith(
+			'save',
+			expect.objectContaining({ id: 'c-9', partyKind: null }),
+		)
 	})
 
 	it('types an unknown kind as a person', () => {
 		const ctx = context()
 		ctx.form = { ...ctx.form, name: 'X', type: 'robot' }
 		ctx.onSave()
-		expect(ctx.$emit).toHaveBeenCalledWith('save', expect.objectContaining({ '@type': 'schema:Person' }))
+		expect(ctx.$emit).toHaveBeenCalledWith(
+			'save',
+			expect.objectContaining({ '@type': 'schema:Person' }),
+		)
 	})
 })

@@ -34,7 +34,10 @@ const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 // The caller's number as a person types it on the client, and as the telephony source sends it.
 // Unique per run, so no other record on the instance has it.
 const DIGITS = String(Date.now()).slice(-8)
-const KNOWN = { typed: `06 ${DIGITS.slice(0, 4)} ${DIGITS.slice(4)}`, e164: `+316${DIGITS}` }
+const KNOWN = {
+	typed: `06 ${DIGITS.slice(0, 4)} ${DIGITS.slice(4)}`,
+	e164: `+316${DIGITS}`,
+}
 const UNKNOWN = '+31786129910'
 
 /**
@@ -56,41 +59,92 @@ test.describe('the agent panel', () => {
 	let service: APIRequestContext
 	let previousAccount = ''
 	const mirrored: string[] = []
-	const created: Array<{ schema: string, id: string }> = []
+	const created: Array<{ schema: string; id: string }> = []
 	const knownCall = `e2e-${RUN}-known`
 	const unknownCall = `e2e-${RUN}-unknown`
 	const ticketTitle = `E2E agent panel ${RUN}`
 
 	test.beforeAll(async () => {
-		admin = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: OCS })
+		admin = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: OCS,
+		})
 
-		const user = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: SERVICE.username, password: SERVICE.password } })
-		expect(user.ok(), `creating the service user: ${user.status()} ${(await user.text()).slice(0, 300)}`).toBeTruthy()
-		previousAccount = String((await (await admin.get(ACCOUNT)).json()).userId ?? '')
-		const assigned = await admin.put(ACCOUNT, { data: { userId: SERVICE.username } })
-		expect(assigned.ok(), `assigning the service account: ${(await assigned.text()).slice(0, 300)}`).toBeTruthy()
+		const user = await admin.post('/ocs/v2.php/cloud/users', {
+			form: { userid: SERVICE.username, password: SERVICE.password },
+		})
+		expect(
+			user.ok(),
+			`creating the service user: ${user.status()} ${(await user.text()).slice(0, 300)}`,
+		).toBeTruthy()
+		previousAccount = String(
+			(await (await admin.get(ACCOUNT)).json()).userId ?? '',
+		)
+		const assigned = await admin.put(ACCOUNT, {
+			data: { userId: SERVICE.username },
+		})
+		expect(
+			assigned.ok(),
+			`assigning the service account: ${(await assigned.text()).slice(0, 300)}`,
+		).toBeTruthy()
 		expect((await assigned.json()).usable).toBe(true)
 
 		const client = await admin.post(`${OBJECTS}/client`, {
-			data: { name: `E2E Caller ${RUN}`, type: 'person', phone: KNOWN.typed, contactsUid: `e2e-panel-${RUN}` },
+			data: {
+				name: `E2E Caller ${RUN}`,
+				type: 'person',
+				phone: KNOWN.typed,
+				contactsUid: `e2e-panel-${RUN}`,
+			},
 		})
-		expect(client.ok(), `seeding the client: ${(await client.text()).slice(0, 300)}`).toBeTruthy()
+		expect(
+			client.ok(),
+			`seeding the client: ${(await client.text()).slice(0, 300)}`,
+		).toBeTruthy()
 		const clientId = idOf(await client.json())
 		created.push({ schema: 'client', id: clientId })
 		const ticket = await admin.post(`${OBJECTS}/ticket`, {
-			data: { title: ticketTitle, status: 'new', ticketType: 'request', client: clientId, channel: 'telefoon' },
+			data: {
+				title: ticketTitle,
+				status: 'new',
+				ticketType: 'request',
+				client: clientId,
+				channel: 'telefoon',
+			},
 		})
-		expect(ticket.ok(), `seeding the ticket: ${(await ticket.text()).slice(0, 300)}`).toBeTruthy()
+		expect(
+			ticket.ok(),
+			`seeding the ticket: ${(await ticket.text()).slice(0, 300)}`,
+		).toBeTruthy()
 		created.push({ schema: 'ticket', id: idOf(await ticket.json()) })
 
-		service = await request.newContext({ baseURL: BASE_URL, httpCredentials: SERVICE, extraHTTPHeaders: OCS })
+		service = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: SERVICE,
+			extraHTTPHeaders: OCS,
+		})
 		const now = Date.now()
-		for (const [callId, number, ago] of [[knownCall, KNOWN.e164, 20_000], [unknownCall, UNKNOWN, 5_000]] as const) {
+		for (const [callId, number, ago] of [
+			[knownCall, KNOWN.e164, 20_000],
+			[unknownCall, UNKNOWN, 5_000],
+		] as const) {
 			const at = new Date(now - ago).toISOString()
 			const row = await service.post(`${OBJECTS}/mirroredCall`, {
-				data: { callId, kind: 'ringing', sourceId: 'e2e', callerNumber: number, agentId: ADMIN.username, at, mirroredAt: at },
+				data: {
+					callId,
+					kind: 'ringing',
+					sourceId: 'e2e',
+					callerNumber: number,
+					agentId: ADMIN.username,
+					at,
+					mirroredAt: at,
+				},
 			})
-			expect(row.ok(), `seeding the mirrored call: ${row.status()} ${(await row.text()).slice(0, 300)}`).toBeTruthy()
+			expect(
+				row.ok(),
+				`seeding the mirrored call: ${row.status()} ${(await row.text()).slice(0, 300)}`,
+			).toBeTruthy()
 			mirrored.push(idOf(await row.json()))
 		}
 	})
@@ -111,22 +165,39 @@ test.describe('the agent panel', () => {
 	})
 
 	// @e2e kcc-agent-panel::a-known-pipelinq-clients-call-shows-their-open-tickets
-	test('a known client\'s call shows the client and their open ticket, focused by ?callId=', async ({ page }) => {
+	test("a known client's call shows the client and their open ticket, focused by ?callId=", async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, `/kcc/agent-panel?callId=${knownCall}`)
 
-		await expect(page.locator(`[data-call="${knownCall}"]`)).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator('[data-test="caller-name"]')).toHaveText(`E2E Caller ${RUN}`)
-		const ticket = page.locator('[data-test="items"] li[data-kind="ticket"]', { hasText: ticketTitle })
+		await expect(page.locator(`[data-call="${knownCall}"]`)).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(page.locator('[data-test="caller-name"]')).toHaveText(
+			`E2E Caller ${RUN}`,
+		)
+		const ticket = page.locator('[data-test="items"] li[data-kind="ticket"]', {
+			hasText: ticketTitle,
+		})
 		await expect(ticket).toBeVisible()
-		await expect(ticket.locator('a')).toHaveAttribute('href', new RegExp(`/apps/pipelinq/tickets/${created[1].id}$`))
+		await expect(ticket.locator('a')).toHaveAttribute(
+			'href',
+			new RegExp(`/apps/pipelinq/tickets/${created[1].id}$`),
+		)
 	})
 
 	// @e2e kcc-agent-panel::an-unknown-caller-shows-an-honest-empty-state
-	test('without ?callId= the newest call shows, an unknown caller with an empty items area', async ({ page }) => {
+	test('without ?callId= the newest call shows, an unknown caller with an empty items area', async ({
+		page,
+	}) => {
 		await gotoAppRoute(page, '/kcc/agent-panel')
 
-		await expect(page.locator(`[data-call="${unknownCall}"]`)).toBeVisible({ timeout: 30_000 })
-		await expect(page.locator('[data-test="caller-name"]')).toHaveText('Unknown caller')
+		await expect(page.locator(`[data-call="${unknownCall}"]`)).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(page.locator('[data-test="caller-name"]')).toHaveText(
+			'Unknown caller',
+		)
 		await expect(page.locator('[data-test="items"]')).toHaveCount(0)
 		await expect(page.locator('[data-test="no-items"]')).toBeVisible()
 		await expect(page.getByRole('alert')).toHaveCount(0)

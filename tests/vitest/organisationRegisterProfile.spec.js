@@ -38,7 +38,16 @@ describe('client carries the registered-organisation profile', () => {
 			expect(client.properties[name].type, name).toBe(type)
 		}
 		expect(client.required).toBeUndefined()
-		expect(Object.keys(client.properties.officers.items.properties)).toEqual(['name', 'partyRef', 'role', 'authority', 'since', 'until', 'birthDate', 'residence'])
+		expect(Object.keys(client.properties.officers.items.properties)).toEqual([
+			'name',
+			'partyRef',
+			'role',
+			'authority',
+			'since',
+			'until',
+			'birthDate',
+			'residence',
+		])
 	})
 
 	it('moves the client to a version after the last client fragment', () => {
@@ -59,15 +68,25 @@ describe('OrganisationDetail', () => {
 	})
 
 	it('adds only the contact moments, as a side card and a tab', () => {
-		expect(instance.params.widgets.map((widget) => widget.id)).toEqual(['org-contact-moments'])
+		expect(instance.params.widgets.map((widget) => widget.id)).toEqual([
+			'org-contact-moments',
+		])
 		expect(instance.params.sideCards).toEqual(['org-contact-moments'])
-		expect(instance.params.tabs.map((tab) => tab.widgetId)).toEqual(['org-contact-moments'])
+		expect(instance.params.tabs.map((tab) => tab.widgetId)).toEqual([
+			'org-contact-moments',
+		])
 	})
 
 	it('is reached from the client page of an organisation', () => {
 		const client = manifest.pages.find((entry) => entry.id === 'ClientDetail')
-		const link = client.config.headerActions.find((action) => action.id === 'open-organisation')
+		const link = client.config.headerActions.find(
+			(action) => action.id === 'open-organisation',
+		)
 		expect(link.target).toBe('/organisations/{objectId}')
-		expect(link.visibleWhen).toEqual({ field: 'type', op: 'eq', value: 'organization' })
+		expect(link.visibleWhen).toEqual({
+			field: 'type',
+			op: 'eq',
+			value: 'organization',
+		})
 	})
 })

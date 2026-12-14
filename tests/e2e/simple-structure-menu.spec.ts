@@ -106,8 +106,12 @@ function fragmentSettingsEntries(): string[] {
 	return readdirSync(dir)
 		.filter((file) => file.endsWith('.json'))
 		.flatMap((file) => {
-			const fragment = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as { menu?: Array<{ id?: string, section?: string }> }
-			return (fragment.menu ?? []).filter((entry) => entry.section === 'settings' && entry.id).map((entry) => String(entry.id))
+			const fragment = JSON.parse(
+				readFileSync(path.join(dir, file), 'utf8'),
+			) as { menu?: Array<{ id?: string; section?: string }> }
+			return (fragment.menu ?? [])
+				.filter((entry) => entry.section === 'settings' && entry.id)
+				.map((entry) => String(entry.id))
 		})
 }
 
@@ -188,7 +192,11 @@ test.describe('The simple structure', () => {
 		// Modules and more sits in the Advanced foldout. cn-nav-settings is the
 		// whole foldout, and a click on its middle lands on an entry inside it
 		// once it is open, so press its header button, and only when closed.
-		const advanced = page.getByTestId('cn-nav').getByTestId('cn-nav-settings').locator('button[aria-controls]').first()
+		const advanced = page
+			.getByTestId('cn-nav')
+			.getByTestId('cn-nav-settings')
+			.locator('button[aria-controls]')
+			.first()
 		if ((await advanced.getAttribute('aria-expanded')) !== 'true') {
 			await advanced.click()
 		}

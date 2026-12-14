@@ -32,7 +32,9 @@
 					:inputLabel="t('pipelinq', 'Delivery')"
 					label="label"
 					:clearable="false"
-					@update:modelValue="(o) => (delivery = o ? o.id : 'destination')" />
+					@update:modelValue="
+						(o) => (delivery = o ? o.id : 'destination')
+					" />
 				<NcSelect
 					v-if="delivery === 'mail'"
 					:modelValue="selectedRecipients"
@@ -261,13 +263,15 @@ export default {
 		 * @return {Array<object>} The options.
 		 */
 		destinationOptions() {
-			return this.destinations.filter((d) => d.type !== 'mail').map((d) => ({
-				id: d.id,
-				label:
-					d.validationStatus === 'valid'
-						? `${d.name} (${d.type})`
-						: `${d.name} (${d.type} — ${this.t('pipelinq', 'unverified')})`,
-			}))
+			return this.destinations
+				.filter((d) => d.type !== 'mail')
+				.map((d) => ({
+					id: d.id,
+					label:
+						d.validationStatus === 'valid'
+							? `${d.name} (${d.type})`
+							: `${d.name} (${d.type} — ${this.t('pipelinq', 'unverified')})`,
+				}))
 		},
 
 		/**
@@ -292,7 +296,10 @@ export default {
 		deliveryOptions() {
 			return DELIVERIES.map((id) => ({
 				id,
-				label: id === 'mail' ? this.t('pipelinq', 'Mail') : this.t('pipelinq', 'Destination'),
+				label:
+					id === 'mail'
+						? this.t('pipelinq', 'Mail')
+						: this.t('pipelinq', 'Destination'),
 			}))
 		},
 
@@ -321,7 +328,9 @@ export default {
 		 * @return {object|null} The destination.
 		 */
 		mailDestination() {
-			const current = this.destinations.find((d) => d.id === this.model.destinationId)
+			const current = this.destinations.find(
+				(d) => d.id === this.model.destinationId,
+			)
 			return current && current.type === 'mail' ? current : null
 		},
 
@@ -335,7 +344,11 @@ export default {
 		 */
 		scheduleSummary() {
 			const schedule = this.scheduleWords || this.model.scheduleCron || ''
-			if (this.delivery !== 'mail' || this.recipients.length === 0 || schedule === '') {
+			if (
+				this.delivery !== 'mail'
+				|| this.recipients.length === 0
+				|| schedule === ''
+			) {
 				return schedule
 			}
 			return this.t('pipelinq', '{schedule} to {recipients}', {
@@ -391,7 +404,10 @@ export default {
 		'model.scheduleCron': {
 			handler(expression) {
 				clearTimeout(this.describeTimer)
-				this.describeTimer = setTimeout(() => this.describeSchedule(expression), DESCRIBE_DELAY_MS)
+				this.describeTimer = setTimeout(
+					() => this.describeSchedule(expression),
+					DESCRIBE_DELAY_MS,
+				)
 			},
 
 			immediate: true,
@@ -420,7 +436,9 @@ export default {
 				await this.objectStore.fetchCollection('exportDestination', {
 					_limit: 200,
 				})
-				this.destinations = collectionRows(this.objectStore.getCollection('exportDestination'))
+				this.destinations = collectionRows(
+					this.objectStore.getCollection('exportDestination'),
+				)
 			} catch {
 				this.destinations = []
 			}
@@ -445,7 +463,9 @@ export default {
 					)
 					if (this.mailDestination) {
 						this.delivery = 'mail'
-						this.recipients = toRecipients(this.mailDestination.recipients)
+						this.recipients = toRecipients(
+							this.mailDestination.recipients,
+						)
 					}
 				}
 			} catch {
@@ -531,7 +551,10 @@ export default {
 			if (this.mailDestination) {
 				destination.id = this.mailDestination.id
 			}
-			const saved = await this.objectStore.saveObject('exportDestination', destination)
+			const saved = await this.objectStore.saveObject(
+				'exportDestination',
+				destination,
+			)
 			const id = destination.id || saved?.id || saved?.uuid
 			if (!id) {
 				throw new Error('The mail destination was not saved')

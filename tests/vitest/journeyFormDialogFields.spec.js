@@ -20,14 +20,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
-		String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 const axiosMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
 vi.mock('@nextcloud/dialogs', () => ({ showWarning: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { h } = await import('vue')
 	return {
@@ -36,7 +42,10 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 			emits: ['closing'],
 			render() {
 				return h('div', [
-					h('button', { 'data-testid': 'dialog-close', onClick: () => this.$emit('closing') }),
+					h('button', {
+						'data-testid': 'dialog-close',
+						onClick: () => this.$emit('closing'),
+					}),
 					this.$slots.default?.(),
 					this.$slots.actions?.(),
 				])
@@ -54,7 +63,11 @@ vi.mock('@nextcloud/vue', async () => {
 			render() {
 				return h(
 					'button',
-					{ class: 'nc-button', disabled: this.disabled, onClick: () => this.$emit('click') },
+					{
+						class: 'nc-button',
+						disabled: this.disabled,
+						onClick: () => this.$emit('click'),
+					},
 					this.$slots.default?.(),
 				)
 			},
@@ -74,9 +87,15 @@ vi.mock('@nextcloud/vue', async () => {
 			render() {
 				return h(
 					'div',
-					{ 'data-select': this.inputLabel, 'data-value': this.modelValue?.value },
+					{
+						'data-select': this.inputLabel,
+						'data-value': this.modelValue?.value,
+					},
 					(this.options || []).map((option) =>
-						h('button', { 'data-option': option.value, onClick: () => this.$emit('update:modelValue', option) }),
+						h('button', {
+							'data-option': option.value,
+							onClick: () => this.$emit('update:modelValue', option),
+						}),
 					),
 				)
 			},
@@ -96,7 +115,8 @@ vi.mock('@nextcloud/vue', async () => {
 	}
 })
 
-const { default: JourneyFormDialog } = await import('../../src/dialogs/JourneyFormDialog.vue')
+const { default: JourneyFormDialog } =
+	await import('../../src/dialogs/JourneyFormDialog.vue')
 
 /**
  * Open the form.
@@ -134,7 +154,9 @@ async function type(wrapper, label, value) {
  * @return {Promise<void>}
  */
 async function choose(wrapper, label, value) {
-	await wrapper.find(`[data-select="${label}"] [data-option="${value}"]`).trigger('click')
+	await wrapper
+		.find(`[data-select="${label}"] [data-option="${value}"]`)
+		.trigger('click')
 }
 
 /**
@@ -222,13 +244,20 @@ describe('JourneyFormDialog fields', () => {
 		await type(wrapper, 'Name', 'Welcome')
 
 		const { action } = await saveAndRead(wrapper)
-		expect(action).toMatchObject({ kind: 'sendMailing', templateId: 'tpl-7', listId: 'list-3', intent: 'service' })
+		expect(action).toMatchObject({
+			kind: 'sendMailing',
+			templateId: 'tpl-7',
+			listId: 'list-3',
+			intent: 'service',
+		})
 	})
 
 	it('cannot be saved without a name', async () => {
 		const wrapper = await openForm()
 
-		const save = wrapper.findAll('button.nc-button').find((b) => b.text() === 'Save')
+		const save = wrapper
+			.findAll('button.nc-button')
+			.find((b) => b.text() === 'Save')
 		expect(save.attributes('disabled')).toBeDefined()
 	})
 })
@@ -238,7 +267,10 @@ describe('JourneyFormDialog closing', () => {
 		const close = vi.fn()
 		const wrapper = await openForm({ close })
 
-		await wrapper.findAll('button.nc-button').find((b) => b.text() === 'Cancel').trigger('click')
+		await wrapper
+			.findAll('button.nc-button')
+			.find((b) => b.text() === 'Cancel')
+			.trigger('click')
 		await wrapper.find('[data-testid="dialog-close"]').trigger('click')
 
 		expect(close).toHaveBeenCalledTimes(2)
@@ -246,13 +278,20 @@ describe('JourneyFormDialog closing', () => {
 	})
 
 	it('shows why a save was refused', async () => {
-		axiosMock.post.mockRejectedValue({ response: { data: { error: 'The audience segment does not exist' } } })
+		axiosMock.post.mockRejectedValue({
+			response: { data: { error: 'The audience segment does not exist' } },
+		})
 		const wrapper = await openForm()
 		await type(wrapper, 'Name', 'Welcome')
 
-		await wrapper.findAll('button.nc-button').find((b) => b.text() === 'Save').trigger('click')
+		await wrapper
+			.findAll('button.nc-button')
+			.find((b) => b.text() === 'Save')
+			.trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('.note').text()).toBe('The audience segment does not exist')
+		expect(wrapper.find('.note').text()).toBe(
+			'The audience segment does not exist',
+		)
 	})
 })

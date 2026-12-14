@@ -17,7 +17,9 @@ import { describe, expect, it } from 'vitest'
 import nl from '../../l10n/source/nl.json'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const config = manifest.pages.find((page) => page.id === 'MyWork').config
 const widget = (id) => config.widgets.find((entry) => entry.id === id)
 const SCOPE_PARAMS = 'scope=@workspace.scope&member=@workspace.member'
@@ -26,12 +28,19 @@ describe('the scope switch on My work', () => {
 	it('offers the scopes the user has, and shows only when they have more than their own', () => {
 		const scope = widget('my-scope')
 		expect(scope.type).toBe('workspace-filter')
-		expect(scope.visibleWhen).toEqual({ endpoint: '/apps/pipelinq/api/my-work/team', field: 'scopes', op: 'notEmpty' })
+		expect(scope.visibleWhen).toEqual({
+			endpoint: '/apps/pipelinq/api/my-work/team',
+			field: 'scopes',
+			op: 'notEmpty',
+		})
 		expect(scope.content).toMatchObject({
 			writes: '@workspace.scope',
 			urlKey: 'scope',
 			default: 'mine',
-			endpointSource: { url: '/apps/pipelinq/api/my-work/team', responsePath: 'scopes' },
+			endpointSource: {
+				url: '/apps/pipelinq/api/my-work/team',
+				responsePath: 'scopes',
+			},
 		})
 	})
 
@@ -42,18 +51,27 @@ describe('the scope switch on My work', () => {
 		expect(widget('my-scope').content.seedDefault).toBe(true)
 		expect(workspaceDefaults(config.widgets)).toMatchObject({ scope: 'mine' })
 		// A scope in the address is checked against the endpoint's options by the filter itself, never overruled.
-		expect(workspaceDefaults(config.widgets, { scope: 'team' })).not.toHaveProperty('scope')
+		expect(
+			workspaceDefaults(config.widgets, { scope: 'team' }),
+		).not.toHaveProperty('scope')
 	})
 
 	it('lists the team members with their open items on Team, with Back to team', () => {
 		const team = widget('my-team')
-		expect(team.visibleWhen).toEqual({ workspace: 'scope', op: 'eq', value: 'team' })
+		expect(team.visibleWhen).toEqual({
+			workspace: 'scope',
+			op: 'eq',
+			value: 'team',
+		})
 		expect(team.content).toMatchObject({
 			writes: '@workspace.member',
 			urlKey: 'member',
 			allLabel: 'Back to team',
 			showCounts: true,
-			endpointSource: { url: '/apps/pipelinq/api/my-work/team', responsePath: 'members' },
+			endpointSource: {
+				url: '/apps/pipelinq/api/my-work/team',
+				responsePath: 'members',
+			},
 		})
 	})
 
@@ -67,21 +85,38 @@ describe('the scope switch on My work', () => {
 	})
 
 	it('passes the scope and member to every list of the work and to its download', () => {
-		for (const id of ['my-items-phone', 'my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer']) {
+		for (const id of [
+			'my-items-phone',
+			'my-answer-today',
+			'my-waiting-on-me',
+			'my-waiting-on-customer',
+		]) {
 			expect(widget(id).content.endpointSource.url, id).toContain(SCOPE_PARAMS)
 		}
-		const download = config.headerActions.find((action) => action.id === 'my-work-download')
+		const download = config.headerActions.find(
+			(action) => action.id === 'my-work-download',
+		)
 		expect(download.href).toContain(SCOPE_PARAMS)
 	})
 
 	it('counts the week of the chosen scope', () => {
 		for (const stat of widget('my-week').content.stats) {
-			expect(stat.endpointSource.url).toBe('/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope')
+			expect(stat.endpointSource.url).toBe(
+				'/apps/pipelinq/api/my-work/week-stats?scope=@workspace.scope',
+			)
 		}
 	})
 
 	it('has Dutch for every label it shows, the scope names included', () => {
-		for (const text of ['Whose work', 'Your team', 'Team member', 'Back to team', 'My items', 'Team', 'Organisation']) {
+		for (const text of [
+			'Whose work',
+			'Your team',
+			'Team member',
+			'Back to team',
+			'My items',
+			'Team',
+			'Organisation',
+		]) {
 			expect(nl.translations[text], text).toBeTruthy()
 		}
 	})

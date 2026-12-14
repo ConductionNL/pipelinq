@@ -28,7 +28,10 @@ function tagBefore(source, label) {
 	const at = source.indexOf(`t('pipelinq', '${label}')`)
 	expect(at, label).toBeGreaterThan(-1)
 	const before = source.slice(0, at)
-	const start = Math.max(before.lastIndexOf('<NcButton'), before.lastIndexOf('<NcActions'))
+	const start = Math.max(
+		before.lastIndexOf('<NcButton'),
+		before.lastIndexOf('<NcActions'),
+	)
 	return source.slice(start, source.indexOf('>', start + 1) + 1)
 }
 
@@ -38,7 +41,10 @@ const ACTIONS = [
 	['src/views/settings/PosRoleManager.vue', 'New role'],
 	['src/views/settings/PosStaffManager.vue', 'New staff member'],
 	['src/views/settings/DeliverabilitySettings.vue', 'Refresh'],
-	['src/components/marketing/CampaignLandingPageSection.vue', 'Open campaign report'],
+	[
+		'src/components/marketing/CampaignLandingPageSection.vue',
+		'Open campaign report',
+	],
 	['src/components/ContactChannelsSection.vue', 'Add channel'],
 	['src/components/ContactsSyncSection.vue', 'Update in Contacts'],
 	['src/views/forecast/ForecastDashboard.vue', 'Export CSV'],
@@ -56,7 +62,11 @@ describe('the board tonal card actions', () => {
 		const layout = JSON.parse(read('src', 'menu-layout.simple.json'))
 		const found = []
 		JSON.stringify(layout, (key, value) => {
-			if (value && value.footerAction && value.footerAction.label === 'Plan a callback') {
+			if (
+				value
+				&& value.footerAction
+				&& value.footerAction.label === 'Plan a callback'
+			) {
 				found.push(value.footerAction)
 			}
 			return value

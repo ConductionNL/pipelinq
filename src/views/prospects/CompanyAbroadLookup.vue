@@ -10,7 +10,10 @@
   @spec openspec/changes/archive/2026-12-06-specify-capability-rows/tasks.md#task-7.1
 -->
 <template>
-	<section class="company-abroad" :aria-labelledby="headingId" data-testid="company-abroad">
+	<section
+		class="company-abroad"
+		:aria-labelledby="headingId"
+		data-testid="company-abroad">
 		<h2 :id="headingId" class="company-abroad__title">
 			{{ t('pipelinq', 'Look up a company abroad') }}
 		</h2>
@@ -40,10 +43,16 @@
 		<p v-if="error" class="company-abroad__error" role="alert">
 			{{ error }}
 		</p>
-		<p v-else-if="searched && !busy && results.length === 0" class="company-abroad__muted" data-testid="company-abroad-none">
+		<p
+			v-else-if="searched && !busy && results.length === 0"
+			class="company-abroad__muted"
+			data-testid="company-abroad-none">
 			{{ t('pipelinq', 'No company found in this register.') }}
 		</p>
-		<table v-if="results.length > 0" class="company-abroad__table" data-testid="company-abroad-results">
+		<table
+			v-if="results.length > 0"
+			class="company-abroad__table"
+			data-testid="company-abroad-results">
 			<thead>
 				<tr>
 					<th scope="col">
@@ -56,15 +65,26 @@
 						{{ t('pipelinq', 'Status') }}
 					</th>
 					<th scope="col">
-						<span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span>
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
 					</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="company in results" :key="company.country + company.registrationNumber" :data-number="company.registrationNumber">
+				<tr
+					v-for="company in results"
+					:key="company.country + company.registrationNumber"
+					:data-number="company.registrationNumber">
 					<td>{{ company.name }}</td>
 					<td>{{ registerLine(company) }}</td>
-					<td>{{ company.active ? t('pipelinq', 'active') : t('pipelinq', 'inactive') }}</td>
+					<td>
+						{{
+							company.active
+								? t('pipelinq', 'active')
+								: t('pipelinq', 'inactive')
+						}}
+					</td>
 					<td class="company-abroad__action">
 						<NcButton
 							:disabled="creating !== null"
@@ -77,7 +97,12 @@
 			</tbody>
 		</table>
 		<p class="company-abroad__muted">
-			{{ t('pipelinq', 'Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.') }}
+			{{
+				t(
+					'pipelinq',
+					'Source: OpenCorporates. Creating fills in the name, address, registration number and country of a new organisation.',
+				)
+			}}
 		</p>
 	</section>
 </template>
@@ -86,7 +111,12 @@
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
-import { clientFromCompanyAbroad, countryOptions, registerLine, searchCompanyAbroad } from '../../services/companyAbroad.js'
+import {
+	clientFromCompanyAbroad,
+	countryOptions,
+	registerLine,
+	searchCompanyAbroad,
+} from '../../services/companyAbroad.js'
 import { createWithContact } from '../../services/contactSyncApi.js'
 
 export default {
@@ -126,10 +156,15 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				this.results = await searchCompanyAbroad(this.name.trim(), this.country)
+				this.results = await searchCompanyAbroad(
+					this.name.trim(),
+					this.country,
+				)
 			} catch (e) {
 				this.results = []
-				this.error = e?.response?.data?.message || t('pipelinq', 'The company register could not be searched.')
+				this.error =
+					e?.response?.data?.message
+					|| t('pipelinq', 'The company register could not be searched.')
 			} finally {
 				this.busy = false
 				this.searched = true
@@ -146,18 +181,31 @@ export default {
 		async create(company) {
 			this.creating = company.registrationNumber
 			try {
-				const created = await createWithContact('client', clientFromCompanyAbroad(company))
+				const created = await createWithContact(
+					'client',
+					clientFromCompanyAbroad(company),
+				)
 				if (!created?.id) {
 					showError(t('pipelinq', 'Could not create the organisation'))
 					return
 				}
-				showSuccess(t('pipelinq', 'Created {name} as an organisation', { name: company.name }))
+				showSuccess(
+					t('pipelinq', 'Created {name} as an organisation', {
+						name: company.name,
+					}),
+				)
 				this.$emit('created', created)
 				if (this.$router) {
-					this.$router.push({ name: 'ClientDetail', params: { id: created.id } })
+					this.$router.push({
+						name: 'ClientDetail',
+						params: { id: created.id },
+					})
 				}
 			} catch (e) {
-				showError(e?.response?.data?.error || t('pipelinq', 'Could not create the organisation'))
+				showError(
+					e?.response?.data?.error
+						|| t('pipelinq', 'Could not create the organisation'),
+				)
 			} finally {
 				this.creating = null
 			}

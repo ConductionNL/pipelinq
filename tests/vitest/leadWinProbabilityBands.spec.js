@@ -17,8 +17,15 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const register = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/pipelinq_register.json'), 'utf8'))
-const calculation = register.components.schemas.lead.configuration['x-openregister-calculations'].winProbability
+const register = JSON.parse(
+	readFileSync(
+		resolve(__dirname, '../../lib/Settings/pipelinq_register.json'),
+		'utf8',
+	),
+)
+const calculation =
+	register.components.schemas.lead.configuration['x-openregister-calculations']
+		.winProbability
 
 const NOW = new Date('2026-11-17T12:00:00Z')
 const DAY = 24 * 60 * 60 * 1000

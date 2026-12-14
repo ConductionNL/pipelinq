@@ -14,16 +14,29 @@ import { toCsv } from '../../src/services/csvExport.js'
 
 describe('the pipeline board header', () => {
 	it('writes rows as semicolon CSV, quoting what needs it', () => {
-		const csv = toCsv([{ title: 'Garage "Bakker"', value: 9800 }, { title: 'Delta; BV', value: null }], ['title', 'value'])
+		const csv = toCsv(
+			[
+				{ title: 'Garage "Bakker"', value: 9800 },
+				{ title: 'Delta; BV', value: null },
+			],
+			['title', 'value'],
+		)
 		expect(csv).toBe('title;value\n"Garage ""Bakker""";9800\n"Delta; BV";')
 	})
 
 	it('draws the board look, Download, the buildiq square and New lead', () => {
-		const source = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'),
+			'utf8',
+		)
 		expect(source).toMatch(/<div\s+class="pipeline-board"\s+:class="lookClass"/)
 		expect(source).toContain('data-testid="pipeline-download"')
 		expect(source).toContain('<CnBuildiqEditButton />')
-		expect(source.indexOf('pipeline-download')).toBeLessThan(source.indexOf('<CnBuildiqEditButton />'))
-		expect(source.indexOf('<CnBuildiqEditButton />')).toBeLessThan(source.indexOf('data-testid="pipeline-new-lead"'))
+		expect(source.indexOf('pipeline-download')).toBeLessThan(
+			source.indexOf('<CnBuildiqEditButton />'),
+		)
+		expect(source.indexOf('<CnBuildiqEditButton />')).toBeLessThan(
+			source.indexOf('data-testid="pipeline-new-lead"'),
+		)
 	})
 })

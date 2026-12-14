@@ -44,7 +44,10 @@ export function isAtRisk(forecast, thresholds = {}) {
 	if (!forecast.quota || forecast.quota <= 0) {
 		return false
 	}
-	return isBelowAttainment(forecast, thresholds) && isClosingSoon(forecast, thresholds)
+	return (
+		isBelowAttainment(forecast, thresholds)
+		&& isClosingSoon(forecast, thresholds)
+	)
 }
 
 /**
@@ -53,7 +56,8 @@ export function isAtRisk(forecast, thresholds = {}) {
  * @return {boolean} Whether the projected attainment is below the percent threshold.
  */
 function isBelowAttainment(forecast, { percent = 90 }) {
-	const attainmentPercent = (Number(forecast.projected) / Number(forecast.quota)) * 100
+	const attainmentPercent =
+		(Number(forecast.projected) / Number(forecast.quota)) * 100
 	return attainmentPercent < percent
 }
 
@@ -92,7 +96,11 @@ export function accuracyBand(score, green = 0.9, amber = 0.75) {
  */
 export function daysUntilQuarterEnd(date) {
 	const today = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-	const lastDay = new Date(date.getFullYear(), Math.floor(date.getMonth() / 3) * 3 + 3, 0)
+	const lastDay = new Date(
+		date.getFullYear(),
+		Math.floor(date.getMonth() / 3) * 3 + 3,
+		0,
+	)
 	return Math.round((lastDay.getTime() - today.getTime()) / 86400000)
 }
 
@@ -225,7 +233,9 @@ function accuracyRow(owner, rows) {
 	if (rows.length < 2) {
 		return null
 	}
-	const sorted = [...rows].sort((a, b) => String(a.as_of_date).localeCompare(String(b.as_of_date)))
+	const sorted = [...rows].sort((a, b) =>
+		String(a.as_of_date).localeCompare(String(b.as_of_date)),
+	)
 	const weekOneCommit = Number(sorted[0].commit || 0)
 	if (!(weekOneCommit > 0)) {
 		return null
@@ -249,7 +259,9 @@ export function isoWeekOf(date) {
 	const thursday = new Date(day)
 	thursday.setUTCDate(day.getUTCDate() + 3 - ((day.getUTCDay() + 6) % 7))
 	const firstThursday = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 4))
-	firstThursday.setUTCDate(firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7))
+	firstThursday.setUTCDate(
+		firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7),
+	)
 	return 1 + Math.round((thursday - firstThursday) / (7 * 24 * 3600 * 1000))
 }
 
@@ -263,7 +275,11 @@ export function isoWeekOf(date) {
  * @spec openspec/specs/commercial-dashboard/spec.md
  */
 export function commitMovements(snapshots) {
-	const dates = [...new Set(snapshots.map((row) => String(row.as_of_date || '')).filter(Boolean))].sort()
+	const dates = [
+		...new Set(
+			snapshots.map((row) => String(row.as_of_date || '')).filter(Boolean),
+		),
+	].sort()
 	if (dates.length < 2) {
 		return []
 	}
@@ -272,7 +288,10 @@ export function commitMovements(snapshots) {
 		const byOwner = new Map()
 		for (const row of snapshots) {
 			if (String(row.as_of_date) === date) {
-				byOwner.set(row.owner_id, (byOwner.get(row.owner_id) || 0) + Number(row.commit || 0))
+				byOwner.set(
+					row.owner_id,
+					(byOwner.get(row.owner_id) || 0) + Number(row.commit || 0),
+				)
 			}
 		}
 		return byOwner
@@ -284,9 +303,12 @@ export function commitMovements(snapshots) {
 	for (const owner of owners) {
 		const change = (after.get(owner) || 0) - (before.get(owner) || 0)
 		if (change !== 0) {
-			moves.push({ owner_id: owner, direction: change > 0 ? 'into' : 'out', amount: Math.abs(change) })
+			moves.push({
+				owner_id: owner,
+				direction: change > 0 ? 'into' : 'out',
+				amount: Math.abs(change),
+			})
 		}
 	}
 	return moves.sort((a, b) => b.amount - a.amount)
 }
-

@@ -22,17 +22,31 @@ describe('the loyalty reporting page', () => {
 	it('is a dashboard with a programme filter from the programmes and a period filter', () => {
 		expect(page.type).toBe('dashboard')
 		expect(config.pageFilters.map((f) => f.key)).toEqual(['programme', 'period'])
-		expect(config.pageFilters[0].optionsFrom).toEqual({ register: 'pipelinq', schema: 'loyaltyProgramme', labelField: 'name' })
+		expect(config.pageFilters[0].optionsFrom).toEqual({
+			register: 'pipelinq',
+			schema: 'loyaltyProgramme',
+			labelField: 'name',
+		})
 		expect(config.pageFilters[1].control).toBe('segmented')
-		expect(config.pageFilters[1].options.map((o) => o.value)).toEqual(['30', '90', '365'])
+		expect(config.pageFilters[1].options.map((o) => o.value)).toEqual([
+			'30',
+			'90',
+			'365',
+		])
 		expect(config.pageFilters[1].default).toBe('90')
 	})
 
 	it('draws the eight board KPIs in rows of four from the kpis endpoint over the chosen period', () => {
 		expect(config.kpiColumns).toBe(4)
 		expect(config.kpiRow.map((id) => widget(id).content.valueField)).toEqual([
-			'activeAccounts', 'pointsIssued', 'pointsRedeemed', 'pointsExpired',
-			'breakagePercent', 'redemptionRate', 'outstandingPoints', 'estimatedLiability',
+			'activeAccounts',
+			'pointsIssued',
+			'pointsRedeemed',
+			'pointsExpired',
+			'breakagePercent',
+			'redemptionRate',
+			'outstandingPoints',
+			'estimatedLiability',
 		])
 		for (const id of config.kpiRow) {
 			expect(widget(id).content.endpointSource).toEqual({
@@ -43,16 +57,32 @@ describe('the loyalty reporting page', () => {
 	})
 
 	it('downloads the KPIs and the tiers as CSV', () => {
-		expect(config.headerActions[0]).toMatchObject({ type: 'api-call', download: true, params: { format: 'csv' } })
+		expect(config.headerActions[0]).toMatchObject({
+			type: 'api-call',
+			download: true,
+			params: { format: 'csv' },
+		})
 		const tierAction = widget('loyalty-tiers').headerActions[0]
 		expect(tierAction.variant).toBe('tonal')
-		expect(tierAction.action).toMatchObject({ type: 'api-call', url: '/apps/pipelinq/api/loyalty/reporting/@workspace.programme/tiers', params: { format: 'csv' }, download: true })
+		expect(tierAction.action).toMatchObject({
+			type: 'api-call',
+			url: '/apps/pipelinq/api/loyalty/reporting/@workspace.programme/tiers',
+			params: { format: 'csv' },
+			download: true,
+		})
 	})
 
 	it('puts the tier bars and the tier table in one card beside the enrolment card', () => {
-		expect(widget('loyalty-tiers').content.sections.map((s) => s.widgetId)).toEqual(['loyalty-tier-bars', 'loyalty-tier-table'])
+		expect(
+			widget('loyalty-tiers').content.sections.map((s) => s.widgetId),
+		).toEqual(['loyalty-tier-bars', 'loyalty-tier-table'])
 		expect(widget('loyalty-tier-bars').content.chartKind).toBe('bar-list')
-		expect(config.layout.map((l) => [l.widgetId, l.gridX, l.gridWidth])).toEqual([['loyalty-tiers', 0, 8], ['loyalty-enrollment', 8, 4]])
+		expect(config.layout.map((l) => [l.widgetId, l.gridX, l.gridWidth])).toEqual(
+			[
+				['loyalty-tiers', 0, 8],
+				['loyalty-enrollment', 8, 4],
+			],
+		)
 	})
 })
 
@@ -63,18 +93,33 @@ describe('the enrolment card', () => {
 	it('creates a loyalty account from the board fields', () => {
 		expect(widget('loyalty-enrollment').type).toBe('create-form')
 		expect(content.schema).toBe('customerLoyaltyAccount')
-		expect(content.fields.map((f) => f.key)).toEqual(['customerId', 'programmeId', 'optInTermsVersion', 'optInAccepted'])
+		expect(content.fields.map((f) => f.key)).toEqual([
+			'customerId',
+			'programmeId',
+			'optInTermsVersion',
+			'optInAccepted',
+		])
 	})
 
 	it('starts on the page programme and links its terms', () => {
 		expect(field('programmeId').default).toBe('@workspace.programme')
 		expect(field('programmeId').optionsFrom.keepFields).toEqual(['termsUrl'])
-		expect(field('optInAccepted').link.from).toEqual({ field: 'programmeId', path: 'termsUrl' })
+		expect(field('optInAccepted').link.from).toEqual({
+			field: 'programmeId',
+			path: 'termsUrl',
+		})
 	})
 
 	it('creates nothing without the customer, the programme and the opt-in the AVG requires', () => {
-		expect(content.fields.filter((f) => f.required).map((f) => f.key)).toEqual(['customerId', 'programmeId', 'optInAccepted'])
+		expect(content.fields.filter((f) => f.required).map((f) => f.key)).toEqual([
+			'customerId',
+			'programmeId',
+			'optInAccepted',
+		])
 		expect(field('optInAccepted').type).toBe('checkbox')
-		expect(content.values).toMatchObject({ status: 'active', optInTimestamp: '@now' })
+		expect(content.values).toMatchObject({
+			status: 'active',
+			optInTimestamp: '@now',
+		})
 	})
 })

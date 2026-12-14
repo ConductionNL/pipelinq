@@ -358,7 +358,10 @@ export default {
 		 */
 		searchQuery() {
 			clearTimeout(this.searchTimer)
-			this.searchTimer = setTimeout(() => this.searchClients(), SEARCH_DEBOUNCE_MS)
+			this.searchTimer = setTimeout(
+				() => this.searchClients(),
+				SEARCH_DEBOUNCE_MS,
+			)
 		},
 	},
 
@@ -405,7 +408,10 @@ export default {
 			try {
 				const clients = looksLikePhoneNumber(query)
 					? await this.clientsByPhone(query)
-					: await this.fetchRaw('client', { _search: query, _limit: RESULT_LIMIT })
+					: await this.fetchRaw('client', {
+							_search: query,
+							_limit: RESULT_LIMIT,
+						})
 				if (ticket === this.searchTicket) {
 					this.clients = clients
 				}
@@ -426,21 +432,29 @@ export default {
 		 * @spec openspec/specs/dashboard/spec.md#requirement-a-client-can-be-found-by-name-email-or-phone-outside-the-client-list
 		 */
 		async clientsByPhone(query) {
-			const response = await fetch(generateUrl('/apps/pipelinq/api/cti/screen-pop'), {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-					requesttoken: OC.requestToken,
-					'OCS-APIREQUEST': 'true',
+			const response = await fetch(
+				generateUrl('/apps/pipelinq/api/cti/screen-pop'),
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: OC.requestToken,
+						'OCS-APIREQUEST': 'true',
+					},
+					body: JSON.stringify({ fromNumber: query }),
 				},
-				body: JSON.stringify({ fromNumber: query }),
-			})
+			)
 			if (!response.ok) {
-				return this.fetchRaw('client', { _search: query, _limit: RESULT_LIMIT })
+				return this.fetchRaw('client', {
+					_search: query,
+					_limit: RESULT_LIMIT,
+				})
 			}
 			const data = await response.json()
 			const matches = Array.isArray(data?.matches) ? data.matches : []
-			return matches.filter((match) => match && match._matchType === 'client').slice(0, RESULT_LIMIT)
+			return matches
+				.filter((match) => match && match._matchType === 'client')
+				.slice(0, RESULT_LIMIT)
 		},
 
 		/**
@@ -551,7 +565,12 @@ export default {
 				if (!typeConfig) throw new Error('Schema not configured for ' + type)
 
 				const created = await postObject(typeConfig, {
-					body: actionBody({ type, ticketType, title: this.actionTitle, clientId: this.actionClient.id }),
+					body: actionBody({
+						type,
+						ticketType,
+						title: this.actionTitle,
+						clientId: this.actionClient.id,
+					}),
 					failure: 'Failed to create ' + type,
 				})
 				const id = created.id || created.uuid

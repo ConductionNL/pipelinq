@@ -21,16 +21,27 @@ const stub = (name) => ({ name, render: () => null })
 const toasts = []
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path, params = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path, params = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
+}))
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (m) => toasts.push(['error', m]),
 	showSuccess: (m) => toasts.push(['success', m]),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: stub('NcButton'), NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch'), NcTextField: stub('NcTextField') }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnSettingsSection: stub('CnSettingsSection') }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: stub('NcButton'),
+	NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch'),
+	NcTextField: stub('NcTextField'),
+}))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnSettingsSection: stub('CnSettingsSection'),
+}))
 
-const { criterionKey, normaliseCriteria, scorecardProblems } = await import('../../src/utils/scorecardCriteria.js')
-const { default: ScorecardManager } = await import('../../src/views/settings/ScorecardManager.vue')
+const { criterionKey, normaliseCriteria, scorecardProblems } =
+	await import('../../src/utils/scorecardCriteria.js')
+const { default: ScorecardManager } =
+	await import('../../src/views/settings/ScorecardManager.vue')
 
 const URL = '/index.php/apps/openregister/api/objects/pipelinq/callScorecard'
 
@@ -64,12 +75,14 @@ describe('scorecard criteria rules', () => {
 	})
 
 	it('keeps an existing key, fills defaults and clamps weight and scale', () => {
-		expect(normaliseCriteria([
-			{ key: 'greeting', label: 'Welcome', weight: '2', scale: '4' },
-			{ label: 'Answer', weight: '', scale: '' },
-			{ label: 'Answer', weight: '-3', scale: '9' },
-			{ label: '   ', weight: '1' },
-		])).toEqual([
+		expect(
+			normaliseCriteria([
+				{ key: 'greeting', label: 'Welcome', weight: '2', scale: '4' },
+				{ label: 'Answer', weight: '', scale: '' },
+				{ label: 'Answer', weight: '-3', scale: '9' },
+				{ label: '   ', weight: '1' },
+			]),
+		).toEqual([
 			{ key: 'greeting', label: 'Welcome', weight: 2, scale: 4 },
 			{ key: 'answer', label: 'Answer', weight: 1, scale: 5 },
 			{ key: 'answer-2', label: 'Answer', weight: 0, scale: 5 },
@@ -78,22 +91,46 @@ describe('scorecard criteria rules', () => {
 	})
 
 	it('names what stops a save', () => {
-		expect(scorecardProblems({ title: ' ', criteria: [] })).toEqual(['Give the scorecard a title.', 'Add at least one criterion.'])
-		expect(scorecardProblems({ title: 'Calls', criteria: [{ key: 'a', weight: 0 }, { key: 'a', weight: 0 }] }))
-			.toEqual(['Two criteria have the same key.', 'At least one criterion needs a weight above 0.'])
-		expect(scorecardProblems({ title: 'Calls', criteria: [{ key: 'a', weight: 1 }] })).toEqual([])
+		expect(scorecardProblems({ title: ' ', criteria: [] })).toEqual([
+			'Give the scorecard a title.',
+			'Add at least one criterion.',
+		])
+		expect(
+			scorecardProblems({
+				title: 'Calls',
+				criteria: [
+					{ key: 'a', weight: 0 },
+					{ key: 'a', weight: 0 },
+				],
+			}),
+		).toEqual([
+			'Two criteria have the same key.',
+			'At least one criterion needs a weight above 0.',
+		])
+		expect(
+			scorecardProblems({
+				title: 'Calls',
+				criteria: [{ key: 'a', weight: 1 }],
+			}),
+		).toEqual([])
 	})
 })
 
 describe('ScorecardManager', () => {
 	it('loads the scorecards with their ids', async () => {
-		http.get.mockResolvedValue({ data: { results: [{ '@self': { id: 's1' }, title: 'Calls', criteria: [] }] } })
+		http.get.mockResolvedValue({
+			data: {
+				results: [{ '@self': { id: 's1' }, title: 'Calls', criteria: [] }],
+			},
+		})
 		const ctx = context()
 
 		await ctx.load()
 
 		expect(http.get).toHaveBeenCalledWith(URL, { params: { _limit: 50 } })
-		expect(ctx.scorecards).toEqual([{ '@self': { id: 's1' }, id: 's1', title: 'Calls', criteria: [] }])
+		expect(ctx.scorecards).toEqual([
+			{ '@self': { id: 's1' }, id: 's1', title: 'Calls', criteria: [] },
+		])
 		expect(ctx.loadFailed).toBe(false)
 	})
 
@@ -114,9 +151,17 @@ describe('ScorecardManager', () => {
 		const ctx = context()
 		ctx.startNew()
 		ctx.draft.title = ' Inbound calls '
-		Object.assign(ctx.draft.criteria[0], { label: 'Greeting', weight: '1', scale: '5' })
+		Object.assign(ctx.draft.criteria[0], {
+			label: 'Greeting',
+			weight: '1',
+			scale: '5',
+		})
 		ctx.addCriterion()
-		Object.assign(ctx.draft.criteria[1], { label: 'Answer', weight: '2', scale: '5' })
+		Object.assign(ctx.draft.criteria[1], {
+			label: 'Answer',
+			weight: '2',
+			scale: '5',
+		})
 		ctx.addCriterion()
 		ctx.removeCriterion(2)
 
@@ -139,7 +184,12 @@ describe('ScorecardManager', () => {
 		http.put.mockResolvedValue({ data: {} })
 		http.get.mockResolvedValue({ data: { results: [] } })
 		const ctx = context()
-		ctx.edit({ id: 's1', title: 'Calls', isActive: false, criteria: [{ key: 'greeting', label: 'Greeting', weight: 1, scale: 5 }] })
+		ctx.edit({
+			id: 's1',
+			title: 'Calls',
+			isActive: false,
+			criteria: [{ key: 'greeting', label: 'Greeting', weight: 1, scale: 5 }],
+		})
 		ctx.draft.criteria[0].label = 'Welcome'
 
 		await ctx.save()
@@ -158,16 +208,25 @@ describe('ScorecardManager', () => {
 
 		await ctx.save()
 
-		expect(ctx.problems).toEqual(['Give the scorecard a title.', 'Add at least one criterion.'])
+		expect(ctx.problems).toEqual([
+			'Give the scorecard a title.',
+			'Add at least one criterion.',
+		])
 		expect(http.post).not.toHaveBeenCalled()
 
-		http.post.mockRejectedValue({ response: { data: { message: 'Only administrators can change a scorecard.' } } })
+		http.post.mockRejectedValue({
+			response: {
+				data: { message: 'Only administrators can change a scorecard.' },
+			},
+		})
 		ctx.draft.title = 'Calls'
 		ctx.draft.criteria[0].label = 'Greeting'
 
 		await ctx.save()
 
-		expect(toasts).toEqual([['error', 'Only administrators can change a scorecard.']])
+		expect(toasts).toEqual([
+			['error', 'Only administrators can change a scorecard.'],
+		])
 		expect(ctx.draft).not.toBeNull()
 		expect(ctx.saving).toBe(false)
 	})

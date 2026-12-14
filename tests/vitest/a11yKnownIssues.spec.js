@@ -165,7 +165,9 @@ describe('targets that change while the page does not', () => {
 			change: '#4428',
 		}
 		expect(
-			validateKnownIssues({ issues: [entry, { ...entry, target: '#nc-vue-2' }] }),
+			validateKnownIssues({
+				issues: [entry, { ...entry, target: '#nc-vue-2' }],
+			}),
 		).toEqual(['issue 1 repeats ClientDetail aria-allowed-attr at #nc-vue-2'])
 	})
 })

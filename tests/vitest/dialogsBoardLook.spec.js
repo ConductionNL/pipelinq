@@ -25,7 +25,11 @@ const IN_FLIGHT = ['dialogs/TicketAnswerDialog.vue']
 function vueFiles(dir) {
 	return readdirSync(dir).flatMap((name) => {
 		const path = join(dir, name)
-		return statSync(path).isDirectory() ? vueFiles(path) : (name.endsWith('.vue') ? [path] : [])
+		return statSync(path).isDirectory()
+			? vueFiles(path)
+			: name.endsWith('.vue')
+				? [path]
+				: []
 	})
 }
 

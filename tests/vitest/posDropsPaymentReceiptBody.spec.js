@@ -16,7 +16,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const shiftActions = vi.hoisted(() => ({ postShiftAction: vi.fn() }))
-const bus = vi.hoisted(() => ({ handlers: {}, subscribe: vi.fn(), unsubscribe: vi.fn() }))
+const bus = vi.hoisted(() => ({
+	handlers: {},
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 const panel = vi.hoisted(() => ({ openAddDialog: vi.fn(), loadTenders: vi.fn() }))
 
 /**
@@ -33,7 +37,11 @@ function stub(name, props = []) {
 		props,
 		emits: ['click', 'close', 'confirm', 'update:modelValue'],
 		render() {
-			return h('div', { 'data-stub': name }, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				{ 'data-stub': name },
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	}
 }
@@ -47,10 +55,17 @@ vi.mock('@nextcloud/vue', () => ({
 	NcButton: stub('NcButton', ['disabled']),
 	NcSelect: stub('NcSelect', ['modelValue', 'options', 'inputLabel', 'clearable']),
 }))
-vi.mock('@nextcloud/event-bus', () => ({ subscribe: bus.subscribe, unsubscribe: bus.unsubscribe }))
+vi.mock('@nextcloud/event-bus', () => ({
+	subscribe: bus.subscribe,
+	unsubscribe: bus.unsubscribe,
+}))
 vi.mock('../../src/services/posShiftActions.js', () => shiftActions)
-vi.mock('../../src/modals/CashShiftDropDialog.vue', () => ({ default: stub('CashShiftDropDialog', ['submitting']) }))
-vi.mock('../../src/components/pos/ReceiptPreviewPane.vue', () => ({ default: stub('ReceiptPreviewPane', ['content', 'loading']) }))
+vi.mock('../../src/modals/CashShiftDropDialog.vue', () => ({
+	default: stub('CashShiftDropDialog', ['submitting']),
+}))
+vi.mock('../../src/components/pos/ReceiptPreviewPane.vue', () => ({
+	default: stub('ReceiptPreviewPane', ['content', 'loading']),
+}))
 vi.mock('../../src/components/pos/TenderEntryPanel.vue', () => ({
 	default: {
 		name: 'TenderEntryPanel',
@@ -73,9 +88,12 @@ vi.mock('../../src/components/pos/TenderEntryPanel.vue', () => ({
 const t = (app, text) => text
 globalThis.t = t
 
-const { default: CashShiftDropsWidget } = await import('../../src/components/pos/CashShiftDropsWidget.vue')
-const { default: PosTransactionPaymentWidget } = await import('../../src/components/pos/PosTransactionPaymentWidget.vue')
-const { default: ReceiptModalBody } = await import('../../src/components/pos/ReceiptModalBody.vue')
+const { default: CashShiftDropsWidget } =
+	await import('../../src/components/pos/CashShiftDropsWidget.vue')
+const { default: PosTransactionPaymentWidget } =
+	await import('../../src/components/pos/PosTransactionPaymentWidget.vue')
+const { default: ReceiptModalBody } =
+	await import('../../src/components/pos/ReceiptModalBody.vue')
 
 /**
  * Mount with the translation helper.
@@ -105,22 +123,44 @@ describe('CashShiftDropsWidget', () => {
 	])('on shift %p, Add drop is enabled: %p', (objectData, enabled) => {
 		const w = mountIt(CashShiftDropsWidget, { objectData })
 
-		expect(w.findComponent({ name: 'NcButton' }).props('disabled')).toBe(!enabled)
-		expect(w.find('.cash-shift-drops__add').attributes('title')).toBe(enabled ? undefined : 'Drops can only be added to an open shift.')
+		expect(w.findComponent({ name: 'NcButton' }).props('disabled')).toBe(
+			!enabled,
+		)
+		expect(w.find('.cash-shift-drops__add').attributes('title')).toBe(
+			enabled ? undefined : 'Drops can only be added to an open shift.',
+		)
 	})
 
 	it('titles the card, and hands the list its content without its own Add', () => {
-		const w = mountIt(CashShiftDropsWidget, { objectData: { id: 's1' }, content: { schema: 'cashDrop', allowCreate: true } })
+		const w = mountIt(CashShiftDropsWidget, {
+			objectData: { id: 's1' },
+			content: { schema: 'cashDrop', allowCreate: true },
+		})
 
-		expect(w.findComponent({ name: 'CnWidgetWrapper' }).props('title')).toBe('Drops')
-		expect(w.findComponent({ name: 'CnObjectListWidget' }).props('content')).toEqual({ schema: 'cashDrop', allowCreate: false })
-		expect(mountIt(CashShiftDropsWidget, { title: 'Afroomstortingen' }).findComponent({ name: 'CnWidgetWrapper' }).props('title')).toBe('Afroomstortingen')
+		expect(w.findComponent({ name: 'CnWidgetWrapper' }).props('title')).toBe(
+			'Drops',
+		)
+		expect(
+			w.findComponent({ name: 'CnObjectListWidget' }).props('content'),
+		).toEqual({ schema: 'cashDrop', allowCreate: false })
+		expect(
+			mountIt(CashShiftDropsWidget, { title: 'Afroomstortingen' })
+				.findComponent({ name: 'CnWidgetWrapper' })
+				.props('title'),
+		).toBe('Afroomstortingen')
 	})
 
 	it('posts a confirmed drop for the shift and closes the dialog once it is recorded', async () => {
 		let resolve
-		shiftActions.postShiftAction.mockReturnValue(new Promise((r) => { resolve = r }))
-		const w = mountIt(CashShiftDropsWidget, { objectId: 'shift-9', objectData: { id: 'other', status: 'open' } })
+		shiftActions.postShiftAction.mockReturnValue(
+			new Promise((r) => {
+				resolve = r
+			}),
+		)
+		const w = mountIt(CashShiftDropsWidget, {
+			objectId: 'shift-9',
+			objectData: { id: 'other', status: 'open' },
+		})
 
 		await w.findComponent({ name: 'NcButton' }).vm.$emit('click')
 		const dialog = () => w.findComponent({ name: 'CashShiftDropDialog' })
@@ -143,10 +183,14 @@ describe('CashShiftDropsWidget', () => {
 
 	it('keeps the dialog open when the drop is refused, and closes it on cancel', async () => {
 		shiftActions.postShiftAction.mockResolvedValue(false)
-		const w = mountIt(CashShiftDropsWidget, { objectData: { id: 's1', status: 'open' } })
+		const w = mountIt(CashShiftDropsWidget, {
+			objectData: { id: 's1', status: 'open' },
+		})
 
 		await w.findComponent({ name: 'NcButton' }).vm.$emit('click')
-		await w.findComponent({ name: 'CashShiftDropDialog' }).vm.$emit('confirm', { amount: 5, reason: '' })
+		await w
+			.findComponent({ name: 'CashShiftDropDialog' })
+			.vm.$emit('confirm', { amount: 5, reason: '' })
 		await flushPromises()
 		expect(shiftActions.postShiftAction.mock.calls[0][0]).toBe('s1')
 		expect(w.findComponent({ name: 'CashShiftDropDialog' }).exists()).toBe(true)
@@ -163,11 +207,16 @@ describe('PosTransactionPaymentWidget', () => {
 		['settled', false],
 		['refunded', false],
 	])('a %s transaction offers Add tender: %p', (status, offered) => {
-		const w = mountIt(PosTransactionPaymentWidget, { objectData: { id: 'tx-1', status } })
+		const w = mountIt(PosTransactionPaymentWidget, {
+			objectData: { id: 'tx-1', status },
+		})
 
 		expect(w.findComponent({ name: 'NcButton' }).exists()).toBe(offered)
 		const tenders = w.findComponent({ name: 'TenderEntryPanel' })
-		expect(tenders.props()).toEqual({ transactionId: 'tx-1', transactionStatus: status || 'draft' })
+		expect(tenders.props()).toEqual({
+			transactionId: 'tx-1',
+			transactionStatus: status || 'draft',
+		})
 	})
 
 	it('shows no tenders and no Add tender without a transaction', () => {
@@ -175,7 +224,9 @@ describe('PosTransactionPaymentWidget', () => {
 
 		expect(w.findComponent({ name: 'TenderEntryPanel' }).exists()).toBe(false)
 		expect(w.findComponent({ name: 'NcButton' }).exists()).toBe(false)
-		expect(w.findComponent({ name: 'CnWidgetWrapper' }).props('title')).toBe('Payment')
+		expect(w.findComponent({ name: 'CnWidgetWrapper' }).props('title')).toBe(
+			'Payment',
+		)
 	})
 
 	it('opens the tender dialog of the panel', async () => {
@@ -184,16 +235,23 @@ describe('PosTransactionPaymentWidget', () => {
 		await w.findComponent({ name: 'NcButton' }).vm.$emit('click')
 
 		expect(panel.openAddDialog).toHaveBeenCalledTimes(1)
-		expect(w.findComponent({ name: 'TenderEntryPanel' }).props('transactionId')).toBe('tx-2')
+		expect(
+			w.findComponent({ name: 'TenderEntryPanel' }).props('transactionId'),
+		).toBe('tx-2')
 	})
 
 	it('reloads the tenders quietly on a page refresh, and lets the page wait for it', () => {
 		const done = Promise.resolve()
 		panel.loadTenders.mockReturnValue(done)
-		const w = mountIt(PosTransactionPaymentWidget, { objectData: { id: 'tx-1' } })
+		const w = mountIt(PosTransactionPaymentWidget, {
+			objectData: { id: 'tx-1' },
+		})
 		const waitUntil = vi.fn()
 
-		expect(bus.subscribe).toHaveBeenCalledWith('cn:page:refresh', expect.any(Function))
+		expect(bus.subscribe).toHaveBeenCalledWith(
+			'cn:page:refresh',
+			expect.any(Function),
+		)
 		bus.handlers['cn:page:refresh']({ waitUntil })
 		bus.handlers['cn:page:refresh']()
 
@@ -219,35 +277,59 @@ describe('PosTransactionPaymentWidget', () => {
 
 describe('ReceiptModalBody', () => {
 	it('shows the template choice, the dialog line, the preview and a coloured status', async () => {
-		const options = [{ id: 'a', label: 'Standard' }, { id: 'b', label: 'Gift' }]
-		const w = mountIt(ReceiptModalBody, {
-			selectedTemplate: options[0],
-			templateOptions: options,
-			previewText: 'TOTAL 12.00',
-			previewLoading: true,
-			statusMessage: 'Sent.',
-			statusType: 'success',
-		}, { default: '<p class="dialog-line">To: a@b.nl</p>' })
+		const options = [
+			{ id: 'a', label: 'Standard' },
+			{ id: 'b', label: 'Gift' },
+		]
+		const w = mountIt(
+			ReceiptModalBody,
+			{
+				selectedTemplate: options[0],
+				templateOptions: options,
+				previewText: 'TOTAL 12.00',
+				previewLoading: true,
+				statusMessage: 'Sent.',
+				statusType: 'success',
+			},
+			{ default: '<p class="dialog-line">To: a@b.nl</p>' },
+		)
 
 		const select = w.findComponent({ name: 'NcSelect' })
-		expect([select.props('modelValue'), select.props('options'), select.props('clearable')]).toEqual([options[0], options, false])
+		expect([
+			select.props('modelValue'),
+			select.props('options'),
+			select.props('clearable'),
+		]).toEqual([options[0], options, false])
 		expect(w.find('.dialog-line').text()).toBe('To: a@b.nl')
-		expect(w.findComponent({ name: 'ReceiptPreviewPane' }).props()).toEqual({ content: 'TOTAL 12.00', loading: true })
+		expect(w.findComponent({ name: 'ReceiptPreviewPane' }).props()).toEqual({
+			content: 'TOTAL 12.00',
+			loading: true,
+		})
 		const status = w.find('.receipt-modal__status')
 		expect(status.text()).toBe('Sent.')
-		expect(status.classes()).toEqual(['receipt-modal__status', 'receipt-modal__status--success'])
+		expect(status.classes()).toEqual([
+			'receipt-modal__status',
+			'receipt-modal__status--success',
+		])
 
 		await select.vm.$emit('update:modelValue', options[1])
 		expect(w.emitted('update:selectedTemplate')).toEqual([[options[1]]])
 	})
 
 	it('marks an error status, a plain status, and no status at all', () => {
-		const error = mountIt(ReceiptModalBody, { statusMessage: 'Failed.', statusType: 'error' })
+		const error = mountIt(ReceiptModalBody, {
+			statusMessage: 'Failed.',
+			statusType: 'error',
+		})
 		const plain = mountIt(ReceiptModalBody, { statusMessage: 'Working…' })
 		const none = mountIt(ReceiptModalBody)
 
-		expect(error.find('.receipt-modal__status').classes()).toContain('receipt-modal__status--error')
-		expect(plain.find('.receipt-modal__status').classes()).toEqual(['receipt-modal__status'])
+		expect(error.find('.receipt-modal__status').classes()).toContain(
+			'receipt-modal__status--error',
+		)
+		expect(plain.find('.receipt-modal__status').classes()).toEqual([
+			'receipt-modal__status',
+		])
 		expect(none.find('.receipt-modal__status').exists()).toBe(false)
 	})
 })

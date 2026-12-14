@@ -21,7 +21,12 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
 import { login } from './helpers/auth.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute, openIndexSearch } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+	openIndexSearch,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -44,9 +49,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -60,7 +71,10 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The page.
  */
 async function salesPage(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await login(page, SALES_USER, SALES_PASS)
 	return page
@@ -68,13 +82,31 @@ async function salesPage(browser: Browser): Promise<Page> {
 
 test.describe('quote visibility', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		// The salesperson in the sales group. OCS answers 102 for an account or
 		// group that already exists, which every run after the first wants.
-		await api.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: SALES_USER, password: SALES_PASS, displayName: SALES_USER } })
-		await api.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: 'sales' } })
-		const joined = await api.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`, { form: { groupid: 'sales' } })
-		expect(joined.ok(), `add ${SALES_USER} to sales: ${await joined.text()}`).toBeTruthy()
+		await api.post('/ocs/v2.php/cloud/users?format=json', {
+			form: {
+				userid: SALES_USER,
+				password: SALES_PASS,
+				displayName: SALES_USER,
+			},
+		})
+		await api.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: 'sales' },
+		})
+		const joined = await api.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`,
+			{ form: { groupid: 'sales' } },
+		)
+		expect(
+			joined.ok(),
+			`add ${SALES_USER} to sales: ${await joined.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -84,12 +116,22 @@ test.describe('quote visibility', () => {
 		await api.dispose()
 	})
 
-	test('a salesperson sees and opens quotes assigned to other people', async ({ browser }) => {
+	test('a salesperson sees and opens quotes assigned to other people', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const mine = `${RUN} Offerte van de beheerder`
 		const colleague = `${RUN} Offerte van een collega`
-		const adminQuote = await create('salesQuote', { title: mine, assignee: ADMIN.username, vatRate: 21 })
-		await create('salesQuote', { title: colleague, assignee: 'e2e-colleague', vatRate: 21 })
+		const adminQuote = await create('salesQuote', {
+			title: mine,
+			assignee: ADMIN.username,
+			vatRate: 21,
+		})
+		await create('salesQuote', {
+			title: colleague,
+			assignee: 'e2e-colleague',
+			vatRate: 21,
+		})
 
 		const page = await salesPage(browser)
 		await gotoAppRoute(page, '/quotes')
@@ -106,7 +148,9 @@ test.describe('quote visibility', () => {
 
 		// And the admin's quote opens for the salesperson.
 		await gotoAppRoute(page, `/quotes/${adminQuote}`)
-		await expect(page.locator('main').getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page.locator('main').getByRole('heading', { name: 'Lines' }),
+		).toBeVisible({ timeout: 60_000 })
 		await expect(page.locator('main').getByText(mine).first()).toBeVisible()
 		await page.context().close()
 	})

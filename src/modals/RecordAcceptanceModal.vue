@@ -19,11 +19,20 @@
 				{{ t('pipelinq', 'Loading the quote') }}
 			</p>
 			<p v-else-if="!quote && !done" data-testid="acceptance-no-quote">
-				{{ t('pipelinq', 'This lead has no sent quote that waits for the client.') }}
+				{{
+					t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
+				}}
 			</p>
 			<template v-else-if="!done">
 				<p data-testid="acceptance-quote">
-					{{ t('pipelinq', 'The client accepts quote {number}.', { number: quote.number || quote.title || '' }) }}
+					{{
+						t('pipelinq', 'The client accepts quote {number}.', {
+							number: quote.number || quote.title || '',
+						})
+					}}
 				</p>
 				<NcTextField
 					v-model="name"
@@ -31,7 +40,11 @@
 					data-testid="acceptance-name" />
 			</template>
 			<p v-else role="status" data-testid="acceptance-done">
-				{{ t('pipelinq', 'Quote {number} is accepted.', { number: quote.number || quote.title || '' }) }}
+				{{
+					t('pipelinq', 'Quote {number} is accepted.', {
+						number: quote.number || quote.title || '',
+					})
+				}}
 			</p>
 			<p v-if="error" class="acceptance-modal__error" role="alert">
 				{{ error }}
@@ -93,7 +106,7 @@ export default {
 				return this.leadId
 			}
 			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
+			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
 		},
 	},
 

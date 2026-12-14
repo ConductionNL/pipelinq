@@ -43,9 +43,12 @@ function vueFiles(dir) {
  * @return {boolean} True when a rule selecting dt sets padding to 0.
  */
 function resetsDtPadding(source) {
-	const css = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')
-	return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(([, selector, body]) =>
-		/\bdt\b/.test(selector) && /padding(-[a-z-]+)?\s*:\s*0\b/.test(body),
+	const css = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+		.map((m) => m[1])
+		.join('\n')
+	return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(
+		([, selector, body]) =>
+			/\bdt\b/.test(selector) && /padding(-[a-z-]+)?\s*:\s*0\b/.test(body),
 	)
 }
 
@@ -63,6 +66,10 @@ describe('definition lists reset server.css dt/dd padding', () => {
 	})
 
 	it('flags a list without a reset', () => {
-		expect(resetsDtPadding('<template><dl><dt>a</dt></dl></template><style scoped>.x dt { color: red; }</style>')).toBe(false)
+		expect(
+			resetsDtPadding(
+				'<template><dl><dt>a</dt></dl></template><style scoped>.x dt { color: red; }</style>',
+			),
+		).toBe(false)
 	})
 })

@@ -41,9 +41,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -58,12 +64,18 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  */
 async function openActivityStream(page: Page): Promise<void> {
 	await page.goto('/apps/activity/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#app-content, #content').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#app-content, #content').first()).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 test.describe('the activity left by a new client and a changed contact', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -73,30 +85,60 @@ test.describe('the activity left by a new client and a changed contact', () => {
 		await api.dispose()
 	})
 
-	test('a new client shows in the activity stream of the user who created it', async ({ page }) => {
+	test('a new client shows in the activity stream of the user who created it', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const name = `${RUN} Gemeente Tilburg`
-		await create('client', { name, type: 'organization', contactsUid: `e2e-aes-${RUN}-0` })
+		await create('client', {
+			name,
+			type: 'organization',
+			contactsUid: `e2e-aes-${RUN}-0`,
+		})
 
 		await openActivityStream(page)
 
-		await expect(page.getByText(`Client ${name} created`)).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText(`Client ${name} created`)).toBeVisible({
+			timeout: 60_000,
+		})
 	})
 
-	test('a changed contact shows in the activity stream and on the History card of its page', async ({ page }) => {
+	test('a changed contact shows in the activity stream and on the History card of its page', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		const clientId = await create('client', { name: `${RUN} Stichting Groen`, type: 'organization', contactsUid: `e2e-aes-${RUN}-1` })
-		const data = { name: `${RUN} Lisa van Dijk`, client: clientId, contactsUid: `e2e-aes-${RUN}-2`, email: 'lisa@old.nl' }
+		const clientId = await create('client', {
+			name: `${RUN} Stichting Groen`,
+			type: 'organization',
+			contactsUid: `e2e-aes-${RUN}-1`,
+		})
+		const data = {
+			name: `${RUN} Lisa van Dijk`,
+			client: clientId,
+			contactsUid: `e2e-aes-${RUN}-2`,
+			email: 'lisa@old.nl',
+		}
 		const contactId = await create('contact', data)
-		const changed = await api.put(`${OR}/contact/${contactId}`, { data: { ...data, email: 'lisa@new.nl' } })
-		expect(changed.ok(), `changing the contact: ${changed.status()}`).toBeTruthy()
+		const changed = await api.put(`${OR}/contact/${contactId}`, {
+			data: { ...data, email: 'lisa@new.nl' },
+		})
+		expect(
+			changed.ok(),
+			`changing the contact: ${changed.status()}`,
+		).toBeTruthy()
 
 		await openActivityStream(page)
-		await expect(page.getByText(`Contact ${data.name} updated`)).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByText(`Contact ${data.name} updated`)).toBeVisible({
+			timeout: 60_000,
+		})
 
 		await gotoAppRoute(page, `/contacts/${contactId}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
-		const history = page.getByTestId('cn-timeline-widget').filter({ hasText: 'History' })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
+		const history = page
+			.getByTestId('cn-timeline-widget')
+			.filter({ hasText: 'History' })
 		await history.scrollIntoViewIfNeeded()
 		const rows = history.getByTestId('cn-timeline-widget-event')
 		await expect(rows).toHaveCount(2, { timeout: 30_000 })

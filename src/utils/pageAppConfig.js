@@ -41,7 +41,10 @@ export function resolveGaugeTarget(widget, appConfig) {
 	if (key === null) {
 		return widget
 	}
-	return { ...widget, content: withTarget(widget.content, Number(appConfig?.[key])) }
+	return {
+		...widget,
+		content: withTarget(widget.content, Number(appConfig?.[key])),
+	}
 }
 
 /**

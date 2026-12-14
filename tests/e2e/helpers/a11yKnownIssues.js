@@ -97,7 +97,9 @@ export function compareWithKnownIssues(page, violations, list) {
 	const resolved = listed
 		.filter(
 			(entry) =>
-				!found.has(issueKey(page, entry.rule, normaliseTarget(entry.target))),
+				!found.has(
+					issueKey(page, entry.rule, normaliseTarget(entry.target)),
+				),
 		)
 		.map(
 			(entry) =>

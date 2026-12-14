@@ -20,7 +20,11 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
 import { login } from './helpers/auth.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -43,9 +47,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -59,7 +69,10 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @return The page.
  */
 async function salesPage(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await login(page, SALES_USER, SALES_PASS)
 	return page
@@ -67,12 +80,30 @@ async function salesPage(browser: Browser): Promise<Page> {
 
 test.describe('quote edit permissions', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		// OCS answers 102 for an account or group that already exists.
-		await api.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: SALES_USER, password: SALES_PASS, displayName: SALES_USER } })
-		await api.post('/ocs/v2.php/cloud/groups?format=json', { form: { groupid: 'sales' } })
-		const joined = await api.post(`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`, { form: { groupid: 'sales' } })
-		expect(joined.ok(), `add ${SALES_USER} to sales: ${await joined.text()}`).toBeTruthy()
+		await api.post('/ocs/v2.php/cloud/users?format=json', {
+			form: {
+				userid: SALES_USER,
+				password: SALES_PASS,
+				displayName: SALES_USER,
+			},
+		})
+		await api.post('/ocs/v2.php/cloud/groups?format=json', {
+			form: { groupid: 'sales' },
+		})
+		const joined = await api.post(
+			`/ocs/v2.php/cloud/users/${encodeURIComponent(SALES_USER)}/groups?format=json`,
+			{ form: { groupid: 'sales' } },
+		)
+		expect(
+			joined.ok(),
+			`add ${SALES_USER} to sales: ${await joined.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -82,45 +113,105 @@ test.describe('quote edit permissions', () => {
 		await api.dispose()
 	})
 
-	test('a salesperson adds a line to a draft quote of the administrator and the History names her', async ({ browser }) => {
+	test('a salesperson adds a line to a draft quote of the administrator and the History names her', async ({
+		browser,
+	}) => {
 		test.setTimeout(240_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const pipeline = ((await pipelines.json()).results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-		const leadId = await create('lead', { title: `E2E-QEDIT-${RUN}`, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id), assignee: ADMIN.username })
-		const quoteId = await create('salesQuote', { title: `E2E edit ${RUN}`, lead: leadId, assignee: ADMIN.username, vatRate: 21 })
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the lead on',
+		).toBeTruthy()
+		const leadId = await create('lead', {
+			title: `E2E-QEDIT-${RUN}`,
+			status: 'open',
+			pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+			assignee: ADMIN.username,
+		})
+		const quoteId = await create('salesQuote', {
+			title: `E2E edit ${RUN}`,
+			lead: leadId,
+			assignee: ADMIN.username,
+			vatRate: 21,
+		})
 
 		const page = await salesPage(browser)
 		await gotoAppRoute(page, `/quotes/${quoteId}`)
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		const main = page.locator('main')
-		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible({ timeout: 60_000 })
+		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible(
+			{ timeout: 60_000 },
+		)
 
 		await main.getByRole('button', { name: 'Add own line' }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Create Quote line' })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Create Quote line' })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
-		await dialog.locator('#cn-form-description').fill(`Werk van de verkoper ${RUN}`)
+		await dialog
+			.locator('#cn-form-description')
+			.fill(`Werk van de verkoper ${RUN}`)
 		await dialog.locator('#cn-form-quantity').fill('2')
 		await dialog.locator('#cn-form-unitPrice').fill('250')
 		await dialog.getByRole('button', { name: /^(Create|Save)$/ }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
-		const lines = await api.get(`${OR}/salesQuoteLine`, { params: { quote: quoteId, _limit: '10' } })
-		const rows = ((await lines.json()).results ?? []) as Array<Record<string, unknown>>
+		const lines = await api.get(`${OR}/salesQuoteLine`, {
+			params: { quote: quoteId, _limit: '10' },
+		})
+		const rows = ((await lines.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
 		for (const row of rows) {
-			made.push({ schema: 'salesQuoteLine', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+			made.push({
+				schema: 'salesQuoteLine',
+				id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+			})
 		}
-		expect(rows, 'the salesperson\'s line is stored on the quote').toHaveLength(1)
-		await expect.poll(async () => Number((await (await api.get(`${OR}/salesQuote/${quoteId}`)).json()).subtotal ?? 0), { timeout: 20_000 }).toBe(500)
+		expect(rows, "the salesperson's line is stored on the quote").toHaveLength(1)
+		await expect
+			.poll(
+				async () =>
+					Number(
+						(await (await api.get(`${OR}/salesQuote/${quoteId}`)).json())
+							.subtotal ?? 0,
+					),
+				{ timeout: 20_000 },
+			)
+			.toBe(500)
 
 		await page.reload()
-		await expect(main.getByRole('row').filter({ hasText: `Werk van de verkoper ${RUN}` })).toBeVisible({ timeout: 60_000 })
-		await expect(main.getByRole('definition').filter({ hasText: '€500.00' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible({ timeout: 30_000 })
-		const history = page.getByRole('list').filter({ has: page.getByRole('listitem').filter({ hasText: `Created by ${ADMIN.username}` }) }).last()
-		const stamp = new RegExp(`[A-Z][a-z]{2} \\d{1,2} \\d{1,2}:\\d{2} · ${SALES_USER}`)
-		await expect(history.getByRole('listitem').filter({ hasText: /^Updated/ }).filter({ hasText: stamp }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			main.getByRole('row').filter({ hasText: `Werk van de verkoper ${RUN}` }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			main.getByRole('definition').filter({ hasText: '€500.00' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'History', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
+		const history = page
+			.getByRole('list')
+			.filter({
+				has: page
+					.getByRole('listitem')
+					.filter({ hasText: `Created by ${ADMIN.username}` }),
+			})
+			.last()
+		const stamp = new RegExp(
+			`[A-Z][a-z]{2} \\d{1,2} \\d{1,2}:\\d{2} · ${SALES_USER}`,
+		)
+		await expect(
+			history
+				.getByRole('listitem')
+				.filter({ hasText: /^Updated/ })
+				.filter({ hasText: stamp })
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		await page.context().close()
 	})
 })

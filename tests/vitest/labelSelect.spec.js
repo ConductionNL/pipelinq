@@ -64,7 +64,9 @@ describe('LabelSelect', () => {
 	it('offers the shared list in alphabetical order and refuses a typed word', async () => {
 		const wrapper = await mountIt()
 		const select = wrapper.findComponent({ name: 'NcSelect' })
-		expect(storeMock.fetchCollection).toHaveBeenCalledWith('itemLabel', { _limit: 500 })
+		expect(storeMock.fetchCollection).toHaveBeenCalledWith('itemLabel', {
+			_limit: 500,
+		})
 		expect(select.props('options')).toEqual(['afval', 'duurzaam', 'ondernemers'])
 		expect(select.props('multiple')).toBe(true)
 		expect(select.props('taggable')).toBeFalsy()
@@ -73,13 +75,19 @@ describe('LabelSelect', () => {
 
 	it('keeps a label the item carries that the list no longer has', async () => {
 		const wrapper = await mountIt(['parkeren', 'afval'])
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(['afval', 'duurzaam', 'ondernemers', 'parkeren'])
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(
+			['afval', 'duurzaam', 'ondernemers', 'parkeren'],
+		)
 	})
 
 	it('hands the picked labels back as names', async () => {
 		const wrapper = await mountIt(['afval'])
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', ['afval', 'ondernemers'])
-		expect(wrapper.emitted('update:modelValue')).toEqual([[['afval', 'ondernemers']]])
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', ['afval', 'ondernemers'])
+		expect(wrapper.emitted('update:modelValue')).toEqual([
+			[['afval', 'ondernemers']],
+		])
 	})
 
 	it('draws nothing while the list is empty and the item carries no label', async () => {
@@ -94,7 +102,8 @@ describe('LabelSelect', () => {
 })
 
 describe('the hand-written forms pick labels from the list', () => {
-	const read = (path) => readFileSync(resolve(__dirname, '../../src', path), 'utf8')
+	const read = (path) =>
+		readFileSync(resolve(__dirname, '../../src', path), 'utf8')
 
 	it('the lead form', () => {
 		const source = read('views/leads/LeadForm.vue')
@@ -108,5 +117,4 @@ describe('the hand-written forms pick labels from the list', () => {
 		expect(source).toContain('<LabelSelect')
 		expect(source).toMatch(/v-model="form\.labels"/)
 	})
-
 })

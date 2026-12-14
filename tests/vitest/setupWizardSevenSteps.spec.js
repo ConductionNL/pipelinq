@@ -13,13 +13,23 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const steps = manifest.setup.steps
 const step = (id) => steps.find((s) => s.id === id)
 
 describe('the setup wizard', () => {
-	it('has the board\'s seven steps in order', () => {
-		expect(steps.map((s) => s.id)).toEqual(['welcome', 'demo-data', 'currency', 'organisation', 'pos', 'integrations', 'done'])
+	it("has the board's seven steps in order", () => {
+		expect(steps.map((s) => s.id)).toEqual([
+			'welcome',
+			'demo-data',
+			'currency',
+			'organisation',
+			'pos',
+			'integrations',
+			'done',
+		])
 	})
 
 	it('marks the field steps optional, skippable and saved as you continue', () => {
@@ -32,7 +42,13 @@ describe('the setup wizard', () => {
 	})
 
 	it('asks the till and the integrations for settings the app reads', () => {
-		expect(Object.keys(step('pos').schema.properties)).toEqual(['receipt_printer_host', 'receipt_printer_port', 'receipt_email_sender'])
-		expect(Object.keys(step('integrations').schema.properties)).toEqual(['billing_handoff_manager_group'])
+		expect(Object.keys(step('pos').schema.properties)).toEqual([
+			'receipt_printer_host',
+			'receipt_printer_port',
+			'receipt_email_sender',
+		])
+		expect(Object.keys(step('integrations').schema.properties)).toEqual([
+			'billing_handoff_manager_group',
+		])
 	})
 })

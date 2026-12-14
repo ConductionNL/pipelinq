@@ -16,7 +16,12 @@
 	<div class="my-booking-link">
 		<NcSettingsSection
 			:name="t('pipelinq', 'Send a link, let the other person pick a slot')"
-			:description="t('pipelinq', 'Whoever opens the link sees only the free slots in your calendar and picks one. The appointment lands in your calendar.')">
+			:description="
+				t(
+					'pipelinq',
+					'Whoever opens the link sees only the free slots in your calendar and picks one. The appointment lands in your calendar.',
+				)
+			">
 			<NcLoadingIcon v-if="loading" :size="24" />
 
 			<NcNoteCard v-else-if="failed" type="error">
@@ -24,7 +29,9 @@
 			</NcNoteCard>
 
 			<div v-else class="my-booking-link__link">
-				<label for="my-booking-link-url" class="my-booking-link__label">{{ t('pipelinq', 'Your link') }}</label>
+				<label for="my-booking-link-url" class="my-booking-link__label">{{
+					t('pipelinq', 'Your link')
+				}}</label>
 				<div class="my-booking-link__row">
 					<input
 						id="my-booking-link-url"
@@ -33,7 +40,7 @@
 						readonly
 						:value="link.pageUrl"
 						data-testid="my-booking-link-url"
-						@focus="$event.target.select()">
+						@focus="$event.target.select()" />
 					<NcButton data-testid="my-booking-link-copy" @click="copy">
 						{{ t('pipelinq', 'Copy') }}
 					</NcButton>
@@ -41,23 +48,40 @@
 				<p v-if="copied" class="my-booking-link__status" role="status">
 					{{ t('pipelinq', 'Link copied.') }}
 				</p>
-				<p class="my-booking-link__private" data-testid="my-booking-link-in-reply">
+				<p
+					class="my-booking-link__private"
+					data-testid="my-booking-link-in-reply">
 					{{ inReplyHint }}
 				</p>
 				<div class="my-booking-link__actions">
-					<NcButton :href="mailto" variant="secondary" data-testid="my-booking-link-mail">
+					<NcButton
+						:href="mailto"
+						variant="secondary"
+						data-testid="my-booking-link-mail">
 						{{ t('pipelinq', 'Send by email') }}
 					</NcButton>
-					<NcButton variant="tertiary" :disabled="renewing" data-testid="my-booking-link-renew" @click="renew">
-						{{ t('pipelinq', 'Switch this link off and make a new one') }}
+					<NcButton
+						variant="tertiary"
+						:disabled="renewing"
+						data-testid="my-booking-link-renew"
+						@click="renew">
+						{{
+							t('pipelinq', 'Switch this link off and make a new one')
+						}}
 					</NcButton>
 				</div>
 			</div>
 		</NcSettingsSection>
 
 		<NcSettingsSection :name="t('pipelinq', 'What the other person can choose')">
-			<div v-if="!loading && !failed" class="my-booking-link__choices" data-testid="my-booking-link-choices">
-				<fieldset v-for="group in choiceGroups" :key="group.choice" class="my-booking-link__choice">
+			<div
+				v-if="!loading && !failed"
+				class="my-booking-link__choices"
+				data-testid="my-booking-link-choices">
+				<fieldset
+					v-for="group in choiceGroups"
+					:key="group.choice"
+					class="my-booking-link__choice">
 					<legend class="my-booking-link__label">
 						{{ group.label }}
 					</legend>
@@ -69,7 +93,9 @@
 						type="radio"
 						:name="'pipelinq-booking-link-' + group.choice"
 						:disabled="saving"
-						:data-testid="'my-booking-link-' + group.choice + '-' + option.value"
+						:data-testid="
+							'my-booking-link-' + group.choice + '-' + option.value
+						"
 						@update:modelValue="choose(group.choice, option.value)">
 						{{ option.label }}
 					</NcCheckboxRadioSwitch>
@@ -79,26 +105,47 @@
 				</p>
 			</div>
 			<p class="my-booking-link__private">
-				{{ t('pipelinq', 'Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.') }}
+				{{
+					t(
+						'pipelinq',
+						'Your calendar itself stays private: the other person only sees which slots are free, never what is already in it.',
+					)
+				}}
 			</p>
 		</NcSettingsSection>
 
 		<NcSettingsSection :name="t('pipelinq', 'Booked through the link')">
-			<p v-if="!loading && booked.length === 0" class="my-booking-link__private" data-testid="my-booking-link-booked-none">
+			<p
+				v-if="!loading && booked.length === 0"
+				class="my-booking-link__private"
+				data-testid="my-booking-link-booked-none">
 				{{ t('pipelinq', 'Nobody has booked through your link yet.') }}
 			</p>
-			<ul v-else-if="!loading" class="my-booking-link__booked" data-testid="my-booking-link-booked">
+			<ul
+				v-else-if="!loading"
+				class="my-booking-link__booked"
+				data-testid="my-booking-link-booked">
 				<li
-v-for="booking in booked"
+					v-for="booking in booked"
 					:key="booking.start + booking.name"
 					class="my-booking-link__booking"
-					:class="{ 'my-booking-link__booking--cancelled': booking.status === 'cancelled' }">
+					:class="{
+						'my-booking-link__booking--cancelled':
+							booking.status === 'cancelled',
+					}">
 					<span class="my-booking-link__booker">{{ booking.name }}</span>
-					<span v-if="booking.status === 'cancelled'" class="my-booking-link__cancelled" data-testid="my-booking-link-cancelled">
+					<span
+						v-if="booking.status === 'cancelled'"
+						class="my-booking-link__cancelled"
+						data-testid="my-booking-link-cancelled">
 						{{ t('pipelinq', 'cancelled by the booker') }}
 					</span>
-					<span class="my-booking-link__when">· {{ when(booking.start) }}</span>
-					<span v-if="detail(booking)" class="my-booking-link__detail">{{ detail(booking) }}</span>
+					<span class="my-booking-link__when"
+						>· {{ when(booking.start) }}</span
+					>
+					<span v-if="detail(booking)" class="my-booking-link__detail">{{
+						detail(booking)
+					}}</span>
 				</li>
 			</ul>
 		</NcSettingsSection>
@@ -107,11 +154,28 @@ v-for="booking in booked"
 
 <script>
 import { getLanguage, translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcNoteCard, NcSettingsSection } from '@nextcloud/vue'
-import { fetchBookedThroughLink, fetchBookingLink, fetchBookingLinkChoices, mailtoFor, revokeBookingLink, saveBookingLinkChoices } from '../../services/bookingLinkApi.js'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcLoadingIcon,
+	NcNoteCard,
+	NcSettingsSection,
+} from '@nextcloud/vue'
+import {
+	fetchBookedThroughLink,
+	fetchBookingLink,
+	fetchBookingLinkChoices,
+	mailtoFor,
+	revokeBookingLink,
+	saveBookingLinkChoices,
+} from '../../services/bookingLinkApi.js'
 
 /** What a link offers until the user chooses otherwise (lib/Service/BookingLink/BookingLinkChoices.php). */
-const DEFAULT_CHOICES = { duration: 30, window: 'working-hours', how: 'phone-or-video' }
+const DEFAULT_CHOICES = {
+	duration: 30,
+	window: 'working-hours',
+	how: 'phone-or-video',
+}
 
 export default {
 	name: 'MyBookingLink',
@@ -150,21 +214,36 @@ export default {
 				{
 					choice: 'duration',
 					label: t('pipelinq', 'Duration'),
-					options: [15, 30, 60].map((minutes) => ({ value: minutes, label: t('pipelinq', '{minutes} minutes', { minutes }) })),
+					options: [15, 30, 60].map((minutes) => ({
+						value: minutes,
+						label: t('pipelinq', '{minutes} minutes', { minutes }),
+					})),
 				},
 				{
 					choice: 'window',
 					label: t('pipelinq', 'Within'),
 					options: [
-						{ value: 'working-hours', label: t('pipelinq', 'working hours, 9:00 to 17:00') },
-						{ value: 'mornings-to-four-no-friday', label: t('pipelinq', '9:00 to 16:00, not on Friday') },
+						{
+							value: 'working-hours',
+							label: t('pipelinq', 'working hours, 9:00 to 17:00'),
+						},
+						{
+							value: 'mornings-to-four-no-friday',
+							label: t('pipelinq', '9:00 to 16:00, not on Friday'),
+						},
 					],
 				},
 				{
 					choice: 'how',
 					label: t('pipelinq', 'How'),
 					options: [
-						{ value: 'phone-or-video', label: t('pipelinq', 'phone or video call, the other person chooses') },
+						{
+							value: 'phone-or-video',
+							label: t(
+								'pipelinq',
+								'phone or video call, the other person chooses',
+							),
+						},
 						{ value: 'phone', label: t('pipelinq', 'phone only') },
 						{ value: 'desk', label: t('pipelinq', 'at the desk') },
 					],
@@ -179,7 +258,11 @@ export default {
 		 * @return {string} The hint, naming the saved reply placeholder.
 		 */
 		inReplyHint() {
-			return t('pipelinq', 'In a ticket reply or an email: pick a saved reply with {placeholder} and your link is filled in.', { placeholder: '{{agent.bookingLink}}' })
+			return t(
+				'pipelinq',
+				'In a ticket reply or an email: pick a saved reply with {placeholder} and your link is filled in.',
+				{ placeholder: '{{agent.bookingLink}}' },
+			)
 		},
 
 		/**
@@ -190,7 +273,10 @@ export default {
 			return mailtoFor(
 				this.link.pageUrl,
 				t('pipelinq', 'Pick a moment for our appointment'),
-				t('pipelinq', 'Through this link you can pick a free moment in my calendar.'),
+				t(
+					'pipelinq',
+					'Through this link you can pick a free moment in my calendar.',
+				),
 			)
 		},
 	},
@@ -212,7 +298,10 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				const [link, choices] = await Promise.all([fetchBookingLink(), fetchBookingLinkChoices()])
+				const [link, choices] = await Promise.all([
+					fetchBookingLink(),
+					fetchBookingLinkChoices(),
+				])
 				this.link = link
 				this.choices = { ...DEFAULT_CHOICES, ...choices }
 			} catch {
@@ -239,7 +328,13 @@ export default {
 			if (Number.isNaN(moment.getTime())) {
 				return start
 			}
-			return moment.toLocaleString(getLanguage(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+			return moment.toLocaleString(getLanguage(), {
+				weekday: 'short',
+				day: 'numeric',
+				month: 'short',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		/**

@@ -13,8 +13,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const widget = readFileSync(resolve(__dirname, '../../src/components/xwiki/XWikiWidget.vue'), 'utf8')
-const dashboard = readFileSync(resolve(__dirname, '../../src/views/dashboard/widgets/XWikiDashboardWidget.vue'), 'utf8')
+const widget = readFileSync(
+	resolve(__dirname, '../../src/components/xwiki/XWikiWidget.vue'),
+	'utf8',
+)
+const dashboard = readFileSync(
+	resolve(__dirname, '../../src/views/dashboard/widgets/XWikiDashboardWidget.vue'),
+	'utf8',
+)
 
 describe('the knowledge base card', () => {
 	it('is bare on the dashboard', () => {
@@ -22,9 +28,13 @@ describe('the knowledge base card', () => {
 	})
 
 	it('draws no own title when bare, and a search form with an icon', () => {
-		expect(widget).toContain('<header v-if="!bare" class="xwiki-widget__header">')
+		expect(widget).toContain(
+			'<header v-if="!bare" class="xwiki-widget__header">',
+		)
 		expect(widget).toContain('role="search"')
 		expect(widget).toContain("t('pipelinq', 'Search the knowledge base')")
-		expect(widget).toMatch(/\.xwiki-widget__search-bar-input \{[^}]*height: 40px/)
+		expect(widget).toMatch(
+			/\.xwiki-widget__search-bar-input \{[^}]*height: 40px/,
+		)
 	})
 })

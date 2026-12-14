@@ -16,10 +16,23 @@
  */
 export function share(value, row, _property, options) {
 	const path = options?.over || ''
-	const base = path.split('.').reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), row)
+	const base = path
+		.split('.')
+		.reduce(
+			(node, key) =>
+				node && typeof node === 'object' ? node[key] : undefined,
+			row,
+		)
 	const count = Number(value)
 	const total = Number(base)
-	if (value === null || value === undefined || value === '' || !Number.isFinite(count) || !Number.isFinite(total) || total === 0) {
+	if (
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| !Number.isFinite(count)
+		|| !Number.isFinite(total)
+		|| total === 0
+	) {
 		return ''
 	}
 	return `${Math.round((count / total) * 100)}%`

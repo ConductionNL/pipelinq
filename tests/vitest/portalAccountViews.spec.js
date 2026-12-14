@@ -34,15 +34,23 @@ const api = vi.hoisted(() => ({
 vi.mock('../../src/portal/portalApi.js', () => api)
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
 
-const translate = (_app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+function translate(_app, text, vars = {}) {
+	return String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+}
 globalThis.t = translate
 
-const { default: PortalLogin } = await import('../../src/portal/views/PortalLogin.vue')
-const { default: PortalPasswordReset } = await import('../../src/portal/views/PortalPasswordReset.vue')
-const { default: PortalExport } = await import('../../src/portal/views/PortalExport.vue')
-const { default: PortalDelegations } = await import('../../src/portal/views/PortalDelegations.vue')
-const { default: PortalProfile } = await import('../../src/portal/views/PortalProfile.vue')
-const { default: PortalAccountClose } = await import('../../src/portal/views/PortalAccountClose.vue')
+const { default: PortalLogin } =
+	await import('../../src/portal/views/PortalLogin.vue')
+const { default: PortalPasswordReset } =
+	await import('../../src/portal/views/PortalPasswordReset.vue')
+const { default: PortalExport } =
+	await import('../../src/portal/views/PortalExport.vue')
+const { default: PortalDelegations } =
+	await import('../../src/portal/views/PortalDelegations.vue')
+const { default: PortalProfile } =
+	await import('../../src/portal/views/PortalProfile.vue')
+const { default: PortalAccountClose } =
+	await import('../../src/portal/views/PortalAccountClose.vue')
 const { portalRoutes } = await import('../../src/portal/portalRoutes.js')
 
 let push
@@ -52,7 +60,9 @@ let push
  * @return {object} The mounted view.
  */
 function mountView(component) {
-	return mount(component, { global: { mocks: { t: translate, $router: { push } } } })
+	return mount(component, {
+		global: { mocks: { t: translate, $router: { push } } },
+	})
 }
 
 /**
@@ -80,7 +90,11 @@ afterEach(() => {
 
 describe('signing in', () => {
 	it('stores the token and opens the dashboard once authenticated', async () => {
-		api.portalApi.login.mockResolvedValueOnce({ status: 'authenticated', token: 'tok', expiresAt: '2026-12-01T00:00:00Z' })
+		api.portalApi.login.mockResolvedValueOnce({
+			status: 'authenticated',
+			token: 'tok',
+			expiresAt: '2026-12-01T00:00:00Z',
+		})
 		const wrapper = mountView(PortalLogin)
 		await wrapper.find('#portal-email').setValue('jan@example.nl')
 		await wrapper.find('#portal-password').setValue('secret')
@@ -88,7 +102,11 @@ describe('signing in', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(api.portalApi.login).toHaveBeenCalledWith({ email: 'jan@example.nl', password: 'secret', totpCode: null })
+		expect(api.portalApi.login).toHaveBeenCalledWith({
+			email: 'jan@example.nl',
+			password: 'secret',
+			totpCode: null,
+		})
 		expect(api.setToken).toHaveBeenCalledWith('tok', '2026-12-01T00:00:00Z')
 		expect(push).toHaveBeenCalledWith('/dashboard')
 		expect(wrapper.vm.loading).toBe(false)
@@ -102,8 +120,12 @@ describe('signing in', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('Enter your verification code.')
-		expect(wrapper.find('#portal-email').attributes('aria-describedby')).toBe('portal-login-error')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'Enter your verification code.',
+		)
+		expect(wrapper.find('#portal-email').attributes('aria-describedby')).toBe(
+			'portal-login-error',
+		)
 		await wrapper.find('#portal-totp').setValue('123456')
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
@@ -114,7 +136,10 @@ describe('signing in', () => {
 
 	it('says when two-factor setup is required, and does not sign in without a token', async () => {
 		api.portalApi.login
-			.mockResolvedValueOnce({ status: 'mfa-enrollment-required', mfaRequired: true })
+			.mockResolvedValueOnce({
+				status: 'mfa-enrollment-required',
+				mfaRequired: true,
+			})
 			.mockResolvedValueOnce({ status: 'authenticated' })
 		const wrapper = mountView(PortalLogin)
 
@@ -150,12 +175,18 @@ describe('resetting a password', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(api.portalApi.passwordResetRequest).toHaveBeenCalledWith('jan@example.nl')
-		expect(wrapper.find('[role="status"]').text()).toBe('If that email address exists, a reset link has been sent.')
+		expect(api.portalApi.passwordResetRequest).toHaveBeenCalledWith(
+			'jan@example.nl',
+		)
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'If that email address exists, a reset link has been sent.',
+		)
 	})
 
 	it('shows why the reset link could not be requested', async () => {
-		api.portalApi.passwordResetRequest.mockRejectedValueOnce(new Error('Too many requests.'))
+		api.portalApi.passwordResetRequest.mockRejectedValueOnce(
+			new Error('Too many requests.'),
+		)
 		const wrapper = mountView(PortalPasswordReset)
 
 		await wrapper.vm.requestReset()
@@ -175,8 +206,13 @@ describe('resetting a password', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(api.portalApi.passwordReset).toHaveBeenCalledWith('abc123', 'a-long-password')
-		expect(wrapper.vm.message).toBe('Your password has been reset. You can now sign in.')
+		expect(api.portalApi.passwordReset).toHaveBeenCalledWith(
+			'abc123',
+			'a-long-password',
+		)
+		expect(wrapper.vm.message).toBe(
+			'Your password has been reset. You can now sign in.',
+		)
 		vi.advanceTimersByTime(1999)
 		expect(push).not.toHaveBeenCalled()
 		vi.advanceTimersByTime(1)
@@ -200,13 +236,17 @@ describe('resetting a password', () => {
 
 describe('privacy and data', () => {
 	it('links the export once it is ready', async () => {
-		api.portalApi.requestExport.mockResolvedValueOnce({ downloadUrl: '/portal/exports/e1/download' })
+		api.portalApi.requestExport.mockResolvedValueOnce({
+			downloadUrl: '/portal/exports/e1/download',
+		})
 		const wrapper = mountView(PortalExport)
 
 		await button(wrapper, 'Request my data').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[role="status"] a').attributes('href')).toBe('/index.php/apps/pipelinq/portal/exports/e1/download')
+		expect(wrapper.find('[role="status"] a').attributes('href')).toBe(
+			'/index.php/apps/pipelinq/portal/exports/e1/download',
+		)
 	})
 
 	it('shows why the export could not be requested, else a general message', async () => {
@@ -243,7 +283,9 @@ describe('privacy and data', () => {
 
 		expect(api.portalApi.requestClose).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.confirming).toBe(false)
-		expect(wrapper.find('[role="status"]').text()).toBe('Check your email to confirm closing your account.')
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'Check your email to confirm closing your account.',
+		)
 	})
 
 	it('keeps asking when closure fails, and says why', async () => {
@@ -254,7 +296,10 @@ describe('privacy and data', () => {
 		wrapper.vm.confirming = true
 
 		await wrapper.vm.requestClose()
-		expect([wrapper.vm.error, wrapper.vm.confirming]).toEqual(['Open requests remain.', true])
+		expect([wrapper.vm.error, wrapper.vm.confirming]).toEqual([
+			'Open requests remain.',
+			true,
+		])
 		await wrapper.vm.requestClose()
 		expect(wrapper.vm.error).toBe('Could not request account closure.')
 	})
@@ -264,7 +309,12 @@ describe('delegations', () => {
 	it('lists each delegation with its scopes and end date, or none', async () => {
 		api.portalApi.delegations.mockResolvedValueOnce({
 			delegations: [
-				{ id: 'd1', granteeEmail: 'piet@example.nl', scopes: ['view-invoices', 'submit-requests'], validUntil: '2026-12-31' },
+				{
+					id: 'd1',
+					granteeEmail: 'piet@example.nl',
+					scopes: ['view-invoices', 'submit-requests'],
+					validUntil: '2026-12-31',
+				},
 				{ granteeEmail: 'kees@example.nl' },
 			],
 		})
@@ -272,14 +322,23 @@ describe('delegations', () => {
 		await flushPromises()
 		const rows = wrapper.findAll('tbody tr')
 
-		expect(rows.map((row) => row.findAll('td').slice(0, 3).map((td) => td.text()))).toEqual([
+		expect(
+			rows.map((row) =>
+				row
+					.findAll('td')
+					.slice(0, 3)
+					.map((td) => td.text()),
+			),
+		).toEqual([
 			['piet@example.nl', 'view-invoices, submit-requests', '2026-12-31'],
 			['kees@example.nl', '', 'No end date'],
 		])
 	})
 
 	it('draws no table without delegations, and shows a failed read', async () => {
-		api.portalApi.delegations.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('Session expired.'))
+		api.portalApi.delegations
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error('Session expired.'))
 		const wrapper = mountView(PortalDelegations)
 		await flushPromises()
 		expect(wrapper.find('table').exists()).toBe(false)
@@ -293,35 +352,60 @@ describe('delegations', () => {
 		api.portalApi.grantDelegation.mockResolvedValueOnce({})
 		const wrapper = mountView(PortalDelegations)
 		await flushPromises()
-		wrapper.vm.form = { granteeEmail: 'piet@example.nl', scopes: ['view-contracts'], validUntil: '' }
+		wrapper.vm.form = {
+			granteeEmail: 'piet@example.nl',
+			scopes: ['view-contracts'],
+			validUntil: '',
+		}
 
 		await wrapper.vm.grant()
 		await flushPromises()
 
-		expect(api.portalApi.grantDelegation).toHaveBeenCalledWith({ granteeEmail: 'piet@example.nl', scopes: ['view-contracts'], validUntil: null })
+		expect(api.portalApi.grantDelegation).toHaveBeenCalledWith({
+			granteeEmail: 'piet@example.nl',
+			scopes: ['view-contracts'],
+			validUntil: null,
+		})
 		expect(wrapper.vm.message).toBe('Access has been granted.')
-		expect(wrapper.vm.form).toEqual({ granteeEmail: '', scopes: [], validUntil: '' })
+		expect(wrapper.vm.form).toEqual({
+			granteeEmail: '',
+			scopes: [],
+			validUntil: '',
+		})
 		expect(api.portalApi.delegations).toHaveBeenCalledTimes(2)
 	})
 
 	it('keeps the form when granting fails, and says why', async () => {
 		api.portalApi.delegations.mockResolvedValue({ delegations: [] })
-		api.portalApi.grantDelegation.mockRejectedValueOnce(new Error('Unknown colleague.')).mockRejectedValueOnce(new Error(''))
+		api.portalApi.grantDelegation
+			.mockRejectedValueOnce(new Error('Unknown colleague.'))
+			.mockRejectedValueOnce(new Error(''))
 		const wrapper = mountView(PortalDelegations)
 		await flushPromises()
-		wrapper.vm.form = { granteeEmail: 'x@example.nl', scopes: [], validUntil: '2027-01-01' }
+		wrapper.vm.form = {
+			granteeEmail: 'x@example.nl',
+			scopes: [],
+			validUntil: '2027-01-01',
+		}
 
 		await wrapper.vm.grant()
 		expect(wrapper.vm.error).toBe('Unknown colleague.')
 		expect(wrapper.vm.form.granteeEmail).toBe('x@example.nl')
 		await wrapper.vm.grant()
 		expect(wrapper.vm.error).toBe('Could not grant access.')
-		expect(api.portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe('2027-01-01')
+		expect(api.portalApi.grantDelegation.mock.calls[0][0].validUntil).toBe(
+			'2027-01-01',
+		)
 	})
 
 	it('revokes by id or by the record id, reloads, and shows a failed revoke', async () => {
-		api.portalApi.delegations.mockResolvedValue({ delegations: [{ id: 'd1', granteeEmail: 'piet@example.nl' }] })
-		api.portalApi.revokeDelegation.mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('Not yours.'))
+		api.portalApi.delegations.mockResolvedValue({
+			delegations: [{ id: 'd1', granteeEmail: 'piet@example.nl' }],
+		})
+		api.portalApi.revokeDelegation
+			.mockResolvedValueOnce({})
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error('Not yours.'))
 		const wrapper = mountView(PortalDelegations)
 		await flushPromises()
 
@@ -330,7 +414,9 @@ describe('delegations', () => {
 		await wrapper.vm.revoke({ '@self': { id: 'd2' } })
 		await wrapper.vm.revoke({ id: 'd3' })
 
-		expect(api.portalApi.revokeDelegation.mock.calls.map((call) => call[0])).toEqual(['d1', 'd2', 'd3'])
+		expect(
+			api.portalApi.revokeDelegation.mock.calls.map((call) => call[0]),
+		).toEqual(['d1', 'd2', 'd3'])
 		expect(api.portalApi.delegations).toHaveBeenCalledTimes(3)
 		expect(wrapper.vm.error).toBe('Not yours.')
 	})
@@ -338,17 +424,35 @@ describe('delegations', () => {
 
 describe('the profile', () => {
 	it('fills the form from the profile, with defaults for what is missing', async () => {
-		api.portalApi.profile.mockResolvedValueOnce({ displayName: 'Jan', email: 'jan@example.nl', pendingEmail: 'nieuw@example.nl' })
+		api.portalApi.profile.mockResolvedValueOnce({
+			displayName: 'Jan',
+			email: 'jan@example.nl',
+			pendingEmail: 'nieuw@example.nl',
+		})
 		const wrapper = mountView(PortalProfile)
 		await flushPromises()
 
-		expect(wrapper.vm.form).toEqual({ displayName: 'Jan', phone: '', address: '', jobTitle: '', locale: 'nl', email: 'jan@example.nl', accountType: 'b2c' })
-		expect(wrapper.find('small').text()).toBe('A verification link has been sent to nieuw@example.nl.')
+		expect(wrapper.vm.form).toEqual({
+			displayName: 'Jan',
+			phone: '',
+			address: '',
+			jobTitle: '',
+			locale: 'nl',
+			email: 'jan@example.nl',
+			accountType: 'b2c',
+		})
+		expect(wrapper.find('small').text()).toBe(
+			'A verification link has been sent to nieuw@example.nl.',
+		)
 		expect(wrapper.find('#portal-jobtitle').exists()).toBe(false)
 	})
 
 	it('shows the job title only for a business account', async () => {
-		api.portalApi.profile.mockResolvedValueOnce({ accountType: 'b2b', jobTitle: 'Inkoper', locale: 'en' })
+		api.portalApi.profile.mockResolvedValueOnce({
+			accountType: 'b2b',
+			jobTitle: 'Inkoper',
+			locale: 'en',
+		})
 		const wrapper = mountView(PortalProfile)
 		await flushPromises()
 
@@ -366,7 +470,9 @@ describe('the profile', () => {
 
 	it('saves the form and shows the pending email from the answer', async () => {
 		api.portalApi.profile.mockResolvedValueOnce({ displayName: 'Jan' })
-		api.portalApi.updateProfile.mockResolvedValueOnce({ pendingEmail: 'nieuw@example.nl' })
+		api.portalApi.updateProfile.mockResolvedValueOnce({
+			pendingEmail: 'nieuw@example.nl',
+		})
 		const wrapper = mountView(PortalProfile)
 		await flushPromises()
 		await wrapper.find('#portal-name').setValue('Jan Jansen')
@@ -374,22 +480,35 @@ describe('the profile', () => {
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(api.portalApi.updateProfile.mock.calls[0][0]).toMatchObject({ displayName: 'Jan Jansen', locale: 'nl', accountType: 'b2c' })
-		expect(api.portalApi.updateProfile.mock.calls[0][0]).not.toBe(wrapper.vm.form)
+		expect(api.portalApi.updateProfile.mock.calls[0][0]).toMatchObject({
+			displayName: 'Jan Jansen',
+			locale: 'nl',
+			accountType: 'b2c',
+		})
+		expect(api.portalApi.updateProfile.mock.calls[0][0]).not.toBe(
+			wrapper.vm.form,
+		)
 		expect(wrapper.vm.pendingEmail).toBe('nieuw@example.nl')
-		expect(wrapper.find('[role="status"]').text()).toBe('Your details have been saved.')
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'Your details have been saved.',
+		)
 	})
 
 	it('shows why saving failed, else a general message', async () => {
 		api.portalApi.profile.mockResolvedValueOnce({})
-		api.portalApi.updateProfile.mockRejectedValueOnce(new Error('Phone number is invalid.')).mockRejectedValueOnce(new Error(''))
+		api.portalApi.updateProfile
+			.mockRejectedValueOnce(new Error('Phone number is invalid.'))
+			.mockRejectedValueOnce(new Error(''))
 		const wrapper = mountView(PortalProfile)
 		await flushPromises()
 
 		await wrapper.vm.save()
 		expect(wrapper.vm.error).toBe('Phone number is invalid.')
 		await wrapper.vm.save()
-		expect([wrapper.vm.error, wrapper.vm.message]).toEqual(['Could not save your details.', ''])
+		expect([wrapper.vm.error, wrapper.vm.message]).toEqual([
+			'Could not save your details.',
+			'',
+		])
 	})
 })
 
@@ -401,8 +520,14 @@ describe('confirming the account closing from the email link', () => {
 	})
 
 	it('closes nothing on opening; the button sends the link token and forgets the session', async () => {
-		window.history.replaceState(null, '', '/portal/account-close?token=close-tok')
-		api.portalApi.confirmClose.mockResolvedValueOnce({ status: 'account-closed' })
+		window.history.replaceState(
+			null,
+			'',
+			'/portal/account-close?token=close-tok',
+		)
+		api.portalApi.confirmClose.mockResolvedValueOnce({
+			status: 'account-closed',
+		})
 		const wrapper = mountView(PortalAccountClose)
 		expect(api.portalApi.confirmClose).not.toHaveBeenCalled()
 
@@ -411,19 +536,25 @@ describe('confirming the account closing from the email link', () => {
 
 		expect(api.portalApi.confirmClose).toHaveBeenCalledWith('close-tok')
 		expect(api.clearToken).toHaveBeenCalled()
-		expect(wrapper.find('[role="status"]').text()).toBe('Your account is closed. You can no longer sign in.')
+		expect(wrapper.find('[role="status"]').text()).toBe(
+			'Your account is closed. You can no longer sign in.',
+		)
 		expect(button(wrapper, 'Close my account for good')).toBeUndefined()
 	})
 
 	it('shows the server refusal of an expired link and keeps the session', async () => {
 		window.history.replaceState(null, '', '/portal/account-close?token=old')
-		api.portalApi.confirmClose.mockRejectedValueOnce(new Error('Deze bevestigings-link is ongeldig of verlopen.'))
+		api.portalApi.confirmClose.mockRejectedValueOnce(
+			new Error('Deze bevestigings-link is ongeldig of verlopen.'),
+		)
 		const wrapper = mountView(PortalAccountClose)
 
 		await button(wrapper, 'Close my account for good').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('Deze bevestigings-link is ongeldig of verlopen.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'Deze bevestigings-link is ongeldig of verlopen.',
+		)
 		expect(api.clearToken).not.toHaveBeenCalled()
 	})
 
@@ -431,7 +562,9 @@ describe('confirming the account closing from the email link', () => {
 		window.history.replaceState(null, '', '/portal/account-close')
 		const wrapper = mountView(PortalAccountClose)
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('This confirmation link is incomplete. Open the link from the email again.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'This confirmation link is incomplete. Open the link from the email again.',
+		)
 		expect(button(wrapper, 'Close my account for good')).toBeUndefined()
 	})
 })

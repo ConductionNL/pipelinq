@@ -23,40 +23,45 @@
 					:clearable="false"
 					@update:modelValue="(o) => (model.type = o ? o.id : '')" />
 				<template v-if="model.type !== 'mail'">
-				<NcTextField
-					v-model="model.connectorSourceId"
-					:label="t('pipelinq', 'OpenConnector source ID')"
-					:helperText="
-						t(
-							'pipelinq',
-							'The OpenConnector source that holds the warehouse credentials',
-						)
-					" />
-				<NcTextField
-					v-model="model.pathTemplate"
-					:label="t('pipelinq', 'Path template')"
-					placeholder="exports/{schema}/{partition}" />
-				<NcSelect
-					:modelValue="selectedCompression"
-					:options="compressionOptions"
-					:inputLabel="t('pipelinq', 'Compression')"
-					label="label"
-					:clearable="false"
-					@update:modelValue="
-						(o) => (model.compression = o ? o.id : 'none')
-					" />
-				<NcTextField
-					v-model="model.namingConvention"
-					:label="t('pipelinq', 'Naming convention')"
-					placeholder="{schema}_{run_id}_{timestamp}" />
-				<NcCheckboxRadioSwitch
-					v-model="model.encryptionEnabled"
-					type="switch">
-					{{ t('pipelinq', 'Encryption at rest') }}
-				</NcCheckboxRadioSwitch>
+					<NcTextField
+						v-model="model.connectorSourceId"
+						:label="t('pipelinq', 'OpenConnector source ID')"
+						:helperText="
+							t(
+								'pipelinq',
+								'The OpenConnector source that holds the warehouse credentials',
+							)
+						" />
+					<NcTextField
+						v-model="model.pathTemplate"
+						:label="t('pipelinq', 'Path template')"
+						placeholder="exports/{schema}/{partition}" />
+					<NcSelect
+						:modelValue="selectedCompression"
+						:options="compressionOptions"
+						:inputLabel="t('pipelinq', 'Compression')"
+						label="label"
+						:clearable="false"
+						@update:modelValue="
+							(o) => (model.compression = o ? o.id : 'none')
+						" />
+					<NcTextField
+						v-model="model.namingConvention"
+						:label="t('pipelinq', 'Naming convention')"
+						placeholder="{schema}_{run_id}_{timestamp}" />
+					<NcCheckboxRadioSwitch
+						v-model="model.encryptionEnabled"
+						type="switch">
+						{{ t('pipelinq', 'Encryption at rest') }}
+					</NcCheckboxRadioSwitch>
 				</template>
 				<p v-else class="export-form__hint">
-					{{ t('pipelinq', 'A mailed report goes to the recipients chosen on its export job.') }}
+					{{
+						t(
+							'pipelinq',
+							'A mailed report goes to the recipients chosen on its export job.',
+						)
+					}}
 				</p>
 			</div>
 
@@ -94,7 +99,16 @@ import {
 import { exportApi } from '../../services/exportApi.js'
 import { useObjectStore } from '../../store/modules/object.js'
 
-const TYPES = ['s3', 'azure', 'gcs', 'bigquery', 'snowflake', 'sftp', 'postgres', 'mail']
+const TYPES = [
+	's3',
+	'azure',
+	'gcs',
+	'bigquery',
+	'snowflake',
+	'sftp',
+	'postgres',
+	'mail',
+]
 const COMPRESSIONS = ['none', 'gzip', 'snappy', 'zstd']
 
 export default {

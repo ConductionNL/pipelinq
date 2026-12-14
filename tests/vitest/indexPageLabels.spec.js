@@ -27,11 +27,23 @@ describe('translateIndexPageLabels', () => {
 						footerNote: '',
 						bulkHint: 7,
 						title: 'Untouched',
-						quickFilters: [{ label: 'Mine' }, { label: '' }, null, { label: 3 }, {}],
+						quickFilters: [
+							{ label: 'Mine' },
+							{ label: '' },
+							null,
+							{ label: 3 },
+							{},
+						],
 						headerButtons: 'nope',
 					},
 				},
-				{ type: 'index', config: { headerButtons: [{ label: 'New' }], quickFilters: null } },
+				{
+					type: 'index',
+					config: {
+						headerButtons: [{ label: 'New' }],
+						quickFilters: null,
+					},
+				},
 			],
 		}
 		const out = translateIndexPageLabels(manifest, translate)
@@ -42,7 +54,13 @@ describe('translateIndexPageLabels', () => {
 			footerNote: '',
 			bulkHint: 7,
 			title: 'Untouched',
-			quickFilters: [{ label: '[Mine]' }, { label: '' }, null, { label: 3 }, {}],
+			quickFilters: [
+				{ label: '[Mine]' },
+				{ label: '' },
+				null,
+				{ label: 3 },
+				{},
+			],
 			headerButtons: 'nope',
 		})
 		expect(manifest.pages[5].config.headerButtons).toEqual([{ label: '[New]' }])

@@ -153,7 +153,9 @@ function clientError(form) {
  * @return {string} The e-mail address's error, or ''.
  */
 function emailError(form) {
-	return form.form.email && !EMAIL_REGEX.test(form.form.email) ? t('pipelinq', 'Invalid email format') : ''
+	return form.form.email && !EMAIL_REGEX.test(form.form.email)
+		? t('pipelinq', 'Invalid email format')
+		: ''
 }
 
 /**
@@ -161,7 +163,9 @@ function emailError(form) {
  * @return {string} The phone number's error, or ''.
  */
 function phoneError(form) {
-	return form.form.phone && !PHONE_REGEX.test(form.form.phone) ? t('pipelinq', 'Invalid phone format') : ''
+	return form.form.phone && !PHONE_REGEX.test(form.form.phone)
+		? t('pipelinq', 'Invalid phone format')
+		: ''
 }
 
 /**

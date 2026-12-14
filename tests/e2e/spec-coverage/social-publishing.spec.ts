@@ -143,11 +143,10 @@ test.describe('Social accounts page', () => {
 
 		// The seeded account, found by its reason (verbatim from the register
 		// fragment): an example set can hold an Instagram account of its own.
-		const instagram = page
-			.getByTestId('social-account-instagram')
-			.filter({
-				hasText: 'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
-			})
+		const instagram = page.getByTestId('social-account-instagram').filter({
+			hasText:
+				'Een persoonlijk Instagram-account kan door geen enkele applicatie beschreven worden',
+		})
 		await expect(instagram).toBeVisible({ timeout: 15000 })
 		await expect(
 			instagram.getByRole('button', { name: /Connect|Verbinden/ }),
@@ -198,10 +197,16 @@ test.describe('Social posts page', () => {
 		// leave page one as soon as other runs publish posts. Find each one
 		// through the list's own search, as a user would.
 		const search = await openIndexSearch(page)
-		for (const title of ['Aankondiging OpenRegister 3.0', 'Uitnodiging Common Ground meetup']) {
+		for (const title of [
+			'Aankondiging OpenRegister 3.0',
+			'Uitnodiging Common Ground meetup',
+		]) {
 			await search.fill('')
 			await search.fill(title)
-			await expect(page.locator('#content-vue table').first()).toContainText(title, { timeout: 15000 })
+			await expect(page.locator('#content-vue table').first()).toContainText(
+				title,
+				{ timeout: 15000 },
+			)
 		}
 	})
 
@@ -226,7 +231,9 @@ test.describe('Social posts page', () => {
 		// The variants are a widget in the Overview tab now (board
 		// PqSocialPost), which opens with the agent note.
 		await expect(
-			page.locator('#content-vue').getByText('Written by an agent: marketing-agent'),
+			page
+				.locator('#content-vue')
+				.getByText('Written by an agent: marketing-agent'),
 		).toBeVisible({ timeout: 15000 })
 	})
 

@@ -19,21 +19,28 @@
 -->
 <template>
 	<div class="performance-dashboard" :class="lookClass">
-		<router-link
-			class="performance-dashboard__back"
-			:to="{ name: 'Blasts' }">
+		<router-link class="performance-dashboard__back" :to="{ name: 'Blasts' }">
 			<ArrowLeft :size="16" />
 			{{ t('pipelinq', 'Back to blasts') }}
 		</router-link>
 		<CnPageHeader
 			:title="t('pipelinq', 'Results of your sends')"
-			:description="t('pipelinq', '{shown} of {total} newsletters · opened and clicked from our own measurements · newest first', {
-				shown: overviewRows.length,
-				total: blasts.length,
-			})">
+			:description="
+				t(
+					'pipelinq',
+					'{shown} of {total} newsletters · opened and clicked from our own measurements · newest first',
+					{
+						shown: overviewRows.length,
+						total: blasts.length,
+					},
+				)
+			">
 			<template #extra>
 				<div class="performance-dashboard__header-actions">
-					<NcButton variant="secondary" :disabled="overviewRows.length === 0" @click="downloadOverview">
+					<NcButton
+						variant="secondary"
+						:disabled="overviewRows.length === 0"
+						@click="downloadOverview">
 						<template #icon>
 							<Download :size="18" />
 						</template>
@@ -133,7 +140,19 @@
 									{{ pair.parentName }}
 								</h2>
 								<span class="performance-dashboard__muted">
-									{{ n('pipelinq', 'Variant A {a}%, variant B {b}% · {count} recipient', 'Variant A {a}%, variant B {b}% · {count} recipients', pair.recipients, { a: pair.split.a, b: pair.split.b, count: pair.recipients }) }}
+									{{
+										n(
+											'pipelinq',
+											'Variant A {a}%, variant B {b}% · {count} recipient',
+											'Variant A {a}%, variant B {b}% · {count} recipients',
+											pair.recipients,
+											{
+												a: pair.split.a,
+												b: pair.split.b,
+												count: pair.recipients,
+											},
+										)
+									}}
 								</span>
 							</div>
 							<div class="performance-dashboard__ab-grid">
@@ -141,23 +160,36 @@
 									v-for="variant in pair.variants"
 									:key="variant.key"
 									class="performance-dashboard__ab-variant"
-									:class="{ 'performance-dashboard__ab-variant--winner': variant.winner }">
-									<div class="performance-dashboard__ab-variant-head">
-										<h3 class="performance-dashboard__ab-variant-title">
+									:class="{
+										'performance-dashboard__ab-variant--winner':
+											variant.winner,
+									}">
+									<div
+										class="performance-dashboard__ab-variant-head">
+										<h3
+											class="performance-dashboard__ab-variant-title">
 											{{ variant.label }}
 										</h3>
 										<CnStatusBadge
 											v-if="variant.winner"
 											class="performance-dashboard__ab-winner"
 											variant="success"
-											:label="t('pipelinq', 'Higher click rate')">
+											:label="
+												t('pipelinq', 'Higher click rate')
+											">
 											<template #icon>
 												<Check :size="14" />
 											</template>
 										</CnStatusBadge>
 									</div>
-									<span v-if="variant.stats.subject" class="performance-dashboard__ab-subject">
-										{{ t('pipelinq', 'Subject: {subject}', { subject: variant.stats.subject }) }}
+									<span
+										v-if="variant.stats.subject"
+										class="performance-dashboard__ab-subject">
+										{{
+											t('pipelinq', 'Subject: {subject}', {
+												subject: variant.stats.subject,
+											})
+										}}
 									</span>
 									<dl>
 										<div>
@@ -169,9 +201,16 @@
 											<dd>{{ variant.stats.clicked }}</dd>
 										</div>
 										<div>
-											<dt>{{ t('pipelinq', 'Click rate') }}</dt>
-											<dd class="performance-dashboard__ab-rate">
-												{{ formatPercent(variant.stats.clickRate) }}
+											<dt>
+												{{ t('pipelinq', 'Click rate') }}
+											</dt>
+											<dd
+												class="performance-dashboard__ab-rate">
+												{{
+													formatPercent(
+														variant.stats.clickRate,
+													)
+												}}
 											</dd>
 										</div>
 									</dl>
@@ -181,17 +220,35 @@
 								v-if="!pair.eligible"
 								class="performance-dashboard__ab-pending"
 								role="status">
-								{{ t('pipelinq', 'Results not yet available (need >=500 delivered per variant and 24h since send).') }}
-								<br>
-								{{ t('pipelinq', 'Currently A: {a} delivered, B: {b} delivered.', { a: pair.a.delivered, b: pair.b.delivered }) }}
+								{{
+									t(
+										'pipelinq',
+										'Results not yet available (need >=500 delivered per variant and 24h since send).',
+									)
+								}}
+								<br />
+								{{
+									t(
+										'pipelinq',
+										'Currently A: {a} delivered, B: {b} delivered.',
+										{ a: pair.a.delivered, b: pair.b.delivered },
+									)
+								}}
 							</p>
 							<p
 								v-else
 								class="performance-dashboard__ab-verdict"
-								:class="{ 'performance-dashboard__ab-verdict--significant': pair.significant }"
+								:class="{
+									'performance-dashboard__ab-verdict--significant':
+										pair.significant,
+								}"
 								role="status">
 								<strong class="performance-dashboard__ab-pvalue">
-									{{ t('pipelinq', 'p = {p}', { p: pair.pValueLabel }) }}
+									{{
+										t('pipelinq', 'p = {p}', {
+											p: pair.pValueLabel,
+										})
+									}}
 								</strong>
 								<span>{{ pair.verdictLabel }}</span>
 							</p>
@@ -199,14 +256,33 @@
 						<div
 							v-else
 							class="performance-dashboard__ab-summary performance-dashboard__ab-card">
-							<span class="performance-dashboard__strong">{{ pair.parentName }}</span>
+							<span class="performance-dashboard__strong">{{
+								pair.parentName
+							}}</span>
 							<span class="performance-dashboard__muted">
-								{{ t('pipelinq', 'Variant A {a} click rate, variant B {b} click rate', { a: formatPercent(pair.a.clickRate), b: formatPercent(pair.b.clickRate) }) }}
+								{{
+									t(
+										'pipelinq',
+										'Variant A {a} click rate, variant B {b} click rate',
+										{
+											a: formatPercent(pair.a.clickRate),
+											b: formatPercent(pair.b.clickRate),
+										},
+									)
+								}}
 							</span>
 							<span
 								class="performance-dashboard__muted performance-dashboard__small"
-								:class="pair.eligible ? 'performance-dashboard__ab-verdict' : 'performance-dashboard__ab-pending'">
-								{{ pair.eligible ? pair.verdictLabel : t('pipelinq', 'Results not yet available.') }}
+								:class="
+									pair.eligible
+										? 'performance-dashboard__ab-verdict'
+										: 'performance-dashboard__ab-pending'
+								">
+								{{
+									pair.eligible
+										? pair.verdictLabel
+										: t('pipelinq', 'Results not yet available.')
+								}}
 							</span>
 						</div>
 					</template>
@@ -258,10 +334,18 @@
 						data-testid="campaign-traffic">
 						<div class="performance-dashboard__ab-head">
 							<h3 class="performance-dashboard__subsection-title">
-								{{ t('pipelinq', 'Site traffic from this campaign') }}
+								{{
+									t('pipelinq', 'Site traffic from this campaign')
+								}}
 							</h3>
-							<span class="performance-dashboard__muted performance-dashboard__small">
-								{{ t('pipelinq', 'Portal sessions that came in through a link in the mail') }}
+							<span
+								class="performance-dashboard__muted performance-dashboard__small">
+								{{
+									t(
+										'pipelinq',
+										'Portal sessions that came in through a link in the mail',
+									)
+								}}
 							</span>
 						</div>
 						<p
@@ -275,26 +359,48 @@
 							class="performance-dashboard__empty"
 							data-testid="campaign-traffic-no-blasts">
 							{{ t('pipelinq', 'No blasts yet.') }}
-							{{ t('pipelinq', 'Send a blast, and the sessions its campaign brought in appear here.') }}
+							{{
+								t(
+									'pipelinq',
+									'Send a blast, and the sessions its campaign brought in appear here.',
+								)
+							}}
 						</p>
 						<p
 							v-else-if="trafficState === 'unreadable'"
 							class="performance-dashboard__empty"
 							data-testid="campaign-traffic-unreadable">
 							{{ t('pipelinq', 'Site traffic could not be read.') }}
-							{{ t('pipelinq', 'Every performance request failed. Reload the page, and check the server log if it keeps happening.') }}
+							{{
+								t(
+									'pipelinq',
+									'Every performance request failed. Reload the page, and check the server log if it keeps happening.',
+								)
+							}}
 						</p>
 						<p
 							v-else-if="trafficConnected === false"
 							class="performance-dashboard__empty"
 							data-testid="campaign-traffic-unconnected">
 							{{ t('pipelinq', 'Not connected to a portal.') }}
-							{{ t('pipelinq', 'Set the Portaliq portal under Settings, Marketing traffic, to see the site sessions each campaign brought in.') }}
+							{{
+								t(
+									'pipelinq',
+									'Set the Portaliq portal under Settings, Marketing traffic, to see the site sessions each campaign brought in.',
+								)
+							}}
 						</p>
 						<p
-							v-else-if="trafficConnected === true && trafficRows.length === 0"
+							v-else-if="
+								trafficConnected === true && trafficRows.length === 0
+							"
 							class="performance-dashboard__empty">
-							{{ t('pipelinq', 'No site sessions attributed to a blast yet.') }}
+							{{
+								t(
+									'pipelinq',
+									'No site sessions attributed to a blast yet.',
+								)
+							}}
 						</p>
 						<div
 							v-else-if="trafficConnected === true"
@@ -342,7 +448,15 @@
 </template>
 
 <script>
-import { CnActionsMenu, CnBuildiqEditButton, CnPageHeader, CnStatusBadge, CnTab, CnTabs, useLook } from '@conduction/nextcloud-vue'
+import {
+	CnActionsMenu,
+	CnBuildiqEditButton,
+	CnPageHeader,
+	CnStatusBadge,
+	CnTab,
+	CnTabs,
+	useLook,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
@@ -489,9 +603,7 @@ function segmentNames(rows) {
  * @return {Promise<(object|null)>} The row, or null.
  */
 async function readAttributionRow(entry) {
-	const url = generateUrl(
-		`/apps/pipelinq/api/blasts/${entry.id}/attribution`,
-	)
+	const url = generateUrl(`/apps/pipelinq/api/blasts/${entry.id}/attribution`)
 	const { data } = await axios.get(url)
 	if (!hasAttribution(data)) {
 		return null
@@ -509,8 +621,7 @@ async function readAttributionRow(entry) {
  * @return {boolean} Whether it brought deals or value.
  */
 function hasAttribution(data) {
-	return (data?.dealCount || 0) > 0
-		|| (data?.attributedValue || 0) > 0
+	return (data?.dealCount || 0) > 0 || (data?.attributedValue || 0) > 0
 }
 
 export default {
@@ -603,7 +714,10 @@ export default {
 			return [
 				{ id: 'overview', label: this.t('pipelinq', 'Overview') },
 				{ id: 'ab', label: this.t('pipelinq', 'A/B testing') },
-				{ id: 'attribution', label: this.t('pipelinq', 'Attribution to deals') },
+				{
+					id: 'attribution',
+					label: this.t('pipelinq', 'Attribution to deals'),
+				},
 			]
 		},
 
@@ -670,15 +784,18 @@ export default {
 		 */
 		abPairs() {
 			const pairs = []
-			for (const [parentId, variants] of Object.entries(variantsByParent(this.blasts))) {
-				const parent = this.blasts.find(
-					(b) => blastId(b) === parentId,
-				)
+			for (const [parentId, variants] of Object.entries(
+				variantsByParent(this.blasts),
+			)) {
+				const parent = this.blasts.find((b) => blastId(b) === parentId)
 				if (!parent) {
 					continue
 				}
 				const variantB = variants[0]
-				pairs.push({ ...this.buildAbPair(parent, variantB), sortKey: this.sendStamp(parent) })
+				pairs.push({
+					...this.buildAbPair(parent, variantB),
+					sortKey: this.sendStamp(parent),
+				})
 			}
 			// Newest test first: it is the one drawn in full.
 			return pairs.sort((x, y) => y.sortKey - x.sortKey)
@@ -708,7 +825,15 @@ export default {
 		 * @spec openspec/specs/marketing-analytics/spec.md#requirement-overview-metrics-table
 		 */
 		downloadOverview() {
-			const keys = ['name', 'segmentName', 'status', 'sent', 'openRate', 'clickRate', 'unsubscribed']
+			const keys = [
+				'name',
+				'segmentName',
+				'status',
+				'sent',
+				'openRate',
+				'clickRate',
+				'unsubscribed',
+			]
 			downloadCsv('blast-performance.csv', this.sortedOverviewRows, keys)
 		},
 
@@ -829,16 +954,20 @@ export default {
 		 */
 		async fetchTemplateSubjects() {
 			const subjects = {}
-			await Promise.all(abTemplateIds(this.blasts).map(async (id) => {
-				try {
-					const { data } = await axios.get(generateUrl('/apps/pipelinq/api/templates/{id}', { id }))
-					if (data?.subject) {
-						subjects[id] = data.subject
+			await Promise.all(
+				abTemplateIds(this.blasts).map(async (id) => {
+					try {
+						const { data } = await axios.get(
+							generateUrl('/apps/pipelinq/api/templates/{id}', { id }),
+						)
+						if (data?.subject) {
+							subjects[id] = data.subject
+						}
+					} catch {
+						// No subject for this variant.
 					}
-				} catch {
-					// No subject for this variant.
-				}
-			}))
+				}),
+			)
 			this.templateSubjects = subjects
 		},
 
@@ -926,7 +1055,9 @@ export default {
 			const { rows, connected, asked, answered } = await readTrafficRows(
 				this.blasts,
 				async (id) => {
-					const url = generateUrl(`/apps/pipelinq/api/blasts/${id}/performance`)
+					const url = generateUrl(
+						`/apps/pipelinq/api/blasts/${id}/performance`,
+					)
 					const { data } = await axios.get(url)
 					return data
 				},
@@ -992,7 +1123,8 @@ export default {
 		buildAbPair(parent, variant) {
 			const a = variantStats(parent, this.templateSubjects)
 			const b = variantStats(variant, this.templateSubjects)
-			const eligible = this.isAbEligible({ parent, variant }) && hasAbSample(a, b)
+			const eligible =
+				this.isAbEligible({ parent, variant }) && hasAbSample(a, b)
 			const verdict = abSignificance({ a, b }, eligible)
 			const winner = eligible ? higherVariant(a, b) : null
 			return {
@@ -1001,15 +1133,29 @@ export default {
 				a,
 				b,
 				variants: [
-					{ key: 'a', label: this.t('pipelinq', 'Variant A'), stats: a, winner: winner === 'a' },
-					{ key: 'b', label: this.t('pipelinq', 'Variant B'), stats: b, winner: winner === 'b' },
+					{
+						key: 'a',
+						label: this.t('pipelinq', 'Variant A'),
+						stats: a,
+						winner: winner === 'a',
+					},
+					{
+						key: 'b',
+						label: this.t('pipelinq', 'Variant B'),
+						stats: b,
+						winner: winner === 'b',
+					},
 				],
 
 				split: variantSplit(a, b),
-				recipients: abRecipients({ parent, variant }) || a.delivered + b.delivered,
+				recipients:
+					abRecipients({ parent, variant }) || a.delivered + b.delivered,
+
 				eligible,
 				significant: verdict.significant,
-				pValueLabel: verdict.pValue === null ? '—' : verdict.pValue.toFixed(2),
+				pValueLabel:
+					verdict.pValue === null ? '—' : verdict.pValue.toFixed(2),
+
 				verdictLabel: this.abVerdictLabel({ a, b }, verdict),
 			}
 		},
@@ -1019,8 +1165,10 @@ export default {
 		 * @return {boolean} Whether both were sent long enough ago to compare.
 		 */
 		isAbEligible(pair) {
-			return this.elapsedSinceSend(pair.parent) >= AB_MIN_ELAPSED_MS
+			return (
+				this.elapsedSinceSend(pair.parent) >= AB_MIN_ELAPSED_MS
 				&& this.elapsedSinceSend(pair.variant) >= AB_MIN_ELAPSED_MS
+			)
 		},
 
 		/**
@@ -1064,7 +1212,12 @@ export default {
 		 * @return {number}
 		 */
 		sendStamp(blast) {
-			const ts = blast?.sentAt || blast?.completedAt || blast?.scheduledFor || blast?.['@self']?.created || blast?.created
+			const ts =
+				blast?.sentAt
+				|| blast?.completedAt
+				|| blast?.scheduledFor
+				|| blast?.['@self']?.created
+				|| blast?.created
 			const time = ts ? new Date(ts).getTime() : 0
 			return isNaN(time) ? 0 : time
 		},
@@ -1308,7 +1461,10 @@ export default {
 }
 
 .performance-dashboard__ab-variant--winner {
-	border-color: var(--nldesign-component-status-badge-success-color, var(--nl-color-green-text, var(--color-success-text, var(--color-success))));
+	border-color: var(
+		--nldesign-component-status-badge-success-color,
+		var(--nl-color-green-text, var(--color-success-text, var(--color-success)))
+	);
 }
 
 .performance-dashboard__ab-winner {

@@ -123,7 +123,9 @@ test.describe('Index pages with a primary action', () => {
 			// the others keep `cn-cta-primary` and the `cn-actions` overflow.
 			await expect(
 				page
-					.locator('[data-testid="cn-cta-primary"], [data-testid="cn-index-header-button-add"]')
+					.locator(
+						'[data-testid="cn-cta-primary"], [data-testid="cn-index-header-button-add"]',
+					)
 					.first(),
 				`${route} must offer its primary create action`,
 			).toBeVisible()
@@ -133,7 +135,9 @@ test.describe('Index pages with a primary action', () => {
 			// visible `cn-actions` menu, so pick the first VISIBLE one.
 			await expect(
 				page
-					.locator('[data-testid="cn-actions"], [data-testid="cn-index-header-buttons"]')
+					.locator(
+						'[data-testid="cn-actions"], [data-testid="cn-index-header-buttons"]',
+					)
 					.filter({ visible: true })
 					.first(),
 			).toBeVisible()

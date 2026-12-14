@@ -204,7 +204,10 @@ export default {
 			// running clock alone is not worth a draft. The draft still carries
 			// the latest time.
 			const content = withoutClock(form)
-			const payload = isDraftFormEmpty(content, { ...this.draftContext, defaults: this.draftDefaults })
+			const payload = isDraftFormEmpty(content, {
+				...this.draftContext,
+				defaults: this.draftDefaults,
+			})
 				? null
 				: buildDraftTicket(form)
 			const contentKey = JSON.stringify(content)
@@ -287,7 +290,13 @@ export default {
 		 */
 		async finishDraft(id, data) {
 			const response = await fetch(
-				generateUrl('/apps/openregister/api/objects/pipelinq/' + DRAFT_TYPE + '/' + id + '/activate'),
+				generateUrl(
+					'/apps/openregister/api/objects/pipelinq/'
+						+ DRAFT_TYPE
+						+ '/'
+						+ id
+						+ '/activate',
+				),
 				{
 					method: 'POST',
 					credentials: 'same-origin',
@@ -391,7 +400,11 @@ export default {
 		 */
 		async writeDraft(payload, { keepalive }) {
 			if (keepalive) {
-				await this.sendDraftKeepalive({ method: this.draftId ? 'PUT' : 'POST', id: this.draftId, payload })
+				await this.sendDraftKeepalive({
+					method: this.draftId ? 'PUT' : 'POST',
+					id: this.draftId,
+					payload,
+				})
 				return
 			}
 			const store = useObjectStore()
@@ -416,7 +429,11 @@ export default {
 			const id = this.draftId
 			this.draftId = null
 			if (keepalive) {
-				await this.sendDraftKeepalive({ method: 'DELETE', id, payload: null })
+				await this.sendDraftKeepalive({
+					method: 'DELETE',
+					id,
+					payload: null,
+				})
 				return
 			}
 			await useObjectStore().deleteObject(DRAFT_TYPE, id)
@@ -430,7 +447,11 @@ export default {
 		 */
 		async sendDraftKeepalive(write) {
 			const { method, id, payload } = write
-			const url = generateUrl('/apps/openregister/api/objects/pipelinq/' + DRAFT_TYPE + (id ? '/' + id : ''))
+			const url = generateUrl(
+				'/apps/openregister/api/objects/pipelinq/'
+					+ DRAFT_TYPE
+					+ (id ? '/' + id : ''),
+			)
 			const response = await fetch(url, {
 				method,
 				keepalive: true,

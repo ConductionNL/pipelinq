@@ -23,7 +23,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BackofficeSample, samplePages } from './helpers/backofficeSample.ts'
-import { clickHeaderAction, gotoAppRoute, openIndexSearch } from './helpers/pipelinq.ts'
+import {
+	clickHeaderAction,
+	gotoAppRoute,
+	openIndexSearch,
+} from './helpers/pipelinq.ts'
 
 const CONTENT_ROOT = '#content-vue'
 const RUN = Date.now().toString(36)
@@ -133,7 +137,9 @@ async function reachableControls(page: Page): Promise<string[]> {
 				// arrow keys (WAI-ARIA Authoring Practices), not with Tab.
 				if (
 					el.getAttribute('tabindex') === '-1'
-					&& el.closest('[role="radiogroup"],[role="tablist"],[role="toolbar"]')
+					&& el.closest(
+						'[role="radiogroup"],[role="tablist"],[role="toolbar"]',
+					)
 				) {
 					continue
 				}
@@ -307,9 +313,12 @@ test.describe('back office keyboard walk', () => {
 					return null
 				}
 				const style = getComputedStyle(el)
-				return (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0)
+				return (
+					(style.outlineStyle !== 'none'
+						&& parseFloat(style.outlineWidth) > 0)
 					|| (style.boxShadow !== 'none' && style.boxShadow !== '')
 					|| el.matches(':focus-visible')
+				)
 			}, ticketTitle)
 			if (focus !== null) {
 				found = true

@@ -44,10 +44,8 @@ export function stagePayload(current, move) {
 		id: item.id,
 		[columnProp]: item[columnProp],
 	}
-	if (item.stageOrder !== previous.stageOrder)
-		payload.stageOrder = item.stageOrder
-	if (ticketType && !payload.ticketType)
-		payload.ticketType = ticketType
+	if (item.stageOrder !== previous.stageOrder) payload.stageOrder = item.stageOrder
+	if (ticketType && !payload.ticketType) payload.ticketType = ticketType
 	return payload
 }
 
@@ -59,7 +57,5 @@ export function stagePayload(current, move) {
  * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-pipeline-ui/tasks.md#task-17
  */
 export function validationMessage(refusal) {
-	return refusal?.isValidation && refusal.message
-		? refusal.message
-		: null
+	return refusal?.isValidation && refusal.message ? refusal.message : null
 }

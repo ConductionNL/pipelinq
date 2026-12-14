@@ -23,7 +23,11 @@ function stub(name, tag = 'div') {
 		props: ['name', 'variant'],
 		emits: ['click'],
 		render() {
-			return h(tag, { 'data-stub': name, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				tag,
+				{ 'data-stub': name, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	}
 }
@@ -34,19 +38,36 @@ vi.mock('@nextcloud/vue', () => ({
 	NcSettingsSection: stub('NcSettingsSection', 'section'),
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDeleteDialog: { name: 'CnDeleteDialog', props: ['item', 'nameField'], render: () => h('div') },
-	CnStatusBadge: { name: 'CnStatusBadge', props: ['label'], render() { return h('span', { class: 'badge' }, this.label) } },
+	CnDeleteDialog: {
+		name: 'CnDeleteDialog',
+		props: ['item', 'nameField'],
+		render: () => h('div'),
+	},
+	CnStatusBadge: {
+		name: 'CnStatusBadge',
+		props: ['label'],
+		render() {
+			return h('span', { class: 'badge' }, this.label)
+		},
+	},
 }))
 
 const skills = vi.hoisted(() => ({}))
 const profiles = vi.hoisted(() => ({}))
-vi.mock('../../src/store/modules/skills.js', () => ({ useSkillsStore: () => skills }))
-vi.mock('../../src/store/modules/agentProfiles.js', () => ({ useAgentProfilesStore: () => profiles }))
+vi.mock('../../src/store/modules/skills.js', () => ({
+	useSkillsStore: () => skills,
+}))
+vi.mock('../../src/store/modules/agentProfiles.js', () => ({
+	useAgentProfilesStore: () => profiles,
+}))
 
-globalThis.t = (_app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (_app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: SkillSettings } = await import('../../src/components/admin/SkillSettings.vue')
-const { default: AgentProfileSettings } = await import('../../src/components/admin/AgentProfileSettings.vue')
+const { default: SkillSettings } =
+	await import('../../src/components/admin/SkillSettings.vue')
+const { default: AgentProfileSettings } =
+	await import('../../src/components/admin/AgentProfileSettings.vue')
 
 beforeEach(() => {
 	Object.assign(skills, {
@@ -61,7 +82,12 @@ beforeEach(() => {
 	})
 	Object.assign(profiles, {
 		profiles: [
-			{ id: 'p1', userId: 'anna', skills: ['s2', 'gone', 's1'], maxConcurrent: 3 },
+			{
+				id: 'p1',
+				userId: 'anna',
+				skills: ['s2', 'gone', 's1'],
+				maxConcurrent: 3,
+			},
 			{ id: 'p2', userId: 'bert', skills: [], isAvailable: false },
 		],
 		loading: false,
@@ -93,7 +119,10 @@ function mountSection(component) {
  * @return {Promise<void>}
  */
 async function press(wrapper, label) {
-	await wrapper.findAll('button').find((button) => button.text() === label).trigger('click')
+	await wrapper
+		.findAll('button')
+		.find((button) => button.text() === label)
+		.trigger('click')
 	await flushPromises()
 }
 
@@ -106,8 +135,12 @@ describe('an agent profile row', () => {
 
 	it('names its skills in its own order, skipping ones the catalogue no longer has, and its capacity', () => {
 		const rows = mountSection(AgentProfileSettings).findAll('.agent-item')
-		expect(rows[0].find('.agent-meta').text().replace(/\s+/g, ' ')).toBe('Waste, Parking · max 3 items')
-		expect(rows[1].find('.agent-meta').text().replace(/\s+/g, ' ')).toBe('No skills · max 10 items')
+		expect(rows[0].find('.agent-meta').text().replace(/\s+/g, ' ')).toBe(
+			'Waste, Parking · max 3 items',
+		)
+		expect(rows[1].find('.agent-meta').text().replace(/\s+/g, ' ')).toBe(
+			'No skills · max 10 items',
+		)
 	})
 
 	it('says "No skills" while the skill catalogue is empty', () => {
@@ -146,7 +179,12 @@ describe('an agent profile row', () => {
 
 		await wrapper.find('#agent-edit-max-concurrent').setValue('7')
 		await press(wrapper, 'Save')
-		expect(profiles.saveProfile).toHaveBeenCalledWith({ id: 'p1', userId: 'anna', skills: ['s2', 'gone', 's1'], maxConcurrent: 7 })
+		expect(profiles.saveProfile).toHaveBeenCalledWith({
+			id: 'p1',
+			userId: 'anna',
+			skills: ['s2', 'gone', 's1'],
+			maxConcurrent: 7,
+		})
 		expect(profiles.profiles[0].skills).toEqual(['s2', 'gone', 's1'])
 	})
 
@@ -158,15 +196,26 @@ describe('an agent profile row', () => {
 	})
 
 	it('adds a profile for the prompted user id, with default routing', async () => {
-		vi.stubGlobal('prompt', vi.fn(() => 'dirk'))
+		vi.stubGlobal(
+			'prompt',
+			vi.fn(() => 'dirk'),
+		)
 		const wrapper = mountSection(AgentProfileSettings)
 		await press(wrapper, 'Add agent profile')
 		expect(globalThis.prompt).toHaveBeenCalledWith('Enter Nextcloud user ID:')
-		expect(profiles.saveProfile).toHaveBeenCalledWith({ userId: 'dirk', skills: [], maxConcurrent: 10, isAvailable: true })
+		expect(profiles.saveProfile).toHaveBeenCalledWith({
+			userId: 'dirk',
+			skills: [],
+			maxConcurrent: 10,
+			isAvailable: true,
+		})
 	})
 
 	it('adds nothing when the prompt is cancelled or left empty', async () => {
-		vi.stubGlobal('prompt', vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(''))
+		vi.stubGlobal(
+			'prompt',
+			vi.fn().mockReturnValueOnce(null).mockReturnValueOnce(''),
+		)
 		const wrapper = mountSection(AgentProfileSettings)
 		await press(wrapper, 'Add agent profile')
 		await press(wrapper, 'Add agent profile')
@@ -191,10 +240,16 @@ describe('a skill row', () => {
 	it('saves the typed categories trimmed, without blanks and without the input field', async () => {
 		const wrapper = mountSection(SkillSettings)
 		await press(wrapper, 'Edit')
-		await wrapper.find('#skill-edit-categories').setValue(' permits ,, towing , ')
+		await wrapper
+			.find('#skill-edit-categories')
+			.setValue(' permits ,, towing , ')
 		await wrapper.find('#skill-edit-title').setValue('Parking & towing')
 		await press(wrapper, 'Save')
-		expect(skills.saveSkill).toHaveBeenCalledWith({ id: 's1', title: 'Parking & towing', categories: ['permits', 'towing'] })
+		expect(skills.saveSkill).toHaveBeenCalledWith({
+			id: 's1',
+			title: 'Parking & towing',
+			categories: ['permits', 'towing'],
+		})
 		expect(wrapper.vm.editingId).toBe(null)
 	})
 
@@ -203,12 +258,20 @@ describe('a skill row', () => {
 		await press(wrapper, 'Edit')
 		await wrapper.find('#skill-edit-categories').setValue('')
 		await press(wrapper, 'Save')
-		expect(skills.saveSkill).toHaveBeenCalledWith({ id: 's1', title: 'Parking', categories: [] })
+		expect(skills.saveSkill).toHaveBeenCalledWith({
+			id: 's1',
+			title: 'Parking',
+			categories: [],
+		})
 	})
 
 	it('adds an active, uncategorised "New Skill"', async () => {
 		const wrapper = mountSection(SkillSettings)
 		await press(wrapper, 'Add skill')
-		expect(skills.saveSkill).toHaveBeenCalledWith({ title: 'New Skill', isActive: true, categories: [] })
+		expect(skills.saveSkill).toHaveBeenCalledWith({
+			title: 'New Skill',
+			isActive: true,
+			categories: [],
+		})
 	})
 })

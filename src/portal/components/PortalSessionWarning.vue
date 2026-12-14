@@ -9,7 +9,13 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 		role="alert"
 		aria-live="polite">
 		<span>{{
-			n('pipelinq', 'Your session expires in {seconds} second.', 'Your session expires in {seconds} seconds.', seconds, { seconds })
+			n(
+				'pipelinq',
+				'Your session expires in {seconds} second.',
+				'Your session expires in {seconds} seconds.',
+				seconds,
+				{ seconds },
+			)
 		}}</span>
 		<button class="portal-button-link" @click="logout">
 			{{ t('pipelinq', 'Log out') }}

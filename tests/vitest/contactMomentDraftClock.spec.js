@@ -24,7 +24,8 @@ let DraftAutosaver
 beforeAll(async () => {
 	window.OC = { requestToken: 'tok' }
 	mixin = (await import('../../src/mixins/contactMomentDraftMixin.js')).default
-	DraftAutosaver = (await import('../../src/services/contactMomentDraft.js')).DraftAutosaver
+	DraftAutosaver = (await import('../../src/services/contactMomentDraft.js'))
+		.DraftAutosaver
 })
 
 beforeEach(() => {

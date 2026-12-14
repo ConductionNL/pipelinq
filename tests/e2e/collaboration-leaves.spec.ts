@@ -21,7 +21,12 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { assertNoHardError, openApp, openDetailTab, trackPipelinqErrors } from './helpers/pipelinq.ts'
+import {
+	assertNoHardError,
+	openApp,
+	openDetailTab,
+	trackPipelinqErrors,
+} from './helpers/pipelinq.ts'
 
 /**
  * Call OpenRegister's object API from inside the page, so the request carries
@@ -42,15 +47,20 @@ async function objectApi(
 ): Promise<{ status: number; data: any }> {
 	return await page.evaluate(
 		async ({ method, path, body }) => {
-			const res = await fetch(`/index.php/apps/openregister/api/objects/${path}`, {
-				method,
-				headers: {
-					'Content-Type': 'application/json',
-					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+			const res = await fetch(
+				`/index.php/apps/openregister/api/objects/${path}`,
+				{
+					method,
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken:
+							document
+								.querySelector('head[data-requesttoken]')
+								?.getAttribute('data-requesttoken') ?? '',
+					},
+					body: body ? JSON.stringify(body) : undefined,
 				},
-				body: body ? JSON.stringify(body) : undefined,
-			})
+			)
 			const text = await res.text()
 			try {
 				return { status: res.status, data: JSON.parse(text) }
@@ -87,7 +97,10 @@ async function seed(page: Page): Promise<{ clientId: string; leadId: string }> {
 		type: 'organization',
 		contactsUid: `e2e-leaves-${stamp}`,
 	})
-	expect(idOf(client.data), `could not seed a client: HTTP ${client.status}`).toBeTruthy()
+	expect(
+		idOf(client.data),
+		`could not seed a client: HTTP ${client.status}`,
+	).toBeTruthy()
 
 	const pipelines = await objectApi(page, 'GET', 'pipelinq/pipeline?_limit=1')
 	const pipelineId = idOf(pipelines.data?.results?.[0])
@@ -98,9 +111,15 @@ async function seed(page: Page): Promise<{ clientId: string; leadId: string }> {
 		pipeline: pipelineId,
 		client: idOf(client.data),
 	})
-	expect(idOf(lead.data), `could not seed a lead: HTTP ${lead.status}`).toBeTruthy()
+	expect(
+		idOf(lead.data),
+		`could not seed a lead: HTTP ${lead.status}`,
+	).toBeTruthy()
 
-	return { clientId: idOf(client.data) as string, leadId: idOf(lead.data) as string }
+	return {
+		clientId: idOf(client.data) as string,
+		leadId: idOf(lead.data) as string,
+	}
 }
 
 /**
@@ -114,14 +133,18 @@ async function expectLeafTab(page: Page, label: string): Promise<void> {
 	await openDetailTab(page.locator('#content-vue'), new RegExp(`^${label}\\b`))
 
 	const panel = page.getByRole('tabpanel').filter({ hasText: /./ }).first()
-	await expect(panel, `the "${label}" tab shows nothing`).toBeVisible({ timeout: 30000 })
+	await expect(panel, `the "${label}" tab shows nothing`).toBeVisible({
+		timeout: 30000,
+	})
 	await assertNoHardError(page)
 }
 
 test.describe('collaboration leaves on the deal and client pages', () => {
 	test.setTimeout(120000)
 
-	test('LeadDetail renders the Deal room, Board and Intake forms tabs', async ({ page }) => {
+	test('LeadDetail renders the Deal room, Board and Intake forms tabs', async ({
+		page,
+	}) => {
 		const errors = trackPipelinqErrors(page)
 		await openApp(page)
 		const { leadId } = await seed(page)

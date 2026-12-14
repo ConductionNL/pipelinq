@@ -203,18 +203,18 @@ describe('messaging settings', () => {
 		])
 		expect(cells[6]).toContain('Active')
 		expect(cells[6]).toContain('Sandbox')
-		expect(row.get('.messaging-settings__webhook-url').attributes('title')).toContain(
-			'/index.php/apps/pipelinq/api/messaging-webhooks/sms/p1',
-		)
+		expect(
+			row.get('.messaging-settings__webhook-url').attributes('title'),
+		).toContain('/index.php/apps/pipelinq/api/messaging-webhooks/sms/p1')
 		expect(row.findAll('td:last-child button').map((b) => b.text())).toEqual([
 			'',
 			'Test connection',
 			'Edit',
 			'Delete',
 		])
-		expect(row.findAllComponents({ name: 'NcButton' })[0].vm.$attrs['aria-label']).toBe(
-			'Copy webhook URL',
-		)
+		expect(
+			row.findAllComponents({ name: 'NcButton' })[0].vm.$attrs['aria-label'],
+		).toBe('Copy webhook URL')
 	})
 
 	it('lists a send budget as a table row with its inputs, usage and actions', async () => {
@@ -234,13 +234,16 @@ describe('messaging settings', () => {
 		])
 		const row = wrapper.get('[data-testid="messaging-budget"]')
 		expect(cellsOf(row)[0]).toBe('Twilio SMS (NL)')
-		expect(row.findAll('input[type="number"]').map((i) => i.attributes('aria-label'))).toEqual([
-			'Max messages',
-			'Max cost (EUR)',
-			'Alert threshold (0-1)',
-		])
+		expect(
+			row
+				.findAll('input[type="number"]')
+				.map((i) => i.attributes('aria-label')),
+		).toEqual(['Max messages', 'Max cost (EUR)', 'Alert threshold (0-1)'])
 		expect(cellsOf(row)[6]).toMatch(/12\s+msgs \/ €3\.50/)
-		expect(row.findAll('td:last-child button').map((b) => b.text())).toEqual(['Save', 'Delete'])
+		expect(row.findAll('td:last-child button').map((b) => b.text())).toEqual([
+			'Save',
+			'Delete',
+		])
 	})
 
 	it('lists a synced template as a table row with provider, id, language, status and sync time', async () => {
@@ -248,7 +251,13 @@ describe('messaging settings', () => {
 		await flushPromises()
 
 		const row = wrapper.get('[data-testid="messaging-template"]')
-		expect(cellsOf(row)).toEqual(['Twilio SMS (NL)', 'welcome_v2', 'nl', 'Approved', '—'])
+		expect(cellsOf(row)).toEqual([
+			'Twilio SMS (NL)',
+			'welcome_v2',
+			'nl',
+			'Approved',
+			'—',
+		])
 	})
 
 	it('puts icons on Refresh and the add buttons', () => {
@@ -286,13 +295,22 @@ describe('deliverability settings', () => {
 		expect(cells[3]).toContain('DKIM found')
 		expect(row.get('.cn-status-badge--success').text()).toBe('DKIM found')
 		expect(cells[4]).toBe('Default')
-		expect(row.findAll('td:last-child button').map((b) => b.text())).toEqual(['Check now'])
+		expect(row.findAll('td:last-child button').map((b) => b.text())).toEqual([
+			'Check now',
+		])
 	})
 
 	it('offers Make default as a button on a transport that is not the default', async () => {
 		storeMock.fetchCollection.mockImplementation(async (type) =>
 			type === 'mailTransport'
-				? [{ ...collections.mailTransport[0], id: 't2', default: false, dkimVerified: false }]
+				? [
+						{
+							...collections.mailTransport[0],
+							id: 't2',
+							default: false,
+							dkimVerified: false,
+						},
+					]
 				: collections[type],
 		)
 		const wrapper = mount(DeliverabilitySettings, mountOptions)
@@ -305,10 +323,15 @@ describe('deliverability settings', () => {
 
 	it('puts Refresh in the title row as the tonal button with its icon', () => {
 		const source = readFileSync(
-			resolve(__dirname, '../../src/views/settings/DeliverabilitySettings.vue'),
+			resolve(
+				__dirname,
+				'../../src/views/settings/DeliverabilitySettings.vue',
+			),
 			'utf8',
 		)
-		expect(source).toMatch(/<template #actions>[\s\S]*?class="cn-button--tonal"[\s\S]*?<Refresh :size/)
+		expect(source).toMatch(
+			/<template #actions>[\s\S]*?class="cn-button--tonal"[\s\S]*?<Refresh :size/,
+		)
 	})
 })
 

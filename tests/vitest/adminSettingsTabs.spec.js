@@ -162,14 +162,20 @@ describe('the admin page tabs', () => {
 		expect(card).toContain('v-if="isAdmin && isConfigured"')
 		expect(card).toContain('schema="itemLabel"')
 		expect(card).toContain(':renameUrl="labelRenameUrl"')
-		expect(source).toContain("`${generateUrl('/apps/pipelinq/api/labels')}/{id}/rename`")
-		expect(nl.Labels).toBe('Labels')
-		expect(nl['The labels people can pick for articles, leads and clients.']).toBe(
-			'De labels die mensen kunnen kiezen bij artikelen, leads en klanten.',
+		expect(source).toContain(
+			"`${generateUrl('/apps/pipelinq/api/labels')}/{id}/rename`",
 		)
+		expect(nl.Labels).toBe('Labels')
+		expect(
+			nl['The labels people can pick for articles, leads and clients.'],
+		).toBe('De labels die mensen kunnen kiezen bij artikelen, leads en klanten.')
 		expect(nl['New label']).toBe('Nieuw label')
 		expect(nl['Enter a name']).toBe('Naam invullen')
-		expect(nl['Double-click a label to rename it. A deleted label stays on the items that already use it.']).toBe(
+		expect(
+			nl[
+				'Double-click a label to rename it. A deleted label stays on the items that already use it.'
+			],
+		).toBe(
 			'Dubbelklik op een label om het te hernoemen. Een verwijderd label blijft staan op items die het al gebruiken.',
 		)
 	})
@@ -179,7 +185,12 @@ describe('the admin page tabs', () => {
 		expect(tab('integrations')).toContain('app="pipelinq"')
 		expect(tab('integrations')).toContain(':addUrl="integriqUrl"')
 		expect(source).toContain('generateUrl(INTEGRIQ_CONNECTIONS_PATH)')
-		const declared = JSON.parse(readFileSync(resolve(__dirname, '../../lib/Settings/connections.json'), 'utf8')).connections.map((c) => c.key)
+		const declared = JSON.parse(
+			readFileSync(
+				resolve(__dirname, '../../lib/Settings/connections.json'),
+				'utf8',
+			),
+		).connections.map((c) => c.key)
 		for (const key of declared) {
 			expect(source).toMatch(new RegExp(`'?${key}'?: (SOCIAL|\\{ kind:)`))
 		}

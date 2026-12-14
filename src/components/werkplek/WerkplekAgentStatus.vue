@@ -12,7 +12,9 @@
 			:menuName="t('pipelinq', 'In call')"
 			data-testid="werkplek-call-state">
 			<template #icon>
-				<span class="werkplek-agent-status__dot werkplek-agent-status__dot--call" aria-hidden="true" />
+				<span
+					class="werkplek-agent-status__dot werkplek-agent-status__dot--call"
+					aria-hidden="true" />
 			</template>
 			<NcActionButton
 				type="radio"

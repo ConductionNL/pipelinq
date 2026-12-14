@@ -24,7 +24,11 @@ import { expect, request, test } from '@playwright/test'
 import path from 'path'
 import { resolveBaseUrl } from './base-url.ts'
 import { login } from './helpers/auth.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -33,7 +37,11 @@ const ADMIN = {
 	username: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
-const PETRA = { id: `e2e-tpc-petra-${RUN}`, displayName: `Petra Bakker ${RUN}`, password: `Tpc-${RUN}-Petra-42!` }
+const PETRA = {
+	id: `e2e-tpc-petra-${RUN}`,
+	displayName: `Petra Bakker ${RUN}`,
+	password: `Tpc-${RUN}-Petra-42!`,
+}
 const ADMIN_STATE = path.join(__dirname, '.auth/user.json')
 
 const CLIENT = `Bakkerij De Korenaar ${RUN}`
@@ -52,12 +60,32 @@ test.beforeAll(async () => {
 			Accept: 'application/json',
 		},
 	})
-	const user = await api.post('/ocs/v2.php/cloud/users', { form: { userid: PETRA.id, password: PETRA.password, displayName: PETRA.displayName } })
+	const user = await api.post('/ocs/v2.php/cloud/users', {
+		form: {
+			userid: PETRA.id,
+			password: PETRA.password,
+			displayName: PETRA.displayName,
+		},
+	})
 	expect(user.ok(), `creating ${PETRA.id}: ${user.status()}`).toBeTruthy()
 	await api.post('/ocs/v2.php/cloud/groups', { form: { groupid: 'sales' } })
-	const joined = await api.post(`/ocs/v2.php/cloud/users/${PETRA.id}/groups`, { form: { groupid: 'sales' } })
-	expect(joined.ok(), `adding ${PETRA.id} to sales: ${joined.status()}`).toBeTruthy()
-	const client = await api.post('/index.php/apps/openregister/api/objects/pipelinq/client', { data: { name: CLIENT, type: 'organization', contactsUid: `e2e-tpc-${RUN}` } })
+	const joined = await api.post(`/ocs/v2.php/cloud/users/${PETRA.id}/groups`, {
+		form: { groupid: 'sales' },
+	})
+	expect(
+		joined.ok(),
+		`adding ${PETRA.id} to sales: ${joined.status()}`,
+	).toBeTruthy()
+	const client = await api.post(
+		'/index.php/apps/openregister/api/objects/pipelinq/client',
+		{
+			data: {
+				name: CLIENT,
+				type: 'organization',
+				contactsUid: `e2e-tpc-${RUN}`,
+			},
+		},
+	)
 	expect(client.ok(), `creating the client: ${client.status()}`).toBeTruthy()
 })
 
@@ -77,7 +105,12 @@ test.afterAll(async () => {
  * @param option The option's text.
  * @param search Text to type first, for a select that searches.
  */
-async function pick(page: Page, label: RegExp, option: RegExp, search?: string): Promise<void> {
+async function pick(
+	page: Page,
+	label: RegExp,
+	option: RegExp,
+	search?: string,
+): Promise<void> {
 	await page.getByRole('dialog').getByRole('combobox', { name: label }).click()
 	if (search) {
 		await page.keyboard.type(search)
@@ -85,7 +118,9 @@ async function pick(page: Page, label: RegExp, option: RegExp, search?: string):
 	await page.getByRole('option', { name: option }).first().click()
 }
 
-test('a callback planned for a colleague is kept open with its maker and lands on the colleague\'s My work', async ({ browser }) => {
+test("a callback planned for a colleague is kept open with its maker and lands on the colleague's My work", async ({
+	browser,
+}) => {
 	test.setTimeout(120000)
 	const subject = `Terugbellen over status vergunning ${RUN}`
 	const deadline = new Date(Date.now() + 2 * 24 * 3600 * 1000)
@@ -95,21 +130,38 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 	const agent = await browser.newContext({ storageState: ADMIN_STATE })
 	const page = await agent.newPage()
 	await gotoAppRoute(page, '/tasks')
-	await page.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ }).click()
+	await page
+		.getByRole('button', { name: /Plan a callback|Terugbelverzoek plannen/ })
+		.click()
 	const dialog = page.getByRole('dialog')
 	await expect(dialog).toBeVisible({ timeout: 20000 })
 	await pick(page, /^(Type|Soort)$/, /^(Callback request|Terugbelverzoek)$/)
-	await dialog.getByLabel(/^(Subject|Onderwerp)/).first().fill(subject)
-	await pick(page, /^(Assignee|Behandelaar|Toegewezen aan)/, new RegExp(`Petra Bakker ${RUN}`), 'Petra')
+	await dialog
+		.getByLabel(/^(Subject|Onderwerp)/)
+		.first()
+		.fill(subject)
+	await pick(
+		page,
+		/^(Assignee|Behandelaar|Toegewezen aan)/,
+		new RegExp(`Petra Bakker ${RUN}`),
+		'Petra',
+	)
 	await pick(page, /^(Client|Klant)/, new RegExp(CLIENT), 'Korenaar')
 	await pick(page, /^(Priority|Prioriteit)/, /^(Normal|Normaal)$/)
-	await dialog.getByLabel(/^(Deadline)/).first().fill(`${day}T17:00`)
+	await dialog
+		.getByLabel(/^(Deadline)/)
+		.first()
+		.fill(`${day}T17:00`)
 	await dialog.getByRole('button', { name: /^(Create|Aanmaken)$/ }).click()
 	await expect(dialog).toHaveCount(0, { timeout: 20000 })
 
 	// Kept in the pipelinq register: open, for Petra, made by the agent.
-	const found = await api.get(`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`)
-	const task = ((await found.json()).results ?? []).find((row: any) => row.subject === subject)
+	const found = await api.get(
+		`${TASKS}?subject=${encodeURIComponent(subject)}&_limit=5`,
+	)
+	const task = ((await found.json()).results ?? []).find(
+		(row: any) => row.subject === subject,
+	)
 	expect(task, 'the planned callback is kept').toBeTruthy()
 	made.push(String(task.id ?? task['@self']?.id ?? task.uuid))
 	expect(task.type).toBe('callbackRequest')
@@ -122,14 +174,27 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 	await agent.close()
 
 	// Petra finds it among her follow-ups on My work.
-	const colleague = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+	const colleague = await browser.newContext({
+		viewport: { width: 1440, height: 1000 },
+	})
 	const mine = await colleague.newPage()
 	await login(mine, PETRA.id, PETRA.password)
 	await mine.goto('/index.php/apps/pipelinq/my-work')
-	await expect(mine.locator('h1').filter({ hasText: 'My work' }).first()).toBeVisible({ timeout: 30000 })
+	await expect(
+		mine.locator('h1').filter({ hasText: 'My work' }).first(),
+	).toBeVisible({ timeout: 30000 })
 	for (let round = 0; round < 3; round++) {
-		const overlay = mine.locator('.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough').first()
-		if (!await overlay.waitFor({ timeout: 5000 }).then(() => true).catch(() => false)) {
+		const overlay = mine
+			.locator(
+				'.cn-support-dialog, [data-testid="cn-support-dialog"], .cn-walkthrough',
+			)
+			.first()
+		if (
+			!(await overlay
+				.waitFor({ timeout: 5000 })
+				.then(() => true)
+				.catch(() => false))
+		) {
 			break
 		}
 		await dismissSupportDialog(mine)
@@ -138,15 +203,27 @@ test('a callback planned for a colleague is kept open with its maker and lands o
 
 	// The bell names the task, its deadline and the client.
 	await mine.getByRole('button', { name: /^(Notifications|Meldingen)$/ }).click()
-	const notice = mine.locator('.notification', { hasText: `Task assigned: ${subject}` })
+	const notice = mine.locator('.notification', {
+		hasText: `Task assigned: ${subject}`,
+	})
 	await expect(notice).toBeVisible({ timeout: 20000 })
-	const shortDay = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit', timeZone: 'UTC' })
+	const shortDay = new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', {
+		month: 'numeric',
+		day: 'numeric',
+		year: '2-digit',
+		timeZone: 'UTC',
+	})
 	await expect(notice).toContainText(`Deadline: ${shortDay}`)
 	await expect(notice).toContainText(`Client: ${CLIENT}`)
 	await mine.keyboard.press('Escape')
 
-	await mine.getByRole('radiogroup', { name: 'Show' }).getByText('Follow-ups', { exact: true }).click()
+	await mine
+		.getByRole('radiogroup', { name: 'Show' })
+		.getByText('Follow-ups', { exact: true })
+		.click()
 	const list = mine.locator('[data-cn-widget-id="my-follow-ups"]')
-	await expect(list.getByTestId('cn-record-list-item').filter({ hasText: subject })).toBeVisible({ timeout: 20000 })
+	await expect(
+		list.getByTestId('cn-record-list-item').filter({ hasText: subject }),
+	).toBeVisible({ timeout: 20000 })
 	await colleague.close()
 })

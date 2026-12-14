@@ -19,7 +19,13 @@ import { gotoAppRoute } from './helpers/pipelinq.ts'
 
 const PROSPECTS = /\/apps\/pipelinq\/api\/prospects(\?|$)/
 
-function prospect(kvk: string, name: string, score: number, employees: number, city: string) {
+function prospect(
+	kvk: string,
+	name: string,
+	score: number,
+	employees: number,
+	city: string,
+) {
 	return {
 		kvkNumber: kvk,
 		tradeName: name,
@@ -40,17 +46,27 @@ function prospect(kvk: string, name: string, score: number, employees: number, c
  * @param body The JSON body.
  * @return The URLs requested, in order.
  */
-async function serveProspects(page: Page, status: number, body: object): Promise<string[]> {
+async function serveProspects(
+	page: Page,
+	status: number,
+	body: object,
+): Promise<string[]> {
 	const urls: string[] = []
 	await page.route(PROSPECTS, async (route) => {
 		urls.push(route.request().url())
-		await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+		await route.fulfill({
+			status,
+			contentType: 'application/json',
+			body: JSON.stringify(body),
+		})
 	})
 	return urls
 }
 
 test.describe('prospects page', () => {
-	test('lists the prospects best first with company, score, industry, employees, place and KVK number', async ({ page }) => {
+	test('lists the prospects best first with company, score, industry, employees, place and KVK number', async ({
+		page,
+	}) => {
 		await serveProspects(page, 200, {
 			total: 3,
 			displayed: 3,
@@ -76,24 +92,44 @@ test.describe('prospects page', () => {
 		await expect(page.getByTestId('prospect-add-33333333')).toBeVisible()
 	})
 
-	test('says no companies match the profile when the search returns none', async ({ page }) => {
-		await serveProspects(page, 200, { total: 0, displayed: 0, prospects: [], icp: { sbiCodes: ['62'] } })
+	test('says no companies match the profile when the search returns none', async ({
+		page,
+	}) => {
+		await serveProspects(page, 200, {
+			total: 0,
+			displayed: 0,
+			prospects: [],
+			icp: { sbiCodes: ['62'] },
+		})
 		await gotoAppRoute(page, '/prospects')
 
-		await expect(page.getByText('No companies currently match your Ideal Customer Profile.')).toBeVisible({ timeout: 45000 })
+		await expect(
+			page.getByText(
+				'No companies currently match your Ideal Customer Profile.',
+			),
+		).toBeVisible({ timeout: 45000 })
 		await expect(page.locator('tbody tr')).toHaveCount(0)
 	})
 
-	test('asks for a profile first when no ideal customer profile is set', async ({ page }) => {
-		await serveProspects(page, 400, { error: 'No Ideal Customer Profile configured', icp: null })
+	test('asks for a profile first when no ideal customer profile is set', async ({
+		page,
+	}) => {
+		await serveProspects(page, 400, {
+			error: 'No Ideal Customer Profile configured',
+			icp: null,
+		})
 		await gotoAppRoute(page, '/prospects')
 
-		await expect(page.getByText('Set an ideal customer profile first.')).toBeVisible({ timeout: 45000 })
+		await expect(
+			page.getByText('Set an ideal customer profile first.'),
+		).toBeVisible({ timeout: 45000 })
 		await expect(page.getByTestId('prospects-edit-profile')).toBeVisible()
 		await expect(page.locator('tbody tr')).toHaveCount(0)
 	})
 
-	test('Refresh prospects asks the API again, bypassing the cache, and shows the new answer', async ({ page }) => {
+	test('Refresh prospects asks the API again, bypassing the cache, and shows the new answer', async ({
+		page,
+	}) => {
 		const urls = await serveProspects(page, 200, {
 			total: 1,
 			displayed: 1,
@@ -114,7 +150,9 @@ test.describe('prospects page', () => {
 		})
 		await page.getByRole('button', { name: 'Refresh prospects' }).first().click()
 
-		await expect(page.locator('tbody tr').first()).toContainText('Tweede BV', { timeout: 30000 })
+		await expect(page.locator('tbody tr').first()).toContainText('Tweede BV', {
+			timeout: 30000,
+		})
 		expect(second.length).toBeGreaterThan(0)
 		expect(second[0]).toContain('refresh')
 		expect(before).toBeGreaterThan(0)

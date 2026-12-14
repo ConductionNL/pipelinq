@@ -38,9 +38,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -55,10 +61,18 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param value The value.
  * @return The matching objects.
  */
-async function find(schema: string, field: string, value: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/${schema}`, { params: { [field]: value, _limit: '10' } })
+async function find(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<Array<Record<string, unknown>>> {
+	const response = await api.get(`${OR}/${schema}`, {
+		params: { [field]: value, _limit: '10' },
+	})
 	expect(response.ok()).toBeTruthy()
-	return (((await response.json()).results ?? []) as Array<Record<string, unknown>>).filter((row) => row[field] === value)
+	return (
+		((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	).filter((row) => row[field] === value)
 }
 
 /**
@@ -70,15 +84,25 @@ async function find(schema: string, field: string, value: string): Promise<Array
  */
 async function openEdit(page: Page, id: string): Promise<Locator> {
 	await gotoAppRoute(page, `/clients/${id}`)
-	await page.locator('#content-vue').getByRole('button', { name: 'Edit', exact: true }).first().click()
+	await page
+		.locator('#content-vue')
+		.getByRole('button', { name: 'Edit', exact: true })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog', { name: 'Edit' })
-	await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		dialog.getByRole('textbox', { name: 'Name', exact: true }),
+	).toBeVisible({ timeout: 30_000 })
 	return dialog
 }
 
 test.describe('what the client and contact forms refuse', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -88,9 +112,15 @@ test.describe('what the client and contact forms refuse', () => {
 		await api.dispose()
 	})
 
-	test('a KvK number that is not eight digits is refused on save and nothing is stored', async ({ page }) => {
+	test('a KvK number that is not eight digits is refused on save and nothing is stored', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
-		const id = await create('client', { name: `${RUN} Acme KvK`, type: 'organization', contactsUid: `e2e-cv-${RUN}-kvk` })
+		const id = await create('client', {
+			name: `${RUN} Acme KvK`,
+			type: 'organization',
+			contactsUid: `e2e-cv-${RUN}-kvk`,
+		})
 
 		for (const wrong of ['1234', 'ABCDEFGH']) {
 			const dialog = await openEdit(page, id)
@@ -99,12 +129,21 @@ test.describe('what the client and contact forms refuse', () => {
 			await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 			// The dialog stays open, the field is marked and the error is named
 			// beside the field's own rule: eight digits.
-			await expect(kvk).toHaveAttribute('aria-invalid', 'true', { timeout: 15_000 })
+			await expect(kvk).toHaveAttribute('aria-invalid', 'true', {
+				timeout: 15_000,
+			})
 			await expect(dialog.getByText(/Invalid format/).first()).toBeVisible()
-			await expect(dialog.getByText('The eight digit number in the Chamber of Commerce trade register.')).toBeVisible()
+			await expect(
+				dialog.getByText(
+					'The eight digit number in the Chamber of Commerce trade register.',
+				),
+			).toBeVisible()
 			await expect(dialog).toBeVisible()
 			const response = await api.get(`${OR}/client/${id}`)
-			expect((await response.json()).kvkNumber ?? null, `${wrong} is not stored`).toBeNull()
+			expect(
+				(await response.json()).kvkNumber ?? null,
+				`${wrong} is not stored`,
+			).toBeNull()
 			await page.keyboard.press('Escape')
 		}
 
@@ -113,32 +152,55 @@ test.describe('what the client and contact forms refuse', () => {
 		await dialog.getByRole('textbox', { name: /^KvK number/ }).fill('90614233')
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
-		await expect.poll(async () => (await (await api.get(`${OR}/client/${id}`)).json()).kvkNumber, { timeout: 15_000 }).toBe('90614233')
+		await expect
+			.poll(
+				async () =>
+					(await (await api.get(`${OR}/client/${id}`)).json()).kvkNumber,
+				{ timeout: 15_000 },
+			)
+			.toBe('90614233')
 	})
 
-	test('a contact person cannot be created without a name, with a client chosen', async ({ page }) => {
+	test('a contact person cannot be created without a name, with a client chosen', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		await create('client', { name: `${RUN} Gemeente Utrecht Naam`, type: 'organization', contactsUid: `e2e-cv-${RUN}-utr` })
+		await create('client', {
+			name: `${RUN} Gemeente Utrecht Naam`,
+			type: 'organization',
+			contactsUid: `e2e-cv-${RUN}-utr`,
+		})
 		const role = `Tester ${RUN}`
 
 		await gotoAppRoute(page, '/contacts')
 		await page.getByRole('button', { name: 'Add Contact' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Create Contact' })
-		await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 		const picker = dialog.getByRole('combobox', { name: /^Client/ })
 		await picker.click()
 		await picker.fill(`${RUN} Gemeente Utrecht`)
-		await page.getByRole('option').filter({ hasText: `${RUN} Gemeente Utrecht Naam` }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: `${RUN} Gemeente Utrecht Naam` })
+			.first()
+			.click()
 		await dialog.getByRole('textbox', { name: /^Role/ }).fill(role)
 
 		// The name is asked for and Create cannot be used.
-		await expect(dialog.getByRole('button', { name: 'Fill in: Name' })).toBeVisible()
-		await expect(dialog.getByRole('button', { name: 'Create', exact: true })).toBeDisabled()
+		await expect(
+			dialog.getByRole('button', { name: 'Fill in: Name' }),
+		).toBeVisible()
+		await expect(
+			dialog.getByRole('button', { name: 'Create', exact: true }),
+		).toBeDisabled()
 		await dialog.getByRole('button', { name: 'Fill in: Name' }).click()
-		await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
+		await expect(
+			dialog.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeFocused()
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 15_000 })
 		expect(await find('contact', 'role', role)).toHaveLength(0)
 	})
-
 })

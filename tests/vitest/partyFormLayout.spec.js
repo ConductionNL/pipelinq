@@ -23,13 +23,19 @@ function scopedRules(file) {
 	const css = descriptor.styles
 		.map((style) => {
 			expect(style.scoped).toBe(true)
-			return style.src ? readFileSync(resolve(dirname(path), style.src), 'utf8') : style.content
+			return style.src
+				? readFileSync(resolve(dirname(path), style.src), 'utf8')
+				: style.content
 		})
 		.join('\n')
 		.replace(/\/\*[\s\S]*?\*\//g, '')
 	return [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector, body]) => ({
 		selector: selector.trim().replace(/\s+/g, ' '),
-		body: body.trim().split(/\s*;\s*/).filter(Boolean).join('; '),
+		body: body
+			.trim()
+			.split(/\s*;\s*/)
+			.filter(Boolean)
+			.join('; '),
 	}))
 }
 
@@ -40,24 +46,36 @@ const layout = {
 	'.form-row .form-group': 'flex: 1',
 }
 
-describe.each(['views/clients/ClientForm.vue', 'views/contacts/ContactForm.vue', 'views/settings/ProspectSettings.vue'])('%s', (file) => {
+describe.each([
+	'views/clients/ClientForm.vue',
+	'views/contacts/ContactForm.vue',
+	'views/settings/ProspectSettings.vue',
+])('%s', (file) => {
 	const rules = scopedRules(file)
 	const at = (selector) => rules.findIndex((rule) => rule.selector === selector)
 
 	it('lays out its field groups and rows the same way', () => {
 		for (const [selector, body] of Object.entries(layout)) {
-			expect(rules.filter((rule) => rule.selector === selector).map((rule) => rule.body)).toEqual([body])
+			expect(
+				rules
+					.filter((rule) => rule.selector === selector)
+					.map((rule) => rule.body),
+			).toEqual([body])
 		}
 	})
 
-	it('applies the shared label rule before any refinement of a group\'s label', () => {
-		for (const own of rules.filter((rule) => /^\.form-group-[\w-]+ label$/.test(rule.selector))) {
+	it("applies the shared label rule before any refinement of a group's label", () => {
+		for (const own of rules.filter((rule) =>
+			/^\.form-group-[\w-]+ label$/.test(rule.selector),
+		)) {
 			expect(at(own.selector)).toBeGreaterThan(at('.form-group label'))
 		}
 	})
 })
 
-it('keeps the prospect settings\' plain checkbox label', () => {
+it("keeps the prospect settings' plain checkbox label", () => {
 	const rules = scopedRules('views/settings/ProspectSettings.vue')
-	expect(rules.find((rule) => rule.selector === '.form-group--checkbox label').body).toBe('margin-bottom: 0; font-weight: normal')
+	expect(
+		rules.find((rule) => rule.selector === '.form-group--checkbox label').body,
+	).toBe('margin-bottom: 0; font-weight: normal')
 })

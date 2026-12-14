@@ -12,7 +12,13 @@
 
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcLoadingIcon: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 vi.mock('@conduction/nextcloud-vue', () => ({ openRowTarget: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
@@ -47,7 +53,12 @@ function context(query) {
 
 describe('FindClientWidget', () => {
 	it('asks the server for the search term instead of a fixed first page', async () => {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [{ id: 'c-250', name: 'Late client' }] }) })
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				results: [{ id: 'c-250', name: 'Late client' }],
+			}),
+		})
 		globalThis.fetch = fetchMock
 		const ctx = context(' late ')
 		await widget.methods.searchClients.call(ctx)
@@ -59,9 +70,22 @@ describe('FindClientWidget', () => {
 
 	it('keeps the newest answer when an older search answers last', async () => {
 		let releaseOld
-		const fetchMock = vi.fn()
-			.mockImplementationOnce(() => new Promise((resolve) => { releaseOld = () => resolve({ ok: true, json: async () => ({ results: [{ id: 'old' }] }) }) }))
-			.mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{ id: 'new' }] }) })
+		const fetchMock = vi
+			.fn()
+			.mockImplementationOnce(
+				() =>
+					new Promise((resolve) => {
+						releaseOld = () =>
+							resolve({
+								ok: true,
+								json: async () => ({ results: [{ id: 'old' }] }),
+							})
+					}),
+			)
+			.mockResolvedValueOnce({
+				ok: true,
+				json: async () => ({ results: [{ id: 'new' }] }),
+			})
 		globalThis.fetch = fetchMock
 		const ctx = context('a')
 		const older = widget.methods.searchClients.call(ctx)
@@ -73,14 +97,30 @@ describe('FindClientWidget', () => {
 	})
 
 	it('shows what the server answered without filtering it again', () => {
-		const ctx = { clients: Array.from({ length: 25 }, (_, i) => ({ id: String(i), name: 'x' })), searchQuery: 'nothing matches this' }
+		const ctx = {
+			clients: Array.from({ length: 25 }, (_, i) => ({
+				id: String(i),
+				name: 'x',
+			})),
+			searchQuery: 'nothing matches this',
+		}
 		expect(widget.computed.filteredClients.call(ctx)).toHaveLength(20)
 	})
 
 	it('finds a client by a phone number however it was typed, through the server match', async () => {
 		const fetchMock = vi.fn().mockResolvedValue({
 			ok: true,
-			json: async () => ({ matches: [{ id: 'c-1', name: 'Sanne de Vries', phone: '06 12 34 56 78', _matchType: 'client' }, { id: 'p-1', name: 'A contact', _matchType: 'contact' }] }),
+			json: async () => ({
+				matches: [
+					{
+						id: 'c-1',
+						name: 'Sanne de Vries',
+						phone: '06 12 34 56 78',
+						_matchType: 'client',
+					},
+					{ id: 'p-1', name: 'A contact', _matchType: 'contact' },
+				],
+			}),
 		})
 		globalThis.fetch = fetchMock
 		const ctx = context(' 0612345678 ')
@@ -93,9 +133,17 @@ describe('FindClientWidget', () => {
 	})
 
 	it('searches the typed number as text when the phone match is refused', async () => {
-		const fetchMock = vi.fn()
-			.mockResolvedValueOnce({ ok: false, status: 403, json: async () => ({}) })
-			.mockResolvedValueOnce({ ok: true, json: async () => ({ results: [{ id: 'c-9' }] }) })
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce({
+				ok: false,
+				status: 403,
+				json: async () => ({}),
+			})
+			.mockResolvedValueOnce({
+				ok: true,
+				json: async () => ({ results: [{ id: 'c-9' }] }),
+			})
 		globalThis.fetch = fetchMock
 		const ctx = context('+31612345678')
 		await widget.methods.searchClients.call(ctx)
@@ -105,7 +153,9 @@ describe('FindClientWidget', () => {
 	})
 
 	it('searches a name as text, not as a phone number', async () => {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [] }) })
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValue({ ok: true, json: async () => ({ results: [] }) })
 		globalThis.fetch = fetchMock
 		await widget.methods.searchClients.call(context('Bakkerij 12'))
 		expect(fetchMock.mock.calls[0][0]).not.toContain('screen-pop')

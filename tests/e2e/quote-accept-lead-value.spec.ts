@@ -21,7 +21,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -41,7 +45,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -51,9 +57,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -84,7 +96,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -96,11 +110,22 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
  */
 async function quoteWithLine(title: string, leadId: string): Promise<string> {
 	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21 })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 245, unitPrice: 100 })
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		return Number((await response.json()).lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 245,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				return Number((await response.json()).lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	return id
 }
 
@@ -112,9 +137,19 @@ async function quoteWithLine(title: string, leadId: string): Promise<string> {
  * @param label The status as the page names it.
  */
 async function expectStatus(main: Locator, label: string): Promise<void> {
-	await expect(main.locator('.cn-detail-page__header, header, [class*="header"]').getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		main
+			.locator('.cn-detail-page__header, header, [class*="header"]')
+			.getByText(label, { exact: true })
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	const status = main.getByRole('list', { name: 'Quote status' })
-	await expect(status.getByRole('listitem').filter({ hasText: label }).filter({ hasText: 'you are here' })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		status
+			.getByRole('listitem')
+			.filter({ hasText: label })
+			.filter({ hasText: 'you are here' }),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -137,13 +172,23 @@ async function read(schema: string, id: string): Promise<Record<string, unknown>
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 test.describe('accepting a quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -153,13 +198,21 @@ test.describe('accepting a quote', () => {
 		await api.dispose()
 	})
 
-	test('Accept on a sent quote sets the lead value to the quote subtotal, excluding VAT', async ({ page }) => {
+	test('Accept on a sent quote sets the lead value to the quote subtotal, excluding VAT', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const leadId = await createLead(`E2E-QACCEPT Gemeente ABC deal ${RUN}`)
-		const valued = await api.patch(`${OR}/lead/${leadId}`, { data: { value: 1000 } })
+		const valued = await api.patch(`${OR}/lead/${leadId}`, {
+			data: { value: 1000 },
+		})
 		expect(valued.ok(), `valuing the lead: ${valued.status()}`).toBeTruthy()
 		const id = await quoteWithLine(`E2E accept ${RUN}`, leadId)
-		await expect.poll(async () => Number((await read('salesQuote', id)).subtotal ?? 0), { timeout: 15_000 }).toBe(24500)
+		await expect
+			.poll(async () => Number((await read('salesQuote', id)).subtotal ?? 0), {
+				timeout: 15_000,
+			})
+			.toBe(24500)
 		await transition(id, 'send')
 
 		const main = await openQuote(page, id)
@@ -168,16 +221,32 @@ test.describe('accepting a quote', () => {
 		await page.getByRole('menuitem', { name: 'Accept', exact: true }).click()
 		const dialog = page.getByRole('dialog').last()
 		if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
-			await dialog.getByRole('button', { name: /^(Accept|Confirm|OK|Yes|Continue)$/ }).last().click()
+			await dialog
+				.getByRole('button', { name: /^(Accept|Confirm|OK|Yes|Continue)$/ })
+				.last()
+				.click()
 		}
-		await expect.poll(async () => (await read('salesQuote', id)).status, { timeout: 30_000 }).toBe('accepted')
+		await expect
+			.poll(async () => (await read('salesQuote', id)).status, {
+				timeout: 30_000,
+			})
+			.toBe('accepted')
 
 		// The lead is now worth the subtotal (24,500), not the total incl. VAT (29,645).
-		await expect.poll(async () => Number((await read('lead', leadId)).value ?? 0), { timeout: 30_000 }).toBe(24500)
+		await expect
+			.poll(async () => Number((await read('lead', leadId)).value ?? 0), {
+				timeout: 30_000,
+			})
+			.toBe(24500)
 		await gotoAppRoute(page, `/leads/${leadId}`)
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await expect(page.locator('main').getByText(/24[.,\s]?500/).first()).toBeVisible({ timeout: 60_000 })
+		await expect(
+			page
+				.locator('main')
+				.getByText(/24[.,\s]?500/)
+				.first(),
+		).toBeVisible({ timeout: 60_000 })
 		await expect(page.locator('main').getByText(/29[.,\s]?645/)).toHaveCount(0)
 	})
 })

@@ -70,7 +70,9 @@ export function openTicketCounts(tickets) {
  */
 function residenceLine(residence) {
 	const r = residence && typeof residence === 'object' ? residence : {}
-	const number = [r.huisnummer, r.huisletter].filter((v) => v !== null && v !== undefined && v !== '').join('')
+	const number = [r.huisnummer, r.huisletter]
+		.filter((v) => v !== null && v !== undefined && v !== '')
+		.join('')
 	const house = [number, r.huisnummertoevoeging].filter(Boolean).join('-')
 	const street = [r.straat, house].filter(Boolean).join(' ')
 	const place = [r.postcode, r.woonplaats].filter(Boolean).join(' ')
@@ -86,7 +88,10 @@ function residenceLine(residence) {
  */
 export function brpPersonName(person) {
 	const p = person || {}
-	return [p.givenNames, p.namePrefix, p.surname].map((v) => (v || '').trim()).filter(Boolean).join(' ')
+	return [p.givenNames, p.namePrefix, p.surname]
+		.map((v) => (v || '').trim())
+		.filter(Boolean)
+		.join(' ')
 }
 
 /**
@@ -129,7 +134,9 @@ export function kvkCompanyRow(company) {
 	return {
 		id: kvkNumber,
 		label: String(company?.naam || kvkNumber),
-		secondary: [kvkNumber, company?.rechtsvorm, kvkPlace(company)].filter(Boolean).join(' · '),
+		secondary: [kvkNumber, company?.rechtsvorm, kvkPlace(company)]
+			.filter(Boolean)
+			.join(' · '),
 	}
 }
 
@@ -147,7 +154,12 @@ export function clientFromKvkCompany(company) {
 		type: 'organization',
 		kvkNumber: String(company?.kvkNummer || ''),
 	}
-	const legalForm = LEGAL_FORMS[String(company?.rechtsvorm || '').trim().toLowerCase()]
+	const legalForm =
+		LEGAL_FORMS[
+			String(company?.rechtsvorm || '')
+				.trim()
+				.toLowerCase()
+		]
 	if (legalForm) {
 		fields.legalForm = legalForm
 	}
@@ -168,7 +180,13 @@ export function clientFromKvkCompany(company) {
  * @spec openspec/changes/request-dialog-client-lookups/specs/request-management/spec.md#requirement-the-new-request-dialog-finds-the-client-or-looks-them-up
  */
 export function matchingClient(candidates, fields) {
-	const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase()
+	const same = (a, b) =>
+		String(a || '')
+			.trim()
+			.toLowerCase()
+		=== String(b || '')
+			.trim()
+			.toLowerCase()
 	for (const client of Array.isArray(candidates) ? candidates : []) {
 		if (fields.type === 'organization') {
 			if (fields.kvkNumber && client?.kvkNumber === fields.kvkNumber) {
@@ -176,7 +194,11 @@ export function matchingClient(candidates, fields) {
 			}
 			continue
 		}
-		if (client?.type !== 'organization' && same(client?.name, fields.name) && same(client?.address, fields.address)) {
+		if (
+			client?.type !== 'organization'
+			&& same(client?.name, fields.name)
+			&& same(client?.address, fields.address)
+		) {
 			return client
 		}
 	}

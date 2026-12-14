@@ -21,18 +21,41 @@ vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 vi.mock('../../src/components/CustomerReplySection.vue', () => ({
-	default: { name: 'CustomerReplySection', props: ['objectId', 'inDialog'], emits: ['state', 'saved'], methods: { save }, render: () => h('section') },
+	default: {
+		name: 'CustomerReplySection',
+		props: ['objectId', 'inDialog'],
+		emits: ['state', 'saved'],
+		methods: { save },
+		render: () => h('section'),
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', props: ['name', 'eyebrow', 'subtitle'], emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		props: ['name', 'eyebrow', 'subtitle'],
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
 const { default: Dialog } = await import('../../src/dialogs/TicketAnswerDialog.vue')
 
-async function open (id) {
+async function open(id) {
 	const w = mount(Dialog, { global: { mocks: { $route: { params: { id } } } } })
 	await flushPromises()
 	return w
@@ -47,21 +70,27 @@ beforeEach(() => {
 
 describe('TicketAnswerDialog mounted', () => {
 	it('names the ticket and its client in the header', async () => {
-		store.fetchObject.mockImplementation(async (type) => (type === 'ticket'
-			? { reference: 'T-12', title: 'Lost card', client: 'c-1' }
-			: { name: 'Jan Jansen' }))
+		store.fetchObject.mockImplementation(async (type) =>
+			type === 'ticket'
+				? { reference: 'T-12', title: 'Lost card', client: 'c-1' }
+				: { name: 'Jan Jansen' },
+		)
 		const w = await open('t-1')
 		const dialog = w.findComponent({ name: 'CnDialog' })
 		expect(store.fetchObject).toHaveBeenCalledWith('ticket', 't-1')
 		expect(store.fetchObject).toHaveBeenCalledWith('client', 'c-1')
 		expect(dialog.props('eyebrow')).toBe('Answer · T-12')
 		expect(dialog.props('subtitle')).toBe('Jan Jansen · T-12 · Lost card')
-		expect(w.findComponent({ name: 'CustomerReplySection' }).props('objectId')).toBe('t-1')
+		expect(
+			w.findComponent({ name: 'CustomerReplySection' }).props('objectId'),
+		).toBe('t-1')
 	})
 
 	it('shows no reply section and loads nothing without a ticket in the route', async () => {
 		const w = await open(undefined)
-		expect(w.findComponent({ name: 'CustomerReplySection' }).exists()).toBe(false)
+		expect(w.findComponent({ name: 'CustomerReplySection' }).exists()).toBe(
+			false,
+		)
 		expect(store.fetchObject).not.toHaveBeenCalled()
 		expect(w.findComponent({ name: 'CnDialog' }).props('eyebrow')).toBe('Answer')
 	})
@@ -72,12 +101,18 @@ describe('TicketAnswerDialog mounted', () => {
 		const send = w.find('[data-testid="ticket-answer-send"]')
 		expect(send.attributes('disabled')).toBeDefined()
 
-		await w.findComponent({ name: 'CustomerReplySection' }).vm.$emit('state', { canSave: true, busy: false, waitForCustomer: false })
+		await w.findComponent({ name: 'CustomerReplySection' }).vm.$emit('state', {
+			canSave: true,
+			busy: false,
+			waitForCustomer: false,
+		})
 		expect(send.attributes('disabled')).toBeUndefined()
 		await send.trigger('click')
 		expect(save).toHaveBeenCalledWith(false)
 
-		await w.findComponent({ name: 'CustomerReplySection' }).vm.$emit('state', { canSave: true, busy: true, waitForCustomer: true })
+		await w
+			.findComponent({ name: 'CustomerReplySection' })
+			.vm.$emit('state', { canSave: true, busy: true, waitForCustomer: true })
 		expect(send.attributes('disabled')).toBeDefined()
 	})
 
@@ -85,7 +120,9 @@ describe('TicketAnswerDialog mounted', () => {
 		store.fetchObject.mockResolvedValue(null)
 		const w = await open('t-1')
 		w.findComponent({ name: 'CustomerReplySection' }).vm.$emit('saved')
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('The answer is saved. The customer can read it on the portal.')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'The answer is saved. The customer can read it on the portal.',
+		)
 		expect(w.emitted('close')).toHaveLength(1)
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 	})

@@ -121,5 +121,7 @@ export async function previewLetter(clientId, input) {
  */
 export function letterPreviewBody(html) {
 	const doc = new DOMParser().parseFromString(String(html || ''), 'text/html')
-	return DOMPurify.sanitize(doc.body ? doc.body.innerHTML : '', { FORBID_TAGS: ['style', 'script', 'link', 'meta'] })
+	return DOMPurify.sanitize(doc.body ? doc.body.innerHTML : '', {
+		FORBID_TAGS: ['style', 'script', 'link', 'meta'],
+	})
 }

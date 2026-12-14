@@ -32,12 +32,19 @@ export const FIELD_TYPES = [
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function keyOf(label) {
-	const ascii = String(label ?? '').normalize('NFD').replace(/\p{Mn}+/gu, '')
+	const ascii = String(label ?? '')
+		.normalize('NFD')
+		.replace(/\p{Mn}+/gu, '')
 	const words = ascii.split(/[^A-Za-z0-9]+/).filter((word) => word !== '')
-	const key = words.map((word, index) => {
-		const lower = word.toLowerCase()
-		return index === 0 ? lower : lower.charAt(0).toUpperCase() + lower.slice(1)
-	}).join('').replace(/^[0-9]+/, '')
+	const key = words
+		.map((word, index) => {
+			const lower = word.toLowerCase()
+			return index === 0
+				? lower
+				: lower.charAt(0).toUpperCase() + lower.slice(1)
+		})
+		.join('')
+		.replace(/^[0-9]+/, '')
 	return key.charAt(0).toLowerCase() + key.slice(1)
 }
 
@@ -50,7 +57,9 @@ export function keyOf(label) {
  */
 export function optionsOf(value) {
 	const list = Array.isArray(value) ? value : String(value ?? '').split(',')
-	return list.map((option) => String(option).trim()).filter((option) => option !== '')
+	return list
+		.map((option) => String(option).trim())
+		.filter((option) => option !== '')
 }
 
 /**
@@ -70,7 +79,10 @@ export function fieldProblem(form) {
 	}
 	if (form.type === 'text') {
 		const max = String(form.maxLength ?? '').trim()
-		if (max !== '' && (!/^\d+$/.test(max) || Number(max) < 1 || Number(max) > 1000)) {
+		if (
+			max !== ''
+			&& (!/^\d+$/.test(max) || Number(max) < 1 || Number(max) > 1000)
+		) {
 			return 'The maximum length is a whole number from 1 to 1000.'
 		}
 	}
@@ -143,6 +155,12 @@ export function formOf(field) {
  * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
  */
 export function fieldsUrl(key = '', suffix = '') {
-	const path = ['/apps/pipelinq/api/settings/client-fields', key && '{key}', suffix].filter(Boolean).join('/')
+	const path = [
+		'/apps/pipelinq/api/settings/client-fields',
+		key && '{key}',
+		suffix,
+	]
+		.filter(Boolean)
+		.join('/')
 	return generateUrl(path, { key })
 }

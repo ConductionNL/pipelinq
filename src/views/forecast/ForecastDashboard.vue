@@ -4,9 +4,7 @@
   -->
 <template>
 	<div class="forecast-dashboard">
-		<CnPageHeader
-			:title="t('pipelinq', 'Forecast')"
-			:description="subtitle">
+		<CnPageHeader :title="t('pipelinq', 'Forecast')" :description="subtitle">
 			<template #extra>
 				<div class="forecast-dashboard__header-actions">
 					<NcButton
@@ -93,7 +91,13 @@
 								v-if="hasOverride(row.source)"
 								class="forecast-table__was"
 								data-testid="forecast-was">
-								{{ t('pipelinq', 'was {amount}', { amount: formatMoney(row.source.original_commit) }) }}
+								{{
+									t('pipelinq', 'was {amount}', {
+										amount: formatMoney(
+											row.source.original_commit,
+										),
+									})
+								}}
 							</span>
 						</template>
 						<template #column-best_case="{ row }">
@@ -132,7 +136,17 @@
 						:key="'note-' + row.owner_id"
 						class="forecast-table__note"
 						data-testid="forecast-override-note">
-						{{ t('pipelinq', '{name}: the seller gave {original}, {reason}', { name: ownerName(row), original: formatMoney(row.original_commit), reason: row.commit_override_reason }) }}
+						{{
+							t(
+								'pipelinq',
+								'{name}: the seller gave {original}, {reason}',
+								{
+									name: ownerName(row),
+									original: formatMoney(row.original_commit),
+									reason: row.commit_override_reason,
+								},
+							)
+						}}
 					</p>
 					<p
 						v-for="rate in exchangeRates"
@@ -238,7 +252,13 @@ export default {
 		 * @return {Array<object>} The columns.
 		 */
 		quarterColumns() {
-			const figure = (key, label) => ({ key, label, type: 'number', sortable: true, class: 'forecast-table__num' })
+			const figure = (key, label) => ({
+				key,
+				label,
+				type: 'number',
+				sortable: true,
+				class: 'forecast-table__num',
+			})
 			return [
 				{ key: 'name', label: t('pipelinq', 'Owner'), sortable: true },
 				figure('commit', t('pipelinq', 'Commit')),
@@ -246,7 +266,12 @@ export default {
 				figure('pipeline', t('pipelinq', 'Pipeline')),
 				figure('closed_won', t('pipelinq', 'Closed Won')),
 				figure('quota', t('pipelinq', 'Quota')),
-				{ key: 'override', label: t('pipelinq', 'Override'), sortable: false, filterable: false },
+				{
+					key: 'override',
+					label: t('pipelinq', 'Override'),
+					sortable: false,
+					filterable: false,
+				},
 			]
 		},
 
@@ -300,7 +325,9 @@ export default {
 		 */
 		subtitle() {
 			const option = this.levelOptions.find((o) => o.value === this.level)
-			const level = t('pipelinq', 'level {level}', { level: option ? option.label.toLowerCase() : this.level })
+			const level = t('pipelinq', 'level {level}', {
+				level: option ? option.label.toLowerCase() : this.level,
+			})
 			const snapshot = this.snapshotDate
 				? t('pipelinq', 'snapshot of {date}', { date: this.snapshotDate })
 				: ''
@@ -314,7 +341,10 @@ export default {
 		 * @spec openspec/specs/commercial-dashboard/spec.md
 		 */
 		snapshotDate() {
-			const dates = this.rows.map((row) => String(row.as_of_date || '')).filter(Boolean).sort()
+			const dates = this.rows
+				.map((row) => String(row.as_of_date || ''))
+				.filter(Boolean)
+				.sort()
 			if (dates.length === 0) {
 				return ''
 			}
@@ -322,7 +352,11 @@ export default {
 			if (Number.isNaN(date.getTime())) {
 				return ''
 			}
-			return new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+			return new Intl.DateTimeFormat(undefined, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+			}).format(date)
 		},
 
 		/**
@@ -344,11 +378,19 @@ export default {
 		exchangeRates() {
 			const byCode = {}
 			for (const row of this.rows) {
-				for (const [currency, rate] of Object.entries(row.exchange_rates || {})) {
-					byCode[currency] = { ...rate, currency, reportingCurrency: row.currency }
+				for (const [currency, rate] of Object.entries(
+					row.exchange_rates || {},
+				)) {
+					byCode[currency] = {
+						...rate,
+						currency,
+						reportingCurrency: row.currency,
+					}
 				}
 			}
-			return Object.values(byCode).sort((a, b) => a.currency.localeCompare(b.currency))
+			return Object.values(byCode).sort((a, b) =>
+				a.currency.localeCompare(b.currency),
+			)
 		},
 
 		/**
@@ -503,10 +545,16 @@ export default {
 		 * @spec openspec/specs/commercial-dashboard/spec.md
 		 */
 		async loadNames() {
-			const ids = [...new Set(this.rows.map((row) => row.owner_id).filter(Boolean))]
-			const names = await Promise.all(ids.map((id) => fetchUserDisplayName(id).catch(() => id)))
+			const ids = [
+				...new Set(this.rows.map((row) => row.owner_id).filter(Boolean)),
+			]
+			const names = await Promise.all(
+				ids.map((id) => fetchUserDisplayName(id).catch(() => id)),
+			)
 			const found = {}
-			ids.forEach((id, index) => { found[id] = names[index] || id })
+			ids.forEach((id, index) => {
+				found[id] = names[index] || id
+			})
 			this.names = found
 		},
 

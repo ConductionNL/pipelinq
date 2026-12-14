@@ -11,9 +11,13 @@
 
 		<p v-else-if="!foreign" class="lead-exchange-rate__hint">
 			{{
-				t('pipelinq', 'This deal is in {currency}, so nothing is converted.', {
-					currency: currencyLabel,
-				})
+				t(
+					'pipelinq',
+					'This deal is in {currency}, so nothing is converted.',
+					{
+						currency: currencyLabel,
+					},
+				)
 			}}
 		</p>
 
@@ -24,28 +28,40 @@
 		<div v-else-if="conversion" class="lead-exchange-rate__facts">
 			<div class="lead-exchange-rate__fact">
 				<span class="lead-exchange-rate__label">{{
-					t('pipelinq', 'Deal value in the client\'s currency')
+					t('pipelinq', "Deal value in the client's currency")
 				}}</span>
 				<strong>{{ formatCurrency(value, code) }}</strong>
 			</div>
 			<div class="lead-exchange-rate__fact">
-				<span class="lead-exchange-rate__label">{{ t('pipelinq', 'Converted') }}</span>
+				<span class="lead-exchange-rate__label">{{
+					t('pipelinq', 'Converted')
+				}}</span>
 				<strong>{{
 					formatCurrency(conversion.amount, conversion.reportingCurrency)
 				}}</strong>
 			</div>
 			<div class="lead-exchange-rate__fact">
-				<span class="lead-exchange-rate__label">{{ t('pipelinq', 'Rate') }}</span>
+				<span class="lead-exchange-rate__label">{{
+					t('pipelinq', 'Rate')
+				}}</span>
 				<span>{{ line || sourceLabel }}</span>
-				<span v-if="line" class="lead-exchange-rate__source">{{ sourceLabel }}</span>
+				<span v-if="line" class="lead-exchange-rate__source">{{
+					sourceLabel
+				}}</span>
 				<span
 					v-if="conversion.stale"
 					class="lead-exchange-rate__stale"
 					data-testid="lead-exchange-rate-stale">
 					{{
-						n('pipelinq', 'Older than {days} day', 'Older than {days} days', conversion.maxRateAgeDays, {
-							days: conversion.maxRateAgeDays,
-						})
+						n(
+							'pipelinq',
+							'Older than {days} day',
+							'Older than {days} days',
+							conversion.maxRateAgeDays,
+							{
+								days: conversion.maxRateAgeDays,
+							},
+						)
 					}}
 				</span>
 			</div>
@@ -136,7 +152,12 @@ export default {
 			try {
 				const { data } = await axios.get(
 					generateUrl('/apps/pipelinq/api/exchange-rates/convert'),
-					{ params: { currency: this.code, amount: Number(this.value) || 0 } },
+					{
+						params: {
+							currency: this.code,
+							amount: Number(this.value) || 0,
+						},
+					},
 				)
 				this.conversion = data
 			} catch {

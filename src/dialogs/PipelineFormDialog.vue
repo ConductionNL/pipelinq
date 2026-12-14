@@ -192,7 +192,9 @@
 					data-testid="pipeline-stage-removal-warning">
 					<p>{{ removalWarning }}</p>
 					<div class="stage-removal__actions">
-						<NcButton data-testid="pipeline-stage-removal-keep" @click="pendingRemoval = null">
+						<NcButton
+							data-testid="pipeline-stage-removal-keep"
+							@click="pendingRemoval = null">
 							{{ t('pipelinq', 'Keep stage') }}
 						</NcButton>
 						<NcButton
@@ -203,7 +205,9 @@
 						</NcButton>
 					</div>
 				</div>
-				<span v-if="moveError" class="error-text" role="alert">{{ moveError }}</span>
+				<span v-if="moveError" class="error-text" role="alert">{{
+					moveError
+				}}</span>
 
 				<div v-if="form.stages.length === 0" class="stages-empty">
 					{{ t('pipelinq', 'No stages yet. Add at least one stage.') }}
@@ -307,7 +311,9 @@
 									class="stage-limit-field"
 									data-testid="stage-limit"
 									@update:modelValue="
-										(v) => (stage.maxItems = v === '' ? null : Number(v))
+										(v) =>
+											(stage.maxItems =
+												v === '' ? null : Number(v))
 									" />
 
 								<div class="stage-color-field">
@@ -366,7 +372,10 @@
 			<NcButton @click="$emit('cancel')">
 				{{ t('pipelinq', 'Cancel') }}
 			</NcButton>
-			<NcButton variant="primary" :disabled="!isValid || saving" @click="onSave">
+			<NcButton
+				variant="primary"
+				:disabled="!isValid || saving"
+				@click="onSave">
 				{{ isEdit ? t('pipelinq', 'Save') : t('pipelinq', 'Create') }}
 			</NcButton>
 		</template>
@@ -423,9 +432,10 @@ function isOpenWon(stage) {
  * @return {boolean} Whether its probability is set and outside 0 to 100.
  */
 function hasBadProbability(stage) {
-	return isSet(stage.probability)
-		&& (Number(stage.probability) < 0
-			|| Number(stage.probability) > 100)
+	return (
+		isSet(stage.probability)
+		&& (Number(stage.probability) < 0 || Number(stage.probability) > 100)
+	)
 }
 
 /**
@@ -433,9 +443,11 @@ function hasBadProbability(stage) {
  * @return {boolean} Whether an open stage carries a limit that is not a whole number of 1 or more.
  */
 function hasBadLimit(stage) {
-	return !stage.isClosed
+	return (
+		!stage.isClosed
 		&& isSet(stage.maxItems)
 		&& (!Number.isInteger(Number(stage.maxItems)) || Number(stage.maxItems) < 1)
+	)
 }
 
 /**
@@ -444,15 +456,21 @@ function hasBadLimit(stage) {
  */
 const STAGE_CHECKS = [
 	['name', hasNoName, () => t('pipelinq', 'Stage name is required')],
-	['isWon', isOpenWon, () => t(
-		'pipelinq',
-		'A Won stage must also be marked as Closed',
-	)],
-	['probability', hasBadProbability, () => t(
-		'pipelinq',
-		'Probability must be between 0 and 100',
-	)],
-	['maxItems', hasBadLimit, () => t('pipelinq', 'A limit is a whole number of 1 or more')],
+	[
+		'isWon',
+		isOpenWon,
+		() => t('pipelinq', 'A Won stage must also be marked as Closed'),
+	],
+	[
+		'probability',
+		hasBadProbability,
+		() => t('pipelinq', 'Probability must be between 0 and 100'),
+	],
+	[
+		'maxItems',
+		hasBadLimit,
+		() => t('pipelinq', 'A limit is a whole number of 1 or more'),
+	],
 ]
 
 /**
@@ -532,8 +550,20 @@ export default {
 		removalWarning() {
 			const { items, target, toNext } = this.pendingRemoval
 			return toNext
-				? n('pipelinq', 'This stage has %n item. It will be moved to the new first stage ({stage}).', 'This stage has %n items. They will be moved to the new first stage ({stage}).', items.length, { stage: target.name })
-				: n('pipelinq', 'This stage has %n item. It will be moved to the previous stage ({stage}).', 'This stage has %n items. They will be moved to the previous stage ({stage}).', items.length, { stage: target.name })
+				? n(
+						'pipelinq',
+						'This stage has %n item. It will be moved to the new first stage ({stage}).',
+						'This stage has %n items. They will be moved to the new first stage ({stage}).',
+						items.length,
+						{ stage: target.name },
+					)
+				: n(
+						'pipelinq',
+						'This stage has %n item. It will be moved to the previous stage ({stage}).',
+						'This stage has %n items. They will be moved to the previous stage ({stage}).',
+						items.length,
+						{ stage: target.name },
+					)
 		},
 
 		/**
@@ -692,7 +722,11 @@ export default {
 		 * @spec openspec/specs/pipeline/spec.md
 		 */
 		async removeStoredStage(stage, index) {
-			const items = await itemsInStage(this.objectStore, this.pipeline, stage._storedName).catch(() => [])
+			const items = await itemsInStage(
+				this.objectStore,
+				this.pipeline,
+				stage._storedName,
+			).catch(() => [])
 			const target = stageToMoveTo(this.form.stages, index)
 			if (items.length > 0 && target) {
 				this.pendingRemoval = { stage, items, target, toNext: index === 0 }
@@ -777,9 +811,16 @@ export default {
 			this.moveError = ''
 			try {
 				for (const move of this.stageMoves) {
-					const target = { name: move.target.name, order: move.target.order }
+					const target = {
+						name: move.target.name,
+						order: move.target.order,
+					}
 					if (!(await moveItems(this.objectStore, move.items, target))) {
-						this.moveError = t('pipelinq', 'The items of stage {stage} could not be moved; the pipeline is not saved.', { stage: move.from.name })
+						this.moveError = t(
+							'pipelinq',
+							'The items of stage {stage} could not be moved; the pipeline is not saved.',
+							{ stage: move.from.name },
+						)
 						return
 					}
 				}

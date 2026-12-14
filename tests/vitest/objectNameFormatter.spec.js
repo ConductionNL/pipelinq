@@ -13,11 +13,15 @@ import { CELL_FORMATTERS, objectName } from '../../src/services/cellFormatters.j
 
 describe('objectName', () => {
 	it('reads an extended reference as its name', () => {
-		expect(objectName({ id: 'c-1', name: 'Afvalvrije week 2026', goal: 'x' })).toBe('Afvalvrije week 2026')
+		expect(
+			objectName({ id: 'c-1', name: 'Afvalvrije week 2026', goal: 'x' }),
+		).toBe('Afvalvrije week 2026')
 	})
 
 	it('falls back to the title, then to the name OpenRegister keeps in @self', () => {
-		expect(objectName({ title: 'Zo scheidt u uw afval' })).toBe('Zo scheidt u uw afval')
+		expect(objectName({ title: 'Zo scheidt u uw afval' })).toBe(
+			'Zo scheidt u uw afval',
+		)
 		expect(objectName({ '@self': { name: 'Buurtnieuws' } })).toBe('Buurtnieuws')
 	})
 
@@ -33,7 +37,7 @@ describe('objectName', () => {
 })
 
 describe('languageName', () => {
-	it('names a language tag in the reader\'s language, capitalised', async () => {
+	it("names a language tag in the reader's language, capitalised", async () => {
 		const { languageName } = await import('../../src/services/cellFormatters.js')
 		expect(languageName('nl')).toMatch(/^(Dutch|Nederlands)$/)
 		expect(languageName('')).toBe('')
@@ -41,6 +45,8 @@ describe('languageName', () => {
 
 	it('keeps a tag it cannot name', async () => {
 		const { languageName } = await import('../../src/services/cellFormatters.js')
-		expect(languageName('zz-not-a-language-tag-x')).toBe('zz-not-a-language-tag-x')
+		expect(languageName('zz-not-a-language-tag-x')).toBe(
+			'zz-not-a-language-tag-x',
+		)
 	})
 })

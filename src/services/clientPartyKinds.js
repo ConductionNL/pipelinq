@@ -28,7 +28,7 @@ const SHAPE_OF_TYPE = { person: 'naturalPerson', organization: 'organization' }
  */
 export function kindOptions(kinds) {
 	const options = []
-	for (const kind of (Array.isArray(kinds) ? kinds : [])) {
+	for (const kind of Array.isArray(kinds) ? kinds : []) {
 		const id = kind?.id ?? kind?.uuid ?? kind?.['@self']?.id
 		if (!id || kind.active === false) {
 			continue
@@ -50,9 +50,12 @@ export function kindOptions(kinds) {
  */
 export async function clientPartyKinds() {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/pipelinq/api/party-kinds'), {
-			params: { recordType: CLIENT_KIND_RECORD_TYPE },
-		})
+		const { data } = await axios.get(
+			generateUrl('/apps/pipelinq/api/party-kinds'),
+			{
+				params: { recordType: CLIENT_KIND_RECORD_TYPE },
+			},
+		)
 		return kindOptions(data?.kinds)
 	} catch {
 		return []
@@ -72,8 +75,11 @@ export async function clientPartyKinds() {
  */
 export function partyKindsForType(options, type, chosen) {
 	const shape = SHAPE_OF_TYPE[type] ?? null
-	return (Array.isArray(options) ? options : []).filter((option) => option.id === chosen
-		|| shape === null
-		|| option.shapes.length === 0
-		|| option.shapes.includes(shape))
+	return (Array.isArray(options) ? options : []).filter(
+		(option) =>
+			option.id === chosen
+			|| shape === null
+			|| option.shapes.length === 0
+			|| option.shapes.includes(shape),
+	)
 }

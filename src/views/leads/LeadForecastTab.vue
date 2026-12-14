@@ -39,12 +39,19 @@
 				{{ t('pipelinq', 'Category history') }}
 			</h4>
 			<ul>
-				<li v-for="(entry, index) in history" :key="`${entry.timestamp}-${index}`">
+				<li
+					v-for="(entry, index) in history"
+					:key="`${entry.timestamp}-${index}`">
 					<span class="lead-forecast-tab__change">
-						{{ entry.from ? `${categoryLabel(entry.from)} → ${categoryLabel(entry.to)}` : categoryLabel(entry.to) }}
+						{{
+							entry.from
+								? `${categoryLabel(entry.from)} → ${categoryLabel(entry.to)}`
+								: categoryLabel(entry.to)
+						}}
 					</span>
 					<span class="lead-forecast-tab__meta">
-						{{ formatWhen(entry.timestamp) }}<template v-if="entry.by"> · {{ entry.by }}</template>
+						{{ formatWhen(entry.timestamp)
+						}}<template v-if="entry.by"> · {{ entry.by }}</template>
 					</span>
 				</li>
 			</ul>
@@ -134,7 +141,10 @@ export default {
 			const date = new Date(value)
 			return Number.isNaN(date.getTime())
 				? String(value || '')
-				: date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+				: date.toLocaleString(undefined, {
+						dateStyle: 'medium',
+						timeStyle: 'short',
+					})
 		},
 
 		categoryLabel(id) {
@@ -207,15 +217,23 @@ export default {
 		async save(change) {
 			this.errorMessage = ''
 			try {
-				await axios.patch(generateUrl(`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.leadId)}`), change)
+				await axios.patch(
+					generateUrl(
+						`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.leadId)}`,
+					),
+					change,
+				)
 				emit(PAGE_REFRESH_CHANNEL, {})
 				await this.loadHistory()
 				return true
 			} catch (error) {
-				this.errorMessage = error?.response?.data?.detail
+				this.errorMessage =
+					error?.response?.data?.detail
 					|| error?.response?.data?.message
 					|| t('pipelinq', 'The forecast category could not be saved.')
-				this.selected = this.toOption(this.objectData?.forecast_category || 'pipeline')
+				this.selected = this.toOption(
+					this.objectData?.forecast_category || 'pipeline',
+				)
 				return false
 			}
 		},
@@ -234,10 +252,16 @@ export default {
 			}
 			try {
 				const { data } = await axios.get(
-					generateUrl(`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.leadId)}/audit-trails`),
+					generateUrl(
+						`/apps/openregister/api/objects/pipelinq/lead/${encodeURIComponent(this.leadId)}/audit-trails`,
+					),
 					{ params: { _limit: 200 } },
 				)
-				const entries = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : [])
+				const entries = Array.isArray(data?.results)
+					? data.results
+					: Array.isArray(data)
+						? data
+						: []
 				this.history = entries
 					.filter((entry) => entry?.changed?.forecast_category)
 					.map((entry) => ({

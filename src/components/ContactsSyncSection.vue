@@ -12,7 +12,11 @@
 		<NcLoadingIcon v-if="loading" :size="20" />
 		<template v-else>
 			<CnStatusBadge
-				:label="status.linked ? t('pipelinq', 'Synced with Contacts') : t('pipelinq', 'Not in Contacts')"
+				:label="
+					status.linked
+						? t('pipelinq', 'Synced with Contacts')
+						: t('pipelinq', 'Not in Contacts')
+				"
 				:variant="status.linked ? 'success' : 'default'"
 				size="small" />
 			<p class="contacts-sync__line" data-testid="contacts-sync-line">
@@ -70,13 +74,22 @@ export default {
 		 */
 		line() {
 			if (!this.status.linked) {
-				return this.t('pipelinq', 'This record has no card in an address book yet.')
+				return this.t(
+					'pipelinq',
+					'This record has no card in an address book yet.',
+				)
 			}
 			const when = this.whenText(this.status.updatedAt)
 			if (when === '') {
-				return this.t('pipelinq', 'Card in the address book {book}.', { book: this.status.addressBook })
+				return this.t('pipelinq', 'Card in the address book {book}.', {
+					book: this.status.addressBook,
+				})
 			}
-			return this.t('pipelinq', 'Card in the address book {book}, updated {when}.', { book: this.status.addressBook, when })
+			return this.t(
+				'pipelinq',
+				'Card in the address book {book}, updated {when}.',
+				{ book: this.status.addressBook, when },
+			)
 		},
 	},
 
@@ -97,7 +110,9 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				this.status = this.contactsUid ? await cardStatus(this.contactsUid) : { linked: false, addressBook: '', updatedAt: null }
+				this.status = this.contactsUid
+					? await cardStatus(this.contactsUid)
+					: { linked: false, addressBook: '', updatedAt: null }
 			} catch {
 				this.status = { linked: false, addressBook: '', updatedAt: null }
 			} finally {
@@ -134,10 +149,17 @@ export default {
 			const language = getLanguage()
 			const now = new Date()
 			if (date.toDateString() === now.toDateString()) {
-				const time = date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
+				const time = date.toLocaleTimeString(language, {
+					hour: '2-digit',
+					minute: '2-digit',
+				})
 				return this.t('pipelinq', 'today {time}', { time })
 			}
-			return date.toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' })
+			return date.toLocaleDateString(language, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			})
 		},
 	},
 }

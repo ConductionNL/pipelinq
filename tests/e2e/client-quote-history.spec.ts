@@ -19,7 +19,11 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -40,7 +44,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -50,9 +56,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -78,8 +90,14 @@ async function createLead(title: string): Promise<string> {
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -89,22 +107,40 @@ async function transition(id: string, action: string): Promise<void> {
  * @param price The line's price.
  * @return The quote's id and number.
  */
-async function quoteWithLine(data: Record<string, unknown>, price: number): Promise<{ id: string; number: string }> {
+async function quoteWithLine(
+	data: Record<string, unknown>,
+	price: number,
+): Promise<{ id: string; number: string }> {
 	const id = await create('salesQuote', { vatRate: 21, ...data })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${RUN}`, quantity: 1, unitPrice: price })
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${RUN}`,
+		quantity: 1,
+		unitPrice: price,
+	})
 	let quote: Record<string, unknown> = {}
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		quote = await response.json()
-		return Number(quote.lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				quote = await response.json()
+				return Number(quote.lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	expect(quote.number, 'the quote got a number').toBeTruthy()
 	return { id, number: String(quote.number) }
 }
 
-test.describe('a client\'s quotes on the client page', () => {
+test.describe("a client's quotes on the client page", () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -114,27 +150,52 @@ test.describe('a client\'s quotes on the client page', () => {
 		await api.dispose()
 	})
 
-	test('the Quotes tab lists number, lead, status and total of each quote for the client', async ({ page }) => {
+	test('the Quotes tab lists number, lead, status and total of each quote for the client', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		const clientId = await create('client', { name: `${RUN} Bakkerij Smit`, type: 'organization', contactsUid: `e2e-cqh-${RUN}` })
-		const otherId = await create('client', { name: `${RUN} Garage Peters`, type: 'organization', contactsUid: `e2e-cqh-${RUN}-o` })
+		const clientId = await create('client', {
+			name: `${RUN} Bakkerij Smit`,
+			type: 'organization',
+			contactsUid: `e2e-cqh-${RUN}`,
+		})
+		const otherId = await create('client', {
+			name: `${RUN} Garage Peters`,
+			type: 'organization',
+			contactsUid: `e2e-cqh-${RUN}-o`,
+		})
 		const leadTitle = `${RUN} Nieuwe winkelinrichting`
 		const leadId = await createLead(leadTitle)
-		const first = await quoteWithLine({ title: `${RUN} Inrichting`, lead: leadId, client: clientId }, 1000)
-		const second = await quoteWithLine({ title: `${RUN} Onderhoud`, lead: leadId, client: clientId }, 200)
-		const other = await quoteWithLine({ title: `${RUN} Elders`, lead: leadId, client: otherId }, 50)
+		const first = await quoteWithLine(
+			{ title: `${RUN} Inrichting`, lead: leadId, client: clientId },
+			1000,
+		)
+		const second = await quoteWithLine(
+			{ title: `${RUN} Onderhoud`, lead: leadId, client: clientId },
+			200,
+		)
+		const other = await quoteWithLine(
+			{ title: `${RUN} Elders`, lead: leadId, client: otherId },
+			50,
+		)
 		await transition(first.id, 'send')
 
 		await gotoAppRoute(page, `/clients/${clientId}`)
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
 		const tab = page.getByRole('tab', { name: /^Quotes/ })
 		if (await tab.isVisible()) {
 			await tab.click()
 		} else {
 			await page.getByTestId('cn-tabs-fit-more').click()
-			await page.getByRole('menuitem', { name: /^Quotes/ }).or(page.getByRole('option', { name: /^Quotes/ })).first().click()
+			await page
+				.getByRole('menuitem', { name: /^Quotes/ })
+				.or(page.getByRole('option', { name: /^Quotes/ }))
+				.first()
+				.click()
 		}
 		const panel = page.getByRole('tabpanel', { name: /^Quotes/ })
 
@@ -148,9 +209,13 @@ test.describe('a client\'s quotes on the client page', () => {
 		await expect(draft).toContainText(leadTitle)
 		await expect(draft).toContainText('Draft')
 		await expect(draft).toContainText('€242.00')
-		await expect(panel.getByRole('row', { name: new RegExp(other.number) })).toHaveCount(0)
+		await expect(
+			panel.getByRole('row', { name: new RegExp(other.number) }),
+		).toHaveCount(0)
 
 		await sent.click()
-		await expect(page).toHaveURL(new RegExp(`/quotes/${first.id}`), { timeout: 30_000 })
+		await expect(page).toHaveURL(new RegExp(`/quotes/${first.id}`), {
+			timeout: 30_000,
+		})
 	})
 })

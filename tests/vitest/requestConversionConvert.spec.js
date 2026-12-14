@@ -19,22 +19,47 @@ const store = vi.hoisted(() => ({ fetchObject: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
-vi.mock('@nextcloud/router', () => ({ generateUrl: (url, params) => url.replace('{id}', params?.id) }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text) }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (url, params) => url.replace('{id}', params?.id),
+}))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text,
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		props: ['name', 'eyebrow', 'subtitle', 'width'],
 		render() {
-			return h('div', { class: 'cn-dialog', 'data-eyebrow': this.eyebrow, 'data-subtitle': this.subtitle }, [this.name, this.$slots.default?.(), this.$slots.actions?.()])
+			return h(
+				'div',
+				{
+					class: 'cn-dialog',
+					'data-eyebrow': this.eyebrow,
+					'data-subtitle': this.subtitle,
+				},
+				[this.name, this.$slots.default?.(), this.$slots.actions?.()],
+			)
 		},
 	},
-	CnNoteCard: { props: ['text', 'type'], render() { return h('p', { class: 'cn-note', 'data-type': this.type }, this.text) } },
+	CnNoteCard: {
+		props: ['text', 'type'],
+		render() {
+			return h('p', { class: 'cn-note', 'data-type': this.type }, this.text)
+		},
+	},
 	CnResourceSelect: {
 		props: ['modelValue', 'register', 'schema'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('select', { 'data-register': this.register, onChange: () => this.$emit('update:modelValue', 'b6c1f5a2-0d3e-4a7b-9c8d-2e1f0a9b8c7d') })
+			return h('select', {
+				'data-register': this.register,
+				onChange: () =>
+					this.$emit(
+						'update:modelValue',
+						'b6c1f5a2-0d3e-4a7b-9c8d-2e1f0a9b8c7d',
+					),
+			})
 		},
 	},
 }))
@@ -42,25 +67,41 @@ vi.mock('@nextcloud/vue', () => {
 	const button = {
 		emits: ['click'],
 		render() {
-			return h('button', { onClick: () => this.$emit('click') }, [this.$slots.default?.()])
+			return h('button', { onClick: () => this.$emit('click') }, [
+				this.$slots.default?.(),
+			])
 		},
 	}
 	const checkbox = {
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
 		render() {
-			return h('input', { type: 'checkbox', onChange: () => this.$emit('update:modelValue', !this.modelValue) })
+			return h('input', {
+				type: 'checkbox',
+				onChange: () => this.$emit('update:modelValue', !this.modelValue),
+			})
 		},
 	}
-	return { NcButton: button, NcCheckboxRadioSwitch: checkbox, NcLoadingIcon: { render: () => h('span') }, NcNoteCard: { render() { return h('div', this.$slots.default?.()) } } }
+	return {
+		NcButton: button,
+		NcCheckboxRadioSwitch: checkbox,
+		NcLoadingIcon: { render: () => h('span') },
+		NcNoteCard: {
+			render() {
+				return h('div', this.$slots.default?.())
+			},
+		},
+	}
 })
 
 let Section
 
 beforeAll(async () => {
 	// The section uses Nextcloud's global t(), as it does in the browser.
-	globalThis.t = (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
-	Section = (await import('../../src/views/requests/RequestConversionSection.vue')).default
+	globalThis.t = (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
+	Section = (await import('../../src/views/requests/RequestConversionSection.vue'))
+		.default
 })
 
 beforeEach(() => {
@@ -72,7 +113,14 @@ beforeEach(() => {
 const global = { mixins: [{ methods: { t: (app, text) => text } }] }
 
 describe('RequestConversionSection.convertToCase', () => {
-	const available = { data: { available: true, status: 'in_progress', canConvert: true, caseReference: '' } }
+	const available = {
+		data: {
+			available: true,
+			status: 'in_progress',
+			canConvert: true,
+			caseReference: '',
+		},
+	}
 
 	async function section() {
 		http.get.mockResolvedValue(available)
@@ -89,11 +137,24 @@ describe('RequestConversionSection.convertToCase', () => {
 		const w = await section()
 		http.post.mockResolvedValueOnce({ data: { caseReference: 'case-9' } })
 		w.vm.dialogOpen = true
-		await w.vm.convertToCase({ caseType: 'permit', keepOpen: 1, informCustomer: 0 })
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/handoff/request/t1/convert-to-case', { caseType: 'permit', keepOpen: true, informCustomer: false })
-		expect(w.vm.availability).toMatchObject({ status: 'converted', canConvert: false, caseReference: 'case-9' })
+		await w.vm.convertToCase({
+			caseType: 'permit',
+			keepOpen: 1,
+			informCustomer: 0,
+		})
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/handoff/request/t1/convert-to-case',
+			{ caseType: 'permit', keepOpen: true, informCustomer: false },
+		)
+		expect(w.vm.availability).toMatchObject({
+			status: 'converted',
+			canConvert: false,
+			caseReference: 'case-9',
+		})
 		expect(w.vm.dialogOpen).toBe(false)
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Request converted to case.')
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'Request converted to case.',
+		)
 		expect(w.emitted('converted')).toEqual([[{ caseReference: 'case-9' }]])
 		expect(w.vm.busy).toBe(false)
 	})
@@ -102,20 +163,46 @@ describe('RequestConversionSection.convertToCase', () => {
 		const w = await section()
 		http.post.mockResolvedValueOnce({ data: {} })
 		await w.vm.convertToCase()
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/handoff/request/t1/convert-to-case', { keepOpen: false, informCustomer: false })
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/handoff/request/t1/convert-to-case',
+			{ keepOpen: false, informCustomer: false },
+		)
 		expect(w.emitted('converted')).toEqual([[{ caseReference: '' }]])
 		http.post.mockResolvedValueOnce({ data: {} })
 		await w.vm.convertToCase(null)
-		expect(http.post).toHaveBeenLastCalledWith('/apps/pipelinq/api/handoff/request/t1/convert-to-case', { keepOpen: false, informCustomer: false })
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/handoff/request/t1/convert-to-case',
+			{ keepOpen: false, informCustomer: false },
+		)
 	})
 
 	it('says why it failed, and reloads the availability when conversion is gone', async () => {
 		const w = await section()
 		const cases = [
-			[{ response: { data: { status: 'invalid-status' } } }, 'Conversion is no longer available for this request.', 1],
-			[{ response: { data: { status: 'not-available' } } }, 'Conversion is no longer available for this request.', 1],
-			[{ response: { data: { status: 'handoff-failed', reason: 'No zaaktype' } } }, 'Could not create the case: No zaaktype', 0],
-			[{ response: { data: { status: 'handoff-failed' } } }, 'Could not create the case: unknown error', 0],
+			[
+				{ response: { data: { status: 'invalid-status' } } },
+				'Conversion is no longer available for this request.',
+				1,
+			],
+			[
+				{ response: { data: { status: 'not-available' } } },
+				'Conversion is no longer available for this request.',
+				1,
+			],
+			[
+				{
+					response: {
+						data: { status: 'handoff-failed', reason: 'No zaaktype' },
+					},
+				},
+				'Could not create the case: No zaaktype',
+				0,
+			],
+			[
+				{ response: { data: { status: 'handoff-failed' } } },
+				'Could not create the case: unknown error',
+				0,
+			],
 			[new Error('x'), 'Could not convert this request to a case.', 0],
 			[null, 'Could not convert this request to a case.', 0],
 		]

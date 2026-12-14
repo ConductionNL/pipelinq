@@ -14,7 +14,7 @@
 <template>
 	<div class="list-pages" data-testid="list-public-pages">
 		<div
-v-for="page in pages"
+			v-for="page in pages"
 			:key="page.id"
 			class="list-pages__frame"
 			:data-testid="`list-public-page-${page.id}`"
@@ -26,10 +26,14 @@ v-for="page in pages"
 				<strong class="list-pages__heading">{{ page.heading }}</strong>
 				<span class="list-pages__body">{{ page.body }}</span>
 				<span v-if="page.buttons" class="list-pages__buttons">
-					<span class="list-pages__button list-pages__button--primary">{{ page.buttons[0] }}</span>
+					<span class="list-pages__button list-pages__button--primary">{{
+						page.buttons[0]
+					}}</span>
 					<span class="list-pages__button">{{ page.buttons[1] }}</span>
 				</span>
-				<span v-if="page.note" class="list-pages__note">{{ page.note }}</span>
+				<span v-if="page.note" class="list-pages__note">{{
+					page.note
+				}}</span>
 			</div>
 		</div>
 	</div>
@@ -68,31 +72,61 @@ export default {
 		 * @spec openspec/specs/marketing-lists/spec.md#requirement-the-preference-centre-shows-and-saves-a-subscribers-lists
 		 */
 		pages() {
-			const name = this.listName !== '' ? this.listName : t('pipelinq', 'this list')
+			const name =
+				this.listName !== '' ? this.listName : t('pipelinq', 'this list')
 			return [
 				{
 					id: 'check-mail',
 					heading: t('pipelinq', 'Check your mail'),
-					body: t('pipelinq', 'We have sent a confirmation mail to the address you entered. Click the link in it to complete your sign-up.'),
-					note: t('pipelinq', 'The same text whether the address was known or not; the page gives nothing away.'),
+					body: t(
+						'pipelinq',
+						'We have sent a confirmation mail to the address you entered. Click the link in it to complete your sign-up.',
+					),
+
+					note: t(
+						'pipelinq',
+						'The same text whether the address was known or not; the page gives nothing away.',
+					),
 				},
 				{
 					id: 'confirmed',
 					heading: t('pipelinq', 'Your sign-up is confirmed'),
-					body: t('pipelinq', 'From now on you receive {list}. You can unsubscribe through the link at the bottom of every message.', { list: name }),
+					body: t(
+						'pipelinq',
+						'From now on you receive {list}. You can unsubscribe through the link at the bottom of every message.',
+						{ list: name },
+					),
 				},
 				{
 					id: 'unsubscribe',
-					heading: t('pipelinq', 'Unsubscribe from {list}', { list: name }),
-					body: t('pipelinq', 'Do you no longer want to receive messages from this list?'),
-					buttons: [t('pipelinq', 'Yes, unsubscribe me'), t('pipelinq', 'No, stay subscribed')],
+					heading: t('pipelinq', 'Unsubscribe from {list}', {
+						list: name,
+					}),
+
+					body: t(
+						'pipelinq',
+						'Do you no longer want to receive messages from this list?',
+					),
+
+					buttons: [
+						t('pipelinq', 'Yes, unsubscribe me'),
+						t('pipelinq', 'No, stay subscribed'),
+					],
+
 					note: t('pipelinq', 'One click; no signing in.'),
 				},
 				{
 					id: 'expired',
 					heading: t('pipelinq', 'This link no longer works'),
-					body: t('pipelinq', 'The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.'),
-					note: t('pipelinq', 'Names no list and no address; the public pages give nothing away.'),
+					body: t(
+						'pipelinq',
+						'The link has expired or is not valid. Ask for a new one through the sign-up form, or use the link from a more recent message.',
+					),
+
+					note: t(
+						'pipelinq',
+						'Names no list and no address; the public pages give nothing away.',
+					),
 				},
 			]
 		},

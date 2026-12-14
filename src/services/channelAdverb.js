@@ -19,27 +19,27 @@ import { translate as t } from '@nextcloud/l10n'
  */
 export function channelAdverb(channel) {
 	switch (String(channel || '').toLowerCase()) {
-	case 'phone':
-	case 'telefoon':
-		return t('pipelinq', 'by phone')
-	case 'email':
-	case 'e-mail':
-		return t('pipelinq', 'by e-mail')
-	case 'web':
-	case 'web-form':
-	case 'website':
-		return t('pipelinq', 'via the website')
-	case 'portal':
-		return t('pipelinq', 'online')
-	case 'balie':
-	case 'counter':
-	case 'visit':
-		return t('pipelinq', 'at the counter')
-	case 'brief':
-	case 'letter':
-	case 'post':
-		return t('pipelinq', 'by letter')
-	default:
-		return ''
+		case 'phone':
+		case 'telefoon':
+			return t('pipelinq', 'by phone')
+		case 'email':
+		case 'e-mail':
+			return t('pipelinq', 'by e-mail')
+		case 'web':
+		case 'web-form':
+		case 'website':
+			return t('pipelinq', 'via the website')
+		case 'portal':
+			return t('pipelinq', 'online')
+		case 'balie':
+		case 'counter':
+		case 'visit':
+			return t('pipelinq', 'at the counter')
+		case 'brief':
+		case 'letter':
+		case 'post':
+			return t('pipelinq', 'by letter')
+		default:
+			return ''
 	}
 }

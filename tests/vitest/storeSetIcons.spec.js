@@ -15,14 +15,28 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const icons = fs.readFileSync(path.join(ROOT, 'src', 'icons.js'), 'utf8')
-const set = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'Settings', 'example-sets', 'zuiddrecht.d', '73-store.json'), 'utf8'))
+const set = JSON.parse(
+	fs.readFileSync(
+		path.join(
+			ROOT,
+			'lib',
+			'Settings',
+			'example-sets',
+			'zuiddrecht.d',
+			'73-store.json',
+		),
+		'utf8',
+	),
+)
 const items = set.objects.filter((o) => o.schema === 'commercial-template')
 
 describe('store set icons resolve', () => {
 	it('names a registered icon on every store item', () => {
 		expect(items.length).toBeGreaterThan(5)
 		for (const item of items) {
-			expect(icons, `${item.key}: ${item.data.icon}`).toContain(`\n\t${item.data.icon},\n`)
+			expect(icons, `${item.key}: ${item.data.icon}`).toContain(
+				`\n\t${item.data.icon},\n`,
+			)
 		}
 	})
 

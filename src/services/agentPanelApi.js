@@ -13,7 +13,10 @@ import { generateUrl } from '@nextcloud/router'
  */
 export async function agentPanel(callId = null) {
 	const params = callId ? { callId } : {}
-	const { data } = await axios.get(generateUrl('/apps/pipelinq/api/kcc/agent-panel'), { params })
+	const { data } = await axios.get(
+		generateUrl('/apps/pipelinq/api/kcc/agent-panel'),
+		{ params },
+	)
 	return data
 }
 
@@ -36,7 +39,9 @@ export function panelItems(call) {
 	}
 	const items = []
 	for (const match of Array.isArray(call.inPipelinq) ? call.inPipelinq : []) {
-		for (const ticket of Array.isArray(match.openTickets) ? match.openTickets : []) {
+		for (const ticket of Array.isArray(match.openTickets)
+			? match.openTickets
+			: []) {
 			if (!ticket || !ticket.id) {
 				continue
 			}
@@ -90,7 +95,12 @@ export function panelItems(call) {
  * @spec openspec/specs/kcc-agent-panel/spec.md#requirement-the-panel-shows-the-caller-and-their-open-items
  */
 export function elsewhereUrl(match) {
-	if (match && typeof match.url === 'string' && /^\/[^/\\]/.test(match.url) && !/[\s{}]/.test(match.url)) {
+	if (
+		match
+		&& typeof match.url === 'string'
+		&& /^\/[^/\\]/.test(match.url)
+		&& !/[\s{}]/.test(match.url)
+	) {
 		return generateUrl(match.url)
 	}
 	if (!match || !match.register || !match.schema || !match.id) {
@@ -120,9 +130,19 @@ export function callerOf(call) {
 	}
 	const matches = Array.isArray(call.inPipelinq) ? call.inPipelinq : []
 	const only = matches.length === 1 ? matches[0] : null
-	const to = only ? { name: only.type === 'contact' ? 'ContactDetail' : 'ClientDetail', params: { id: only.id } } : null
+	const to = only
+		? {
+				name: only.type === 'contact' ? 'ContactDetail' : 'ClientDetail',
+				params: { id: only.id },
+			}
+		: null
 	if (call.callerName) {
-		return { name: call.callerName, type: only ? only.type : '', to, several: false }
+		return {
+			name: call.callerName,
+			type: only ? only.type : '',
+			to,
+			several: false,
+		}
 	}
 	if (only && only.name) {
 		return { name: only.name, type: only.type, to, several: false }

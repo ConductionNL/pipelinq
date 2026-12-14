@@ -14,17 +14,34 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnChartWidget: { name: 'CnChartWidget', props: ['type', 'title', 'categories', 'labels', 'series'], render: () => h('div', { class: 'chart' }) },
+	CnChartWidget: {
+		name: 'CnChartWidget',
+		props: ['type', 'title', 'categories', 'labels', 'series'],
+		render: () => h('div', { class: 'chart' }),
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name', 'description'], render() { return h('div', { class: 'empty' }, this.name) } },
-	NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], emits: ['update:modelValue'], render: () => h('div', { class: 'select' }) },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name', 'description'],
+		render() {
+			return h('div', { class: 'empty' }, this.name)
+		},
+	},
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'options'],
+		emits: ['update:modelValue'],
+		render: () => h('div', { class: 'select' }),
+	},
 }))
 
 globalThis.t = (_app, text) => text
 
-const { default: PipelineFunnelWidget } = await import('../../src/views/rapportage/PipelineFunnelWidget.vue')
-const { default: LeadAgingWidget } = await import('../../src/views/rapportage/LeadAgingWidget.vue')
+const { default: PipelineFunnelWidget } =
+	await import('../../src/views/rapportage/PipelineFunnelWidget.vue')
+const { default: LeadAgingWidget } =
+	await import('../../src/views/rapportage/LeadAgingWidget.vue')
 
 const options = { global: { mocks: { t: globalThis.t } } }
 
@@ -51,16 +68,27 @@ describe('the pipeline funnel widget', () => {
 		])
 	})
 
-	it.each([[[]], [null], [{ stage: 'not a list' }]])('shows the empty state for %j', (data) => {
-		const wrapper = mount(PipelineFunnelWidget, { ...options, props: { data } })
+	it.each([[[]], [null], [{ stage: 'not a list' }]])(
+		'shows the empty state for %j',
+		(data) => {
+			const wrapper = mount(PipelineFunnelWidget, {
+				...options,
+				props: { data },
+			})
 
-		expect(wrapper.find('.empty').text()).toBe('No pipeline data')
-		expect(wrapper.findComponent({ name: 'CnChartWidget' }).exists()).toBe(false)
-	})
+			expect(wrapper.find('.empty').text()).toBe('No pipeline data')
+			expect(wrapper.findComponent({ name: 'CnChartWidget' }).exists()).toBe(
+				false,
+			)
+		},
+	)
 
-	it('reports the picked pipeline\'s value, and null once the pick is cleared', async () => {
+	it("reports the picked pipeline's value, and null once the pick is cleared", async () => {
 		const pipelines = [{ label: 'Sales', value: 'p-sales' }]
-		const wrapper = mount(PipelineFunnelWidget, { ...options, props: { pipelineOptions: pipelines } })
+		const wrapper = mount(PipelineFunnelWidget, {
+			...options,
+			props: { pipelineOptions: pipelines },
+		})
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 
 		expect(select.props('options')).toEqual(pipelines)
@@ -98,7 +126,9 @@ describe('the lead aging widget', () => {
 	it('shows the empty state when no bucket holds a lead', () => {
 		const wrapper = mount(LeadAgingWidget, {
 			...options,
-			props: { data: [{ bucket: '0-30 days', count: 0 }, { bucket: '60+ days' }] },
+			props: {
+				data: [{ bucket: '0-30 days', count: 0 }, { bucket: '60+ days' }],
+			},
 		})
 
 		expect(wrapper.find('.empty').text()).toBe('No aging data')

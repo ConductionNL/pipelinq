@@ -20,7 +20,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute, openIndexSearch } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+	openIndexSearch,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -41,9 +46,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -58,12 +69,22 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param value The value.
  * @return The matching objects.
  */
-async function find(schema: string, field: string, value: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/${schema}`, { params: { [field]: value, _limit: '10' } })
+async function find(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<Array<Record<string, unknown>>> {
+	const response = await api.get(`${OR}/${schema}`, {
+		params: { [field]: value, _limit: '10' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = (((await response.json()).results ?? []) as Array<Record<string, unknown>>).filter((row) => row[field] === value)
+	const rows = (
+		((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	).filter((row) => row[field] === value)
 	for (const row of rows) {
-		const id = String(row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id)
+		const id = String(
+			row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id,
+		)
 		if (!made.some((entry) => entry.id === id)) {
 			made.push({ schema, id })
 		}
@@ -86,7 +107,11 @@ test.describe('clients and contact persons made and found through the pages', ()
 	test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -96,15 +121,22 @@ test.describe('clients and contact persons made and found through the pages', ()
 		await api.dispose()
 	})
 
-	test('a person client saved with only a name is stored as a person and shows in the client list', async ({ page }) => {
+	test('a person client saved with only a name is stored as a person and shows in the client list', async ({
+		page,
+	}) => {
 		const name = `${RUN} Jan de Vries`
 		await gotoAppRoute(page, '/clients')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		await page.getByRole('button', { name: 'Add Client', exact: true }).click()
-		const dialog = page.getByTestId('client-form').locator('xpath=ancestor-or-self::*[@role="dialog"]').first()
+		const dialog = page
+			.getByTestId('client-form')
+			.locator('xpath=ancestor-or-self::*[@role="dialog"]')
+			.first()
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await dialog.getByRole('radio', { name: 'Person', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Person', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(name)
 		await dialog.getByTestId('client-form-save').click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
@@ -115,39 +147,72 @@ test.describe('clients and contact persons made and found through the pages', ()
 		expect(client.name).toBe(name)
 
 		// Saving opens the new client's page, which names it and its kind.
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.locator('#content-vue')).toContainText(name)
 
 		// The client is in the list straight away.
 		await gotoAppRoute(page, '/clients')
 		await search(page, name)
-		const row = page.locator('#content-vue table tbody tr').filter({ hasText: name })
+		const row = page
+			.locator('#content-vue table tbody tr')
+			.filter({ hasText: name })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText('Person')
 	})
 
-	test('the contact list shows each contact with name, role, client and email and leaves out contacts the search does not match', async ({ page }) => {
+	test('the contact list shows each contact with name, role, client and email and leaves out contacts the search does not match', async ({
+		page,
+	}) => {
 		const clientName = `${RUN} Acme Contacts B.V.`
-		const clientId = await create('client', { name: clientName, type: 'organization', contactsUid: `e2e-ccl-${RUN}-list` })
-		await create('contact', { name: `${RUN} Petra Jansen`, role: 'Inkoper', email: `petra.${RUN}@acme.example`, client: clientId, contactsUid: `e2e-ccl-${RUN}-pj` })
-		await create('contact', { name: `${RUN} Mark de Groot`, role: 'Directeur', email: `mark.${RUN}@other.example`, contactsUid: `e2e-ccl-${RUN}-mg` })
+		const clientId = await create('client', {
+			name: clientName,
+			type: 'organization',
+			contactsUid: `e2e-ccl-${RUN}-list`,
+		})
+		await create('contact', {
+			name: `${RUN} Petra Jansen`,
+			role: 'Inkoper',
+			email: `petra.${RUN}@acme.example`,
+			client: clientId,
+			contactsUid: `e2e-ccl-${RUN}-pj`,
+		})
+		await create('contact', {
+			name: `${RUN} Mark de Groot`,
+			role: 'Directeur',
+			email: `mark.${RUN}@other.example`,
+			contactsUid: `e2e-ccl-${RUN}-mg`,
+		})
 
 		await gotoAppRoute(page, '/contacts')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		await search(page, `${RUN} Petra`)
-		const row = page.locator('#content-vue table tbody tr').filter({ hasText: `${RUN} Petra Jansen` })
+		const row = page
+			.locator('#content-vue table tbody tr')
+			.filter({ hasText: `${RUN} Petra Jansen` })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText('Inkoper')
 		await expect(row).toContainText(`petra.${RUN}@acme.example`)
 		await expect(row).toContainText(clientName)
 		// The search leaves the other contact out.
-		await expect(page.locator('#content-vue table tbody tr').filter({ hasText: `${RUN} Mark de Groot` })).toHaveCount(0)
+		await expect(
+			page
+				.locator('#content-vue table tbody tr')
+				.filter({ hasText: `${RUN} Mark de Groot` }),
+		).toHaveCount(0)
 	})
 
-	test('a contact person added for an organisation is stored with that client and shows on its page', async ({ page }) => {
+	test('a contact person added for an organisation is stored with that client and shows on its page', async ({
+		page,
+	}) => {
 		const clientName = `${RUN} Gemeente Utrecht Contacten`
-		const clientId = await create('client', { name: clientName, type: 'organization', contactsUid: `e2e-ccl-${RUN}-utr` })
+		const clientId = await create('client', {
+			name: clientName,
+			type: 'organization',
+			contactsUid: `e2e-ccl-${RUN}-utr`,
+		})
 		const person = `${RUN} Jan Jansen`
 
 		await gotoAppRoute(page, '/contacts')
@@ -155,7 +220,9 @@ test.describe('clients and contact persons made and found through the pages', ()
 		await dismissSupportDialog(page)
 		await page.getByRole('button', { name: 'Add Contact' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Create Contact' })
-		await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 		await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(person)
 		const picker = dialog.getByRole('combobox', { name: /^Client/ })
 		await picker.click()
@@ -172,11 +239,17 @@ test.describe('clients and contact persons made and found through the pages', ()
 		expect(contact, 'the contact was created').toBeTruthy()
 		expect(contact.role).toBe('Projectleider')
 		// The stored contact (read by its id, not from the list) points at the client.
-		const stored = await (await api.get(`${OR}/contact/${String(contact.id)}`)).json()
+		const stored = await (
+			await api.get(`${OR}/contact/${String(contact.id)}`)
+		).json()
 		expect(String(stored.client)).toContain(clientId)
 
 		await gotoAppRoute(page, `/clients/${clientId}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
-		await expect(page.locator('#content-vue')).toContainText(person, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
+		await expect(page.locator('#content-vue')).toContainText(person, {
+			timeout: 30_000,
+		})
 	})
 })

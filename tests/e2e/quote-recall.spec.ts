@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -29,7 +33,8 @@ const ADMIN = {
 	password: process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin',
 }
 const HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
-const LOCKED = 'This quote is sent and cannot be edited. Create a new version to make changes.'
+const LOCKED =
+	'This quote is sent and cannot be edited. Create a new version to make changes.'
 
 let api: APIRequestContext
 const made: Array<{ schema: string; id: string }> = []
@@ -41,7 +46,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -51,9 +58,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -79,8 +92,14 @@ async function createLead(title: string): Promise<string> {
  * @param action The transition, e.g. send.
  */
 async function transition(id: string, action: string): Promise<void> {
-	const response = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, { data: { action } })
-	expect(response.ok(), `${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(
+		`/index.php/apps/openregister/api/objects/${id}/transition`,
+		{ data: { action } },
+	)
+	expect(
+		response.ok(),
+		`${action} on the quote: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 }
 
 /**
@@ -107,7 +126,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -120,11 +141,22 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 async function quoteWithLine(title: string): Promise<string> {
 	const leadId = await createLead(`E2E-QRECALL-${title}`)
 	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21 })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		return Number((await response.json()).lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				return Number((await response.json()).lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	return id
 }
 
@@ -139,7 +171,12 @@ async function chooseFromMore(page: Page, item: string): Promise<void> {
 	await page.getByRole('menuitem', { name: item, exact: true }).click()
 	const dialog = page.getByRole('dialog').last()
 	if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await dialog.getByRole('button', { name: new RegExp(`^(${item}|Confirm|OK|Yes|Continue)$`) }).last().click()
+		await dialog
+			.getByRole('button', {
+				name: new RegExp(`^(${item}|Confirm|OK|Yes|Continue)$`),
+			})
+			.last()
+			.click()
 	}
 }
 
@@ -151,14 +188,28 @@ async function chooseFromMore(page: Page, item: string): Promise<void> {
  * @param label The status as the page names it.
  */
 async function expectStatus(main: Locator, label: string): Promise<void> {
-	await expect(main.locator('.cn-detail-page__header, header, [class*="header"]').getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		main
+			.locator('.cn-detail-page__header, header, [class*="header"]')
+			.getByText(label, { exact: true })
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	const status = main.getByRole('list', { name: 'Quote status' })
-	await expect(status.getByRole('listitem').filter({ hasText: label }).filter({ hasText: 'you are here' })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		status
+			.getByRole('listitem')
+			.filter({ hasText: label })
+			.filter({ hasText: 'you are here' }),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 test.describe('recalling a sent quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -168,11 +219,15 @@ test.describe('recalling a sent quote', () => {
 		await api.dispose()
 	})
 
-	test('"Take back to edit" makes a sent quote a draft again, clears its dates and opens its lines', async ({ page }) => {
+	test('"Take back to edit" makes a sent quote a draft again, clears its dates and opens its lines', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await quoteWithLine(`E2E recall ${RUN}`)
 		await transition(id, 'send')
-		const dated = await api.patch(`${OR}/salesQuote/${id}`, { data: { sentAt: '2026-12-01', expiresAt: '2026-12-31' } })
+		const dated = await api.patch(`${OR}/salesQuote/${id}`, {
+			data: { sentAt: '2026-12-01', expiresAt: '2026-12-31' },
+		})
 		expect(dated.ok(), `dating the sent quote: ${dated.status()}`).toBeTruthy()
 
 		let main = await openQuote(page, id)
@@ -184,14 +239,20 @@ test.describe('recalling a sent quote', () => {
 		main = await openQuote(page, id)
 		await expectStatus(main, 'Draft')
 		// The dates are gone: the page reads "not sent yet" and the stored quote holds neither.
-		await expect(page.getByText('not sent yet', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText('not sent yet', { exact: false }).first(),
+		).toBeVisible({ timeout: 30_000 })
 		const response = await api.get(`${OR}/salesQuote/${id}`)
 		const quote = await response.json()
 		expect(quote.sentAt ?? null).toBeNull()
 		expect(quote.expiresAt ?? null).toBeNull()
 		// The lines take additions again, and the quote can be sent again.
 		await expect(main.getByText(LOCKED)).toHaveCount(0)
-		await expect(main.getByRole('button', { name: 'Add own line' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Send to client' })).toBeVisible()
+		await expect(
+			main.getByRole('button', { name: 'Add own line' }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Send to client' }),
+		).toBeVisible()
 	})
 })
