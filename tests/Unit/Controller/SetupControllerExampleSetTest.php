@@ -41,7 +41,7 @@ class SetupControllerExampleSetTest extends TestCase {
 		]);
 		$this->sets = $this->createMock(ExampleSetLoaderInterface::class);
 		$this->sets->method('listChoices')->willReturn([
-			['id' => 'kvk', 'label' => 'Example set: Kvk', 'description' => '', 'objectCount' => 84, 'icon' => 'DatabaseOutline'],
+			['id' => 'kvk', 'label' => 'Kvk', 'description' => '', 'objectCount' => 84, 'icon' => 'DatabaseOutline'],
 		]);
 		$this->sets->method('isKnown')->willReturnCallback(static fn (string $set): bool => $set === 'kvk');
 	}

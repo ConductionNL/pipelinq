@@ -104,14 +104,13 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 			$count     = $this->countObjects(objects: ($fragment['objects'] ?? []));
 			$choices[] = [
 				'id'          => $set,
-				'label'       => 'Example set: ' . ucfirst($set),
-				'description' => sprintf(
-					'Loads the example set "%s" through OpenRegister: %d example record(s) in Pipelinq, '
-					. 'plus what other enabled apps ship for this set. '
-					. 'One invalid value refuses the whole set, and nothing is written then.',
-					$set,
-					$count
-				),
+				// The set's own name: a proper name, the same in every language.
+				'label'       => ucfirst($set),
+				// 🔴 NO INTERPOLATION. The wizard looks a card's description up
+				// in the app's translations literally; the count travels as
+				// `objectCount`, which the card renders as a stat.
+				'description' => 'An example set loaded through OpenRegister, with what other enabled apps ship for it. '
+					. 'Nothing is written when one value is refused.',
 				'objectCount' => $count,
 				'icon'        => 'DatabaseOutline',
 			];
