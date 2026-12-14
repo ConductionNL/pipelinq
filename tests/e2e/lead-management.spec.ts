@@ -904,6 +904,43 @@ test.describe('lead management', () => {
 		await expect.poll(async () => (await readLead(id))!.status, { timeout: 20_000 }).toBe('won')
 		expect((await readLead(id))!.stage).toBe(stageName(won))
 	})
+
+	/*
+	 * @e2e lead-management::19-sort-leads-by-priority
+	 * @e2e lead-management::44-priority-sort-order
+	 */
+	test('sorting on priority ranks urgent above high above normal above low', async ({ page }) => {
+		await seedLead({ title: 'rank low', priority: 'low' })
+		await seedLead({ title: 'rank urgent', priority: 'urgent' })
+		await seedLead({ title: 'rank normal', priority: 'normal' })
+		await seedLead({ title: 'rank high', priority: 'high' })
+		await openLeadList(page, `${RUN} rank`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(4, { timeout: 20_000 })
+
+		const header = page.getByRole('columnheader', { name: /Priority/ }).getByTestId('cn-table-header-sort')
+		const order = async () => (await page.getByTestId('cn-object-row').allInnerTexts())
+			.map((t) => (t.match(/rank (low|urgent|normal|high)/) ?? [])[1])
+		// Descending is the ranked order, not the alphabetical one (high, low, normal, urgent).
+		await sortUntil(header, order, ['urgent', 'high', 'normal', 'low'])
+	})
+
+	/*
+	 * @e2e lead-management::41-overdue-lead-indicator
+	 */
+	test('an open lead past its close date is marked late on the list, one in the future is not', async ({ page }) => {
+		await seedLead({ title: 'late deal', expectedCloseDate: '2020-01-15' })
+		await seedLead({ title: 'later deal', expectedCloseDate: '2099-01-15' })
+		await openLeadList(page, `${RUN} late`)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(2, { timeout: 20_000 })
+
+		const late = row(page, `${RUN} late deal`)
+		await expect(late).toContainText('late', { timeout: 20_000 })
+		await expect(late.locator('.lead-close-cell--overdue')).toHaveCount(1)
+		await expect(late).toHaveClass(/lead-overdue/)
+		const later = row(page, `${RUN} later deal`)
+		await expect(later.locator('.lead-close-cell--overdue')).toHaveCount(0)
+		await expect(later).not.toHaveClass(/lead-overdue/)
+	})
 })
 
 test.describe('forecast category on the lead page', () => {
