@@ -33,11 +33,10 @@ kept out of it. Each channel gets its own line.
 		<p v-else-if="error" class="survey-response-rate__error" role="alert">
 			{{ error }}
 		</p>
-		<div
-			v-else-if="!hasData"
-			role="note"
-			class="survey-response-rate__empty">
-			<strong class="survey-response-rate__empty-title">{{ t('pipelinq', 'No survey invitations yet') }}</strong>
+		<div v-else-if="!hasData" role="note" class="survey-response-rate__empty">
+			<strong class="survey-response-rate__empty-title">{{
+				t('pipelinq', 'No survey invitations yet')
+			}}</strong>
 			<span class="survey-response-rate__empty-text">{{
 				t(
 					'pipelinq',

@@ -73,169 +73,208 @@
 					@refresh="refresh" />
 			</template>
 			<CnTab :title="t('pipelinq', 'Overview')">
-		<div class="service-detail__stack">
-			<CnDetailCard :title="t('pipelinq', 'Service details')">
-				<div class="info-grid">
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Name') }}</label>
-						<span>{{ serviceData.name || '-' }}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Status') }}</label>
-						<CnStatusBadge
-							:label="statusLabel(serviceData.status)"
-							:colorMap="{ active: 'success' }"
-							:colorKey="serviceData.status" />
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Duration') }}</label>
-						<span>{{
-							formatDuration(serviceData.durationMinutes)
-						}}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Price') }}</label>
-						<span>{{
-							formatCurrency(serviceData.price, serviceData.currency)
-						}}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Buffer before / after') }}</label>
-						<span>{{ t('pipelinq', '{before} min / {after} min', { before: serviceData.bufferBeforeMinutes || 0, after: serviceData.bufferAfterMinutes || 0 }) }}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Online to book') }}</label>
-						<span>{{
-							serviceData.bookableOnline
-								? t('pipelinq', 'Yes')
-								: t('pipelinq', 'No')
-						}}</span>
-					</div>
-				</div>
-				<div
-					v-if="serviceData.description"
-					class="info-field info-field--full">
-					<label>{{ t('pipelinq', 'Description') }}</label>
-					<p>{{ serviceData.description }}</p>
-				</div>
-			</CnDetailCard>
-			<CnDetailCard :title="t('pipelinq', 'Rules')">
-				<div class="info-grid">
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Deposit required') }}</label>
-						<span>{{
-							serviceData.requiresDeposit
-								? t('pipelinq', 'Yes')
-								: t('pipelinq', 'No')
-						}}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Amount of deposit') }}</label>
-						<span>{{
-							serviceData.depositAmount
-								? formatCurrency(
-										serviceData.depositAmount,
+				<div class="service-detail__stack">
+					<CnDetailCard :title="t('pipelinq', 'Service details')">
+						<div class="info-grid">
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Name') }}</label>
+								<span>{{ serviceData.name || '-' }}</span>
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Status') }}</label>
+								<CnStatusBadge
+									:label="statusLabel(serviceData.status)"
+									:colorMap="{ active: 'success' }"
+									:colorKey="serviceData.status" />
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Duration') }}</label>
+								<span>{{
+									formatDuration(serviceData.durationMinutes)
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Price') }}</label>
+								<span>{{
+									formatCurrency(
+										serviceData.price,
 										serviceData.currency,
 									)
-								: t('pipelinq', 'not set')
-						}}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'No-show fee') }}</label>
-						<span>{{
-							formatCurrency(
-								serviceData.noShowFee,
-								serviceData.currency,
-							)
-						}}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Cancellation policy') }}</label>
-						<span>{{ cancellationPolicyLabel }}</span>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Cancellation term') }}</label>
-						<span
-							>{{ serviceData.cancellationHoursBefore || 0 }}
-							{{ t('pipelinq', 'hours') }}</span
-						>
-					</div>
-					<div class="info-field">
-						<label>{{ t('pipelinq', 'Skills required') }}</label>
-						<span>{{ requiredSkillsLabel }}</span>
-					</div>
-				</div>
-			</CnDetailCard>
-		</div>
-
-		<CnDetailCard
-			:title="t('pipelinq', 'Built in steps')"
-			data-testid="service-composition">
-			<template #actions>
-				<template v-if="editingSteps">
-					<NcButton :disabled="savingSteps" @click="cancelEditSteps">
-						{{ t('pipelinq', 'Cancel') }}
-					</NcButton>
-					<NcButton
-						variant="primary"
-						:disabled="savingSteps"
-						@click="saveSteps">
-						{{ t('pipelinq', 'Save steps') }}
-					</NcButton>
-				</template>
-				<NcButton v-else class="cn-button--tonal" @click="startEditSteps">
-					<template #icon>
-						<PencilOutline :size="16" />
-					</template>
-					{{ t('pipelinq', 'Edit steps') }}
-				</NcButton>
-			</template>
-			<ServiceStepsEditor
-				v-if="editingSteps"
-				v-model="draftSteps"
-				:durationMinutes="serviceData.durationMinutes"
-				@catalogue="rememberProductNames" />
-			<div v-else-if="!steps.length" class="section-empty">
-				<p>{{ t('pipelinq', 'This service has one step.') }}</p>
-			</div>
-			<div v-else class="viewTableContainer">
-				<table class="viewTable">
-					<thead>
-						<tr>
-							<th scope="col">{{ t('pipelinq', '#') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Product') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Quantity') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Duration') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Resource type') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Skill') }}</th>
-							<th scope="col">{{ t('pipelinq', 'Allow gap') }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr v-for="(step, idx) in steps" :key="idx">
-							<td>{{ idx + 1 }}</td>
-							<td>{{ productName(step.productId) }}</td>
-							<td>{{ stepAmount(step) || '-' }}</td>
-							<td>{{ step.durationMinutes }} min</td>
-							<td>
-								{{ resourceTypeLabel(step.resourceType) || '-' }}
-							</td>
-							<td>{{ step.skillRequired || '-' }}</td>
-							<td>
-								{{
-									step.allowGap
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{
+									t('pipelinq', 'Buffer before / after')
+								}}</label>
+								<span>{{
+									t('pipelinq', '{before} min / {after} min', {
+										before: serviceData.bufferBeforeMinutes || 0,
+										after: serviceData.bufferAfterMinutes || 0,
+									})
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Online to book') }}</label>
+								<span>{{
+									serviceData.bookableOnline
 										? t('pipelinq', 'Yes')
 										: t('pipelinq', 'No')
-								}}
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</CnDetailCard>
+								}}</span>
+							</div>
+						</div>
+						<div
+							v-if="serviceData.description"
+							class="info-field info-field--full">
+							<label>{{ t('pipelinq', 'Description') }}</label>
+							<p>{{ serviceData.description }}</p>
+						</div>
+					</CnDetailCard>
+					<CnDetailCard :title="t('pipelinq', 'Rules')">
+						<div class="info-grid">
+							<div class="info-field">
+								<label>{{
+									t('pipelinq', 'Deposit required')
+								}}</label>
+								<span>{{
+									serviceData.requiresDeposit
+										? t('pipelinq', 'Yes')
+										: t('pipelinq', 'No')
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{
+									t('pipelinq', 'Amount of deposit')
+								}}</label>
+								<span>{{
+									serviceData.depositAmount
+										? formatCurrency(
+												serviceData.depositAmount,
+												serviceData.currency,
+											)
+										: t('pipelinq', 'not set')
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'No-show fee') }}</label>
+								<span>{{
+									formatCurrency(
+										serviceData.noShowFee,
+										serviceData.currency,
+									)
+								}}</span>
+							</div>
+							<div class="info-field">
+								<label>{{
+									t('pipelinq', 'Cancellation policy')
+								}}</label>
+								<span>{{ cancellationPolicyLabel }}</span>
+							</div>
+							<div class="info-field">
+								<label>{{
+									t('pipelinq', 'Cancellation term')
+								}}</label>
+								<span
+									>{{ serviceData.cancellationHoursBefore || 0 }}
+									{{ t('pipelinq', 'hours') }}</span
+								>
+							</div>
+							<div class="info-field">
+								<label>{{ t('pipelinq', 'Skills required') }}</label>
+								<span>{{ requiredSkillsLabel }}</span>
+							</div>
+						</div>
+					</CnDetailCard>
+				</div>
+
+				<CnDetailCard
+					:title="t('pipelinq', 'Built in steps')"
+					data-testid="service-composition">
+					<template #actions>
+						<template v-if="editingSteps">
+							<NcButton
+								:disabled="savingSteps"
+								@click="cancelEditSteps">
+								{{ t('pipelinq', 'Cancel') }}
+							</NcButton>
+							<NcButton
+								variant="primary"
+								:disabled="savingSteps"
+								@click="saveSteps">
+								{{ t('pipelinq', 'Save steps') }}
+							</NcButton>
+						</template>
+						<NcButton
+							v-else
+							class="cn-button--tonal"
+							@click="startEditSteps">
+							<template #icon>
+								<PencilOutline :size="16" />
+							</template>
+							{{ t('pipelinq', 'Edit steps') }}
+						</NcButton>
+					</template>
+					<ServiceStepsEditor
+						v-if="editingSteps"
+						v-model="draftSteps"
+						:durationMinutes="serviceData.durationMinutes"
+						@catalogue="rememberProductNames" />
+					<div v-else-if="!steps.length" class="section-empty">
+						<p>{{ t('pipelinq', 'This service has one step.') }}</p>
+					</div>
+					<div v-else class="viewTableContainer">
+						<table class="viewTable">
+							<thead>
+								<tr>
+									<th scope="col">{{ t('pipelinq', '#') }}</th>
+									<th scope="col">
+										{{ t('pipelinq', 'Product') }}
+									</th>
+									<th scope="col">
+										{{ t('pipelinq', 'Quantity') }}
+									</th>
+									<th scope="col">
+										{{ t('pipelinq', 'Duration') }}
+									</th>
+									<th scope="col">
+										{{ t('pipelinq', 'Resource type') }}
+									</th>
+									<th scope="col">{{ t('pipelinq', 'Skill') }}</th>
+									<th scope="col">
+										{{ t('pipelinq', 'Allow gap') }}
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(step, idx) in steps" :key="idx">
+									<td>{{ idx + 1 }}</td>
+									<td>{{ productName(step.productId) }}</td>
+									<td>{{ stepAmount(step) || '-' }}</td>
+									<td>{{ step.durationMinutes }} min</td>
+									<td>
+										{{
+											resourceTypeLabel(step.resourceType)
+											|| '-'
+										}}
+									</td>
+									<td>{{ step.skillRequired || '-' }}</td>
+									<td>
+										{{
+											step.allowGap
+												? t('pipelinq', 'Yes')
+												: t('pipelinq', 'No')
+										}}
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</CnDetailCard>
 			</CnTab>
 			<CnTab :title="t('pipelinq', 'History')" lazy>
-				<CnAuditTrailCard register="pipelinq" schema="appointmentService" :objectId="serviceId" />
+				<CnAuditTrailCard
+					register="pipelinq"
+					schema="appointmentService"
+					:objectId="serviceId" />
 			</CnTab>
 		</CnTabs>
 
@@ -316,7 +355,12 @@ const SERVICE_BOARD_HEADER = Object.freeze({
 	headerMeta: '{durationMinutes|plural:minute:minutes} · {price|currency}',
 	// Board PqService: "20 minuten · € 81,40 · online te boeken". The unit rides on
 	// the token (plural), so a service without a price keeps "20 minuten".
-	headerMetaWhen: [{ when: { field: 'bookableOnline', value: true }, text: '{durationMinutes|plural:minute:minutes} · {price|currency} · online to book' }],
+	headerMetaWhen: [
+		{
+			when: { field: 'bookableOnline', value: true },
+			text: '{durationMinutes|plural:minute:minutes} · {price|currency} · online to book',
+		},
+	],
 })
 
 /**
@@ -381,8 +425,14 @@ const SERVICE_SIDE_COLUMN = Object.freeze([
 			},
 			presentation: 'rows',
 			title: '{name}',
-			meta: ['{type} · max {maxConcurrent} at a time', '{type} · {skills|values}', '{type}'],
-			valueLabels: { type: { staff: 'Staff', room: 'Room', equipment: 'Equipment' } },
+			meta: [
+				'{type} · max {maxConcurrent} at a time',
+				'{type} · {skills|values}',
+				'{type}',
+			],
+			valueLabels: {
+				type: { staff: 'Staff', room: 'Room', equipment: 'Equipment' },
+			},
 			rowRoute: 'ResourceDetail',
 			emptyText: 'No resource matches',
 		},

@@ -18,21 +18,55 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDialog',
 		emits: ['closing'],
 		render() {
-			return h('div', { class: 'cn-dialog' }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { class: 'cn-dialog' }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	},
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/vue', () => {
-	const tag = (name, cls) => ({ props: ['disabled', 'variant', 'modelValue', 'label'], emits: ['click', 'update:modelValue', 'trailingButtonClick'], render() { return h(name, { class: cls, disabled: this.disabled ? '' : undefined, onClick: () => this.$emit('click') }, [this.$slots.icon?.(), this.$slots.default?.()]) } })
-	return { NcButton: tag('button', 'nc-button'), NcLoadingIcon: tag('span', 'nc-loading'), NcTextField: tag('div', 'nc-text-field') }
+	const tag = (name, cls) => ({
+		props: ['disabled', 'variant', 'modelValue', 'label'],
+		emits: ['click', 'update:modelValue', 'trailingButtonClick'],
+		render() {
+			return h(
+				name,
+				{
+					class: cls,
+					disabled: this.disabled ? '' : undefined,
+					onClick: () => this.$emit('click'),
+				},
+				[this.$slots.icon?.(), this.$slots.default?.()],
+			)
+		},
+	})
+	return {
+		NcButton: tag('button', 'nc-button'),
+		NcLoadingIcon: tag('span', 'nc-loading'),
+		NcTextField: tag('div', 'nc-text-field'),
+	}
 })
 
-const { default: ContactImportDialog } = await import('../../src/dialogs/ContactImportDialog.vue')
+const { default: ContactImportDialog } =
+	await import('../../src/dialogs/ContactImportDialog.vue')
 
 const CARDS = [
-	{ uid: 'a', name: 'Anouk Verhoef', email: 'a@example.nl', phone: '0612', addressBookKey: 'ab-1', alreadyLinked: false },
-	{ uid: 'b', name: 'Anna de Vries', addressBookKey: 'ab-1', alreadyLinked: false },
+	{
+		uid: 'a',
+		name: 'Anouk Verhoef',
+		email: 'a@example.nl',
+		phone: '0612',
+		addressBookKey: 'ab-1',
+		alreadyLinked: false,
+	},
+	{
+		uid: 'b',
+		name: 'Anna de Vries',
+		addressBookKey: 'ab-1',
+		alreadyLinked: false,
+	},
 	{ uid: 'c', name: '', addressBookKey: 'ab-2', alreadyLinked: true },
 ]
 
@@ -49,7 +83,11 @@ let fetchMock
 
 beforeEach(() => {
 	vi.useFakeTimers()
-	fetchMock = vi.fn(async (url) => (url.includes('/search') ? response(true, { results: CARDS.map((card) => ({ ...card })) }) : response(true, { object: { id: 'new' } })))
+	fetchMock = vi.fn(async (url) =>
+		url.includes('/search')
+			? response(true, { results: CARDS.map((card) => ({ ...card })) })
+			: response(true, { object: { id: 'new' } }),
+	)
 	vi.stubGlobal('fetch', fetchMock)
 	vi.stubGlobal('OC', { requestToken: 'token-1' })
 })
@@ -67,7 +105,9 @@ afterEach(() => {
  * @return {Promise<void>}
  */
 async function search(wrapper, value) {
-	await wrapper.findComponent('.nc-text-field').vm.$emit('update:modelValue', value)
+	await wrapper
+		.findComponent('.nc-text-field')
+		.vm.$emit('update:modelValue', value)
 	vi.advanceTimersByTime(300)
 	await flushPromises()
 }
@@ -79,23 +119,46 @@ async function search(wrapper, value) {
  * @param {string} label The label.
  * @return {object} The button.
  */
-const actionButton = (wrapper, label) => wrapper.findAll('button.nc-button').find((b) => b.text().startsWith(label))
+function actionButton(wrapper, label) {
+	return wrapper
+		.findAll('button.nc-button')
+		.find((b) => b.text().startsWith(label))
+}
 
 describe('ContactImportDialog search', () => {
 	it('searches 300 ms after typing, encoded, and lists the cards with their meta line', async () => {
 		const wrapper = mount(ContactImportDialog)
 
-		await wrapper.findComponent('.nc-text-field').vm.$emit('update:modelValue', 'an co/1')
+		await wrapper
+			.findComponent('.nc-text-field')
+			.vm.$emit('update:modelValue', 'an co/1')
 		vi.advanceTimersByTime(299)
 		expect(fetchMock).not.toHaveBeenCalled()
 		vi.advanceTimersByTime(1)
 		await flushPromises()
 
-		expect(fetchMock.mock.calls[0]).toEqual(['/apps/pipelinq/api/contacts-sync/search?q=an%20co%2F1', { headers: { 'Content-Type': 'application/json', requesttoken: 'token-1', 'OCS-APIREQUEST': 'true' } }])
-		expect(wrapper.find('.import-dialog__count').text()).toBe('3 cards in your Nextcloud address books match "an co/1"')
-		expect(wrapper.findAll('.import-result__name').map((el) => el.text())).toEqual(['Anouk Verhoef', 'Anna de Vries', 'Unknown'])
-		expect(wrapper.findAll('.import-result__meta').map((el) => el.text())).toEqual(['a@example.nl · 0612', 'Unknown', 'Unknown'])
-		expect(wrapper.findAll('[data-testid="import-result-toggle"]')).toHaveLength(2)
+		expect(fetchMock.mock.calls[0]).toEqual([
+			'/apps/pipelinq/api/contacts-sync/search?q=an%20co%2F1',
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'token-1',
+					'OCS-APIREQUEST': 'true',
+				},
+			},
+		])
+		expect(wrapper.find('.import-dialog__count').text()).toBe(
+			'3 cards in your Nextcloud address books match "an co/1"',
+		)
+		expect(
+			wrapper.findAll('.import-result__name').map((el) => el.text()),
+		).toEqual(['Anouk Verhoef', 'Anna de Vries', 'Unknown'])
+		expect(
+			wrapper.findAll('.import-result__meta').map((el) => el.text()),
+		).toEqual(['a@example.nl · 0612', 'Unknown', 'Unknown'])
+		expect(wrapper.findAll('[data-testid="import-result-toggle"]')).toHaveLength(
+			2,
+		)
 		expect(wrapper.find('.import-result__linked').text()).toBe('Already linked')
 	})
 
@@ -109,7 +172,9 @@ describe('ContactImportDialog search', () => {
 		vi.advanceTimersByTime(300)
 		await flushPromises()
 
-		expect(fetchMock.mock.calls.map((call) => call[0])).toEqual(['/apps/pipelinq/api/contacts-sync/search?q=ann'])
+		expect(fetchMock.mock.calls.map((call) => call[0])).toEqual([
+			'/apps/pipelinq/api/contacts-sync/search?q=ann',
+		])
 	})
 
 	it('under two characters clears the results without searching', async () => {
@@ -145,7 +210,9 @@ describe('ContactImportDialog search', () => {
 		fetchMock.mockRejectedValueOnce(new Error('offline'))
 		await search(wrapper, 'anne')
 		expect(wrapper.findAll('.import-result')).toHaveLength(0)
-		expect(wrapper.find('.import-dialog__count').text()).toBe('No contacts found')
+		expect(wrapper.find('.import-dialog__count').text()).toBe(
+			'No contacts found',
+		)
 		expect(wrapper.find('.nc-loading').exists()).toBe(false)
 	})
 })
@@ -164,21 +231,34 @@ describe('ContactImportDialog import', () => {
 		await importAll().trigger('click')
 		await flushPromises()
 
-		const posts = fetchMock.mock.calls.filter((call) => call[0] === '/apps/pipelinq/api/contacts-sync/import')
-		expect(posts.map((call) => [call[1].method, JSON.parse(call[1].body)])).toEqual([
+		const posts = fetchMock.mock.calls.filter(
+			(call) => call[0] === '/apps/pipelinq/api/contacts-sync/import',
+		)
+		expect(
+			posts.map((call) => [call[1].method, JSON.parse(call[1].body)]),
+		).toEqual([
 			['POST', { uid: 'a', addressBookKey: 'ab-1', type: 'client' }],
 			['POST', { uid: 'b', addressBookKey: 'ab-1', type: 'client' }],
 		])
-		expect(wrapper.emitted('imported')).toEqual([[{ id: 'new' }], [{ id: 'new' }]])
+		expect(wrapper.emitted('imported')).toEqual([
+			[{ id: 'new' }],
+			[{ id: 'new' }],
+		])
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(wrapper.findAll('.import-result__linked')).toHaveLength(3)
 		expect(wrapper.vm.selected).toEqual([])
 	})
 
 	it('imports as contacts of a client, and a failed card stays unlinked', async () => {
-		const wrapper = mount(ContactImportDialog, { props: { importType: 'contact', clientId: 'client-9' } })
+		const wrapper = mount(ContactImportDialog, {
+			props: { importType: 'contact', clientId: 'client-9' },
+		})
 		await search(wrapper, 'an')
-		fetchMock.mockImplementation(async (url, init) => (JSON.parse(init.body).uid === 'a' ? response(false) : Promise.reject(new Error('offline'))))
+		fetchMock.mockImplementation(async (url, init) =>
+			JSON.parse(init.body).uid === 'a'
+				? response(false)
+				: Promise.reject(new Error('offline')),
+		)
 
 		const toggles = wrapper.findAll('[data-testid="import-result-toggle"]')
 		await toggles[0].trigger('click')
@@ -186,9 +266,23 @@ describe('ContactImportDialog import', () => {
 		await actionButton(wrapper, 'Import ').trigger('click')
 		await flushPromises()
 
-		expect(fetchMock.mock.calls.filter((call) => call[1].body).map((call) => JSON.parse(call[1].body))).toEqual([
-			{ uid: 'a', addressBookKey: 'ab-1', type: 'contact', clientId: 'client-9' },
-			{ uid: 'b', addressBookKey: 'ab-1', type: 'contact', clientId: 'client-9' },
+		expect(
+			fetchMock.mock.calls
+				.filter((call) => call[1].body)
+				.map((call) => JSON.parse(call[1].body)),
+		).toEqual([
+			{
+				uid: 'a',
+				addressBookKey: 'ab-1',
+				type: 'contact',
+				clientId: 'client-9',
+			},
+			{
+				uid: 'b',
+				addressBookKey: 'ab-1',
+				type: 'contact',
+				clientId: 'client-9',
+			},
 		])
 		expect(wrapper.emitted('imported')).toBeUndefined()
 		expect(wrapper.emitted('close')).toHaveLength(1)

@@ -25,7 +25,11 @@ import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -46,9 +50,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -90,7 +100,9 @@ async function openQuote(page: Page, id: string): Promise<void> {
 	await gotoAppRoute(page, `/quotes/${id}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	await expect(page.locator('main').getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator('main').getByRole('heading', { name: 'Lines' }),
+	).toBeVisible({ timeout: 60_000 })
 }
 
 /**
@@ -102,11 +114,37 @@ async function openQuote(page: Page, id: string): Promise<void> {
  * @param expiresAt The expiry date.
  * @return The quote id and number.
  */
-async function sentQuote(page: Page, pipeline: string, name: string, expiresAt: string): Promise<{ id: string; number: string }> {
-	const leadId = await create('lead', { title: `E2E-QEXP-${name}-${RUN}`, status: 'open', pipeline, assignee: ADMIN.username })
-	const id = await create('salesQuote', { title: `E2E expiry ${name} ${RUN}`, lead: leadId, assignee: ADMIN.username, vatRate: 21, expiresAt })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${name} ${RUN}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => Number((await quoteOf(id)).lineCount ?? 0), { timeout: 15_000 }).toBe(1)
+async function sentQuote(
+	page: Page,
+	pipeline: string,
+	name: string,
+	expiresAt: string,
+): Promise<{ id: string; number: string }> {
+	const leadId = await create('lead', {
+		title: `E2E-QEXP-${name}-${RUN}`,
+		status: 'open',
+		pipeline,
+		assignee: ADMIN.username,
+	})
+	const id = await create('salesQuote', {
+		title: `E2E expiry ${name} ${RUN}`,
+		lead: leadId,
+		assignee: ADMIN.username,
+		vatRate: 21,
+		expiresAt,
+	})
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${name} ${RUN}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(async () => Number((await quoteOf(id)).lineCount ?? 0), {
+			timeout: 15_000,
+		})
+		.toBe(1)
 	const number = String((await quoteOf(id)).number ?? '')
 	expect(number, 'the quote has a number').not.toBe('')
 
@@ -114,9 +152,16 @@ async function sentQuote(page: Page, pipeline: string, name: string, expiresAt: 
 	await page.getByRole('button', { name: 'Send to client' }).click()
 	const confirm = page.getByRole('dialog').last()
 	await expect(confirm).toBeVisible({ timeout: 15_000 })
-	await confirm.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ }).click()
-	await expect.poll(async () => (await quoteOf(id)).status, { timeout: 30_000 }).toBe('sent')
-	expect((await quoteOf(id)).expiresAt, 'sending keeps the chosen expiry date').toContain(expiresAt)
+	await confirm
+		.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ })
+		.click()
+	await expect
+		.poll(async () => (await quoteOf(id)).status, { timeout: 30_000 })
+		.toBe('sent')
+	expect(
+		(await quoteOf(id)).expiresAt,
+		'sending keeps the chosen expiry date',
+	).toContain(expiresAt)
 	return { id, number }
 }
 
@@ -127,18 +172,34 @@ async function sentQuote(page: Page, pipeline: string, name: string, expiresAt: 
  * @param text The notification's text.
  */
 async function expectNotification(page: Page, text: string): Promise<void> {
-	await expect.poll(async () => {
-		await page.reload()
-		await page.getByRole('button', { name: /Notifications/ }).first().click()
-		const found = await page.getByText(text, { exact: false }).first().isVisible({ timeout: 5_000 }).catch(() => false)
-		await page.keyboard.press('Escape')
-		return found
-	}, { timeout: 60_000, intervals: [2_000, 5_000] }).toBe(true)
+	await expect
+		.poll(
+			async () => {
+				await page.reload()
+				await page
+					.getByRole('button', { name: /Notifications/ })
+					.first()
+					.click()
+				const found = await page
+					.getByText(text, { exact: false })
+					.first()
+					.isVisible({ timeout: 5_000 })
+					.catch(() => false)
+				await page.keyboard.press('Escape')
+				return found
+			},
+			{ timeout: 60_000, intervals: [2_000, 5_000] },
+		)
+		.toBe(true)
 }
 
 test.describe('quote expiry', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -148,9 +209,13 @@ test.describe('quote expiry', () => {
 		await api.dispose()
 	})
 
-	test('an overdue sent quote expires and a quote about to expire warns its assignee', async ({ page }) => {
+	test('an overdue sent quote expires and a quote about to expire warns its assignee', async ({
+		page,
+	}) => {
 		test.setTimeout(420_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const first = ((await pipelines.json()).results ?? [])[0]
 		expect(first, 'the instance has a pipeline to put the lead on').toBeTruthy()
 		const pipeline = String(first.id ?? first['@self']?.id)
@@ -167,25 +232,39 @@ test.describe('quote expiry', () => {
 			}
 		})()
 		try {
-			await expect.poll(async () => (await quoteOf(overdue.id)).status, { timeout: 300_000, intervals: [3_000] }).toBe('expired')
+			await expect
+				.poll(async () => (await quoteOf(overdue.id)).status, {
+					timeout: 300_000,
+					intervals: [3_000],
+				})
+				.toBe('expired')
 		} finally {
 			driving = false
 			await driver
 		}
-		expect((await quoteOf(soon.id)).status, 'a quote that still holds stays sent').toBe('sent')
+		expect(
+			(await quoteOf(soon.id)).status,
+			'a quote that still holds stays sent',
+		).toBe('sent')
 
 		// The quote page shows it expired.
 		await openQuote(page, overdue.id)
-		await expect(page.locator('main').getByText('Expired', { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('main').getByText('Expired', { exact: true }).first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		// The assignee hears about both.
 		await expectNotification(page, `Quote ${overdue.number} has expired`)
 		await expectNotification(page, `Quote ${soon.number} expires in 2 days`)
 	})
 
-	test('the dashboard counts sent quotes that expire within seven days', async ({ page }) => {
+	test('the dashboard counts sent quotes that expire within seven days', async ({
+		page,
+	}) => {
 		test.setTimeout(300_000)
-		const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
+		const pipelines = await api.get(`${OR}/pipeline`, {
+			params: { _limit: '1' },
+		})
 		const first = ((await pipelines.json()).results ?? [])[0]
 		const pipeline = String(first.id ?? first['@self']?.id)
 
@@ -198,10 +277,15 @@ test.describe('quote expiry', () => {
 			await gotoAppRoute(page, '/operational')
 			await dismissWalkthrough(page)
 			await dismissSupportDialog(page)
-			const card = page.locator('.grid-stack-item, [data-widget-id], section, article').filter({ hasText: 'sent quotes that expire within 7 days' }).last()
+			const card = page
+				.locator('.grid-stack-item, [data-widget-id], section, article')
+				.filter({ hasText: 'sent quotes that expire within 7 days' })
+				.last()
 			await expect(card).toBeVisible({ timeout: 60_000 })
 			await expect(card).toContainText(/\d/, { timeout: 30_000 })
-			const text = (await card.innerText()).replace('sent quotes that expire within 7 days', '').replace(/7 days/g, '')
+			const text = (await card.innerText())
+				.replace('sent quotes that expire within 7 days', '')
+				.replace(/7 days/g, '')
 			return Number((text.match(/\d+/) ?? ['NaN'])[0])
 		}
 
@@ -209,6 +293,8 @@ test.describe('quote expiry', () => {
 		expect(Number.isNaN(before), 'the tile shows a number').toBe(false)
 		await sentQuote(page, pipeline, 'later', day(20))
 		await sentQuote(page, pipeline, 'week', day(5))
-		await expect.poll(tile, { timeout: 60_000, intervals: [3_000] }).toBe(before + 1)
+		await expect
+			.poll(tile, { timeout: 60_000, intervals: [3_000] })
+			.toBe(before + 1)
 	})
 })

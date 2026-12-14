@@ -21,7 +21,9 @@ export function pipelineIdOf(value) {
 		return value.trim()
 	}
 	if (value && typeof value === 'object') {
-		return String(value.id || value.uuid || value.value || value['@self']?.id || '')
+		return String(
+			value.id || value.uuid || value.value || value['@self']?.id || '',
+		)
 	}
 	return ''
 }
@@ -40,9 +42,13 @@ export async function fetchPipeline(id) {
 	}
 	try {
 		const response = await axios.get(
-			generateUrl('/apps/openregister/api/objects/pipelinq/pipeline/{id}', { id }),
+			generateUrl('/apps/openregister/api/objects/pipelinq/pipeline/{id}', {
+				id,
+			}),
 		)
-		return response?.data && typeof response.data === 'object' ? response.data : null
+		return response?.data && typeof response.data === 'object'
+			? response.data
+			: null
 	} catch {
 		return null
 	}
@@ -58,11 +64,16 @@ export async function fetchPipeline(id) {
 export function stageOptions(pipeline) {
 	const stages = Array.isArray(pipeline?.stages) ? pipeline.stages : []
 	return stages
-		.filter((stage) => stage && typeof stage.name === 'string' && stage.name.trim() !== '')
+		.filter(
+			(stage) =>
+				stage && typeof stage.name === 'string' && stage.name.trim() !== '',
+		)
 		.map((stage, index) => ({
 			value: stage.name,
 			label: stage.name,
-			order: Number.isFinite(Number(stage.order)) ? Number(stage.order) : index + 1,
+			order: Number.isFinite(Number(stage.order))
+				? Number(stage.order)
+				: index + 1,
 		}))
 		.sort((a, b) => a.order - b.order)
 }

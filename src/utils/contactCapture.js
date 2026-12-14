@@ -46,7 +46,10 @@ export function captureForm(fields = {}) {
  * @return {string} The address, or ''.
  */
 function addressLine(form) {
-	const place = [form.postalCode, form.city].map((part) => part.trim()).filter(Boolean).join(' ')
+	const place = [form.postalCode, form.city]
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.join(' ')
 	return [form.street.trim(), place].filter(Boolean).join(', ')
 }
 
@@ -65,7 +68,11 @@ function addressLine(form) {
  * @return {object} The values to prefill.
  * @spec openspec/changes/clients-contact-capture/specs/client-contact-capture/spec.md#scenario-a-sales-rep-pastes-an-email-signature
  */
-export function createValues(schema, form, translate = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars?.[k] ?? m)) {
+export function createValues(
+	schema,
+	form,
+	translate = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars?.[k] ?? m),
+) {
 	const f = captureForm(form)
 	const values = {}
 	const put = (key, value) => {
@@ -87,10 +94,16 @@ export function createValues(schema, form, translate = (text, vars) => text.repl
 			notes.push(translate('Contact person: {name}', { name: f.name.trim() }))
 		}
 		if (f.jobTitle.trim()) {
-			notes.push(translate('Job title: {jobTitle}', { jobTitle: f.jobTitle.trim() }))
+			notes.push(
+				translate('Job title: {jobTitle}', { jobTitle: f.jobTitle.trim() }),
+			)
 		}
 		if (f.kvkNumber.trim()) {
-			notes.push(translate('KvK number: {kvkNumber}', { kvkNumber: f.kvkNumber.trim() }))
+			notes.push(
+				translate('KvK number: {kvkNumber}', {
+					kvkNumber: f.kvkNumber.trim(),
+				}),
+			)
 		}
 		put('notes', notes.join('\n'))
 		return values

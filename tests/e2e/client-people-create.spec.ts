@@ -17,7 +17,13 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute, openDetailTab, openIndexSearch } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+	openDetailTab,
+	openIndexSearch,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -38,9 +44,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push({ schema, id })
@@ -56,12 +68,23 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param value The value.
  * @return The matching objects.
  */
-async function find(schema: string, field: string, value: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/${schema}`, { params: { [field]: value, _limit: '10' } })
+async function find(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<Array<Record<string, unknown>>> {
+	const response = await api.get(`${OR}/${schema}`, {
+		params: { [field]: value, _limit: '10' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = (((await response.json()).results ?? []) as Array<Record<string, unknown>>).filter((row) => row[field] === value)
+	const rows = (
+		((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	).filter((row) => row[field] === value)
 	for (const row of rows) {
-		made.push({ schema, id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+		made.push({
+			schema,
+			id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+		})
 	}
 	return rows
 }
@@ -77,7 +100,9 @@ async function newContact(page: Page, clientName: string): Promise<Locator> {
 	await gotoAppRoute(page, '/contacts')
 	await page.getByRole('button', { name: 'Add Contact' }).click()
 	const dialog = page.getByRole('dialog', { name: 'Create Contact' })
-	await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		dialog.getByRole('textbox', { name: 'Name', exact: true }),
+	).toBeVisible({ timeout: 30_000 })
 	const picker = dialog.getByRole('combobox', { name: /^Client/ })
 	await picker.click()
 	await picker.fill(clientName)
@@ -89,7 +114,11 @@ test.describe('making a person client and a contact person', () => {
 	test.describe.configure({ timeout: 180_000 })
 
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -99,15 +128,26 @@ test.describe('making a person client and a contact person', () => {
 		await api.dispose()
 	})
 
-	test('a person client saved with a name and the person type is stored and is in the list at once', async ({ page }) => {
+	test('a person client saved with a name and the person type is stored and is in the list at once', async ({
+		page,
+	}) => {
 		const name = `${RUN} Jan de Vries`
 		await gotoAppRoute(page, '/clients')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await page.getByRole('button', { name: /^(Add Client|Klant toevoegen|New client|Nieuwe klant)$/ }).click()
-		const dialog = page.getByTestId('client-form').locator('xpath=ancestor-or-self::*[@role="dialog"]').first()
+		await page
+			.getByRole('button', {
+				name: /^(Add Client|Klant toevoegen|New client|Nieuwe klant)$/,
+			})
+			.click()
+		const dialog = page
+			.getByTestId('client-form')
+			.locator('xpath=ancestor-or-self::*[@role="dialog"]')
+			.first()
 		await expect(dialog).toBeVisible({ timeout: 20_000 })
-		await dialog.getByRole('radio', { name: 'Person', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Person', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(name)
 		await dialog.getByTestId('client-form-save').click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
@@ -121,19 +161,29 @@ test.describe('making a person client and a contact person', () => {
 		await gotoAppRoute(page, '/clients')
 		const field = await openIndexSearch(page)
 		await field.fill(name)
-		const row = page.locator('#content-vue table tbody tr').filter({ hasText: name })
+		const row = page
+			.locator('#content-vue table tbody tr')
+			.filter({ hasText: name })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText(/Person/i)
 	})
 
-	test('a contact person made for an organisation keeps its client, role and e-mail and is under the client\'s contact persons', async ({ page }) => {
+	test("a contact person made for an organisation keeps its client, role and e-mail and is under the client's contact persons", async ({
+		page,
+	}) => {
 		const clientName = `${RUN} Gemeente Utrecht`
-		const clientId = await create('client', { name: clientName, type: 'organization', contactsUid: `e2e-cpc-${RUN}-org` })
+		const clientId = await create('client', {
+			name: clientName,
+			type: 'organization',
+			contactsUid: `e2e-cpc-${RUN}-org`,
+		})
 		const name = `${RUN} Jan Jansen`
 		const dialog = await newContact(page, clientName)
 		await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
 		await dialog.getByRole('textbox', { name: /^Role/ }).fill('Projectleider')
-		await dialog.getByRole('textbox', { name: /^Email/ }).fill(`j.jansen.${RUN}@utrecht.nl`)
+		await dialog
+			.getByRole('textbox', { name: /^Email/ })
+			.fill(`j.jansen.${RUN}@utrecht.nl`)
 		await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
@@ -144,7 +194,9 @@ test.describe('making a person client and a contact person', () => {
 		expect(contact.email).toBe(`j.jansen.${RUN}@utrecht.nl`)
 
 		await gotoAppRoute(page, `/clients/${clientId}`)
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 60_000,
+		})
 		await openDetailTab(page, /^Contact persons/, 60_000)
 		const panel = page.getByRole('tabpanel', { name: /^Contact persons/ })
 		await expect(panel).toContainText(name, { timeout: 30_000 })

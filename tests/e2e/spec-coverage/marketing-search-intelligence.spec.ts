@@ -229,15 +229,18 @@ test.describe('Search intelligence pages', () => {
 		page.on('request', (request) => {
 			const url = request.url()
 			const isAudit =
-				url.includes('/objects/pipelinq/socialConnection') ||
-				url.includes('/api/marketing/connection-audit')
+				url.includes('/objects/pipelinq/socialConnection')
+				|| url.includes('/api/marketing/connection-audit')
 			if (isAudit && !new URL(url).searchParams.has('_facets')) {
 				requests.push(url)
 			}
 		})
 
 		await gotoRoute(page, '/marketing/connection-audit')
-		await expect(page.getByTestId('cn-page-title')).toHaveText('Connection audit', { timeout: 15000 })
+		await expect(page.getByTestId('cn-page-title')).toHaveText(
+			'Connection audit',
+			{ timeout: 15000 },
+		)
 
 		if (total === 0) {
 			const empty = page.getByText('Nothing to compare yet', { exact: false })
@@ -247,7 +250,9 @@ test.describe('Search intelligence pages', () => {
 			await expect(page.locator('table tbody tr').first()).toBeVisible({
 				timeout: 15000,
 			})
-			await expect(page.getByText('Nothing to compare yet', { exact: false })).toHaveCount(0)
+			await expect(
+				page.getByText('Nothing to compare yet', { exact: false }),
+			).toHaveCount(0)
 		}
 
 		expect(
@@ -376,7 +381,9 @@ test.describe('Marketing intelligence settings', () => {
 			section.getByLabel('Matomo connector source', { exact: true }),
 		).toBeVisible()
 		await expect(
-			section.getByLabel('Egress source for competitor reads', { exact: true }),
+			section.getByLabel('Egress source for competitor reads', {
+				exact: true,
+			}),
 		).toBeVisible()
 		await expect(
 			section.getByRole('button', { name: 'Save market insight settings' }),

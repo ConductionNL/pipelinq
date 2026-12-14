@@ -20,14 +20,14 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('../../src/services/journeysApi.js', () => api)
 vi.mock('@nextcloud/l10n', () => ({ getCanonicalLocale: () => 'en-GB' }))
-function icon (name) {
-  return {
-	default: {
-		name,
-		props: ['size', 'title'],
-		render: () => h('i', { class: name }),
-	},
-}
+function icon(name) {
+	return {
+		default: {
+			name,
+			props: ['size', 'title'],
+			render: () => h('i', { class: name }),
+		},
+	}
 }
 vi.mock('vue-material-design-icons/ArrowDown.vue', () => icon('ArrowDown'))
 vi.mock('vue-material-design-icons/ArrowUp.vue', () => icon('ArrowUp'))
@@ -82,8 +82,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 const global = { mocks: { t } }
 

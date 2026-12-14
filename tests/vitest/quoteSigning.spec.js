@@ -12,7 +12,14 @@ vi.mock('@nextcloud/axios', () => ({
 	default: {
 		post: vi.fn(async (url, body) => {
 			calls.push([url, body])
-			return { data: { number: 'OFF-2026-0141', signingRequestId: 'sr-1', signer: { name: 'Ahmed Yilmaz', email: 'ahmed@example.nl' }, level: 'SES' } }
+			return {
+				data: {
+					number: 'OFF-2026-0141',
+					signingRequestId: 'sr-1',
+					signer: { name: 'Ahmed Yilmaz', email: 'ahmed@example.nl' },
+					level: 'SES',
+				},
+			}
 		}),
 	},
 }))
@@ -21,9 +28,11 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 const { sendQuoteForSigning } = await import('../../src/services/quotes.js')
 
 describe('sendQuoteForSigning', () => {
-	it('posts the quote to the lead\'s signing endpoint and returns the request', async () => {
+	it("posts the quote to the lead's signing endpoint and returns the request", async () => {
 		const result = await sendQuoteForSigning('lead 1', 'q-1')
-		expect(calls).toEqual([['/apps/pipelinq/api/leads/lead%201/quotes/signing', { quoteId: 'q-1' }]])
+		expect(calls).toEqual([
+			['/apps/pipelinq/api/leads/lead%201/quotes/signing', { quoteId: 'q-1' }],
+		])
 		expect(result.signingRequestId).toBe('sr-1')
 		expect(result.signer.email).toBe('ahmed@example.nl')
 	})

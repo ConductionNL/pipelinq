@@ -37,7 +37,12 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import { expect, request, test } from '@playwright/test'
 import { createHash } from 'node:crypto'
 import { resolveBaseUrl } from './base-url.ts'
-import { clickHeaderAction, dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	clickHeaderAction,
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -60,9 +65,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -94,7 +105,9 @@ async function quotesAvailable(): Promise<boolean> {
 	}
 	const body = await response.json()
 	const templates = body.templates ?? body.results ?? body.data ?? []
-	return body.available === true && Array.isArray(templates) && templates.length > 0
+	return (
+		body.available === true && Array.isArray(templates) && templates.length > 0
+	)
 }
 
 /**
@@ -117,16 +130,23 @@ async function openSendQuote(page: Page, leadId: string): Promise<void> {
  * @param page The page with the Send quote dialog open.
  * @return The quote number and the path of the filed copy.
  */
-async function sendFromDialog(page: Page): Promise<{ number: string, path: string }> {
+async function sendFromDialog(
+	page: Page,
+): Promise<{ number: string; path: string }> {
 	await expect(page.getByTestId('quote-recipient')).toContainText(EMAIL)
 	await expect(page.getByTestId('quote-template')).toBeVisible()
 	// The dialog picks the template itself only when there is one. With
 	// several (the Zuiddrecht set ships a quote and a letter template) the
 	// agent chooses: take the quote, else the first.
 	if (await page.getByTestId('quote-send').isDisabled()) {
-		await page.getByTestId('quote-template').locator('.vs__dropdown-toggle').click()
+		await page
+			.getByTestId('quote-template')
+			.locator('.vs__dropdown-toggle')
+			.click()
 		const quote = page.getByRole('option', { name: /offerte|quote/i }).first()
-		await (await quote.count() ? quote : page.getByRole('option').first()).click()
+		await (
+			(await quote.count()) ? quote : page.getByRole('option').first()
+		).click()
 	}
 	await page.getByTestId('quote-send').click()
 
@@ -152,7 +172,9 @@ async function fileHash(path: string): Promise<string> {
 	const dav = path.replace(/^\/([^/]+)\/files\//, '/remote.php/dav/files/$1/')
 	const file = await api.get(dav.split('/').map(encodeURIComponent).join('/'))
 	expect(file.ok(), `reading ${path}: ${file.status()}`).toBeTruthy()
-	return createHash('sha256').update(await file.body()).digest('hex')
+	return createHash('sha256')
+		.update(await file.body())
+		.digest('hex')
 }
 
 /**
@@ -161,14 +183,58 @@ async function fileHash(path: string): Promise<string> {
  * @param label Tells this test's objects apart.
  * @return The lead id and the id of its first line.
  */
-async function leadWithTwoLines(label: string): Promise<{ leadId: string, lineId: string }> {
-	const clientId = await create('client', { name: `E2E Quote client ${label} ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-${label}-mail`, email: EMAIL })
-	const contactId = await create('contact', { name: `E2E Quote contact ${label} ${RUN}`, email: EMAIL, client: clientId, contactsUid: `e2e-quote-${RUN}-${label}-contact` })
-	const leadId = await create('lead', { title: `E2E-QTE-${RUN} Nieuw kantoor ${label}`, client: clientId, contact: contactId, status: 'open', pipeline: await anyPipeline() })
-	const adviceId = await create('product', { name: `E2E Advies ${label} ${RUN}`, type: 'service', status: 'active', unit: 'hour', unitPrice: 100 })
-	const deskId = await create('product', { name: `E2E Bureau ${label} ${RUN}`, type: 'product', status: 'active', unit: 'piece', unitPrice: 500 })
-	const lineId = await create('leadProduct', { lead: leadId, product: adviceId, name: `E2E Advies ${label} ${RUN}`, quantity: 10, unit: 'hour', unitPrice: 100 })
-	await create('leadProduct', { lead: leadId, product: deskId, name: `E2E Bureau ${label} ${RUN}`, quantity: 1, unit: 'piece', unitPrice: 500 })
+async function leadWithTwoLines(
+	label: string,
+): Promise<{ leadId: string; lineId: string }> {
+	const clientId = await create('client', {
+		name: `E2E Quote client ${label} ${RUN}`,
+		type: 'organization',
+		contactsUid: `e2e-quote-${RUN}-${label}-mail`,
+		email: EMAIL,
+	})
+	const contactId = await create('contact', {
+		name: `E2E Quote contact ${label} ${RUN}`,
+		email: EMAIL,
+		client: clientId,
+		contactsUid: `e2e-quote-${RUN}-${label}-contact`,
+	})
+	const leadId = await create('lead', {
+		title: `E2E-QTE-${RUN} Nieuw kantoor ${label}`,
+		client: clientId,
+		contact: contactId,
+		status: 'open',
+		pipeline: await anyPipeline(),
+	})
+	const adviceId = await create('product', {
+		name: `E2E Advies ${label} ${RUN}`,
+		type: 'service',
+		status: 'active',
+		unit: 'hour',
+		unitPrice: 100,
+	})
+	const deskId = await create('product', {
+		name: `E2E Bureau ${label} ${RUN}`,
+		type: 'product',
+		status: 'active',
+		unit: 'piece',
+		unitPrice: 500,
+	})
+	const lineId = await create('leadProduct', {
+		lead: leadId,
+		product: adviceId,
+		name: `E2E Advies ${label} ${RUN}`,
+		quantity: 10,
+		unit: 'hour',
+		unitPrice: 100,
+	})
+	await create('leadProduct', {
+		lead: leadId,
+		product: deskId,
+		name: `E2E Bureau ${label} ${RUN}`,
+		quantity: 1,
+		unit: 'piece',
+		unitPrice: 500,
+	})
 	return { leadId, lineId }
 }
 
@@ -188,9 +254,14 @@ test.describe('a quote sent from a lead', () => {
 		await api.dispose()
 	})
 
-	test('two lines are sent as a quote and logged with the filed copy', async ({ page }) => {
+	test('two lines are sent as a quote and logged with the filed copy', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
+		test.skip(
+			!(await quotesAvailable()),
+			'filinq or a quote template is not available on this instance',
+		)
 
 		const { leadId } = await leadWithTwoLines('send')
 
@@ -199,34 +270,74 @@ test.describe('a quote sent from a lead', () => {
 
 		const mailpit = (process.env.MAILPIT_URL ?? '').replace(/\/+$/, '')
 		if (mailpit !== '') {
-			const search = await api.get(`${mailpit}/api/v1/search`, { params: { query: `to:"${EMAIL}"` } })
-			expect(search.ok(), `searching the mail: ${search.status()}`).toBeTruthy()
-			const found = ((await search.json()).messages ?? []) as Array<{ ID: string }>
+			const search = await api.get(`${mailpit}/api/v1/search`, {
+				params: { query: `to:"${EMAIL}"` },
+			})
+			expect(
+				search.ok(),
+				`searching the mail: ${search.status()}`,
+			).toBeTruthy()
+			const found = ((await search.json()).messages ?? []) as Array<{
+				ID: string
+			}>
 			expect(found.length, `a mail to ${EMAIL}`).toBeGreaterThan(0)
-			const mail = await (await api.get(`${mailpit}/api/v1/message/${found[0].ID}`)).json()
+			const mail = await (
+				await api.get(`${mailpit}/api/v1/message/${found[0].ID}`)
+			).json()
 			expect(String(mail.Subject)).toContain(number)
-			const attached = ((mail.Attachments ?? []) as Array<{ FileName: string, ContentType: string }>)
-			expect(attached.map((a) => a.FileName), 'the quote pdf is attached').toContain(path.split('/').pop())
-			expect(attached.find((a) => a.FileName === path.split('/').pop())?.ContentType).toBe('application/pdf')
+			const attached = (mail.Attachments ?? []) as Array<{
+				FileName: string
+				ContentType: string
+			}>
+			expect(
+				attached.map((a) => a.FileName),
+				'the quote pdf is attached',
+			).toContain(path.split('/').pop())
+			expect(
+				attached.find((a) => a.FileName === path.split('/').pop())
+					?.ContentType,
+			).toBe('application/pdf')
 		}
 
-		const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '10' } })
-		expect(moments.ok(), `reading the contact moments: ${moments.status()}`).toBeTruthy()
-		const rows = ((await moments.json()).results ?? []) as Array<Record<string, unknown>>
+		const moments = await api.get(`${OR}/ticket`, {
+			params: { lead: leadId, channel: 'quote', _limit: '10' },
+		})
+		expect(
+			moments.ok(),
+			`reading the contact moments: ${moments.status()}`,
+		).toBeTruthy()
+		const rows = ((await moments.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
 		const moment = rows.find((row) => row.title === `Quote ${number}`)
-		expect(moment, `an outbound contact moment "Quote ${number}" on the lead`).toBeTruthy()
+		expect(
+			moment,
+			`an outbound contact moment "Quote ${number}" on the lead`,
+		).toBeTruthy()
 		expect(moment?.direction).toBe('outbound')
 		expect(String(moment?.description ?? '')).toContain('A copy is filed at')
-		made.push({ schema: 'ticket', id: String(moment?.id ?? (moment?.['@self'] as Record<string, unknown>)?.id) })
+		made.push({
+			schema: 'ticket',
+			id: String(
+				moment?.id ?? (moment?.['@self'] as Record<string, unknown>)?.id,
+			),
+		})
 
 		await page.getByTestId('cn-dialog-close').click()
 		await page.reload()
-		await expect(page.getByText(`Quote ${number}`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(`Quote ${number}`).first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
-	test('a second send after a change makes a new quote and leaves the first pdf as it was', async ({ page }) => {
+	test('a second send after a change makes a new quote and leaves the first pdf as it was', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
-		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
+		test.skip(
+			!(await quotesAvailable()),
+			'filinq or a quote template is not available on this instance',
+		)
 
 		const { leadId, lineId } = await leadWithTwoLines('again')
 
@@ -234,42 +345,83 @@ test.describe('a quote sent from a lead', () => {
 		const first = await sendFromDialog(page)
 		const firstHash = await fileHash(first.path)
 
-		const changed = await api.patch(`${OR}/leadProduct/${lineId}`, { data: { quantity: 12 } })
-		expect(changed.ok(), `changing the quantity: ${changed.status()} ${(await changed.text()).slice(0, 300)}`).toBeTruthy()
+		const changed = await api.patch(`${OR}/leadProduct/${lineId}`, {
+			data: { quantity: 12 },
+		})
+		expect(
+			changed.ok(),
+			`changing the quantity: ${changed.status()} ${(await changed.text()).slice(0, 300)}`,
+		).toBeTruthy()
 
 		await page.reload()
-		await expect(page.getByText(`Quote ${first.number}`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(`Quote ${first.number}`).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		await clickHeaderAction(page, 'Send quote')
-		await expect(page.getByTestId('quote-modal')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('quote-modal')).toBeVisible({
+			timeout: 30_000,
+		})
 		const second = await sendFromDialog(page)
 
-		expect(second.number, 'the second send gets its own number').not.toBe(first.number)
+		expect(second.number, 'the second send gets its own number').not.toBe(
+			first.number,
+		)
 		expect(second.path, 'the second send files its own pdf').not.toBe(first.path)
-		expect(await fileHash(first.path), `${first.path} is unchanged`).toBe(firstHash)
+		expect(await fileHash(first.path), `${first.path} is unchanged`).toBe(
+			firstHash,
+		)
 		expect(await fileHash(second.path)).not.toBe(firstHash)
 
-		const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '10' } })
-		const rows = ((await moments.json()).results ?? []) as Array<Record<string, unknown>>
-		expect(rows.map((row) => row.title)).toEqual(expect.arrayContaining([`Quote ${first.number}`, `Quote ${second.number}`]))
+		const moments = await api.get(`${OR}/ticket`, {
+			params: { lead: leadId, channel: 'quote', _limit: '10' },
+		})
+		const rows = ((await moments.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
+		expect(rows.map((row) => row.title)).toEqual(
+			expect.arrayContaining([
+				`Quote ${first.number}`,
+				`Quote ${second.number}`,
+			]),
+		)
 		for (const row of rows) {
-			made.push({ schema: 'ticket', id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id) })
+			made.push({
+				schema: 'ticket',
+				id: String(row.id ?? (row['@self'] as Record<string, unknown>)?.id),
+			})
 		}
 	})
 
-	test('a lead without an email address to send to sends nothing', async ({ page }) => {
+	test('a lead without an email address to send to sends nothing', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		test.skip(!(await quotesAvailable()), 'filinq or a quote template is not available on this instance')
+		test.skip(
+			!(await quotesAvailable()),
+			'filinq or a quote template is not available on this instance',
+		)
 
-		const clientId = await create('client', { name: `E2E Quote no mail ${RUN}`, type: 'organization', contactsUid: `e2e-quote-${RUN}-nomail` })
-		const leadId = await create('lead', { title: `E2E-QTE-${RUN} no recipient`, client: clientId, status: 'open', pipeline: await anyPipeline() })
+		const clientId = await create('client', {
+			name: `E2E Quote no mail ${RUN}`,
+			type: 'organization',
+			contactsUid: `e2e-quote-${RUN}-nomail`,
+		})
+		const leadId = await create('lead', {
+			title: `E2E-QTE-${RUN} no recipient`,
+			client: clientId,
+			status: 'open',
+			pipeline: await anyPipeline(),
+		})
 
 		await openSendQuote(page, leadId)
 		await expect(page.getByTestId('quote-no-recipient')).toBeVisible()
 		await expect(page.getByTestId('quote-send')).toBeDisabled()
 
-		const moments = await api.get(`${OR}/ticket`, { params: { lead: leadId, channel: 'quote', _limit: '10' } })
+		const moments = await api.get(`${OR}/ticket`, {
+			params: { lead: leadId, channel: 'quote', _limit: '10' },
+		})
 		expect(moments.ok()).toBeTruthy()
 		expect(((await moments.json()).results ?? []).length).toBe(0)
 	})

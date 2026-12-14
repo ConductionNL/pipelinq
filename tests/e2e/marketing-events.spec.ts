@@ -120,8 +120,15 @@ async function seed(
  *
  * @return Each registration's status, keyed by email.
  */
-async function statuses(page: Page, eventId: string): Promise<Record<string, string>> {
-	const res = await api(page, 'GET', `${OBJECTS}/eventRegistration?event=${eventId}&_limit=50`)
+async function statuses(
+	page: Page,
+	eventId: string,
+): Promise<Record<string, string>> {
+	const res = await api(
+		page,
+		'GET',
+		`${OBJECTS}/eventRegistration?event=${eventId}&_limit=50`,
+	)
 	expect(res.status).toBe(200)
 	const rows = (res.body.results ?? []) as Array<Record<string, unknown>>
 	const out: Record<string, string> = {}
@@ -140,16 +147,26 @@ async function statuses(page: Page, eventId: string): Promise<Record<string, str
  *
  * @return The link, or '' when no mail carries one.
  */
-async function cancelLinkFor(request: APIRequestContext, mailpit: string, email: string): Promise<string> {
-	const search = await request.get(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
+async function cancelLinkFor(
+	request: APIRequestContext,
+	mailpit: string,
+	email: string,
+): Promise<string> {
+	const search = await request.get(
+		`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`,
+	)
 	if (search.ok() === false) {
 		return ''
 	}
 	const messages = ((await search.json()).messages ?? []) as Array<{ ID: string }>
 	for (const message of messages) {
 		const full = await request.get(`${mailpit}/api/v1/message/${message.ID}`)
-		const body = String((await full.json()).HTML ?? '') + String((await full.json()).Text ?? '')
-		const link = body.match(/https?:\/\/[^\s"'<>]*\/apps\/pipelinq\/events\/cancel\?token=[^\s"'<>]+/)
+		const body =
+			String((await full.json()).HTML ?? '')
+			+ String((await full.json()).Text ?? '')
+		const link = body.match(
+			/https?:\/\/[^\s"'<>]*\/apps\/pipelinq\/events\/cancel\?token=[^\s"'<>]+/,
+		)
 		if (link !== null) {
 			return link[0].replace(/&amp;/g, '&')
 		}
@@ -168,9 +185,17 @@ test.describe('A campaign event with two seats', () => {
 		const page = await browser.newPage()
 		await openApp(page)
 		if (eventId !== '') {
-			const res = await api(page, 'GET', `${OBJECTS}/eventRegistration?event=${eventId}&_limit=50`)
-			for (const row of (res.body.results ?? []) as Array<Record<string, unknown>>) {
-				const id = String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? '')
+			const res = await api(
+				page,
+				'GET',
+				`${OBJECTS}/eventRegistration?event=${eventId}&_limit=50`,
+			)
+			for (const row of (res.body.results ?? []) as Array<
+				Record<string, unknown>
+			>) {
+				const id = String(
+					row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? '',
+				)
 				if (id !== '') {
 					await api(page, 'DELETE', `${OBJECTS}/eventRegistration/${id}`)
 				}
@@ -201,14 +226,24 @@ test.describe('A campaign event with two seats', () => {
 
 		const outcomes: string[] = []
 		for (const person of PEOPLE) {
-			const res = await api(page, 'POST', `${API}/campaign-events/${eventId}/registrations`, person)
+			const res = await api(
+				page,
+				'POST',
+				`${API}/campaign-events/${eventId}/registrations`,
+				person,
+			)
 			expect(res.status, JSON.stringify(res.body).slice(0, 300)).toBe(200)
 			outcomes.push(String(res.body.outcome))
 		}
 		expect(outcomes).toEqual(['registered', 'registered', 'waitlisted'])
 
 		// The same address a second time takes no second seat.
-		const again = await api(page, 'POST', `${API}/campaign-events/${eventId}/registrations`, PEOPLE[0])
+		const again = await api(
+			page,
+			'POST',
+			`${API}/campaign-events/${eventId}/registrations`,
+			PEOPLE[0],
+		)
 		expect(again.body.outcome).toBe('duplicate')
 
 		expect(await statuses(page, eventId)).toEqual({
@@ -220,31 +255,50 @@ test.describe('A campaign event with two seats', () => {
 		// The event page reaches it: the campaign card opens the event, whose
 		// Registrations tab lists the three.
 		await gotoAppRoute(page, `/campaign-events/${eventId}`)
-		await expect(page.getByText(`Webinar e2e ${STAMP}`).first()).toBeVisible({ timeout: 30000 })
+		await expect(page.getByText(`Webinar e2e ${STAMP}`).first()).toBeVisible({
+			timeout: 30000,
+		})
 		await page.getByRole('tab', { name: /Registrations/ }).click()
 		// Each registration is a row of the tab's table; the first text match on
 		// the page can be a hidden copy of the name.
 		const registrations = page.getByRole('tabpanel', { name: /Registrations/ })
 		for (const person of PEOPLE) {
-			await expect(registrations.getByRole('row').filter({ hasText: person.name })).toBeVisible({ timeout: 30000 })
+			await expect(
+				registrations.getByRole('row').filter({ hasText: person.name }),
+			).toBeVisible({ timeout: 30000 })
 		}
 	})
 
-	test('a visitor without a session cannot add an attendee', async ({ browser }) => {
-		const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
-		const res = await context.request.post(`${resolveBaseUrl()}${API}/campaign-events/${eventId}/registrations`, {
-			data: { name: 'Nobody', email: `nobody.${STAMP}@example.org` },
-			headers: { 'OCS-APIRequest': 'true' },
+	test('a visitor without a session cannot add an attendee', async ({
+		browser,
+	}) => {
+		const context = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
 		})
+		const res = await context.request.post(
+			`${resolveBaseUrl()}${API}/campaign-events/${eventId}/registrations`,
+			{
+				data: { name: 'Nobody', email: `nobody.${STAMP}@example.org` },
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
 		expect(res.status()).toBeGreaterThanOrEqual(400)
 		await context.close()
 	})
 
-	test('a cancelled seat goes to the first on the waiting list', async ({ page, browser }) => {
+	test('a cancelled seat goes to the first on the waiting list', async ({
+		page,
+		browser,
+	}) => {
 		const mailpit = (process.env.MAILPIT_URL ?? '').replace(/\/+$/, '')
-		test.skip(mailpit === '', 'Needs MAILPIT_URL: the cancel link is only in the confirmation mail.')
+		test.skip(
+			mailpit === '',
+			'Needs MAILPIT_URL: the cancel link is only in the confirmation mail.',
+		)
 
-		const anonymous = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+		const anonymous = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+		})
 		const link = await cancelLinkFor(anonymous.request, mailpit, PEOPLE[0].email)
 		expect(link, 'no cancel link in the confirmation mail').not.toBe('')
 
@@ -254,26 +308,47 @@ test.describe('A campaign event with two seats', () => {
 		await openApp(page)
 		expect((await statuses(page, eventId))[PEOPLE[0].email]).toBe('confirmed')
 
-		await visitor.getByRole('button', { name: /Cancel my registration|Afmelden/i }).click()
-		await expect.poll(async () => await statuses(page, eventId), { timeout: 30000 }).toEqual({
-			[PEOPLE[0].email]: 'cancelled',
-			[PEOPLE[1].email]: 'confirmed',
-			[PEOPLE[2].email]: 'confirmed',
-		})
+		await visitor
+			.getByRole('button', { name: /Cancel my registration|Afmelden/i })
+			.click()
+		await expect
+			.poll(async () => await statuses(page, eventId), { timeout: 30000 })
+			.toEqual({
+				[PEOPLE[0].email]: 'cancelled',
+				[PEOPLE[1].email]: 'confirmed',
+				[PEOPLE[2].email]: 'confirmed',
+			})
 		await anonymous.close()
 	})
 
-	test('marking one attended counts one attend in the campaign report', async ({ page }) => {
+	test('marking one attended counts one attend in the campaign report', async ({
+		page,
+	}) => {
 		await openApp(page)
-		const res = await api(page, 'GET', `${OBJECTS}/eventRegistration?event=${eventId}&email=${encodeURIComponent(PEOPLE[1].email)}`)
+		const res = await api(
+			page,
+			'GET',
+			`${OBJECTS}/eventRegistration?event=${eventId}&email=${encodeURIComponent(PEOPLE[1].email)}`,
+		)
 		const row = ((res.body.results ?? []) as Array<Record<string, unknown>>)[0]
-		const id = String(row?.id ?? (row?.['@self'] as Record<string, unknown>)?.id ?? '')
+		const id = String(
+			row?.id ?? (row?.['@self'] as Record<string, unknown>)?.id ?? '',
+		)
 		expect(id).not.toBe('')
 
-		const marked = await api(page, 'POST', `${API}/event-registrations/${id}/attendance`, { attended: true })
+		const marked = await api(
+			page,
+			'POST',
+			`${API}/event-registrations/${id}/attendance`,
+			{ attended: true },
+		)
 		expect(marked.status, JSON.stringify(marked.body).slice(0, 300)).toBe(200)
 
-		const report = await api(page, 'GET', `${API}/campaigns/${campaignId}/report`)
+		const report = await api(
+			page,
+			'GET',
+			`${API}/campaigns/${campaignId}/report`,
+		)
 		expect(report.status).toBe(200)
 		expect((report.body.engagement as Record<string, number>).attend).toBe(1)
 	})

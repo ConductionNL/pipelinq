@@ -96,10 +96,28 @@ describe('pipelineAppliesTo', () => {
 
 describe('pipelineOptionLabel (pipeline 59)', () => {
 	it('names the pipeline with the entity types it carries', () => {
-		expect(pipelineOptionLabel({ title: 'Sales', propertyMappings: [{ schemaSlug: 'lead' }] })).toBe('Sales (Leads)')
-		expect(pipelineOptionLabel({ title: 'Service', entityType: 'request' })).toBe('Service (Requests)')
-		expect(pipelineOptionLabel({ title: 'Mixed', propertyMappings: [{ schemaSlug: 'lead' }, { schemaSlug: 'request' }, { schemaSlug: 'lead' }] })).toBe('Mixed (Leads, Requests)')
-		expect(pipelineOptionLabel({ title: 'R&D', entityType: 'both' })).toBe('R&D (Leads, Requests)')
+		expect(
+			pipelineOptionLabel({
+				title: 'Sales',
+				propertyMappings: [{ schemaSlug: 'lead' }],
+			}),
+		).toBe('Sales (Leads)')
+		expect(
+			pipelineOptionLabel({ title: 'Service', entityType: 'request' }),
+		).toBe('Service (Requests)')
+		expect(
+			pipelineOptionLabel({
+				title: 'Mixed',
+				propertyMappings: [
+					{ schemaSlug: 'lead' },
+					{ schemaSlug: 'request' },
+					{ schemaSlug: 'lead' },
+				],
+			}),
+		).toBe('Mixed (Leads, Requests)')
+		expect(pipelineOptionLabel({ title: 'R&D', entityType: 'both' })).toBe(
+			'R&D (Leads, Requests)',
+		)
 	})
 
 	it('shows the title alone for a pipeline that declares no entity type', () => {

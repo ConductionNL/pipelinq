@@ -33,8 +33,18 @@ export const CUSTOM_CATEGORY = 'Eigen'
  */
 export const BETWEEN_OPTIONS = Object.freeze([
 	{ id: 'person-person', from: PERSON, to: PERSON, label: 'Person and person' },
-	{ id: 'person-organization', from: PERSON, to: ORGANIZATION, label: 'Person and organisation' },
-	{ id: 'organization-organization', from: ORGANIZATION, to: ORGANIZATION, label: 'Organisation and organisation' },
+	{
+		id: 'person-organization',
+		from: PERSON,
+		to: ORGANIZATION,
+		label: 'Person and organisation',
+	},
+	{
+		id: 'organization-organization',
+		from: ORGANIZATION,
+		to: ORGANIZATION,
+		label: 'Organisation and organisation',
+	},
 ])
 
 /**
@@ -182,9 +192,13 @@ export function parseRelationshipTypes(raw) {
 			list = null
 		}
 	}
-	const valid = Array.isArray(list)
+	const valid =
+		Array.isArray(list)
 		&& list.length > 0
-		&& list.every((type) => type && typeof type.value === 'string' && type.value.trim() !== '')
+		&& list.every(
+			(type) =>
+				type && typeof type.value === 'string' && type.value.trim() !== '',
+		)
 	if (!valid) {
 		return DEFAULT_RELATIONSHIP_TYPES.map((type) => ({ ...type }))
 	}
@@ -210,9 +224,17 @@ export function parseRelationshipTypes(raw) {
  * @return {string} JSON.
  */
 export function serialiseRelationshipTypes(types) {
-	return JSON.stringify(types.map(({ value, inverse, category, label, symmetric, from, to }) => ({
-		value, inverse, category, label, symmetric: !!symmetric, from, to,
-	})))
+	return JSON.stringify(
+		types.map(({ value, inverse, category, label, symmetric, from, to }) => ({
+			value,
+			inverse,
+			category,
+			label,
+			symmetric: !!symmetric,
+			from,
+			to,
+		})),
+	)
 }
 
 /**
@@ -223,7 +245,8 @@ export function serialiseRelationshipTypes(types) {
  */
 export function betweenOf(type) {
 	const match = BETWEEN_OPTIONS.find(
-		(option) => (option.from === type.from && option.to === type.to)
+		(option) =>
+			(option.from === type.from && option.to === type.to)
 			|| (option.from === type.to && option.to === type.from),
 	)
 	return match ? match.id : null
@@ -260,8 +283,10 @@ export function pairProblem(types, draft) {
 	const value = (draft.label || '').trim().toLowerCase()
 	const inverse = (draft.inverseLabel || '').trim().toLowerCase() || value
 	if (value === '') return 'empty'
-	if (!BETWEEN_OPTIONS.some((option) => option.id === draft.between)) return 'between'
-	if (types.some((type) => type.value === value || type.value === inverse)) return 'exists'
+	if (!BETWEEN_OPTIONS.some((option) => option.id === draft.between))
+		return 'between'
+	if (types.some((type) => type.value === value || type.value === inverse))
+		return 'exists'
 	return null
 }
 
@@ -281,9 +306,27 @@ export function addRelationshipPair(types, draft) {
 	const inverse = inverseLabel.toLowerCase()
 	const ends = BETWEEN_OPTIONS.find((option) => option.id === draft.between)
 	const symmetric = value === inverse
-	const added = [{ value, inverse, category: CUSTOM_CATEGORY, label, symmetric, from: ends.from, to: ends.to }]
+	const added = [
+		{
+			value,
+			inverse,
+			category: CUSTOM_CATEGORY,
+			label,
+			symmetric,
+			from: ends.from,
+			to: ends.to,
+		},
+	]
 	if (!symmetric) {
-		added.push({ value: inverse, inverse: value, category: CUSTOM_CATEGORY, label: inverseLabel, symmetric, from: ends.to, to: ends.from })
+		added.push({
+			value: inverse,
+			inverse: value,
+			category: CUSTOM_CATEGORY,
+			label: inverseLabel,
+			symmetric,
+			from: ends.to,
+			to: ends.from,
+		})
 	}
 	return [...types, ...added]
 }
@@ -300,8 +343,10 @@ export function relabelRelationshipPair(types, value, labels) {
 	const type = types.find((t) => t.value === value)
 	if (!type) return types
 	return types.map((t) => {
-		if (t.value === type.value) return { ...t, label: labels.label.trim() || t.label }
-		if (t.value === type.inverse) return { ...t, label: (labels.inverseLabel || '').trim() || t.label }
+		if (t.value === type.value)
+			return { ...t, label: labels.label.trim() || t.label }
+		if (t.value === type.inverse)
+			return { ...t, label: (labels.inverseLabel || '').trim() || t.label }
 		return t
 	})
 }

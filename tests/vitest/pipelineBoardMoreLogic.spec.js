@@ -15,8 +15,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const stub = (name) => ({ name, render: () => null })
@@ -32,15 +38,26 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: (m) => toasts.push(m) }))
 vi.mock('vuedraggable', () => ({ default: stub('Draggable') }))
-vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({ default: stub('LeadScoreBadge') }))
-vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({ default: stub('LeadCreateDialog') }))
-vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: stub('PipelineFormDialog') }))
-vi.mock('../../src/views/pipeline/PipelineCard.vue', () => ({ default: stub('PipelineCard') }))
-vi.mock('../../src/services/csvExport.js', () => ({ downloadCsv: (...args) => csv.push(args) }))
+vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({
+	default: stub('LeadScoreBadge'),
+}))
+vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({
+	default: stub('LeadCreateDialog'),
+}))
+vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({
+	default: stub('PipelineFormDialog'),
+}))
+vi.mock('../../src/views/pipeline/PipelineCard.vue', () => ({
+	default: stub('PipelineCard'),
+}))
+vi.mock('../../src/services/csvExport.js', () => ({
+	downloadCsv: (...args) => csv.push(args),
+}))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
 
-const { default: PipelineBoard } = await import('../../src/views/pipeline/PipelineBoard.vue')
+const { default: PipelineBoard } =
+	await import('../../src/views/pipeline/PipelineBoard.vue')
 
 /**
  * Translate as the identity, filling {placeholders}.
@@ -50,7 +67,9 @@ const { default: PipelineBoard } = await import('../../src/views/pipeline/Pipeli
  * @param {object} vars The placeholders.
  * @return {string} The filled text.
  */
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+}
 globalThis.t = t
 
 const pipeline = {
@@ -78,18 +97,33 @@ const pipeline = {
 function board(state = {}, store = {}) {
 	const objectStore = {
 		collections: { pipeline: [pipeline] },
-		objectTypeRegistry: { lead: { register: 'r', schema: 'lead-s' }, ticket: { register: 'r', schema: 'ticket-s' } },
+		objectTypeRegistry: {
+			lead: { register: 'r', schema: 'lead-s' },
+			ticket: { register: 'r', schema: 'ticket-s' },
+		},
 		fetchCollection: vi.fn(async () => []),
 		fetchObject: vi.fn(),
 		saveObject: vi.fn(),
 		errors: {},
 		...store,
 	}
-	const ctx = { ...PipelineBoard.data(), t, n: (a, one, many, c) => (c === 1 ? one : many).replace('%n', c), $router: null, ...state }
-	for (const [name, def] of Object.entries(PipelineBoard.computed)) {
-		Object.defineProperty(ctx, name, { get: () => def.call(ctx), configurable: true })
+	const ctx = {
+		...PipelineBoard.data(),
+		t,
+		n: (a, one, many, c) => (c === 1 ? one : many).replace('%n', c),
+		$router: null,
+		...state,
 	}
-	Object.defineProperty(ctx, 'objectStore', { get: () => objectStore, configurable: true })
+	for (const [name, def] of Object.entries(PipelineBoard.computed)) {
+		Object.defineProperty(ctx, name, {
+			get: () => def.call(ctx),
+			configurable: true,
+		})
+	}
+	Object.defineProperty(ctx, 'objectStore', {
+		get: () => objectStore,
+		configurable: true,
+	})
 	for (const [name, fn] of Object.entries(PipelineBoard.methods)) {
 		ctx[name] = typeof fn === 'function' ? fn.bind(ctx) : fn
 	}
@@ -126,7 +160,9 @@ describe('list sort keys', () => {
 	it('sorts the due date on the expected close date, else the date it happened, else blank', () => {
 		const due = board().listSortKey('dueDate')
 
-		expect(due({ expectedCloseDate: '2026-12-01', occurredAt: '2026-01-01' })).toBe('2026-12-01')
+		expect(
+			due({ expectedCloseDate: '2026-12-01', occurredAt: '2026-01-01' }),
+		).toBe('2026-12-01')
 		expect(due({ occurredAt: '2026-01-01' })).toBe('2026-01-01')
 		expect(due({})).toBe('')
 	})
@@ -136,7 +172,9 @@ describe('list sort keys', () => {
 		vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
 		const age = board().listSortKey('age')
 
-		expect(age({ _dateModified: new Date(Date.now() - 3.5 * day).toISOString() })).toBe(3)
+		expect(
+			age({ _dateModified: new Date(Date.now() - 3.5 * day).toISOString() }),
+		).toBe(3)
 		expect(age({})).toBe(0)
 	})
 
@@ -147,8 +185,20 @@ describe('list sort keys', () => {
 			sortDir: 'asc',
 			items: [
 				{ id: 'none', title: 'N', _schemaSlug: 'lead', stage: 'New' },
-				{ id: 'low', title: 'L', _schemaSlug: 'lead', stage: 'New', qualificationScore: 20 },
-				{ id: 'high', title: 'H', _schemaSlug: 'lead', stage: 'Offer', qualificationScore: 80 },
+				{
+					id: 'low',
+					title: 'L',
+					_schemaSlug: 'lead',
+					stage: 'New',
+					qualificationScore: 20,
+				},
+				{
+					id: 'high',
+					title: 'H',
+					_schemaSlug: 'lead',
+					stage: 'Offer',
+					qualificationScore: 80,
+				},
 			],
 		})
 
@@ -165,15 +215,32 @@ describe('aging and dates', () => {
 		const b = board()
 		const ago = (days) => new Date(Date.now() - days * day).toISOString()
 
-		expect(b.isItemStale({ _schemaSlug: 'lead', _dateModified: ago(14) })).toBe(true)
-		expect(b.isItemStale({ _schemaSlug: 'lead', _dateModified: ago(13) })).toBe(false)
-		expect(b.isItemStale({ _schemaSlug: 'request', _dateModified: ago(40) })).toBe(false)
-		expect([b.getItemAgingClass({ _dateModified: ago(7) }), b.getItemAgingClass({ _dateModified: ago(14) }), b.getItemAgingClass({})]).toEqual(['aging-warning', 'aging-alert', ''])
-		expect([b.getItemAgeLabel({}), b.getItemAgeLabel({ _dateModified: ago(1) }), b.getItemAgeLabel({ _dateModified: ago(12) })]).toEqual(['Today', '1d', '12d'])
+		expect(b.isItemStale({ _schemaSlug: 'lead', _dateModified: ago(14) })).toBe(
+			true,
+		)
+		expect(b.isItemStale({ _schemaSlug: 'lead', _dateModified: ago(13) })).toBe(
+			false,
+		)
+		expect(
+			b.isItemStale({ _schemaSlug: 'request', _dateModified: ago(40) }),
+		).toBe(false)
+		expect([
+			b.getItemAgingClass({ _dateModified: ago(7) }),
+			b.getItemAgingClass({ _dateModified: ago(14) }),
+			b.getItemAgingClass({}),
+		]).toEqual(['aging-warning', 'aging-alert', ''])
+		expect([
+			b.getItemAgeLabel({}),
+			b.getItemAgeLabel({ _dateModified: ago(1) }),
+			b.getItemAgeLabel({ _dateModified: ago(12) }),
+		]).toEqual(['Today', '1d', '12d'])
 	})
 
 	it('shows a dash for a missing date', () => {
-		expect([board().formatDate(null), board().formatDate('')]).toEqual(['—', '—'])
+		expect([board().formatDate(null), board().formatDate('')]).toEqual([
+			'—',
+			'—',
+		])
 	})
 })
 
@@ -181,10 +248,14 @@ describe('links, drops and refreshes', () => {
 	it('links the cards view to the leads list only when there is a router', () => {
 		const resolve = vi.fn(() => ({ href: '/apps/pipelinq/leads' }))
 
-		expect(board({ $router: { resolve } }).viewModeLinks).toEqual({ cards: { href: '/apps/pipelinq/leads', to: { name: 'Leads' } } })
+		expect(board({ $router: { resolve } }).viewModeLinks).toEqual({
+			cards: { href: '/apps/pipelinq/leads', to: { name: 'Leads' } },
+		})
 		expect(resolve).toHaveBeenCalledWith({ name: 'Leads' })
 		expect(board().viewModeLinks).toEqual({})
-		expect(board({ $router: { resolve: () => ({ href: '' }) } }).viewModeLinks).toEqual({})
+		expect(
+			board({ $router: { resolve: () => ({ href: '' }) } }).viewModeLinks,
+		).toEqual({})
 	})
 
 	it('moves a card only when the drop added it to the column', () => {
@@ -212,7 +283,11 @@ describe('links, drops and refreshes', () => {
 	})
 
 	it('names the leads that are on no board', () => {
-		const b = board({ allLeads: [{ id: 'x', title: 'Lost', pipeline: 'deleted', stage: 'New' }] })
+		const b = board({
+			allLeads: [
+				{ id: 'x', title: 'Lost', pipeline: 'deleted', stage: 'New' },
+			],
+		})
 
 		expect(b.orphanedLeads.map((entry) => entry.lead.id)).toEqual(['x'])
 	})
@@ -232,7 +307,10 @@ describe('live watchers and teardown', () => {
 	it('cancels a pending refetch and releases the subscriptions on unmount', () => {
 		vi.useFakeTimers()
 		const refetch = vi.fn()
-		const ctx = { liveRefetchTimer: setTimeout(refetch, 500), releaseLiveSubscriptions: vi.fn() }
+		const ctx = {
+			liveRefetchTimer: setTimeout(refetch, 500),
+			releaseLiveSubscriptions: vi.fn(),
+		}
 
 		PipelineBoard.beforeUnmount.call(ctx)
 		vi.advanceTimersByTime(1000)

@@ -14,7 +14,9 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The URL.
  */
 function handoffUrl(target) {
-	return generateUrl('/apps/pipelinq/api/handoff/' + target.path, { id: target.id })
+	return generateUrl('/apps/pipelinq/api/handoff/' + target.path, {
+		id: target.id,
+	})
 }
 
 /**
@@ -26,7 +28,9 @@ function handoffUrl(target) {
  * @spec exclude transport plumbing shared by the handoff sections, no behaviour of its own
  */
 export async function handoffAvailability(kind, id) {
-	const { data } = await axios.get(handoffUrl({ path: kind + '/{id}/availability', id }))
+	const { data } = await axios.get(
+		handoffUrl({ path: kind + '/{id}/availability', id }),
+	)
 	return data
 }
 

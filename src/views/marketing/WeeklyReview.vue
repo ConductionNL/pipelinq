@@ -66,13 +66,17 @@
 					data-testid="weekly-review-agent-mark">
 					{{
 						generatedLabel
-							? t('pipelinq', 'An agent wrote this summary: {agent}, on {when}', {
-								agent: review.agentAuthoredBy,
-								when: generatedLabel,
-							})
+							? t(
+									'pipelinq',
+									'An agent wrote this summary: {agent}, on {when}',
+									{
+										agent: review.agentAuthoredBy,
+										when: generatedLabel,
+									},
+								)
 							: t('pipelinq', 'An agent wrote this summary: {agent}', {
-								agent: review.agentAuthoredBy,
-							})
+									agent: review.agentAuthoredBy,
+								})
 					}}
 				</p>
 			</section>
@@ -94,7 +98,9 @@
 			<div class="weekly-review__pair">
 				<section class="weekly-review__card">
 					<h3>{{ t('pipelinq', 'What moved') }}</h3>
-					<ul class="weekly-review__lines" data-testid="weekly-review-highlights">
+					<ul
+						class="weekly-review__lines"
+						data-testid="weekly-review-highlights">
 						<li
 							v-for="(line, index) in highlights"
 							:key="`h${index}`"
@@ -103,26 +109,46 @@
 								v-if="line.direction === 'up'"
 								class="weekly-review__direction weekly-review__direction--up"
 								:size="16"
-								:title="t('pipelinq', 'Higher than the week before')" />
+								:title="
+									t('pipelinq', 'Higher than the week before')
+								" />
 							<ArrowDown
 								v-else-if="line.direction === 'down'"
 								class="weekly-review__direction weekly-review__direction--down"
 								:size="16"
-								:title="t('pipelinq', 'Lower than the week before')" />
+								:title="
+									t('pipelinq', 'Lower than the week before')
+								" />
 							<span>{{ line.text }}</span>
 						</li>
-						<li v-if="highlights.length === 0" class="weekly-review__none">
-							{{ t('pipelinq', 'Nothing moved that the sources can show.') }}
+						<li
+							v-if="highlights.length === 0"
+							class="weekly-review__none">
+							{{
+								t(
+									'pipelinq',
+									'Nothing moved that the sources can show.',
+								)
+							}}
 						</li>
 					</ul>
 				</section>
 				<section class="weekly-review__card">
 					<h3>{{ t('pipelinq', 'What to try') }}</h3>
-					<ul class="weekly-review__lines" data-testid="weekly-review-suggestions">
-						<li v-for="(line, index) in review.suggestions" :key="`s${index}`">
+					<ul
+						class="weekly-review__lines"
+						data-testid="weekly-review-suggestions">
+						<li
+							v-for="(line, index) in review.suggestions"
+							:key="`s${index}`">
 							{{ line }}
 						</li>
-						<li v-if="!review.suggestions || review.suggestions.length === 0" class="weekly-review__none">
+						<li
+							v-if="
+								!review.suggestions
+								|| review.suggestions.length === 0
+							"
+							class="weekly-review__none">
 							{{ t('pipelinq', 'No suggestions this week.') }}
 						</li>
 					</ul>
@@ -132,11 +158,15 @@
 			<section class="weekly-review__card">
 				<h3>{{ t('pipelinq', 'Ideas for topics') }}</h3>
 				<ul class="weekly-review__ideas" data-testid="weekly-review-ideas">
-					<li v-for="(line, index) in review.topicIdeas" :key="`i${index}`">
+					<li
+						v-for="(line, index) in review.topicIdeas"
+						:key="`i${index}`">
 						<CnStatusBadge :label="line" variant="info" size="small" />
 					</li>
 				</ul>
-				<p v-if="!review.topicIdeas || review.topicIdeas.length === 0" class="weekly-review__none">
+				<p
+					v-if="!review.topicIdeas || review.topicIdeas.length === 0"
+					class="weekly-review__none">
 					{{ t('pipelinq', 'No topic ideas this week.') }}
 				</p>
 			</section>
@@ -147,14 +177,22 @@
 </template>
 
 <script>
-import { CnBuildiqEditButton, CnPageHeader, CnStatusBadge } from '@conduction/nextcloud-vue'
+import {
+	CnBuildiqEditButton,
+	CnPageHeader,
+	CnStatusBadge,
+} from '@conduction/nextcloud-vue'
 import { getCanonicalLocale } from '@nextcloud/l10n'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import ArrowDown from 'vue-material-design-icons/ArrowDown.vue'
 import ArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import CalendarWeek from 'vue-material-design-icons/CalendarWeek.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
-import { degradedSources, highlightLines, isAgentAuthored } from '../../services/journeyLabels.js'
+import {
+	degradedSources,
+	highlightLines,
+	isAgentAuthored,
+} from '../../services/journeyLabels.js'
 import {
 	fetchWeeklyReview,
 	generateWeeklyReview,
@@ -192,12 +230,15 @@ export default {
 		 * @spec exclude presentational subtitle of the weekly review
 		 */
 		subtitle() {
-			const today = new Intl.DateTimeFormat(getCanonicalLocale() || undefined, {
-				weekday: 'long',
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-			}).format(new Date())
+			const today = new Intl.DateTimeFormat(
+				getCanonicalLocale() || undefined,
+				{
+					weekday: 'long',
+					day: 'numeric',
+					month: 'long',
+					year: 'numeric',
+				},
+			).format(new Date())
 			const lead = today.charAt(0).toUpperCase() + today.slice(1)
 			return `${lead} · ${this.t('pipelinq', 'newsletters, posts and search traffic of last week')}`
 		},
@@ -236,7 +277,9 @@ export default {
 		 * @spec openspec/specs/marketing-integrated-campaigns/spec.md#requirement-the-weekly-review-reads-four-sources-and-names-the-ones-with-nothing-in-them
 		 */
 		generatedLabel() {
-			const date = this.review?.generatedAt ? new Date(this.review.generatedAt) : null
+			const date = this.review?.generatedAt
+				? new Date(this.review.generatedAt)
+				: null
 			if (date === null || Number.isNaN(date.getTime())) {
 				return ''
 			}

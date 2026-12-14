@@ -75,14 +75,13 @@ export function productTotals(lineItems, namesById) {
 	const aggregate = new Map()
 	for (const lp of lineItems) {
 		if (!lp.product) continue
-		const current = aggregate.get(lp.product) || emptyTotal(lp.product, namesById)
+		const current =
+			aggregate.get(lp.product) || emptyTotal(lp.product, namesById)
 		current.count += 1
 		current.total += Number(lp.total) || 0
 		aggregate.set(lp.product, current)
 	}
-	return Array.from(aggregate.values()).sort(
-		(a, b) => b.total - a.total,
-	)
+	return Array.from(aggregate.values()).sort((a, b) => b.total - a.total)
 }
 
 /**

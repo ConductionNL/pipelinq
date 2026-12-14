@@ -74,7 +74,11 @@ export function isDraftFormEmpty(form, context = {}) {
 	if (!form) {
 		return true
 	}
-	return !hasTypedText(form) && !hasChangedPick(form, context) && !hasOtherReference(form, context)
+	return (
+		!hasTypedText(form)
+		&& !hasChangedPick(form, context)
+		&& !hasOtherReference(form, context)
+	)
 }
 
 /**
@@ -82,8 +86,9 @@ export function isDraftFormEmpty(form, context = {}) {
  * @return {boolean} Whether a text field holds more than whitespace.
  */
 function hasTypedText(form) {
-	return ['title', 'description', 'duration', 'notes']
-		.some((key) => typeof form[key] === 'string' && form[key].trim() !== '')
+	return ['title', 'description', 'duration', 'notes'].some(
+		(key) => typeof form[key] === 'string' && form[key].trim() !== '',
+	)
 }
 
 /**
@@ -93,8 +98,9 @@ function hasTypedText(form) {
  */
 function hasChangedPick(form, context) {
 	const defaults = context.defaults || {}
-	return ['channel', 'direction', 'outcome', 'contact']
-		.some((key) => form[key] && form[key] !== defaults[key])
+	return ['channel', 'direction', 'outcome', 'contact'].some(
+		(key) => form[key] && form[key] !== defaults[key],
+	)
 }
 
 /**
@@ -103,7 +109,10 @@ function hasChangedPick(form, context) {
  * @return {boolean} Whether the client or the request is another than the one it was opened on.
  */
 function hasOtherReference(form, context) {
-	return isOtherThan(form.client, context.clientId) || isOtherThan(form.parentTicket, context.requestId)
+	return (
+		isOtherThan(form.client, context.clientId)
+		|| isOtherThan(form.parentTicket, context.requestId)
+	)
 }
 
 /**
@@ -221,7 +230,10 @@ export function draftFormFrom(draft) {
 export function pickDraft(drafts, context) {
 	const now = (context.now || new Date()).getTime()
 	const matching = (drafts || []).filter(
-		(draft) => isOwnContactDraft(draft, context.author) && isFreshDraft(draft, now) && isDraftHere(draft, context),
+		(draft) =>
+			isOwnContactDraft(draft, context.author)
+			&& isFreshDraft(draft, now)
+			&& isDraftHere(draft, context),
 	)
 	matching.sort(
 		(a, b) => Date.parse(draftChangedAt(b)) - Date.parse(draftChangedAt(a)),
@@ -236,10 +248,12 @@ export function pickDraft(drafts, context) {
  */
 function isOwnContactDraft(draft, author) {
 	const self = draft?.['@self'] || {}
-	return Boolean(draft)
+	return (
+		Boolean(draft)
 		&& self.status === 'draft'
 		&& self.owner === author
 		&& draft.ticketType === CONTACT_MOMENT_TYPE
+	)
 }
 
 /**
@@ -258,7 +272,10 @@ function isFreshDraft(draft, now) {
  * @return {boolean} Whether it was typed on this client (when the context names one) and this request.
  */
 function isDraftHere(draft, context) {
-	return isOnClient(draft, context.clientId) && isSameReference(draft.parentTicket, context.requestId)
+	return (
+		isOnClient(draft, context.clientId)
+		&& isSameReference(draft.parentTicket, context.requestId)
+	)
 }
 
 /**

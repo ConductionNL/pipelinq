@@ -20,11 +20,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path, generateOcsUrl: (path) => `/ocs/v2.php/${path}` }))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => path,
+	generateOcsUrl: (path) => `/ocs/v2.php/${path}`,
+}))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/l10n', async (orig) => ({
 	...(await orig()),
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? vars[name] : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, name) =>
+			name in vars ? vars[name] : match,
+		),
 }))
 
 /**
@@ -46,7 +52,11 @@ async function standIn(name) {
 		},
 		emits: ['closing', 'close', 'primary', 'update:modelValue'],
 		render() {
-			return h('div', { class: name }, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				{ class: name },
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	})
 }
@@ -56,14 +66,23 @@ vi.mock('@nextcloud/vue', async () => ({
 	NcSelect: await standIn('NcSelect'),
 	NcTextField: await standIn('NcTextField'),
 }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: await standIn('CnDialog') }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: await standIn('CnDialog'),
+}))
 
-const { draftWebForm, keyFromTitle, readFormsForms } = await import('../../src/utils/webFormLink.js')
-const WebFormLinkFormsModal = (await import('../../src/modals/WebFormLinkFormsModal.vue')).default
+const { draftWebForm, keyFromTitle, readFormsForms } =
+	await import('../../src/utils/webFormLink.js')
+const WebFormLinkFormsModal = (
+	await import('../../src/modals/WebFormLinkFormsModal.vue')
+).default
 
 const root = resolve(__dirname, '../..')
 const read = (...parts) => JSON.parse(readFileSync(resolve(root, ...parts), 'utf8'))
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? vars[name] : match))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (match, name) =>
+		name in vars ? vars[name] : match,
+	)
+}
 
 /**
  * Forms answering two owned forms and one shared form that is also owned.
@@ -74,9 +93,13 @@ function formsAnswers() {
 	http.get.mockImplementation(async (url, config) => ({
 		data: {
 			ocs: {
-				data: config.params.type === 'owned'
-					? [{ id: 5, title: 'Melding openbare ruimte' }, { id: 6, title: 'Afspraak balie' }]
-					: [{ id: 6, title: 'Afspraak balie' }],
+				data:
+					config.params.type === 'owned'
+						? [
+								{ id: 5, title: 'Melding openbare ruimte' },
+								{ id: 6, title: 'Afspraak balie' },
+							]
+						: [{ id: 6, title: 'Afspraak balie' }],
 			},
 		},
 	}))
@@ -89,26 +112,42 @@ beforeEach(() => {
 
 describe('the draft', () => {
 	it('makes a key from the title', () => {
-		expect(keyFromTitle('Melding openbare ruimte')).toBe('melding-openbare-ruimte')
+		expect(keyFromTitle('Melding openbare ruimte')).toBe(
+			'melding-openbare-ruimte',
+		)
 		expect(keyFromTitle('  Café & Terras! ')).toBe('cafe-terras')
 		expect(keyFromTitle('---')).toBe('')
 		expect(keyFromTitle('a'.repeat(120))).toHaveLength(100)
 	})
 
 	it('is a draft bound to the Forms form, into a ticket of the chosen type on channel website', () => {
-		expect(draftWebForm({ formsForm: { id: 5, title: 'Melding openbare ruimte' }, ticketType: 'melding' })).toEqual({
+		expect(
+			draftWebForm({
+				formsForm: { id: 5, title: 'Melding openbare ruimte' },
+				ticketType: 'melding',
+			}),
+		).toEqual({
 			title: 'Melding openbare ruimte',
 			key: 'melding-openbare-ruimte',
 			status: 'draft',
 			formsFormId: 5,
 			destination: { register: 'pipelinq', schema: 'ticket' },
-			mapping: { fields: [], fixed: { ticketType: 'melding', channel: 'website' } },
+			mapping: {
+				fields: [],
+				fixed: { ticketType: 'melding', channel: 'website' },
+			},
 		})
 	})
 
-	it('reads the reader\'s owned and shared Forms forms, each once, by title', async () => {
-		expect(await readFormsForms()).toEqual([{ id: 6, title: 'Afspraak balie' }, { id: 5, title: 'Melding openbare ruimte' }])
-		expect(http.get).toHaveBeenCalledWith('/ocs/v2.php/apps/forms/api/v3/forms', expect.objectContaining({ params: { type: 'shared' } }))
+	it("reads the reader's owned and shared Forms forms, each once, by title", async () => {
+		expect(await readFormsForms()).toEqual([
+			{ id: 6, title: 'Afspraak balie' },
+			{ id: 5, title: 'Melding openbare ruimte' },
+		])
+		expect(http.get).toHaveBeenCalledWith(
+			'/ocs/v2.php/apps/forms/api/v3/forms',
+			expect.objectContaining({ params: { type: 'shared' } }),
+		)
 	})
 
 	it('reads no forms when Forms does not answer', async () => {
@@ -121,23 +160,42 @@ describe('the dialog', () => {
 	it('names the website form after the picked Forms form and saves the draft, then opens its page', async () => {
 		http.post.mockResolvedValue({ data: { '@self': { id: 'f-new' } } })
 		const assign = vi.fn()
-		Object.defineProperty(window, 'location', { configurable: true, value: { assign } })
+		Object.defineProperty(window, 'location', {
+			configurable: true,
+			value: { assign },
+		})
 		const wrapper = mount(WebFormLinkFormsModal, { global: { mocks: { t } } })
 		await flushPromises()
 		const dialog = wrapper.findComponent({ name: 'CnDialog' })
 		expect(dialog.props('primaryDisabled')).toBe(true)
 
-		wrapper.findAllComponents({ name: 'NcSelect' })[0].vm.$emit('update:modelValue', { id: 5, title: 'Melding openbare ruimte' })
-		wrapper.findAllComponents({ name: 'NcSelect' })[1].vm.$emit('update:modelValue', { id: 'melding', label: 'Report' })
+		wrapper
+			.findAllComponents({ name: 'NcSelect' })[0]
+			.vm.$emit('update:modelValue', {
+				id: 5,
+				title: 'Melding openbare ruimte',
+			})
+		wrapper
+			.findAllComponents({ name: 'NcSelect' })[1]
+			.vm.$emit('update:modelValue', { id: 'melding', label: 'Report' })
 		await flushPromises()
 		expect(wrapper.vm.key).toBe('melding-openbare-ruimte')
 		expect(dialog.props('primaryDisabled')).toBe(false)
 		dialog.vm.$emit('primary')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/webForm', expect.objectContaining({
-			title: 'Melding openbare ruimte', status: 'draft', formsFormId: 5, mapping: { fields: [], fixed: { ticketType: 'melding', channel: 'website' } },
-		}))
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/webForm',
+			expect.objectContaining({
+				title: 'Melding openbare ruimte',
+				status: 'draft',
+				formsFormId: 5,
+				mapping: {
+					fields: [],
+					fixed: { ticketType: 'melding', channel: 'website' },
+				},
+			}),
+		)
 		expect(assign).toHaveBeenCalledWith('/apps/pipelinq/intake-forms/f-new')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -153,12 +211,16 @@ describe('the dialog', () => {
 	})
 
 	it('shows a refused save and stays open', async () => {
-		http.post.mockRejectedValue({ response: { data: { message: 'Key must match the pattern.' } } })
+		http.post.mockRejectedValue({
+			response: { data: { message: 'Key must match the pattern.' } },
+		})
 		const wrapper = mount(WebFormLinkFormsModal, { global: { mocks: { t } } })
 		await flushPromises()
 		wrapper.vm.pickForm({ id: 5, title: 'Melding openbare ruimte' })
 		await wrapper.vm.create()
-		expect(wrapper.findComponent({ name: 'CnDialog' }).props('error')).toBe('Key must match the pattern.')
+		expect(wrapper.findComponent({ name: 'CnDialog' }).props('error')).toBe(
+			'Key must match the pattern.',
+		)
 		expect(wrapper.emitted('close')).toBeUndefined()
 	})
 
@@ -172,16 +234,32 @@ describe('the dialog', () => {
 
 describe('the list and the registry', () => {
 	it('offers the link on the Intake forms list', () => {
-		const list = read('src', 'manifest.d', '26-intake-forms.json').pages.find((page) => page.id === 'IntakeForms')
-		expect(list.config.headerActions).toEqual([expect.objectContaining({ type: 'open-modal', target: 'WebFormLinkFormsModal' })])
-		expect(readFileSync(resolve(root, 'src', 'registry.js'), 'utf8')).toMatch(/WebFormLinkFormsModal: \{\s*kind: 'modal',\s*component: WebFormLinkFormsModal,/)
+		const list = read('src', 'manifest.d', '26-intake-forms.json').pages.find(
+			(page) => page.id === 'IntakeForms',
+		)
+		expect(list.config.headerActions).toEqual([
+			expect.objectContaining({
+				type: 'open-modal',
+				target: 'WebFormLinkFormsModal',
+			}),
+		])
+		expect(readFileSync(resolve(root, 'src', 'registry.js'), 'utf8')).toMatch(
+			/WebFormLinkFormsModal: \{\s*kind: 'modal',\s*component: WebFormLinkFormsModal,/,
+		)
 	})
 
 	it('has its strings in Dutch', () => {
 		const nl = read('l10n', 'source', 'nl.json').translations
-		for (const text of ['Link a form from Nextcloud Forms', 'Link', 'Form in Nextcloud Forms', 'A submit becomes', 'Name in pipelinq', 'Form {id}',
+		for (const text of [
+			'Link a form from Nextcloud Forms',
+			'Link',
+			'Form in Nextcloud Forms',
+			'A submit becomes',
+			'Name in pipelinq',
+			'Form {id}',
 			'The questions stay in Nextcloud Forms. After linking, link each question to a field and publish the form on its page.',
-			'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.']) {
+			'No Nextcloud Forms form to link: make one in Nextcloud Forms first, or ask its owner to share it with you.',
+		]) {
 			expect(nl[text], text).toBeTruthy()
 		}
 	})

@@ -16,10 +16,18 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'manifest.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const nlJs = fs.readFileSync(path.join(ROOT, 'l10n', 'nl.js'), 'utf8')
-const widget = (pageId, id) => manifest.pages.find((p) => p.id === pageId).config.widgets.find((w) => w.id === id)
+function widget(pageId, id) {
+	return manifest.pages
+		.find((p) => p.id === pageId)
+		.config.widgets.find((w) => w.id === id)
+}
 /**
  * Every word a history card declares.
  *
@@ -27,7 +35,10 @@ const widget = (pageId, id) => manifest.pages.find((p) => p.id === pageId).confi
  * @return {Array<string>} The labels.
  */
 function words(content) {
-	return [...Object.values(content.actionLabels), ...content.changeLabels.map((c) => c.label)]
+	return [
+		...Object.values(content.actionLabels),
+		...content.changeLabels.map((c) => c.label),
+	]
 }
 
 /**
@@ -38,7 +49,8 @@ function words(content) {
  * @return {string} The label.
  */
 function statusLabel(content, to) {
-	return content.changeLabels.find((c) => c.field === 'status' && c.to === to).label
+	return content.changeLabels.find((c) => c.field === 'status' && c.to === to)
+		.label
 }
 
 describe('POS side history in words', () => {

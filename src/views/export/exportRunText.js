@@ -16,7 +16,9 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
  * @return {string|undefined} A BCP 47 tag, or undefined for the browser's.
  */
 function userLocale() {
-	return typeof OC !== 'undefined' && OC.getLocale ? OC.getLocale().replace('_', '-') : undefined
+	return typeof OC !== 'undefined' && OC.getLocale
+		? OC.getLocale().replace('_', '-')
+		: undefined
 }
 
 /**
@@ -42,7 +44,9 @@ export function exportMoment(value, now = new Date(), locale = userLocale()) {
 	if (date.getFullYear() !== now.getFullYear()) {
 		options.year = 'numeric'
 	}
-	const day = new Intl.DateTimeFormat(locale, options).format(date).replace(/\./g, '')
+	const day = new Intl.DateTimeFormat(locale, options)
+		.format(date)
+		.replace(/\./g, '')
 	return `${day}, ${clockTime(date)}`
 }
 
@@ -83,7 +87,13 @@ function partialDetail(job) {
 	const files = Number(job.lastRunFiles) || 0
 	const expected = Number(job.lastRunFilesExpected) || 0
 	return expected > 0
-		? n('pipelinq', '{files} of {expected} file', '{files} of {expected} files', expected, { files, expected })
+		? n(
+				'pipelinq',
+				'{files} of {expected} file',
+				'{files} of {expected} files',
+				expected,
+				{ files, expected },
+			)
 		: n('pipelinq', '{count} file', '{count} files', files, { count: files })
 }
 
@@ -94,7 +104,9 @@ function partialDetail(job) {
  */
 function rowsDetail(job, locale) {
 	const rows = Number(job.lastRunRows) || 0
-	return n('pipelinq', '{count} row', '{count} rows', rows, { count: rows.toLocaleString(locale) })
+	return n('pipelinq', '{count} row', '{count} rows', rows, {
+		count: rows.toLocaleString(locale),
+	})
 }
 
 /**
@@ -121,7 +133,9 @@ export function lastRunLine(job, now = new Date(), locale = userLocale()) {
 		return ''
 	}
 	const detail = (RUN_DETAILS.get(job.lastRunStatus) ?? rowsDetail)(job, locale)
-	return detail === '' ? when : t('pipelinq', '{when} · {detail}', { when, detail })
+	return detail === ''
+		? when
+		: t('pipelinq', '{when} · {detail}', { when, detail })
 }
 
 /**
@@ -135,7 +149,8 @@ export function lastRunLine(job, now = new Date(), locale = userLocale()) {
  * @spec openspec/changes/exports-switch-off-after-repeated-failure/specs/export-failure-switch-off/spec.md#requirement-the-bi-export-page-shows-a-switched-off-job-and-lets-an-administrator-switch-it-back-on-req-efs-003
  */
 export function switchedOffLine(job) {
-	const reason = typeof job?.pausedReason === 'string' ? job.pausedReason.trim() : ''
+	const reason =
+		typeof job?.pausedReason === 'string' ? job.pausedReason.trim() : ''
 	if (reason === '' || job.enabled === true) {
 		return ''
 	}
@@ -143,7 +158,13 @@ export function switchedOffLine(job) {
 	if (!Number.isInteger(count) || count < 1) {
 		return reason
 	}
-	return n('pipelinq', 'Switched off after {count} failed run in a row', 'Switched off after {count} failed runs in a row', count, { count })
+	return n(
+		'pipelinq',
+		'Switched off after {count} failed run in a row',
+		'Switched off after {count} failed runs in a row',
+		count,
+		{ count },
+	)
 }
 
 /**
@@ -229,8 +250,16 @@ function scheduleWords(fields, locale) {
 	if (m === null || h === null || month !== '*') {
 		return null
 	}
-	const at = { hour: h, time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, locale }
-	return dailyWords({ day, weekday }, at) ?? weeklyWords({ day, weekday }, at) ?? monthlyWords({ day, weekday }, at)
+	const at = {
+		hour: h,
+		time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
+		locale,
+	}
+	return (
+		dailyWords({ day, weekday }, at)
+		?? weeklyWords({ day, weekday }, at)
+		?? monthlyWords({ day, weekday }, at)
+	)
 }
 
 /**
@@ -242,7 +271,9 @@ function dailyWords(date, at) {
 	if (date.day !== '*' || date.weekday !== '*') {
 		return null
 	}
-	return at.hour < 6 ? t('pipelinq', 'Every night at {time}', { time: at.time }) : t('pipelinq', 'Every day at {time}', { time: at.time })
+	return at.hour < 6
+		? t('pipelinq', 'Every night at {time}', { time: at.time })
+		: t('pipelinq', 'Every day at {time}', { time: at.time })
 }
 
 /**
@@ -256,8 +287,14 @@ function weeklyWords(date, at) {
 		return null
 	}
 	// 4 January 1970 was a Sunday, so day 4 + w is that weekday.
-	const name = new Intl.DateTimeFormat(at.locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(1970, 0, 4 + (w % 7))))
-	return t('pipelinq', '{weekday} at {time}', { weekday: name.charAt(0).toLocaleUpperCase(at.locale) + name.slice(1), time: at.time })
+	const name = new Intl.DateTimeFormat(at.locale, {
+		weekday: 'long',
+		timeZone: 'UTC',
+	}).format(new Date(Date.UTC(1970, 0, 4 + (w % 7))))
+	return t('pipelinq', '{weekday} at {time}', {
+		weekday: name.charAt(0).toLocaleUpperCase(at.locale) + name.slice(1),
+		time: at.time,
+	})
 }
 
 /**
@@ -270,5 +307,8 @@ function monthlyWords(date, at) {
 	if (d === null || date.weekday !== '*') {
 		return null
 	}
-	return t('pipelinq', 'On day {day} of every month at {time}', { day: d, time: at.time })
+	return t('pipelinq', 'On day {day} of every month at {time}', {
+		day: d,
+		time: at.time,
+	})
 }

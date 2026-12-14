@@ -88,7 +88,6 @@ export default {
 			return '#pos-lookup'
 		},
 	},
-
 }
 </script>
 

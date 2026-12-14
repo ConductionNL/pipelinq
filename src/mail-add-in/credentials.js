@@ -23,8 +23,13 @@ export const SETTINGS_KEY = 'pipelinqSignIn'
  */
 export function loadCredentials(settings) {
 	const stored = settings?.get?.(SETTINGS_KEY)
-	if (!stored || typeof stored.loginName !== 'string' || typeof stored.appPassword !== 'string'
-		|| stored.loginName === '' || stored.appPassword === '') {
+	if (
+		!stored
+		|| typeof stored.loginName !== 'string'
+		|| typeof stored.appPassword !== 'string'
+		|| stored.loginName === ''
+		|| stored.appPassword === ''
+	) {
 		return null
 	}
 	return { loginName: stored.loginName, appPassword: stored.appPassword }
@@ -40,7 +45,9 @@ function persist(settings) {
 	return new Promise((resolve, reject) => {
 		settings.saveAsync((result) => {
 			if (result?.status === 'failed') {
-				reject(new Error(result.error?.message ?? 'roaming settings not saved'))
+				reject(
+					new Error(result.error?.message ?? 'roaming settings not saved'),
+				)
 				return
 			}
 			resolve()
@@ -56,7 +63,10 @@ function persist(settings) {
  * @return {Promise<void>}
  */
 export function saveCredentials(settings, credentials) {
-	settings.set(SETTINGS_KEY, { loginName: credentials.loginName, appPassword: credentials.appPassword })
+	settings.set(SETTINGS_KEY, {
+		loginName: credentials.loginName,
+		appPassword: credentials.appPassword,
+	})
 	return persist(settings)
 }
 
@@ -78,7 +88,9 @@ export function clearCredentials(settings) {
  * @return {string}
  */
 export function authorizationHeader(credentials) {
-	const bytes = new TextEncoder().encode(`${credentials.loginName}:${credentials.appPassword}`)
+	const bytes = new TextEncoder().encode(
+		`${credentials.loginName}:${credentials.appPassword}`,
+	)
 	let binary = ''
 	for (const byte of bytes) {
 		binary += String.fromCharCode(byte)

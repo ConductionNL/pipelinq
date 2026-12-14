@@ -118,9 +118,7 @@ function widgetObjectId(widget) {
  * @return {(key: string) => string} The translate to use; the key itself without one.
  */
 function pageTranslate(cnTranslate) {
-	return typeof cnTranslate === 'function'
-		? cnTranslate
-		: (key) => key
+	return typeof cnTranslate === 'function' ? cnTranslate : (key) => key
 }
 
 /**
@@ -131,5 +129,8 @@ function pageTranslate(cnTranslate) {
 function cardHeading(content, translate) {
 	const title = content?.title || ''
 	const subtitle = content?.subtitle || ''
-	return { title: title ? translate(title) : '', subtitle: subtitle ? translate(subtitle) : '' }
+	return {
+		title: title ? translate(title) : '',
+		subtitle: subtitle ? translate(subtitle) : '',
+	}
 }

@@ -135,7 +135,13 @@ function runColumns() {
 			// ("6 dec, 00:00 · verbinding geweigerd").
 			width: '240px',
 			widget: 'badge',
-			widgetProps: { colorMap: { succeeded: 'success', partial: 'warning', failed: 'error' } },
+			widgetProps: {
+				colorMap: {
+					succeeded: 'success',
+					partial: 'warning',
+					failed: 'error',
+				},
+			},
 			secondary: (row) => lastRunCell(row),
 		},
 		{
@@ -166,7 +172,8 @@ function enabledColumn(vm) {
 		widgetProps: {
 			checked: (row) => row.enabled === true,
 			onToggle: (row, on) => vm.setEnabled(row, on),
-			ariaLabel: (row) => t('pipelinq', 'Run {name} on its schedule', { name: row.name }),
+			ariaLabel: (row) =>
+				t('pipelinq', 'Run {name} on its schedule', { name: row.name }),
 		},
 	}
 }
@@ -177,8 +184,16 @@ function enabledColumn(vm) {
 function jobQuickFilters() {
 	return [
 		{ label: t('pipelinq', 'All'), filter: {}, default: true, showCount: true },
-		{ label: t('pipelinq', 'Enabled'), filter: { enabled: true }, showCount: true },
-		{ label: t('pipelinq', 'Last run failed'), filter: { lastRunStatus: 'failed' }, showCount: true },
+		{
+			label: t('pipelinq', 'Enabled'),
+			filter: { enabled: true },
+			showCount: true,
+		},
+		{
+			label: t('pipelinq', 'Last run failed'),
+			filter: { lastRunStatus: 'failed' },
+			showCount: true,
+		},
 	]
 }
 
@@ -204,11 +219,7 @@ export default {
 				},
 			],
 
-			columns: [
-				...jobColumns(),
-				...runColumns(),
-				enabledColumn(this),
-			],
+			columns: [...jobColumns(), ...runColumns(), enabledColumn(this)],
 
 			quickFilters: jobQuickFilters(),
 		}
@@ -235,11 +246,20 @@ export default {
 		 */
 		headerButtons() {
 			return [
-				{ action: 'export', label: t('pipelinq', 'Download'), icon: 'Download' },
+				{
+					action: 'export',
+					label: t('pipelinq', 'Download'),
+					icon: 'Download',
+				},
 				{
 					action: 'actions-menu',
 					placement: 'tabs',
-					items: ['refresh', 'separator', 'copy-selected', 'delete-selected'],
+					items: [
+						'refresh',
+						'separator',
+						'copy-selected',
+						'delete-selected',
+					],
 				},
 				{
 					action: 'add',

@@ -23,7 +23,11 @@ function stub(name, tag = 'div') {
 		props: ['name', 'variant'],
 		emits: ['click'],
 		render() {
-			return h(tag, { 'data-stub': name, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				tag,
+				{ 'data-stub': name, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	}
 }
@@ -53,15 +57,34 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-const skills = { skills: [{ id: 's1', title: 'Parking', categories: [] }], loading: false, fetchSkills: vi.fn(), deleteSkill: vi.fn(async () => true), error: null }
-const profiles = { profiles: [{ id: 'p1', userId: 'anna', skills: [] }], loading: false, fetchProfiles: vi.fn(), deleteProfile: vi.fn(async () => false), error: 'Not allowed' }
-vi.mock('../../src/store/modules/skills.js', () => ({ useSkillsStore: () => skills }))
-vi.mock('../../src/store/modules/agentProfiles.js', () => ({ useAgentProfilesStore: () => profiles }))
+const skills = {
+	skills: [{ id: 's1', title: 'Parking', categories: [] }],
+	loading: false,
+	fetchSkills: vi.fn(),
+	deleteSkill: vi.fn(async () => true),
+	error: null,
+}
+const profiles = {
+	profiles: [{ id: 'p1', userId: 'anna', skills: [] }],
+	loading: false,
+	fetchProfiles: vi.fn(),
+	deleteProfile: vi.fn(async () => false),
+	error: 'Not allowed',
+}
+vi.mock('../../src/store/modules/skills.js', () => ({
+	useSkillsStore: () => skills,
+}))
+vi.mock('../../src/store/modules/agentProfiles.js', () => ({
+	useAgentProfilesStore: () => profiles,
+}))
 
-globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+globalThis.t = (app, text, vars = {}) =>
+	String(text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
 
-const { default: SkillSettings } = await import('../../src/components/admin/SkillSettings.vue')
-const { default: AgentProfileSettings } = await import('../../src/components/admin/AgentProfileSettings.vue')
+const { default: SkillSettings } =
+	await import('../../src/components/admin/SkillSettings.vue')
+const { default: AgentProfileSettings } =
+	await import('../../src/components/admin/AgentProfileSettings.vue')
 
 /**
  * Press the row's Delete button.
@@ -70,7 +93,9 @@ const { default: AgentProfileSettings } = await import('../../src/components/adm
  * @return {Promise<void>}
  */
 async function pressDelete(wrapper) {
-	const button = wrapper.findAll('button').find((candidate) => candidate.text() === 'Delete')
+	const button = wrapper
+		.findAll('button')
+		.find((candidate) => candidate.text() === 'Delete')
 	await button.trigger('click')
 	await flushPromises()
 }
@@ -78,7 +103,9 @@ async function pressDelete(wrapper) {
 describe('deleting on the admin page', () => {
 	it('asks in a dialog before deleting a skill, and deletes on its confirm', async () => {
 		window.confirm = vi.fn(() => true)
-		const wrapper = mount(SkillSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(SkillSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await pressDelete(wrapper)
 		expect(window.confirm).not.toHaveBeenCalled()
 		expect(skills.deleteSkill).not.toHaveBeenCalled()
@@ -92,7 +119,9 @@ describe('deleting on the admin page', () => {
 	})
 
 	it('says in the dialog why an agent profile was not deleted', async () => {
-		const wrapper = mount(AgentProfileSettings, { global: { mocks: { t: globalThis.t } } })
+		const wrapper = mount(AgentProfileSettings, {
+			global: { mocks: { t: globalThis.t } },
+		})
 		await pressDelete(wrapper)
 		const dialog = wrapper.findComponent({ name: 'CnDeleteDialog' })
 		expect(dialog.attributes('data-dialog')).toBe('anna')
@@ -104,7 +133,10 @@ describe('deleting on the admin page', () => {
 
 	it('has no browser confirm left in either section', () => {
 		for (const file of ['SkillSettings.vue', 'AgentProfileSettings.vue']) {
-			const source = readFileSync(resolve(__dirname, '../../src/components/admin', file), 'utf8')
+			const source = readFileSync(
+				resolve(__dirname, '../../src/components/admin', file),
+				'utf8',
+			)
 			expect(source, file).not.toMatch(/\bconfirm\(/)
 		}
 	})

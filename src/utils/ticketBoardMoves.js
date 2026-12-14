@@ -13,7 +13,11 @@
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { getAllowedTransitions, getStatusLabel, isValidTransition } from '../services/requestStatus.js'
+import {
+	getAllowedTransitions,
+	getStatusLabel,
+	isValidTransition,
+} from '../services/requestStatus.js'
 
 /**
  * Move a ticket to a status when the lifecycle allows it.
@@ -31,14 +35,18 @@ export async function moveTicketStatus({ card, value }) {
 	const from = String(card?.status ?? '')
 	const to = String(value ?? '')
 	if (from === '' || !isValidTransition(from, to)) {
-		throw new Error(t('pipelinq', 'You cannot move this ticket from {from} to {to}.', {
-			from: getStatusLabel(from),
-			to: getStatusLabel(to),
-		}))
+		throw new Error(
+			t('pipelinq', 'You cannot move this ticket from {from} to {to}.', {
+				from: getStatusLabel(from),
+				to: getStatusLabel(to),
+			}),
+		)
 	}
 	const id = card?.id ?? card?.['@self']?.id
 	return axios.patch(
-		generateUrl(`/apps/openregister/api/objects/pipelinq/ticket/${encodeURIComponent(id)}`),
+		generateUrl(
+			`/apps/openregister/api/objects/pipelinq/ticket/${encodeURIComponent(id)}`,
+		),
 		{ status: to },
 	)
 }

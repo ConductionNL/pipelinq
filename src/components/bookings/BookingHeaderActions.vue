@@ -28,7 +28,13 @@
 			variant="secondary"
 			:disabled="busy || !canConfirmDeposit"
 			data-testid="booking-action-confirm-deposit"
-			@click="run({ path: 'confirm-deposit', body: {}, successMessage: t('pipelinq', 'Deposit confirmed.') })">
+			@click="
+				run({
+					path: 'confirm-deposit',
+					body: {},
+					successMessage: t('pipelinq', 'Deposit confirmed.'),
+				})
+			">
 			<template #icon>
 				<CashCheck :size="20" />
 			</template>
@@ -38,7 +44,13 @@
 			variant="secondary"
 			:disabled="busy || !canMarkCompleted"
 			data-testid="booking-action-complete"
-			@click="run({ path: 'complete', body: {}, successMessage: t('pipelinq', 'Booking marked completed.') })">
+			@click="
+				run({
+					path: 'complete',
+					body: {},
+					successMessage: t('pipelinq', 'Booking marked completed.'),
+				})
+			">
 			<template #icon>
 				<CheckCircleOutline :size="20" />
 			</template>
@@ -48,7 +60,13 @@
 			variant="secondary"
 			:disabled="busy || !canMarkNoShow"
 			data-testid="booking-action-no-show"
-			@click="run({ path: 'no-show', body: {}, successMessage: t('pipelinq', 'Booking marked as no-show.') })">
+			@click="
+				run({
+					path: 'no-show',
+					body: {},
+					successMessage: t('pipelinq', 'Booking marked as no-show.'),
+				})
+			">
 			<template #icon>
 				<AccountCancelOutline :size="20" />
 			</template>
@@ -230,7 +248,6 @@ export default {
 		canCancel() {
 			return this.isOpen && this.isFuture
 		},
-
 	},
 
 	methods: {
@@ -250,11 +267,14 @@ export default {
 			}
 			this.busy = true
 			try {
-				await postAction(generateUrl(`/apps/pipelinq/api/bookings/${id}/${action.path}`), {
-					body: action.body,
-					successMessage: action.successMessage,
-					then: (data) => this.followBooking({ id, data }),
-				})
+				await postAction(
+					generateUrl(`/apps/pipelinq/api/bookings/${id}/${action.path}`),
+					{
+						body: action.body,
+						successMessage: action.successMessage,
+						then: (data) => this.followBooking({ id, data }),
+					},
+				)
 			} finally {
 				this.busy = false
 			}

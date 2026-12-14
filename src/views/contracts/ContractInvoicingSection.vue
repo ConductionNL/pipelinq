@@ -55,7 +55,12 @@
 <script>
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
-import { handoffAvailability, handoffRefusal, noLongerAvailable, postHandoff } from '../../services/semanticHandoffApi.js'
+import {
+	handoffAvailability,
+	handoffRefusal,
+	noLongerAvailable,
+	postHandoff,
+} from '../../services/semanticHandoffApi.js'
 import { sectionObjectId } from '../../utils/sectionContext.js'
 
 const DEFAULT_AVAILABILITY = {
@@ -70,14 +75,9 @@ const DEFAULT_AVAILABILITY = {
  */
 function invoicingFailure(body) {
 	if (body.status === 'handoff-failed') {
-		return t(
-			'pipelinq',
-			'Could not send this contract to invoicing: {reason}',
-			{
-				reason:
-					body.reason || t('pipelinq', 'unknown error'),
-			},
-		)
+		return t('pipelinq', 'Could not send this contract to invoicing: {reason}', {
+			reason: body.reason || t('pipelinq', 'unknown error'),
+		})
 	}
 	return t('pipelinq', 'Could not send this contract to invoicing.')
 }

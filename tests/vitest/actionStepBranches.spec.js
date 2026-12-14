@@ -16,8 +16,16 @@ const http = vi.hoisted(() => ({ post: vi.fn() }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@conduction/nextcloud-vue', () => ({ CnConditionGroupEditor: {}, CnSettingsSection: {} }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcEmptyContent: {}, NcLoadingIcon: {}, NcNoteCard: {} }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnConditionGroupEditor: {},
+	CnSettingsSection: {},
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcEmptyContent: {},
+	NcLoadingIcon: {},
+	NcNoteCard: {},
+}))
 vi.mock('../../src/dialogs/DeletePipelineDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: {} }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
@@ -28,10 +36,12 @@ let dialButton
 let builder
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match))
 	globalThis.OC = { requestToken: 'tok' }
 	manager = (await import('../../src/views/settings/PipelineManager.vue')).default
-	dialButton = (await import('../../src/components/CtiClickToDialButton.vue')).default
+	dialButton = (await import('../../src/components/CtiClickToDialButton.vue'))
+		.default
 	builder = (await import('../../src/components/SegmentEstimate.vue')).default
 }, 60000)
 
@@ -52,24 +62,51 @@ describe('PipelineManager.countAffectedItems', () => {
 	 * @return {object} A manager context.
 	 */
 	function ctx(pipelines) {
-		return { ...manager.methods, pipelines, objectStore: { objectTypeRegistry: registry } }
+		return {
+			...manager.methods,
+			pipelines,
+			objectStore: { objectTypeRegistry: registry },
+		}
 	}
 
 	it('counts each mapped schema in order, a ticket kind by its filter', async () => {
-		const fetchMock = vi.fn(async (url) => ({ ok: true, json: async () => ({ total: url.includes('lead') ? 3 : 2 }) }))
+		const fetchMock = vi.fn(async (url) => ({
+			ok: true,
+			json: async () => ({ total: url.includes('lead') ? 3 : 2 }),
+		}))
 		vi.stubGlobal('fetch', fetchMock)
-		const c = ctx([{ id: 'p1', propertyMappings: [{ schemaSlug: 'lead' }, { schemaSlug: 'complaint' }, { schemaSlug: 'unknownThing' }] }])
+		const c = ctx([
+			{
+				id: 'p1',
+				propertyMappings: [
+					{ schemaSlug: 'lead' },
+					{ schemaSlug: 'complaint' },
+					{ schemaSlug: 'unknownThing' },
+				],
+			},
+		])
 		expect(await manager.methods.countAffectedItems.call(c, 'p1')).toBe(5)
-		const headers = { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' }
+		const headers = {
+			'Content-Type': 'application/json',
+			requesttoken: 'tok',
+			'OCS-APIREQUEST': 'true',
+		}
 		expect(fetchMock.mock.calls).toEqual([
-			['/apps/openregister/api/objects/r/lead?pipeline=p1&_limit=1', { headers }],
-			['/apps/openregister/api/objects/r/ticket?ticketType=complaint&pipeline=p1&_limit=1', { headers }],
+			[
+				'/apps/openregister/api/objects/r/lead?pipeline=p1&_limit=1',
+				{ headers },
+			],
+			[
+				'/apps/openregister/api/objects/r/ticket?ticketType=complaint&pipeline=p1&_limit=1',
+				{ headers },
+			],
 		])
 		vi.unstubAllGlobals()
 	})
 
 	it('falls back to leads and requests, and skips refused and failed counts', async () => {
-		const fetchMock = vi.fn()
+		const fetchMock = vi
+			.fn()
 			.mockResolvedValueOnce({ ok: false })
 			.mockRejectedValueOnce(new Error('down'))
 		vi.stubGlobal('fetch', fetchMock)
@@ -81,7 +118,9 @@ describe('PipelineManager.countAffectedItems', () => {
 		])
 		fetchMock.mockReset()
 		fetchMock.mockResolvedValue({ ok: true, json: async () => ({}) })
-		expect(await manager.methods.countAffectedItems.call(ctx([]), 'gone')).toBe(0)
+		expect(await manager.methods.countAffectedItems.call(ctx([]), 'gone')).toBe(
+			0,
+		)
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		vi.unstubAllGlobals()
 	})
@@ -93,7 +132,15 @@ describe('CtiClickToDialButton.dial', () => {
 	 * @return {object} A button context.
 	 */
 	function ctx(state) {
-		const c = { ...dialButton.methods, targetNumber: '+3110', extension: '201', dialing: false, busy: false, $emit: vi.fn(), ...state }
+		const c = {
+			...dialButton.methods,
+			targetNumber: '+3110',
+			extension: '201',
+			dialing: false,
+			busy: false,
+			$emit: vi.fn(),
+			...state,
+		}
 		// The computed extension the call goes out from: the given one here.
 		c.fromExtension = c.extension
 		return c
@@ -106,8 +153,13 @@ describe('CtiClickToDialButton.dial', () => {
 		expect(c.dialing).toBe(true)
 		await pending
 		expect(cti.clickToDial).toHaveBeenCalledWith('+3110', '201')
-		expect(dialogs.showSuccess).toHaveBeenCalledWith('Call initiated. Your extension will ring.')
-		expect(c.$emit).toHaveBeenCalledWith('initiated', { success: true, callId: 'c1' })
+		expect(dialogs.showSuccess).toHaveBeenCalledWith(
+			'Call initiated. Your extension will ring.',
+		)
+		expect(c.$emit).toHaveBeenCalledWith('initiated', {
+			success: true,
+			callId: 'c1',
+		})
 		expect(c.dialing).toBe(false)
 	})
 
@@ -134,11 +186,15 @@ describe('CtiClickToDialButton.dial', () => {
 		}
 		cti.clickToDial.mockRejectedValue(new Error('offline'))
 		await dialButton.methods.dial.call(ctx({}))
-		expect(dialogs.showError).toHaveBeenLastCalledWith('Click-to-dial failed: offline')
+		expect(dialogs.showError).toHaveBeenLastCalledWith(
+			'Click-to-dial failed: offline',
+		)
 		cti.clickToDial.mockRejectedValue({})
 		const c = ctx({})
 		await dialButton.methods.dial.call(c)
-		expect(dialogs.showError).toHaveBeenLastCalledWith('Click-to-dial failed: network error')
+		expect(dialogs.showError).toHaveBeenLastCalledWith(
+			'Click-to-dial failed: network error',
+		)
 		expect(c.dialing).toBe(false)
 	})
 })
@@ -167,15 +223,20 @@ describe('SegmentEstimate.runPreview', () => {
 		http.post.mockResolvedValue({ data: { valid: true, estimatedSize: 12 } })
 		const c = ctx({})
 		await builder.methods.runPreview.call(c)
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/segments/preview', { entityType: 'client', rules: { type: 'AND', children: [] } })
+		expect(http.post).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/segments/preview',
+			{ entityType: 'client', rules: { type: 'AND', children: [] } },
+		)
 		expect(c).toMatchObject({ status: 'valid', estimatedSize: 12 })
 		http.post.mockResolvedValue({ data: {} })
 		await builder.methods.runPreview.call(c)
 		expect(c).toMatchObject({ status: 'valid', estimatedSize: 0 })
 	})
 
-	it('places the validator\'s message, or says it could not validate', async () => {
-		http.post.mockResolvedValue({ data: { valid: false, error: { path: [0], message: 'Bad' } } })
+	it("places the validator's message, or says it could not validate", async () => {
+		http.post.mockResolvedValue({
+			data: { valid: false, error: { path: [0], message: 'Bad' } },
+		})
 		const c = ctx({})
 		await builder.methods.runPreview.call(c)
 		expect(c.status).toBe('invalid')
@@ -183,17 +244,27 @@ describe('SegmentEstimate.runPreview', () => {
 		http.post.mockResolvedValue({ data: { valid: false } })
 		await builder.methods.runPreview.call(c)
 		expect(c.placeError).toHaveBeenLastCalledWith('Invalid rules.')
-		for (const answer of [Promise.reject(new Error('x')), Promise.resolve({ data: null })]) {
+		for (const answer of [
+			Promise.reject(new Error('x')),
+			Promise.resolve({ data: null }),
+		]) {
 			http.post.mockReturnValue(answer)
 			const failed = ctx({})
 			await builder.methods.runPreview.call(failed)
-			expect(failed).toMatchObject({ status: 'failed', generalError: 'Could not validate rules.' })
+			expect(failed).toMatchObject({
+				status: 'failed',
+				generalError: 'Could not validate rules.',
+			})
 		}
 	})
 
 	it('drops the answer of a preview that a newer one replaced', async () => {
 		let resolve
-		http.post.mockReturnValue(new Promise((done) => { resolve = done }))
+		http.post.mockReturnValue(
+			new Promise((done) => {
+				resolve = done
+			}),
+		)
 		const c = ctx({})
 		const pending = builder.methods.runPreview.call(c)
 		c.requestSeq = 2

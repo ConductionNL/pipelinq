@@ -243,7 +243,12 @@
 						type="info"
 						class="template-form__note"
 						data-testid="template-form-articles-unavailable">
-						{{ t('pipelinq', 'Articles are written in PortaliQ. Install PortaliQ to embed articles in a template.') }}
+						{{
+							t(
+								'pipelinq',
+								'Articles are written in PortaliQ. Install PortaliQ to embed articles in a template.',
+							)
+						}}
 					</NcNoteCard>
 					<NcSelect
 						v-else
@@ -271,8 +276,13 @@
 						v-if="articlesAvailable && selectedArticles.length > 0"
 						class="template-form__article-links"
 						data-testid="template-form-article-links">
-						<li v-for="article in selectedArticles" :key="articleLinkKey(article)">
-							<a :href="articleLink(article)" target="_blank" rel="noopener">
+						<li
+							v-for="article in selectedArticles"
+							:key="articleLinkKey(article)">
+							<a
+								:href="articleLink(article)"
+								target="_blank"
+								rel="noopener">
 								{{ article.title || articleLinkKey(article) }}
 							</a>
 						</li>
@@ -327,7 +337,10 @@ import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import MailBlockEditor from '../components/templates/MailBlockEditor.vue'
 import { starterBlocks, withFooterLast } from '../services/mailBlocks.js'
 import { mailPreviewDocument } from '../services/mailPreview.js'
-import { fetchPortaliqArticles, portaliqArticleUrl } from '../services/portaliqArticles.js'
+import {
+	fetchPortaliqArticles,
+	portaliqArticleUrl,
+} from '../services/portaliqArticles.js'
 import {
 	articleId,
 	orderedArticleIds,
@@ -563,7 +576,11 @@ export default {
 		 * @spec openspec/changes/marketing-block-editor/specs/mail-block-editor/spec.md#requirement-the-preview-shows-what-will-be-sent-req-mbe-002
 		 */
 		previewDocument() {
-			return mailPreviewDocument(this.isBlocks ? this.blocksPreviewHtml : withAddress(this.model.bodyHtml, this.model.footerOverride))
+			return mailPreviewDocument(
+				this.isBlocks
+					? this.blocksPreviewHtml
+					: withAddress(this.model.bodyHtml, this.model.footerOverride),
+			)
 		},
 
 		/**
@@ -673,7 +690,6 @@ export default {
 	},
 
 	watch: {
-
 		// An error clears once the field it is about is edited.
 		'model.bodyHtml': function () {
 			this.clearFieldError('bodyHtml')

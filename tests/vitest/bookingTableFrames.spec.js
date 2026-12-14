@@ -20,7 +20,10 @@ import { describe, expect, it } from 'vitest'
  * @return {string} The rule body.
  */
 function frameRule(file) {
-	const src = readFileSync(resolve(__dirname, '../../src/views/bookings', file), 'utf8')
+	const src = readFileSync(
+		resolve(__dirname, '../../src/views/bookings', file),
+		'utf8',
+	)
 	const style = src.slice(src.indexOf('<style scoped>'))
 	const start = style.indexOf('.viewTableContainer {')
 	return style.slice(start, style.indexOf('}', start))

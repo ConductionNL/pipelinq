@@ -18,10 +18,17 @@ import { describe, expect, it } from 'vitest'
 const root = resolve(__dirname, '../..')
 const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
 const routes = readFileSync(resolve(root, 'appinfo/routes.php'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8'),
+).translations
 
 const DIAL_URL = '/apps/pipelinq/api/cti/dial-line/calls'
-const LINE_ON = { endpoint: '/apps/pipelinq/api/cti/dial-line', field: 'enabled', op: 'eq', value: true }
+const LINE_ON = {
+	endpoint: '/apps/pipelinq/api/cti/dial-line',
+	field: 'enabled',
+	op: 'eq',
+	value: true,
+}
 
 /**
  * A page by id.
@@ -53,8 +60,14 @@ function expectDialAction(action, token) {
 
 describe('Dial from my line', () => {
 	it('sits on the lead page client card, beside its phone, while the line is on', () => {
-		const card = page('LeadDetail').config.widgets.find((w) => w.id === 'side-client')
-		expect(card.content.fields.some((f) => f.path === 'phone' && f.format === 'phone')).toBe(true)
+		const card = page('LeadDetail').config.widgets.find(
+			(w) => w.id === 'side-client',
+		)
+		expect(
+			card.content.fields.some(
+				(f) => f.path === 'phone' && f.format === 'phone',
+			),
+		).toBe(true)
 
 		const action = card.content.actions.find((a) => a.id === 'dial-client')
 		expectDialAction(action, '@source.phone')
@@ -68,10 +81,15 @@ describe('Dial from my line', () => {
 		expect(dial).toBe(call + 1)
 
 		expectDialAction(actions[dial], '@object.phone')
-		expect(actions[dial].visibleWhen.all).toEqual([{ field: 'phone', op: 'notEmpty' }, LINE_ON])
+		expect(actions[dial].visibleWhen.all).toEqual([
+			{ field: 'phone', op: 'notEmpty' },
+			LINE_ON,
+		])
 	})
 
 	it('calls a route the app declares', () => {
-		expect(routes).toMatch(/'ownLineDial#call',\s*'url' => '\/api\/cti\/dial-line\/calls',\s*'verb' => 'POST'/)
+		expect(routes).toMatch(
+			/'ownLineDial#call',\s*'url' => '\/api\/cti\/dial-line\/calls',\s*'verb' => 'POST'/,
+		)
 	})
 })

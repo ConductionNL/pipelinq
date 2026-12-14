@@ -9,7 +9,10 @@
   - inside its parent (ADR-004); it was extracted out of PipelineCard.vue.
   -->
 <template>
-	<CnDialog width="form" :name="t('pipelinq', 'Assign user')" @closing="$emit('close')">
+	<CnDialog
+		width="form"
+		:name="t('pipelinq', 'Assign user')"
+		@closing="$emit('close')">
 		<NcSelect
 			v-model="picked"
 			:options="options"

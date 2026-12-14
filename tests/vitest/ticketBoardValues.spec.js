@@ -17,8 +17,12 @@ import { describe, expect, it } from 'vitest'
 import { enumText } from '../../src/services/cellFormatters.js'
 
 const ROOT = path.resolve(__dirname, '../..')
-const simple = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'))
-const nl = JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8')).translations
+const simple = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src', 'menu-layout.simple.json'), 'utf8'),
+)
+const nl = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
+).translations
 const page = simple.pages.find((p) => p.id === 'TicketDetail')
 
 /**
@@ -49,7 +53,16 @@ describe('ticket page values', () => {
 		for (const field of ['category', 'channel', 'priority']) {
 			expect(overrides[field], field).toEqual({ formatter: 'enumText' })
 		}
-		const side = Object.fromEntries(page.config.sideColumn.filter((w) => typeof w === 'object').map((w) => [w.id, Object.fromEntries((w.content?.fields || []).map((f) => [f.path, f]))]))
+		const side = Object.fromEntries(
+			page.config.sideColumn
+				.filter((w) => typeof w === 'object')
+				.map((w) => [
+					w.id,
+					Object.fromEntries(
+						(w.content?.fields || []).map((f) => [f.path, f]),
+					),
+				]),
+		)
 		expect(side['side-customer'].channel.map.phone).toBe('Phone')
 		expect(side['side-deadline'].priority.map.normal).toBe('Normal')
 	})

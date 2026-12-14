@@ -75,7 +75,9 @@ async function seedContactMoment(title: string, occurredAt: string): Promise<voi
 	seeded.push(id)
 	// A ticket starts in `new` (the schema's lifecycle refuses any other state
 	// on create); a finished contact moment then takes the `close` transition.
-	const closed = await admin.patch(`${OBJECTS}/${id}`, { data: { status: 'closed' } })
+	const closed = await admin.patch(`${OBJECTS}/${id}`, {
+		data: { status: 'closed' },
+	})
 	expect(
 		closed.ok(),
 		`closing "${title}": ${closed.status()} ${(await closed.text()).slice(0, 300)}`,

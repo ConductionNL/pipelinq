@@ -93,8 +93,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 const global = { mocks: { t } }
 
@@ -154,8 +154,8 @@ const answer = {
 }
 
 const section = (wrapper, id) => wrapper.find(`[data-testid="keyword-intel-${id}"]`)
-function cells (wrapper, id, col) {
-  return section(wrapper, id)
+function cells(wrapper, id, col) {
+	return section(wrapper, id)
 		.findAll(`td[data-col="${col}"]`)
 		.map((td) => td.text())
 }

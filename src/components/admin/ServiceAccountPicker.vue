@@ -122,12 +122,17 @@ export default {
 			if (!this.account.usable) {
 				return { type: 'warning', text: this.problem }
 			}
-			const warning = this.account.userId ? this.usableWarning(this.account) : ''
+			const warning = this.account.userId
+				? this.usableWarning(this.account)
+				: ''
 			if (warning) {
 				return { type: 'warning', text: warning }
 			}
 			if (this.account.userId) {
-				return { type: 'success', text: this.savedMessage(this.account.userId) }
+				return {
+					type: 'success',
+					text: this.savedMessage(this.account.userId),
+				}
 			}
 			return null
 		},

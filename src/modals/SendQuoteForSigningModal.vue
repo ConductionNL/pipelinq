@@ -20,21 +20,57 @@
 				{{ t('pipelinq', 'Loading the quote') }}
 			</p>
 			<p v-else-if="!quote" data-testid="signing-no-quote">
-				{{ t('pipelinq', 'This lead has no sent quote that waits for the client.') }}
+				{{
+					t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
+				}}
 			</p>
 			<template v-else-if="!result">
 				<p v-if="recipient" data-testid="signing-recipient">
-					{{ t('pipelinq', 'Quote {number} goes to {name} ({email}) to sign. They get a link by email and sign in the portal.', { number: quoteNumber, name: recipient.name || recipient.email, email: recipient.email }) }}
+					{{
+						t(
+							'pipelinq',
+							'Quote {number} goes to {name} ({email}) to sign. They get a link by email and sign in the portal.',
+							{
+								number: quoteNumber,
+								name: recipient.name || recipient.email,
+								email: recipient.email,
+							},
+						)
+					}}
 				</p>
-				<p v-else class="signing-modal__error" role="alert" data-testid="signing-no-recipient">
-					{{ t('pipelinq', 'This lead has no contact or client with an email address. Add one, then send the quote for signing.') }}
+				<p
+					v-else
+					class="signing-modal__error"
+					role="alert"
+					data-testid="signing-no-recipient">
+					{{
+						t(
+							'pipelinq',
+							'This lead has no contact or client with an email address. Add one, then send the quote for signing.',
+						)
+					}}
 				</p>
-				<p v-if="quote.signingStatus === 'requested'" data-testid="signing-already">
-					{{ t('pipelinq', 'This quote was already sent for signing. Sending it again makes a new signing link.') }}
+				<p
+					v-if="quote.signingStatus === 'requested'"
+					data-testid="signing-already">
+					{{
+						t(
+							'pipelinq',
+							'This quote was already sent for signing. Sending it again makes a new signing link.',
+						)
+					}}
 				</p>
 			</template>
 			<p v-else role="status" data-testid="signing-done">
-				{{ t('pipelinq', 'Quote {number} was sent to {email} to sign.', { number: result.number, email: result.signer.email }) }}
+				{{
+					t('pipelinq', 'Quote {number} was sent to {email} to sign.', {
+						number: result.number,
+						email: result.signer.email,
+					})
+				}}
 			</p>
 			<p v-if="error" class="signing-modal__error" role="alert">
 				{{ error }}
@@ -97,7 +133,7 @@ export default {
 				return this.leadId
 			}
 			const path = this.$route?.path || ''
-			return path.startsWith('/leads/') ? (this.$route?.params?.id || '') : ''
+			return path.startsWith('/leads/') ? this.$route?.params?.id || '' : ''
 		},
 
 		/**
@@ -129,17 +165,26 @@ export default {
 			this.sending = true
 			this.error = ''
 			try {
-				this.result = await sendQuoteForSigning(this.resolvedLeadId, rowId(this.quote))
+				this.result = await sendQuoteForSigning(
+					this.resolvedLeadId,
+					rowId(this.quote),
+				)
 				emit('cn:page:refresh', {})
 			} catch (e) {
 				const status = e?.response?.status
 				const message = e?.response?.data?.message
 				if (status === 409) {
-					this.error = t('pipelinq', 'This lead has no sent quote that waits for the client.')
+					this.error = t(
+						'pipelinq',
+						'This lead has no sent quote that waits for the client.',
+					)
 				} else if ((status === 422 || status === 503) && message) {
 					this.error = message
 				} else {
-					this.error = t('pipelinq', 'The quote could not be sent for signing.')
+					this.error = t(
+						'pipelinq',
+						'The quote could not be sent for signing.',
+					)
 				}
 			} finally {
 				this.sending = false

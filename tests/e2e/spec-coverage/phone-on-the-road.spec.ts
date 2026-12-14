@@ -136,10 +136,14 @@ test('My work shows today first and does not scroll sideways', async ({ page }) 
 	// something is late, as in the demo seed), then Today, This week, Later.
 	// Today's two follow-ups lead every group after Overdue.
 	const headings = page.locator('[data-testid="cn-record-list-group-heading"]')
-	await expect(headings.filter({ hasText: 'Today' })).toHaveCount(1, { timeout: 20000 })
+	await expect(headings.filter({ hasText: 'Today' })).toHaveCount(1, {
+		timeout: 20000,
+	})
 	const order = (await headings.allTextContents()).map((text) => text.trim())
 	expect(order.filter((name) => name !== 'Overdue')[0]).toBe('Today')
-	await expect(page.getByRole('list', { name: 'Today' }).getByText(RUN)).toHaveCount(2)
+	await expect(
+		page.getByRole('list', { name: 'Today' }).getByText(RUN),
+	).toHaveCount(2)
 	await expectNoHorizontalScroll(page)
 })
 
@@ -177,7 +181,11 @@ test('Log a visit records the visit and a follow-up task', async ({ page }) => {
 	await expect
 		.poll(
 			async () => {
-				const tasks = await api(page, 'GET', `${OR}/crmTask?clientId=${client}`)
+				const tasks = await api(
+					page,
+					'GET',
+					`${OR}/crmTask?clientId=${client}`,
+				)
 				task = (tasks.json?.results ?? [])[0]
 				return task?.deadline?.slice(0, 10)
 			},
@@ -203,7 +211,9 @@ test('lead detail and the board do not scroll sideways at phone width', async ({
 		// Board PqLead keeps Log contact, Close as won and Close as lost on
 		// the header and puts Log a visit under its More menu.
 		await openActionsOverflow(page)
-		await expect(page.getByRole('menuitem', { name: 'Log a visit' })).toBeVisible({
+		await expect(
+			page.getByRole('menuitem', { name: 'Log a visit' }),
+		).toBeVisible({
 			timeout: 20000,
 		})
 		await page.keyboard.press('Escape')

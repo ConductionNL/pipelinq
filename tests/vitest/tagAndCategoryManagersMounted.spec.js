@@ -12,14 +12,21 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
+}
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: {
 		name: 'CnSettingsSection',
 		props: ['name'],
 		render() {
-			return h('section', { 'data-name': this.name }, [h('header', this.$slots.actions?.()), this.$slots.default?.()])
+			return h('section', { 'data-name': this.name }, [
+				h('header', this.$slots.actions?.()),
+				this.$slots.default?.(),
+			])
 		},
 	},
 }))
@@ -30,10 +37,21 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['variant', 'disabled'],
 		emits: ['click'],
 		render() {
-			return h('button', { class: 'nc-button', disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					class: 'nc-button',
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	},
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('i', { 'data-loading': true }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('i', { 'data-loading': true }),
+	},
 	NcNoteCard: {
 		name: 'NcNoteCard',
 		props: ['type'],
@@ -42,10 +60,20 @@ vi.mock('@nextcloud/vue', () => ({
 		},
 	},
 }))
-vi.mock('vue-material-design-icons/Check.vue', () => ({ default: { render: () => null } }))
-vi.mock('vue-material-design-icons/Close.vue', () => ({ default: { render: () => null } }))
-vi.mock('vue-material-design-icons/Plus.vue', () => ({ default: { render: () => null } }))
-const store = { fetchCollection: vi.fn(), saveObject: vi.fn(), deleteObject: vi.fn() }
+vi.mock('vue-material-design-icons/Check.vue', () => ({
+	default: { render: () => null },
+}))
+vi.mock('vue-material-design-icons/Close.vue', () => ({
+	default: { render: () => null },
+}))
+vi.mock('vue-material-design-icons/Plus.vue', () => ({
+	default: { render: () => null },
+}))
+const store = {
+	fetchCollection: vi.fn(),
+	saveObject: vi.fn(),
+	deleteObject: vi.fn(),
+}
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 
 let TagManager
@@ -54,7 +82,9 @@ let ProductCategoryManager
 beforeAll(async () => {
 	globalThis.t = t
 	TagManager = (await import('../../src/views/settings/TagManager.vue')).default
-	ProductCategoryManager = (await import('../../src/views/settings/ProductCategoryManager.vue')).default
+	ProductCategoryManager = (
+		await import('../../src/views/settings/ProductCategoryManager.vue')
+	).default
 })
 
 beforeEach(() => {
@@ -66,30 +96,46 @@ afterEach(() => {
 	delete globalThis.confirm
 })
 
-const tags = [{ id: 1, name: 'hot' }, { id: 2, name: 'cold' }]
+const tags = [
+	{ id: 1, name: 'hot' },
+	{ id: 2, name: 'cold' },
+]
 
 /**
  * @param {object} props TagManager props and listeners.
  * @return {object} The mounted manager.
  */
 function tagManager(props = {}) {
-	return mount(TagManager, { props: { title: 'Lead sources', tags, ...props }, global: { mocks: { t } }, attachTo: document.body })
+	return mount(TagManager, {
+		props: { title: 'Lead sources', tags, ...props },
+		global: { mocks: { t } },
+		attachTo: document.body,
+	})
 }
 
 describe('TagManager', () => {
 	it('shows a loader, an empty state, or the chips with their labels', () => {
-		expect(tagManager({ loading: true }).find('[data-loading]').exists()).toBe(true)
+		expect(tagManager({ loading: true }).find('[data-loading]').exists()).toBe(
+			true,
+		)
 		expect(tagManager({ tags: [] }).text()).toContain('No items configured yet.')
 
 		const wrapper = tagManager({ tagLabel: (name) => name.toUpperCase() })
 		expect(wrapper.find('section').attributes('data-name')).toBe('Lead sources')
-		expect(wrapper.findAll('.tag-chip__label').map((label) => label.text())).toEqual(['HOT', 'COLD'])
+		expect(
+			wrapper.findAll('.tag-chip__label').map((label) => label.text()),
+		).toEqual(['HOT', 'COLD'])
 		expect(wrapper.find('header').text()).toBe('+ Add')
 	})
 
 	it('adds a trimmed new name through the add listener and closes the form', async () => {
 		const onAdd = vi.fn(async () => {})
-		const wrapper = tagManager({ onAdd, tags: [], addLabel: 'New source', addPlaceholder: 'Source name' })
+		const wrapper = tagManager({
+			onAdd,
+			tags: [],
+			addLabel: 'New source',
+			addPlaceholder: 'Source name',
+		})
 
 		await wrapper.find('header button').trigger('click')
 		const input = wrapper.find('.tag-chip--adding input')
@@ -110,10 +156,16 @@ describe('TagManager', () => {
 		await wrapper.find('header button').trigger('click')
 		const input = wrapper.find('.tag-chip--adding input')
 		await input.setValue('  ')
-		await wrapper.find('.tag-chip--adding .tag-chip__action--save').trigger('click')
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--save')
+			.trigger('click')
 		await input.setValue('HOT')
-		await wrapper.find('.tag-chip--adding .tag-chip__action--save').trigger('click')
-		expect(wrapper.find('.note').text()).toBe('An item with the name "HOT" already exists.')
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--save')
+			.trigger('click')
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "HOT" already exists.',
+		)
 		expect(onAdd).not.toHaveBeenCalled()
 
 		await input.setValue('mild')
@@ -123,7 +175,9 @@ describe('TagManager', () => {
 		expect(wrapper.find('.note').text()).toBe('Server said no')
 		expect(wrapper.find('.tag-chip--adding').exists()).toBe(true)
 
-		await wrapper.find('.tag-chip--adding .tag-chip__action--cancel').trigger('click')
+		await wrapper
+			.find('.tag-chip--adding .tag-chip__action--cancel')
+			.trigger('click')
 		expect(wrapper.find('.tag-chip--adding').exists()).toBe(false)
 		expect(wrapper.find('.note').exists()).toBe(false)
 	})
@@ -138,8 +192,12 @@ describe('TagManager', () => {
 		expect(document.activeElement).toBe(input.element)
 
 		await input.setValue('Cold')
-		await wrapper.find('.tag-chip--editing .tag-chip__action--save').trigger('click')
-		expect(wrapper.find('.note').text()).toBe('An item with the name "Cold" already exists.')
+		await wrapper
+			.find('.tag-chip--editing .tag-chip__action--save')
+			.trigger('click')
+		expect(wrapper.find('.note').text()).toBe(
+			'An item with the name "Cold" already exists.',
+		)
 
 		await input.setValue('HOT')
 		await input.trigger('keyup.enter')
@@ -164,7 +222,11 @@ describe('TagManager', () => {
 	})
 
 	it('asks before removing, naming how many items use the value', async () => {
-		const usageCheck = vi.fn().mockResolvedValueOnce(3).mockResolvedValueOnce(0).mockRejectedValueOnce(new Error('x'))
+		const usageCheck = vi
+			.fn()
+			.mockResolvedValueOnce(3)
+			.mockResolvedValueOnce(0)
+			.mockRejectedValueOnce(new Error('x'))
 		const wrapper = tagManager({ usageCheck })
 		const remove = () => wrapper.findAll('.tag-chip__remove')[0].trigger('click')
 
@@ -190,7 +252,10 @@ describe('TagManager', () => {
  * @return {Promise<object>} The mounted category manager after its first load.
  */
 async function categoryManager() {
-	const wrapper = mount(ProductCategoryManager, { global: { mocks: { t } }, attachTo: document.body })
+	const wrapper = mount(ProductCategoryManager, {
+		global: { mocks: { t } },
+		attachTo: document.body,
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -206,19 +271,36 @@ function button(wrapper, label) {
 
 describe('ProductCategoryManager', () => {
 	it('loads and sorts categories by order, then name', async () => {
-		store.fetchCollection.mockResolvedValue([{ id: 'c', name: 'Zeta' }, { id: 'b', name: 'Beta', order: 2, description: 'Second' }, { id: 'a', name: 'Alpha' }, { id: 'd', order: 1 }])
+		store.fetchCollection.mockResolvedValue([
+			{ id: 'c', name: 'Zeta' },
+			{ id: 'b', name: 'Beta', order: 2, description: 'Second' },
+			{ id: 'a', name: 'Alpha' },
+			{ id: 'd', order: 1 },
+		])
 		const wrapper = await categoryManager()
 
-		expect(store.fetchCollection).toHaveBeenCalledWith('productCategory', { _limit: 100 })
-		expect(wrapper.findAll('.category-item__name').map((name) => name.text())).toEqual(['', 'Beta', 'Alpha', 'Zeta'])
-		expect(wrapper.findAll('.category-item__desc').map((desc) => desc.text())).toEqual(['Second'])
+		expect(store.fetchCollection).toHaveBeenCalledWith('productCategory', {
+			_limit: 100,
+		})
+		expect(
+			wrapper.findAll('.category-item__name').map((name) => name.text()),
+		).toEqual(['', 'Beta', 'Alpha', 'Zeta'])
+		expect(
+			wrapper.findAll('.category-item__desc').map((desc) => desc.text()),
+		).toEqual(['Second'])
 	})
 
 	it('shows the empty state when loading fails or finds nothing', async () => {
-		store.fetchCollection.mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce(null)
+		store.fetchCollection
+			.mockRejectedValueOnce(new Error('down'))
+			.mockResolvedValueOnce(null)
 
-		expect((await categoryManager()).text()).toContain('No product categories configured yet.')
-		expect((await categoryManager()).text()).toContain('No product categories configured yet.')
+		expect((await categoryManager()).text()).toContain(
+			'No product categories configured yet.',
+		)
+		expect((await categoryManager()).text()).toContain(
+			'No product categories configured yet.',
+		)
 	})
 
 	it('adds a category at the end of the order and reloads', async () => {
@@ -235,14 +317,20 @@ describe('ProductCategoryManager', () => {
 		await name.trigger('keyup.enter')
 		await flushPromises()
 
-		expect(store.saveObject).toHaveBeenCalledWith('productCategory', { name: 'Hardware', description: 'Boxes', order: 1 })
+		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
+			name: 'Hardware',
+			description: 'Boxes',
+			order: 1,
+		})
 		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
 		expect(wrapper.find('.category-item--adding').exists()).toBe(false)
 	})
 
 	it('shows a failed add, ignores a blank one and cancels on escape', async () => {
 		store.fetchCollection.mockResolvedValue([])
-		store.saveObject.mockRejectedValueOnce(new Error('Name taken')).mockRejectedValueOnce({})
+		store.saveObject
+			.mockRejectedValueOnce(new Error('Name taken'))
+			.mockRejectedValueOnce({})
 		const wrapper = await categoryManager()
 
 		await button(wrapper, 'Add category').trigger('click')
@@ -263,18 +351,27 @@ describe('ProductCategoryManager', () => {
 	})
 
 	it('edits a category in place and saves it by id', async () => {
-		store.fetchCollection.mockResolvedValue([{ id: 'a', name: 'Alpha', description: 'First' }])
+		store.fetchCollection.mockResolvedValue([
+			{ id: 'a', name: 'Alpha', description: 'First' },
+		])
 		store.saveObject.mockResolvedValueOnce({}).mockRejectedValueOnce({})
 		const wrapper = await categoryManager()
 
 		await button(wrapper, 'Edit').trigger('click')
 		const [name, description] = wrapper.findAll('.category-item--editing input')
-		expect([name.element.value, description.element.value]).toEqual(['Alpha', 'First'])
+		expect([name.element.value, description.element.value]).toEqual([
+			'Alpha',
+			'First',
+		])
 		expect(document.activeElement).toBe(name.element)
 		await description.setValue('')
 		await button(wrapper, 'Save').trigger('click')
 		await flushPromises()
-		expect(store.saveObject).toHaveBeenCalledWith('productCategory', { id: 'a', name: 'Alpha', description: '' })
+		expect(store.saveObject).toHaveBeenCalledWith('productCategory', {
+			id: 'a',
+			name: 'Alpha',
+			description: '',
+		})
 		expect(wrapper.find('.category-item--editing').exists()).toBe(false)
 
 		await button(wrapper, 'Edit').trigger('click')
@@ -293,7 +390,9 @@ describe('ProductCategoryManager', () => {
 
 	it('removes a category only after confirmation and shows a failed removal', async () => {
 		store.fetchCollection.mockResolvedValue([{ id: 'a', name: 'Alpha' }])
-		store.deleteObject.mockResolvedValueOnce(true).mockRejectedValueOnce(new Error('In use'))
+		store.deleteObject
+			.mockResolvedValueOnce(true)
+			.mockRejectedValueOnce(new Error('In use'))
 		const wrapper = await categoryManager()
 
 		globalThis.confirm.mockReturnValueOnce(false)
@@ -306,8 +405,13 @@ describe('ProductCategoryManager', () => {
 		await button(wrapper, 'Remove').trigger('click')
 		await flushPromises()
 
-		expect(globalThis.confirm).toHaveBeenCalledWith('Are you sure you want to remove "Alpha"?')
-		expect(store.deleteObject.mock.calls).toEqual([['productCategory', 'a'], ['productCategory', 'a']])
+		expect(globalThis.confirm).toHaveBeenCalledWith(
+			'Are you sure you want to remove "Alpha"?',
+		)
+		expect(store.deleteObject.mock.calls).toEqual([
+			['productCategory', 'a'],
+			['productCategory', 'a'],
+		])
 		expect(store.fetchCollection).toHaveBeenCalledTimes(2)
 		expect(wrapper.find('.note').text()).toBe('In use')
 	})

@@ -40,7 +40,9 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 					}}
 				</p>
 				<p>
-					<code data-testid="portal-mfa-secret">{{ enrolment.secret }}</code>
+					<code data-testid="portal-mfa-secret">{{
+						enrolment.secret
+					}}</code>
 				</p>
 				<p>
 					<a :href="enrolment.otpauthUri" data-testid="portal-mfa-link">{{

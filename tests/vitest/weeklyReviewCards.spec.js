@@ -12,7 +12,10 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(path.resolve(__dirname, '../../src/views/marketing/WeeklyReview.vue'), 'utf8')
+const source = readFileSync(
+	path.resolve(__dirname, '../../src/views/marketing/WeeklyReview.vue'),
+	'utf8',
+)
 
 /**
  * @param {string} selector A selector as written in the style block.
@@ -30,7 +33,9 @@ describe('weekly review cards as the board', () => {
 	})
 
 	it('draws the notice as a tinted card without the stripe', () => {
-		expect(source).toMatch(/<NcNoteCard\s+v-if="degraded[^"]*"\s+class="weekly-review__notice"/)
+		expect(source).toMatch(
+			/<NcNoteCard\s+v-if="degraded[^"]*"\s+class="weekly-review__notice"/,
+		)
 		const notice = rule('.weekly-review__notice.notecard')
 		expect(notice).toMatch(/border-inline-start: 0;/)
 		expect(notice).toMatch(/border-radius: 8px;/)

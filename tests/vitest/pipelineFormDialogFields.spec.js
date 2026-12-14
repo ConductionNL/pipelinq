@@ -18,7 +18,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
 	globalThis.t = (app, text, vars = {}) =>
-		String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 vi.mock('@conduction/nextcloud-vue', async () => {
@@ -29,7 +31,10 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 			emits: ['closing'],
 			render() {
 				return h('div', [
-					h('button', { 'data-testid': 'dialog-close', onClick: () => this.$emit('closing') }),
+					h('button', {
+						'data-testid': 'dialog-close',
+						onClick: () => this.$emit('closing'),
+					}),
 					this.$slots.default?.(),
 					this.$slots.actions?.(),
 				])
@@ -47,7 +52,11 @@ vi.mock('@nextcloud/vue', async () => {
 			render() {
 				return h(
 					'button',
-					{ 'aria-label': this.ariaLabel, disabled: this.disabled, onClick: () => this.$emit('click') },
+					{
+						'aria-label': this.ariaLabel,
+						disabled: this.disabled,
+						onClick: () => this.$emit('click'),
+					},
 					this.$slots.default?.(),
 				)
 			},
@@ -62,13 +71,18 @@ vi.mock('@nextcloud/vue', async () => {
 						type: 'checkbox',
 						checked: Boolean(this.modelValue),
 						disabled: this.disabled,
-						onChange: (e) => this.$emit('update:modelValue', e.target.checked),
+						onChange: (e) =>
+							this.$emit('update:modelValue', e.target.checked),
 					}),
 					this.$slots.default?.(),
 				])
 			},
 		},
-		NcSelect: { name: 'NcSelect', props: ['modelValue', 'options'], render: () => h('div') },
+		NcSelect: {
+			name: 'NcSelect',
+			props: ['modelValue', 'options'],
+			render: () => h('div'),
+		},
 		NcTextField: {
 			name: 'NcTextField',
 			props: ['modelValue', 'label', 'helperText'],
@@ -95,17 +109,26 @@ vi.mock('vuedraggable', async () => {
 				return h(
 					'div',
 					(this.modelValue || []).map((element, index) =>
-						h('div', { class: 'stage-item' }, this.$slots.item?.({ element, index })),
+						h(
+							'div',
+							{ class: 'stage-item' },
+							this.$slots.item?.({ element, index }),
+						),
 					),
 				)
 			},
 		},
 	}
 })
-vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn(() => Promise.resolve([])) }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }) }))
+vi.mock('../../src/services/viewService.js', () => ({
+	getViews: vi.fn(() => Promise.resolve([])),
+}))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }),
+}))
 
-const { default: PipelineFormDialog } = await import('../../src/dialogs/PipelineFormDialog.vue')
+const { default: PipelineFormDialog } =
+	await import('../../src/dialogs/PipelineFormDialog.vue')
 
 const PIPELINE = {
 	id: 'p1',
@@ -115,7 +138,9 @@ const PIPELINE = {
 		{ name: 'Proposal', order: 1, probability: 50 },
 		{ name: 'Won', order: 2, isClosed: true, isWon: true, probability: 100 },
 	],
-	propertyMappings: [{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' }],
+	propertyMappings: [
+		{ schemaSlug: 'lead', columnProperty: 'stage', totalsProperty: 'value' },
+	],
 }
 
 /**
@@ -152,7 +177,9 @@ function fields(wrapper, label) {
  * @return {object} The button.
  */
 function button(wrapper, name) {
-	return wrapper.findAll('button').find((b) => b.attributes('aria-label') === name || b.text() === name)
+	return wrapper
+		.findAll('button')
+		.find((b) => b.attributes('aria-label') === name || b.text() === name)
 }
 
 /**
@@ -191,7 +218,9 @@ describe('PipelineFormDialog fields', () => {
 
 		await fields(wrapper, 'Title')[0].setValue('  ')
 
-		expect(fields(wrapper, 'Title')[0].attributes('data-helper')).toBe('Pipeline title is required')
+		expect(fields(wrapper, 'Title')[0].attributes('data-helper')).toBe(
+			'Pipeline title is required',
+		)
 		expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
 	})
 
@@ -206,9 +235,15 @@ describe('PipelineFormDialog fields', () => {
 		await fields(wrapper, 'Schema slug')[1].setValue('lead')
 
 		let pipeline = await saved(wrapper)
-		expect(pipeline.propertyMappings.map((m) => m.schemaSlug)).toEqual(['request', 'lead'])
+		expect(pipeline.propertyMappings.map((m) => m.schemaSlug)).toEqual([
+			'request',
+			'lead',
+		])
 		expect(pipeline.propertyMappings[0].columnProperty).toBe('status')
-		expect(pipeline.propertyMappings[0]).not.toHaveProperty('totalsProperty', 'value')
+		expect(pipeline.propertyMappings[0]).not.toHaveProperty(
+			'totalsProperty',
+			'value',
+		)
 
 		await button(wrapper, 'Remove this property mapping').trigger('click')
 		await button(wrapper, 'Remove this property mapping').trigger('click')
@@ -230,7 +265,12 @@ describe('PipelineFormDialog stages', () => {
 		await wrapper.find('#stage-color-0').setValue('#ff0000')
 
 		const [first, second] = (await saved(wrapper)).stages
-		expect(first).toMatchObject({ name: 'Lead in', probability: 20, maxItems: 5, color: '#ff0000' })
+		expect(first).toMatchObject({
+			name: 'Lead in',
+			probability: 20,
+			maxItems: 5,
+			color: '#ff0000',
+		})
 		expect(second.name).toBe('Proposal')
 		expect(second.probability ?? null).toBeNull()
 	})
@@ -246,15 +286,23 @@ describe('PipelineFormDialog stages', () => {
 
 		await fields(wrapper, 'Probability %')[1].setValue('150')
 
-		expect(fields(wrapper, 'Probability %')[1].attributes('data-helper')).toBe('Probability must be between 0 and 100')
-		expect(fields(wrapper, 'Probability %')[0].attributes('data-helper')).toBe('')
+		expect(fields(wrapper, 'Probability %')[1].attributes('data-helper')).toBe(
+			'Probability must be between 0 and 100',
+		)
+		expect(fields(wrapper, 'Probability %')[0].attributes('data-helper')).toBe(
+			'',
+		)
 		expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
 	})
 
 	it('moves a stage up and down with its buttons and renumbers them', async () => {
 		const wrapper = await mountForm(PIPELINE)
-		expect(button(wrapper, 'Move stage New up').attributes('disabled')).toBeDefined()
-		expect(button(wrapper, 'Move stage Won down').attributes('disabled')).toBeDefined()
+		expect(
+			button(wrapper, 'Move stage New up').attributes('disabled'),
+		).toBeDefined()
+		expect(
+			button(wrapper, 'Move stage Won down').attributes('disabled'),
+		).toBeDefined()
 
 		await button(wrapper, 'Move stage New down').trigger('click')
 		await button(wrapper, 'Move stage Won up').trigger('click')
@@ -266,7 +314,9 @@ describe('PipelineFormDialog stages', () => {
 
 	it('closes a stage with its switch, which drops its limit field', async () => {
 		const wrapper = await mountForm(PIPELINE)
-		const closedSwitch = wrapper.findAll('.stage-item')[1].findAll('input[type="checkbox"]')[0]
+		const closedSwitch = wrapper
+			.findAll('.stage-item')[1]
+			.findAll('input[type="checkbox"]')[0]
 
 		await closedSwitch.setValue(true)
 
@@ -280,7 +330,9 @@ describe('PipelineFormDialog stages', () => {
 		await button(wrapper, 'Remove stage New').trigger('click')
 		await button(wrapper, 'Remove stage Proposal').trigger('click')
 
-		expect(wrapper.find('.error-text').text()).toBe('Pipeline must have at least one non-closed stage')
+		expect(wrapper.find('.error-text').text()).toBe(
+			'Pipeline must have at least one non-closed stage',
+		)
 		expect(button(wrapper, 'Save').attributes('disabled')).toBeDefined()
 	})
 
@@ -293,7 +345,9 @@ describe('PipelineFormDialog stages', () => {
 		await fields(wrapper, 'Title')[0].setValue('Support')
 
 		await button(wrapper, 'Create').trigger('click')
-		expect(wrapper.emitted('save')[0][0].stages.map((s) => s.name)).toEqual(['New'])
+		expect(wrapper.emitted('save')[0][0].stages.map((s) => s.name)).toEqual([
+			'New',
+		])
 	})
 })
 

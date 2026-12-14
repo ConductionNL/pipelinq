@@ -34,9 +34,16 @@ describe('xwiki store getPageContent', () => {
 		const pending = store.getPageContent('main wiki', 'Help/VAT rates')
 		expect(store.loading).toBe(true)
 		expect(await pending).toEqual({ title: 'VAT', content: '<p>x</p>' })
-		expect(fetchMock).toHaveBeenCalledWith('/apps/pipelinq/api/xwiki/page/main%20wiki/Help%2FVAT%20rates', {
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' },
-		})
+		expect(fetchMock).toHaveBeenCalledWith(
+			'/apps/pipelinq/api/xwiki/page/main%20wiki/Help%2FVAT%20rates',
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'tok',
+					'OCS-APIREQUEST': 'true',
+				},
+			},
+		)
 		expect(store.currentArticle).toEqual({ title: 'VAT', content: '<p>x</p>' })
 		expect(store.loading).toBe(false)
 		expect(store.error).toBeNull()
@@ -45,20 +52,30 @@ describe('xwiki store getPageContent', () => {
 	it('uses the xwiki wiki when none is given', async () => {
 		fetchMock.mockResolvedValue(ok({}))
 		await useXwikiStore().getPageContent('', 'Start')
-		expect(fetchMock.mock.calls[0][0]).toBe('/apps/pipelinq/api/xwiki/page/xwiki/Start')
+		expect(fetchMock.mock.calls[0][0]).toBe(
+			'/apps/pipelinq/api/xwiki/page/xwiki/Start',
+		)
 	})
 
 	it('answers an empty page with the error of a refused or failed read', async () => {
 		const store = useXwikiStore()
 		store.currentArticle = { title: 'old' }
 		fetchMock.mockResolvedValue({ ok: false, status: 404 })
-		expect(await store.getPageContent('xwiki', 'Gone')).toEqual({ title: '', content: '', error: 'xWiki page failed (404)' })
+		expect(await store.getPageContent('xwiki', 'Gone')).toEqual({
+			title: '',
+			content: '',
+			error: 'xWiki page failed (404)',
+		})
 		expect(store.currentArticle).toBeNull()
 		expect(store.error).toBe('xWiki page failed (404)')
 		expect(store.loading).toBe(false)
 
 		fetchMock.mockRejectedValue(new Error('offline'))
-		expect(await store.getPageContent('xwiki', 'Any')).toEqual({ title: '', content: '', error: 'offline' })
+		expect(await store.getPageContent('xwiki', 'Any')).toEqual({
+			title: '',
+			content: '',
+			error: 'offline',
+		})
 	})
 
 	it('sends an empty request token when OC is absent', async () => {
@@ -87,7 +104,10 @@ describe('xwiki store checkStatus', () => {
 		const store = useXwikiStore()
 		store.available = true
 		fetchMock.mockResolvedValue({ ok: false, status: 503 })
-		expect(await store.checkStatus()).toEqual({ available: false, error: 'xWiki status failed (503)' })
+		expect(await store.checkStatus()).toEqual({
+			available: false,
+			error: 'xWiki status failed (503)',
+		})
 		expect(store.available).toBe(false)
 		expect(store.error).toBe('xWiki status failed (503)')
 		expect(store.loading).toBe(false)
@@ -98,7 +118,13 @@ describe('xwiki store spaces and hasArticles', () => {
 	it('collects the distinct spaces, sorted, skipping empty entries', () => {
 		const store = useXwikiStore()
 		expect(store.hasArticles).toBe(false)
-		store.articles = [{ space: 'Sales' }, null, { space: 'Help' }, { title: 'no space' }, { space: 'Sales' }]
+		store.articles = [
+			{ space: 'Sales' },
+			null,
+			{ space: 'Help' },
+			{ title: 'no space' },
+			{ space: 'Sales' },
+		]
 		store.collectSpaces()
 		expect(store.spaces).toEqual(['Help', 'Sales'])
 		expect(store.hasArticles).toBe(true)
@@ -113,6 +139,8 @@ describe('xwiki store spaces and hasArticles', () => {
 	it('drops empty arrays from the query string', async () => {
 		fetchMock.mockResolvedValue(ok({ results: [] }))
 		await useXwikiStore().getPages('Help', { tags: [], limit: 0 })
-		expect(fetchMock.mock.calls[0][0]).toBe('/apps/pipelinq/api/xwiki/pages?space=Help&limit=0')
+		expect(fetchMock.mock.calls[0][0]).toBe(
+			'/apps/pipelinq/api/xwiki/pages?space=Help&limit=0',
+		)
 	})
 })

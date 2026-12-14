@@ -37,10 +37,18 @@ const made: Array<{ schema: string; id: string }> = []
  * @param value The value.
  * @return The matching objects.
  */
-async function find(schema: string, field: string, value: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/${schema}`, { params: { [field]: value, _limit: '20' } })
+async function find(
+	schema: string,
+	field: string,
+	value: string,
+): Promise<Array<Record<string, unknown>>> {
+	const response = await api.get(`${OR}/${schema}`, {
+		params: { [field]: value, _limit: '20' },
+	})
 	expect(response.ok(), `reading ${schema}: ${response.status()}`).toBeTruthy()
-	return (((await response.json()).results ?? []) as Array<Record<string, unknown>>).filter((row) => row[field] === value)
+	return (
+		((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	).filter((row) => row[field] === value)
 }
 
 /**
@@ -50,7 +58,11 @@ async function find(schema: string, field: string, value: string): Promise<Array
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown> | undefined)?.id ?? row.uuid)
+	return String(
+		row.id
+			?? (row['@self'] as Record<string, unknown> | undefined)?.id
+			?? row.uuid,
+	)
 }
 
 test.describe('a contact person with only a name and a client', () => {
@@ -58,7 +70,10 @@ test.describe('a contact person with only a name and a client', () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 	})
 
@@ -69,11 +84,22 @@ test.describe('a contact person with only a name and a client', () => {
 		await api.dispose()
 	})
 
-	test('is created, linked to the client, with every optional field empty', async ({ page }) => {
+	test('is created, linked to the client, with every optional field empty', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const clientName = `${RUN} Acme B.V.`
-		const response = await api.post(`${OR}/client`, { data: { name: clientName, type: 'organization', contactsUid: `e2e-cpm-${RUN}` } })
-		expect(response.ok(), `creating the client: ${response.status()}`).toBeTruthy()
+		const response = await api.post(`${OR}/client`, {
+			data: {
+				name: clientName,
+				type: 'organization',
+				contactsUid: `e2e-cpm-${RUN}`,
+			},
+		})
+		expect(
+			response.ok(),
+			`creating the client: ${response.status()}`,
+		).toBeTruthy()
 		const clientId = idOf(await response.json())
 		made.push({ schema: 'client', id: clientId })
 
@@ -81,22 +107,34 @@ test.describe('a contact person with only a name and a client', () => {
 		await gotoAppRoute(page, '/contacts')
 		await page.getByRole('button', { name: 'Add Contact' }).click()
 		const dialog = page.getByRole('dialog', { name: 'Create Contact' })
-		await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('textbox', { name: 'Name', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 		await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
 		const picker = dialog.getByRole('combobox', { name: /^Client/ })
 		await picker.click()
 		await picker.fill(clientName)
-		await page.getByRole('option').filter({ hasText: clientName }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: clientName })
+			.first()
+			.click()
 
 		const create = dialog.getByRole('button', { name: 'Create', exact: true })
 		await expect(create).toBeEnabled()
 		await create.click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })
 
-		await expect.poll(async () => (await find('contact', 'name', name)).length, { timeout: 20_000 }).toBe(1)
+		await expect
+			.poll(async () => (await find('contact', 'name', name)).length, {
+				timeout: 20_000,
+			})
+			.toBe(1)
 		const [contact] = await find('contact', 'name', name)
 		made.unshift({ schema: 'contact', id: idOf(contact) })
-		expect(String(contact.client ?? ''), 'linked to the client').toContain(clientId)
+		expect(String(contact.client ?? ''), 'linked to the client').toContain(
+			clientId,
+		)
 		for (const field of ['email', 'phone', 'telephone', 'role', 'jobTitle']) {
 			expect(contact[field] ?? null, `${field} stays empty`).toBeFalsy()
 		}

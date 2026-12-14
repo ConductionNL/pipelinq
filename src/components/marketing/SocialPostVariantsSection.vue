@@ -71,7 +71,9 @@
 				</p>
 			</template>
 
-			<section v-if="!hideApprovals && approvals.length > 0" class="social-variants__approvals">
+			<section
+				v-if="!hideApprovals && approvals.length > 0"
+				class="social-variants__approvals">
 				<h3 class="social-variants__approvals-title">
 					{{ t('pipelinq', 'Approvals') }}
 				</h3>

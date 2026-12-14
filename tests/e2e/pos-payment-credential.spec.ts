@@ -48,17 +48,29 @@ let previousCredentialId = ''
  */
 async function mollie(): Promise<Record<string, unknown>> {
 	const response = await api.get(PROVIDER)
-	expect(response.ok(), `reading the mollie provider: ${response.status()}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`reading the mollie provider: ${response.status()}`,
+	).toBeTruthy()
 	const body = await response.json()
 	return (body.provider ?? body.data ?? body) as Record<string, unknown>
 }
 
 test.describe('POS payment provider credentials', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		previousCredentialId = String((await mollie()).credentialId ?? '')
 		const made = await api.post(CREDENTIALS, {
-			data: { name: CREDENTIAL_NAME, provider: 'mollie', secret: `test_e2e_${RUN}`, allowedApps: ['pipelinq'] },
+			data: {
+				name: CREDENTIAL_NAME,
+				provider: 'mollie',
+				secret: `test_e2e_${RUN}`,
+				allowedApps: ['pipelinq'],
+			},
 		})
 		if (made.ok()) {
 			const body = await made.json()
@@ -74,18 +86,27 @@ test.describe('POS payment provider credentials', () => {
 		await api.dispose()
 	})
 
-	test('the form offers a credential picker, no API-key field, and a picked credential round-trips', async ({ page }) => {
+	test('the form offers a credential picker, no API-key field, and a picked credential round-trips', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		test.skip(credentialId === '', 'the credential broker is not available on this instance')
+		test.skip(
+			credentialId === '',
+			'the credential broker is not available on this instance',
+		)
 
 		await page.goto('/settings/admin/pipelinq')
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
 		// The admin page is tabbed (admin-settings-tabs); the payment providers
 		// are on the Point of sale tab.
-		await page.getByRole('tab', { name: 'Point of sale', exact: true }).click({ timeout: 30_000 })
+		await page
+			.getByRole('tab', { name: 'Point of sale', exact: true })
+			.click({ timeout: 30_000 })
 
-		const row = page.getByTestId('payment-provider-row').filter({ hasText: 'Mollie' })
+		const row = page
+			.getByTestId('payment-provider-row')
+			.filter({ hasText: 'Mollie' })
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.getByTestId('payment-provider-select').click()
 
@@ -100,7 +121,9 @@ test.describe('POS payment provider credentials', () => {
 		await form.getByText('API credential').click()
 		await page.getByRole('option', { name: CREDENTIAL_NAME }).click()
 		await form.getByRole('button', { name: 'Save' }).click()
-		await expect(page.getByText('Provider Mollie saved', { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText('Provider Mollie saved', { exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 
 		const stored = await mollie()
 		expect(stored.credentialId).toBe(credentialId)
@@ -110,7 +133,13 @@ test.describe('POS payment provider credentials', () => {
 		await page.reload()
 		await dismissWalkthrough(page)
 		await dismissSupportDialog(page)
-		await page.getByTestId('payment-provider-row').filter({ hasText: 'Mollie' }).getByTestId('payment-provider-select').click()
-		await expect(page.getByTestId('payment-provider-form')).toContainText(CREDENTIAL_NAME)
+		await page
+			.getByTestId('payment-provider-row')
+			.filter({ hasText: 'Mollie' })
+			.getByTestId('payment-provider-select')
+			.click()
+		await expect(page.getByTestId('payment-provider-form')).toContainText(
+			CREDENTIAL_NAME,
+		)
 	})
 })

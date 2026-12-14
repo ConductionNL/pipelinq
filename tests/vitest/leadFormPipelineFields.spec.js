@@ -70,8 +70,27 @@ globalThis.n = (_app, s) => s
 const { default: LeadForm } = await import('../../src/views/leads/LeadForm.vue')
 
 const pipelines = [
-	{ id: 'p-lead', title: 'Sales', isDefault: true, entityType: 'lead', stages: [{ name: 'Won', order: 3, isClosed: true }, { name: 'New', order: 1, isClosed: true }, { name: 'Contact', order: 2 }] },
-	{ id: 'p-req', title: 'Desk', isDefault: true, entityType: 'request', stages: [{ name: 'Open', order: 2 }, { name: 'Intake', order: 1 }] },
+	{
+		id: 'p-lead',
+		title: 'Sales',
+		isDefault: true,
+		entityType: 'lead',
+		stages: [
+			{ name: 'Won', order: 3, isClosed: true },
+			{ name: 'New', order: 1, isClosed: true },
+			{ name: 'Contact', order: 2 },
+		],
+	},
+	{
+		id: 'p-req',
+		title: 'Desk',
+		isDefault: true,
+		entityType: 'request',
+		stages: [
+			{ name: 'Open', order: 2 },
+			{ name: 'Intake', order: 1 },
+		],
+	},
 	{ id: 'p-empty', title: 'Empty', entityType: 'both' },
 ]
 
@@ -87,17 +106,50 @@ async function mountForm(props = {}) {
 
 describe('LeadForm', () => {
 	it('reads an existing lead into the form', async () => {
-		const lead = { id: 'l1', title: 'Ovens', labels: ['a'], value: 0, currency: 'EUR', probability: 0, stage: 'Contact', pipeline: 'p-lead' }
+		const lead = {
+			id: 'l1',
+			title: 'Ovens',
+			labels: ['a'],
+			value: 0,
+			currency: 'EUR',
+			probability: 0,
+			stage: 'Contact',
+			pipeline: 'p-lead',
+		}
 		const wrapper = await mountForm({ lead })
-		expect(wrapper.vm.form).toEqual({ id: 'l1', title: 'Ovens', description: '', category: '', labels: ['a'], value: 0, currency: 'EUR', probability: 0, source: null, priority: 'normal', expectedCloseDate: null, client: null, contact: null, pipeline: 'p-lead', stage: 'Contact' })
+		expect(wrapper.vm.form).toEqual({
+			id: 'l1',
+			title: 'Ovens',
+			description: '',
+			category: '',
+			labels: ['a'],
+			value: 0,
+			currency: 'EUR',
+			probability: 0,
+			source: null,
+			priority: 'normal',
+			expectedCloseDate: null,
+			client: null,
+			contact: null,
+			pipeline: 'p-lead',
+			stage: 'Contact',
+		})
 		expect(wrapper.vm.form.labels).not.toBe(lead.labels)
 		const bare = await mountForm({ lead: { id: 'l2', labels: 'x' } })
-		expect(bare.vm.form).toMatchObject({ labels: [], value: null, currency: 'USD', probability: null })
+		expect(bare.vm.form).toMatchObject({
+			labels: [],
+			value: null,
+			currency: 'USD',
+			probability: null,
+		})
 	})
 
 	it('puts a new lead on the default lead pipeline, in its first open stage', async () => {
 		const wrapper = await mountForm()
-		expect([wrapper.vm.form.pipeline, wrapper.vm.form.stage]).toEqual(['p-lead', 'Contact'])
+		expect([wrapper.vm.form.pipeline, wrapper.vm.form.stage]).toEqual([
+			'p-lead',
+			'Contact',
+		])
 		expect(wrapper.vm.stageOptions).toEqual(['New', 'Contact', 'Won'])
 	})
 
@@ -118,21 +170,62 @@ describe('LeadForm', () => {
 
 	it('saves the lead without its empty fields, with the stage order and entry time', async () => {
 		const wrapper = await mountForm()
-		Object.assign(wrapper.vm.form, { title: 'Ovens', value: null, currency: '', source: '', probability: null })
+		Object.assign(wrapper.vm.form, {
+			title: 'Ovens',
+			value: null,
+			currency: '',
+			source: '',
+			probability: null,
+		})
 		wrapper.vm.onSave()
 		const [saved] = wrapper.emitted('save')[0]
-		expect(Object.keys(saved).sort()).toEqual(['description', 'labels', 'pipeline', 'priority', 'stage', 'stageEnteredAt', 'stageOrder', 'title'])
-		expect(saved).toMatchObject({ title: 'Ovens', pipeline: 'p-lead', stage: 'Contact', stageOrder: 2 })
-		Object.assign(wrapper.vm.form, { value: 0, currency: 'EUR', probability: 0, source: 'web', category: 'c', expectedCloseDate: '2026-12-01', client: 'c1', contact: 'k1', stage: '' })
+		expect(Object.keys(saved).sort()).toEqual([
+			'description',
+			'labels',
+			'pipeline',
+			'priority',
+			'stage',
+			'stageEnteredAt',
+			'stageOrder',
+			'title',
+		])
+		expect(saved).toMatchObject({
+			title: 'Ovens',
+			pipeline: 'p-lead',
+			stage: 'Contact',
+			stageOrder: 2,
+		})
+		Object.assign(wrapper.vm.form, {
+			value: 0,
+			currency: 'EUR',
+			probability: 0,
+			source: 'web',
+			category: 'c',
+			expectedCloseDate: '2026-12-01',
+			client: 'c1',
+			contact: 'k1',
+			stage: '',
+		})
 		wrapper.vm.onSave()
 		const [second] = wrapper.emitted('save')[1]
-		expect(second).toMatchObject({ value: 0, currency: 'EUR', probability: 0, source: 'web', category: 'c', expectedCloseDate: '2026-12-01', client: 'c1', contact: 'k1' })
+		expect(second).toMatchObject({
+			value: 0,
+			currency: 'EUR',
+			probability: 0,
+			source: 'web',
+			category: 'c',
+			expectedCloseDate: '2026-12-01',
+			client: 'c1',
+			contact: 'k1',
+		})
 		expect(second).not.toHaveProperty('stage')
 		expect(second).not.toHaveProperty('stageOrder')
 	})
 
 	it('keeps the entry time of an unchanged stage, and saves nothing while invalid', async () => {
-		const wrapper = await mountForm({ lead: { id: 'l1', title: 'Ovens', stage: 'Contact', pipeline: 'p-lead' } })
+		const wrapper = await mountForm({
+			lead: { id: 'l1', title: 'Ovens', stage: 'Contact', pipeline: 'p-lead' },
+		})
 		wrapper.vm.onSave()
 		const [saved] = wrapper.emitted('save')[0]
 		expect(saved.stageOrder).toBe(2)

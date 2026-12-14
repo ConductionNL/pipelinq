@@ -19,7 +19,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -39,7 +43,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -49,9 +55,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -82,7 +94,9 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
 
@@ -95,11 +109,22 @@ async function openQuote(page: Page, quoteId: string): Promise<Locator> {
 async function quoteWithLine(title: string): Promise<string> {
 	const leadId = await createLead(`E2E-QLIFE-${title}`)
 	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21 })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => {
-		const response = await api.get(`${OR}/salesQuote/${id}`)
-		return Number((await response.json()).lineCount ?? 0)
-	}, { timeout: 15_000 }).toBe(1)
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () => {
+				const response = await api.get(`${OR}/salesQuote/${id}`)
+				return Number((await response.json()).lineCount ?? 0)
+			},
+			{ timeout: 15_000 },
+		)
+		.toBe(1)
 	return id
 }
 
@@ -111,9 +136,19 @@ async function quoteWithLine(title: string): Promise<string> {
  * @param label The status as the page names it.
  */
 async function expectStatus(main: Locator, label: string): Promise<void> {
-	await expect(main.locator('.cn-detail-page__header, header, [class*="header"]').getByText(label, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+	await expect(
+		main
+			.locator('.cn-detail-page__header, header, [class*="header"]')
+			.getByText(label, { exact: true })
+			.first(),
+	).toBeVisible({ timeout: 30_000 })
 	const status = main.getByRole('list', { name: 'Quote status' })
-	await expect(status.getByRole('listitem').filter({ hasText: label }).filter({ hasText: 'you are here' })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		status
+			.getByRole('listitem')
+			.filter({ hasText: label })
+			.filter({ hasText: 'you are here' }),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -151,17 +186,32 @@ function addDays(day: string, days: number): string {
 function dayPattern(day: string): RegExp {
 	const date = new Date(`${day}T12:00:00Z`)
 	const forms = new Set<string>([day])
-	for (const options of [{ dateStyle: 'medium' }, { dateStyle: 'long' }, { dateStyle: 'short' }, {}] as Intl.DateTimeFormatOptions[]) {
+	for (const options of [
+		{ dateStyle: 'medium' },
+		{ dateStyle: 'long' },
+		{ dateStyle: 'short' },
+		{},
+	] as Intl.DateTimeFormatOptions[]) {
 		for (const locale of ['en-US', 'en-GB', 'nl-NL']) {
-			forms.add(date.toLocaleDateString(locale, { ...options, timeZone: 'UTC' }))
+			forms.add(
+				date.toLocaleDateString(locale, { ...options, timeZone: 'UTC' }),
+			)
 		}
 	}
-	return new RegExp([...forms].map((form) => form.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|'))
+	return new RegExp(
+		[...forms]
+			.map((form) => form.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'))
+			.join('|'),
+	)
 }
 
 test.describe('sending a quote to the client', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -171,31 +221,48 @@ test.describe('sending a quote to the client', () => {
 		await api.dispose()
 	})
 
-	test('"Send to client" sends a draft and dates it: sent today, expiring 30 days later', async ({ page }) => {
+	test('"Send to client" sends a draft and dates it: sent today, expiring 30 days later', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const id = await quoteWithLine(`E2E send ${RUN}`)
 		let main = await openQuote(page, id)
 		await expectStatus(main, 'Draft')
-		await expect(main.getByText('Not yet sent', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			main.getByText('Not yet sent', { exact: false }).first(),
+		).toBeVisible({ timeout: 30_000 })
 
 		await page.getByRole('button', { name: 'Send to client' }).click()
 		const confirm = page.getByRole('dialog').last()
 		await expect(confirm).toBeVisible({ timeout: 15_000 })
-		await confirm.getByRole('button', { name: /^(Send to client|Confirm|OK|Yes|Continue)$/ }).click()
-		await expect.poll(async () => (await quoteOf(id)).status, { timeout: 30_000 }).toBe('sent')
+		await confirm
+			.getByRole('button', {
+				name: /^(Send to client|Confirm|OK|Yes|Continue)$/,
+			})
+			.click()
+		await expect
+			.poll(async () => (await quoteOf(id)).status, { timeout: 30_000 })
+			.toBe('sent')
 
 		// The stored quote is dated: sent today (the server's day), expiring 30 days on.
 		const quote = await quoteOf(id)
 		const sentAt = String(quote.sentAt ?? '').slice(0, 10)
 		const today = new Date().toISOString().slice(0, 10)
-		expect([today, addDays(today, -1), addDays(today, 1)], `sentAt ${sentAt} is the day of sending`).toContain(sentAt)
+		expect(
+			[today, addDays(today, -1), addDays(today, 1)],
+			`sentAt ${sentAt} is the day of sending`,
+		).toContain(sentAt)
 		expect(String(quote.expiresAt ?? '').slice(0, 10)).toBe(addDays(sentAt, 30))
 
 		// The quote page shows both dates and no longer reads "Not yet sent".
 		main = await openQuote(page, id)
 		await expectStatus(main, 'Sent')
 		await expect(main.getByText('Not yet sent', { exact: false })).toHaveCount(0)
-		await expect(main.getByText(dayPattern(sentAt)).first()).toBeVisible({ timeout: 30_000 })
-		await expect(main.getByText(dayPattern(addDays(sentAt, 30))).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(dayPattern(sentAt)).first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			main.getByText(dayPattern(addDays(sentAt, 30))).first(),
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

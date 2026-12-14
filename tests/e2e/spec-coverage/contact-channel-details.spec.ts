@@ -117,7 +117,9 @@ test.describe('Contact channels body section', () => {
 		await gotoPage(page, `/contacts/${contactId}`)
 
 		// The contact page draws the channels in its 'Channels' card.
-		await expect(page.getByRole('region', { name: 'Channels', exact: true })).toHaveCount(1, { timeout: 30000 })
+		await expect(
+			page.getByRole('region', { name: 'Channels', exact: true }),
+		).toHaveCount(1, { timeout: 30000 })
 		// An unresolvable section degrades to an inline error card instead of
 		// breaking the page — same guard declarative-view-system.spec.ts uses.
 		await expect(
@@ -148,7 +150,9 @@ test.describe('Contact channels body section', () => {
 		const card = page
 			.locator('.cn-widget-wrapper')
 			.filter({ has: page.getByRole('heading', { name: 'Contact channels' }) })
-		await expect(card.getByRole('region', { name: 'Contact channels' })).toBeVisible({ timeout: 30000 })
+		await expect(
+			card.getByRole('region', { name: 'Contact channels' }),
+		).toBeVisible({ timeout: 30000 })
 
 		await card.getByRole('button', { name: 'Add' }).click()
 		await page.getByRole('menuitem', { name: 'Email address' }).click()
@@ -156,11 +160,15 @@ test.describe('Contact channels body section', () => {
 		// The list's add form opens inline in the card: the address, its kind,
 		// Primary and the add button named after the list.
 		const region = card.getByRole('region', { name: 'Contact channels' })
-		await expect(region.getByRole('textbox', { name: 'Email address' })).toBeVisible({
+		await expect(
+			region.getByRole('textbox', { name: 'Email address' }),
+		).toBeVisible({
 			timeout: 10000,
 		})
 		await expect(region.getByRole('combobox', { name: 'Kind' })).toBeVisible()
-		await expect(region.getByRole('button', { name: 'Email address' })).toBeVisible()
+		await expect(
+			region.getByRole('button', { name: 'Email address' }),
+		).toBeVisible()
 	})
 })
 

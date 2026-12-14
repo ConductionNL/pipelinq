@@ -19,7 +19,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
 /**
@@ -40,11 +43,18 @@ function standIn(name, tag = 'div') {
 			},
 		},
 		render() {
-			return h(tag, { 'data-label': this.$attrs.label, 'aria-label': this.$attrs['aria-label'] }, [
-				this.$slots.icon?.(),
-				this.$slots.default?.(),
-				this.$slots.actions?.(),
-			])
+			return h(
+				tag,
+				{
+					'data-label': this.$attrs.label,
+					'aria-label': this.$attrs['aria-label'],
+				},
+				[
+					this.$slots.icon?.(),
+					this.$slots.default?.(),
+					this.$slots.actions?.(),
+				],
+			)
 		},
 	}
 }
@@ -62,15 +72,23 @@ vi.mock('vuedraggable', () => ({
 		props: ['modelValue'],
 		emits: ['end', 'update:modelValue'],
 		render() {
-			return h('div', (this.modelValue || []).map((element, index) => this.$slots.item({ element, index })))
+			return h(
+				'div',
+				(this.modelValue || []).map((element, index) =>
+					this.$slots.item({ element, index }),
+				),
+			)
 		},
 	},
 }))
 vi.mock('../../src/services/viewService.js', () => ({ getViews: vi.fn() }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }) }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ objectTypeRegistry: {}, saveObject: vi.fn() }),
+}))
 
 const views = await import('../../src/services/viewService.js')
-const { default: PipelineFormDialog } = await import('../../src/dialogs/PipelineFormDialog.vue')
+const { default: PipelineFormDialog } =
+	await import('../../src/dialogs/PipelineFormDialog.vue')
 
 /**
  * Mount the form and let it load its views.
@@ -79,7 +97,10 @@ const { default: PipelineFormDialog } = await import('../../src/dialogs/Pipeline
  * @return {Promise<object>} The wrapper.
  */
 async function mountForm(pipeline = null) {
-	const w = mount(PipelineFormDialog, { props: { pipeline }, global: { mocks: { t: globalThis.t } } })
+	const w = mount(PipelineFormDialog, {
+		props: { pipeline },
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return w
 }
@@ -104,7 +125,9 @@ function labelled(w, name, label) {
  * @return {object} The button stand-in.
  */
 function button(w, text) {
-	const found = w.findAllComponents({ name: 'NcButton' }).find((b) => b.text().trim() === text || b.vm.$attrs['aria-label'] === text)
+	const found = w
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.text().trim() === text || b.vm.$attrs['aria-label'] === text)
 	if (!found) {
 		throw new Error(`no button ${text}`)
 	}
@@ -132,8 +155,20 @@ describe('PipelineFormDialog controls', () => {
 		labelled(w, 'NcTextField', 'Totals property')[0].vm.pick('')
 		labelled(w, 'NcTextField', 'Totals property')[0].vm.pick('amount')
 
-		expect(w.vm.form).toMatchObject({ title: 'Sales', description: 'Inbound deals', viewId: 'v1', isDefault: true, totalsLabel: 'Value' })
-		expect(w.vm.form.propertyMappings).toEqual([{ schemaSlug: 'lead', columnProperty: 'phase', totalsProperty: 'amount' }])
+		expect(w.vm.form).toMatchObject({
+			title: 'Sales',
+			description: 'Inbound deals',
+			viewId: 'v1',
+			isDefault: true,
+			totalsLabel: 'Value',
+		})
+		expect(w.vm.form.propertyMappings).toEqual([
+			{
+				schemaSlug: 'lead',
+				columnProperty: 'phase',
+				totalsProperty: 'amount',
+			},
+		])
 
 		button(w, 'Remove this property mapping').vm.$emit('click')
 		await flushPromises()
@@ -151,24 +186,46 @@ describe('PipelineFormDialog controls', () => {
 		const color = w.find('input[type="color"]')
 		color.element.value = '#ff0000'
 		await color.trigger('input')
-		const [closed, won] = w.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).slice(1)
+		const [closed, won] = w
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+			.slice(1)
 		closed.vm.pick(true)
 		won.vm.pick(true)
 		await flushPromises()
 
-		expect(w.vm.form.stages[0]).toMatchObject({ name: 'Qualified', probability: 40, maxItems: 5, color: '#ff0000', isClosed: true, isWon: true })
+		expect(w.vm.form.stages[0]).toMatchObject({
+			name: 'Qualified',
+			probability: 40,
+			maxItems: 5,
+			color: '#ff0000',
+			isClosed: true,
+			isWon: true,
+		})
 		expect(labelled(w, 'NcTextField', 'Limit')).toHaveLength(0)
 
 		labelled(w, 'NcTextField', 'Probability %')[0].vm.pick('')
 		closed.vm.pick(false)
 		await flushPromises()
 		labelled(w, 'NcTextField', 'Limit')[0].vm.pick('')
-		expect([w.vm.form.stages[0].probability, w.vm.form.stages[0].maxItems]).toEqual([null, null])
-		expect(w.find('.error-text').text()).toBe('A Won stage must also be marked as Closed')
+		expect([
+			w.vm.form.stages[0].probability,
+			w.vm.form.stages[0].maxItems,
+		]).toEqual([null, null])
+		expect(w.find('.error-text').text()).toBe(
+			'A Won stage must also be marked as Closed',
+		)
 	})
 
 	it('moves, drags and removes stages from their buttons and the drag end', async () => {
-		const w = await mountForm({ id: 'p1', title: 'Sales', stages: [{ name: 'A', order: 0 }, { name: 'B', order: 1 }, { name: 'C', order: 2 }] })
+		const w = await mountForm({
+			id: 'p1',
+			title: 'Sales',
+			stages: [
+				{ name: 'A', order: 0 },
+				{ name: 'B', order: 1 },
+				{ name: 'C', order: 2 },
+			],
+		})
 
 		button(w, 'Move stage C up').vm.$emit('click')
 		await flushPromises()
@@ -180,7 +237,11 @@ describe('PipelineFormDialog controls', () => {
 		w.vm.form.stages.reverse()
 		w.findComponent({ name: 'Draggable' }).vm.$emit('end')
 		await flushPromises()
-		expect(w.vm.form.stages.map((s) => [s.name, s.order])).toEqual([['B', 0], ['A', 1], ['C', 2]])
+		expect(w.vm.form.stages.map((s) => [s.name, s.order])).toEqual([
+			['B', 0],
+			['A', 1],
+			['C', 2],
+		])
 
 		button(w, 'Remove stage A').vm.$emit('click')
 		await flushPromises()
@@ -188,7 +249,11 @@ describe('PipelineFormDialog controls', () => {
 	})
 
 	it('saves from the Save button and cancels from Cancel and the dialog closing', async () => {
-		const w = await mountForm({ id: 'p1', title: 'Sales', stages: [{ name: 'Open', order: 0 }] })
+		const w = await mountForm({
+			id: 'p1',
+			title: 'Sales',
+			stages: [{ name: 'Open', order: 0 }],
+		})
 
 		button(w, 'Save').vm.$emit('click')
 		button(w, 'Cancel').vm.$emit('click')

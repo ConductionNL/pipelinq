@@ -10,7 +10,10 @@ import { describe, expect, it } from 'vitest'
 // the options stand 2px apart. Nextcloud's server.css paints every plain
 // button on :hover and :focus with the primary light tone and gives it a 3px
 // end margin, at specificity (0,2,1); the switch rules have to outrank it.
-const vue = fs.readFileSync(path.resolve(__dirname, '../../src/modals/SendMessageModal.vue'), 'utf8')
+const vue = fs.readFileSync(
+	path.resolve(__dirname, '../../src/modals/SendMessageModal.vue'),
+	'utf8',
+)
 const style = vue.split('<style')[1]
 
 function rule(selector) {
@@ -21,16 +24,26 @@ function rule(selector) {
 
 describe('the send message channel switch', () => {
 	it('outranks server.css for the margin, so the options stand 2px apart', () => {
-		expect(rule('.send-message__switch .send-message__switch-option')).toMatch(/margin: 0;/)
+		expect(rule('.send-message__switch .send-message__switch-option')).toMatch(
+			/margin: 0;/,
+		)
 	})
 
 	it('keeps the chosen option white when it is hovered or focused', () => {
-		const on = rule('.send-message__switch .send-message__switch-option--on,\n.send-message__switch .send-message__switch-option--on:is(:hover, :focus)')
+		const on = rule(
+			'.send-message__switch .send-message__switch-option--on,\n.send-message__switch .send-message__switch-option--on:is(:hover, :focus)',
+		)
 		expect(on).toMatch(/background: var\(--color-main-background\);/)
 	})
 
 	it('draws an option that is not chosen in the soft ink, with a quiet hover', () => {
-		expect(rule('.send-message__switch .send-message__switch-option')).toMatch(/color: var\(--cn-board-text-soft, #3d4047\);/)
-		expect(rule('.send-message__switch .send-message__switch-option:not(.send-message__switch-option--on, :disabled):is(:hover, :focus)')).toMatch(/background: var\(--color-background-hover\);/)
+		expect(rule('.send-message__switch .send-message__switch-option')).toMatch(
+			/color: var\(--cn-board-text-soft, #3d4047\);/,
+		)
+		expect(
+			rule(
+				'.send-message__switch .send-message__switch-option:not(.send-message__switch-option--on, :disabled):is(:hover, :focus)',
+			),
+		).toMatch(/background: var\(--color-background-hover\);/)
 	})
 })

@@ -51,7 +51,9 @@ async function api(
 				headers: {
 					'Content-Type': 'application/json',
 					requesttoken:
-						document.querySelector('head[data-requesttoken]')?.getAttribute('data-requesttoken') ?? '',
+						document
+							.querySelector('head[data-requesttoken]')
+							?.getAttribute('data-requesttoken') ?? '',
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			})
@@ -77,9 +79,16 @@ async function api(
  *
  * @return The created id.
  */
-async function seed(page: Page, schema: string, data: Record<string, unknown>): Promise<string> {
+async function seed(
+	page: Page,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const res = await api(page, 'POST', `${OBJECTS}/${schema}`, data)
-	expect(res.status, `could not seed ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`).toBeLessThan(400)
+	expect(
+		res.status,
+		`could not seed ${schema}: ${JSON.stringify(res.body).slice(0, 300)}`,
+	).toBeLessThan(400)
 	const created = res.body as Record<string, never>
 	return (created?.id ?? created?.['@self']?.id) as string
 }
@@ -94,15 +103,44 @@ async function seed(page: Page, schema: string, data: Record<string, unknown>): 
  *
  * @return The webhook's status.
  */
-async function deliver(page: Page, providerId: string, from: string, text: string): Promise<number> {
+async function deliver(
+	page: Page,
+	providerId: string,
+	from: string,
+	text: string,
+): Promise<number> {
 	const raw = JSON.stringify({
-		entry: [{ changes: [{ value: { messages: [{ from, id: `wamid.${STAMP}.${from}`, type: 'text', text: { body: text } }] } }] }],
+		entry: [
+			{
+				changes: [
+					{
+						value: {
+							messages: [
+								{
+									from,
+									id: `wamid.${STAMP}.${from}`,
+									type: 'text',
+									text: { body: text },
+								},
+							],
+						},
+					},
+				],
+			},
+		],
 	})
-	const signature = 'sha256=' + createHmac('sha256', SECRET).update(raw).digest('hex')
-	const res = await page.request.post(`/index.php/apps/pipelinq/api/messaging-webhooks/whatsapp/${providerId}`, {
-		data: raw,
-		headers: { 'Content-Type': 'application/json', 'X-Hub-Signature-256': signature },
-	})
+	const signature =
+		'sha256=' + createHmac('sha256', SECRET).update(raw).digest('hex')
+	const res = await page.request.post(
+		`/index.php/apps/pipelinq/api/messaging-webhooks/whatsapp/${providerId}`,
+		{
+			data: raw,
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Hub-Signature-256': signature,
+			},
+		},
+	)
 	return res.status()
 }
 
@@ -114,8 +152,15 @@ async function deliver(page: Page, providerId: string, from: string, text: strin
  *
  * @return The tickets.
  */
-async function ticketsOn(page: Page, threadKey: string): Promise<Array<Record<string, unknown>>> {
-	const res = await api(page, 'GET', `${OBJECTS}/ticket?inboundThreadKey=${encodeURIComponent(threadKey)}&_limit=10`)
+async function ticketsOn(
+	page: Page,
+	threadKey: string,
+): Promise<Array<Record<string, unknown>>> {
+	const res = await api(
+		page,
+		'GET',
+		`${OBJECTS}/ticket?inboundThreadKey=${encodeURIComponent(threadKey)}&_limit=10`,
+	)
 	return (res.body?.results as Array<Record<string, unknown>>) ?? []
 }
 
@@ -131,7 +176,11 @@ async function ticketsOn(page: Page, threadKey: string): Promise<Array<Record<st
  *
  * @return The HTTP status.
  */
-async function ocs(method: string, url: string, form: Record<string, string> = {}): Promise<number> {
+async function ocs(
+	method: string,
+	url: string,
+	form: Record<string, string> = {},
+): Promise<number> {
 	const admin = await request.newContext({
 		baseURL: resolveBaseUrl(),
 		storageState: { cookies: [], origins: [] },
@@ -139,7 +188,10 @@ async function ocs(method: string, url: string, form: Record<string, string> = {
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	try {
-		const res = await admin.fetch(url, { method, form: method === 'GET' ? undefined : form })
+		const res = await admin.fetch(url, {
+			method,
+			form: method === 'GET' ? undefined : form,
+		})
 		return res.status()
 	} finally {
 		await admin.dispose()
@@ -159,7 +211,11 @@ let previousMessagingAccount: string | null = null
  * @return Nothing.
  */
 async function useMessagingAccount(page: Page): Promise<void> {
-	const current = await api(page, 'GET', '/index.php/apps/pipelinq/api/messaging/service-account')
+	const current = await api(
+		page,
+		'GET',
+		'/index.php/apps/pipelinq/api/messaging/service-account',
+	)
 	previousMessagingAccount = String(current.body.userId ?? '')
 	if (current.body.usable === true) {
 		return
@@ -168,10 +224,22 @@ async function useMessagingAccount(page: Page): Promise<void> {
 	const userId = 'e2e-messaging-service'
 	const group = String(current.body.group ?? 'pipelinq-messaging-service')
 	await ocs('POST', '/ocs/v2.php/cloud/groups', { groupid: group })
-	await ocs('POST', '/ocs/v2.php/cloud/users', { userid: userId, password: `E2e-${STAMP}-Messaging!` })
+	await ocs('POST', '/ocs/v2.php/cloud/users', {
+		userid: userId,
+		password: `E2e-${STAMP}-Messaging!`,
+	})
 	await ocs('PUT', `/ocs/v2.php/cloud/users/${userId}/enable`)
-	expect(await ocs('POST', `/ocs/v2.php/cloud/users/${userId}/groups`, { groupid: group })).toBeLessThan(400)
-	const saved = await api(page, 'PUT', '/index.php/apps/pipelinq/api/messaging/service-account', { userId })
+	expect(
+		await ocs('POST', `/ocs/v2.php/cloud/users/${userId}/groups`, {
+			groupid: group,
+		}),
+	).toBeLessThan(400)
+	const saved = await api(
+		page,
+		'PUT',
+		'/index.php/apps/pipelinq/api/messaging/service-account',
+		{ userId },
+	)
 	expect(saved.status, JSON.stringify(saved.body).slice(0, 300)).toBeLessThan(400)
 	expect(saved.body.usable, 'the messaging service account is usable').toBe(true)
 }
@@ -181,12 +249,19 @@ test.describe('inbound WhatsApp to the Queue', () => {
 
 	test.afterEach(async ({ page }) => {
 		if (previousMessagingAccount !== null) {
-			await api(page, 'PUT', '/index.php/apps/pipelinq/api/messaging/service-account', { userId: previousMessagingAccount })
+			await api(
+				page,
+				'PUT',
+				'/index.php/apps/pipelinq/api/messaging/service-account',
+				{ userId: previousMessagingAccount },
+			)
 			previousMessagingAccount = null
 		}
 	})
 
-	test('a WhatsApp question lands in the Queue, a STOP opens no ticket', async ({ page }) => {
+	test('a WhatsApp question lands in the Queue, a STOP opens no ticket', async ({
+		page,
+	}) => {
 		await openApp(page)
 		await useMessagingAccount(page)
 		const providerId = await seed(page, 'channelProvider', {
@@ -200,17 +275,34 @@ test.describe('inbound WhatsApp to the Queue', () => {
 		})
 		const asker = `3161${String(STAMP).slice(-7)}`
 		const stopper = `3162${String(STAMP).slice(-7)}`
-		const contactId = await seed(page, 'contact', { name: `Fatima Bakker ${STAMP}`, phone: `+${asker}`, contactsUid: `e2e-inbound-asker-${STAMP}` })
-		await seed(page, 'contact', { name: `Piet Stop ${STAMP}`, phone: `+${stopper}`, contactsUid: `e2e-inbound-stopper-${STAMP}` })
+		const contactId = await seed(page, 'contact', {
+			name: `Fatima Bakker ${STAMP}`,
+			phone: `+${asker}`,
+			contactsUid: `e2e-inbound-asker-${STAMP}`,
+		})
+		await seed(page, 'contact', {
+			name: `Piet Stop ${STAMP}`,
+			phone: `+${stopper}`,
+			contactsUid: `e2e-inbound-stopper-${STAMP}`,
+		})
 
 		const question = `Is my permit ready? ${STAMP}`
 		expect(await deliver(page, providerId, asker, question)).toBeLessThan(400)
 		expect(await deliver(page, providerId, stopper, 'STOP')).toBeLessThan(400)
 
-		const conversations = await api(page, 'GET', `${OBJECTS}/channelConversation?contactId=${contactId}&_limit=5`)
-		const conversation = ((conversations.body?.results as Array<Record<string, unknown>>) ?? [])[0]
+		const conversations = await api(
+			page,
+			'GET',
+			`${OBJECTS}/channelConversation?contactId=${contactId}&_limit=5`,
+		)
+		const conversation = ((conversations.body?.results as Array<
+			Record<string, unknown>
+		>) ?? [])[0]
 		expect(conversation, 'the delivery opened no conversation').toBeTruthy()
-		const tickets = await ticketsOn(page, `conversation:${conversation.id as string}`)
+		const tickets = await ticketsOn(
+			page,
+			`conversation:${conversation.id as string}`,
+		)
 		expect(tickets).toHaveLength(1)
 		expect(tickets[0].channel).toBe('whatsapp')
 		expect(tickets[0].status).toBe('new')
@@ -222,9 +314,18 @@ test.describe('inbound WhatsApp to the Queue', () => {
 		expect(title, 'the ticket has a title').not.toBe('')
 		await gotoAppRoute(page, '/queue')
 		await page.getByPlaceholder('Search in this list').fill(String(STAMP))
-		await expect(page.getByRole('row').filter({ hasText: title.slice(0, 12) }).first()).toBeVisible({ timeout: 20000 })
+		await expect(
+			page
+				.getByRole('row')
+				.filter({ hasText: title.slice(0, 12) })
+				.first(),
+		).toBeVisible({ timeout: 20000 })
 
-		const stopped = await api(page, 'GET', `${OBJECTS}/ticket?_search=${encodeURIComponent(`Piet Stop ${STAMP}`)}&_limit=5`)
+		const stopped = await api(
+			page,
+			'GET',
+			`${OBJECTS}/ticket?_search=${encodeURIComponent(`Piet Stop ${STAMP}`)}&_limit=5`,
+		)
 		expect((stopped.body?.results as unknown[]) ?? []).toHaveLength(0)
 	})
 })

@@ -50,10 +50,7 @@
 			rows="9"
 			readonly
 			:value="snippet" />
-		<NcButton
-			v-if="snippet"
-			class="cn-button--tonal"
-			@click="copySnippet">
+		<NcButton v-if="snippet" class="cn-button--tonal" @click="copySnippet">
 			<template #icon>
 				<ContentCopy :size="16" />
 			</template>
@@ -181,5 +178,4 @@ export default {
 	font-family: monospace;
 	margin-block-start: 0.5rem;
 }
-
 </style>

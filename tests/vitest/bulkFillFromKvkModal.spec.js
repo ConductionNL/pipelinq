@@ -19,7 +19,11 @@ const http = vi.hoisted(() => ({
 	post: vi.fn(),
 }))
 const bus = vi.hoisted(() => ({ emit: vi.fn() }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showInfo: vi.fn(), showSuccess: vi.fn() }))
+const toasts = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showInfo: vi.fn(),
+	showSuccess: vi.fn(),
+}))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -45,13 +49,20 @@ async function standIn(name) {
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click', 'closing'],
 		render() {
-			const attrs = { class: name, onClick: () => !this.disabled && this.$emit('click') }
+			const attrs = {
+				class: name,
+				onClick: () => !this.disabled && this.$emit('click'),
+			}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (typeof value === 'string') {
 					attrs[key] = value
 				}
 			}
-			return h('div', attrs, Object.values(this.$slots).map((slot) => slot()))
+			return h(
+				'div',
+				attrs,
+				Object.values(this.$slots).map((slot) => slot()),
+			)
 		},
 	})
 }
@@ -67,10 +78,14 @@ vi.mock('@conduction/nextcloud-vue', async () => ({
 	dispatchObjectsChanged: vi.fn(),
 }))
 
-const BulkFillFromKvkModal = (await import('../../src/modals/BulkFillFromKvkModal.vue')).default
+const BulkFillFromKvkModal = (
+	await import('../../src/modals/BulkFillFromKvkModal.vue')
+).default
 
 const t = (app, text) => text
-const n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+function n(app, one, many, count) {
+	return (count === 1 ? one : many).replace('%n', String(count))
+}
 
 /**
  * The stand-in with the given test id.
@@ -81,7 +96,9 @@ const n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', St
  * @return {object|undefined} The component wrapper.
  */
 function byTestId(wrapper, name, testId) {
-	return wrapper.findAllComponents({ name }).find((c) => c.attributes('data-testid') === testId)
+	return wrapper
+		.findAllComponents({ name })
+		.find((c) => c.attributes('data-testid') === testId)
 }
 
 /**
@@ -91,7 +108,11 @@ function byTestId(wrapper, name, testId) {
  */
 function open() {
 	return mount(BulkFillFromKvkModal, {
-		props: { selectedIds: Array.from({ length: 20 }, (v, i) => `c${i}`), register: 'pipelinq', schema: 'client' },
+		props: {
+			selectedIds: Array.from({ length: 20 }, (v, i) => `c${i}`),
+			register: 'pipelinq',
+			schema: 'client',
+		},
 		global: { mocks: { t, n } },
 	})
 }
@@ -99,20 +120,28 @@ function open() {
 beforeEach(() => {
 	vi.clearAllMocks()
 	// The scope read answers the object; the read after a commit answers the settled job.
-	http.get.mockImplementation((url) => Promise.resolve(/\/bulk-jobs\/\d+$/.test(url)
-		? { data: { state: 'completed', counts: { applied: 8 } } }
-		: { data: { '@self': { register: '5', schema: '7' } } }))
+	http.get.mockImplementation((url) =>
+		Promise.resolve(
+			/\/bulk-jobs\/\d+$/.test(url)
+				? { data: { state: 'completed', counts: { applied: 8 } } }
+				: { data: { '@self': { register: '5', schema: '7' } } },
+		),
+	)
 })
 
 describe('BulkFillFromKvkModal', () => {
 	it('previews a fill-from-kvk job on the selection and shows its counts', async () => {
-		http.post.mockResolvedValue({ data: { id: 41, processed: { counts: { applied: 8, skipped: 12 } } } })
+		http.post.mockResolvedValue({
+			data: { id: 41, processed: { counts: { applied: 8, skipped: 12 } } },
+		})
 		const wrapper = open()
 
 		byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview').vm.$emit('click')
 		await flushPromises()
 
-		expect(http.get).toHaveBeenCalledWith('/apps/openregister/api/objects/pipelinq/client/c0')
+		expect(http.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/objects/pipelinq/client/c0',
+		)
 		expect(http.post).toHaveBeenCalledWith('/apps/openregister/api/bulk-jobs', {
 			action: 'pipelinq:fill-from-kvk',
 			parameters: {},
@@ -120,13 +149,22 @@ describe('BulkFillFromKvkModal', () => {
 			register: 5,
 			schema: 7,
 		})
-		const badges = wrapper.findAllComponents({ name: 'CnStatusBadge' }).map((b) => b.attributes('label'))
-		expect(badges).toEqual(['8 records will change', '12 are skipped: they already have these values or have no KvK number'])
-		expect(byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview')).toBeUndefined()
+		const badges = wrapper
+			.findAllComponents({ name: 'CnStatusBadge' })
+			.map((b) => b.attributes('label'))
+		expect(badges).toEqual([
+			'8 records will change',
+			'12 are skipped: they already have these values or have no KvK number',
+		])
+		expect(
+			byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview'),
+		).toBeUndefined()
 	})
 
 	it('commits the previewed job, refreshes the list and closes', async () => {
-		http.post.mockResolvedValueOnce({ data: { id: 41, processed: { counts: { applied: 8, skipped: 12 } } } })
+		http.post.mockResolvedValueOnce({
+			data: { id: 41, processed: { counts: { applied: 8, skipped: 12 } } },
+		})
 		http.post.mockResolvedValueOnce({ data: { id: 41, status: 'done' } })
 		const wrapper = open()
 
@@ -135,14 +173,18 @@ describe('BulkFillFromKvkModal', () => {
 		byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-confirm').vm.$emit('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenLastCalledWith('/apps/openregister/api/bulk-jobs/41/commit')
+		expect(http.post).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/bulk-jobs/41/commit',
+		)
 		expect(toasts.showSuccess).toHaveBeenCalledWith('8 records changed.')
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
 
 	it('cannot confirm a preview that changes nothing', async () => {
-		http.post.mockResolvedValue({ data: { id: 42, processed: { counts: { applied: 0, skipped: 20 } } } })
+		http.post.mockResolvedValue({
+			data: { id: 42, processed: { counts: { applied: 0, skipped: 20 } } },
+		})
 		const wrapper = open()
 
 		byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview').vm.$emit('click')
@@ -156,13 +198,21 @@ describe('BulkFillFromKvkModal', () => {
 	})
 
 	it('shows a refusal and offers Preview again', async () => {
-		http.post.mockRejectedValue({ response: { data: { reason: 'The selection exceeds the ceiling of 500 records.' } } })
+		http.post.mockRejectedValue({
+			response: {
+				data: {
+					reason: 'The selection exceeds the ceiling of 500 records.',
+				},
+			},
+		})
 		const wrapper = open()
 
 		byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview').vm.$emit('click')
 		await flushPromises()
 
-		expect(byTestId(wrapper, 'NcNoteCard', 'bulk-fill-kvk-refusal').text()).toBe('The selection exceeds the ceiling of 500 records.')
+		expect(byTestId(wrapper, 'NcNoteCard', 'bulk-fill-kvk-refusal').text()).toBe(
+			'The selection exceeds the ceiling of 500 records.',
+		)
 		expect(byTestId(wrapper, 'NcButton', 'bulk-fill-kvk-preview')).toBeDefined()
 	})
 })

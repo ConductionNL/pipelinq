@@ -64,7 +64,9 @@ export default {
 				const clientName = client
 					? toText(client.name) || toText(client.title)
 					: ''
-				const value = lead.value ? formatMoney(lead.value, lead.currency || undefined) : ''
+				const value = lead.value
+					? formatMoney(lead.value, lead.currency || undefined)
+					: ''
 				const subParts = [clientName, value, toText(lead.stage)].filter(
 					Boolean,
 				)
@@ -114,7 +116,6 @@ export default {
 				}
 			})
 		},
-
 	},
 }
 </script>

@@ -51,14 +51,16 @@ describe('timeRange and bookingWhen', () => {
 
 describe('slotLabel', () => {
 	it('names the day with a capital and adds the time range', () => {
-		expect(slotLabel(start, end, 'nl-NL')).toBe('Donderdag 8 oktober, 14:00 to 15:00')
+		expect(slotLabel(start, end, 'nl-NL')).toBe(
+			'Donderdag 8 oktober, 14:00 to 15:00',
+		)
 	})
 
 	it('is empty without a start', () => {
 		expect(slotLabel(null, end, 'nl-NL')).toBe('')
 	})
 
-	it('writes the day in the Nextcloud language when no locale is given, not the browser\'s', () => {
+	it("writes the day in the Nextcloud language when no locale is given, not the browser's", () => {
 		expect(slotLabel(start, end)).toBe('Donderdag 8 oktober, 14:00 to 15:00')
 	})
 })

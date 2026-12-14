@@ -9,10 +9,17 @@
 
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcNoteCard: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcNoteCard: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
-vi.mock('../../src/components/widgets/ClientAutocomplete.vue', () => ({ default: {} }))
+vi.mock('../../src/components/widgets/ClientAutocomplete.vue', () => ({
+	default: {},
+}))
 
 let widget
 
@@ -39,7 +46,12 @@ describe('CreateLeadWidget reset', () => {
 		const first = { id: 'p1' }
 		const ctx = {
 			pipelineOptions: [first, { id: 'p2' }],
-			form: { title: 'x', pipeline: { id: 'p2' }, value: '100', source: 'web' },
+			form: {
+				title: 'x',
+				pipeline: { id: 'p2' },
+				value: '100',
+				source: 'web',
+			},
 			selectedClient: { id: 'c-1' },
 			submitted: true,
 			success: true,
@@ -48,9 +60,18 @@ describe('CreateLeadWidget reset', () => {
 
 		widget.methods.resetForm.call(ctx)
 
-		expect(ctx.form).toEqual({ title: '', pipeline: first, value: '', source: null })
+		expect(ctx.form).toEqual({
+			title: '',
+			pipeline: first,
+			value: '',
+			source: null,
+		})
 		expect(ctx.selectedClient).toBeNull()
-		expect([ctx.submitted, ctx.success, ctx.successLink]).toEqual([false, false, ''])
+		expect([ctx.submitted, ctx.success, ctx.successLink]).toEqual([
+			false,
+			false,
+			'',
+		])
 	})
 
 	it('leaves the pipeline empty when there is none', () => {

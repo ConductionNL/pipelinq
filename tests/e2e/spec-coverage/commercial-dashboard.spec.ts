@@ -30,15 +30,32 @@ test('Commercial dashboard: KPI strip + sales charts render on the landing page'
 	// The six commercial KPI cards.
 	// Board PqSalesOverview: the KPI band above the grid, one region per
 	// figure, then the sales charts and deal lists by their drawn titles.
-	await expect(content.getByRole('heading', { name: 'Sales overview' })).toBeVisible({
+	await expect(
+		content.getByRole('heading', { name: 'Sales overview' }),
+	).toBeVisible({
 		timeout: 15000,
 	})
-	for (const kpi of ['Revenue', 'Won value', 'Win percentage', 'Average deal', 'Weighted forecast']) {
-		await expect(content.getByRole('region', { name: kpi, exact: true })).toBeVisible()
+	for (const kpi of [
+		'Revenue',
+		'Won value',
+		'Win percentage',
+		'Average deal',
+		'Weighted forecast',
+	]) {
+		await expect(
+			content.getByRole('region', { name: kpi, exact: true }),
+		).toBeVisible()
 	}
 
-	for (const widget of ['Revenue per month', 'Open pipeline by stage', 'Largest customers by revenue', 'Closing soon']) {
-		await expect(content.getByRole('heading', { name: widget, exact: true })).toBeVisible()
+	for (const widget of [
+		'Revenue per month',
+		'Open pipeline by stage',
+		'Largest customers by revenue',
+		'Closing soon',
+	]) {
+		await expect(
+			content.getByRole('heading', { name: widget, exact: true }),
+		).toBeVisible()
 	}
 
 	await expect(content.locator('svg.apexcharts-svg').first()).toBeVisible({
@@ -72,10 +89,19 @@ test('Operational dashboard: previous widgets remain reachable from the nav', as
 	// Operational KPIs/panels that used to live on the old Dashboard.
 	// Board PqOperations: the lead and request tiles and the request chart
 	// that left the landing page.
-	for (const tile of ['Open leads', 'Open requests', 'Lead conversion', 'Average request turnaround']) {
-		await expect(content.getByText(tile, { exact: true }).first()).toBeVisible({ timeout: 15000 })
+	for (const tile of [
+		'Open leads',
+		'Open requests',
+		'Lead conversion',
+		'Average request turnaround',
+	]) {
+		await expect(content.getByText(tile, { exact: true }).first()).toBeVisible({
+			timeout: 15000,
+		})
 	}
-	await expect(content.getByText('Requests by status', { exact: true }).first()).toBeVisible()
+	await expect(
+		content.getByText('Requests by status', { exact: true }).first(),
+	).toBeVisible()
 
 	await expect(content.getByText('Customer Satisfaction')).toHaveCount(0)
 
@@ -112,7 +138,10 @@ test('Commercial dashboard: the charts start on the row below the KPI tiles', as
 	// instead of its tile — it failed at 286px against a 64px "row" that was
 	// really the text line box, i.e. it measured the wrong two things and would
 	// have been "fixed" by loosening the threshold.
-	const lastKpi = content.getByRole('region', { name: 'Weighted forecast', exact: true })
+	const lastKpi = content.getByRole('region', {
+		name: 'Weighted forecast',
+		exact: true,
+	})
 	const firstChart = content.getByRole('group', { name: 'revenue-over-time' })
 	await expect(lastKpi).toBeVisible({ timeout: 15000 })
 	await expect(firstChart).toBeVisible({ timeout: 15000 })
@@ -124,7 +153,10 @@ test('Commercial dashboard: the charts start on the row below the KPI tiles', as
 
 	const kpiBox = await lastKpi.boundingBox()
 	const chartBox = await firstChart.boundingBox()
-	expect(kpiBox, 'the Weighted forecast KPI tile has no bounding box').not.toBeNull()
+	expect(
+		kpiBox,
+		'the Weighted forecast KPI tile has no bounding box',
+	).not.toBeNull()
 	expect(
 		chartBox,
 		'the revenue-over-time chart has no bounding box',

@@ -27,7 +27,8 @@ beforeAll(async () => {
 	globalThis.t = (_app, text) => text
 	globalThis.n = (_app, one, many, count) => (count === 1 ? one : many)
 	registry = (await import('../../src/registry.js')).default
-	createWithContact = (await import('../../src/services/contactSyncApi.js')).createWithContact
+	createWithContact = (await import('../../src/services/contactSyncApi.js'))
+		.createWithContact
 }, 60000)
 
 /**
@@ -72,17 +73,24 @@ describe('registry widget section props', () => {
 	})
 
 	it('a social post id is passed on as a string', () => {
-		expect(sectionProps('SocialPostVariantsWidget', 42)).toEqual({ postId: '42', hideApprovals: true })
-		expect(sectionProps('SocialPublicationsWidget', 42)).toEqual({ postId: '42' })
+		expect(sectionProps('SocialPostVariantsWidget', 42)).toEqual({
+			postId: '42',
+			hideApprovals: true,
+		})
+		expect(sectionProps('SocialPublicationsWidget', 42)).toEqual({
+			postId: '42',
+		})
 	})
 
 	it('the party strip reads kind and channels off the object, empty when absent', () => {
-		expect(sectionProps('PartyContactStripWidget', 'p-1', {
-			type: 'organisation',
-			phone: '+31 20 123 4567',
-			email: 'info@example.nl',
-			address: 'Dam 1',
-		})).toEqual({
+		expect(
+			sectionProps('PartyContactStripWidget', 'p-1', {
+				type: 'organisation',
+				phone: '+31 20 123 4567',
+				email: 'info@example.nl',
+				address: 'Dam 1',
+			}),
+		).toEqual({
 			partyId: 'p-1',
 			partyKind: 'organisation',
 			phone: '+31 20 123 4567',
@@ -90,62 +98,157 @@ describe('registry widget section props', () => {
 			address: 'Dam 1',
 		})
 		expect(sectionProps('PartyContactStripWidget', 'p-1')).toEqual({
-			partyId: 'p-1', partyKind: '', phone: '', email: '', address: '',
+			partyId: 'p-1',
+			partyKind: '',
+			phone: '',
+			email: '',
+			address: '',
 		})
 	})
 
 	it('relationships default to a contact and are compact only when the content says true', () => {
-		expect(sectionProps('ContactRelationshipsWidget', 'c-1', { name: 'Ada' }, { entityType: 'client', compact: true }))
-			.toEqual({ entityId: 'c-1', entityType: 'client', entityName: 'Ada', compact: true })
-		expect(sectionProps('ContactRelationshipsWidget', 'c-1', {}, { compact: 'yes' }))
-			.toEqual({ entityId: 'c-1', entityType: 'contact', entityName: '', compact: false })
+		expect(
+			sectionProps(
+				'ContactRelationshipsWidget',
+				'c-1',
+				{ name: 'Ada' },
+				{ entityType: 'client', compact: true },
+			),
+		).toEqual({
+			entityId: 'c-1',
+			entityType: 'client',
+			entityName: 'Ada',
+			compact: true,
+		})
+		expect(
+			sectionProps(
+				'ContactRelationshipsWidget',
+				'c-1',
+				{},
+				{ compact: 'yes' },
+			),
+		).toEqual({
+			entityId: 'c-1',
+			entityType: 'contact',
+			entityName: '',
+			compact: false,
+		})
 	})
 
 	it('the exchange rate reads value and currency, a missing value as 0', () => {
-		expect(sectionProps('LeadExchangeRateWidget', 'l-1', { value: 1500, currency: 'USD' }))
-			.toEqual({ value: 1500, currency: 'USD' })
-		expect(sectionProps('LeadExchangeRateWidget', 'l-1', { value: null }))
-			.toEqual({ value: 0, currency: '' })
+		expect(
+			sectionProps('LeadExchangeRateWidget', 'l-1', {
+				value: 1500,
+				currency: 'USD',
+			}),
+		).toEqual({ value: 1500, currency: 'USD' })
+		expect(
+			sectionProps('LeadExchangeRateWidget', 'l-1', { value: null }),
+		).toEqual({ value: 0, currency: '' })
 	})
 
 	it('decision routes hide the convert action only when the content turns it off', () => {
-		expect(sectionProps('TicketDecisionRoutesWidget', 't-1', {}, { convert: false }))
-			.toEqual({ ticketId: 't-1', hideConvert: true })
-		expect(sectionProps('TicketDecisionRoutesWidget', 't-1'))
-			.toEqual({ ticketId: 't-1', hideConvert: false })
+		expect(
+			sectionProps(
+				'TicketDecisionRoutesWidget',
+				't-1',
+				{},
+				{ convert: false },
+			),
+		).toEqual({ ticketId: 't-1', hideConvert: true })
+		expect(sectionProps('TicketDecisionRoutesWidget', 't-1')).toEqual({
+			ticketId: 't-1',
+			hideConvert: false,
+		})
 	})
 
-	it('the resident view reads the ticket\'s type, message and status', () => {
-		expect(sectionProps('ResidentViewWidget', 't-2', {
-			ticketType: 'complaint', customerMessage: 'Bin not emptied', status: 'open',
-		})).toEqual({ ticketId: 't-2', ticketType: 'complaint', customerMessage: 'Bin not emptied', status: 'open' })
-		expect(sectionProps('ResidentViewWidget', 't-2'))
-			.toEqual({ ticketId: 't-2', ticketType: '', customerMessage: '', status: '' })
+	it("the resident view reads the ticket's type, message and status", () => {
+		expect(
+			sectionProps('ResidentViewWidget', 't-2', {
+				ticketType: 'complaint',
+				customerMessage: 'Bin not emptied',
+				status: 'open',
+			}),
+		).toEqual({
+			ticketId: 't-2',
+			ticketType: 'complaint',
+			customerMessage: 'Bin not emptied',
+			status: 'open',
+		})
+		expect(sectionProps('ResidentViewWidget', 't-2')).toEqual({
+			ticketId: 't-2',
+			ticketType: '',
+			customerMessage: '',
+			status: '',
+		})
 	})
 
-	it('contacts sync carries the entity type and the object\'s contacts uid', () => {
-		expect(sectionProps('ContactsSyncWidget', 'c-2', { contactsUid: 'abc' }, { entityType: 'client' }))
-			.toEqual({ entityId: 'c-2', entityType: 'client', contactsUid: 'abc' })
-		expect(sectionProps('ContactsSyncWidget', 'c-2'))
-			.toEqual({ entityId: 'c-2', entityType: 'contact', contactsUid: '' })
+	it("contacts sync carries the entity type and the object's contacts uid", () => {
+		expect(
+			sectionProps(
+				'ContactsSyncWidget',
+				'c-2',
+				{ contactsUid: 'abc' },
+				{ entityType: 'client' },
+			),
+		).toEqual({ entityId: 'c-2', entityType: 'client', contactsUid: 'abc' })
+		expect(sectionProps('ContactsSyncWidget', 'c-2')).toEqual({
+			entityId: 'c-2',
+			entityType: 'contact',
+			contactsUid: '',
+		})
 	})
 
 	it('channels and conversations default to a contact entity', () => {
-		expect(sectionProps('ContactChannelsWidget', 'c-3', {}, { entityType: 'client', compact: true }))
-			.toEqual({ entityId: 'c-3', entityType: 'client', compact: true })
-		expect(sectionProps('ContactChannelsWidget', 'c-3'))
-			.toEqual({ entityId: 'c-3', entityType: 'contact', compact: false })
-		expect(sectionProps('MessagingConversationWidget', 'c-3', {}, { entityType: 'lead' }))
-			.toEqual({ entityId: 'c-3', entityType: 'lead' })
-		expect(sectionProps('MessagingConversationWidget', 'c-3'))
-			.toEqual({ entityId: 'c-3', entityType: 'contact' })
+		expect(
+			sectionProps(
+				'ContactChannelsWidget',
+				'c-3',
+				{},
+				{ entityType: 'client', compact: true },
+			),
+		).toEqual({ entityId: 'c-3', entityType: 'client', compact: true })
+		expect(sectionProps('ContactChannelsWidget', 'c-3')).toEqual({
+			entityId: 'c-3',
+			entityType: 'contact',
+			compact: false,
+		})
+		expect(
+			sectionProps(
+				'MessagingConversationWidget',
+				'c-3',
+				{},
+				{ entityType: 'lead' },
+			),
+		).toEqual({ entityId: 'c-3', entityType: 'lead' })
+		expect(sectionProps('MessagingConversationWidget', 'c-3')).toEqual({
+			entityId: 'c-3',
+			entityType: 'contact',
+		})
 	})
 
 	it('a routing suggestion defaults to a request on a ticket', () => {
-		expect(sectionProps('RoutingSuggestionWidget', 'r-1', { category: 'waste', assignee: 'bob' }, { entityType: 'lead', objectType: 'case' }))
-			.toEqual({ objectId: 'r-1', category: 'waste', entityType: 'lead', objectType: 'case', assignee: 'bob' })
-		expect(sectionProps('RoutingSuggestionWidget', 'r-1'))
-			.toEqual({ objectId: 'r-1', category: '', entityType: 'request', objectType: 'ticket', assignee: '' })
+		expect(
+			sectionProps(
+				'RoutingSuggestionWidget',
+				'r-1',
+				{ category: 'waste', assignee: 'bob' },
+				{ entityType: 'lead', objectType: 'case' },
+			),
+		).toEqual({
+			objectId: 'r-1',
+			category: 'waste',
+			entityType: 'lead',
+			objectType: 'case',
+			assignee: 'bob',
+		})
+		expect(sectionProps('RoutingSuggestionWidget', 'r-1')).toEqual({
+			objectId: 'r-1',
+			category: '',
+			entityType: 'request',
+			objectType: 'ticket',
+			assignee: '',
+		})
 	})
 })
 

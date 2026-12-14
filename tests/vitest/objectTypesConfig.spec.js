@@ -12,8 +12,11 @@ import { describe, expect, it, vi } from 'vitest'
 const translate = vi.hoisted(() => vi.fn((app, text) => `[${app}] ${text}`))
 vi.mock('@nextcloud/l10n', () => ({ translate }))
 
-const { objectTypeGroups, objectTypeGroupsByKey, objectTypes } = await import('../../src/config/objectTypes.js')
-const golden = JSON.parse(readFileSync(resolve(__dirname, 'golden/objectTypes.json'), 'utf8'))
+const { objectTypeGroups, objectTypeGroupsByKey, objectTypes } =
+	await import('../../src/config/objectTypes.js')
+const golden = JSON.parse(
+	readFileSync(resolve(__dirname, 'golden/objectTypes.json'), 'utf8'),
+)
 
 describe('object type configuration', () => {
 	it('translates nothing when the module loads', () => {
@@ -21,7 +24,9 @@ describe('object type configuration', () => {
 	})
 
 	it('lists every group, in order, with its keys in order', () => {
-		expect(JSON.stringify(objectTypeGroups())).toBe(JSON.stringify(golden.groups))
+		expect(JSON.stringify(objectTypeGroups())).toBe(
+			JSON.stringify(golden.groups),
+		)
 	})
 
 	it('lists every object type, in order, with its keys in order', () => {

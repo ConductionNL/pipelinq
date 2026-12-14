@@ -25,9 +25,17 @@ import {
 
 const shippedTable = {
 	hitPolicy: 'FIRST',
-	inputs: ['channel', 'fromAddress', 'fromDomain', 'mailbox', 'clientSegment'].map((name) => ({ name, type: 'string' })),
+	inputs: ['channel', 'fromAddress', 'fromDomain', 'mailbox', 'clientSegment'].map(
+		(name) => ({ name, type: 'string' }),
+	),
 	outputs: [{ name: 'category' }, { name: 'priority' }],
-	rules: [{ id: CATCH_ALL_ID, inputEntries: ['-', '-', '-', '-', '-'], outputEntries: ['', 'normal'] }],
+	rules: [
+		{
+			id: CATCH_ALL_ID,
+			inputEntries: ['-', '-', '-', '-', '-'],
+			outputEntries: ['', 'normal'],
+		},
+	],
 }
 
 const flow = {
@@ -36,12 +44,25 @@ const flow = {
 	app: 'pipelinq',
 	enabled: false,
 	nodes: [
-		{ id: 'ticket-created', type: 'openregister.trigger-object', config: { event: 'object.created' } },
-		{ id: 'routing-rules', type: 'openregister.decision-table', config: { table: shippedTable, resultKey: 'channelMetadata.routing' } },
+		{
+			id: 'ticket-created',
+			type: 'openregister.trigger-object',
+			config: { event: 'object.created' },
+		},
+		{
+			id: 'routing-rules',
+			type: 'openregister.decision-table',
+			config: { table: shippedTable, resultKey: 'channelMetadata.routing' },
+		},
 	],
 }
 
-const kadaster = { ...emptyRow(), fromDomain: 'Kadaster.nl', category: 'Registratie', priority: 'high' }
+const kadaster = {
+	...emptyRow(),
+	fromDomain: 'Kadaster.nl',
+	category: 'Registratie',
+	priority: 'high',
+}
 const whatsapp = { ...emptyRow(), channel: 'whatsapp', category: 'Belastingen' }
 
 describe('routingRules', () => {
@@ -54,30 +75,64 @@ describe('routingRules', () => {
 
 		expect(table.hitPolicy).toBe('FIRST')
 		expect(table.rules).toEqual([
-			{ id: 'rule-1', inputEntries: ['-', '-', '"kadaster.nl"', '-', '-'], outputEntries: ['Registratie', 'high'] },
-			{ id: 'rule-2', inputEntries: ['"whatsapp"', '-', '-', '-', '-'], outputEntries: ['Belastingen', 'normal'] },
-			{ id: CATCH_ALL_ID, description: 'Everything else: no category, normal priority.', inputEntries: ['-', '-', '-', '-', '-'], outputEntries: ['', 'normal'] },
+			{
+				id: 'rule-1',
+				inputEntries: ['-', '-', '"kadaster.nl"', '-', '-'],
+				outputEntries: ['Registratie', 'high'],
+			},
+			{
+				id: 'rule-2',
+				inputEntries: ['"whatsapp"', '-', '-', '-', '-'],
+				outputEntries: ['Belastingen', 'normal'],
+			},
+			{
+				id: CATCH_ALL_ID,
+				description: 'Everything else: no category, normal priority.',
+				inputEntries: ['-', '-', '-', '-', '-'],
+				outputEntries: ['', 'normal'],
+			},
 		])
 	})
 
 	it('reads its own table back as the same rows, in order', () => {
 		const rows = rowsFromTable(tableFromRows([kadaster, whatsapp], shippedTable))
 
-		expect(rows.map((row) => [row.id, row.channel, row.fromDomain, row.category, row.priority])).toEqual([
+		expect(
+			rows.map((row) => [
+				row.id,
+				row.channel,
+				row.fromDomain,
+				row.category,
+				row.priority,
+			]),
+		).toEqual([
 			['rule-1', '', 'kadaster.nl', 'Registratie', 'high'],
 			['rule-2', 'whatsapp', '', 'Belastingen', 'normal'],
 		])
 	})
 
 	it('keeps a row id across a save and renumbers a duplicate', () => {
-		const table = tableFromRows([{ ...kadaster, id: 'partners' }, { ...whatsapp, id: 'partners' }, { ...whatsapp, id: CATCH_ALL_ID }])
+		const table = tableFromRows([
+			{ ...kadaster, id: 'partners' },
+			{ ...whatsapp, id: 'partners' },
+			{ ...whatsapp, id: CATCH_ALL_ID },
+		])
 
-		expect(table.rules.map((rule) => rule.id)).toEqual(['partners', 'rule-2', 'rule-3', CATCH_ALL_ID])
+		expect(table.rules.map((rule) => rule.id)).toEqual([
+			'partners',
+			'rule-2',
+			'rule-3',
+			CATCH_ALL_ID,
+		])
 	})
 
 	it('writes an exact literal and reads a wildcard as empty', () => {
-		expect(cellFromValue('fromAddress', ' Info@Bakkerij.NL ')).toBe('"info@bakkerij.nl"')
-		expect(cellFromValue('mailbox', 'Service@Gemeente.nl')).toBe('"Service@Gemeente.nl"')
+		expect(cellFromValue('fromAddress', ' Info@Bakkerij.NL ')).toBe(
+			'"info@bakkerij.nl"',
+		)
+		expect(cellFromValue('mailbox', 'Service@Gemeente.nl')).toBe(
+			'"Service@Gemeente.nl"',
+		)
 		expect(cellFromValue('clientSegment', 'say "hi"')).toBe('"say hi"')
 		expect(cellFromValue('channel', '')).toBe('-')
 		expect(valueFromCell('-')).toBe('')
@@ -94,15 +149,24 @@ describe('routingRules', () => {
 
 	it('names a row without a condition or a category', () => {
 		expect(rowProblems([kadaster])).toEqual([])
-		expect(rowProblems([{ ...emptyRow(), category: 'Alles' }, { ...emptyRow(), channel: 'sms' }])).toEqual([
+		expect(
+			rowProblems([
+				{ ...emptyRow(), category: 'Alles' },
+				{ ...emptyRow(), channel: 'sms' },
+			]),
+		).toEqual([
 			{ row: 1, problem: 'no-condition' },
 			{ row: 2, problem: 'no-category' },
 		])
 	})
 
 	it('finds the shipped flow and its table, and replaces only the table', () => {
-		expect(findRoutingFlow([{ name: 'Other', app: 'pipelinq' }, flow])).toBe(flow)
-		expect(findRoutingFlow([{ name: 'Route incoming tickets', app: 'other' }])).toBeNull()
+		expect(findRoutingFlow([{ name: 'Other', app: 'pipelinq' }, flow])).toBe(
+			flow,
+		)
+		expect(
+			findRoutingFlow([{ name: 'Route incoming tickets', app: 'other' }]),
+		).toBeNull()
 		expect(tableOf(flow)).toBe(shippedTable)
 
 		const nodes = nodesWithRows(flow, [kadaster])

@@ -41,8 +41,13 @@ const made: string[] = []
  * @return The new client's id.
  */
 async function client(data: Record<string, unknown>): Promise<string> {
-	const response = await api.post(`${OR}/client`, { data: { contactsUid: `e2e-csd-${RUN}-${made.length}`, ...data } })
-	expect(response.ok(), `creating a client: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	const response = await api.post(`${OR}/client`, {
+		data: { contactsUid: `e2e-csd-${RUN}-${made.length}`, ...data },
+	})
+	expect(
+		response.ok(),
+		`creating a client: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id)
 	made.push(id)
@@ -61,7 +66,11 @@ function rows(page: Page): Locator {
 
 test.describe('searching clients and reading a client page', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -71,7 +80,9 @@ test.describe('searching clients and reading a client page', () => {
 		await api.dispose()
 	})
 
-	test('a search on part of a name lists the matching clients and hides the others', async ({ page }) => {
+	test('a search on part of a name lists the matching clients and hides the others', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		await client({ name: `${RUN} Jan de Vries`, type: 'person' })
 		await client({ name: `${RUN} Gemeente Utrecht`, type: 'organization' })
@@ -82,13 +93,23 @@ test.describe('searching clients and reading a client page', () => {
 		await expect(rows(page).first()).toBeVisible({ timeout: 60_000 })
 		const field = await openIndexSearch(page)
 		await field.fill(`${RUN} Gemeente`)
-		await expect(rows(page).filter({ hasText: `${RUN} Gemeente Utrecht` })).toHaveCount(1, { timeout: 30_000 })
-		await expect(rows(page).filter({ hasText: `${RUN} Gemeente Amsterdam` })).toHaveCount(1)
-		await expect(rows(page).filter({ hasText: `${RUN} Jan de Vries` })).toHaveCount(0)
-		await expect(rows(page).filter({ hasText: `${RUN} Acme B.V.` })).toHaveCount(0)
+		await expect(
+			rows(page).filter({ hasText: `${RUN} Gemeente Utrecht` }),
+		).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			rows(page).filter({ hasText: `${RUN} Gemeente Amsterdam` }),
+		).toHaveCount(1)
+		await expect(
+			rows(page).filter({ hasText: `${RUN} Jan de Vries` }),
+		).toHaveCount(0)
+		await expect(rows(page).filter({ hasText: `${RUN} Acme B.V.` })).toHaveCount(
+			0,
+		)
 	})
 
-	test('an organisation client page shows its properties and the type Organisation', async ({ page }) => {
+	test('an organisation client page shows its properties and the type Organisation', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const id = await client({
 			name: `${RUN} Acme Corporation`,
@@ -102,23 +123,43 @@ test.describe('searching clients and reading a client page', () => {
 		await gotoAppRoute(page, `/clients/${id}`)
 		const detail = page.getByTestId('cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 60_000 })
-		await expect(detail.getByText(`${RUN} Acme Corporation`).first()).toBeVisible()
-		await expect(detail.getByText('Organisation', { exact: true }).first()).toBeVisible()
-		await expect(detail.getByRole('link', { name: 'Email them' })).toHaveAttribute('href', `mailto:info@acme-${RUN}.nl`)
-		await expect(detail.getByRole('link', { name: 'Call them' })).toHaveAttribute('href', 'tel:+31205550123')
-		await expect(detail.getByText('Keizersgracht 100, 1015 AA Amsterdam').first()).toBeVisible()
+		await expect(
+			detail.getByText(`${RUN} Acme Corporation`).first(),
+		).toBeVisible()
+		await expect(
+			detail.getByText('Organisation', { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			detail.getByRole('link', { name: 'Email them' }),
+		).toHaveAttribute('href', `mailto:info@acme-${RUN}.nl`)
+		await expect(
+			detail.getByRole('link', { name: 'Call them' }),
+		).toHaveAttribute('href', 'tel:+31205550123')
+		await expect(
+			detail.getByText('Keizersgracht 100, 1015 AA Amsterdam').first(),
+		).toBeVisible()
 	})
 
-	test('a person client page shows its properties as a Person and no tax ID', async ({ page }) => {
+	test('a person client page shows its properties as a Person and no tax ID', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		const id = await client({ name: `${RUN} Jan de Vries`, type: 'person', email: `jan@devries-${RUN}.nl` })
+		const id = await client({
+			name: `${RUN} Jan de Vries`,
+			type: 'person',
+			email: `jan@devries-${RUN}.nl`,
+		})
 		await gotoAppRoute(page, `/clients/${id}`)
 		const detail = page.getByTestId('cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 60_000 })
 		await expect(detail.getByText(`${RUN} Jan de Vries`).first()).toBeVisible()
 		// The app calls a person client a "Resident".
-		await expect(detail.getByText('Resident', { exact: true }).first()).toBeVisible()
-		await expect(detail.getByRole('link', { name: 'Email them' })).toHaveAttribute('href', `mailto:jan@devries-${RUN}.nl`)
+		await expect(
+			detail.getByText('Resident', { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			detail.getByRole('link', { name: 'Email them' }),
+		).toHaveAttribute('href', `mailto:jan@devries-${RUN}.nl`)
 		await expect(detail.getByText(/Tax ID|Chamber of Commerce/i)).toHaveCount(0)
 	})
 })

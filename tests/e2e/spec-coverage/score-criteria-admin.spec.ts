@@ -74,11 +74,15 @@ test('Scorecriteria shows seven criteria and how many are on', async ({ page }) 
 	const section = page.locator('.score-criteria')
 	await expect(section).toBeVisible({ timeout: 20000 })
 	await expect(section.locator('tbody tr')).toHaveCount(7)
-	await expect(page.getByTestId('score-criteria-count')).toContainText(/of 7 on|van 7 aan/)
+	await expect(page.getByTestId('score-criteria-count')).toContainText(
+		/of 7 on|van 7 aan/,
+	)
 	// NcTextField passes its attributes on to the <input>, so the testid can
 	// sit on the input itself or on a wrapper around it.
 	for (const id of ['score-criteria-threshold', 'score-criteria-qualified']) {
-		await expect(page.locator(`input[data-testid="${id}"], [data-testid="${id}"] input`)).toBeVisible()
+		await expect(
+			page.locator(`input[data-testid="${id}"], [data-testid="${id}"] input`),
+		).toBeVisible()
 	}
 })
 
@@ -94,7 +98,9 @@ test('more than 100 points together are refused', async ({ page }) => {
 	}
 	const res = await api(page, 'PUT', CRITERIA, set)
 	expect(res.status, res.text).toBe(400)
-	expect(res.json?.error).toBe('The criteria that are on add more than 100 points together.')
+	expect(res.json?.error).toBe(
+		'The criteria that are on add more than 100 points together.',
+	)
 })
 
 // @e2e lead-management::the-admin-raises-the-large-value
@@ -105,9 +111,16 @@ test('a saved set becomes the lead score and the explanation', async ({ page }) 
 	expect(current.status, current.text).toBe(200)
 	before = current.json
 
-	const pipeline = idOf((await api(page, 'GET', `${OR}/pipeline?_limit=1`)).json?.results?.[0])
+	const pipeline = idOf(
+		(await api(page, 'GET', `${OR}/pipeline?_limit=1`)).json?.results?.[0],
+	)
 	const title = `Score criteria ${Date.now()}`
-	const made = await api(page, 'POST', `${OR}/lead`, { title, pipeline, status: 'open', value: 12000 })
+	const made = await api(page, 'POST', `${OR}/lead`, {
+		title,
+		pipeline,
+		status: 'open',
+		value: 12000,
+	})
 	expect(made.status, made.text).toBeLessThan(300)
 	const id = idOf(made.json)
 	created.push(id)

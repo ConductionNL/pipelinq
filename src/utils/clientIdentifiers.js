@@ -35,7 +35,9 @@ export function checkableScheme(scheme) {
  * @spec openspec/changes/clients-registry-numbers-and-enrichment/tasks.md#task-3.1
  */
 export function normaliseNumber(scheme, value) {
-	const plain = String(value || '').trim().replace(/[\s.-]/g, '')
+	const plain = String(value || '')
+		.trim()
+		.replace(/[\s.-]/g, '')
 	return scheme === 'vat' ? plain.toUpperCase() : plain
 }
 

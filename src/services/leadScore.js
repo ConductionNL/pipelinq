@@ -75,7 +75,8 @@ export const CRITERION_DEFINITIONS = [
 	{
 		id: 'largeValue',
 		label: 'Value above the threshold',
-		test: (l, set) => isSet(l.value) && Number(l.value) > Number(set.valueThreshold),
+		test: (l, set) =>
+			isSet(l.value) && Number(l.value) > Number(set.valueThreshold),
 	},
 	{
 		id: 'client',
@@ -103,7 +104,9 @@ export const CRITERION_DEFINITIONS = [
 	{
 		id: 'longDescription',
 		label: 'Description longer than 100 characters',
-		test: (l) => isSet(l.description) && String(l.description).length > DESCRIPTION_LONGER_THAN,
+		test: (l) =>
+			isSet(l.description)
+			&& String(l.description).length > DESCRIPTION_LONGER_THAN,
 	},
 ]
 
@@ -115,7 +118,15 @@ export const CRITERION_DEFINITIONS = [
  * @spec openspec/specs/lead-management/spec.md#requirement-an-admin-sets-the-lead-score-criteria-req-lscore-004
  */
 export function defaultCriteriaSet() {
-	const points = { value: 10, largeValue: 20, client: 15, source: 15, closeDateSoon: 10, priority: 10, longDescription: 5 }
+	const points = {
+		value: 10,
+		largeValue: 20,
+		client: 15,
+		source: 15,
+		closeDateSoon: 10,
+		priority: 10,
+		longDescription: 5,
+	}
 	return {
 		criteria: CRITERION_DEFINITIONS.map(({ id }) => ({
 			id,
@@ -150,16 +161,29 @@ export function criteriaSetFrom(stored) {
 		return defaults
 	}
 	const given = Object.fromEntries(
-		data.criteria.filter((c) => c && typeof c === 'object').map((c) => [c.id, c]),
+		data.criteria
+			.filter((c) => c && typeof c === 'object')
+			.map((c) => [c.id, c]),
 	)
 	return {
 		criteria: defaults.criteria.map((d) => ({
 			id: d.id,
-			enabled: typeof given[d.id]?.enabled === 'boolean' ? given[d.id].enabled : d.enabled,
-			points: Number.isInteger(given[d.id]?.points) ? given[d.id].points : d.points,
+			enabled:
+				typeof given[d.id]?.enabled === 'boolean'
+					? given[d.id].enabled
+					: d.enabled,
+			points: Number.isInteger(given[d.id]?.points)
+				? given[d.id].points
+				: d.points,
 		})),
-		valueThreshold: Number.isFinite(Number(data.valueThreshold)) && data.valueThreshold !== null ? Number(data.valueThreshold) : defaults.valueThreshold,
-		qualifiedFrom: Number.isInteger(data.qualifiedFrom) ? data.qualifiedFrom : defaults.qualifiedFrom,
+		valueThreshold:
+			Number.isFinite(Number(data.valueThreshold))
+			&& data.valueThreshold !== null
+				? Number(data.valueThreshold)
+				: defaults.valueThreshold,
+		qualifiedFrom: Number.isInteger(data.qualifiedFrom)
+			? data.qualifiedFrom
+			: defaults.qualifiedFrom,
 	}
 }
 
@@ -188,15 +212,28 @@ export function criteriaSetProblems(form) {
 	let criteria = ''
 	if (form.criteria.some((c) => !isWholeUpTo(c.points, 100))) {
 		criteria = 'Points are a whole number from 0 to 100.'
-	} else if (form.criteria.filter((c) => c.enabled).reduce((sum, c) => sum + Number(c.points), 0) > 100) {
+	} else if (
+		form.criteria
+			.filter((c) => c.enabled)
+			.reduce((sum, c) => sum + Number(c.points), 0) > 100
+	) {
 		criteria = 'The criteria that are on add more than 100 points together.'
 	}
 	const threshold = String(form.valueThreshold ?? '').trim()
-	const valueThreshold = threshold !== '' && Number.isFinite(Number(threshold)) && Number(threshold) >= 0
+	const valueThreshold =
+		threshold !== ''
+		&& Number.isFinite(Number(threshold))
+		&& Number(threshold) >= 0
+			? ''
+			: 'The value threshold is an amount of 0 or more.'
+	const qualifiedFrom = isWholeUpTo(form.qualifiedFrom, 100)
 		? ''
-		: 'The value threshold is an amount of 0 or more.'
-	const qualifiedFrom = isWholeUpTo(form.qualifiedFrom, 100) ? '' : 'Qualified from is a whole number from 0 to 100.'
-	return { valueThreshold, qualifiedFrom, first: criteria || valueThreshold || qualifiedFrom }
+		: 'Qualified from is a whole number from 0 to 100.'
+	return {
+		valueThreshold,
+		qualifiedFrom,
+		first: criteria || valueThreshold || qualifiedFrom,
+	}
 }
 
 /**
@@ -208,7 +245,11 @@ export function criteriaSetProblems(form) {
  */
 export function criteriaSetToSave(form) {
 	return {
-		criteria: form.criteria.map((c) => ({ id: c.id, enabled: c.enabled === true, points: Number(c.points) })),
+		criteria: form.criteria.map((c) => ({
+			id: c.id,
+			enabled: c.enabled === true,
+			points: Number(c.points),
+		})),
 		valueThreshold: Number(form.valueThreshold),
 		qualifiedFrom: Number(form.qualifiedFrom),
 	}

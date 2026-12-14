@@ -20,7 +20,8 @@ import { CELL_FORMATTERS } from '../../src/services/cellFormatters.js'
 
 const ROOT = resolve(__dirname, '../..')
 const read = (...p) => readFileSync(resolve(ROOT, ...p), 'utf8')
-const widgets = fragment.pages.find((page) => page.id === 'CampaignDetail').config.widgets
+const widgets = fragment.pages.find((page) => page.id === 'CampaignDetail').config
+	.widgets
 const data = widgets.find((w) => w.id === 'campaign-data')
 
 const axiosGet = vi.hoisted(() => vi.fn())
@@ -35,18 +36,38 @@ vi.mock('@nextcloud/vue', () => {
 			return h('div', { 'data-stub': name }, [this.$slots.default?.()])
 		},
 	})
-	return { NcEmptyContent: stub('NcEmptyContent'), NcLoadingIcon: stub('NcLoadingIcon'), NcSelect: stub('NcSelect') }
+	return {
+		NcEmptyContent: stub('NcEmptyContent'),
+		NcLoadingIcon: stub('NcLoadingIcon'),
+		NcSelect: stub('NcSelect'),
+	}
 })
 
-const translate = (app, text, vars = {}) => String(nl.translations[text] || text).replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole)
+function translate(app, text, vars = {}) {
+	return String(nl.translations[text] || text).replace(
+		/\{(\w+)\}/g,
+		(whole, key) => vars[key] ?? whole,
+	)
+}
 globalThis.t = translate
 
-const { default: CampaignReport } = await import('../../src/views/marketing/CampaignReport.vue')
+const { default: CampaignReport } =
+	await import('../../src/views/marketing/CampaignReport.vue')
 
 const REPORT = {
 	campaign: { id: 'camp-1', name: 'Afvalvrije week 2026', defaultModel: 'last' },
 	window: { from: '2026-09-28', to: '2026-10-07' },
-	channels: [{ channel: 'email', reach: 0, opened: 0, click: 0, visit: 0, submit: 0, leads: 0 }],
+	channels: [
+		{
+			channel: 'email',
+			reach: 0,
+			opened: 0,
+			click: 0,
+			visit: 0,
+			submit: 0,
+			leads: 0,
+		},
+	],
 	engagement: { click: 0, visit: 0, submit: 0, reply: 0 },
 	leads: [],
 	totals: { leads: 0, attributedValue: 0 },
@@ -61,7 +82,10 @@ const REPORT = {
  */
 async function mountEmbedded() {
 	axiosGet.mockResolvedValue({ data: REPORT })
-	const wrapper = mount(CampaignReport, { props: { campaignId: 'camp-1' }, global: { mocks: { t: translate } } })
+	const wrapper = mount(CampaignReport, {
+		props: { campaignId: 'camp-1' },
+		global: { mocks: { t: translate } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -83,34 +107,49 @@ describe('PqCampaign details card', () => {
 
 	it('writes the budget in whole euros', () => {
 		expect(data.content.overrides.budgetEur.formatter).toBe('wholeCurrency')
-		expect(CELL_FORMATTERS.wholeCurrency(2500, {}, {}, { locale: 'nl-NL' }).replace(/\s/g, ' ')).toBe('€ 2.500')
+		expect(
+			CELL_FORMATTERS.wholeCurrency(2500, {}, {}, { locale: 'nl-NL' }).replace(
+				/\s/g,
+				' ',
+			),
+		).toBe('€ 2.500')
 		expect(CELL_FORMATTERS.wholeCurrency('', {})).toBe('')
 	})
 })
 
 describe('PqCampaign landing page card', () => {
 	it('is a titled card, also while the campaign has no landing page', () => {
-		expect(read('src', 'registry.js')).toMatch(/sectionWidget\('CampaignLandingPageWidget', CampaignLandingPageSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/)
+		expect(read('src', 'registry.js')).toMatch(
+			/sectionWidget\('CampaignLandingPageWidget', CampaignLandingPageSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/,
+		)
 	})
 })
 
 describe('PqCampaign report card', () => {
 	it('names the period in short dates, the year once', async () => {
 		const wrapper = await mountEmbedded()
-		expect(wrapper.find('.campaign-report__window').text()).toBe('28 sep tot 7 okt 2026')
+		expect(wrapper.find('.campaign-report__window').text()).toBe(
+			'28 sep tot 7 okt 2026',
+		)
 	})
 
 	it('names the attribution model beside its picker', async () => {
 		const wrapper = await mountEmbedded()
 		const model = wrapper.findComponent({ name: 'NcSelect' })
-		expect(wrapper.find('.campaign-report__model-label').text()).toBe('Toeschrijvingsmodel')
+		expect(wrapper.find('.campaign-report__model-label').text()).toBe(
+			'Toeschrijvingsmodel',
+		)
 		expect(model.props('ariaLabelCombobox')).toBe('Toeschrijvingsmodel')
 		expect(model.props('inputLabel')).toBeNull()
 	})
 
 	it('keeps the five tiles in one row, each as wide as its longest word, and frames the table at 8px', () => {
 		const source = read('src', 'views', 'marketing', 'CampaignReport.vue')
-		expect(source).toMatch(/\.campaign-report__tiles li \{\s*flex: 1 1 90px;\s*min-width: auto;\s*\}/)
-		expect(source).toMatch(/\.campaign-report__scroll \{\s*border: 1px solid var\(--color-border\);\s*border-radius: 8px;/)
+		expect(source).toMatch(
+			/\.campaign-report__tiles li \{\s*flex: 1 1 90px;\s*min-width: auto;\s*\}/,
+		)
+		expect(source).toMatch(
+			/\.campaign-report__scroll \{\s*border: 1px solid var\(--color-border\);\s*border-radius: 8px;/,
+		)
 	})
 })

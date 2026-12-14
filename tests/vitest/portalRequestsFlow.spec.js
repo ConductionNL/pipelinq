@@ -20,8 +20,8 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('../../src/portal/portalApi.js', () => ({ portalApi: api }))
 
-function t (app, text, vars) {
-  return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 }
 globalThis.t = t
 
@@ -144,11 +144,23 @@ describe('the portal requests page', () => {
 	})
 
 	it('offers the categories open to clients and files the request under the chosen one', async () => {
-		api.requestCategories.mockResolvedValue({ categories: [{ key: 'afval', name: 'Afval' }, { key: 'overlast', name: 'Overlast' }] })
-		api.submitRequest.mockResolvedValue({ requestId: 'V-3', estimatedResponseTime: '24 uur' })
+		api.requestCategories.mockResolvedValue({
+			categories: [
+				{ key: 'afval', name: 'Afval' },
+				{ key: 'overlast', name: 'Overlast' },
+			],
+		})
+		api.submitRequest.mockResolvedValue({
+			requestId: 'V-3',
+			estimatedResponseTime: '24 uur',
+		})
 		const wrapper = await mountPage()
 		const select = wrapper.find('#portal-category')
-		expect(select.findAll('option').map((o) => o.text())).toEqual(['Choose a category', 'Afval', 'Overlast'])
+		expect(select.findAll('option').map((o) => o.text())).toEqual([
+			'Choose a category',
+			'Afval',
+			'Overlast',
+		])
 		expect(select.attributes('required')).toBeDefined()
 
 		await wrapper.find('#portal-subject').setValue('Container')
@@ -156,7 +168,12 @@ describe('the portal requests page', () => {
 		await select.setValue('overlast')
 		await wrapper.findAll('form').at(-1).trigger('submit')
 		await flushPromises()
-		expect(api.submitRequest).toHaveBeenCalledWith({ subject: 'Container', body: 'Niet geleegd', categoryId: 'overlast', attachments: [] })
+		expect(api.submitRequest).toHaveBeenCalledWith({
+			subject: 'Container',
+			body: 'Niet geleegd',
+			categoryId: 'overlast',
+			attachments: [],
+		})
 		expect(select.element.value).toBe('')
 	})
 

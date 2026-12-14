@@ -17,7 +17,8 @@ const nl = (await import('../../l10n/source/nl.json')).default.translations
  * @return {object} The organisation step's properties.
  */
 function organisationFields() {
-	return manifest.setup.steps.find((step) => step.id === 'organisation').schema.properties
+	return manifest.setup.steps.find((step) => step.id === 'organisation').schema
+		.properties
 }
 
 describe('organisation step: IBAN', () => {
@@ -38,14 +39,20 @@ describe('organisation step: IBAN', () => {
 			'receipt_company_vat',
 			'receipt_company_iban',
 		])
-		const orders = Object.values(organisationFields()).map((field) => field.order)
+		const orders = Object.values(organisationFields()).map(
+			(field) => field.order,
+		)
 		expect(new Set(orders).size).toBe(orders.length)
 	})
 
 	it('has its label and hint in the Dutch catalogue', () => {
 		const iban = organisationFields().receipt_company_iban
 		expect(nl[iban.title]).toBe('IBAN')
-		expect(nl[iban.description]).toBe('Staat onderaan op een offerte. Wordt gecontroleerd als je verdergaat.')
-		expect(nl['This IBAN is not valid. Check the number and try again.']).toBeTruthy()
+		expect(nl[iban.description]).toBe(
+			'Staat onderaan op een offerte. Wordt gecontroleerd als je verdergaat.',
+		)
+		expect(
+			nl['This IBAN is not valid. Check the number and try again.'],
+		).toBeTruthy()
 	})
 })

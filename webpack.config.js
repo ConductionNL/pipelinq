@@ -6,7 +6,11 @@ const webpack = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const { VueLoaderPlugin } = require('vue-loader')
-const { appVersionDefine, LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
+const {
+	appVersionDefine,
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 const { readInfoXmlVersion } = require('./scripts/readInfoXmlVersion.js')
 
 // ⚠️ `node-polyfill-webpack-plugin` and `terser-webpack-plugin` are BUILD-TIME
@@ -277,7 +281,12 @@ webpackConfig.resolve.fallback = {
 // (templates/mail-add-in.php) loads its own bundle only; on Nextcloud Mail's
 // page only the mailCreateDialog entry is loaded (its @nextcloud/l10n import
 // resolves to nextcloud-vue's lean module, which -shared-nc-vue would take).
-const STANDALONE_ENTRIES = ['webChat', 'webChatWindow', 'mailAddIn', 'mailCreateDialog']
+const STANDALONE_ENTRIES = [
+	'webChat',
+	'webChatWindow',
+	'mailAddIn',
+	'mailCreateDialog',
+]
 
 webpackConfig.optimization = {
 	...(webpackConfig.optimization || {}),
@@ -372,26 +381,45 @@ webpackConfig.plugins.push(new LibraryStylesheetCopy())
 // notes are between independent, scoped component sheets lazy chunks share.
 for (const rule of webpackConfig.module.rules) {
 	if (Array.isArray(rule.use)) {
-		rule.use = rule.use.map((loader) => ((loader === 'style-loader' || loader?.loader === 'style-loader')
-			? MiniCssExtractPlugin.loader
-			: loader))
+		rule.use = rule.use.map((loader) =>
+			loader === 'style-loader' || loader?.loader === 'style-loader'
+				? MiniCssExtractPlugin.loader
+				: loader,
+		)
 	}
 }
-webpackConfig.plugins.push(new MiniCssExtractPlugin({
-	filename: ({ chunk }) => '../css/' + (chunk.name.startsWith(appId + '-') ? chunk.name : appId + '-' + chunk.name) + '.css',
-	chunkFilename: appId + '-[name].css?v=[contenthash]',
-	ignoreOrder: true,
-}))
+webpackConfig.plugins.push(
+	new MiniCssExtractPlugin({
+		filename: ({ chunk }) =>
+			'../css/'
+			+ (chunk.name.startsWith(appId + '-')
+				? chunk.name
+				: appId + '-' + chunk.name)
+			+ '.css',
+		chunkFilename: appId + '-[name].css?v=[contenthash]',
+		ignoreOrder: true,
+	}),
+)
 
 // The sheets the templates link (index, settings/admin, portal, mail-add-in):
 // a build that would leave a page linking a missing file fails here instead.
-const LINKED_STYLES = ['main', 'adminSettings', 'portal', 'mailAddIn', 'shared-nc-vue'].map((name) => '../css/' + appId + '-' + name + '.css')
+const LINKED_STYLES = [
+	'main',
+	'adminSettings',
+	'portal',
+	'mailAddIn',
+	'shared-nc-vue',
+].map((name) => '../css/' + appId + '-' + name + '.css')
 webpackConfig.plugins.push({
 	apply(compiler) {
 		compiler.hooks.afterEmit.tap('LinkedStylesEmitted', (compilation) => {
 			for (const file of LINKED_STYLES) {
 				if (!compilation.getAsset(file)) {
-					compilation.errors.push(new Error(file + ' was not emitted, but a page template links it.'))
+					compilation.errors.push(
+						new Error(
+							file + ' was not emitted, but a page template links it.',
+						),
+					)
 				}
 			}
 		})

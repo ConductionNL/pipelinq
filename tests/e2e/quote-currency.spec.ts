@@ -18,7 +18,11 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -39,9 +43,15 @@ const made: Array<{ schema: string; id: string }> = []
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const body = await response.json()
 	const id = String(body.id ?? body['@self']?.id ?? body.uuid)
 	made.push({ schema, id })
@@ -55,20 +65,51 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param extra Extra quote fields.
  * @return The quote's id.
  */
-async function quoteWithLine(title: string, extra: Record<string, unknown>): Promise<string> {
+async function quoteWithLine(
+	title: string,
+	extra: Record<string, unknown>,
+): Promise<string> {
 	const pipelines = await api.get(`${OR}/pipeline`, { params: { _limit: '1' } })
 	const pipeline = ((await pipelines.json()).results ?? [])[0]
 	expect(pipeline, 'the instance has a pipeline to put the lead on').toBeTruthy()
-	const leadId = await create('lead', { title: `E2E-QCUR-${title}`, status: 'open', pipeline: String(pipeline.id ?? pipeline['@self']?.id) })
-	const id = await create('salesQuote', { title, lead: leadId, vatRate: 21, ...extra })
-	await create('salesQuoteLine', { quote: id, kind: 'own', description: `Regel ${title}`, quantity: 1, unitPrice: 100 })
-	await expect.poll(async () => Number((await (await api.get(`${OR}/salesQuote/${id}`)).json()).total ?? 0), { timeout: 15_000 }).toBe(121)
+	const leadId = await create('lead', {
+		title: `E2E-QCUR-${title}`,
+		status: 'open',
+		pipeline: String(pipeline.id ?? pipeline['@self']?.id),
+	})
+	const id = await create('salesQuote', {
+		title,
+		lead: leadId,
+		vatRate: 21,
+		...extra,
+	})
+	await create('salesQuoteLine', {
+		quote: id,
+		kind: 'own',
+		description: `Regel ${title}`,
+		quantity: 1,
+		unitPrice: 100,
+	})
+	await expect
+		.poll(
+			async () =>
+				Number(
+					(await (await api.get(`${OR}/salesQuote/${id}`)).json()).total
+						?? 0,
+				),
+			{ timeout: 15_000 },
+		)
+		.toBe(121)
 	return id
 }
 
 test.describe('the currency of a quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -78,20 +119,34 @@ test.describe('the currency of a quote', () => {
 		await api.dispose()
 	})
 
-	test('a quote defaults to EUR and a USD quote shows its totals in dollars', async ({ page }) => {
+	test('a quote defaults to EUR and a USD quote shows its totals in dollars', async ({
+		page,
+	}) => {
 		test.setTimeout(240_000)
 		const euro = await quoteWithLine(`E2E euro ${RUN}`, {})
-		expect((await (await api.get(`${OR}/salesQuote/${euro}`)).json()).currency, 'the currency field defaults to EUR').toBe('EUR')
+		expect(
+			(await (await api.get(`${OR}/salesQuote/${euro}`)).json()).currency,
+			'the currency field defaults to EUR',
+		).toBe('EUR')
 		const dollar = await quoteWithLine(`E2E dollar ${RUN}`, { currency: 'USD' })
 
-		for (const [id, total, other] of [[euro, '€121.00', '$121.00'], [dollar, '$121.00', '€121.00']] as const) {
+		for (const [id, total, other] of [
+			[euro, '€121.00', '$121.00'],
+			[dollar, '$121.00', '€121.00'],
+		] as const) {
 			await gotoAppRoute(page, `/quotes/${id}`)
 			await dismissWalkthrough(page)
 			await dismissSupportDialog(page)
 			const main = page.locator('main')
-			await expect(main.getByText('Total incl. VAT')).toBeVisible({ timeout: 60_000 })
-			await expect(main.getByRole('definition').filter({ hasText: total })).toBeVisible()
-			await expect(main.getByRole('definition').filter({ hasText: other })).toHaveCount(0)
+			await expect(main.getByText('Total incl. VAT')).toBeVisible({
+				timeout: 60_000,
+			})
+			await expect(
+				main.getByRole('definition').filter({ hasText: total }),
+			).toBeVisible()
+			await expect(
+				main.getByRole('definition').filter({ hasText: other }),
+			).toHaveCount(0)
 		}
 	})
 })

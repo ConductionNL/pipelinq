@@ -15,14 +15,24 @@ what was checked. The BSN is sent once and not kept.
 	<CnDialog
 		:name="t('pipelinq', 'Look up in the BRP')"
 		:eyebrow="t('pipelinq', 'Who is it')"
-		:subtitle="t('pipelinq', 'Verify the customer\'s identity in the population register')"
+		:subtitle="
+			t(
+				'pipelinq',
+				'Verify the customer\'s identity in the population register',
+			)
+		"
 		width="form"
 		data-testid="brp-client-check-dialog"
 		@closing="$emit('close')">
 		<form class="brp-check" @submit.prevent="lookUp">
 			<label class="brp-check__field">
-				<span class="brp-check__label">{{ t('pipelinq', 'Checked with the customer') }}</span>
-				<input v-model="identityCheck" type="text" data-testid="brp-check-identity-check">
+				<span class="brp-check__label">{{
+					t('pipelinq', 'Checked with the customer')
+				}}</span>
+				<input
+					v-model="identityCheck"
+					type="text"
+					data-testid="brp-check-identity-check" />
 			</label>
 			<label class="brp-check__field">
 				<span class="brp-check__label">{{ t('pipelinq', 'BSN') }}</span>
@@ -32,18 +42,30 @@ what was checked. The BSN is sent once and not kept.
 					inputmode="numeric"
 					maxlength="9"
 					autocomplete="off"
-					data-testid="brp-check-bsn">
+					data-testid="brp-check-bsn" />
 			</label>
 			<label class="brp-check__field">
 				<span class="brp-check__label">{{ t('pipelinq', 'Reason') }}</span>
 				<select v-model="verzoekreden" data-testid="brp-check-reason">
-					<option v-for="option in reasons" :key="option.value" :value="option.value">{{ option.label }}</option>
+					<option
+						v-for="option in reasons"
+						:key="option.value"
+						:value="option.value">
+						{{ option.label }}
+					</option>
 				</select>
 			</label>
 			<label class="brp-check__field">
-				<span class="brp-check__label">{{ t('pipelinq', 'Purpose binding') }}</span>
+				<span class="brp-check__label">{{
+					t('pipelinq', 'Purpose binding')
+				}}</span>
 				<select v-model="purposeBinding" data-testid="brp-check-binding">
-					<option v-for="option in bindings" :key="option.value" :value="option.value">{{ option.label }}</option>
+					<option
+						v-for="option in bindings"
+						:key="option.value"
+						:value="option.value">
+						{{ option.label }}
+					</option>
 				</select>
 			</label>
 			<p v-if="found" class="brp-check__found" data-testid="brp-check-found">
@@ -113,8 +135,14 @@ export default {
 		 */
 		reasons() {
 			return [
-				{ value: 'Reguliere verzoekbehandeling', label: t('pipelinq', 'Regular request handling') },
-				{ value: 'Behandeling AVG-inzageverzoek art. 15', label: t('pipelinq', 'Handling GDPR access request art. 15') },
+				{
+					value: 'Reguliere verzoekbehandeling',
+					label: t('pipelinq', 'Regular request handling'),
+				},
+				{
+					value: 'Behandeling AVG-inzageverzoek art. 15',
+					label: t('pipelinq', 'Handling GDPR access request art. 15'),
+				},
 				{ value: 'Overig', label: t('pipelinq', 'Other') },
 			]
 		},
@@ -127,8 +155,14 @@ export default {
 		 */
 		bindings() {
 			return [
-				{ value: 'Publieke taak — Wet BRP art. 3.3', label: t('pipelinq', 'Public task: Wet BRP art. 3.3') },
-				{ value: 'AVG art. 6 lid 1 sub e', label: t('pipelinq', 'GDPR art. 6(1)(e) (public task)') },
+				{
+					value: 'Publieke taak — Wet BRP art. 3.3',
+					label: t('pipelinq', 'Public task: Wet BRP art. 3.3'),
+				},
+				{
+					value: 'AVG art. 6 lid 1 sub e',
+					label: t('pipelinq', 'GDPR art. 6(1)(e) (public task)'),
+				},
 				{ value: 'Overig', label: t('pipelinq', 'Other') },
 			]
 		},
@@ -150,21 +184,32 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl('/apps/pipelinq/api/brp/lookup'), {
-					bsn: this.bsn,
-					verzoekreden: this.verzoekreden,
-					purposeBinding: this.purposeBinding,
-					verifiedClient: this.clientId,
-					identityCheck: this.identityCheck.trim(),
-				})
+				const { data } = await axios.post(
+					generateUrl('/apps/pipelinq/api/brp/lookup'),
+					{
+						bsn: this.bsn,
+						verzoekreden: this.verzoekreden,
+						purposeBinding: this.purposeBinding,
+						verifiedClient: this.clientId,
+						identityCheck: this.identityCheck.trim(),
+					},
+				)
 				const person = (data && data.persoon) || {}
-				const name = [person.givenNames, person.namePrefix, person.surname].filter(Boolean).join(' ')
-				this.found = t('pipelinq', 'Found in the BRP: {name}. The identity is recorded as verified.', { name: name || t('pipelinq', 'the person') })
+				const name = [person.givenNames, person.namePrefix, person.surname]
+					.filter(Boolean)
+					.join(' ')
+				this.found = t(
+					'pipelinq',
+					'Found in the BRP: {name}. The identity is recorded as verified.',
+					{ name: name || t('pipelinq', 'the person') },
+				)
 				this.bsn = ''
 				emit('cn:page:refresh', {})
 			} catch (err) {
 				const data = err?.response?.data || {}
-				this.error = data.errorMessage || t('pipelinq', 'The BRP could not be asked. Try again.')
+				this.error =
+					data.errorMessage
+					|| t('pipelinq', 'The BRP could not be asked. Try again.')
 			} finally {
 				this.busy = false
 			}

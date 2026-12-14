@@ -46,7 +46,13 @@ import PartyIndicatorPanel from './PartyIndicatorPanel.vue'
 export default {
 	name: 'PartyContactStrip',
 
-	components: { ContactLinks, LogVisitAction, MessageTextOutline, NcButton, PartyIndicatorPanel },
+	components: {
+		ContactLinks,
+		LogVisitAction,
+		MessageTextOutline,
+		NcButton,
+		PartyIndicatorPanel,
+	},
 
 	props: {
 		/** The client. */

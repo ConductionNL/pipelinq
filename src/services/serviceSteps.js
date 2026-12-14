@@ -108,8 +108,10 @@ function optionalStepFields(source) {
  * @return {boolean} Whether it carries a quantity that is a finite number.
  */
 function hasQuantity(source) {
-	return source.quantity !== null
+	return (
+		source.quantity !== null
 		&& source.quantity !== undefined
 		&& source.quantity !== ''
 		&& Number.isFinite(Number(source.quantity))
+	)
 }

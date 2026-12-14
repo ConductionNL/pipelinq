@@ -9,7 +9,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: { name: 'NcButton', render: () => null }, NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null } }))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: { name: 'NcButton', render: () => null },
+	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
+}))
 
 /**
  * The test translator.
@@ -69,17 +72,26 @@ describe('EntityNotes', () => {
 	 * @return {Promise<object>} The wrapper.
 	 */
 	async function notes() {
-		const w = mount(EntityNotes, { props: { objectType: 'lead', objectId: 'l-1' }, global: { mocks: { t, n } } })
+		const w = mount(EntityNotes, {
+			props: { objectType: 'lead', objectId: 'l-1' },
+			global: { mocks: { t, n } },
+		})
 		await flushPromises()
 		return w
 	}
 
 	it('reads the notes of the entity with the JSON headers', async () => {
-		fetchMock.mockResolvedValue(answer(true, { notes: [{ id: 1, message: 'Gebeld' }] }))
+		fetchMock.mockResolvedValue(
+			answer(true, { notes: [{ id: 1, message: 'Gebeld' }] }),
+		)
 		const w = await notes()
 
 		expect(fetchMock).toHaveBeenCalledWith('/apps/pipelinq/api/notes/lead/l-1', {
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok', 'OCS-APIREQUEST': 'true' },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: 'tok',
+				'OCS-APIREQUEST': 'true',
+			},
 		})
 		expect(w.vm.notes).toEqual([{ id: 1, message: 'Gebeld' }])
 		expect(w.vm.loading).toBe(false)
@@ -104,7 +116,10 @@ describe('EntityNotes', () => {
 		await w.setProps({ objectId: 'l-2' })
 		await flushPromises()
 
-		expect(fetchMock).toHaveBeenLastCalledWith('/apps/pipelinq/api/notes/lead/l-2', expect.any(Object))
+		expect(fetchMock).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/notes/lead/l-2',
+			expect.any(Object),
+		)
 	})
 
 	it('posts a note, clears the field and reads again; a blank note is not sent', async () => {
@@ -120,7 +135,11 @@ describe('EntityNotes', () => {
 		await w.vm.addNote()
 		expect(fetchMock.mock.calls[0]).toEqual([
 			'/apps/pipelinq/api/notes/lead/l-1',
-			{ method: 'POST', headers: expect.any(Object), body: JSON.stringify({ message: 'Offerte gestuurd' }) },
+			{
+				method: 'POST',
+				headers: expect.any(Object),
+				body: JSON.stringify({ message: 'Offerte gestuurd' }),
+			},
 		])
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(w.vm.newMessage).toBe('')
@@ -148,7 +167,10 @@ describe('EntityNotes', () => {
 		fetchMock.mockClear()
 
 		await w.vm.deleteNote(9)
-		expect(fetchMock.mock.calls[0]).toEqual(['/apps/pipelinq/api/notes/single/9', { method: 'DELETE', headers: expect.any(Object) }])
+		expect(fetchMock.mock.calls[0]).toEqual([
+			'/apps/pipelinq/api/notes/single/9',
+			{ method: 'DELETE', headers: expect.any(Object) },
+		])
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 
 		fetchMock.mockClear()

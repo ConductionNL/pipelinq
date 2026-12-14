@@ -10,8 +10,16 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const src = readFileSync(resolve(__dirname, '../../src/views/settings/TagManager.vue'), 'utf8')
-const rule = (sel) => src.slice(src.indexOf(`${sel} {`), src.indexOf('}', src.indexOf(`${sel} {`)))
+const src = readFileSync(
+	resolve(__dirname, '../../src/views/settings/TagManager.vue'),
+	'utf8',
+)
+function rule(sel) {
+	return src.slice(
+		src.indexOf(`${sel} {`),
+		src.indexOf('}', src.indexOf(`${sel} {`)),
+	)
+}
 
 describe('the tag manager chips', () => {
 	it('draws a tag as a 34px pill, 12px in, 14/600', () => {

@@ -17,9 +17,15 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src', file), 'utf8'))
+function read(file) {
+	return JSON.parse(
+		fs.readFileSync(path.resolve(__dirname, '../../src', file), 'utf8'),
+	)
+}
 
-const full = read('manifest.json').pages.find((page) => page.id === 'TicketDetail').config
+const full = read('manifest.json').pages.find(
+	(page) => page.id === 'TicketDetail',
+).config
 
 /**
  * Every object in the tree with this id.
@@ -54,38 +60,77 @@ describe('the website chat on its ticket', () => {
 		expect(widgets).toHaveLength(2)
 		for (const widget of widgets) {
 			expect(widget.type).toBe('conversation')
-			expect(widget.content.source.url).toBe('/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey')
+			expect(widget.content.source.url).toBe(
+				'/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey',
+			)
 			expect(widget.content.source.responsePath).toBe('messages')
-			expect(widget.content.endpoint).toBe('/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/reply')
+			expect(widget.content.endpoint).toBe(
+				'/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/reply',
+			)
 			expect(widget.content.messageKey).toBe('text')
 			expect(widget.content.pollSeconds).toBe(3)
-			expect(widget.content.pollUntil).toEqual({ path: 'status', in: ['closed'] })
-			expect(widget.content).toMatchObject({ textField: 'body', timeField: 'at', authorField: 'authorName', sideField: 'side', usValue: 'us' })
+			expect(widget.content.pollUntil).toEqual({
+				path: 'status',
+				in: ['closed'],
+			})
+			expect(widget.content).toMatchObject({
+				textField: 'body',
+				timeField: 'at',
+				authorField: 'authorName',
+				sideField: 'side',
+				usValue: 'us',
+			})
 		}
-		expect(full.bodyWidgets.some((section) => section.component === 'WebChatSection')).toBe(false)
-		expect(fs.existsSync(path.resolve(__dirname, '../../src/components/WebChatSection.vue'))).toBe(false)
+		expect(
+			full.bodyWidgets.some(
+				(section) => section.component === 'WebChatSection',
+			),
+		).toBe(false)
+		expect(
+			fs.existsSync(
+				path.resolve(__dirname, '../../src/components/WebChatSection.vue'),
+			),
+		).toBe(false)
 	})
 
 	it('shows only on a chat ticket, as its own tab on the full page', () => {
 		const widget = full.widgets.find((item) => item.id === 'ticket-web-chat')
 		expect(evaluateVisibleWhenLocal(widget.visibleWhen, CHAT)).toBe(true)
 		expect(evaluateVisibleWhenLocal(widget.visibleWhen, PHONE)).toBe(false)
-		const tabs = full.widgets.find((item) => item.id === 'ticket-panels').content.tabs
+		const tabs = full.widgets.find((item) => item.id === 'ticket-panels').content
+			.tabs
 		const tab = tabs.find((item) => item.widgetId === 'ticket-web-chat')
 		expect(tab.label).toBe('Website chat')
 		expect(evaluateVisibleWhenLocal(tab.visibleWhen, PHONE)).toBe(false)
 	})
 
 	it('takes and ends the chat through header actions on its conversation route', () => {
-		const simpleActions = [...byId(simple, 'web-chat-take'), ...byId(simple, 'web-chat-end')]
+		const simpleActions = [
+			...byId(simple, 'web-chat-take'),
+			...byId(simple, 'web-chat-end'),
+		]
 		expect(simpleActions).toHaveLength(2)
 		for (const actions of [full.headerActions, simpleActions]) {
 			const take = actions.find((action) => action.id === 'web-chat-take')
 			const end = actions.find((action) => action.id === 'web-chat-end')
-			expect(take).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/take' })
-			expect(end).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/end', confirm: true })
+			expect(take).toMatchObject({
+				type: 'api-call',
+				method: 'POST',
+				url: '/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/take',
+			})
+			expect(end).toMatchObject({
+				type: 'api-call',
+				method: 'POST',
+				url: '/apps/pipelinq/api/web-chat/conversations/@object.inboundThreadKey/end',
+				confirm: true,
+			})
 			expect(evaluateVisibleWhenLocal(take.visibleWhen, CHAT)).toBe(true)
-			expect(evaluateVisibleWhenLocal(take.visibleWhen, { ...CHAT, assignee: 'uid:agent.bakker' })).toBe(false)
+			expect(
+				evaluateVisibleWhenLocal(take.visibleWhen, {
+					...CHAT,
+					assignee: 'uid:agent.bakker',
+				}),
+			).toBe(false)
 			expect(evaluateVisibleWhenLocal(end.visibleWhen, CHAT)).toBe(true)
 			expect(evaluateVisibleWhenLocal(end.visibleWhen, PHONE)).toBe(false)
 		}

@@ -16,8 +16,13 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import manifest from '../../src/manifest.json'
 
-const registrySource = readFileSync(resolve(__dirname, '../../src/registry.js'), 'utf8')
-const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const registrySource = readFileSync(
+	resolve(__dirname, '../../src/registry.js'),
+	'utf8',
+)
+const nl = JSON.parse(
+	readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 const page = manifest.pages.find((p) => p.id === 'ClientDetail')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
@@ -26,16 +31,39 @@ describe('the client side cards are library widgets', () => {
 	it('draws the channels as field groups with one Add menu in the title row', () => {
 		const channels = widget('client-channels')
 		expect(channels.type).toBe('field-groups')
-		expect(channels.content.add).toEqual({ label: 'Add', ariaLabel: 'Add channel', placement: 'title' })
-		expect(channels.content.groups.map((g) => g.field)).toEqual(['emails', 'phones', 'socialProfiles'])
-		expect(channels.content.groups.map((g) => g.add.label)).toEqual(['Email address', 'Phone number', 'Social profile'])
-		expect(channels.content.afterSave).toMatchObject({ url: '/apps/pipelinq/api/contacts-sync/write-back', body: { objectType: 'client', objectId: '@objectId' } })
+		expect(channels.content.add).toEqual({
+			label: 'Add',
+			ariaLabel: 'Add channel',
+			placement: 'title',
+		})
+		expect(channels.content.groups.map((g) => g.field)).toEqual([
+			'emails',
+			'phones',
+			'socialProfiles',
+		])
+		expect(channels.content.groups.map((g) => g.add.label)).toEqual([
+			'Email address',
+			'Phone number',
+			'Social profile',
+		])
+		expect(channels.content.afterSave).toMatchObject({
+			url: '/apps/pipelinq/api/contacts-sync/write-back',
+			body: { objectType: 'client', objectId: '@objectId' },
+		})
 	})
 
 	it('keeps the plain e-mail and phone in step with the preferred entry', () => {
 		const [emails, phones] = widget('client-channels').content.groups
-		expect(emails.mirror).toEqual({ field: 'email', path: 'value', prefer: 'primary' })
-		expect(phones.mirror).toEqual({ field: 'phone', path: 'value', prefer: 'primary' })
+		expect(emails.mirror).toEqual({
+			field: 'email',
+			path: 'value',
+			prefer: 'primary',
+		})
+		expect(phones.mirror).toEqual({
+			field: 'phone',
+			path: 'value',
+			prefer: 'primary',
+		})
 		expect(emails.add.exclusive).toEqual(['primary'])
 		expect(phones.add.exclusive).toEqual(['primary'])
 	})

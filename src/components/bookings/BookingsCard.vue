@@ -179,8 +179,14 @@ export default {
 					),
 				),
 			]
-			await this.fillLookup('serviceLookup', { type: 'appointmentService', ids: serviceIds })
-			await this.fillLookup('resourceLookup', { type: 'appointmentResource', ids: resourceIds })
+			await this.fillLookup('serviceLookup', {
+				type: 'appointmentService',
+				ids: serviceIds,
+			})
+			await this.fillLookup('resourceLookup', {
+				type: 'appointmentResource',
+				ids: resourceIds,
+			})
 		},
 
 		/**
