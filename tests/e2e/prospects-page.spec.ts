@@ -19,16 +19,18 @@ import { gotoAppRoute } from './helpers/pipelinq.ts'
 
 const PROSPECTS = /\/apps\/pipelinq\/api\/prospects(\?|$)/
 
-const prospect = (kvk: string, name: string, score: number, employees: number, city: string) => ({
-	kvkNumber: kvk,
-	tradeName: name,
-	fitScore: score,
-	sbiCode: '62010',
-	sbiDescription: 'Computerprogrammeren',
-	employeeCount: employees,
-	address: { city, province: 'Utrecht' },
-	source: 'kvk',
-})
+function prospect(kvk: string, name: string, score: number, employees: number, city: string) {
+	return {
+		kvkNumber: kvk,
+		tradeName: name,
+		fitScore: score,
+		sbiCode: '62010',
+		sbiDescription: 'Computerprogrammeren',
+		employeeCount: employees,
+		address: { city, province: 'Utrecht' },
+		source: 'kvk',
+	}
+}
 
 /**
  * Answer the prospects API with a fixed body and record the requested URLs.
