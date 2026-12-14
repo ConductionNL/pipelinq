@@ -13,7 +13,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { fold } from './support/foldSource.js'
 import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
 import register from '../../lib/Settings/register.d/40-bi-export.json'
@@ -22,6 +21,7 @@ import {
 	exportJobSecondaryLabels,
 	exportPageTabs,
 } from '../../src/views/export/exportPageTabs.js'
+import { fold } from './support/foldSource.js'
 
 const identity = (_app, text) => text
 function view(name) {

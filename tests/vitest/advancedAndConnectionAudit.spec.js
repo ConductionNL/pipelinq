@@ -11,12 +11,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { fold } from './support/foldSource.js'
 import {
 	auditVerdict,
 	CONNECTION_AUDIT_PATH,
 	createConnectionAuditHandlers,
 } from '../../src/services/connectionAudit.js'
+import { fold } from './support/foldSource.js'
 
 function read(file) {
 	return JSON.parse(readFileSync(resolve(__dirname, '../..', file), 'utf8'))

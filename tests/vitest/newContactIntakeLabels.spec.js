@@ -15,8 +15,8 @@ import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { fold } from './support/foldSource.js'
 import { h, unref } from 'vue'
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/vue', () => {
 	const field = (name, tag) => ({
