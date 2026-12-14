@@ -13,6 +13,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'fs'
 import path from 'path'
 import { describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const at = new Date(2026, 9, 28, 10, 2, 41).toISOString()
 vi.mock('@nextcloud/axios', () => ({
@@ -105,10 +106,10 @@ describe('the send monitor as board PqDeliveryMonitor', () => {
 			/\.blast-monitor \.blast-monitor__cancel\.button-vue \{([^}]*)\}/,
 		)
 		expect(rule).not.toBeNull()
-		expect(rule[1]).toMatch(
+		expect(fold(rule[1])).toMatch(
 			/border: 1px solid var\(--nldesign-component-status-badge-error-color, var\(--nl-color-red-text, var\(--color-error-text\)\)\)/,
 		)
-		expect(rule[1]).toMatch(
+		expect(fold(rule[1])).toMatch(
 			/color: var\(--nldesign-component-status-badge-error-color/,
 		)
 	})

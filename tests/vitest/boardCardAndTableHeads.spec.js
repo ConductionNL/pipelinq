@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const read = (file) => readFileSync(resolve(__dirname, '../../src', file), 'utf8')
 
@@ -77,7 +78,7 @@ describe('board card table heads', () => {
 	for (const [file, opener] of heads) {
 		it(`${file} draws the head 600 in the muted ink on the board ground, no rule`, () => {
 			const rule = ruleOf(file, opener)
-			expect(rule).toContain(GROUND)
+			expect(fold(rule)).toContain(GROUND)
 			expect(rule).toContain('font-weight: 600;')
 			expect(rule).toContain('color: var(--color-text-maxcontrast);')
 			expect(rule).not.toContain('border-bottom: 1px')

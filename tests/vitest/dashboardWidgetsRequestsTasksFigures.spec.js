@@ -15,6 +15,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const stores = vi.hoisted(() => ({ registry: {} }))
 const analytics = vi.hoisted(() => ({ commercial: null, overview: null }))
@@ -469,7 +470,7 @@ describe('the three widget entries', () => {
 		'%s registers %s under the id its PHP class declares',
 		(entry, component, id) => {
 			const source = readFileSync(resolve(ROOT, `src/${entry}.js`), 'utf8')
-			expect(source).toContain(`registerDashboardWidget('${id}'`)
+			expect(fold(source)).toContain(`registerDashboardWidget('${id}'`)
 			expect(source).toContain(`./views/widgets/${component}.vue`)
 			const php = readFileSync(
 				resolve(ROOT, `lib/Dashboard/${component}.php`),

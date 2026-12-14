@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 import {
 	auditVerdict,
 	CONNECTION_AUDIT_PATH,
@@ -116,7 +117,7 @@ describe('the connection audit', () => {
 
 	it('is registered as a cell formatter', () => {
 		const app = readFileSync(resolve(__dirname, '../../src/App.vue'), 'utf8')
-		expect(app).toMatch(
+		expect(fold(app)).toMatch(
 			/createAppFormatters\(useObjectStore\(\)\), auditVerdict \}/,
 		)
 	})

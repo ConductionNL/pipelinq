@@ -18,6 +18,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -140,11 +141,11 @@ describe('the mailing list page as the board', () => {
 	})
 
 	it('draws the sign-up form and the subscriber preview as titled cards', () => {
-		expect(registry).toMatch(
-			/sectionWidget\('ListSignupFormWidget',[^\n]*\{ card: true \}\)/,
+		expect(fold(registry)).toMatch(
+			/sectionWidget\('ListSignupFormWidget', ListSignupFormSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/,
 		)
-		expect(registry).toMatch(
-			/sectionWidget\('ListSubscriberViewWidget',[^\n]*\{ card: true \}\)/,
+		expect(fold(registry)).toMatch(
+			/sectionWidget\('ListSubscriberViewWidget', ListSubscriberViewSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/,
 		)
 	})
 

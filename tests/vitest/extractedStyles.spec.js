@@ -12,6 +12,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const webpackConfig = fs.readFileSync(path.join(ROOT, 'webpack.config.js'), 'utf8')
@@ -24,7 +25,7 @@ describe('component styles are linked sheets', () => {
 	})
 
 	it('fails the build when a linked sheet is not emitted', () => {
-		expect(webpackConfig).toMatch(
+		expect(fold(webpackConfig)).toMatch(
 			/LINKED_STYLES = \['main', 'adminSettings', 'portal', 'mailAddIn', 'shared-nc-vue'\]/,
 		)
 	})

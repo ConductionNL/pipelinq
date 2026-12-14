@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { readTrafficRows } from '../../src/services/campaignTraffic.js'
+import { fold } from './support/foldSource.js'
 
 const view = readFileSync(
 	resolve(__dirname, '../../src/views/blasts/PerformanceDashboard.vue'),
@@ -101,7 +102,7 @@ describe('the A/B and Toeschrijving cards as the boards draw them', () => {
 	})
 
 	it("draws the winning variant's border in the success badge ink", () => {
-		expect(rule('.performance-dashboard__ab-variant--winner')).toMatch(
+		expect(fold(rule('.performance-dashboard__ab-variant--winner'))).toMatch(
 			/border-color: var\(--nldesign-component-status-badge-success-color, var\(--nl-color-green-text/,
 		)
 	})

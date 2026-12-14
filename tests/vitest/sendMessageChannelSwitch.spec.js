@@ -5,6 +5,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 // Board PqSendMessage: the chosen channel stays white on the grey track and
 // the options stand 2px apart. Nextcloud's server.css paints every plain
@@ -14,10 +15,10 @@ const vue = fs.readFileSync(
 	path.resolve(__dirname, '../../src/modals/SendMessageModal.vue'),
 	'utf8',
 )
-const style = vue.split('<style')[1]
+const style = fold(vue.split('<style')[1])
 
 function rule(selector) {
-	const start = style.indexOf(selector + ' {')
+	const start = style.indexOf(fold(selector) + ' {')
 	expect(start, selector).toBeGreaterThan(-1)
 	return style.slice(start, style.indexOf('}', start))
 }

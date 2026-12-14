@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const src = readFileSync(
 	resolve(__dirname, '../../src/views/bookings/ResourceDetail.vue'),
@@ -19,7 +20,7 @@ const routes = readFileSync(resolve(__dirname, '../../appinfo/routes.php'), 'utf
 describe('the resource header line', () => {
 	it("reads the linked user's profile and passes function and department to the header", () => {
 		expect(src).toContain(':headerMeta="headerMeta"')
-		expect(src).toContain(
+		expect(fold(src)).toContain(
 			"generateUrl('/apps/pipelinq/api/staff/{userId}/profile', { userId })",
 		)
 		expect(src).toMatch(

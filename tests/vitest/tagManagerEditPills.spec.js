@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const src = readFileSync(
 	resolve(__dirname, '../../src/views/settings/TagManager.vue'),
@@ -38,7 +39,7 @@ describe('the tag manager edit pills', () => {
 	it('makes each a 26px circle, save tinted success, cancel grey', () => {
 		expect(rule('.tag-chip__action')).toContain('height: 26px;')
 		expect(rule('.tag-chip__action')).toContain('border-radius: 13px;')
-		expect(rule('.tag-chip__action--save')).toContain(
+		expect(fold(rule('.tag-chip__action--save'))).toContain(
 			'background-color: var(--cn-board-success-tint',
 		)
 		expect(rule('.tag-chip__action--cancel')).toContain(

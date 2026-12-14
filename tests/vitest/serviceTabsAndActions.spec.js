@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const src = readFileSync(
 	resolve(__dirname, '../../src/views/bookings/ServiceDetail.vue'),
@@ -31,7 +32,7 @@ describe('the service detail tabs', () => {
 		const between = template.slice(overview, history)
 		expect(between).toContain("t('pipelinq', 'Service details')")
 		expect(between).toContain('data-testid="service-composition"')
-		expect(template.slice(history)).toMatch(
+		expect(fold(template.slice(history))).toMatch(
 			/<CnAuditTrailCard register="pipelinq" schema="appointmentService" :objectId="serviceId" \/>/,
 		)
 	})

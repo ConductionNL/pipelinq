@@ -13,6 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 function read(...parts) {
 	return readFileSync(resolve(__dirname, '../..', ...parts), 'utf8')
@@ -30,7 +31,7 @@ describe('the forecast quarter table (PqForecast 9)', () => {
 			/forecastLocalTable|onQuarterSort|onQuarterFilter|quarterFilters|quarterSort|:activeFilters/,
 		)
 		expect(source).toMatch(/key: 'name'[^}]*sortable: true/)
-		expect(source).toMatch(
+		expect(fold(source)).toMatch(
 			/const figure = \(key, label\) => \(\{ key, label, type: 'number', sortable: true/,
 		)
 		for (const key of [
@@ -42,7 +43,7 @@ describe('the forecast quarter table (PqForecast 9)', () => {
 		]) {
 			expect(source, key).toContain(`figure('${key}'`)
 		}
-		expect(source).toMatch(
+		expect(fold(source)).toMatch(
 			/key: 'override'[^}]*sortable: false, filterable: false/,
 		)
 	})

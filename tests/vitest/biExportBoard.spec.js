@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 import en from '../../l10n/source/en.json'
 import nl from '../../l10n/source/nl.json'
 import register from '../../lib/Settings/register.d/40-bi-export.json'
@@ -120,7 +121,7 @@ describe('the BI export pages (pl2 PqBiExport)', () => {
 	it('draws Enabled as a switch named per job, and drops the Enable/Disable button', () => {
 		const job = view('ExportJobs.vue')
 		expect(job).toContain("widget: 'switch'")
-		expect(job).toContain(
+		expect(fold(job)).toContain(
 			"ariaLabel: (row) => t('pipelinq', 'Run {name} on its schedule', { name: row.name })",
 		)
 		expect(job).not.toContain("t('pipelinq', 'Disable')")
@@ -128,7 +129,7 @@ describe('the BI export pages (pl2 PqBiExport)', () => {
 
 	it('draws Acties at the end of the tab strip, with the list actions the header took over (pl4 PqBiExport 12/13)', () => {
 		const job = view('ExportJobs.vue')
-		expect(job).toMatch(
+		expect(fold(job)).toMatch(
 			/\{\s*action: 'actions-menu',\s*placement: 'tabs',\s*items: \['refresh', 'separator', 'copy-selected', 'delete-selected'\],?\s*\}/,
 		)
 	})

@@ -15,6 +15,7 @@ import { mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { fold } from './support/foldSource.js'
 import { h, unref } from 'vue'
 
 vi.mock('@nextcloud/vue', () => {
@@ -129,7 +130,7 @@ describe('App look for the incoming-call card', () => {
 	})
 
 	it('provides the manifest look', () => {
-		const match = app.match(/cnLook: computed\(\(\) => (.*)\),\n/)
+		const match = fold(app).match(/cnLook: computed\(\(\) => (.*?)\) \}/)
 		expect(match).not.toBeNull()
 		const pick = new Function(
 			'manifest',

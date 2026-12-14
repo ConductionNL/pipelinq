@@ -17,6 +17,7 @@ import { h } from 'vue'
 import nl from '../../l10n/source/nl.json'
 import fragment from '../../src/manifest.d/78-marketing-campaigns.json'
 import { CELL_FORMATTERS } from '../../src/services/cellFormatters.js'
+import { fold } from './support/foldSource.js'
 
 const ROOT = resolve(__dirname, '../..')
 const read = (...p) => readFileSync(resolve(ROOT, ...p), 'utf8')
@@ -119,7 +120,7 @@ describe('PqCampaign details card', () => {
 
 describe('PqCampaign landing page card', () => {
 	it('is a titled card, also while the campaign has no landing page', () => {
-		expect(read('src', 'registry.js')).toMatch(
+		expect(fold(read('src', 'registry.js'))).toMatch(
 			/sectionWidget\('CampaignLandingPageWidget', CampaignLandingPageSection, \([^)]*\) => \([^)]*\), \{ card: true \}\)/,
 		)
 	})

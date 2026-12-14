@@ -69,7 +69,7 @@ describe("the till's purchase history and payments tables", () => {
 			const body = source.match(
 				new RegExp(`${computed}\\(\\) \\{([\\s\\S]*?)\\n\\t\\t\\},`),
 			)[1]
-			const columns = body.match(/\{ key: /g).length
+			const columns = body.match(/\bkey: /g).length
 			expect(body.match(/sortable: true/g) || []).toHaveLength(columns)
 		},
 	)

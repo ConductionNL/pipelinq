@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
+import { fold } from './support/foldSource.js'
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 const dialogs = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
@@ -180,7 +181,7 @@ describe('EmailCalendarSettingsSection', () => {
 		expect(app).toMatch(
 			/<template #user-settings-sections>\s*<ContactsSyncSettingsSection \/>\s*<EmailCalendarSettingsSection \/>/,
 		)
-		expect(app).toContain(
+		expect(fold(app)).toContain(
 			"['notifications', 'app', 'credentials', 'walkthrough', 'views', 'integrations']",
 		)
 	})

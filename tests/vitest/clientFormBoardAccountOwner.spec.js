@@ -16,13 +16,14 @@
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const source = readFileSync(
 	resolve(__dirname, '../../src/views/clients/ClientForm.vue'),
 	'utf8',
 )
 const board = source.slice(
-	source.indexOf('<div v-if="boardLayout"'),
+	source.indexOf('v-if="boardLayout"'),
 	source.indexOf('<div v-else'),
 )
 const nl = JSON.parse(
@@ -44,7 +45,7 @@ describe('new client board form: account owner (PqNewCustomer)', () => {
 	})
 
 	it("says what the account owner means, in the board's Dutch", () => {
-		expect(board).toContain(`t('pipelinq', '${NOTE}')`)
+		expect(fold(board)).toContain(`t('pipelinq', '${NOTE}')`)
 		expect(nl[NOTE]).toBe(
 			'De collega die verantwoordelijk is voor deze klant. Staat standaard op jou en beperkt niet wie de klant mag zien.',
 		)
