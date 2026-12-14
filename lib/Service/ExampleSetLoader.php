@@ -25,11 +25,14 @@ use OCA\Pipelinq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCP\App\IAppManager;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use Override;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Lists the sets in lib/Settings/example-sets and installs one with OpenRegister's own installer.
+ *
+ * @spec openspec/specs/first-time-setup/spec.md
  *
  * The same write path as `occ openregister:example-set:install <set>`: the
  * catalogue gathers the set from every enabled app, the installer checks the
@@ -94,6 +97,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function listChoices(): array {
 		$choices = [];
 		foreach ($this->fragments() as $set => $fragment) {
@@ -102,7 +106,9 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 				'id'          => $set,
 				'label'       => 'Example set: ' . ucfirst($set),
 				'description' => sprintf(
-					'Loads the example set "%s" through OpenRegister: %d example record(s) in Pipelinq, plus what other enabled apps ship for this set. One invalid value refuses the whole set, and nothing is written then.',
+					'Loads the example set "%s" through OpenRegister: %d example record(s) in Pipelinq, '
+					. 'plus what other enabled apps ship for this set. '
+					. 'One invalid value refuses the whole set, and nothing is written then.',
 					$set,
 					$count
 				),
@@ -124,6 +130,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function isKnown(string $set): bool {
 		return array_key_exists($set, $this->fragments());
 
@@ -138,6 +145,7 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 *
 	 * @spec openspec/changes/example-set-wizard-step/specs/first-time-setup/spec.md
 	 */
+	#[Override]
 	public function load(string $set): array {
 		if ($this->isKnown(set: $set) === false) {
 			return $this->failure(message: 'No example set is called "' . $set . '".');
@@ -172,6 +180,8 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	 * @param string $set The set id.
 	 *
 	 * @return array{success: bool, message: string, passwords: array<string, string>, refusals: array<int, string>} The result.
+	 *
+	 * @psalm-suppress UndefinedClass OpenRegister's install input is provided at runtime when OpenRegister is installed.
 	 */
 	private function install(string $set): array {
 		$plan      = $this->container->get(self::CATALOGUE)->gather($set);
@@ -197,7 +207,8 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 
 		$message = 'Example set "' . $set . '" loaded.';
 		if (($report['ok'] ?? true) === false) {
-			$message = 'Example set "' . $set . '" loaded, but not everything arrived. Run occ openregister:example-set:install ' . $set . ' --check for the details.';
+			$message = 'Example set "' . $set . '" loaded, but not everything arrived. '
+				. 'Run occ openregister:example-set:install ' . $set . ' --check for the details.';
 		}
 
 		return [
@@ -217,7 +228,12 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 	private function fragments(): array {
 		$dir = $this->appManager->getAppPath(AppIdentity::APP_ID) . self::SET_DIR;
 		$sets = [];
-		foreach ((glob($dir . '/*.json') ?: []) as $file) {
+		$files = glob($dir . '/*.json');
+		if ($files === false) {
+			$files = [];
+		}
+
+		foreach ($files as $file) {
 			$data = json_decode((string) file_get_contents($file), true);
 			if (is_array($data) === false || is_string($data['set'] ?? null) === false || $data['set'] === '') {
 				continue;
@@ -249,7 +265,10 @@ class ExampleSetLoader implements ExampleSetLoaderInterface {
 
 		$count = 0;
 		foreach ($objects as $forSchema) {
-			$count += is_array($forSchema) ? count($forSchema) : 1;
+			$count += 1;
+			if (is_array($forSchema) === true) {
+				$count += (count($forSchema) - 1);
+			}
 		}
 
 		return $count;
