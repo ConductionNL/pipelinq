@@ -303,7 +303,12 @@ class CallbackController extends Controller {
 		}
 
 		$groupId = $this->request->getParam('assigneeGroupId', '');
-		return [$groupId, empty($groupId) === true ? '' : 'group'];
+		$type = 'group';
+		if (empty($groupId) === true) {
+			$type = '';
+		}
+
+		return [$groupId, $type];
 	}//end requestedAssignee()
 
 	/**
