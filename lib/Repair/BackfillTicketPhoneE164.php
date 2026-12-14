@@ -107,7 +107,8 @@ class BackfillTicketPhoneE164 implements IRepairStep {
 			}
 
 			$offset += self::BATCH_SIZE;
-		} while (count($rows) === self::BATCH_SIZE);
+			$more    = (count($rows) === self::BATCH_SIZE);
+		} while ($more === true);
 
 		$output->info(
 			sprintf('Ticket phone numbers: %d stored in E.164, %d unchanged.', $tally['updated'], $tally['unchanged'])

@@ -68,9 +68,13 @@ class QuoteLineTotalListener implements IEventListener {
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$entity = $event->getObject();
-		} else if ($event instanceof ObjectUpdatingEvent) {
+		}
+
+		if ($event instanceof ObjectUpdatingEvent) {
 			$entity = $event->getNewObject();
-		} else {
+		}
+
+		if (isset($entity) === false) {
 			return;
 		}
 
