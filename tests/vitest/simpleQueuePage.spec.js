@@ -134,7 +134,9 @@ describe('the queue, simple structure', () => {
 			...overlay.configAppend.statRow.flatMap((tile) => [
 				tile.title,
 				tile.content.caption,
-				...(tile.content.countdown ? [tile.content.countdown.pastLabel] : []),
+				...(tile.content.countdown
+					? [tile.content.countdown.pastLabel]
+					: []),
 			]),
 			...overlay.config.sidePanel.map((card) => card.title),
 			overlay.config.sidePanel[1].content.text,

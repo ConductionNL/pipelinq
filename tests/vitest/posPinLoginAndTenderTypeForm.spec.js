@@ -47,15 +47,20 @@ function stub(name) {
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/dialogs', () => dialogsMock)
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => '/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k]),
+	generateUrl: (path, params = {}) =>
+		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k]),
 }))
-vi.mock('../../src/store/modules/posSessionStore.js', () => ({ usePosSessionStore: () => storeMock }))
+vi.mock('../../src/store/modules/posSessionStore.js', () => ({
+	usePosSessionStore: () => storeMock,
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnDialog: stub('CnDialog') }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: stub('NcButton'),
@@ -67,7 +72,8 @@ vi.mock('@nextcloud/vue', () => ({
 globalThis.t = t
 
 const { default: PinLoginModal } = await import('../../src/modals/PinLoginModal.vue')
-const { default: PosTenderTypeFormDialog } = await import('../../src/modals/PosTenderTypeFormDialog.vue')
+const { default: PosTenderTypeFormDialog } =
+	await import('../../src/modals/PosTenderTypeFormDialog.vue')
 
 /**
  * Mount with the translation helper and let mounted() settle.
@@ -102,7 +108,10 @@ function all(w, name) {
  */
 function httpError(status, message) {
 	const error = new Error('HTTP ' + status)
-	error.response = { status, data: message === undefined ? {} : { error: message } }
+	error.response = {
+		status,
+		data: message === undefined ? {} : { error: message },
+	}
 	return error
 }
 
@@ -150,7 +159,9 @@ describe('PinLoginModal', () => {
 
 	it('offers only active staff, by name or else id', async () => {
 		const w = await mountIt(PinLoginModal)
-		expect(axiosMock.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/pos/staff')
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/pos/staff',
+		)
 		expect(all(w, 'NcSelect')[0].props('options')).toEqual([
 			{ value: 's1', label: 'Anna' },
 			{ value: 's3', label: 's3' },
@@ -203,7 +214,10 @@ describe('PinLoginModal', () => {
 		await all(w, 'NcButton').at(-1).vm.$emit('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/pos/staff/auth', { staffId: 's1', pin: '2468' })
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/pos/staff/auth',
+			{ staffId: 's1', pin: '2468' },
+		)
 		expect(storeMock.openSession).toHaveBeenCalledWith(session)
 		expect(w.emitted('loginSuccess')).toEqual([[session]])
 		expect(w.emitted('close')).toEqual([[]])
@@ -219,14 +233,20 @@ describe('PinLoginModal', () => {
 
 		expect(storeMock.openSession).not.toHaveBeenCalled()
 		expect(w.emitted('loginSuccess')).toBeUndefined()
-		expect(w.find('.pin-login__error').text()).toBe('An unexpected error occurred')
+		expect(w.find('.pin-login__error').text()).toBe(
+			'An unexpected error occurred',
+		)
 		expect(w.vm.pin).toBe('')
 	})
 
 	it.each([
 		[httpError(403, 'Onjuiste PIN'), 'Onjuiste PIN', ''],
 		[httpError(403), 'Incorrect PIN', ''],
-		[httpError(403, 'Account geblokkeerd tot 12:30'), '', 'Account geblokkeerd tot 12:30'],
+		[
+			httpError(403, 'Account geblokkeerd tot 12:30'),
+			'',
+			'Account geblokkeerd tot 12:30',
+		],
 		[httpError(403, 'Locked until 12:30'), '', 'Locked until 12:30'],
 		[httpError(500, 'Database down'), 'Database down', ''],
 		[httpError(500), 'An unexpected error occurred', ''],
@@ -240,7 +260,9 @@ describe('PinLoginModal', () => {
 		expect(w.vm.errorMessage).toBe(message)
 		expect(w.vm.lockedUntil).toBe(locked)
 		if (locked) {
-			expect(w.text()).toContain(`Account is locked. Try again after ${locked}.`)
+			expect(w.text()).toContain(
+				`Account is locked. Try again after ${locked}.`,
+			)
 		}
 		expect(w.vm.pin).toBe('')
 		expect(w.emitted('close')).toBeUndefined()
@@ -287,7 +309,9 @@ describe('PosTenderTypeFormDialog', () => {
 			sortOrder: 0,
 		})
 		expect(all(w, 'NcTextField')[1].props('disabled')).toBe(false)
-		expect(all(w, 'NcTextField')[1].props('helperText')).toBe('Machine-readable identifier (uppercase letters)')
+		expect(all(w, 'NcTextField')[1].props('helperText')).toBe(
+			'Machine-readable identifier (uppercase letters)',
+		)
 		expect(save(w).props('disabled')).toBe(true)
 	})
 
@@ -311,17 +335,20 @@ describe('PosTenderTypeFormDialog', () => {
 		await save(w).vm.$emit('click')
 		await flushPromises()
 
-		expect(axiosMock.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/pos/tender-types', {
-			name: 'Contant',
-			code: 'CASH',
-			description: '',
-			glAccount: '1100',
-			requiresReference: false,
-			requiresPin: false,
-			allowsChange: true,
-			isActive: true,
-			sortOrder: 0,
-		})
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/pos/tender-types',
+			{
+				name: 'Contant',
+				code: 'CASH',
+				description: '',
+				glAccount: '1100',
+				requiresReference: false,
+				requiresPin: false,
+				allowsChange: true,
+				isActive: true,
+				sortOrder: 0,
+			},
+		)
 		expect(dialogsMock.showSuccess).toHaveBeenCalledWith('Tender type created')
 		expect(w.emitted('saved')).toEqual([[]])
 		expect(w.vm.saving).toBe(false)
@@ -341,23 +368,36 @@ describe('PosTenderTypeFormDialog', () => {
 			},
 		})
 		expect(all(w, 'CnDialog')[0].props('name')).toBe('Edit tender type')
-		expect(w.vm.form).toMatchObject({ code: 'VOUCHER', requiresReference: true, isActive: false, sortOrder: 3 })
+		expect(w.vm.form).toMatchObject({
+			code: 'VOUCHER',
+			requiresReference: true,
+			isActive: false,
+			sortOrder: 3,
+		})
 		expect(all(w, 'NcTextField')[1].props('disabled')).toBe(true)
-		expect(all(w, 'NcTextField')[1].props('helperText')).toBe('Code is immutable after creation')
+		expect(all(w, 'NcTextField')[1].props('helperText')).toBe(
+			'Code is immutable after creation',
+		)
 
 		await save(w).vm.$emit('click')
 		await flushPromises()
 
 		expect(axiosMock.put).toHaveBeenCalledWith(
 			'/index.php/apps/pipelinq/api/pos/tender-types/tt-9',
-			expect.objectContaining({ name: 'Cadeaubon', code: 'VOUCHER', isActive: false }),
+			expect.objectContaining({
+				name: 'Cadeaubon',
+				code: 'VOUCHER',
+				isActive: false,
+			}),
 		)
 		expect(axiosMock.post).not.toHaveBeenCalled()
 		expect(dialogsMock.showSuccess).toHaveBeenCalledWith('Tender type updated')
 	})
 
 	it('treats a tender type without any id as new', async () => {
-		const w = await mountIt(PosTenderTypeFormDialog, { tenderType: { name: 'Draft' } })
+		const w = await mountIt(PosTenderTypeFormDialog, {
+			tenderType: { name: 'Draft' },
+		})
 		expect(w.vm.isNew).toBe(true)
 		expect(w.vm.form.name).toBe('Draft')
 	})
@@ -365,17 +405,22 @@ describe('PosTenderTypeFormDialog', () => {
 	it.each([
 		[httpError(409, 'Code CASH already exists'), 'Code CASH already exists'],
 		[new Error('offline'), 'Failed to save tender type'],
-	])('shows why a save failed and does not report saved (%#)', async (error, message) => {
-		axiosMock.post.mockRejectedValue(error)
-		const w = await mountIt(PosTenderTypeFormDialog, { tenderType: { name: 'A', code: 'A', glAccount: '1' } })
-		await save(w).vm.$emit('click')
-		await flushPromises()
+	])(
+		'shows why a save failed and does not report saved (%#)',
+		async (error, message) => {
+			axiosMock.post.mockRejectedValue(error)
+			const w = await mountIt(PosTenderTypeFormDialog, {
+				tenderType: { name: 'A', code: 'A', glAccount: '1' },
+			})
+			await save(w).vm.$emit('click')
+			await flushPromises()
 
-		expect(w.find('.pos-tender-type-form__error').text()).toBe(message)
-		expect(dialogsMock.showError).toHaveBeenCalledWith(message)
-		expect(w.emitted('saved')).toBeUndefined()
-		expect(w.vm.saving).toBe(false)
-	})
+			expect(w.find('.pos-tender-type-form__error').text()).toBe(message)
+			expect(dialogsMock.showError).toHaveBeenCalledWith(message)
+			expect(w.emitted('saved')).toBeUndefined()
+			expect(w.vm.saving).toBe(false)
+		},
+	)
 
 	it('closes on cancel and on closing', async () => {
 		const w = await mountIt(PosTenderTypeFormDialog)

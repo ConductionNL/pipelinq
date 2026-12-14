@@ -23,12 +23,17 @@ import pinia from './pinia.js'
  * @spec openspec/specs/dashboard-widgets-on-demand/spec.md
  */
 export function linkLibraryStylesheet(version = '') {
-	if (document.querySelector('link[data-pipelinq-library-css]') || document.querySelector('link[href*="/pipelinq/css/nextcloud-vue.css"]')) {
+	if (
+		document.querySelector('link[data-pipelinq-library-css]')
+		|| document.querySelector('link[href*="/pipelinq/css/nextcloud-vue.css"]')
+	) {
 		return
 	}
 	const link = document.createElement('link')
 	link.rel = 'stylesheet'
-	link.href = generateFilePath('pipelinq', 'css', 'nextcloud-vue.css') + (version ? '?v=' + encodeURIComponent(version) : '')
+	link.href =
+		generateFilePath('pipelinq', 'css', 'nextcloud-vue.css')
+		+ (version ? '?v=' + encodeURIComponent(version) : '')
 	link.dataset.pipelinqLibraryCss = ''
 	document.head.appendChild(link)
 }

@@ -10,7 +10,10 @@
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@conduction/nextcloud-vue', () => ({ CnDetailCard: {}, openRowTarget: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', () => ({
+	CnDetailCard: {},
+	openRowTarget: vi.fn(),
+}))
 vi.mock('@nextcloud/vue', () => ({ NcLoadingIcon: {} }))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
@@ -25,14 +28,28 @@ describe('BookingsCard.primeLabels', () => {
 	it('reads each unknown service and resource name once, services first', async () => {
 		const fetchObject = vi.fn(async (type, id) => {
 			if (id === 'bad') throw new Error('x')
-			return { s1: { name: 'Haircut' }, s2: {}, r1: { name: 'Chair' }, r2: { name: 'Room' } }[id] ?? null
+			return (
+				{
+					s1: { name: 'Haircut' },
+					s2: {},
+					r1: { name: 'Chair' },
+					r2: { name: 'Room' },
+				}[id] ?? null
+			)
 		})
 		const ctx = {
 			objectStore: { fetchObject },
 			serviceLookup: { known: 'Known' },
 			resourceLookup: {},
 			bookings: [
-				{ serviceId: 's1', resourceAssignments: [{ resourceId: 'r1' }, null, { resourceId: 'r1' }] },
+				{
+					serviceId: 's1',
+					resourceAssignments: [
+						{ resourceId: 'r1' },
+						null,
+						{ resourceId: 'r1' },
+					],
+				},
 				{ serviceId: 's1', resourceAssignments: [{ resourceId: 'bad' }] },
 				{ serviceId: 'known' },
 				{ serviceId: 's2', resourceAssignments: [{ resourceId: 'r2' }] },

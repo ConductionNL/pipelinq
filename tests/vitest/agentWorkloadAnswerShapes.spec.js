@@ -14,9 +14,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const objects = vi.hoisted(() => ({ registry: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
-vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({ objectTypeRegistry: objects.registry }) }))
+vi.mock('../../src/store/modules/object.js', () => ({
+	useObjectStore: () => ({ objectTypeRegistry: objects.registry }),
+}))
 
-const { useAgentProfilesStore } = await import('../../src/store/modules/agentProfiles.js')
+const { useAgentProfilesStore } =
+	await import('../../src/store/modules/agentProfiles.js')
 const { useProspectStore } = await import('../../src/store/modules/prospect.js')
 
 beforeEach(() => {
@@ -35,17 +38,24 @@ afterEach(() => {
  * @param {object} answers Body per URL fragment, all with ok: true.
  */
 function answer(answers) {
-	vi.stubGlobal('fetch', vi.fn(async (url) => {
-		const key = Object.keys(answers).find((k) => url.includes(k))
-		return { ok: true, json: async () => answers[key] }
-	}))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (url) => {
+			const key = Object.keys(answers).find((k) => url.includes(k))
+			return { ok: true, json: async () => answers[key] }
+		}),
+	)
 }
 
 describe('getWorkload over answer shapes', () => {
 	it('counts a bare list of requests by its open entries', async () => {
 		answer({
 			'_limit=1': [{ status: 'new' }],
-			'_limit=200': [{ status: 'new' }, { status: 'in_progress' }, { status: 'completed' }],
+			'_limit=200': [
+				{ status: 'new' },
+				{ status: 'in_progress' },
+				{ status: 'completed' },
+			],
 		})
 		expect(await useAgentProfilesStore().getWorkload('u')).toBe(2)
 		expect(fetch).toHaveBeenCalledTimes(2)
@@ -64,16 +74,36 @@ describe('getWorkload over answer shapes', () => {
 	})
 
 	it('counts the open requests directly over a results list', async () => {
-		answer({ '_limit=200': { results: [{ status: 'rejected' }, { status: 'converted' }, { status: 'waiting' }] } })
-		expect(await useAgentProfilesStore()._countOpenRequests({ register: 'r', schema: 't' }, 'a&b')).toBe(1)
-		expect(fetch.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/r/t?ticketType=request&assignee=a%26b&_limit=200')
+		answer({
+			'_limit=200': {
+				results: [
+					{ status: 'rejected' },
+					{ status: 'converted' },
+					{ status: 'waiting' },
+				],
+			},
+		})
+		expect(
+			await useAgentProfilesStore()._countOpenRequests(
+				{ register: 'r', schema: 't' },
+				'a&b',
+			),
+		).toBe(1)
+		expect(fetch.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/r/t?ticketType=request&assignee=a%26b&_limit=200',
+		)
 	})
 })
 
 describe('useProspectStore.removeProspect', () => {
 	it('drops only the prospect with that KVK number', () => {
 		const store = useProspectStore()
-		store.prospects = [{ kvkNumber: '1' }, { kvkNumber: '2' }, { kvkNumber: '1' }, { kvkNumber: '3' }]
+		store.prospects = [
+			{ kvkNumber: '1' },
+			{ kvkNumber: '2' },
+			{ kvkNumber: '1' },
+			{ kvkNumber: '3' },
+		]
 		store.removeProspect('1')
 		expect(store.prospects).toEqual([{ kvkNumber: '2' }, { kvkNumber: '3' }])
 		store.removeProspect('missing')

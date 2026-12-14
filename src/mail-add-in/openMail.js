@@ -23,7 +23,9 @@ export function senderOf(item) {
 	const from = item?.from ?? item?.sender ?? {}
 	return {
 		name: String(from.displayName ?? '').trim(),
-		email: String(from.emailAddress ?? '').trim().toLowerCase(),
+		email: String(from.emailAddress ?? '')
+			.trim()
+			.toLowerCase(),
 	}
 }
 
@@ -48,7 +50,10 @@ export function sentAtOf(item) {
  * @return {string}
  */
 export function clipPreview(text) {
-	return String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PREVIEW_MAX)
+	return String(text ?? '')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.slice(0, PREVIEW_MAX)
 }
 
 /**

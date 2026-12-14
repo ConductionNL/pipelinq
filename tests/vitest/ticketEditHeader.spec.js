@@ -14,9 +14,16 @@ import fs from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 
-const layout = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const layout = JSON.parse(
+	fs.readFileSync(
+		path.resolve(__dirname, '../../src/menu-layout.simple.json'),
+		'utf8',
+	),
+)
 const ticketPage = layout.pages.find((page) => page.id === 'TicketDetail')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 describe('the ticket edit dialog header', () => {
 	it('names the ticket over and under the title', () => {

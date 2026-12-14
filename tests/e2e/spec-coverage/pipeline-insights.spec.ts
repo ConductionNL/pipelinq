@@ -16,7 +16,9 @@ test('pipeline value KPI tile visible on dashboard', async ({ page }) => {
 	// only in the Weighted forecast caption.
 	await page.goto('/apps/pipelinq/operational')
 	await expect(
-		page.locator('#content-vue').getByRole('region', { name: 'Value of the pipeline', exact: true }),
+		page
+			.locator('#content-vue')
+			.getByRole('region', { name: 'Value of the pipeline', exact: true }),
 	).toContainText('€', { timeout: 20000 })
 })
 

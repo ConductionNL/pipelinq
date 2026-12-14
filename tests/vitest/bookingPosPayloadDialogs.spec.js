@@ -19,19 +19,36 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 	return {
 		CnDialog: defineComponent({
 			name: 'CnDialog',
-			props: { name: { type: String, default: '' }, eyebrow: { type: String, default: '' }, subtitle: { type: String, default: '' } },
+			props: {
+				name: { type: String, default: '' },
+				eyebrow: { type: String, default: '' },
+				subtitle: { type: String, default: '' },
+			},
 			emits: ['closing'],
 			setup(props, { slots }) {
-				return () => h('div', { class: 'dialog', 'data-name': props.name }, [
-					h('div', { class: 'body' }, slots.default ? slots.default() : []),
-					h('div', { class: 'actions' }, slots.actions ? slots.actions() : []),
-				])
+				return () =>
+					h('div', { class: 'dialog', 'data-name': props.name }, [
+						h(
+							'div',
+							{ class: 'body' },
+							slots.default ? slots.default() : [],
+						),
+						h(
+							'div',
+							{ class: 'actions' },
+							slots.actions ? slots.actions() : [],
+						),
+					])
 			},
 		}),
 		CnNoteCard: defineComponent({
 			name: 'CnNoteCard',
-			props: { type: { type: String, default: '' }, text: { type: String, default: '' } },
-			setup: (props) => () => h('div', { class: 'note', 'data-type': props.type }, props.text),
+			props: {
+				type: { type: String, default: '' },
+				text: { type: String, default: '' },
+			},
+			setup: (props) => () =>
+				h('div', { class: 'note', 'data-type': props.type }, props.text),
 		}),
 	}
 })
@@ -42,7 +59,12 @@ vi.mock('@nextcloud/vue', async () => {
 			name: 'NcButton',
 			props: { variant: { type: String, default: 'secondary' } },
 			setup(props, { slots }) {
-				return () => h('button', { 'data-variant': props.variant }, slots.default ? slots.default() : [])
+				return () =>
+					h(
+						'button',
+						{ 'data-variant': props.variant },
+						slots.default ? slots.default() : [],
+					)
 			},
 		}),
 	}
@@ -72,9 +94,17 @@ vi.mock('../../src/views/pos/PosRoleForm.vue', () => form('PosRoleForm'))
 const dialogs = {}
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars) => String(text).replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? String(vars[key]) : match))
+	globalThis.t = (app, text, vars) =>
+		String(text).replace(/\{(\w+)\}/g, (match, key) =>
+			vars && key in vars ? String(vars[key]) : match,
+		)
 	config.global.mocks.t = globalThis.t
-	for (const name of ['CancelBookingDialog', 'CtiPayloadDialog', 'PosStaffFormDialog', 'PosRoleFormDialog']) {
+	for (const name of [
+		'CancelBookingDialog',
+		'CtiPayloadDialog',
+		'PosStaffFormDialog',
+		'PosRoleFormDialog',
+	]) {
 		dialogs[name] = (await import(`../../src/dialogs/${name}.vue`)).default
 	}
 }, 60000)
@@ -90,7 +120,11 @@ function buttons(wrapper) {
 }
 
 describe('CancelBookingDialog', () => {
-	const booking = { subject: 'Intake', startAt: '2026-03-02T09:00:00', endAt: '2026-03-02T09:30:00' }
+	const booking = {
+		subject: 'Intake',
+		startAt: '2026-03-02T09:00:00',
+		endAt: '2026-03-02T09:30:00',
+	}
 
 	it('summarises the booking and emits the typed reason on confirm', async () => {
 		const wrapper = mount(dialogs.CancelBookingDialog, { props: { booking } })
@@ -108,20 +142,40 @@ describe('CancelBookingDialog', () => {
 
 	it('only states the charge rule without a paid deposit', () => {
 		const rule = 'Staff cancellations always skip the cancellation charge.'
-		for (const extra of [{}, { depositAmount: 25 }, { depositPaidAt: '2026-01-01', depositAmount: 0 }, { depositPaidAt: '2026-01-01', depositAmount: 'x' }]) {
-			const wrapper = mount(dialogs.CancelBookingDialog, { props: { booking: { ...booking, ...extra } } })
+		for (const extra of [
+			{},
+			{ depositAmount: 25 },
+			{ depositPaidAt: '2026-01-01', depositAmount: 0 },
+			{ depositPaidAt: '2026-01-01', depositAmount: 'x' },
+		]) {
+			const wrapper = mount(dialogs.CancelBookingDialog, {
+				props: { booking: { ...booking, ...extra } },
+			})
 			expect(wrapper.find('.note').text()).toBe(rule)
 			expect(wrapper.find('.note').attributes('data-type')).toBe('warning')
 		}
 	})
 
 	it('adds the refunded deposit when one was paid', () => {
-		const wrapper = mount(dialogs.CancelBookingDialog, { props: { booking: { ...booking, depositPaidAt: '2026-01-01', depositAmount: 25, currency: 'EUR' } } })
-		expect(wrapper.find('.note').text()).toMatch(/^Staff cancellations always skip the cancellation charge\. The deposit of .*25.* is refunded\.$/)
+		const wrapper = mount(dialogs.CancelBookingDialog, {
+			props: {
+				booking: {
+					...booking,
+					depositPaidAt: '2026-01-01',
+					depositAmount: 25,
+					currency: 'EUR',
+				},
+			},
+		})
+		expect(wrapper.find('.note').text()).toMatch(
+			/^Staff cancellations always skip the cancellation charge\. The deposit of .*25.* is refunded\.$/,
+		)
 	})
 
 	it('falls back to a bare eyebrow and empty subtitle without booking details', () => {
-		const dialog = mount(dialogs.CancelBookingDialog).findComponent({ name: 'CnDialog' })
+		const dialog = mount(dialogs.CancelBookingDialog).findComponent({
+			name: 'CnDialog',
+		})
 		expect(dialog.props('eyebrow')).toBe('Booking')
 		expect(dialog.props('subtitle')).toBe('')
 	})
@@ -129,9 +183,15 @@ describe('CancelBookingDialog', () => {
 
 describe('CtiPayloadDialog', () => {
 	it('pretty-prints the payload and closes', () => {
-		const wrapper = mount(dialogs.CtiPayloadDialog, { props: { payload: { call: { from: '+31' } } } })
-		expect(wrapper.find('.dialog').attributes('data-name')).toBe('Webhook payload')
-		expect(wrapper.find('pre').text()).toBe('{\n  "call": {\n    "from": "+31"\n  }\n}')
+		const wrapper = mount(dialogs.CtiPayloadDialog, {
+			props: { payload: { call: { from: '+31' } } },
+		})
+		expect(wrapper.find('.dialog').attributes('data-name')).toBe(
+			'Webhook payload',
+		)
+		expect(wrapper.find('pre').text()).toBe(
+			'{\n  "call": {\n    "from": "+31"\n  }\n}',
+		)
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -144,7 +204,13 @@ describe('CtiPayloadDialog', () => {
 })
 
 describe.each([
-	['PosStaffFormDialog', 'staffId', 'PosStaffForm', 'New POS staff member', 'Edit POS staff member'],
+	[
+		'PosStaffFormDialog',
+		'staffId',
+		'PosStaffForm',
+		'New POS staff member',
+		'Edit POS staff member',
+	],
 	['PosRoleFormDialog', 'roleId', 'PosRoleForm', 'New POS role', 'Edit POS role'],
 ])('%s', (name, idProp, formName, createTitle, editTitle) => {
 	it('titles a new record and passes no id', () => {

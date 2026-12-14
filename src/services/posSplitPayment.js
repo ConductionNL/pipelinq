@@ -26,7 +26,9 @@ function cents(value) {
  * @return {number} The amount.
  */
 export function pointsAmount(points, pointValue) {
-	return cents(Math.max(0, Math.floor(Number(points) || 0)) * (Number(pointValue) || 0))
+	return cents(
+		Math.max(0, Math.floor(Number(points) || 0)) * (Number(pointValue) || 0),
+	)
 }
 
 /**
@@ -43,7 +45,13 @@ export function maxPoints(balance, pointValue, due) {
 	if (value <= 0) {
 		return 0
 	}
-	return Math.max(0, Math.min(Math.floor(Number(balance) || 0), Math.floor(cents(due) / value + 1e-9)))
+	return Math.max(
+		0,
+		Math.min(
+			Math.floor(Number(balance) || 0),
+			Math.floor(cents(due) / value + 1e-9),
+		),
+	)
 }
 
 /**
@@ -64,12 +72,15 @@ export function splitPayment(total, { pointsValue = 0, giftCards = [] } = {}) {
 		return { ...card, amount }
 	})
 	const rest = due
-	const parts = [points, ...cards.map((card) => card.amount), rest].filter((amount) => amount > 0)
+	const parts = [points, ...cards.map((card) => card.amount), rest].filter(
+		(amount) => amount > 0,
+	)
 	return {
 		giftCards: cards,
 		rest,
 		parts,
-		closes: cents(parts.reduce((sum, amount) => sum + amount, 0)) === cents(total),
+		closes:
+			cents(parts.reduce((sum, amount) => sum + amount, 0)) === cents(total),
 	}
 }
 
@@ -90,5 +101,11 @@ const TENDER_CODES = {
  */
 export function tenderTypeFor(kind, types) {
 	const codes = TENDER_CODES[kind] || []
-	return (types || []).find((type) => codes.includes(String(type.code || '').toUpperCase()) && type.isActive !== false) || null
+	return (
+		(types || []).find(
+			(type) =>
+				codes.includes(String(type.code || '').toUpperCase())
+				&& type.isActive !== false,
+		) || null
+	)
 }

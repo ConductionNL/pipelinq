@@ -13,11 +13,15 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', ...parts), 'utf8'))
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, 'src', ...parts), 'utf8'))
+}
 
 describe('table user chips draw at 28px', () => {
 	it('Tickets handler', () => {
-		const page = read('menu-layout.simple.json').pages.find((p) => p.id === 'Tickets')
+		const page = read('menu-layout.simple.json').pages.find(
+			(p) => p.id === 'Tickets',
+		)
 		const column = page.config.columns.find((c) => c.key === 'assignee')
 		expect(column.widget).toBe('avatar')
 		expect(column.widgetProps.size).toBe(28)
@@ -25,7 +29,11 @@ describe('table user chips draw at 28px', () => {
 
 	it('programmes owner', () => {
 		const text = JSON.stringify(read('manifest.d', '83-programmes.json'))
-		const owner = JSON.parse(text.match(/\{"key":"owner","label":"Owner","widget":"avatar","widgetProps":\{[^}]*\}\}/)[0])
+		const owner = JSON.parse(
+			text.match(
+				/\{"key":"owner","label":"Owner","widget":"avatar","widgetProps":\{[^}]*\}\}/,
+			)[0],
+		)
 		expect(owner.widgetProps.size).toBe(28)
 	})
 })

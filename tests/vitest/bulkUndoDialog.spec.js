@@ -20,7 +20,15 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['disabled', 'variant'],
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, 'data-variant': this.variant ?? 'default', onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{
+					disabled: this.disabled,
+					'data-variant': this.variant ?? 'default',
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	},
 }))
@@ -30,15 +38,21 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		props: ['name', 'width'],
 		emits: ['closing'],
 		render() {
-			return h('div', { 'data-name': this.name }, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', { 'data-name': this.name }, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	},
 }))
 
-const { default: BulkUndoDialog } = await import('../../src/dialogs/BulkUndoDialog.vue')
+const { default: BulkUndoDialog } =
+	await import('../../src/dialogs/BulkUndoDialog.vue')
 
 const t = (app, text) => text
-const n = (app, one, many, count) => (count === 1 ? one : many).replace('%n', String(count))
+function n(app, one, many, count) {
+	return (count === 1 ? one : many).replace('%n', String(count))
+}
 
 function mountDialog(props) {
 	return mount(BulkUndoDialog, { props, global: { mocks: { t, n } } })
@@ -46,24 +60,41 @@ function mountDialog(props) {
 
 describe('BulkUndoDialog', () => {
 	it('counts the restored and the skipped records from the nested counts', () => {
-		const wrapper = mountDialog({ reversal: { total: 12, counts: { skipped: 2 } } })
+		const wrapper = mountDialog({
+			reversal: { total: 12, counts: { skipped: 2 } },
+		})
 
 		const lines = wrapper.findAll('p').map((p) => p.text())
-		expect(lines).toEqual(['10 records get their old value back.', '2 records are skipped.'])
+		expect(lines).toEqual([
+			'10 records get their old value back.',
+			'2 records are skipped.',
+		])
 		expect(wrapper.find('[role="alert"]').exists()).toBe(false)
 	})
 
 	it('reads a flat skipped count, says nothing about skips at zero, and never goes below zero', () => {
-		expect(mountDialog({ reversal: { total: 1, skipped: 0 } }).findAll('p').map((p) => p.text()))
-			.toEqual(['1 record gets its old value back.'])
-		expect(mountDialog({ reversal: { total: 1, skipped: 3 } }).findAll('p').map((p) => p.text()))
-			.toEqual(['0 records get their old value back.', '3 records are skipped.'])
-		expect(mountDialog({ reversal: { total: 'many', counts: { skipped: 'x' } } }).findAll('p').map((p) => p.text()))
-			.toEqual(['0 records get their old value back.'])
+		expect(
+			mountDialog({ reversal: { total: 1, skipped: 0 } })
+				.findAll('p')
+				.map((p) => p.text()),
+		).toEqual(['1 record gets its old value back.'])
+		expect(
+			mountDialog({ reversal: { total: 1, skipped: 3 } })
+				.findAll('p')
+				.map((p) => p.text()),
+		).toEqual(['0 records get their old value back.', '3 records are skipped.'])
+		expect(
+			mountDialog({ reversal: { total: 'many', counts: { skipped: 'x' } } })
+				.findAll('p')
+				.map((p) => p.text()),
+		).toEqual(['0 records get their old value back.'])
 	})
 
 	it('shows the refusal and emits cancel and confirm from its buttons and from closing', async () => {
-		const wrapper = mountDialog({ reversal: { total: 3 }, error: 'The reversal expired' })
+		const wrapper = mountDialog({
+			reversal: { total: 3 },
+			error: 'The reversal expired',
+		})
 		expect(wrapper.get('[role="alert"]').text()).toBe('The reversal expired')
 
 		const [cancel, undo] = wrapper.findAll('button')
@@ -77,7 +108,9 @@ describe('BulkUndoDialog', () => {
 	})
 
 	it('holds both buttons while the commit runs', () => {
-		const buttons = mountDialog({ reversal: { total: 3 }, busy: true }).findAll('button')
+		const buttons = mountDialog({ reversal: { total: 3 }, busy: true }).findAll(
+			'button',
+		)
 
 		expect(buttons.map((b) => b.attributes('disabled'))).toEqual(['', ''])
 	})

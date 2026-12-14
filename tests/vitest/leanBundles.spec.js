@@ -35,13 +35,18 @@ describe('lean bundles', () => {
 		expect(splitChunks.chunks(chunk('main', true))).toBe(true)
 	})
 
-	it('keeps the Mail-page entry out of every shared chunk, which Mail\'s page never loads', () => {
+	it("keeps the Mail-page entry out of every shared chunk, which Mail's page never loads", () => {
 		for (const [key, group] of Object.entries(splitChunks.cacheGroups)) {
 			if (group === false) {
 				continue
 			}
 			const select = group.chunks ?? splitChunks.chunks
-			expect(typeof select === 'function' ? select(chunk('mailCreateDialog', true)) : select, key).toBe(false)
+			expect(
+				typeof select === 'function'
+					? select(chunk('mailCreateDialog', true))
+					: select,
+				key,
+			).toBe(false)
 		}
 	})
 
@@ -63,7 +68,9 @@ describe('lean bundles', () => {
 	it("marks @nextcloud/vue's index free of side effects", () => {
 		const rule = config.module.rules.find((r) => r.sideEffects === false)
 		expect(rule).toBeDefined()
-		expect(rule.test.test('/app/node_modules/@nextcloud/vue/dist/index.mjs')).toBe(true)
+		expect(
+			rule.test.test('/app/node_modules/@nextcloud/vue/dist/index.mjs'),
+		).toBe(true)
 	})
 
 	it('writes no css-loader source maps', () => {
@@ -74,7 +81,10 @@ describe('lean bundles', () => {
 			}
 			const use = Array.isArray(rule.use) ? rule.use : []
 			for (const entry of use) {
-				if (typeof entry === 'object' && /css-loader/.test(entry.loader ?? '')) {
+				if (
+					typeof entry === 'object'
+					&& /css-loader/.test(entry.loader ?? '')
+				) {
 					cssLoaders.push(entry)
 				}
 			}

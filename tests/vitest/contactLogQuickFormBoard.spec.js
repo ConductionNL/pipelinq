@@ -18,41 +18,69 @@ import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/store/modules/object.js', () => ({
-	useObjectStore: () => ({ fetchCollection: vi.fn(async () => []), saveObject: vi.fn(), deleteObject: vi.fn(), getError: vi.fn() }),
+	useObjectStore: () => ({
+		fetchCollection: vi.fn(async () => []),
+		saveObject: vi.fn(),
+		deleteObject: vi.fn(),
+		getError: vi.fn(),
+	}),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (u) => u }))
 const clockStop = vi.hoisted(() => vi.fn())
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDurationField: { name: 'CnDurationField', props: { modelValue: String, timer: Boolean, autoStart: Boolean, inputLabel: String }, methods: { stop: clockStop }, template: '<div />' },
+	CnDurationField: {
+		name: 'CnDurationField',
+		props: {
+			modelValue: String,
+			timer: Boolean,
+			autoStart: Boolean,
+			inputLabel: String,
+		},
+		methods: { stop: clockStop },
+		template: '<div />',
+	},
 	CnResourceSelect: { template: '<div />' },
 }))
-vi.mock('../../src/dialogs/ClientCreateDialog.vue', () => ({ default: { template: '<div />' } }))
-vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({ default: { template: '<div />' } }))
+vi.mock('../../src/dialogs/ClientCreateDialog.vue', () => ({
+	default: { template: '<div />' },
+}))
+vi.mock('../../src/dialogs/ContactCreateDialog.vue', () => ({
+	default: { template: '<div />' },
+}))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['variant'], template: '<button class="btn" :data-variant="variant"><slot /></button>' },
+	NcButton: {
+		props: ['variant'],
+		template: '<button class="btn" :data-variant="variant"><slot /></button>',
+	},
 	NcNoteCard: { template: '<div><slot /></div>' },
 	NcSelect: { template: '<div />' },
 	NcTextArea: {
 		props: ['label', 'modelValue', 'rows', 'resize'],
-		template: '<label class="area" :data-label="label" :data-rows="rows" :data-resize="resize"><textarea /></label>',
+		template:
+			'<label class="area" :data-label="label" :data-rows="rows" :data-resize="resize"><textarea /></label>',
 	},
 	NcTextField: {
 		props: ['label', 'helperText', 'error', 'modelValue'],
 		emits: ['blur', 'update:modelValue'],
-		template: '<label class="field" :data-label="label" :data-error="String(!!error)"><input @blur="$emit(\'blur\')" /><span class="helper">{{ helperText }}</span></label>',
+		template:
+			'<label class="field" :data-label="label" :data-error="String(!!error)"><input @blur="$emit(\'blur\')" /><span class="helper">{{ helperText }}</span></label>',
 	},
 }))
 
 globalThis.t = (_app, text) => text
 window.OC = { getCurrentUser: () => null }
-const { default: QuickLog } = await import('../../src/components/ContactmomentQuickLog.vue')
+const { default: QuickLog } =
+	await import('../../src/components/ContactmomentQuickLog.vue')
 
 /**
  * @return {Promise<object>} The mounted form.
  */
 async function mountForm() {
-	const wrapper = mount(QuickLog, { props: { inline: true }, global: { mocks: { t: globalThis.t } } })
+	const wrapper = mount(QuickLog, {
+		props: { inline: true },
+		global: { mocks: { t: globalThis.t } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -82,13 +110,23 @@ describe('the contact moment quick log', () => {
 		const onSave = vi.spyOn(wrapper.vm, 'onSave').mockResolvedValue()
 		await wrapper.vm.stopClockAndSave()
 		expect(clockStop).toHaveBeenCalled()
-		expect(clockStop.mock.invocationCallOrder[0]).toBeLessThan(onSave.mock.invocationCallOrder[0])
+		expect(clockStop.mock.invocationCallOrder[0]).toBeLessThan(
+			onSave.mock.invocationCallOrder[0],
+		)
 	})
 
 	it('lays paired fields in two columns that shrink with the card', () => {
-		const css = readFileSync(resolve(__dirname, '../../src/components/ContactmomentQuickLog.vue'), 'utf8').split('<style')[1]
-		const row = css.slice(css.indexOf('.form-row {'), css.indexOf('}', css.indexOf('.form-row {')))
-		expect(row).toMatch(/grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/)
+		const css = readFileSync(
+			resolve(__dirname, '../../src/components/ContactmomentQuickLog.vue'),
+			'utf8',
+		).split('<style')[1]
+		const row = css.slice(
+			css.indexOf('.form-row {'),
+			css.indexOf('}', css.indexOf('.form-row {')),
+		)
+		expect(row).toMatch(
+			/grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/,
+		)
 		expect(css).toMatch(/min-width: 0;/)
 	})
 
@@ -99,18 +137,25 @@ describe('the contact moment quick log', () => {
 			expect(area.exists()).toBe(true)
 			expect(area.attributes('data-rows')).toBe('3')
 			expect(area.attributes('data-resize')).toBe('vertical')
-			expect(wrapper.find(`.field[data-label="${label}"]`).exists()).toBe(false)
+			expect(wrapper.find(`.field[data-label="${label}"]`).exists()).toBe(
+				false,
+			)
 		}
 	})
 
 	it('draws Cancel outlined beside Save at the end of the card', async () => {
 		const wrapper = await mountForm()
 		const buttons = wrapper.find('.form-actions').findAll('.btn')
-		expect(buttons.map((b) => [b.text(), b.attributes('data-variant')])).toEqual([
-			['Cancel', 'secondary'],
-			['Save', 'primary'],
-		])
-		const css = readFileSync(resolve(__dirname, '../../src/components/ContactmomentQuickLog.vue'), 'utf8').split('<style')[1]
+		expect(buttons.map((b) => [b.text(), b.attributes('data-variant')])).toEqual(
+			[
+				['Cancel', 'secondary'],
+				['Save', 'primary'],
+			],
+		)
+		const css = readFileSync(
+			resolve(__dirname, '../../src/components/ContactmomentQuickLog.vue'),
+			'utf8',
+		).split('<style')[1]
 		const start = css.indexOf('\n.form-actions {')
 		const actions = css.slice(start, css.indexOf('}', start))
 		expect(actions).toMatch(/justify-content: flex-end;/)

@@ -12,7 +12,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
+	generateUrl: (path, vars = {}) =>
+		path.replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))
 
 const records = await import('../../src/services/recordTemplateAdmin.js')
@@ -25,30 +26,55 @@ const FIELDS = [
 
 describe('recordTemplateAdmin', () => {
 	it('lists the templates of one schema by name', () => {
-		const rows = records.templatesOf([
-			{ uuid: 'b', name: 'Beta', register: 'pipelinq', schema: 'thing' },
-			{ uuid: 'a', name: 'Alpha', register: 'pipelinq', schema: 'thing' },
-			{ uuid: 'c', name: 'Other', register: 'pipelinq', schema: 'other' },
-		], SOURCE)
+		const rows = records.templatesOf(
+			[
+				{ uuid: 'b', name: 'Beta', register: 'pipelinq', schema: 'thing' },
+				{ uuid: 'a', name: 'Alpha', register: 'pipelinq', schema: 'thing' },
+				{ uuid: 'c', name: 'Other', register: 'pipelinq', schema: 'other' },
+			],
+			SOURCE,
+		)
 		expect(rows.map((row) => row.name)).toEqual(['Alpha', 'Beta'])
 	})
 
 	it('checks the name, each field and that something is filled', () => {
 		expect(records.templateProblem({ name: 'X', label: 'abc' }, FIELDS)).toBe('')
-		expect(records.templateProblem({ name: '', label: 'abc' }, FIELDS)).toBe('Give the template a name of at most 255 characters.')
-		expect(records.templateProblem({ name: 'X', label: 'abcdef' }, FIELDS)).toBe('Too long.')
-		expect(records.templateProblem({ name: 'X', colour: 'green' }, FIELDS)).toBe('Not a colour.')
-		expect(records.templateProblem({ name: 'X', label: ' ', colour: '' }, FIELDS)).toBe('A template fills in at least one field.')
+		expect(records.templateProblem({ name: '', label: 'abc' }, FIELDS)).toBe(
+			'Give the template a name of at most 255 characters.',
+		)
+		expect(records.templateProblem({ name: 'X', label: 'abcdef' }, FIELDS)).toBe(
+			'Too long.',
+		)
+		expect(records.templateProblem({ name: 'X', colour: 'green' }, FIELDS)).toBe(
+			'Not a colour.',
+		)
+		expect(
+			records.templateProblem({ name: 'X', label: ' ', colour: '' }, FIELDS),
+		).toBe('A template fills in at least one field.')
 	})
 
 	it('binds the functions to one kind', () => {
 		const kind = records.templateKind(SOURCE, FIELDS)
-		expect(kind.formOf({ name: 'N', values: { colour: 'red', extra: 'x' } })).toEqual({ name: 'N', label: '', colour: 'red' })
+		expect(
+			kind.formOf({ name: 'N', values: { colour: 'red', extra: 'x' } }),
+		).toEqual({ name: 'N', label: '', colour: 'red' })
 		expect(kind.valuesOf({ label: ' ab ', colour: '' })).toEqual({ label: 'ab' })
-		expect(kind.templateProblem({ name: 'N' })).toBe('A template fills in at least one field.')
+		expect(kind.templateProblem({ name: 'N' })).toBe(
+			'A template fills in at least one field.',
+		)
 		expect(kind.templateToSave({ name: ' N ', colour: 'blue' })).toEqual({
-			name: 'N', register: 'pipelinq', schema: 'thing', isPublic: true, values: { colour: 'blue' },
+			name: 'N',
+			register: 'pipelinq',
+			schema: 'thing',
+			isPublic: true,
+			values: { colour: 'blue' },
 		})
-		expect(kind.templatesOf({ results: [{ id: 1, name: 'N', register: 'pipelinq', schema: 'thing' }] })).toHaveLength(1)
+		expect(
+			kind.templatesOf({
+				results: [
+					{ id: 1, name: 'N', register: 'pipelinq', schema: 'thing' },
+				],
+			}),
+		).toHaveLength(1)
 	})
 })

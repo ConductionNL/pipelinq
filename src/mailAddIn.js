@@ -21,10 +21,18 @@ const urls = loadState('pipelinq', 'mail-add-in', {})
 
 if (root && window.Office && typeof window.Office.onReady === 'function') {
 	window.Office.onReady(() => {
-		createPane({ root, office: window.Office, fetch: window.fetch.bind(window), urls }).start()
+		createPane({
+			root,
+			office: window.Office,
+			fetch: window.fetch.bind(window),
+			urls,
+		}).start()
 	})
 } else if (root) {
 	const message = document.createElement('p')
-	message.textContent = t('pipelinq', 'Open this page from Outlook, as the Pipelinq add-in.')
+	message.textContent = t(
+		'pipelinq',
+		'Open this page from Outlook, as the Pipelinq add-in.',
+	)
 	root.replaceChildren(message)
 }

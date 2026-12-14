@@ -14,7 +14,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const simple = JSON.parse(readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'))
+const simple = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/menu-layout.simple.json'), 'utf8'),
+)
 const page = simple.pages.find((p) => p.id === 'KccWerkplek')
 
 describe('werkplek in-call column widths (PqWorkspaceCustomer)', () => {

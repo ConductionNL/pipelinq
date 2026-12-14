@@ -9,10 +9,18 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { fieldProblem, fieldsUrl, fieldToSave, formOf, keyOf, optionsOf } from '../../src/services/clientCustomFieldAdmin.js'
+import {
+	fieldProblem,
+	fieldsUrl,
+	fieldToSave,
+	formOf,
+	keyOf,
+	optionsOf,
+} from '../../src/services/clientCustomFieldAdmin.js'
 
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
+	generateUrl: (path, vars = {}) =>
+		path.replace(/\{(\w+)\}/g, (whole, key) => vars[key] ?? whole),
 }))
 
 describe('clientCustomFieldAdmin', () => {
@@ -26,37 +34,116 @@ describe('clientCustomFieldAdmin', () => {
 	})
 
 	it('names the first problem', () => {
-		expect(fieldProblem({ label: 'Contractnummer', type: 'text', maxLength: '50', options: '' })).toBe('')
-		expect(fieldProblem({ label: 'Contractnummer', type: 'text', maxLength: '', options: '' })).toBe('')
-		expect(fieldProblem({ label: 'Niveau', type: 'choice', maxLength: '', options: 'Brons, Zilver' })).toBe('')
+		expect(
+			fieldProblem({
+				label: 'Contractnummer',
+				type: 'text',
+				maxLength: '50',
+				options: '',
+			}),
+		).toBe('')
+		expect(
+			fieldProblem({
+				label: 'Contractnummer',
+				type: 'text',
+				maxLength: '',
+				options: '',
+			}),
+		).toBe('')
+		expect(
+			fieldProblem({
+				label: 'Niveau',
+				type: 'choice',
+				maxLength: '',
+				options: 'Brons, Zilver',
+			}),
+		).toBe('')
 		expect(fieldProblem({ label: '', type: 'text' })).toContain('label')
 		expect(fieldProblem({ label: '123', type: 'text' })).toContain('label')
 		expect(fieldProblem({ label: 'A', type: 'file' })).toContain('type')
-		expect(fieldProblem({ label: 'A', type: 'text', maxLength: '0' })).toContain('1 to 1000')
-		expect(fieldProblem({ label: 'A', type: 'text', maxLength: '5.5' })).toContain('1 to 1000')
-		expect(fieldProblem({ label: 'A', type: 'choice', options: 'Een' })).toContain('2 to 50')
-		expect(fieldProblem({ label: 'A', type: 'choice', options: 'Een, een' })).toContain('only once')
-		expect(fieldProblem({ label: 'A', type: 'choice', options: `Een, ${'b'.repeat(81)}` })).toContain('80')
+		expect(fieldProblem({ label: 'A', type: 'text', maxLength: '0' })).toContain(
+			'1 to 1000',
+		)
+		expect(
+			fieldProblem({ label: 'A', type: 'text', maxLength: '5.5' }),
+		).toContain('1 to 1000')
+		expect(
+			fieldProblem({ label: 'A', type: 'choice', options: 'Een' }),
+		).toContain('2 to 50')
+		expect(
+			fieldProblem({ label: 'A', type: 'choice', options: 'Een, een' }),
+		).toContain('only once')
+		expect(
+			fieldProblem({
+				label: 'A',
+				type: 'choice',
+				options: `Een, ${'b'.repeat(81)}`,
+			}),
+		).toContain('80')
 	})
 
 	it('sends what the type needs', () => {
-		expect(fieldToSave({ label: ' Contractnummer ', type: 'text', maxLength: '50', options: 'x, y' }))
-			.toEqual({ label: 'Contractnummer', type: 'text', maxLength: 50, options: null })
-		expect(fieldToSave({ label: 'Niveau', type: 'choice', maxLength: '50', options: 'Brons, , Zilver' }))
-			.toEqual({ label: 'Niveau', type: 'choice', maxLength: null, options: ['Brons', 'Zilver'] })
+		expect(
+			fieldToSave({
+				label: ' Contractnummer ',
+				type: 'text',
+				maxLength: '50',
+				options: 'x, y',
+			}),
+		).toEqual({
+			label: 'Contractnummer',
+			type: 'text',
+			maxLength: 50,
+			options: null,
+		})
+		expect(
+			fieldToSave({
+				label: 'Niveau',
+				type: 'choice',
+				maxLength: '50',
+				options: 'Brons, , Zilver',
+			}),
+		).toEqual({
+			label: 'Niveau',
+			type: 'choice',
+			maxLength: null,
+			options: ['Brons', 'Zilver'],
+		})
 		expect(optionsOf(['a ', ' ', 'b'])).toEqual(['a', 'b'])
 	})
 
 	it('fills the form from a stored field', () => {
-		expect(formOf(null)).toEqual({ label: '', type: 'choice', maxLength: '', options: '' })
-		expect(formOf({ key: 'n', label: 'Niveau', type: 'choice', options: ['A', 'B'] }))
-			.toEqual({ label: 'Niveau', type: 'choice', maxLength: '', options: 'A, B' })
-		expect(formOf({ key: 'c', label: 'C', type: 'text', maxLength: 50 }).maxLength).toBe('50')
+		expect(formOf(null)).toEqual({
+			label: '',
+			type: 'choice',
+			maxLength: '',
+			options: '',
+		})
+		expect(
+			formOf({
+				key: 'n',
+				label: 'Niveau',
+				type: 'choice',
+				options: ['A', 'B'],
+			}),
+		).toEqual({
+			label: 'Niveau',
+			type: 'choice',
+			maxLength: '',
+			options: 'A, B',
+		})
+		expect(
+			formOf({ key: 'c', label: 'C', type: 'text', maxLength: 50 }).maxLength,
+		).toBe('50')
 	})
 
 	it('names the addresses', () => {
 		expect(fieldsUrl()).toBe('/apps/pipelinq/api/settings/client-fields')
-		expect(fieldsUrl('oudId')).toBe('/apps/pipelinq/api/settings/client-fields/oudId')
-		expect(fieldsUrl('oudId', 'usage')).toBe('/apps/pipelinq/api/settings/client-fields/oudId/usage')
+		expect(fieldsUrl('oudId')).toBe(
+			'/apps/pipelinq/api/settings/client-fields/oudId',
+		)
+		expect(fieldsUrl('oudId', 'usage')).toBe(
+			'/apps/pipelinq/api/settings/client-fields/oudId/usage',
+		)
 	})
 })

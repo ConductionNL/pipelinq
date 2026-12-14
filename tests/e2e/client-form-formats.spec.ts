@@ -21,7 +21,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -41,9 +45,13 @@ const made: string[] = []
  * @return The matching clients.
  */
 async function clientsNamed(name: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/client`, { params: { name, _limit: '50' } })
+	const response = await api.get(`${OR}/client`, {
+		params: { name, _limit: '50' },
+	})
 	expect(response.ok(), `reading clients: ${response.status()}`).toBeTruthy()
-	const results = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const results = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	return results.filter((row) => row.name === name)
 }
 
@@ -59,7 +67,9 @@ async function newClient(page: Page): Promise<Locator> {
 	await dismissSupportDialog(page)
 	await page.getByRole('button', { name: /^(Add Client|New client)$/ }).click()
 	const dialog = page.getByRole('dialog', { name: 'New client' })
-	await expect(dialog.locator('#client-board-name')).toBeVisible({ timeout: 30_000 })
+	await expect(dialog.locator('#client-board-name')).toBeVisible({
+		timeout: 30_000,
+	})
 	return dialog
 }
 
@@ -71,10 +81,21 @@ async function newClient(page: Page): Promise<Locator> {
  * @param value What to type.
  * @param error The error text the field shows when the value is refused.
  */
-async function expectRefused(dialog: Locator, field: Locator, value: string, error: string): Promise<void> {
+async function expectRefused(
+	dialog: Locator,
+	field: Locator,
+	value: string,
+	error: string,
+): Promise<void> {
 	await field.fill(value)
-	await expect(dialog.getByText(error, { exact: true }), `"${value}" is refused`).toBeVisible({ timeout: 10_000 })
-	await expect(dialog.getByTestId('client-form-save'), `Save is off while "${value}" stands`).toBeDisabled()
+	await expect(
+		dialog.getByText(error, { exact: true }),
+		`"${value}" is refused`,
+	).toBeVisible({ timeout: 10_000 })
+	await expect(
+		dialog.getByTestId('client-form-save'),
+		`Save is off while "${value}" stands`,
+	).toBeDisabled()
 }
 
 /**
@@ -85,10 +106,21 @@ async function expectRefused(dialog: Locator, field: Locator, value: string, err
  * @param value What to type.
  * @param error The error text the field would show.
  */
-async function expectAccepted(dialog: Locator, field: Locator, value: string, error: string): Promise<void> {
+async function expectAccepted(
+	dialog: Locator,
+	field: Locator,
+	value: string,
+	error: string,
+): Promise<void> {
 	await field.fill(value)
-	await expect(dialog.getByText(error, { exact: true }), `"${value}" is accepted`).toHaveCount(0, { timeout: 10_000 })
-	await expect(dialog.getByTestId('client-form-save'), `Save is on with "${value}"`).toBeEnabled()
+	await expect(
+		dialog.getByText(error, { exact: true }),
+		`"${value}" is accepted`,
+	).toHaveCount(0, { timeout: 10_000 })
+	await expect(
+		dialog.getByTestId('client-form-save'),
+		`Save is on with "${value}"`,
+	).toBeEnabled()
 }
 
 test.describe('the New client dialog checks formats and the type', () => {
@@ -98,7 +130,10 @@ test.describe('the New client dialog checks formats and the type', () => {
 		api = await request.newContext({
 			baseURL: BASE_URL,
 			httpCredentials: ADMIN,
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 	})
 
@@ -109,22 +144,38 @@ test.describe('the New client dialog checks formats and the type', () => {
 		await api.dispose()
 	})
 
-	test('an e-mail address that is not one is refused, a real one is taken', async ({ page }) => {
+	test('an e-mail address that is not one is refused, a real one is taken', async ({
+		page,
+	}) => {
 		const dialog = await newClient(page)
-		await dialog.getByRole('radio', { name: 'Organisation', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Organisation', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(`${RUN} Email check`)
 		const email = dialog.locator('#client-board-email')
 
 		await expectRefused(dialog, email, 'not-an-email', 'Invalid email format')
-		await expectAccepted(dialog, email, 'info@gemeente-utrecht.nl', 'Invalid email format')
+		await expectAccepted(
+			dialog,
+			email,
+			'info@gemeente-utrecht.nl',
+			'Invalid email format',
+		)
 		await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 15_000 })
-		expect(await clientsNamed(`${RUN} Email check`), 'cancel saved nothing').toHaveLength(0)
+		expect(
+			await clientsNamed(`${RUN} Email check`),
+			'cancel saved nothing',
+		).toHaveLength(0)
 	})
 
-	test('international and Dutch telephone formats are taken, letters and two digits are refused', async ({ page }) => {
+	test('international and Dutch telephone formats are taken, letters and two digits are refused', async ({
+		page,
+	}) => {
 		const dialog = await newClient(page)
-		await dialog.getByRole('radio', { name: 'Organisation', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Organisation', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(`${RUN} Phone check`)
 		const phone = dialog.locator('#client-board-phone')
 
@@ -136,22 +187,36 @@ test.describe('the New client dialog checks formats and the type', () => {
 		}
 	})
 
-	test('a website that is not a URL is refused, http and https addresses are taken', async ({ page }) => {
+	test('a website that is not a URL is refused, http and https addresses are taken', async ({
+		page,
+	}) => {
 		const dialog = await newClient(page)
-		await dialog.getByRole('radio', { name: 'Organisation', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Organisation', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(`${RUN} Website check`)
 		const website = dialog.locator('#client-board-website')
 
 		await expectRefused(dialog, website, 'not a url', 'Invalid URL format')
-		await expectAccepted(dialog, website, 'https://www.utrecht.nl', 'Invalid URL format')
+		await expectAccepted(
+			dialog,
+			website,
+			'https://www.utrecht.nl',
+			'Invalid URL format',
+		)
 		await expectAccepted(dialog, website, 'http://acme.nl', 'Invalid URL format')
 	})
 
-	test('a client with a name but no type cannot be saved until a type is chosen', async ({ page }) => {
+	test('a client with a name but no type cannot be saved until a type is chosen', async ({
+		page,
+	}) => {
 		const name = `${RUN} Jan de Vries`
 		const dialog = await newClient(page)
 		const person = dialog.getByRole('radio', { name: 'Person', exact: true })
-		const organisation = dialog.getByRole('radio', { name: 'Organisation', exact: true })
+		const organisation = dialog.getByRole('radio', {
+			name: 'Organisation',
+			exact: true,
+		})
 		await expect(person).not.toBeChecked()
 		await expect(organisation).not.toBeChecked()
 		await dialog.locator('#client-board-name').fill(name)
@@ -160,7 +225,9 @@ test.describe('the New client dialog checks formats and the type', () => {
 		// person and organisation.
 		const save = dialog.getByTestId('client-form-save')
 		await expect(save).toBeDisabled()
-		await expect(dialog.getByRole('group', { name: 'Type' }).getByRole('radio')).toHaveCount(2)
+		await expect(
+			dialog.getByRole('group', { name: 'Type' }).getByRole('radio'),
+		).toHaveCount(2)
 		expect(await clientsNamed(name), 'nothing was saved').toHaveLength(0)
 
 		await person.check({ force: true })
@@ -169,25 +236,35 @@ test.describe('the New client dialog checks formats and the type', () => {
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 		const [client] = await clientsNamed(name)
 		expect(client, 'saved once a type was chosen').toBeTruthy()
-		made.push(String(client.id ?? (client['@self'] as Record<string, unknown>)?.id))
+		made.push(
+			String(client.id ?? (client['@self'] as Record<string, unknown>)?.id),
+		)
 		expect(client.type).toBe('person')
 	})
 
-	test('an organisation saved with every field filled in keeps them all, its KvK number included', async ({ page }) => {
+	test('an organisation saved with every field filled in keeps them all, its KvK number included', async ({
+		page,
+	}) => {
 		const name = `${RUN} Gemeente Utrecht`
 		const dialog = await newClient(page)
-		await dialog.getByRole('radio', { name: 'Organisation', exact: true }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'Organisation', exact: true })
+			.check({ force: true })
 		await dialog.locator('#client-board-name').fill(name)
 		await dialog.locator('#client-board-email').fill('info@utrecht.nl')
 		await dialog.locator('#client-board-phone').fill('+31 30 286 0000')
-		await dialog.locator('#client-board-address').fill('Stadsplateau 1, 3521 AZ Utrecht')
+		await dialog
+			.locator('#client-board-address')
+			.fill('Stadsplateau 1, 3521 AZ Utrecht')
 		await dialog.locator('#client-board-website').fill('https://www.utrecht.nl')
 		await dialog.getByTestId('client-form-save').click()
 		await expect(dialog).toBeHidden({ timeout: 20_000 })
 
 		const [client] = await clientsNamed(name)
 		expect(client, 'the client was created').toBeTruthy()
-		const id = String(client.id ?? (client['@self'] as Record<string, unknown>)?.id)
+		const id = String(
+			client.id ?? (client['@self'] as Record<string, unknown>)?.id,
+		)
 		made.push(id)
 		expect(client.type).toBe('organization')
 		expect(client.email).toBe('info@utrecht.nl')
@@ -197,16 +274,30 @@ test.describe('the New client dialog checks formats and the type', () => {
 
 		// The KvK number is set on the client's Edit dialog and kept.
 		await gotoAppRoute(page, `/clients/${id}`)
-		await page.locator('#content-vue').getByRole('button', { name: 'Edit', exact: true }).first().click()
+		await page
+			.locator('#content-vue')
+			.getByRole('button', { name: 'Edit', exact: true })
+			.first()
+			.click()
 		const edit = page.getByRole('dialog', { name: 'Edit' })
 		const kvk = edit.getByRole('textbox', { name: /^KvK number/ })
 		await expect(kvk).toBeVisible({ timeout: 30_000 })
 		await kvk.fill('12345678')
 		await edit.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(edit).toHaveCount(0, { timeout: 30_000 })
-		await expect.poll(async () => (await (await api.get(`${OR}/client/${id}`)).json()).kvkNumber, { timeout: 15_000 }).toBe('12345678')
+		await expect
+			.poll(
+				async () =>
+					(await (await api.get(`${OR}/client/${id}`)).json()).kvkNumber,
+				{ timeout: 15_000 },
+			)
+			.toBe('12345678')
 		const saved = await (await api.get(`${OR}/client/${id}`)).json()
-		expect(saved.email, 'the edit kept the e-mail address').toBe('info@utrecht.nl')
-		expect(saved.website, 'the edit kept the website').toBe('https://www.utrecht.nl')
+		expect(saved.email, 'the edit kept the e-mail address').toBe(
+			'info@utrecht.nl',
+		)
+		expect(saved.website, 'the edit kept the website').toBe(
+			'https://www.utrecht.nl',
+		)
 	})
 })

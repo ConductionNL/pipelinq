@@ -13,7 +13,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (path) => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+function read(path) {
+	return JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+}
 const manifest = read('src/manifest.json')
 
 /**
@@ -50,17 +52,23 @@ describe('capability row work-saved-view', () => {
 		expect(row.built.owner).toBe('ConductionNL/pipelinq')
 		expect(row.built.spec).toBe('openspec/specs/my-work')
 		expect(row.built.change).toBeUndefined()
-		expect(row.built.requirement.some((r) => r.includes('REQ-MW-150'))).toBe(true)
+		expect(row.built.requirement.some((r) => r.includes('REQ-MW-150'))).toBe(
+			true,
+		)
 		expect(row.built.plan).toBeUndefined()
 	})
 
 	it('names pages that still save and share views', () => {
-		const tickets = manifest.pages.find((p) => p.id === 'Tickets' && p.route === '/tickets')
+		const tickets = manifest.pages.find(
+			(p) => p.id === 'Tickets' && p.route === '/tickets',
+		)
 		expect(tickets.config.allowSavedViews).toBe(true)
 		expect(tickets.config.savedViewShare).toBe(true)
 
 		const myWork = manifest.pages.find((p) => p.id === 'MyWork')
-		const savedViews = myWork.config.widgets.find((w) => w.id === 'my-saved-views')
+		const savedViews = myWork.config.widgets.find(
+			(w) => w.id === 'my-saved-views',
+		)
 		expect(savedViews.type).toBe('saved-views')
 
 		expect(row.built.evidence).toContain('allowSavedViews')

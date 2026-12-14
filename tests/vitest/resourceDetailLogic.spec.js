@@ -14,13 +14,22 @@ import axios from '@nextcloud/axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 const stub = (name) => ({ default: { name, render: () => null } })
 const toasts = []
-vi.mock('@conduction/nextcloud-vue', async (orig) => ({ ...(await orig()), useObjectSubscription: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', async (orig) => ({
+	...(await orig()),
+	useObjectSubscription: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: (m) => toasts.push(['error', m]),
 	showSuccess: (m) => toasts.push(['success', m]),
@@ -32,9 +41,11 @@ vi.mock('../../src/dialogs/DeleteResourceDialog.vue', () => stub('D'))
 vi.mock('../../src/views/bookings/ResourceForm.vue', () => stub('E'))
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => ({}) }))
 
-const { default: ResourceDetail } = await import('../../src/views/bookings/ResourceDetail.vue')
+const { default: ResourceDetail } =
+	await import('../../src/views/bookings/ResourceDetail.vue')
 
-globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+globalThis.t = (app, text, vars = {}) =>
+	text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
 
 /**
  * A resource page context over a store double.
@@ -58,9 +69,17 @@ function page(props, resource = {}) {
 	}
 	const dialog = { setValidationErrors: vi.fn(), setResult: vi.fn() }
 	const router = { push: vi.fn() }
-	const ctx = { ...ResourceDetail.data(), ...props, $refs: { editDialog: dialog }, $router: router }
+	const ctx = {
+		...ResourceDetail.data(),
+		...props,
+		$refs: { editDialog: dialog },
+		$router: router,
+	}
 	for (const [name, def] of Object.entries(ResourceDetail.computed)) {
-		Object.defineProperty(ctx, name, { get: name === 'objectStore' ? () => store : () => def.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: name === 'objectStore' ? () => store : () => def.call(ctx),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(ResourceDetail.methods)) {
 		ctx[name] = fn.bind(ctx)
@@ -79,10 +98,29 @@ afterEach(() => {
 
 describe('labels', () => {
 	it('names the type, status and skills of a resource, with a dash when unknown', () => {
-		const { ctx } = page({ id: 'r1' }, { type: 'room', status: 'archived', skills: ['A', 'B'], workingHours: 'x', vacations: [{ startDate: '2026-01-01' }] })
-		expect([ctx.typeLabel, ctx.statusLabel, ctx.skillsLabel, ctx.workingHours, ctx.vacations]).toEqual(['Room', 'Archived', 'A, B', [], [{ startDate: '2026-01-01' }]])
+		const { ctx } = page(
+			{ id: 'r1' },
+			{
+				type: 'room',
+				status: 'archived',
+				skills: ['A', 'B'],
+				workingHours: 'x',
+				vacations: [{ startDate: '2026-01-01' }],
+			},
+		)
+		expect([
+			ctx.typeLabel,
+			ctx.statusLabel,
+			ctx.skillsLabel,
+			ctx.workingHours,
+			ctx.vacations,
+		]).toEqual(['Room', 'Archived', 'A, B', [], [{ startDate: '2026-01-01' }]])
 		const odd = page({ id: 'r2' }, { type: 'drone', status: 'paused' }).ctx
-		expect([odd.typeLabel, odd.statusLabel, odd.skillsLabel]).toEqual(['drone', 'paused', '-'])
+		expect([odd.typeLabel, odd.statusLabel, odd.skillsLabel]).toEqual([
+			'drone',
+			'paused',
+			'-',
+		])
 		const none = page({ id: 'r3' }, {}).ctx
 		expect([none.typeLabel, none.statusLabel]).toEqual(['-', '-'])
 	})
@@ -100,8 +138,15 @@ describe('labels', () => {
 		expect(ctx.headerMeta).toBe('Advisor')
 		ctx.staffLine = { function: 'Advisor', department: 'Permits' }
 		expect(ctx.headerMeta).toBe('Advisor · Permits')
-		expect(ctx.sideColumn).toEqual([{ id: 'resource-week', type: 'custom', title: 'This week' }])
-		expect(ctx.sidebarProps).toEqual({ title: 'Resource', register: 'r', schema: 's', hiddenTabs: ['tasks'] })
+		expect(ctx.sideColumn).toEqual([
+			{ id: 'resource-week', type: 'custom', title: 'This week' },
+		])
+		expect(ctx.sidebarProps).toEqual({
+			title: 'Resource',
+			register: 'r',
+			schema: 's',
+			hiddenTabs: ['tasks'],
+		})
 		expect(ctx.typePill.labels.staff).toBe('Staff')
 		expect(ctx.statusPill.colorMap.active).toBe('success')
 		expect(ctx.loading).toBe(false)
@@ -110,7 +155,10 @@ describe('labels', () => {
 	it('describes the load of the week, with or without bookable time', () => {
 		const { ctx } = page({ id: 'r1' }, { workingHours: [] })
 		expect(ctx.weekCaption).toBe('bookings, no bookable time this week')
-		Object.defineProperty(ctx, 'weekLoad', { get: () => ({ percent: 40 }), configurable: true })
+		Object.defineProperty(ctx, 'weekLoad', {
+			get: () => ({ percent: 40 }),
+			configurable: true,
+		})
 		expect(ctx.weekCaption).toBe('bookings, 40% of the bookable time')
 	})
 
@@ -118,8 +166,18 @@ describe('labels', () => {
 		const { ctx } = page({ id: 'r1' })
 		expect([ctx.dayLabel('MONDAY'), ctx.dayLabel('')]).toEqual(['Monday', '-'])
 		expect([ctx.shortDate(''), ctx.shortDate('nope')]).toEqual(['-', 'nope'])
-		expect(ctx.shortDate('2026-03-04')).toBe(new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date('2026-03-04')))
-		expect(Object.values(ctx.editFieldOverrides).every((o) => o.description === '' && o.descriptionLong === '')).toBe(true)
+		expect(ctx.shortDate('2026-03-04')).toBe(
+			new Intl.DateTimeFormat(undefined, {
+				day: 'numeric',
+				month: 'short',
+				year: 'numeric',
+			}).format(new Date('2026-03-04')),
+		)
+		expect(
+			Object.values(ctx.editFieldOverrides).every(
+				(o) => o.description === '' && o.descriptionLong === '',
+			),
+		).toBe(true)
 		expect(ctx.editFieldOverrides.workingHours.widget).toBe('json')
 	})
 })
@@ -129,7 +187,9 @@ describe('loading', () => {
 		axios.get.mockResolvedValueOnce({ data: { function: 'Advisor' } })
 		const { ctx } = page({ id: 'r1' }, { userId: 'ann' })
 		await ctx.fetchStaffLine()
-		expect(axios.get.mock.calls[0][0]).toContain('/apps/pipelinq/api/staff/ann/profile')
+		expect(axios.get.mock.calls[0][0]).toContain(
+			'/apps/pipelinq/api/staff/ann/profile',
+		)
 		expect(ctx.staffLine).toEqual({ function: 'Advisor', department: '' })
 		axios.get.mockRejectedValueOnce(new Error('x'))
 		await ctx.fetchStaffLine()
@@ -138,11 +198,15 @@ describe('loading', () => {
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 
-	it('reads this week\'s figures from the server in one request, none when the read fails', async () => {
+	it("reads this week's figures from the server in one request, none when the read fails", async () => {
 		const { ctx, store } = page({ id: 'r1' })
-		axios.get.mockResolvedValueOnce({ data: { bookingsThisWeek: 22, bookedShare: 74 } })
+		axios.get.mockResolvedValueOnce({
+			data: { bookingsThisWeek: 22, bookedShare: 74 },
+		})
 		await ctx.fetchWeekFigures()
-		expect(axios.get.mock.calls[0][0]).toContain('/apps/pipelinq/api/appointment-resources/r1/figures')
+		expect(axios.get.mock.calls[0][0]).toContain(
+			'/apps/pipelinq/api/appointment-resources/r1/figures',
+		)
 		expect(store.fetchCollection).not.toHaveBeenCalled()
 		expect(ctx.weekLoad).toEqual({ count: 22, percent: 74 })
 		axios.get.mockResolvedValueOnce({ data: 'x' })
@@ -158,7 +222,10 @@ describe('editing', () => {
 	it('opens the edit form only when its schema loads', async () => {
 		const { ctx, store } = page({ id: 'r1' })
 		await ctx.openEditDialog()
-		expect([ctx.showEditDialog, toasts]).toEqual([false, [['error', 'Could not load the resource form.']]])
+		expect([ctx.showEditDialog, toasts]).toEqual([
+			false,
+			[['error', 'Could not load the resource form.']],
+		])
 		store.getSchema.mockReturnValue({ properties: {} })
 		await ctx.openEditDialog()
 		expect(ctx.showEditDialog).toBe(true)
@@ -166,7 +233,10 @@ describe('editing', () => {
 
 	it('refuses opening hours or vacations that run backwards', async () => {
 		const { ctx, store, dialog } = page({ id: 'r1' })
-		await ctx.onEditConfirm({ workingHours: [{ openTime: '17:00', closeTime: '09:00' }], vacations: [{ startDate: '2026-02-02', endDate: '2026-02-01' }] })
+		await ctx.onEditConfirm({
+			workingHours: [{ openTime: '17:00', closeTime: '09:00' }],
+			vacations: [{ startDate: '2026-02-02', endDate: '2026-02-01' }],
+		})
 		expect(dialog.setValidationErrors).toHaveBeenCalledWith({
 			workingHours: 'Open time must be before close time.',
 			vacations: 'Vacation start date must be on or before the end date.',
@@ -177,11 +247,20 @@ describe('editing', () => {
 	it('saves only the known fields of each row and reloads', async () => {
 		const { ctx, store, dialog } = page({ id: 'r1' })
 		store.saveObject.mockResolvedValueOnce({ id: 'r1' })
-		await ctx.onEditConfirm({ name: 'Room 1', workingHours: [{ day: 'monday', openTime: '09:00', closeTime: '17:00', extra: 1 }], vacations: [{ startDate: '2026-02-01', endDate: '2026-02-02' }] })
+		await ctx.onEditConfirm({
+			name: 'Room 1',
+			workingHours: [
+				{ day: 'monday', openTime: '09:00', closeTime: '17:00', extra: 1 },
+			],
+			vacations: [{ startDate: '2026-02-01', endDate: '2026-02-02' }],
+		})
 		expect(store.saveObject).toHaveBeenCalledWith('appointmentResource', {
-			name: 'Room 1', id: 'r1',
+			name: 'Room 1',
+			id: 'r1',
 			workingHours: [{ day: 'monday', openTime: '09:00', closeTime: '17:00' }],
-			vacations: [{ startDate: '2026-02-01', endDate: '2026-02-02', label: '' }],
+			vacations: [
+				{ startDate: '2026-02-01', endDate: '2026-02-02', label: '' },
+			],
 		})
 		expect(dialog.setResult).toHaveBeenCalledWith({ success: true })
 		expect(store.fetchObject).toHaveBeenCalledWith('appointmentResource', 'r1')
@@ -194,7 +273,10 @@ describe('editing', () => {
 		await ctx.onEditConfirm({})
 		store.saveObject.mockResolvedValueOnce(null)
 		await ctx.onEditConfirm({})
-		expect(dialog.setResult.mock.calls).toEqual([[{ error: 'Name taken' }], [{ error: 'Failed to save resource.' }]])
+		expect(dialog.setResult.mock.calls).toEqual([
+			[{ error: 'Name taken' }],
+			[{ error: 'Failed to save resource.' }],
+		])
 	})
 })
 
@@ -203,10 +285,16 @@ describe('new resource and delete', () => {
 		const { ctx, store, router } = page({ id: 'new' })
 		store.saveObject.mockResolvedValueOnce({ id: 'r9' })
 		await ctx.onFormSave({ name: 'Room' })
-		expect(router.push).toHaveBeenCalledWith({ name: 'ResourceDetail', params: { id: 'r9' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'ResourceDetail',
+			params: { id: 'r9' },
+		})
 		store.saveObject.mockResolvedValueOnce(null)
 		await ctx.onFormSave({})
-		expect(toasts).toEqual([['success', 'Resource saved.'], ['error', 'Failed to save resource.']])
+		expect(toasts).toEqual([
+			['success', 'Resource saved.'],
+			['error', 'Failed to save resource.'],
+		])
 		ctx.onFormCancel()
 		expect(router.push).toHaveBeenLastCalledWith({ name: 'Resources' })
 	})
@@ -217,7 +305,10 @@ describe('new resource and delete', () => {
 		expect(ctx.showDelete).toBe(true)
 		store.deleteObject.mockResolvedValueOnce(true)
 		await ctx.confirmDelete()
-		expect([ctx.showDelete, router.push.mock.calls[0][0]]).toEqual([false, { name: 'Resources' }])
+		expect([ctx.showDelete, router.push.mock.calls[0][0]]).toEqual([
+			false,
+			{ name: 'Resources' },
+		])
 		store.deleteObject.mockResolvedValueOnce(false)
 		store.getError.mockReturnValueOnce({ message: 'Has bookings' })
 		await ctx.confirmDelete()

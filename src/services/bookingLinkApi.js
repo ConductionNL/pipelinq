@@ -75,5 +75,10 @@ export async function fetchBookedThroughLink() {
  * @return {string} The mailto: address.
  */
 export function mailtoFor(pageUrl, subject, body) {
-	return 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body + '\n\n' + pageUrl)
+	return (
+		'mailto:?subject='
+		+ encodeURIComponent(subject)
+		+ '&body='
+		+ encodeURIComponent(body + '\n\n' + pageUrl)
+	)
 }

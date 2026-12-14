@@ -31,11 +31,26 @@ describe('unreachable POS, product and booking code', () => {
 	})
 
 	it('has no refund edit page', () => {
-		const manifest = JSON.parse(readFileSync(resolve(root, 'src/manifest.json'), 'utf8'))
-		expect(manifest.pages.some((page) => page.id === 'PosRefundEdit' || page.route === '/pos/refunds/:id/edit')).toBe(false)
+		const manifest = JSON.parse(
+			readFileSync(resolve(root, 'src/manifest.json'), 'utf8'),
+		)
+		expect(
+			manifest.pages.some(
+				(page) =>
+					page.id === 'PosRefundEdit'
+					|| page.route === '/pos/refunds/:id/edit',
+			),
+		).toBe(false)
 	})
 
 	it('specifies the walk-in page again', () => {
-		expect(existsSync(resolve(root, 'openspec/changes/archive/2026-11-24-walk-in-queue-page/specs/appointment-booking/spec.md'))).toBe(true)
+		expect(
+			existsSync(
+				resolve(
+					root,
+					'openspec/changes/archive/2026-11-24-walk-in-queue-page/specs/appointment-booking/spec.md',
+				),
+			),
+		).toBe(true)
 	})
 })

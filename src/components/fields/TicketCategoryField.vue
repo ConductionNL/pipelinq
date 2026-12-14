@@ -4,7 +4,10 @@
 -->
 <script>
 import optionListWidgetMixin from '../../mixins/optionListWidgetMixin.js'
-import { categoryOptions, fetchTicketCategories } from '../../services/ticketCategories.js'
+import {
+	categoryOptions,
+	fetchTicketCategories,
+} from '../../services/ticketCategories.js'
 
 /**
  * A ticket's category on the edit form, picked from the tenant's ticket

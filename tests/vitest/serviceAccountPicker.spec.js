@@ -126,7 +126,9 @@ describe('ServiceAccountPicker', () => {
 		await flushPromises()
 
 		const select = wrapper.get('[data-stub="NcSelect"]')
-		expect(select.attributes('data-label')).toBe('SMS and WhatsApp service account')
+		expect(select.attributes('data-label')).toBe(
+			'SMS and WhatsApp service account',
+		)
 		expect(select.attributes('data-value')).toBe('pipelinq-berichten')
 		expect(select.attributes('data-options')).toBe('sms-bot,pipelinq-berichten')
 		expect(wrapper.find('legend').exists()).toBe(false)
@@ -140,7 +142,9 @@ describe('ServiceAccountPicker', () => {
 		const wrapper = picker()
 		await flushPromises()
 
-		expect(wrapper.find('.note-success').text()).toBe('Now saved as pipelinq-berichten.')
+		expect(wrapper.find('.note-success').text()).toBe(
+			'Now saved as pipelinq-berichten.',
+		)
 		expect(wrapper.find('.note-warning').exists()).toBe(false)
 	})
 
@@ -186,26 +190,34 @@ describe('ServiceAccountPicker', () => {
 
 	it('warns about a usable account when its caller says so', async () => {
 		axiosMock.get.mockResolvedValue({
-			data: { userId: 'form-bot', usable: true, reason: null, addressBook: false },
+			data: {
+				userId: 'form-bot',
+				usable: true,
+				reason: null,
+				addressBook: false,
+			},
 		})
 
 		const wrapper = mount(ServiceAccountPicker, {
 			props: {
 				...picker().props(),
 				usableWarning: (account) =>
-					account.addressBook === false ? account.userId + ' has no addressbook.' : '',
+					account.addressBook === false
+						? account.userId + ' has no addressbook.'
+						: '',
 			},
 		})
 		await flushPromises()
 
-		expect(wrapper.find('.note-warning').text()).toBe('form-bot has no addressbook.')
+		expect(wrapper.find('.note-warning').text()).toBe(
+			'form-bot has no addressbook.',
+		)
 		expect(wrapper.find('.note-success').exists()).toBe(false)
 	})
 
 	it('names a background account without an addressbook', async () => {
-		const { default: BackgroundServiceAccountSettings } = await import(
-			'../../src/views/settings/BackgroundServiceAccountSettings.vue'
-		)
+		const { default: BackgroundServiceAccountSettings } =
+			await import('../../src/views/settings/BackgroundServiceAccountSettings.vue')
 		const warning = BackgroundServiceAccountSettings.methods.addressBookWarning
 
 		expect(warning({ userId: 'form-bot', addressBook: false })).toBe(

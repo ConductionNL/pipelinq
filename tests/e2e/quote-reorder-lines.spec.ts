@@ -21,7 +21,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -42,7 +46,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -52,9 +58,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -80,9 +92,13 @@ async function createLead(title: string): Promise<string> {
  * @return The lines.
  */
 async function linesOf(quoteId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/salesQuoteLine`, { params: { quote: quoteId, _limit: '20' } })
+	const response = await api.get(`${OR}/salesQuoteLine`, {
+		params: { quote: quoteId, _limit: '20' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'salesQuoteLine', id: idOf(row) })
@@ -103,10 +119,11 @@ async function openLines(page: Page, quoteId: string): Promise<Locator> {
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
 	const main = page.locator('main')
-	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({ timeout: 60_000 })
+	await expect(main.getByRole('heading', { name: 'Lines' })).toBeVisible({
+		timeout: 60_000,
+	})
 	return main
 }
-
 
 /**
  * The line names in the order the page shows them.
@@ -117,7 +134,9 @@ async function openLines(page: Page, quoteId: string): Promise<Locator> {
 async function shownOrder(main: Locator): Promise<string[]> {
 	const rows = main.locator('[data-testid="cn-object-row"]')
 	const texts = await rows.allInnerTexts()
-	return texts.map((text) => (text.match(/Regel [A-D]/) ?? [''])[0]).filter((name) => name !== '')
+	return texts
+		.map((text) => (text.match(/Regel [A-D]/) ?? [''])[0])
+		.filter((name) => name !== '')
 }
 
 /**
@@ -132,14 +151,26 @@ async function quoteWithFourLines(title: string): Promise<string> {
 	let order = 0
 	for (const name of ['Regel A', 'Regel B', 'Regel C', 'Regel D']) {
 		order++
-		await create('salesQuoteLine', { quote: quoteId, kind: 'own', name, description: `${name} ${RUN}`, quantity: 1, unitPrice: 10 * order, sortOrder: order })
+		await create('salesQuoteLine', {
+			quote: quoteId,
+			kind: 'own',
+			name,
+			description: `${name} ${RUN}`,
+			quantity: 1,
+			unitPrice: 10 * order,
+			sortOrder: order,
+		})
 	}
 	return quoteId
 }
 
 test.describe('reordering the lines of a quote', () => {
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -149,39 +180,62 @@ test.describe('reordering the lines of a quote', () => {
 		await api.dispose()
 	})
 
-	test('dragging line 3 onto line 1 puts it first and renumbers the stored order', async ({ page }) => {
+	test('dragging line 3 onto line 1 puts it first and renumbers the stored order', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
 		const quoteId = await quoteWithFourLines(`E2E reorder ${RUN}`)
 		const main = await openLines(page, quoteId)
-		await expect.poll(() => shownOrder(main), { timeout: 30_000 }).toEqual(['Regel A', 'Regel B', 'Regel C', 'Regel D'])
+		await expect
+			.poll(() => shownOrder(main), { timeout: 30_000 })
+			.toEqual(['Regel A', 'Regel B', 'Regel C', 'Regel D'])
 
 		const rows = main.locator('[data-testid="cn-object-row"]')
 		await expect(rows.nth(2).getByTestId('cn-row-reorder-handle')).toBeVisible()
 		await rows.nth(2).dragTo(rows.nth(0))
 
 		// The page shows the new order at once, and keeps it after a reload.
-		await expect.poll(() => shownOrder(main), { timeout: 30_000 }).toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
+		await expect
+			.poll(() => shownOrder(main), { timeout: 30_000 })
+			.toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
 		// Every line it moved past is renumbered: four distinct places, C first.
-		await expect.poll(async () => {
-			const lines = await linesOf(quoteId)
-			const orders = lines.map((line) => Number(line.sortOrder))
-			if (new Set(orders).size !== lines.length) {
-				return ['not renumbered yet', ...orders.map(String)]
-			}
-			return lines.sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder)).map((line) => line.name)
-		}, { timeout: 30_000 }).toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
+		await expect
+			.poll(
+				async () => {
+					const lines = await linesOf(quoteId)
+					const orders = lines.map((line) => Number(line.sortOrder))
+					if (new Set(orders).size !== lines.length) {
+						return ['not renumbered yet', ...orders.map(String)]
+					}
+					return lines
+						.sort((a, b) => Number(a.sortOrder) - Number(b.sortOrder))
+						.map((line) => line.name)
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
 
 		const reopened = await openLines(page, quoteId)
-		await expect.poll(() => shownOrder(reopened), { timeout: 30_000 }).toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
+		await expect
+			.poll(() => shownOrder(reopened), { timeout: 30_000 })
+			.toEqual(['Regel C', 'Regel A', 'Regel B', 'Regel D'])
 	})
 
 	test('the lines of a sent quote cannot be dragged', async ({ page }) => {
 		test.setTimeout(180_000)
 		const quoteId = await quoteWithFourLines(`E2E reorder sent ${RUN}`)
-		const sent = await api.post(`/index.php/apps/openregister/api/objects/${quoteId}/transition`, { data: { action: 'send' } })
-		expect(sent.ok(), `sending the quote: ${sent.status()} ${(await sent.text()).slice(0, 200)}`).toBeTruthy()
+		const sent = await api.post(
+			`/index.php/apps/openregister/api/objects/${quoteId}/transition`,
+			{ data: { action: 'send' } },
+		)
+		expect(
+			sent.ok(),
+			`sending the quote: ${sent.status()} ${(await sent.text()).slice(0, 200)}`,
+		).toBeTruthy()
 		const main = await openLines(page, quoteId)
-		await expect.poll(() => shownOrder(main), { timeout: 30_000 }).toEqual(['Regel A', 'Regel B', 'Regel C', 'Regel D'])
+		await expect
+			.poll(() => shownOrder(main), { timeout: 30_000 })
+			.toEqual(['Regel A', 'Regel B', 'Regel C', 'Regel D'])
 		await expect(main.getByTestId('cn-row-reorder-handle')).toHaveCount(0)
 	})
 })

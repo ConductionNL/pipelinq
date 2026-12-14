@@ -43,7 +43,8 @@ const made: string[] = []
  * @return The new ticket's id.
  */
 async function ticket(page: Page, data: Record<string, unknown>): Promise<string> {
-	const token = (await (await page.request.get('/index.php/csrftoken')).json()).token
+	const token = (await (await page.request.get('/index.php/csrftoken')).json())
+		.token
 	const res = await page.request.post(TICKETS, {
 		headers: { requesttoken: token, 'Content-Type': 'application/json' },
 		data,
@@ -69,7 +70,8 @@ async function listedWhile(
 ): Promise<Record<string, any>[]> {
 	// The list read, not the one-row `_facets` read the page sends beside it.
 	const listed = page.waitForResponse(
-		(res) => /\/objects\/pipelinq\/ticket\?/.test(res.url())
+		(res) =>
+			/\/objects\/pipelinq\/ticket\?/.test(res.url())
 			&& res.url().includes('_page=')
 			&& !res.url().includes('_facets=')
 			&& res.request().method() === 'GET',
@@ -117,9 +119,12 @@ async function searchQueue(page: Page, term: string): Promise<void> {
 
 test.afterAll(async ({ browser }) => {
 	const page = await browser.newPage()
-	const token = (await (await page.request.get('/index.php/csrftoken')).json()).token
+	const token = (await (await page.request.get('/index.php/csrftoken')).json())
+		.token
 	for (const id of made) {
-		await page.request.delete(`${TICKETS}/${id}`, { headers: { requesttoken: token } })
+		await page.request.delete(`${TICKETS}/${id}`, {
+			headers: { requesttoken: token },
+		})
 	}
 	await page.close()
 })
@@ -144,7 +149,11 @@ test('Queue: shows the unassigned open tickets and no assigned one', async ({
 	page,
 }) => {
 	await openApp(page)
-	const open = await ticket(page, { title: `${MARK}-open`, ticketType: 'request', status: 'new' })
+	const open = await ticket(page, {
+		title: `${MARK}-open`,
+		ticketType: 'request',
+		status: 'new',
+	})
 	// A new ticket always starts in `new` (the ticket lifecycle refuses any
 	// other first status), so the one that must stay out is the assigned one.
 	const assigned = await ticket(page, {
@@ -156,7 +165,10 @@ test('Queue: shows the unassigned open tickets and no assigned one', async ({
 
 	// Every ticket the queue reads when it opens is unassigned and open.
 	const first = await listedWhile(page, () => gotoAppRoute(page, '/queue'))
-	expect(first.length, 'the queue holds at least the open ticket made here').toBeGreaterThan(0)
+	expect(
+		first.length,
+		'the queue holds at least the open ticket made here',
+	).toBeGreaterThan(0)
 	for (const item of first) {
 		expect(plain(item.assignee), `ticket ${item.id} has no assignee`).toBe('')
 		expect(CLOSED, `ticket ${item.id} is open`).not.toContain(plain(item.status))
@@ -169,14 +181,20 @@ test('Queue: shows the unassigned open tickets and no assigned one', async ({
 })
 
 // @e2e retire-queue-concept::the-queue-narrows-by-ticket-type
-test('Queue: the Complaints tab narrows the queue to complaints', async ({ page }) => {
+test('Queue: the Complaints tab narrows the queue to complaints', async ({
+	page,
+}) => {
 	await openApp(page)
 	const complaint = await ticket(page, {
 		title: `${MARK}-complaint`,
 		ticketType: 'complaint',
 		status: 'new',
 	})
-	const request = await ticket(page, { title: `${MARK}-request`, ticketType: 'request', status: 'new' })
+	const request = await ticket(page, {
+		title: `${MARK}-request`,
+		ticketType: 'request',
+		status: 'new',
+	})
 
 	await searchQueue(page, MARK)
 	await expect(row(page, complaint)).toBeVisible({ timeout: 30000 })
@@ -185,11 +203,16 @@ test('Queue: the Complaints tab narrows the queue to complaints', async ({ page 
 	// CnIndexPage renders the quickFilters strip as toggle buttons
 	// (aria-pressed). The name carries the count (showCount), so it is
 	// matched from its start.
-	const tab = page.locator('#content-vue').getByRole('button', { name: /^Complaints/ }).first()
+	const tab = page
+		.locator('#content-vue')
+		.getByRole('button', { name: /^Complaints/ })
+		.first()
 	const narrowed = await listedWhile(page, () => tab.click())
 	await expect(tab).toHaveAttribute('aria-pressed', 'true')
 	for (const item of narrowed) {
-		expect(plain(item.ticketType), `ticket ${item.id} is a complaint`).toBe('complaint')
+		expect(plain(item.ticketType), `ticket ${item.id} is a complaint`).toBe(
+			'complaint',
+		)
 		expect(plain(item.assignee), `ticket ${item.id} has no assignee`).toBe('')
 	}
 	await expect(row(page, complaint)).toBeVisible({ timeout: 30000 })

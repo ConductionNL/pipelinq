@@ -37,7 +37,8 @@ describe('registerDashboardWidget', () => {
 	})
 
 	it('registers the widget id and mounts the component on callback', async () => {
-		const { registerDashboardWidget } = await import('../../src/mountDashboardWidget.js')
+		const { registerDashboardWidget } =
+			await import('../../src/mountDashboardWidget.js')
 		const seen = {}
 		const Component = {
 			props: { title: { type: String, default: '' } },
@@ -63,14 +64,24 @@ describe('registerDashboardWidget', () => {
 
 		expect(load).toHaveBeenCalledTimes(1)
 		expect(el.querySelector('.mounted').textContent).toBe('My leads')
-		expect(seen).toEqual({ title: 'My leads', t: 'function', n: 'function', pinia: true })
-		expect(document.querySelectorAll('link[data-pipelinq-library-css]')).toHaveLength(1)
+		expect(seen).toEqual({
+			title: 'My leads',
+			t: 'function',
+			n: 'function',
+			pinia: true,
+		})
+		expect(
+			document.querySelectorAll('link[data-pipelinq-library-css]'),
+		).toHaveLength(1)
 	})
 
 	it('links the library stylesheet once for two widgets', async () => {
-		const { registerDashboardWidget } = await import('../../src/mountDashboardWidget.js')
+		const { registerDashboardWidget } =
+			await import('../../src/mountDashboardWidget.js')
 		const Component = { render: () => h('p') }
-		registerDashboardWidget('pipelinq_a_widget', () => Promise.resolve({ default: Component }))
+		registerDashboardWidget('pipelinq_a_widget', () =>
+			Promise.resolve({ default: Component }),
+		)
 		registerDashboardWidget('pipelinq_b_widget', Component)
 		for (const [, callback] of register.mock.calls) {
 			const el = document.createElement('div')
@@ -84,8 +95,13 @@ describe('registerDashboardWidget', () => {
 	})
 
 	it('imports nothing heavy itself, so a Dashboard that does not show the widget loads none of it', () => {
-		const source = readFileSync(resolve(ROOT, 'src/mountDashboardWidget.js'), 'utf8')
-		expect(source).not.toMatch(/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue)'/m)
+		const source = readFileSync(
+			resolve(ROOT, 'src/mountDashboardWidget.js'),
+			'utf8',
+		)
+		expect(source).not.toMatch(
+			/^import .* from '(vue|pinia|@nextcloud\/vue|@conduction\/nextcloud-vue)'/m,
+		)
 		expect(source).not.toMatch(/^import .*'\.\/(pinia|dashboardWidgetApp)\.js'/m)
 	})
 })
@@ -102,11 +118,18 @@ describe('registerDashboardWidget: the catalogue', () => {
 		document.head.innerHTML = ''
 		document.documentElement.setAttribute('lang', 'nl')
 		const own = document.createElement('script')
-		own.src = 'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123'
+		own.src =
+			'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123'
 		own.nonce = 'n0nce'
-		Object.defineProperty(document, 'currentScript', { value: own, configurable: true })
+		Object.defineProperty(document, 'currentScript', {
+			value: own,
+			configurable: true,
+		})
 		mod = await import('../../src/mountDashboardWidget.js')
-		Object.defineProperty(document, 'currentScript', { value: null, configurable: true })
+		Object.defineProperty(document, 'currentScript', {
+			value: null,
+			configurable: true,
+		})
 	})
 
 	afterEach(() => {
@@ -117,13 +140,22 @@ describe('registerDashboardWidget: the catalogue', () => {
 		document.body.innerHTML = ''
 	})
 
-	const catalogueTags = () => [...document.head.querySelectorAll('script')].filter((tag) => tag.src.includes('/l10n/'))
+	const catalogueTags = () =>
+		[...document.head.querySelectorAll('script')].filter((tag) =>
+			tag.src.includes('/l10n/'),
+		)
 	const Component = { render: () => h('p', { class: 'mounted' }) }
 
 	it('reads the catalogue next to the entry, in the page language, with its cache key', () => {
-		const own = { src: 'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123' }
-		expect(mod.catalogueUrl(own, 'nl')).toBe('http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123')
-		expect(mod.catalogueUrl(own, 'de-DE')).toBe('http://localhost/custom_apps/pipelinq/l10n/de_DE.js?v=abc123')
+		const own = {
+			src: 'http://localhost/custom_apps/pipelinq/js/pipelinq-myLeadsWidget-l10nOnDemand.js?v=abc123',
+		}
+		expect(mod.catalogueUrl(own, 'nl')).toBe(
+			'http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123',
+		)
+		expect(mod.catalogueUrl(own, 'de-DE')).toBe(
+			'http://localhost/custom_apps/pipelinq/l10n/de_DE.js?v=abc123',
+		)
 		expect(mod.catalogueUrl(own, '')).toBeNull()
 		expect(mod.catalogueUrl(null, 'nl')).toBeNull()
 	})
@@ -134,10 +166,14 @@ describe('registerDashboardWidget: the catalogue', () => {
 		expect(catalogueTags()).toHaveLength(0)
 		const els = [document.createElement('div'), document.createElement('div')]
 		els.forEach((el) => document.body.appendChild(el))
-		const drawn = register.mock.calls.map(([, callback], i) => callback(els[i], { widget: { title: 'x' } }))
+		const drawn = register.mock.calls.map(([, callback], i) =>
+			callback(els[i], { widget: { title: 'x' } }),
+		)
 		await vi.waitFor(() => expect(catalogueTags()).toHaveLength(1))
 		const tag = catalogueTags()[0]
-		expect(tag.src).toBe('http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123')
+		expect(tag.src).toBe(
+			'http://localhost/custom_apps/pipelinq/l10n/nl.js?v=abc123',
+		)
 		expect(tag.nonce).toBe('n0nce')
 		await new Promise((resolve) => setTimeout(resolve, 20))
 		expect(document.querySelectorAll('.mounted')).toHaveLength(0)
@@ -183,24 +219,36 @@ describe('dashboard widget entries', () => {
 		vi.doUnmock('../../src/mountDashboardWidget.js')
 	})
 
-	it.each(ENTRIES)('%s registers %s under its PHP widget id', async (entry, component) => {
-		const registerDashboardWidget = vi.fn()
-		vi.doMock('../../src/mountDashboardWidget.js', () => ({ registerDashboardWidget }))
-		const marker = { name: `${component}Marker` }
-		vi.doMock(`../../src/views/widgets/${component}.vue`, () => ({ default: marker }))
+	it.each(ENTRIES)(
+		'%s registers %s under its PHP widget id',
+		async (entry, component) => {
+			const registerDashboardWidget = vi.fn()
+			vi.doMock('../../src/mountDashboardWidget.js', () => ({
+				registerDashboardWidget,
+			}))
+			const marker = { name: `${component}Marker` }
+			vi.doMock(`../../src/views/widgets/${component}.vue`, () => ({
+				default: marker,
+			}))
 
-		await import(`../../src/${entry}.js`)
+			await import(`../../src/${entry}.js`)
 
-		const php = readFileSync(resolve(ROOT, `lib/Dashboard/${component}.php`), 'utf8')
-		const declared = php.match(/return '(pipelinq_[a-z_]+_widget)';/)[1]
-		expect(registerDashboardWidget).toHaveBeenCalledTimes(1)
-		const [id, load] = registerDashboardWidget.mock.calls[0]
-		expect(id).toBe(declared)
-		expect(typeof load).toBe('function')
-		await expect(load()).resolves.toMatchObject({ default: marker })
-		// The component is loaded on demand, never imported by the entry.
-		const source = readFileSync(resolve(ROOT, `src/${entry}.js`), 'utf8')
-		expect(source).not.toMatch(new RegExp(`^import .*${component}\\.vue`, 'm'))
-		vi.doUnmock(`../../src/views/widgets/${component}.vue`)
-	})
+			const php = readFileSync(
+				resolve(ROOT, `lib/Dashboard/${component}.php`),
+				'utf8',
+			)
+			const declared = php.match(/return '(pipelinq_[a-z_]+_widget)';/)[1]
+			expect(registerDashboardWidget).toHaveBeenCalledTimes(1)
+			const [id, load] = registerDashboardWidget.mock.calls[0]
+			expect(id).toBe(declared)
+			expect(typeof load).toBe('function')
+			await expect(load()).resolves.toMatchObject({ default: marker })
+			// The component is loaded on demand, never imported by the entry.
+			const source = readFileSync(resolve(ROOT, `src/${entry}.js`), 'utf8')
+			expect(source).not.toMatch(
+				new RegExp(`^import .*${component}\\.vue`, 'm'),
+			)
+			vi.doUnmock(`../../src/views/widgets/${component}.vue`)
+		},
+	)
 })

@@ -9,7 +9,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TEMPLATE_KEY, preselectedQuoteTemplate } from '../../src/services/quoteSettings.js'
+import {
+	DEFAULT_TEMPLATE_KEY,
+	preselectedQuoteTemplate,
+} from '../../src/services/quoteSettings.js'
 
 const templates = [
 	{ id: 't-1', name: 'Quote', slug: 'quote-default' },
@@ -19,16 +22,30 @@ const templates = [
 
 describe('preselectedQuoteTemplate', () => {
 	it('picks the template whose slug the settings name', () => {
-		expect(preselectedQuoteTemplate(templates, { [DEFAULT_TEMPLATE_KEY]: 'quote-zuidwaard' })).toBe('t-2')
+		expect(
+			preselectedQuoteTemplate(templates, {
+				[DEFAULT_TEMPLATE_KEY]: 'quote-zuidwaard',
+			}),
+		).toBe('t-2')
 	})
 
 	it('picks the only template there is, whatever the settings say', () => {
-		expect(preselectedQuoteTemplate([templates[2]], { [DEFAULT_TEMPLATE_KEY]: 'quote-zuidwaard' })).toBe('t-3')
+		expect(
+			preselectedQuoteTemplate([templates[2]], {
+				[DEFAULT_TEMPLATE_KEY]: 'quote-zuidwaard',
+			}),
+		).toBe('t-3')
 	})
 
 	it('leaves the choice to the user without a match, a setting or settings', () => {
-		expect(preselectedQuoteTemplate(templates, { [DEFAULT_TEMPLATE_KEY]: 'quote-gone' })).toBeNull()
-		expect(preselectedQuoteTemplate(templates, { [DEFAULT_TEMPLATE_KEY]: '' })).toBeNull()
+		expect(
+			preselectedQuoteTemplate(templates, {
+				[DEFAULT_TEMPLATE_KEY]: 'quote-gone',
+			}),
+		).toBeNull()
+		expect(
+			preselectedQuoteTemplate(templates, { [DEFAULT_TEMPLATE_KEY]: '' }),
+		).toBeNull()
 		expect(preselectedQuoteTemplate(templates, null)).toBeNull()
 		expect(preselectedQuoteTemplate([], null)).toBeNull()
 	})

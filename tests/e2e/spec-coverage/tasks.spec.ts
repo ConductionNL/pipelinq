@@ -34,7 +34,9 @@ test('Tasks: list table and primary actions render', async ({ page }) => {
 	await navClick(page, 'Tasks', /\/tasks/)
 
 	const content = page.locator('#content-vue')
-	await expect(content.getByRole('button', { name: 'Plan a callback' })).toBeVisible()
+	await expect(
+		content.getByRole('button', { name: 'Plan a callback' }),
+	).toBeVisible()
 	await expect(
 		content
 			.locator('table, .cn-data-table, [data-testid="cn-data-table"]')

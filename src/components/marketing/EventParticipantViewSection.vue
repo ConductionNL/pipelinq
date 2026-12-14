@@ -11,7 +11,9 @@
 -->
 <template>
 	<div class="event-preview" data-testid="event-participant-view">
-		<strong class="event-preview__title">{{ t('pipelinq', 'What an attendee gets') }}</strong>
+		<strong class="event-preview__title">{{
+			t('pipelinq', 'What an attendee gets')
+		}}</strong>
 		<p class="event-preview__mail" data-testid="event-participant-confirmation">
 			{{ confirmation }}
 		</p>
@@ -20,8 +22,19 @@
 		</p>
 		<div class="event-preview__page" data-testid="event-participant-cancelled">
 			<strong>{{ t('pipelinq', 'Your registration is cancelled') }}</strong>
-			<span>{{ t('pipelinq', 'Your registration for {title} is cancelled. Thank you for letting us know.', { title }) }}</span>
-			<span class="event-preview__note">{{ t('pipelinq', 'The first on the waiting list then gets the place and a mail.') }}</span>
+			<span>{{
+				t(
+					'pipelinq',
+					'Your registration for {title} is cancelled. Thank you for letting us know.',
+					{ title },
+				)
+			}}</span>
+			<span class="event-preview__note">{{
+				t(
+					'pipelinq',
+					'The first on the waiting list then gets the place and a mail.',
+				)
+			}}</span>
 		</div>
 	</div>
 </template>
@@ -41,8 +54,15 @@ function moment(value) {
 		return ''
 	}
 	const language = getLanguage()
-	const day = date.toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'long' })
-	const time = date.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
+	const day = date.toLocaleDateString(language, {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	})
+	const time = date.toLocaleTimeString(language, {
+		hour: '2-digit',
+		minute: '2-digit',
+	})
 	return `${day} ${time}`
 }
 
@@ -71,11 +91,18 @@ export default {
 		 * @spec openspec/specs/marketing-events-and-attendees/spec.md#requirement-attendees-get-a-confirmation-a-reminder-and-a-way-to-cancel-req-mev-003
 		 */
 		confirmation() {
-			const parts = [moment(this.event?.startAt), String(this.event?.venue ?? '')].filter((part) => part !== '')
-			return t('pipelinq', 'Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.', {
-				title: this.title,
-				when: parts.join(', '),
-			})
+			const parts = [
+				moment(this.event?.startAt),
+				String(this.event?.venue ?? ''),
+			].filter((part) => part !== '')
+			return t(
+				'pipelinq',
+				'Confirmation: You are registered for {title}, {when}. Attachment: event.ics. Can you not come? Cancel through the link in this mail.',
+				{
+					title: this.title,
+					when: parts.join(', '),
+				},
+			)
 		},
 
 		/**
@@ -88,8 +115,13 @@ export default {
 		reminder() {
 			const at = moment(this.event?.reminderAt)
 			return at !== ''
-				? t('pipelinq', 'A reminder with the same link follows on {when}.', { when: at })
-				: t('pipelinq', 'A reminder with the same link follows 24 hours before the start.')
+				? t('pipelinq', 'A reminder with the same link follows on {when}.', {
+						when: at,
+					})
+				: t(
+						'pipelinq',
+						'A reminder with the same link follows 24 hours before the start.',
+					)
 		},
 	},
 

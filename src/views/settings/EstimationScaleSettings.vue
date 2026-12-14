@@ -9,7 +9,12 @@
 	<CnSettingsSection
 		class="estimation-scales"
 		:name="t('pipelinq', 'Estimation scales')"
-		:description="t('pipelinq', 'What a project or task is estimated with. Exactly one set is active per scope.')">
+		:description="
+			t(
+				'pipelinq',
+				'What a project or task is estimated with. Exactly one set is active per scope.',
+			)
+		">
 		<template #actions>
 			<NcButton variant="secondary" :disabled="adding" @click="startAdding">
 				{{ t('pipelinq', 'Add set') }}
@@ -48,20 +53,42 @@
 					<th scope="col">{{ t('pipelinq', 'Set') }}</th>
 					<th scope="col">{{ t('pipelinq', 'Values') }}</th>
 					<th scope="col">{{ t('pipelinq', 'Status') }}</th>
-					<th scope="col"><span class="hidden-visually">{{ t('pipelinq', 'Actions') }}</span></th>
+					<th scope="col">
+						<span class="hidden-visually">{{
+							t('pipelinq', 'Actions')
+						}}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="scale in scales" :key="scale.id" class="estimation-scales__row">
+				<tr
+					v-for="scale in scales"
+					:key="scale.id"
+					class="estimation-scales__row">
 					<td>{{ scopeLabel(scale.scope) }}</td>
-					<td><strong>{{ scale.name }}</strong></td>
-					<td class="estimation-scales__muted">{{ valuesLabel(scale.points) }}</td>
+					<td>
+						<strong>{{ scale.name }}</strong>
+					</td>
+					<td class="estimation-scales__muted">
+						{{ valuesLabel(scale.points) }}
+					</td>
 					<td :class="{ 'estimation-scales__muted': !scale.active }">
-						{{ scale.active ? t('pipelinq', 'Active') : t('pipelinq', 'Not active') }}
+						{{
+							scale.active
+								? t('pipelinq', 'Active')
+								: t('pipelinq', 'Not active')
+						}}
 					</td>
 					<td class="estimation-scales__actions">
-						<NcButton variant="tertiary" :disabled="saving" @click="toggle(scale)">
-							{{ scale.active ? t('pipelinq', 'Turn off') : t('pipelinq', 'Activate') }}
+						<NcButton
+							variant="tertiary"
+							:disabled="saving"
+							@click="toggle(scale)">
+							{{
+								scale.active
+									? t('pipelinq', 'Turn off')
+									: t('pipelinq', 'Activate')
+							}}
 						</NcButton>
 					</td>
 				</tr>
@@ -123,8 +150,10 @@ export default {
 		 * @spec openspec/specs/project-portfolio/spec.md#requirement-an-admin-shall-keep-the-estimation-scales-on-the-admin-page-req-prj-010
 		 */
 		canSave() {
-			return [this.addForm.scope, this.addForm.name].every((v) => v.trim() !== '')
+			return (
+				[this.addForm.scope, this.addForm.name].every((v) => v.trim() !== '')
 				&& this.addForm.values.split(',').some((v) => v.trim() !== '')
+			)
 		},
 	},
 
@@ -144,7 +173,10 @@ export default {
 				const { data } = await axios.get(generateUrl(BASE))
 				this.scales = Array.isArray(data?.scales) ? data.scales : []
 			} catch {
-				this.error = t('pipelinq', 'The estimation scales could not be loaded.')
+				this.error = t(
+					'pipelinq',
+					'The estimation scales could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -170,7 +202,10 @@ export default {
 		valuesLabel(points) {
 			const labels = (points || []).map((p) => p.label)
 			if (labels.length > 8) {
-				return t('pipelinq', '{first} to {last}', { first: labels[0], last: labels[labels.length - 1] })
+				return t('pipelinq', '{first} to {last}', {
+					first: labels[0],
+					last: labels[labels.length - 1],
+				})
 			}
 			return labels.join(', ')
 		},
@@ -222,15 +257,24 @@ export default {
 			this.error = ''
 			this.refusal = ''
 			try {
-				await axios.put(generateUrl(`${BASE}/{id}/active`, { id: scale.id }), { active: !scale.active })
+				await axios.put(
+					generateUrl(`${BASE}/{id}/active`, { id: scale.id }),
+					{ active: !scale.active },
+				)
 				await this.fetchScales()
 			} catch (e) {
 				if (e?.response?.status === 409) {
-					this.refusal = t('pipelinq', 'One set is active per scope. Turn {active} off first to activate {set} for {scope}.', {
-						active: e.response.data?.blocking || t('pipelinq', 'the active set'),
-						set: scale.name,
-						scope: this.scopeLabel(scale.scope),
-					})
+					this.refusal = t(
+						'pipelinq',
+						'One set is active per scope. Turn {active} off first to activate {set} for {scope}.',
+						{
+							active:
+								e.response.data?.blocking
+								|| t('pipelinq', 'the active set'),
+							set: scale.name,
+							scope: this.scopeLabel(scale.scope),
+						},
+					)
 				} else {
 					this.error = t('pipelinq', 'The set could not be saved.')
 				}

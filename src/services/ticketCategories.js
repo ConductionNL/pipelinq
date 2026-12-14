@@ -19,7 +19,9 @@ import { generateUrl } from '@nextcloud/router'
 export async function fetchTicketCategories() {
 	try {
 		const response = await axios.get(
-			generateUrl('/apps/openregister/api/objects/pipelinq/ticketCategory?_limit=200'),
+			generateUrl(
+				'/apps/openregister/api/objects/pipelinq/ticketCategory?_limit=200',
+			),
 		)
 		const rows = response?.data?.results
 		return Array.isArray(rows) ? rows : []
@@ -41,9 +43,16 @@ export async function fetchTicketCategories() {
 export function categoryOptions(rows, current = '') {
 	const options = (Array.isArray(rows) ? rows : [])
 		.filter((row) => row && row.key && row.active !== false)
-		.map((row) => ({ value: String(row.key), label: String(row.name || row.key) }))
+		.map((row) => ({
+			value: String(row.key),
+			label: String(row.name || row.key),
+		}))
 		.sort((a, b) => a.label.localeCompare(b.label))
-	if (options.length > 0 && current && !options.some((option) => option.value === current)) {
+	if (
+		options.length > 0
+		&& current
+		&& !options.some((option) => option.value === current)
+	) {
 		options.push({ value: current, label: current })
 	}
 	return options

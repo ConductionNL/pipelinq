@@ -34,7 +34,10 @@ export function periodBounds(periodId) {
 	const year = Number(match[2])
 	const month = (quarter - 1) * 3 + 1
 	const start = year + '-' + String(month).padStart(2, '0') + '-01'
-	const end = quarter === 4 ? (year + 1) + '-01-01' : year + '-' + String(month + 3).padStart(2, '0') + '-01'
+	const end =
+		quarter === 4
+			? year + 1 + '-01-01'
+			: year + '-' + String(month + 3).padStart(2, '0') + '-01'
 	return { start, end }
 }
 
@@ -56,7 +59,12 @@ export function slippedDealRows(leads, periodId) {
 	for (const lead of leads) {
 		const from = String(lead?.slipped_from || '').slice(0, 10)
 		const reason = String(lead?.slip_reason || '').trim()
-		if (from === '' || reason === '' || from < bounds.start || from >= bounds.end) {
+		if (
+			from === ''
+			|| reason === ''
+			|| from < bounds.start
+			|| from >= bounds.end
+		) {
 			continue
 		}
 		rows.push({
@@ -68,7 +76,9 @@ export function slippedDealRows(leads, periodId) {
 			slippedAt: String(lead.slipped_at || ''),
 		})
 	}
-	return rows.sort((a, b) => (a.slippedAt < b.slippedAt ? 1 : (a.slippedAt > b.slippedAt ? -1 : 0)))
+	return rows.sort((a, b) =>
+		a.slippedAt < b.slippedAt ? 1 : a.slippedAt > b.slippedAt ? -1 : 0,
+	)
 }
 
 /**
@@ -87,14 +97,16 @@ export async function fetchSlippedDeals({ periodId, ownerId = null }) {
 		return []
 	}
 	try {
-		const response = await axios.get(objectsUrl(LEAD, {
-			'slipped_from[gte]': bounds.start,
-			'slipped_from[lt]': bounds.end,
-			assignee: ownerId,
-			_limit: 100,
-		}))
+		const response = await axios.get(
+			objectsUrl(LEAD, {
+				'slipped_from[gte]': bounds.start,
+				'slipped_from[lt]': bounds.end,
+				assignee: ownerId,
+				_limit: 100,
+			}),
+		)
 		const data = response?.data
-		const leads = Array.isArray(data) ? data : (data?.results || [])
+		const leads = Array.isArray(data) ? data : data?.results || []
 		return slippedDealRows(leads, periodId)
 	} catch {
 		return []

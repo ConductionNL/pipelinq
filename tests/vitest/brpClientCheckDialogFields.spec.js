@@ -19,13 +19,34 @@ vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { 'data-testid': this.$attrs['data-testid'], disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{
+					'data-testid': this.$attrs['data-testid'],
+					disabled: this.disabled,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
+		},
+	},
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 
-const { default: Dialog } = await import('../../src/dialogs/BrpClientCheckDialog.vue')
+const { default: Dialog } =
+	await import('../../src/dialogs/BrpClientCheckDialog.vue')
 
 const at = (w, id) => w.find(`[data-testid="brp-check-${id}"]`)
 
@@ -53,7 +74,9 @@ describe('BrpClientCheckDialog fields', () => {
 			verifiedClient: 'client-1',
 			identityCheck: 'ID card shown',
 		})
-		expect(at(w, 'found').text()).toBe('Found in the BRP: the person. The identity is recorded as verified.')
+		expect(at(w, 'found').text()).toBe(
+			'Found in the BRP: the person. The identity is recorded as verified.',
+		)
 		expect(at(w, 'bsn').element.value).toBe('')
 		expect(at(w, 'lookup').exists()).toBe(false)
 		expect(at(w, 'cancel').text()).toBe('Close')
@@ -61,7 +84,11 @@ describe('BrpClientCheckDialog fields', () => {
 	})
 
 	it('does not look up an incomplete BSN, and shows the BRP refusal or the fallback', async () => {
-		http.post.mockRejectedValueOnce({ response: { data: { errorMessage: 'No purpose binding' } } }).mockRejectedValueOnce(new Error('down'))
+		http.post
+			.mockRejectedValueOnce({
+				response: { data: { errorMessage: 'No purpose binding' } },
+			})
+			.mockRejectedValueOnce(new Error('down'))
 		const w = mount(Dialog)
 
 		await at(w, 'bsn').setValue('12345')
@@ -74,7 +101,9 @@ describe('BrpClientCheckDialog fields', () => {
 		expect(w.find('[role="alert"]').text()).toBe('No purpose binding')
 		await at(w, 'lookup').trigger('click')
 		await flushPromises()
-		expect(w.find('[role="alert"]').text()).toBe('The BRP could not be asked. Try again.')
+		expect(w.find('[role="alert"]').text()).toBe(
+			'The BRP could not be asked. Try again.',
+		)
 	})
 
 	it('closes from Cancel and when the dialog closes', async () => {

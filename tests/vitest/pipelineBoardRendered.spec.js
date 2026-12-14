@@ -16,8 +16,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 vi.hoisted(() => {
-	globalThis.t = (app, text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
-	globalThis.n = (app, one, many, count, vars = {}) => globalThis.t(app, count === 1 ? one : many, vars).replace('%n', String(count))
+	globalThis.t = (app, text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
+	globalThis.n = (app, one, many, count, vars = {}) =>
+		globalThis
+			.t(app, count === 1 ? one : many, vars)
+			.replace('%n', String(count))
 })
 
 /**
@@ -27,13 +33,18 @@ vi.hoisted(() => {
  * @param {string} [tag] The element it renders.
  * @return {object} The stub.
  */
-function slotted (name, tag = 'div') {
-  return defineComponent({
-	name,
-	setup(props, { slots }) {
-		return () => h(tag, {}, Object.values(slots).map((slot) => slot()))
-	},
-})
+function slotted(name, tag = 'div') {
+	return defineComponent({
+		name,
+		setup(props, { slots }) {
+			return () =>
+				h(
+					tag,
+					{},
+					Object.values(slots).map((slot) => slot()),
+				)
+		},
+	})
 }
 
 const look = { isBoard: true }
@@ -46,7 +57,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnPageHeader: slotted('CnPageHeader'),
 	CnQuickFilterBar: slotted('CnQuickFilterBar'),
 	openRowTarget: vi.fn(),
-	useLook: () => ({ isBoard: look.isBoard, lookClass: look.isBoard ? 'cn-look-board' : '' }),
+	useLook: () => ({
+		isBoard: look.isBoard,
+		lookClass: look.isBoard ? 'cn-look-board' : '',
+	}),
 }))
 vi.mock('@nextcloud/vue', () => ({
 	NcActionButton: slotted('NcActionButton'),
@@ -65,7 +79,12 @@ vi.mock('vuedraggable', () => ({
 		name: 'Draggable',
 		props: { modelValue: { type: Array, default: () => [] } },
 		setup(props, { slots }) {
-			return () => h('div', {}, props.modelValue.map((element) => slots.item({ element })))
+			return () =>
+				h(
+					'div',
+					{},
+					props.modelValue.map((element) => slots.item({ element })),
+				)
 		},
 	}),
 }))
@@ -75,23 +94,36 @@ vi.mock('../../src/views/pipeline/PipelineCard.vue', () => ({
 		props: { item: { type: Object, required: true } },
 		emits: ['refresh', 'open'],
 		setup(props, { emit }) {
-			return () => h('article', { class: 'card-stub' }, [
-				h('span', { class: 'card-title' }, props.item.title),
-				h('button', { class: 'card-refresh', onClick: () => emit('refresh') }),
-			])
+			return () =>
+				h('article', { class: 'card-stub' }, [
+					h('span', { class: 'card-title' }, props.item.title),
+					h('button', {
+						class: 'card-refresh',
+						onClick: () => emit('refresh'),
+					}),
+				])
 		},
 	}),
 }))
-vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({ default: slotted('LeadScoreBadge', 'span') }))
-vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({ default: slotted('LeadCreateDialog') }))
-vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({ default: slotted('PipelineFormDialog') }))
+vi.mock('../../src/components/leadScore/LeadScoreBadge.vue', () => ({
+	default: slotted('LeadScoreBadge', 'span'),
+}))
+vi.mock('../../src/dialogs/LeadCreateDialog.vue', () => ({
+	default: slotted('LeadCreateDialog'),
+}))
+vi.mock('../../src/dialogs/PipelineFormDialog.vue', () => ({
+	default: slotted('PipelineFormDialog'),
+}))
 vi.mock('../../src/services/csvExport.js', () => ({ downloadCsv: vi.fn() }))
 
 let store
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
-vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn(async () => undefined) }))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: vi.fn(async () => undefined),
+}))
 
-const { default: PipelineBoard } = await import('../../src/views/pipeline/PipelineBoard.vue')
+const { default: PipelineBoard } =
+	await import('../../src/views/pipeline/PipelineBoard.vue')
 
 const DAY = 86400000
 
@@ -117,16 +149,16 @@ const pipeline = {
  * @param {object} [extra] Other fields.
  * @return {object} The lead.
  */
-function lead (id, stage, extra = {}) {
-  return {
-	id,
-	title: `Lead ${id}`,
-	stage,
-	pipeline: 'p1',
-	value: 100,
-	_dateModified: new Date(Date.now() - 2 * DAY).toISOString(),
-	...extra,
-}
+function lead(id, stage, extra = {}) {
+	return {
+		id,
+		title: `Lead ${id}`,
+		stage,
+		pipeline: 'p1',
+		value: 100,
+		_dateModified: new Date(Date.now() - 2 * DAY).toISOString(),
+		...extra,
+	}
 }
 
 let boardItems
@@ -177,7 +209,10 @@ beforeEach(() => {
 	boardItems = [
 		lead('a', 'New', { value: 100 }),
 		lead('b', 'New', { value: 250 }),
-		lead('c', 'Offer', { value: 40, _dateModified: new Date(Date.now() - 20 * DAY).toISOString() }),
+		lead('c', 'Offer', {
+			value: 40,
+			_dateModified: new Date(Date.now() - 20 * DAY).toISOString(),
+		}),
 		lead('d', 'Won', { value: 999 }),
 	]
 	allLeads = [...boardItems]
@@ -202,10 +237,20 @@ describe('the pipeline board as drawn', () => {
 		const wrapper = await mountBoard()
 
 		const columns = wrapper.findAll('.kanban-column')
-		expect(columns.map((c) => c.find('.column-title').text())).toEqual(['New', 'Offer'])
-		expect(columns[0].findAll('.card-title').map((c) => c.text())).toEqual(['Lead a', 'Lead b'])
-		expect(columns[1].findAll('.card-title').map((c) => c.text())).toEqual(['Lead c'])
-		expect(fetchCalls).toContain('/apps/openregister/api/objects/r1/s-lead?_extend[]=calculations&pipeline=p1&_limit=200')
+		expect(columns.map((c) => c.find('.column-title').text())).toEqual([
+			'New',
+			'Offer',
+		])
+		expect(columns[0].findAll('.card-title').map((c) => c.text())).toEqual([
+			'Lead a',
+			'Lead b',
+		])
+		expect(columns[1].findAll('.card-title').map((c) => c.text())).toEqual([
+			'Lead c',
+		])
+		expect(fetchCalls).toContain(
+			'/apps/openregister/api/objects/r1/s-lead?_extend[]=calculations&pipeline=p1&_limit=200',
+		)
 	})
 
 	it('counts a limited stage against its limit and marks it full', async () => {
@@ -221,8 +266,12 @@ describe('the pipeline board as drawn', () => {
 		const wrapper = await mountBoard()
 
 		const [newColumn, offerColumn] = wrapper.findAll('.kanban-column')
-		expect(newColumn.find('.kanban-column__header').attributes('style')).toContain('border-top-color')
-		expect(newColumn.find('.column-dot').attributes('style')).toContain('background')
+		expect(
+			newColumn.find('.kanban-column__header').attributes('style'),
+		).toContain('border-top-color')
+		expect(newColumn.find('.column-dot').attributes('style')).toContain(
+			'background',
+		)
 		expect(offerColumn.find('.column-probability').text()).toBe('· 40%')
 		expect(newColumn.find('.column-probability').exists()).toBe(false)
 	})
@@ -241,8 +290,12 @@ describe('the pipeline board as drawn', () => {
 
 		await total.trigger('click')
 		expect(total.attributes('aria-expanded')).toBe('true')
-		expect(wrapper.find('.stage-breakdown__title').text()).toBe('Top products in New')
-		expect(wrapper.find('.stage-breakdown__empty').text()).toBe('No product breakdown available for this stage')
+		expect(wrapper.find('.stage-breakdown__title').text()).toBe(
+			'Top products in New',
+		)
+		expect(wrapper.find('.stage-breakdown__empty').text()).toBe(
+			'No product breakdown available for this stage',
+		)
 
 		await wrapper.find('.stage-breakdown__close').trigger('click')
 		expect(wrapper.find('.stage-breakdown').exists()).toBe(false)
@@ -252,8 +305,20 @@ describe('the pipeline board as drawn', () => {
 		store.fetchCollection = vi.fn(async (type) => {
 			if (type === 'leadProduct') {
 				return [
-					{ id: 'lp1', lead: 'a', product: 'prod-1', quantity: 2, total: 80 },
-					{ id: 'lp2', lead: 'b', product: 'prod-1', quantity: 1, total: 40 },
+					{
+						id: 'lp1',
+						lead: 'a',
+						product: 'prod-1',
+						quantity: 2,
+						total: 80,
+					},
+					{
+						id: 'lp2',
+						lead: 'b',
+						product: 'prod-1',
+						quantity: 1,
+						total: 40,
+					},
 				]
 			}
 			if (type === 'product') {
@@ -268,8 +333,12 @@ describe('the pipeline board as drawn', () => {
 		expect(rows).toHaveLength(1)
 		expect(rows[0].find('.stage-breakdown__name').text()).toBe('Widget')
 		expect(rows[0].find('.stage-breakdown__count').text()).toBe('2×')
-		expect(rows[0].find('.stage-breakdown__total').text()).toBe(`EUR ${(120).toLocaleString()}`)
-		expect(store.fetchCollection).toHaveBeenCalledWith('leadProduct', { _limit: 500 })
+		expect(rows[0].find('.stage-breakdown__total').text()).toBe(
+			`EUR ${(120).toLocaleString()}`,
+		)
+		expect(store.fetchCollection).toHaveBeenCalledWith('leadProduct', {
+			_limit: 500,
+		})
 	})
 
 	it('keeps a closed stage collapsed with its count and shows its cards once expanded', async () => {
@@ -284,7 +353,9 @@ describe('the pipeline board as drawn', () => {
 
 		await closed.trigger('click')
 		expect(closed.attributes('aria-expanded')).toBe('true')
-		expect(closed.findAll('.card-title').map((c) => c.text())).toEqual(['Lead d'])
+		expect(closed.findAll('.card-title').map((c) => c.text())).toEqual([
+			'Lead d',
+		])
 
 		await closed.trigger('keydown', { key: 'Enter' })
 		expect(closed.attributes('aria-expanded')).toBe('false')
@@ -298,9 +369,16 @@ describe('the pipeline board as drawn', () => {
 		await wrapper.find('.card-refresh').trigger('click')
 		await flushPromises()
 
-		expect(fetchCalls.filter((u) => u.includes('pipeline=p1')).length).toBe(before + 1)
+		expect(fetchCalls.filter((u) => u.includes('pipeline=p1')).length).toBe(
+			before + 1,
+		)
 		expect(wrapper.find('.kanban-column').findAll('.card-title')).toHaveLength(0)
-		expect(wrapper.findAll('.kanban-column')[1].findAll('.card-title').map((c) => c.text())).toEqual(['Lead a'])
+		expect(
+			wrapper
+				.findAll('.kanban-column')[1]
+				.findAll('.card-title')
+				.map((c) => c.text()),
+		).toEqual(['Lead a'])
 	})
 
 	it('names the leads that are on no board and lists them with the reason on request', async () => {
@@ -312,7 +390,9 @@ describe('the pipeline board as drawn', () => {
 		const wrapper = await mountBoard()
 
 		const note = wrapper.find('[data-testid="pipeline-orphaned-leads"]')
-		expect(note.find('p').text()).toBe('2 leads are on no board, because their pipeline or stage no longer exists.')
+		expect(note.find('p').text()).toBe(
+			'2 leads are on no board, because their pipeline or stage no longer exists.',
+		)
 		expect(note.find('.pipeline-board__orphan-list').exists()).toBe(false)
 
 		const toggle = note.find('button')
@@ -320,23 +400,32 @@ describe('the pipeline board as drawn', () => {
 		await toggle.trigger('click')
 
 		expect(toggle.text()).toBe('Hide these leads')
-		expect(note.findAll('.pipeline-board__orphan-reason').map((r) => r.text())).toEqual([
+		expect(
+			note.findAll('.pipeline-board__orphan-reason').map((r) => r.text()),
+		).toEqual([
 			'Its pipeline no longer exists.',
 			'Its stage Archived is not a stage of its pipeline.',
 		])
-		expect(note.findAll('a').map((a) => a.text())).toEqual(['Lost pipeline', 'Lost stage'])
+		expect(note.findAll('a').map((a) => a.text())).toEqual([
+			'Lost pipeline',
+			'Lost stage',
+		])
 	})
 
 	it('draws no note when every lead is on a board', async () => {
 		const wrapper = await mountBoard()
-		expect(wrapper.find('[data-testid="pipeline-orphaned-leads"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="pipeline-orphaned-leads"]').exists(),
+		).toBe(false)
 	})
 
 	it('asks for a pipeline when there is none to show', async () => {
 		store.collections.pipeline = []
 		const wrapper = await mountBoard()
 
-		expect(wrapper.find('.pipeline-board__empty').text()).toBe('Select a pipeline to view the board')
+		expect(wrapper.find('.pipeline-board__empty').text()).toBe(
+			'Select a pipeline to view the board',
+		)
 		expect(wrapper.find('.pipeline-board__columns').exists()).toBe(false)
 		expect(fetchCalls).toEqual([])
 	})
@@ -347,7 +436,12 @@ describe('the pipeline board as drawn', () => {
 		await flushPromises()
 
 		const rows = wrapper.findAll('.list-row')
-		expect(rows.map((r) => r.find('.list-title').text())).toEqual(['Lead a', 'Lead b', 'Lead c Stale', 'Lead d'])
+		expect(rows.map((r) => r.find('.list-title').text())).toEqual([
+			'Lead a',
+			'Lead b',
+			'Lead c Stale',
+			'Lead d',
+		])
 		const cells = rows[2].findAll('td')
 		expect(cells[1].text()).toBe('LEAD')
 		expect(cells[2].text()).toBe('Offer')
@@ -365,7 +459,9 @@ describe('the pipeline board as drawn', () => {
 	it('labels an item changed today as Today and one changed a week ago as a warning', async () => {
 		boardItems = [
 			lead('t', 'New', { _dateModified: new Date().toISOString() }),
-			lead('w', 'New', { _dateModified: new Date(Date.now() - 8 * DAY).toISOString() }),
+			lead('w', 'New', {
+				_dateModified: new Date(Date.now() - 8 * DAY).toISOString(),
+			}),
 		]
 		const wrapper = await mountBoard()
 		wrapper.vm.viewMode = 'list'
@@ -379,7 +475,9 @@ describe('the pipeline board as drawn', () => {
 	it('says the list is empty when the search matches nothing', async () => {
 		const wrapper = await mountBoard()
 		wrapper.vm.viewMode = 'list'
-		await wrapper.find('.cn-actions-bar__search-input').setValue('nothing like this')
+		await wrapper
+			.find('.cn-actions-bar__search-input')
+			.setValue('nothing like this')
 
 		expect(wrapper.findAll('.list-row')).toHaveLength(0)
 		expect(wrapper.find('.list-empty').text()).toBe('No items in this pipeline')
@@ -393,9 +491,13 @@ describe('the pipeline board as drawn', () => {
 		const titleHeader = wrapper.findAll('th')[0]
 		await titleHeader.find('button').trigger('click')
 		expect(titleHeader.find('.sort-indicator').exists()).toBe(true)
-		const first = wrapper.findAll('.list-row').map((r) => r.find('.list-title').text())
+		const first = wrapper
+			.findAll('.list-row')
+			.map((r) => r.find('.list-title').text())
 		await titleHeader.find('button').trigger('click')
-		const second = wrapper.findAll('.list-row').map((r) => r.find('.list-title').text())
+		const second = wrapper
+			.findAll('.list-row')
+			.map((r) => r.find('.list-title').text())
 		expect(second).toEqual([...first].reverse())
 	})
 
@@ -403,7 +505,9 @@ describe('the pipeline board as drawn', () => {
 		const resolve = vi.fn(() => ({ href: '/apps/pipelinq/leads' }))
 		const wrapper = await mountBoard({ $router: { resolve } })
 
-		expect(wrapper.vm.viewModeLinks).toEqual({ cards: { href: '/apps/pipelinq/leads', to: { name: 'Leads' } } })
+		expect(wrapper.vm.viewModeLinks).toEqual({
+			cards: { href: '/apps/pipelinq/leads', to: { name: 'Leads' } },
+		})
 		expect(resolve).toHaveBeenCalledWith({ name: 'Leads' })
 	})
 
@@ -414,7 +518,10 @@ describe('the pipeline board as drawn', () => {
 
 	it('shares one drag configuration across the columns', async () => {
 		const wrapper = await mountBoard()
-		expect(wrapper.vm.dragOptions).toMatchObject({ itemKey: 'id', group: 'pipeline-cards' })
+		expect(wrapper.vm.dragOptions).toMatchObject({
+			itemKey: 'id',
+			group: 'pipeline-cards',
+		})
 	})
 
 	it('subscribes to the live types of the pipeline and releases them when it unmounts', async () => {
@@ -446,13 +553,24 @@ describe('the pipeline header on a phone (WCAG 1.4.10, #4426)', () => {
 	it('wraps the header so the title keeps a row of its own below 512px', async () => {
 		const { readFileSync } = await import('node:fs')
 		const { resolve } = await import('node:path')
-		const source = readFileSync(resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'), 'utf8')
-		const style = source.slice(source.indexOf('<style')).replace(/\/\*[\s\S]*?\*\//g, '')
+		const source = readFileSync(
+			resolve(__dirname, '../../src/views/pipeline/PipelineBoard.vue'),
+			'utf8',
+		)
+		const style = source
+			.slice(source.indexOf('<style'))
+			.replace(/\/\*[\s\S]*?\*\//g, '')
 		const start = style.indexOf('@media (max-width: 512px)')
 		expect(start).toBeGreaterThan(-1)
 		const phone = style.slice(start, style.indexOf('\n}\n', start))
-		expect(phone).toMatch(/\.cn-look-board\.pipeline-board > \.cn-page-header \{\s*display: flex;\s*flex-wrap: wrap;/)
-		expect(phone).toMatch(/:deep\(\.cn-page-header__title\) \{\s*flex: 1 1 100%;/)
-		expect(phone).toMatch(/:deep\(\.cn-page-header__description\) \{\s*flex: 1 1 100%;\s*order: 1;/)
+		expect(phone).toMatch(
+			/\.cn-look-board\.pipeline-board > \.cn-page-header \{\s*display: flex;\s*flex-wrap: wrap;/,
+		)
+		expect(phone).toMatch(
+			/:deep\(\.cn-page-header__title\) \{\s*flex: 1 1 100%;/,
+		)
+		expect(phone).toMatch(
+			/:deep\(\.cn-page-header__description\) \{\s*flex: 1 1 100%;\s*order: 1;/,
+		)
 	})
 })

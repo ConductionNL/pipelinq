@@ -22,7 +22,6 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 
-
 export default {
 	name: 'CtiPayloadDialog',
 	components: { CnDialog },

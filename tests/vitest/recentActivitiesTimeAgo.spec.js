@@ -17,8 +17,10 @@ vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn() }))
 let methods
 
 beforeAll(async () => {
-	globalThis.t = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
-	methods = (await import('../../src/views/widgets/RecentActivitiesWidget.vue')).default.methods
+	globalThis.t = (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
+	methods = (await import('../../src/views/widgets/RecentActivitiesWidget.vue'))
+		.default.methods
 }, 60000)
 
 afterEach(() => {
@@ -36,7 +38,9 @@ describe('RecentActivitiesWidget.formatTimeAgo', () => {
 		expect(methods.formatTimeAgo('2026-11-13T11:15:00Z')).toBe('45m ago')
 		expect(methods.formatTimeAgo('2026-11-13T09:00:00Z')).toBe('3h ago')
 		expect(methods.formatTimeAgo('2026-11-11T12:00:00Z')).toBe('2d ago')
-		expect(methods.formatTimeAgo('2026-11-01T12:00:00Z')).toBe('d:2026-11-01T12:00:00Z')
+		expect(methods.formatTimeAgo('2026-11-01T12:00:00Z')).toBe(
+			'd:2026-11-01T12:00:00Z',
+		)
 	})
 
 	it('hands an unreadable date to the date formatter unchanged', () => {

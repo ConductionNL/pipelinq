@@ -18,7 +18,12 @@
 			{{ t('pipelinq', 'Take your data with you') }}
 		</h3>
 		<p>
-			{{ t('pipelinq', 'Export every Pipelinq record, with its schema, into one archive in your Files. You get a notification when it is ready.') }}
+			{{
+				t(
+					'pipelinq',
+					'Export every Pipelinq record, with its schema, into one archive in your Files. You get a notification when it is ready.',
+				)
+			}}
 		</p>
 		<NcButton
 			variant="secondary"
@@ -27,7 +32,10 @@
 			@click="start">
 			{{ t('pipelinq', 'Export all data') }}
 		</NcButton>
-		<p class="pipelinq-full-export__state" role="status" data-testid="full-export-state">
+		<p
+			class="pipelinq-full-export__state"
+			role="status"
+			data-testid="full-export-state">
 			{{ stateText }}
 		</p>
 	</section>
@@ -66,14 +74,25 @@ export default {
 		stateText() {
 			const at = this.state.at ? new Date(this.state.at).toLocaleString() : ''
 			switch (this.state.state) {
-			case 'queued':
-				return t('pipelinq', 'The archive is being prepared. You get a notification when it is in your Files.')
-			case 'ready':
-				return t('pipelinq', 'Last export: {name}, in your Files since {at}.', { name: this.state.name || '', at })
-			case 'failed':
-				return t('pipelinq', 'The last export, on {at}, could not be built. Try again.', { at })
-			default:
-				return t('pipelinq', 'No export has been made yet.')
+				case 'queued':
+					return t(
+						'pipelinq',
+						'The archive is being prepared. You get a notification when it is in your Files.',
+					)
+				case 'ready':
+					return t(
+						'pipelinq',
+						'Last export: {name}, in your Files since {at}.',
+						{ name: this.state.name || '', at },
+					)
+				case 'failed':
+					return t(
+						'pipelinq',
+						'The last export, on {at}, could not be built. Try again.',
+						{ at },
+					)
+				default:
+					return t('pipelinq', 'No export has been made yet.')
 			}
 		},
 	},
@@ -92,7 +111,8 @@ export default {
 		async load() {
 			try {
 				const { data } = await axios.get(generateUrl(URL))
-				this.state = data && typeof data.state === 'string' ? data : { state: 'none' }
+				this.state =
+					data && typeof data.state === 'string' ? data : { state: 'none' }
 				this.visible = true
 			} catch {
 				this.visible = false
@@ -111,7 +131,10 @@ export default {
 				await axios.post(generateUrl(URL))
 				await this.load()
 			} catch (e) {
-				showError(e?.response?.data?.error || t('pipelinq', 'The export could not be started.'))
+				showError(
+					e?.response?.data?.error
+						|| t('pipelinq', 'The export could not be started.'),
+				)
 			} finally {
 				this.busy = false
 			}

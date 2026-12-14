@@ -19,10 +19,17 @@ const lib = vi.hoisted(() => ({ openRowTarget: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (path, vars = {}) => path.replace(/\{(\w+)\}/g, (_m, key) => encodeURIComponent(vars[key])),
+	generateUrl: (path, vars = {}) =>
+		path.replace(/\{(\w+)\}/g, (_m, key) => encodeURIComponent(vars[key])),
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['disabled'], emits: ['click'], template: '<button class="refresh" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled'],
+		emits: ['click'],
+		template:
+			'<button class="refresh" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { template: '<i class="loading" />' },
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -31,7 +38,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDetailCard',
 		props: ['title'],
 		render() {
-			return h('section', { 'data-title': this.title }, [this.$slots['header-actions']?.(), this.$slots.default?.()])
+			return h('section', { 'data-title': this.title }, [
+				this.$slots['header-actions']?.(),
+				this.$slots.default?.(),
+			])
 		},
 	},
 	CnDataTable: {
@@ -39,10 +49,29 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		props: ['columns', 'rows', 'rowClass'],
 		emits: ['rowClick'],
 		render() {
-			return h('table', this.rows.map((row) => h('tr', { class: this.rowClass(row), onClick: (event) => this.$emit('rowClick', row, event) },
-				this.columns.map((column) => h('td', this.$slots['column-' + column.key]
-					? this.$slots['column-' + column.key]({ value: row[column.key], row })
-					: String(row[column.key] ?? ''))))))
+			return h(
+				'table',
+				this.rows.map((row) =>
+					h(
+						'tr',
+						{
+							class: this.rowClass(row),
+							onClick: (event) => this.$emit('rowClick', row, event),
+						},
+						this.columns.map((column) =>
+							h(
+								'td',
+								this.$slots['column-' + column.key]
+									? this.$slots['column-' + column.key]({
+											value: row[column.key],
+											row,
+										})
+									: String(row[column.key] ?? ''),
+							),
+						),
+					),
+				),
+			)
 		},
 	},
 	CnPagination: {
@@ -54,12 +83,25 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 }))
 
 globalThis.t = (_app, text) => text
-const { default: CommunicationHistory } = await import('../../src/components/CommunicationHistory.vue')
+const { default: CommunicationHistory } =
+	await import('../../src/components/CommunicationHistory.vue')
 
 const PAGE_ONE = {
 	results: [
-		{ id: 'cm-1', channel: 'telefoon', subject: 'Vraag over factuur', agent: 'Ilse', timestamp: 'not a date' },
-		{ id: 'cm-2', channel: '', subject: 'Zonder kanaal', agent: 'Bas', timestamp: '' },
+		{
+			id: 'cm-1',
+			channel: 'telefoon',
+			subject: 'Vraag over factuur',
+			agent: 'Ilse',
+			timestamp: 'not a date',
+		},
+		{
+			id: 'cm-2',
+			channel: '',
+			subject: 'Zonder kanaal',
+			agent: 'Bas',
+			timestamp: '',
+		},
 	],
 	total: 12,
 	pages: 2,
@@ -85,15 +127,28 @@ describe('CommunicationHistory on screen', () => {
 		axiosMock.get.mockResolvedValue({ data: PAGE_ONE })
 		const w = await panel()
 
-		expect(w.find('section').attributes('data-title')).toBe('Communication History')
+		expect(w.find('section').attributes('data-title')).toBe(
+			'Communication History',
+		)
 		const rows = w.findAll('tr.communication-history__row')
-		expect(rows.map((row) => row.findAll('td').map((cell) => cell.text()))).toEqual([
+		expect(
+			rows.map((row) => row.findAll('td').map((cell) => cell.text())),
+		).toEqual([
 			['telefoon', 'Vraag over factuur', 'Ilse', 'not a date'],
 			['-', 'Zonder kanaal', 'Bas', '-'],
 		])
-		expect(rows[0].find('.communication-history__channel').attributes('aria-label')).toBe('Phone')
-		expect(rows[1].find('.communication-history__channel').attributes('aria-label')).toBe('Channel')
-		expect(w.findComponent({ name: 'CnPagination' }).props()).toMatchObject({ currentPage: 1, totalPages: 2, totalItems: 12, currentPageSize: 10 })
+		expect(
+			rows[0].find('.communication-history__channel').attributes('aria-label'),
+		).toBe('Phone')
+		expect(
+			rows[1].find('.communication-history__channel').attributes('aria-label'),
+		).toBe('Channel')
+		expect(w.findComponent({ name: 'CnPagination' }).props()).toMatchObject({
+			currentPage: 1,
+			totalPages: 2,
+			totalItems: 12,
+			currentPageSize: 10,
+		})
 	})
 
 	it('opens a contact moment from its row as a ticket', async () => {
@@ -103,7 +158,10 @@ describe('CommunicationHistory on screen', () => {
 		await w.findAll('tr.communication-history__row')[0].trigger('click')
 
 		expect(lib.openRowTarget).toHaveBeenCalledTimes(1)
-		expect(lib.openRowTarget.mock.calls[0][1]).toEqual({ name: 'TicketDetail', params: { id: 'cm-1' } })
+		expect(lib.openRowTarget.mock.calls[0][1]).toEqual({
+			name: 'TicketDetail',
+			params: { id: 'cm-1' },
+		})
 	})
 
 	it('pages and refreshes from the first page', async () => {
@@ -113,7 +171,10 @@ describe('CommunicationHistory on screen', () => {
 		axiosMock.get.mockResolvedValue({ data: { ...PAGE_ONE, page: 2 } })
 		w.findComponent({ name: 'CnPagination' }).vm.$emit('pageChanged', 2)
 		await flushPromises()
-		expect(axiosMock.get).toHaveBeenLastCalledWith('/apps/pipelinq/api/activity/client/client-1', { params: { type: 'contactmomenten', _page: 2, _limit: 10 } })
+		expect(axiosMock.get).toHaveBeenLastCalledWith(
+			'/apps/pipelinq/api/activity/client/client-1',
+			{ params: { type: 'contactmomenten', _page: 2, _limit: 10 } },
+		)
 
 		await w.find('button.refresh').trigger('click')
 		await flushPromises()
@@ -131,10 +192,16 @@ describe('CommunicationHistory on screen', () => {
 
 	it('shows the loading state while the first page is read', async () => {
 		let answer
-		axiosMock.get.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+		axiosMock.get.mockReturnValue(
+			new Promise((resolve) => {
+				answer = resolve
+			}),
+		)
 		const w = await panel()
 
-		expect(w.find('[role="status"]').text()).toContain('Loading communication history…')
+		expect(w.find('[role="status"]').text()).toContain(
+			'Loading communication history…',
+		)
 		expect(w.find('button.refresh').attributes('disabled')).toBeDefined()
 
 		answer({ data: PAGE_ONE })

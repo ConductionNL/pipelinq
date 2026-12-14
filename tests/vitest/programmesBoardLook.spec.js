@@ -66,15 +66,20 @@ describe('project page', () => {
 	})
 
 	it('names people by their display name, not their user id', () => {
-		const owner = widget('prog-plan').content.fields.find((f) => f.path === 'owner')
+		const owner = widget('prog-plan').content.fields.find(
+			(f) => f.path === 'owner',
+		)
 		expect(owner.format).toBe('user')
 		expect(widget('side-team').content.title).toBe('{user|user}')
 		for (const id of ['prog-tasks', 'prog-tasks-tab']) {
-			const assignee = widget(id).content.columns.find((c) => c.key === 'assignee')
+			const assignee = widget(id).content.columns.find(
+				(c) => c.key === 'assignee',
+			)
 			expect(assignee.formatter, id).toBe('userDisplayName')
 		}
-		const person = widget('prog-team').content.columns.find((c) => c.key === 'user')
+		const person = widget('prog-team').content.columns.find(
+			(c) => c.key === 'user',
+		)
 		expect(person.formatter).toBe('userDisplayName')
 	})
 })
-

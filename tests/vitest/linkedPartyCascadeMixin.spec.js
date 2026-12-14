@@ -16,18 +16,25 @@ import mixin from '../../src/mixins/linkedPartyCascadeMixin.js'
  * @param {object} form The host's form.
  * @return {object} The host.
  */
-function host (form = { client: null, contact: null }) {
+function host(form = { client: null, contact: null }) {
 	const vm = { ...mixin.data(), form }
 	for (const [name, fn] of Object.entries(mixin.methods)) {
 		vm[name] = fn.bind(vm)
 	}
-	Object.defineProperty(vm, 'contactFilters', { get: () => mixin.computed.contactFilters.call(vm) })
+	Object.defineProperty(vm, 'contactFilters', {
+		get: () => mixin.computed.contactFilters.call(vm),
+	})
 	return vm
 }
 
 describe('linkedPartyCascadeMixin', () => {
 	it('starts with both dialogs closed and nothing pending', () => {
-		expect(mixin.data()).toEqual({ clientDialogOpen: false, contactDialogOpen: false, pendingName: '', resolveCreate: null })
+		expect(mixin.data()).toEqual({
+			clientDialogOpen: false,
+			contactDialogOpen: false,
+			pendingName: '',
+			resolveCreate: null,
+		})
 	})
 
 	it('scopes the contact picker to the chosen client', () => {

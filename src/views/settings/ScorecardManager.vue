@@ -11,7 +11,12 @@
 <template>
 	<CnSettingsSection
 		:name="t('pipelinq', 'Call scorecards')"
-		:description="t('pipelinq', 'The criteria a team lead scores a recorded call on. The total of a review is the mean of its scores, weighted per criterion.')">
+		:description="
+			t(
+				'pipelinq',
+				'The criteria a team lead scores a recorded call on. The total of a review is the mean of its scores, weighted per criterion.',
+			)
+		">
 		<template #actions>
 			<NcButton
 				class="cn-button--tonal"
@@ -28,24 +33,50 @@
 		<p v-if="loadFailed" class="scorecard-manager__note" role="alert">
 			{{ t('pipelinq', 'The scorecards could not be loaded.') }}
 		</p>
-		<p v-else-if="!loading && scorecards.length === 0 && !draft" class="scorecard-manager__note">
-			{{ t('pipelinq', 'No scorecard yet. Add one to start reviewing calls.') }}
+		<p
+			v-else-if="!loading && scorecards.length === 0 && !draft"
+			class="scorecard-manager__note">
+			{{
+				t('pipelinq', 'No scorecard yet. Add one to start reviewing calls.')
+			}}
 		</p>
 
 		<ul v-if="scorecards.length > 0" class="scorecard-manager__list">
-			<li v-for="card in scorecards" :key="card.id" class="scorecard-manager__item">
+			<li
+				v-for="card in scorecards"
+				:key="card.id"
+				class="scorecard-manager__item">
 				<span class="scorecard-manager__title">{{ card.title }}</span>
 				<span class="scorecard-manager__meta">
-					{{ n('pipelinq', '%n criterion', '%n criteria', (card.criteria || []).length) }}
-					· {{ card.isActive === false ? t('pipelinq', 'Not active') : t('pipelinq', 'Active') }}
+					{{
+						n(
+							'pipelinq',
+							'%n criterion',
+							'%n criteria',
+							(card.criteria || []).length,
+						)
+					}}
+					·
+					{{
+						card.isActive === false
+							? t('pipelinq', 'Not active')
+							: t('pipelinq', 'Active')
+					}}
 				</span>
-				<NcButton variant="tertiary" :data-testid="`scorecard-edit-${card.id}`" @click="edit(card)">
+				<NcButton
+					variant="tertiary"
+					:data-testid="`scorecard-edit-${card.id}`"
+					@click="edit(card)">
 					{{ t('pipelinq', 'Edit') }}
 				</NcButton>
 			</li>
 		</ul>
 
-		<form v-if="draft" class="scorecard-manager__form" data-testid="scorecard-form" @submit.prevent="save">
+		<form
+			v-if="draft"
+			class="scorecard-manager__form"
+			data-testid="scorecard-form"
+			@submit.prevent="save">
 			<NcTextField
 				v-model="draft.title"
 				:label="t('pipelinq', 'Title')"
@@ -61,7 +92,9 @@
 					:key="row.uid"
 					class="scorecard-manager__criterion"
 					:data-testid="`scorecard-criterion-${index}`">
-					<NcTextField v-model="row.label" :label="t('pipelinq', 'Criterion')" />
+					<NcTextField
+						v-model="row.label"
+						:label="t('pipelinq', 'Criterion')" />
 					<NcTextField
 						v-model="row.weight"
 						type="number"
@@ -84,7 +117,10 @@
 						</template>
 					</NcButton>
 				</div>
-				<NcButton variant="secondary" data-testid="scorecard-add-criterion" @click="addCriterion">
+				<NcButton
+					variant="secondary"
+					data-testid="scorecard-add-criterion"
+					@click="addCriterion">
 					<template #icon>
 						<Plus :size="16" />
 					</template>
@@ -92,14 +128,21 @@
 				</NcButton>
 			</fieldset>
 
-			<ul v-if="problems.length > 0" class="scorecard-manager__problems" role="alert">
+			<ul
+				v-if="problems.length > 0"
+				class="scorecard-manager__problems"
+				role="alert">
 				<li v-for="problem in problems" :key="problem">
 					{{ t('pipelinq', problem) }}
 				</li>
 			</ul>
 
 			<div class="scorecard-manager__buttons">
-				<NcButton variant="primary" type="submit" :disabled="saving" data-testid="scorecard-save">
+				<NcButton
+					variant="primary"
+					type="submit"
+					:disabled="saving"
+					data-testid="scorecard-save">
 					{{ t('pipelinq', 'Save scorecard') }}
 				</NcButton>
 				<NcButton variant="tertiary" @click="draft = null">
@@ -118,7 +161,10 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import DeleteOutline from 'vue-material-design-icons/DeleteOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
-import { normaliseCriteria, scorecardProblems } from '../../utils/scorecardCriteria.js'
+import {
+	normaliseCriteria,
+	scorecardProblems,
+} from '../../utils/scorecardCriteria.js'
 
 const BASE = '/apps/openregister/api/objects/pipelinq/callScorecard'
 
@@ -143,7 +189,14 @@ function toRow(criterion = {}) {
 
 export default {
 	name: 'ScorecardManager',
-	components: { CnSettingsSection, DeleteOutline, NcButton, NcCheckboxRadioSwitch, NcTextField, Plus },
+	components: {
+		CnSettingsSection,
+		DeleteOutline,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcTextField,
+		Plus,
+	},
 
 	data() {
 		return {
@@ -170,8 +223,13 @@ export default {
 			this.loading = true
 			this.loadFailed = false
 			try {
-				const { data } = await axios.get(generateUrl(BASE), { params: { _limit: 50 } })
-				this.scorecards = (data?.results || []).map((card) => ({ ...card, id: card.id || card['@self']?.id }))
+				const { data } = await axios.get(generateUrl(BASE), {
+					params: { _limit: 50 },
+				})
+				this.scorecards = (data?.results || []).map((card) => ({
+					...card,
+					id: card.id || card['@self']?.id,
+				}))
 			} catch {
 				this.scorecards = []
 				this.loadFailed = true
@@ -233,7 +291,10 @@ export default {
 			this.saving = true
 			try {
 				if (this.draft.id) {
-					await axios.put(generateUrl(`${BASE}/{id}`, { id: this.draft.id }), payload)
+					await axios.put(
+						generateUrl(`${BASE}/{id}`, { id: this.draft.id }),
+						payload,
+					)
 				} else {
 					await axios.post(generateUrl(BASE), payload)
 				}
@@ -241,7 +302,10 @@ export default {
 				this.draft = null
 				await this.load()
 			} catch (error) {
-				showError(error?.response?.data?.message || t('pipelinq', 'The scorecard could not be saved.'))
+				showError(
+					error?.response?.data?.message
+						|| t('pipelinq', 'The scorecard could not be saved.'),
+				)
 			} finally {
 				this.saving = false
 			}

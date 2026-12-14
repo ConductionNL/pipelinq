@@ -27,19 +27,32 @@ import {
 } from '../../src/services/quoteSettings.js'
 
 vi.hoisted(() => {
-	const fill = (text, vars = {}) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	const fill = (text, vars = {}) =>
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 	globalThis.t = (app, text, vars) => fill(text, vars)
 })
 
 const settings = vi.hoisted(() => ({ store: { error: null, saveSettings: null } }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settings.store }))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => settings.store,
+}))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnSettingsSection: defineComponent({
 		name: 'CnSettingsSection',
-		props: { name: { type: String, default: '' }, description: { type: String, default: '' } },
+		props: {
+			name: { type: String, default: '' },
+			description: { type: String, default: '' },
+		},
 		setup(props, { slots }) {
-			return () => h('section', [h('h2', props.name), h('p', props.description), slots.default?.()])
+			return () =>
+				h('section', [
+					h('h2', props.name),
+					h('p', props.description),
+					slots.default?.(),
+				])
 		},
 	}),
 }))
@@ -50,30 +63,53 @@ vi.mock('@nextcloud/vue', () => {
 		props: { disabled: { type: Boolean, default: false } },
 		emits: ['click'],
 		setup(props, { slots, emit }) {
-			return () => h('button', { disabled: props.disabled, onClick: () => emit('click') }, slots.default?.())
+			return () =>
+				h(
+					'button',
+					{ disabled: props.disabled, onClick: () => emit('click') },
+					slots.default?.(),
+				)
 		},
 	})
 	const field = defineComponent({
 		name: 'NcTextField',
-		props: { modelValue: { type: String, default: '' }, label: { type: String, default: '' }, helperText: { type: String, default: '' } },
+		props: {
+			modelValue: { type: String, default: '' },
+			label: { type: String, default: '' },
+			helperText: { type: String, default: '' },
+		},
 		emits: ['update:modelValue'],
 		setup(props, { emit }) {
-			return () => h('label', { class: 'field' }, [
-				h('input', { 'aria-label': props.label, value: props.modelValue, onInput: (e) => emit('update:modelValue', e.target.value) }),
-				h('span', { class: 'help' }, props.helperText),
-			])
+			return () =>
+				h('label', { class: 'field' }, [
+					h('input', {
+						'aria-label': props.label,
+						value: props.modelValue,
+						onInput: (e) => emit('update:modelValue', e.target.value),
+					}),
+					h('span', { class: 'help' }, props.helperText),
+				])
 		},
 	})
 	const select = defineComponent({
 		name: 'NcSelect',
-		props: { modelValue: { default: null }, options: { type: Array, default: () => [] }, inputLabel: { type: String, default: '' } },
+		props: {
+			modelValue: { default: null },
+			options: { type: Array, default: () => [] },
+			inputLabel: { type: String, default: '' },
+		},
 		emits: ['update:modelValue'],
 		setup(props, { emit }) {
-			return () => h('select', {
-				'aria-label': props.inputLabel,
-				value: props.modelValue,
-				onChange: (e) => emit('update:modelValue', e.target.value),
-			}, props.options.map((o) => h('option', { value: o.id }, o.label)))
+			return () =>
+				h(
+					'select',
+					{
+						'aria-label': props.inputLabel,
+						value: props.modelValue,
+						onChange: (e) => emit('update:modelValue', e.target.value),
+					},
+					props.options.map((o) => h('option', { value: o.id }, o.label)),
+				)
 		},
 	})
 	const note = defineComponent({
@@ -82,10 +118,16 @@ vi.mock('@nextcloud/vue', () => {
 			return () => h('div', { class: 'note' }, slots.default?.())
 		},
 	})
-	return { NcButton: button, NcTextField: field, NcSelect: select, NcNoteCard: note }
+	return {
+		NcButton: button,
+		NcTextField: field,
+		NcSelect: select,
+		NcNoteCard: note,
+	}
 })
 
-const { default: QuoteSettings } = await import('../../src/views/settings/QuoteSettings.vue')
+const { default: QuoteSettings } =
+	await import('../../src/views/settings/QuoteSettings.vue')
 
 /**
  * Mount the section.
@@ -112,17 +154,29 @@ describe('the Offertes section', () => {
 		const wrapper = section()
 		expect(wrapper.find('h2').text()).toBe('Quotes')
 		const inputs = wrapper.findAll('input')
-		expect(inputs.map((i) => i.attributes('aria-label'))).toEqual(['Number format', 'Valid (days)', 'PDF folder'])
+		expect(inputs.map((i) => i.attributes('aria-label'))).toEqual([
+			'Number format',
+			'Valid (days)',
+			'PDF folder',
+		])
 		expect(inputs[0].element.value).toBe('OFF-{jaar}-{volgnummer:4}')
 		expect(inputs[1].element.value).toBe('30')
 		expect(wrapper.findAll('.help')[0].text()).toBe(`Next: OFF-${year}-0142`)
-		expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['21%', '9%', '0%, exempt'])
+		expect(wrapper.findAll('option').map((o) => o.text())).toEqual([
+			'21%',
+			'9%',
+			'0%, exempt',
+		])
 		expect(wrapper.find('button').text()).toBe('Save quote settings')
 	})
 
 	it('labels the VAT options with the rates the admin set', () => {
 		const wrapper = section({ vat_rates: '{"high":20,"low":6}' })
-		expect(wrapper.findAll('option').map((o) => o.text())).toEqual(['20%', '6%', '0%, exempt'])
+		expect(wrapper.findAll('option').map((o) => o.text())).toEqual([
+			'20%',
+			'6%',
+			'0%, exempt',
+		])
 	})
 
 	it('saves the four values together', async () => {
@@ -149,7 +203,9 @@ describe('the Offertes section', () => {
 	it('names a breaking value and does not save', async () => {
 		const wrapper = section()
 		await wrapper.findAll('input')[0].setValue('OFF-{volgnummer}')
-		expect(wrapper.findAll('.help')[0].text()).toBe('The number format holds {jaar} and {volgnummer} once each')
+		expect(wrapper.findAll('.help')[0].text()).toBe(
+			'The number format holds {jaar} and {volgnummer} once each',
+		)
 		expect(wrapper.find('button').attributes('disabled')).toBeDefined()
 		await wrapper.find('button').trigger('click')
 		expect(settings.store.saveSettings).not.toHaveBeenCalled()
@@ -161,11 +217,16 @@ describe('the Offertes section', () => {
 		const wrapper = section()
 		await wrapper.find('button').trigger('click')
 		await flushPromises()
-		expect(wrapper.find('.note').text()).toBe('The quote settings could not be saved.')
+		expect(wrapper.find('.note').text()).toBe(
+			'The quote settings could not be saved.',
+		)
 	})
 
 	it('sits on the Algemeen tab after Feestdagenkalender, before Support (board order)', () => {
-		const tab = readFileSync(resolve(__dirname, '../../src/views/settings/tabs/GeneralTab.vue'), 'utf8')
+		const tab = readFileSync(
+			resolve(__dirname, '../../src/views/settings/tabs/GeneralTab.vue'),
+			'utf8',
+		)
 		const holidays = tab.indexOf('<HolidayCalendarSettings')
 		const quotes = tab.indexOf('<QuoteSettings')
 		const support = tab.indexOf("t('pipelinq', 'Support')")
@@ -177,16 +238,26 @@ describe('the Offertes section', () => {
 
 describe('the quote settings rules', () => {
 	it('fills in the tokens as the server does', () => {
-		expect(formatQuoteNumber('OFF-{jaar}-{volgnummer:4}', 2026, 42)).toBe('OFF-2026-0042')
-		expect(formatQuoteNumber('Q-{year}-{number:6}', 2026, 142)).toBe('Q-2026-000142')
+		expect(formatQuoteNumber('OFF-{jaar}-{volgnummer:4}', 2026, 42)).toBe(
+			'OFF-2026-0042',
+		)
+		expect(formatQuoteNumber('Q-{year}-{number:6}', 2026, 142)).toBe(
+			'Q-2026-000142',
+		)
 		expect(formatQuoteNumber('{jaar}.{volgnummer}', 2026, 7)).toBe('2026.7')
 	})
 
 	it('names the problems the server refuses', () => {
 		expect(formatProblem('OFF-{jaar}-{volgnummer:4}')).toBe('')
-		expect(formatProblem('OFF-{jaar}')).toBe('The number format holds {jaar} and {volgnummer} once each')
-		expect(formatProblem('{jaar}/{volgnummer}')).toBe('The number format holds {jaar} and {volgnummer} once each')
-		expect(formatProblem('{jaar}-{volgnummer}-{klant}')).toBe('The number format holds {jaar} and {volgnummer} once each')
+		expect(formatProblem('OFF-{jaar}')).toBe(
+			'The number format holds {jaar} and {volgnummer} once each',
+		)
+		expect(formatProblem('{jaar}/{volgnummer}')).toBe(
+			'The number format holds {jaar} and {volgnummer} once each',
+		)
+		expect(formatProblem('{jaar}-{volgnummer}-{klant}')).toBe(
+			'The number format holds {jaar} and {volgnummer} once each',
+		)
 		expect(formatProblem(' ')).toBe('Enter a number format')
 		expect(daysProblem('30')).toBe('')
 		for (const days of ['0', '366', '7.5', '']) {
@@ -195,13 +266,26 @@ describe('the quote settings rules', () => {
 		expect(folderProblem('')).toBe('')
 		expect(folderProblem('/Pipelinq/Offertes/{jaar}')).toBe('')
 		for (const folder of ['Pipelinq/../x', 'a//b', 'Offertes:2026', '/']) {
-			expect(folderProblem(folder)).toBe('The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}')
+			expect(folderProblem(folder)).toBe(
+				'The PDF folder is a folder in Files, such as /Pipelinq/Offertes/{jaar}',
+			)
 		}
 	})
 
 	it('reads the settings with their defaults', () => {
-		expect(quoteSettingsOf({})).toEqual({ format: 'OFF-{jaar}-{volgnummer:4}', days: '30', vatClass: 'high', folder: '', nextSequence: 1 })
-		expect(quoteSettingsOf({ quote_default_vat_class: 'zero', quote_number_next_sequence: '7' }).vatClass).toBe('high')
+		expect(quoteSettingsOf({})).toEqual({
+			format: 'OFF-{jaar}-{volgnummer:4}',
+			days: '30',
+			vatClass: 'high',
+			folder: '',
+			nextSequence: 1,
+		})
+		expect(
+			quoteSettingsOf({
+				quote_default_vat_class: 'zero',
+				quote_number_next_sequence: '7',
+			}).vatClass,
+		).toBe('high')
 		expect(quoteValidDays(null)).toBe(30)
 		expect(quoteValidDays({ quote_valid_days: '14' })).toBe(14)
 		expect(quoteValidDays({ quote_valid_days: '0' })).toBe(30)

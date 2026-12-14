@@ -13,7 +13,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const routes = readFileSync(resolve(__dirname, '../../appinfo/routes.php'), 'utf8')
 const page = manifest.pages.find((p) => p.id === 'MyWork')
 const widget = page.config.widgets.find((w) => w.id === 'my-activity')
@@ -22,7 +24,10 @@ describe('My work: Recent activity', () => {
 	it('reads the ten latest entries of the recent-activity route', () => {
 		expect(widget.type).toBe('record-list')
 		expect(widget.title).toBe('Recent activity')
-		expect(widget.content.endpointSource).toEqual({ url: '/apps/pipelinq/api/my-work/recent-activity', responsePath: 'items' })
+		expect(widget.content.endpointSource).toEqual({
+			url: '/apps/pipelinq/api/my-work/recent-activity',
+			responsePath: 'items',
+		})
 		expect(widget.content.limit).toBe(10)
 		expect(routes).toContain("'url' => '/api/my-work/recent-activity'")
 	})
@@ -31,7 +36,11 @@ describe('My work: Recent activity', () => {
 		expect(widget.content.pill.field).toBe('kind')
 		expect(widget.content.pill.labels.lead).toBe('Lead')
 		expect(widget.content.title).toBe('{title}')
-		expect(widget.content.meta.parts).toEqual(['{created|ago}', '{userName}', '{changes}'])
+		expect(widget.content.meta.parts).toEqual([
+			'{created|ago}',
+			'{userName}',
+			'{changes}',
+		])
 		expect(widget.content.rowRouteField).toBe('routeName')
 		expect(widget.content.rowIdField).toBe('recordId')
 	})
@@ -48,13 +57,19 @@ describe('My work: Recent activity', () => {
 		// Recent activity is not part of the work list, so it may also fold.
 		expect(page.config.layoutPanelLocked).not.toContain('my-activity')
 		// A folded card gives its rows back to the side column.
-		const item = page.config.layout.find((entry) => entry.widgetId === 'my-activity')
+		const item = page.config.layout.find(
+			(entry) => entry.widgetId === 'my-activity',
+		)
 		expect(item.sizeToContent).toBe(true)
 	})
 
 	it('has a place in the side column', () => {
-		const item = page.config.layout.find((entry) => entry.widgetId === 'my-activity')
+		const item = page.config.layout.find(
+			(entry) => entry.widgetId === 'my-activity',
+		)
 		expect(item.track).toBe('side')
-		expect(new Set(page.config.layout.map((entry) => entry.id)).size).toBe(page.config.layout.length)
+		expect(new Set(page.config.layout.map((entry) => entry.id)).size).toBe(
+			page.config.layout.length,
+		)
 	})
 })

@@ -82,7 +82,9 @@ describe('the bundled dashboard', () => {
 
 	it('reads the pipeline cover from the commercial analytics, which takes the target from config', () => {
 		const coverage = widget('pipeline-coverage')
-		expect(coverage.content.endpointSource.url).toBe('/apps/pipelinq/api/analytics/commercial')
+		expect(coverage.content.endpointSource.url).toBe(
+			'/apps/pipelinq/api/analytics/commercial',
+		)
 		expect(coverage.content.valueField).toBe('pipelineCover')
 		expect(coverage.content.target).toBeUndefined()
 	})

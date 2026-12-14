@@ -19,7 +19,10 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
 		props: ['name', 'subtitle', 'width'],
-		setup: (props, { slots }) => () => h('div', [slots.default?.(), slots.actions?.()]),
+		setup:
+			(props, { slots }) =>
+			() =>
+				h('div', [slots.default?.(), slots.actions?.()]),
 	},
 }))
 vi.mock('@nextcloud/vue', () => ({
@@ -27,13 +30,31 @@ vi.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled', 'variant'],
 		emits: ['click'],
-		setup: (props, { slots, emit, attrs }) => () => h('button', { ...attrs, disabled: props.disabled, onClick: () => emit('click') }, slots.default?.()),
+		setup:
+			(props, { slots, emit, attrs }) =>
+			() =>
+				h(
+					'button',
+					{
+						...attrs,
+						disabled: props.disabled,
+						onClick: () => emit('click'),
+					},
+					slots.default?.(),
+				),
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		setup: (props, { emit, attrs }) => () => h('input', { ...attrs, value: props.modelValue, onInput: (e) => emit('update:modelValue', e.target.value) }),
+		setup:
+			(props, { emit, attrs }) =>
+			() =>
+				h('input', {
+					...attrs,
+					value: props.modelValue,
+					onInput: (e) => emit('update:modelValue', e.target.value),
+				}),
 	},
 }))
 
@@ -49,25 +70,36 @@ beforeAll(async () => {
 describe('ClientBrpLookupDialog', () => {
 	it('asks the BRP with the reason and the purpose binding and hands the person on', async () => {
 		const person = { givenNames: 'Sanne', surname: 'Vries' }
-		const http = { post: vi.fn().mockResolvedValue({ data: { persoon: person } }) }
+		const http = {
+			post: vi.fn().mockResolvedValue({ data: { persoon: person } }),
+		}
 		const wrapper = mount(BrpDialog, { props: { http } })
 
-		expect(wrapper.get('[data-testid="client-brp-lookup"]').attributes('disabled')).toBeDefined()
+		expect(
+			wrapper.get('[data-testid="client-brp-lookup"]').attributes('disabled'),
+		).toBeDefined()
 		await wrapper.get('[data-testid="client-brp-bsn"]').setValue('999993653')
 		await wrapper.get('[data-testid="client-brp-lookup"]').trigger('click')
 		await flushPromises()
 
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/brp/lookup', {
-			bsn: '999993653',
-			verzoekreden: 'Reguliere verzoekbehandeling',
-			purposeBinding: 'Publieke taak — Wet BRP art. 3.3',
-		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/brp/lookup',
+			{
+				bsn: '999993653',
+				verzoekreden: 'Reguliere verzoekbehandeling',
+				purposeBinding: 'Publieke taak — Wet BRP art. 3.3',
+			},
+		)
 		expect(wrapper.emitted('found')).toEqual([[person]])
 		expect(wrapper.vm.bsn).toBe('')
 	})
 
-	it('shows the server\'s refusal and hands nothing on', async () => {
-		const http = { post: vi.fn().mockRejectedValue({ response: { data: { error: 'Forbidden' } } }) }
+	it("shows the server's refusal and hands nothing on", async () => {
+		const http = {
+			post: vi
+				.fn()
+				.mockRejectedValue({ response: { data: { error: 'Forbidden' } } }),
+		}
 		const wrapper = mount(BrpDialog, { props: { http } })
 		await wrapper.get('[data-testid="client-brp-bsn"]').setValue('999993653')
 		await wrapper.vm.lookUp()
@@ -77,12 +109,21 @@ describe('ClientBrpLookupDialog', () => {
 	})
 
 	it('says so when the BRP found nobody', async () => {
-		const http = { post: vi.fn().mockResolvedValue({ data: { errorMessage: 'BSN niet aangetroffen in BRP — controleer invoer.' } }) }
+		const http = {
+			post: vi.fn().mockResolvedValue({
+				data: {
+					errorMessage:
+						'BSN niet aangetroffen in BRP — controleer invoer.',
+				},
+			}),
+		}
 		const wrapper = mount(BrpDialog, { props: { http } })
 		await wrapper.get('[data-testid="client-brp-bsn"]').setValue('999993653')
 		await wrapper.vm.lookUp()
 
-		expect(wrapper.get('[role="alert"]').text()).toBe('BSN niet aangetroffen in BRP — controleer invoer.')
+		expect(wrapper.get('[role="alert"]').text()).toBe(
+			'BSN niet aangetroffen in BRP — controleer invoer.',
+		)
 		expect(wrapper.emitted('found')).toBeUndefined()
 	})
 
@@ -97,34 +138,63 @@ describe('ClientBrpLookupDialog', () => {
 })
 
 describe('ClientKvkLookupDialog', () => {
-	const company = { kvkNummer: '12345678', naam: 'Bakkerij De Graaf', rechtsvorm: 'Besloten Vennootschap', adres: { plaats: 'Utrecht' } }
+	const company = {
+		kvkNummer: '12345678',
+		naam: 'Bakkerij De Graaf',
+		rechtsvorm: 'Besloten Vennootschap',
+		adres: { plaats: 'Utrecht' },
+	}
 
 	it('searches by the typed text and hands the picked company on', async () => {
-		const http = { get: vi.fn().mockResolvedValue({ data: { results: [company, { naam: 'Without number' }] } }) }
+		const http = {
+			get: vi.fn().mockResolvedValue({
+				data: { results: [company, { naam: 'Without number' }] },
+			}),
+		}
 		const wrapper = mount(KvkDialog, { props: { http } })
 
-		await wrapper.get('[data-testid="client-kvk-query"]').setValue('  Bakkerij De Graaf ')
+		await wrapper
+			.get('[data-testid="client-kvk-query"]')
+			.setValue('  Bakkerij De Graaf ')
 		await wrapper.get('[data-testid="client-kvk-search"]').trigger('click')
 		await flushPromises()
 
-		expect(http.get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/kvk/search', { params: { q: 'Bakkerij De Graaf' } })
+		expect(http.get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/kvk/search',
+			{ params: { q: 'Bakkerij De Graaf' } },
+		)
 		const results = wrapper.findAll('.client-kvk__result')
 		expect(results).toHaveLength(1)
-		expect(results[0].text()).toContain('12345678 · Besloten Vennootschap · Utrecht')
+		expect(results[0].text()).toContain(
+			'12345678 · Besloten Vennootschap · Utrecht',
+		)
 
-		await wrapper.get('[data-testid="client-kvk-result-12345678"]').trigger('click')
+		await wrapper
+			.get('[data-testid="client-kvk-result-12345678"]')
+			.trigger('click')
 		expect(wrapper.emitted('picked')).toEqual([[company]])
 	})
 
 	it('says when no company was found, and shows a failed search', async () => {
-		const http = { get: vi.fn().mockResolvedValueOnce({ data: { results: [] } }).mockRejectedValueOnce({ response: { data: { error: 'Type a company name or KVK number' } } }) }
+		const http = {
+			get: vi
+				.fn()
+				.mockResolvedValueOnce({ data: { results: [] } })
+				.mockRejectedValueOnce({
+					response: {
+						data: { error: 'Type a company name or KVK number' },
+					},
+				}),
+		}
 		const wrapper = mount(KvkDialog, { props: { http } })
 		wrapper.vm.query = 'Nobody'
 		await wrapper.vm.search()
 		expect(wrapper.text()).toContain('No company found.')
 
 		await wrapper.vm.search()
-		expect(wrapper.get('[role="alert"]').text()).toBe('Type a company name or KVK number')
+		expect(wrapper.get('[role="alert"]').text()).toBe(
+			'Type a company name or KVK number',
+		)
 	})
 
 	it('does not search an empty text', async () => {

@@ -18,9 +18,24 @@
  */
 export function exportPageTabs(t) {
 	return [
-		{ id: 'jobs', label: t('pipelinq', 'Jobs'), route: 'ExportJobs', countFrom: { register: 'pipelinq', schema: 'exportJob' } },
-		{ id: 'destinations', label: t('pipelinq', 'Destinations'), route: 'ExportDestinations', countFrom: { register: 'pipelinq', schema: 'exportDestination' } },
-		{ id: 'runs', label: t('pipelinq', 'Runs'), route: 'ExportRuns', countFrom: { register: 'pipelinq', schema: 'exportRun' } },
+		{
+			id: 'jobs',
+			label: t('pipelinq', 'Jobs'),
+			route: 'ExportJobs',
+			countFrom: { register: 'pipelinq', schema: 'exportJob' },
+		},
+		{
+			id: 'destinations',
+			label: t('pipelinq', 'Destinations'),
+			route: 'ExportDestinations',
+			countFrom: { register: 'pipelinq', schema: 'exportDestination' },
+		},
+		{
+			id: 'runs',
+			label: t('pipelinq', 'Runs'),
+			route: 'ExportRuns',
+			countFrom: { register: 'pipelinq', schema: 'exportRun' },
+		},
 	]
 }
 
@@ -34,6 +49,9 @@ export function exportPageTabs(t) {
 export function exportJobSecondaryLabels(t) {
 	return {
 		format: { csv: 'CSV', parquet: 'Parquet', jsonl: 'JSONL' },
-		mode: { full: t('pipelinq', 'full'), incremental: t('pipelinq', 'incremental') },
+		mode: {
+			full: t('pipelinq', 'full'),
+			incremental: t('pipelinq', 'incremental'),
+		},
 	}
 }

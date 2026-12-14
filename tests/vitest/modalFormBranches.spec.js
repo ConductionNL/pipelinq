@@ -28,8 +28,10 @@ let vat
 
 beforeAll(async () => {
 	globalThis.t = (app, text) => text
-	channelModal = (await import('../../src/modals/ContactEmailPhoneModal.vue')).default
-	socialModal = (await import('../../src/modals/ContactSocialProfileModal.vue')).default
+	channelModal = (await import('../../src/modals/ContactEmailPhoneModal.vue'))
+		.default
+	socialModal = (await import('../../src/modals/ContactSocialProfileModal.vue'))
+		.default
 	vat = await import('../../src/views/settings/VatRatesSettings.vue')
 }, 60000)
 
@@ -44,18 +46,42 @@ describe('ContactEmailPhoneModal.submit', () => {
 	 * @return {object} A modal context after submit.
 	 */
 	function submit(channelType, form) {
-		const ctx = { ...channelModal.methods, channelType, form, error: '', $emit: vi.fn() }
+		const ctx = {
+			...channelModal.methods,
+			channelType,
+			form,
+			error: '',
+			$emit: vi.fn(),
+		}
 		channelModal.methods.submit.call(ctx)
 		return ctx
 	}
 
 	it('saves a valid value, trimmed, with its flags as booleans', () => {
 		const ctx = submit('email', { kind: 'work', value: ' a@b.nl ', primary: 1 })
-		expect(ctx.$emit).toHaveBeenCalledWith('save', { kind: 'work', value: 'a@b.nl', primary: true, verified: false })
+		expect(ctx.$emit).toHaveBeenCalledWith('save', {
+			kind: 'work',
+			value: 'a@b.nl',
+			primary: true,
+			verified: false,
+		})
 		expect(ctx.error).toBe('')
-		expect(submit('phone', { kind: 'home', value: '+31 6 1234 5678', verified: 'y' }).$emit)
-			.toHaveBeenCalledWith('save', { kind: 'home', value: '+31 6 1234 5678', primary: false, verified: true })
-		expect(submit('fax', { value: 'anything' }).$emit).toHaveBeenCalledWith('save', { kind: undefined, value: 'anything', primary: false, verified: false })
+		expect(
+			submit('phone', {
+				kind: 'home',
+				value: '+31 6 1234 5678',
+				verified: 'y',
+			}).$emit,
+		).toHaveBeenCalledWith('save', {
+			kind: 'home',
+			value: '+31 6 1234 5678',
+			primary: false,
+			verified: true,
+		})
+		expect(submit('fax', { value: 'anything' }).$emit).toHaveBeenCalledWith(
+			'save',
+			{ kind: undefined, value: 'anything', primary: false, verified: false },
+		)
 	})
 
 	it('refuses an empty or malformed value', () => {
@@ -77,23 +103,83 @@ describe('ContactEmailPhoneModal.submit', () => {
 
 describe('ContactSocialProfileModal.data', () => {
 	it('starts from the profile, or empty on LinkedIn', () => {
-		const filled = socialModal.data.call({ profile: { network: 'x', handle: '@a', url: 'https://x.com/a', verified: true, followedByUs: true, followsUs: true } })
-		expect(filled.form).toEqual({ network: 'x', handle: '@a', url: 'https://x.com/a', verified: true, followedByUs: true, followsUs: true })
-		expect(Object.keys(filled.form)).toEqual(['network', 'handle', 'url', 'verified', 'followedByUs', 'followsUs'])
+		const filled = socialModal.data.call({
+			profile: {
+				network: 'x',
+				handle: '@a',
+				url: 'https://x.com/a',
+				verified: true,
+				followedByUs: true,
+				followsUs: true,
+			},
+		})
+		expect(filled.form).toEqual({
+			network: 'x',
+			handle: '@a',
+			url: 'https://x.com/a',
+			verified: true,
+			followedByUs: true,
+			followsUs: true,
+		})
+		expect(Object.keys(filled.form)).toEqual([
+			'network',
+			'handle',
+			'url',
+			'verified',
+			'followedByUs',
+			'followsUs',
+		])
 		expect(filled.error).toBe('')
-		expect(filled.networkOptions).toEqual(['linkedin', 'x', 'mastodon', 'bluesky', 'facebook', 'instagram', 'threads', 'tiktok', 'youtube', 'other'])
+		expect(filled.networkOptions).toEqual([
+			'linkedin',
+			'x',
+			'mastodon',
+			'bluesky',
+			'facebook',
+			'instagram',
+			'threads',
+			'tiktok',
+			'youtube',
+			'other',
+		])
 		const empty = socialModal.data.call({ profile: null })
-		expect(empty.form).toEqual({ network: 'linkedin', handle: '', url: '', verified: false, followedByUs: false, followsUs: false })
-		expect(socialModal.data.call({}).networkOptions).not.toBe(empty.networkOptions)
+		expect(empty.form).toEqual({
+			network: 'linkedin',
+			handle: '',
+			url: '',
+			verified: false,
+			followedByUs: false,
+			followsUs: false,
+		})
+		expect(socialModal.data.call({}).networkOptions).not.toBe(
+			empty.networkOptions,
+		)
 	})
 })
 
 describe('VatRatesSettings', () => {
 	it('reads stored rates over the defaults', () => {
-		expect(vat.parseVatRates(undefined)).toEqual({ high: 21, low: 9, zero: 0, exempt: 0 })
-		expect(vat.parseVatRates('null')).toEqual({ high: 21, low: 9, zero: 0, exempt: 0 })
-		expect(vat.parseVatRates('{bad')).toEqual({ high: 21, low: 9, zero: 0, exempt: 0 })
-		expect(vat.parseVatRates('{"high":"20","low":"x","zero":null,"other":5}')).toEqual({ high: 20, low: 9, zero: 0, exempt: 0 })
+		expect(vat.parseVatRates(undefined)).toEqual({
+			high: 21,
+			low: 9,
+			zero: 0,
+			exempt: 0,
+		})
+		expect(vat.parseVatRates('null')).toEqual({
+			high: 21,
+			low: 9,
+			zero: 0,
+			exempt: 0,
+		})
+		expect(vat.parseVatRates('{bad')).toEqual({
+			high: 21,
+			low: 9,
+			zero: 0,
+			exempt: 0,
+		})
+		expect(
+			vat.parseVatRates('{"high":"20","low":"x","zero":null,"other":5}'),
+		).toEqual({ high: 20, low: 9, zero: 0, exempt: 0 })
 	})
 
 	/**
@@ -101,7 +187,13 @@ describe('VatRatesSettings', () => {
 	 * @return {object} A settings context.
 	 */
 	function ctx(rates) {
-		return { ...vat.default.methods, rates, message: 'old', messageType: '', saving: false }
+		return {
+			...vat.default.methods,
+			rates,
+			message: 'old',
+			messageType: '',
+			saving: false,
+		}
 	}
 
 	it('saves rates from 0 to 100', async () => {
@@ -111,8 +203,12 @@ describe('VatRatesSettings', () => {
 		expect(c.message).toBe('')
 		expect(c.saving).toBe(true)
 		await pending
-		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/settings', { vat_rates: '{"high":21,"low":9,"zero":0,"exempt":100}' })
-		expect(c.message).toBe('VAT rates saved. Reload the app to see the new labels.')
+		expect(http.post).toHaveBeenCalledWith('/apps/pipelinq/api/settings', {
+			vat_rates: '{"high":21,"low":9,"zero":0,"exempt":100}',
+		})
+		expect(c.message).toBe(
+			'VAT rates saved. Reload the app to see the new labels.',
+		)
 		expect(c.messageType).toBe('success')
 		expect(c.saving).toBe(false)
 	})

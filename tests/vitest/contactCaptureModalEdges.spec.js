@@ -32,13 +32,24 @@ function stub(name) {
 	return {
 		name,
 		inheritAttrs: false,
-		props: ['modelValue', 'options', 'label', 'inputLabel', 'disabled', 'helperText', 'variant', 'type', 'name'],
+		props: [
+			'modelValue',
+			'options',
+			'label',
+			'inputLabel',
+			'disabled',
+			'helperText',
+			'variant',
+			'type',
+			'name',
+		],
 		emits: ['update:modelValue', 'click', 'closing'],
 		render() {
-			return h('div', { 'data-stub': name, 'data-testid': this.$attrs['data-testid'] }, [
-				this.$slots.default?.(),
-				this.$slots.actions?.(),
-			])
+			return h(
+				'div',
+				{ 'data-stub': name, 'data-testid': this.$attrs['data-testid'] },
+				[this.$slots.default?.(), this.$slots.actions?.()],
+			)
 		},
 	}
 }
@@ -62,11 +73,14 @@ vi.mock('@nextcloud/vue', () => ({
  * @return {string} The text.
  */
 function t(app, text, vars = {}) {
-	return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
+	return text.replace(/\{(\w+)\}/g, (match, key) =>
+		key in vars ? String(vars[key]) : match,
+	)
 }
 globalThis.t = t
 
-const { default: ContactCaptureModal } = await import('../../src/modals/ContactCaptureModal.vue')
+const { default: ContactCaptureModal } =
+	await import('../../src/modals/ContactCaptureModal.vue')
 
 /**
  * Mount the dialog; photos can be read, up to 1000 bytes.
@@ -76,7 +90,10 @@ const { default: ContactCaptureModal } = await import('../../src/modals/ContactC
  */
 async function mountModal(provide = {}) {
 	api.captureStatus.mockResolvedValue({ photo: true, maxPhotoBytes: 1000 })
-	const wrapper = mount(ContactCaptureModal, { props: { schema: 'contact' }, global: { mocks: { t }, provide } })
+	const wrapper = mount(ContactCaptureModal, {
+		props: { schema: 'contact' },
+		global: { mocks: { t }, provide },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -89,7 +106,9 @@ async function mountModal(provide = {}) {
  * @return {object} The NcButton stub.
  */
 function button(wrapper, id) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.attributes('data-testid') === id)
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.attributes('data-testid') === id)
 }
 
 describe('Paste or scan, the edges', () => {
@@ -100,30 +119,55 @@ describe('Paste or scan, the edges', () => {
 	})
 
 	it.each([
-		[413, 'This is too much to read. Paste only the signature, or take a smaller photo.'],
+		[
+			413,
+			'This is too much to read. Paste only the signature, or take a smaller photo.',
+		],
 		[415, 'Choose a photo: the file is not an image.'],
-		[422, 'No text was found on the photo. Try a sharper photo or paste the text.'],
+		[
+			422,
+			'No text was found on the photo. Try a sharper photo or paste the text.',
+		],
 		[502, 'The photo could not be read. Try again or paste the text.'],
 		[500, 'The text could not be read. Try again.'],
 		[undefined, 'The text could not be read. Try again.'],
-	])('explains a refusal with status %s and keeps photos on offer', async (status, message) => {
-		const wrapper = await mountModal()
-		api.parsePhoto.mockRejectedValue(status === undefined ? new Error('offline') : { response: { status } })
+	])(
+		'explains a refusal with status %s and keeps photos on offer',
+		async (status, message) => {
+			const wrapper = await mountModal()
+			api.parsePhoto.mockRejectedValue(
+				status === undefined
+					? new Error('offline')
+					: { response: { status } },
+			)
 
-		await wrapper.vm.onPhoto({ target: { files: [{ size: 10 }], value: 'card.jpg' } })
-		await flushPromises()
+			await wrapper.vm.onPhoto({
+				target: { files: [{ size: 10 }], value: 'card.jpg' },
+			})
+			await flushPromises()
 
-		expect(wrapper.find('[data-testid="contact-capture-error"]').text()).toBe(message)
-		expect(wrapper.find('[data-testid="contact-capture-photo"]').exists()).toBe(true)
-		expect(wrapper.vm.loading).toBe(false)
-	})
+			expect(
+				wrapper.find('[data-testid="contact-capture-error"]').text(),
+			).toBe(message)
+			expect(
+				wrapper.find('[data-testid="contact-capture-photo"]').exists(),
+			).toBe(true)
+			expect(wrapper.vm.loading).toBe(false)
+		},
+	)
 
 	it('reads a photo chosen through the file input and clears the input for the next choice', async () => {
-		api.parsePhoto.mockResolvedValue({ fields: { email: 'a@b.nl' }, unassigned: 'not a list' })
+		api.parsePhoto.mockResolvedValue({
+			fields: { email: 'a@b.nl' },
+			unassigned: 'not a list',
+		})
 		const wrapper = await mountModal()
 		const input = wrapper.find('[data-testid="contact-capture-photo"]')
 		const photo = new File(['x'], 'card.jpg', { type: 'image/jpeg' })
-		Object.defineProperty(input.element, 'files', { value: [photo], configurable: true })
+		Object.defineProperty(input.element, 'files', {
+			value: [photo],
+			configurable: true,
+		})
 
 		await input.trigger('change')
 		await flushPromises()
@@ -139,7 +183,9 @@ describe('Paste or scan, the edges', () => {
 		await wrapper.vm.onPhoto({ target: { files: [] } })
 		await wrapper.vm.onPhoto(undefined)
 		await wrapper.vm.readText()
-		await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', '   ')
+		await wrapper
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', '   ')
 		await wrapper.vm.readText()
 
 		expect(api.parsePhoto).not.toHaveBeenCalled()
@@ -150,25 +196,40 @@ describe('Paste or scan, the edges', () => {
 	it('keeps an empty proposal as an empty form and leaves the pasted text alone', async () => {
 		api.parseText.mockResolvedValue(null)
 		const wrapper = await mountModal()
-		await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', 'Anna')
+		await wrapper
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', 'Anna')
 
 		await wrapper.vm.readText()
 		await flushPromises()
 
 		expect(wrapper.vm.proposal).toEqual({})
 		expect(wrapper.vm.text).toBe('Anna')
-		expect(Object.values(wrapper.vm.form).every((value) => value === '')).toBe(true)
-		expect(wrapper.findAll('[data-testid="contact-capture-line"]')).toHaveLength(0)
+		expect(Object.values(wrapper.vm.form).every((value) => value === '')).toBe(
+			true,
+		)
+		expect(wrapper.findAll('[data-testid="contact-capture-line"]')).toHaveLength(
+			0,
+		)
 	})
 
 	it('keeps what is typed in a field and places a line by its option id', async () => {
-		api.parseText.mockResolvedValue({ fields: {}, unassigned: ['Anna de Vries'] })
+		api.parseText.mockResolvedValue({
+			fields: {},
+			unassigned: ['Anna de Vries'],
+		})
 		const wrapper = await mountModal()
-		await wrapper.findComponent({ name: 'NcTextArea' }).vm.$emit('update:modelValue', 'Anna de Vries')
+		await wrapper
+			.findComponent({ name: 'NcTextArea' })
+			.vm.$emit('update:modelValue', 'Anna de Vries')
 		await wrapper.vm.readText()
 		await flushPromises()
 
-		const email = wrapper.findAllComponents({ name: 'NcTextField' }).find((f) => f.attributes('data-testid') === 'contact-capture-field-email')
+		const email = wrapper
+			.findAllComponents({ name: 'NcTextField' })
+			.find(
+				(f) => f.attributes('data-testid') === 'contact-capture-field-email',
+			)
 		await email.vm.$emit('update:modelValue', 'anna@voorbeeld.nl')
 		expect(wrapper.vm.form.email).toBe('anna@voorbeeld.nl')
 

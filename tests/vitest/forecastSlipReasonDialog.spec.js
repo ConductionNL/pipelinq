@@ -282,7 +282,9 @@ describe('LeadEditDialog', () => {
 
 	it('picks the stage from the chosen pipeline, so a pipeline change moves the lead (pipeline 41)', () => {
 		const { wrapper } = mountDialog()
-		expect(wrapper.findComponent({ name: 'CnFormDialog' }).props('fieldOverrides')).toEqual({ stage: { widget: 'PipelineStageField' } })
+		expect(
+			wrapper.findComponent({ name: 'CnFormDialog' }).props('fieldOverrides'),
+		).toEqual({ stage: { widget: 'PipelineStageField' } })
 	})
 
 	it('renders nothing while the page keeps it closed', () => {

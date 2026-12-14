@@ -26,9 +26,13 @@ const view = readFileSync(
 )
 
 describe('A/B arithmetic', () => {
-	it('reads delivered, clicked, click rate and the subject of the variant\'s template', () => {
-		expect(variantStats({ templateId: 't1', totals: { delivered: 200, clicked: 50 } }, { t1: 'S' }))
-			.toEqual({ delivered: 200, clicked: 50, clickRate: 0.25, subject: 'S' })
+	it("reads delivered, clicked, click rate and the subject of the variant's template", () => {
+		expect(
+			variantStats(
+				{ templateId: 't1', totals: { delivered: 200, clicked: 50 } },
+				{ t1: 'S' },
+			),
+		).toEqual({ delivered: 200, clicked: 50, clickRate: 0.25, subject: 'S' })
 		expect(variantStats({}).clickRate).toBe(0)
 		expect(variantStats({ templateId: 'unknown' }, { t1: 'S' }).subject).toBe('')
 	})
@@ -58,9 +62,18 @@ describe('A/B arithmetic', () => {
 	})
 
 	it('splits the delivered mail into whole shares that add up to 100', () => {
-		expect(variantSplit({ delivered: 203 }, { delivered: 201 })).toEqual({ a: 50, b: 50 })
-		expect(variantSplit({ delivered: 0 }, { delivered: 0 })).toEqual({ a: 50, b: 50 })
-		expect(variantSplit({ delivered: 1 }, { delivered: 2 })).toEqual({ a: 33, b: 67 })
+		expect(variantSplit({ delivered: 203 }, { delivered: 201 })).toEqual({
+			a: 50,
+			b: 50,
+		})
+		expect(variantSplit({ delivered: 0 }, { delivered: 0 })).toEqual({
+			a: 50,
+			b: 50,
+		})
+		expect(variantSplit({ delivered: 1 }, { delivered: 2 })).toEqual({
+			a: 33,
+			b: 67,
+		})
 	})
 
 	it('prints rates as whole percentages, as the board does', () => {
@@ -72,7 +85,9 @@ describe('A/B arithmetic', () => {
 describe('the page header (board PqNewsletterPerformance)', () => {
 	it('is a CnPageHeader titled as the board, with Download and buildiq beside it', () => {
 		expect(view).toMatch(/<CnPageHeader[\s\S]*?'Results of your sends'/)
-		expect(view).toMatch(/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/)
+		expect(view).toMatch(
+			/<template #extra>[\s\S]*?'Download'[\s\S]*?<CnBuildiqEditButton/,
+		)
 		expect(view).not.toMatch(/<h2>\{\{ t\('pipelinq', 'Blast performance'\)/)
 	})
 
@@ -100,11 +115,15 @@ describe('the A/B-test tab (board PqNewsletterABTest)', () => {
 
 	it('marks a winner only once each variant has at least 500 delivered and a day has passed', () => {
 		expect(view).toMatch(/const AB_MIN_DELIVERED = 500/)
-		expect(view).toMatch(/const winner = eligible \? higherVariant\(a, b\) : null/)
-		expect(view).toMatch(/v-if="!pair.eligible"[\s\S]*?'Results not yet available/)
+		expect(view).toMatch(
+			/const winner = eligible \? higherVariant\(a, b\) : null/,
+		)
+		expect(view).toMatch(
+			/v-if="!pair.eligible"[\s\S]*?'Results not yet available/,
+		)
 	})
 
-	it('reads each variant\'s subject from its template, since a blast has no subject of its own', () => {
+	it("reads each variant's subject from its template, since a blast has no subject of its own", () => {
 		expect(view).toMatch(/fetchTemplateSubjects\(\)/)
 		expect(view).toMatch(/variantStats\(parent, this\.templateSubjects\)/)
 		expect(view).toMatch(/variantStats\(variant, this\.templateSubjects\)/)
@@ -117,7 +136,11 @@ describe('the A/B-test tab (board PqNewsletterABTest)', () => {
 
 describe('the Toeschrijving tab (board PqNewsletterAttribution)', () => {
 	it('titles the attribution table and explains the traffic table', () => {
-		expect(view).toMatch(/performance-dashboard__section-title[\s\S]*?'Attribution to deals'/)
-		expect(view).toMatch(/'Portal sessions that came in through a link in the mail'/)
+		expect(view).toMatch(
+			/performance-dashboard__section-title[\s\S]*?'Attribution to deals'/,
+		)
+		expect(view).toMatch(
+			/'Portal sessions that came in through a link in the mail'/,
+		)
 	})
 })

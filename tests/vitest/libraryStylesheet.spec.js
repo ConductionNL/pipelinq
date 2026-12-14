@@ -36,18 +36,24 @@ describe('nextcloud-vue stylesheet', () => {
 		const widget = read('lib/Dashboard/AbstractPipelinqWidget.php')
 		expect(widget).not.toContain("'-shared-nc-vue'")
 		expect(widget).not.toMatch(/addStyle\([^)]*'nextcloud-vue'\)/)
-		expect(read('src/dashboardWidgetApp.js')).toMatch(/generateFilePath\('pipelinq', 'css', 'nextcloud-vue\.css'\)/)
+		expect(read('src/dashboardWidgetApp.js')).toMatch(
+			/generateFilePath\('pipelinq', 'css', 'nextcloud-vue\.css'\)/,
+		)
 	})
 
 	it('is no longer inserted from the bundles', () => {
 		for (const file of ['src/main.js', 'src/settings.js']) {
-			expect(read(file), file).not.toMatch(/import\s+'@conduction\/nextcloud-vue\/css\/index\.css'/)
+			expect(read(file), file).not.toMatch(
+				/import\s+'@conduction\/nextcloud-vue\/css\/index\.css'/,
+			)
 		}
 	})
 
 	it('is copied to css/ by the build', () => {
 		const config = read('webpack.config.js')
-		expect(config).toMatch(/\{[^}]*\bLibraryStylesheetCopy\b[^}]*\}\s*=\s*require\('@conduction\/nextcloud-vue\/webpack'\)/)
+		expect(config).toMatch(
+			/\{[^}]*\bLibraryStylesheetCopy\b[^}]*\}\s*=\s*require\('@conduction\/nextcloud-vue\/webpack'\)/,
+		)
 		// No `to` option: the plugin writes its default, css/nextcloud-vue.css.
 		expect(config).toContain('new LibraryStylesheetCopy()')
 	})

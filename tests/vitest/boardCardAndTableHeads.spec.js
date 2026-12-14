@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fold } from './support/foldSource.js'
 
 const read = (file) => readFileSync(resolve(__dirname, '../../src', file), 'utf8')
 
@@ -48,7 +49,10 @@ const GROUND = 'background: var(--cn-board-table-head-bg'
 
 describe('board card titles', () => {
 	it('PqSearchInsights card titles sit on the normal line', () => {
-		const rule = ruleOf('views/marketing/SearchQueries.vue', '.search-queries__card-title {')
+		const rule = ruleOf(
+			'views/marketing/SearchQueries.vue',
+			'.search-queries__card-title {',
+		)
 		expect(rule).toContain('font-weight: 700;')
 		expect(rule).toContain('line-height: normal;')
 	})
@@ -66,12 +70,15 @@ describe('board card table heads', () => {
 	// CnDataTables now (searchInsightFramedTables.spec.js).
 	const heads = [
 		['views/marketing/KeywordIntelligence.vue', '\tth {'],
-		['components/pos/ZReportBookkeepingWidget.vue', '.z-bookkeeping__table th {'],
+		[
+			'components/pos/ZReportBookkeepingWidget.vue',
+			'.z-bookkeeping__table th {',
+		],
 	]
 	for (const [file, opener] of heads) {
 		it(`${file} draws the head 600 in the muted ink on the board ground, no rule`, () => {
 			const rule = ruleOf(file, opener)
-			expect(rule).toContain(GROUND)
+			expect(fold(rule)).toContain(GROUND)
 			expect(rule).toContain('font-weight: 600;')
 			expect(rule).toContain('color: var(--color-text-maxcontrast);')
 			expect(rule).not.toContain('border-bottom: 1px')
@@ -82,9 +89,17 @@ describe('board card table heads', () => {
 describe('PqSalesOverview row lists', () => {
 	it('rule above the first row of the three lists the board rules', () => {
 		const manifest = JSON.parse(read('manifest.json'))
-		const widgets = manifest.pages.flatMap((page) => (page.config && page.config.widgets) || [])
-		for (const title of ['Closing soon', 'Recent won / lost', 'Matching prospects']) {
-			const widget = widgets.find((w) => w.title === title && w.type === 'record-list')
+		const widgets = manifest.pages.flatMap(
+			(page) => (page.config && page.config.widgets) || [],
+		)
+		for (const title of [
+			'Closing soon',
+			'Recent won / lost',
+			'Matching prospects',
+		]) {
+			const widget = widgets.find(
+				(w) => w.title === title && w.type === 'record-list',
+			)
 			expect(widget, title).toBeTruthy()
 			expect(widget.content.ruleAbove, title).toBe(true)
 		}

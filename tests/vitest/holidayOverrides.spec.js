@@ -9,7 +9,12 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { addOwnDay, isoDay, parseOverrides, removeOwnDay } from '../../src/services/holidayOverrides.js'
+import {
+	addOwnDay,
+	isoDay,
+	parseOverrides,
+	removeOwnDay,
+} from '../../src/services/holidayOverrides.js'
 
 describe('own closing days', () => {
 	it('reads anything but a JSON object as no overrides', () => {
@@ -19,20 +24,38 @@ describe('own closing days', () => {
 	})
 
 	it('adds a day under * in date order, keeps other keys and does not repeat it', () => {
-		let raw = JSON.stringify({ 'nl-feestdagen-rijksoverheid': [{ date: '12-24' }] })
+		let raw = JSON.stringify({
+			'nl-feestdagen-rijksoverheid': [{ date: '12-24' }],
+		})
 		raw = addOwnDay(raw, { date: '2027-05-14', name: ' Zuiddrechtse Dag ' })
 		raw = addOwnDay(raw, { date: '2027-01-02', name: 'Brugdag' })
 		raw = addOwnDay(raw, { date: '2027-05-14', name: 'Zuiddrechtse Dag' })
 		expect(JSON.parse(raw)).toEqual({
 			'nl-feestdagen-rijksoverheid': [{ date: '12-24' }],
-			'*': [{ date: '2027-01-02', name: 'Brugdag' }, { date: '2027-05-14', name: 'Zuiddrechtse Dag' }],
+			'*': [
+				{ date: '2027-01-02', name: 'Brugdag' },
+				{ date: '2027-05-14', name: 'Zuiddrechtse Dag' },
+			],
 		})
 	})
 
 	it('removes a dated day and a yearly day as listed', () => {
-		const raw = JSON.stringify({ '*': [{ date: '2027-05-14', name: 'Zuiddrechtse Dag' }, { date: '12-24', name: 'Kerstavond' }] })
-		expect(JSON.parse(removeOwnDay(raw, { date: '2027-05-14', name: 'Zuiddrechtse Dag' }))['*']).toEqual([{ date: '12-24', name: 'Kerstavond' }])
-		expect(JSON.parse(removeOwnDay(raw, { date: '2026-12-24', name: 'Kerstavond' }))['*']).toEqual([{ date: '2027-05-14', name: 'Zuiddrechtse Dag' }])
+		const raw = JSON.stringify({
+			'*': [
+				{ date: '2027-05-14', name: 'Zuiddrechtse Dag' },
+				{ date: '12-24', name: 'Kerstavond' },
+			],
+		})
+		expect(
+			JSON.parse(
+				removeOwnDay(raw, { date: '2027-05-14', name: 'Zuiddrechtse Dag' }),
+			)['*'],
+		).toEqual([{ date: '12-24', name: 'Kerstavond' }])
+		expect(
+			JSON.parse(
+				removeOwnDay(raw, { date: '2026-12-24', name: 'Kerstavond' }),
+			)['*'],
+		).toEqual([{ date: '2027-05-14', name: 'Zuiddrechtse Dag' }])
 	})
 
 	it('writes a picked date as a local YYYY-MM-DD', () => {

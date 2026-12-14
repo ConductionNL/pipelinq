@@ -12,8 +12,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const source = readFileSync(resolve(__dirname, '../../src/views/messaging/MessagingConversationSection.vue'), 'utf8')
-const head = source.slice(source.indexOf('<header class="messaging-conversation__head">'), source.indexOf('</header>'))
+const source = readFileSync(
+	resolve(__dirname, '../../src/views/messaging/MessagingConversationSection.vue'),
+	'utf8',
+)
+const head = source.slice(
+	source.indexOf('<header class="messaging-conversation__head">'),
+	source.indexOf('</header>'),
+)
 
 describe('the messages card header', () => {
 	it('draws Send message as a secondary button', () => {

@@ -37,7 +37,11 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnFeaturesAndRoadmapPage: {
 		name: 'CnFeaturesAndRoadmapPage',
-		props: { board: { type: Object, default: null }, compareUrl: { type: [String, Object], default: '' }, compareLabel: { type: String, default: '' } },
+		props: {
+			board: { type: Object, default: null },
+			compareUrl: { type: [String, Object], default: '' },
+			compareLabel: { type: String, default: '' },
+		},
 		render() {
 			return h('div', { class: 'cn-features-and-roadmap-view' })
 		},
@@ -73,15 +77,23 @@ describe('FeaturesRoadmapView', () => {
 		})
 		const page = wrapper.findComponent({ name: 'CnFeaturesAndRoadmapPage' })
 
-		expect(page.props('compareUrl')).toBe('https://pipelinq.conduction.nl/compare')
-		expect(page.props('compareLabel')).toBe('How pipelinq compares to other help desks')
+		expect(page.props('compareUrl')).toBe(
+			'https://pipelinq.conduction.nl/compare',
+		)
+		expect(page.props('compareLabel')).toBe(
+			'How pipelinq compares to other help desks',
+		)
 		// One link only: the page draws no copy of its own beside the library's.
 		expect(wrapper.find('a.features-roadmap__compare-link').exists()).toBe(false)
 	})
 
 	it('falls back to the public site when the manifest names none', () => {
 		const wrapper = mount(FeaturesRoadmapView)
-		expect(wrapper.findComponent({ name: 'CnFeaturesAndRoadmapPage' }).props('compareUrl')).toBe('https://pipelinq.conduction.nl/compare')
+		expect(
+			wrapper
+				.findComponent({ name: 'CnFeaturesAndRoadmapPage' })
+				.props('compareUrl'),
+		).toBe('https://pipelinq.conduction.nl/compare')
 	})
 
 	it('sends a Dutch reader to the Dutch page', () => {
@@ -89,20 +101,38 @@ describe('FeaturesRoadmapView', () => {
 		const wrapper = mount(FeaturesRoadmapView, {
 			props: { documentationUrl: 'https://pipelinq.conduction.nl' },
 		})
-		expect(wrapper.findComponent({ name: 'CnFeaturesAndRoadmapPage' }).props('compareUrl')).toBe('https://pipelinq.conduction.nl/nl/compare')
+		expect(
+			wrapper
+				.findComponent({ name: 'CnFeaturesAndRoadmapPage' })
+				.props('compareUrl'),
+		).toBe('https://pipelinq.conduction.nl/nl/compare')
 	})
 
 	it('hands the manifest board options to the library page (PqRoadmap subtitle)', () => {
-		const board = { subtitle: 'What Pipelinq does now and what is coming, {count} features' }
+		const board = {
+			subtitle: 'What Pipelinq does now and what is coming, {count} features',
+		}
 		const wrapper = mount(FeaturesRoadmapView, { props: { board } })
-		expect(wrapper.findComponent({ name: 'CnFeaturesAndRoadmapPage' }).props('board')).toEqual(board)
+		expect(
+			wrapper
+				.findComponent({ name: 'CnFeaturesAndRoadmapPage' })
+				.props('board'),
+		).toEqual(board)
 	})
 
 	it('draws the board subtitle with the feature count, as PqRoadmap does', () => {
-		const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+		const manifest = JSON.parse(
+			readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+		)
 		const page = manifest.pages.find((p) => p.id === 'FeaturesRoadmap')
-		expect(page.config.board.subtitle).toBe('What Pipelinq does now and what is coming, {count} features')
-		const nl = JSON.parse(readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'))
-		expect(nl.translations[page.config.board.subtitle]).toBe('Wat Pipelinq nu doet en wat eraan komt, {count} functies')
+		expect(page.config.board.subtitle).toBe(
+			'What Pipelinq does now and what is coming, {count} features',
+		)
+		const nl = JSON.parse(
+			readFileSync(resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+		)
+		expect(nl.translations[page.config.board.subtitle]).toBe(
+			'Wat Pipelinq nu doet en wat eraan komt, {count} functies',
+		)
 	})
 })

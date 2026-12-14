@@ -24,9 +24,15 @@ vi.mock('../../src/store/modules/object.js', () => ({
 	useObjectStore: () => storeMock,
 }))
 vi.mock('@nextcloud/dialogs', () => dialogs)
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(async () => ({ data: { client: 'client-9' } })) } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(async () => ({ data: { client: 'client-9' } })) },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn() }))
+vi.mock('@nextcloud/event-bus', () => ({
+	emit: vi.fn(),
+	subscribe: vi.fn(),
+	unsubscribe: vi.fn(),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
@@ -187,7 +193,9 @@ describe('callers', () => {
 		const pages = JSON.parse(read('src/manifest.json')).pages
 		// The client page draws them in its contact strip (PqCustomer), in the band.
 		const client = pages.find((p) => p.id === 'ClientDetail').config
-		const stripId = client.widgets.find((w) => w.type === 'PartyContactStripWidget').id
+		const stripId = client.widgets.find(
+			(w) => w.type === 'PartyContactStripWidget',
+		).id
 		expect(client.band.map((entry) => entry.widgetId)).toContain(stripId)
 		const strip = read('src/components/PartyContactStrip.vue')
 		expect(strip).toContain('<ContactLinks')
@@ -204,7 +212,11 @@ describe('callers', () => {
 		const lead = pages.find((p) => p.id === 'LeadDetail')
 		expect(lead.actionsComponent).toBeUndefined()
 		const visit = lead.config.headerActions.find((a) => a.id === 'log-visit')
-		expect(visit).toMatchObject({ type: 'open-modal', target: 'LogVisitModal', icon: 'MapMarkerCheckOutline' })
+		expect(visit).toMatchObject({
+			type: 'open-modal',
+			target: 'LogVisitModal',
+			icon: 'MapMarkerCheckOutline',
+		})
 		expect(lead.config.quickActions).not.toContain('log-visit')
 	})
 
@@ -225,16 +237,21 @@ describe('callers', () => {
 		})
 	})
 
-	it('the lead page\'s More menu logs the visit on the lead and the client it reads', async () => {
+	it("the lead page's More menu logs the visit on the lead and the client it reads", async () => {
 		storeMock.saveObject.mockReset()
 		storeMock.saveObject.mockResolvedValue({ id: 'saved' })
-		const LogVisitModal = (await import('../../src/modals/LogVisitModal.vue')).default
+		const LogVisitModal = (await import('../../src/modals/LogVisitModal.vue'))
+			.default
 		const w = mount(LogVisitModal, { props: { leadId: 'lead-2' }, global })
 		await w.find('#log-visit-note').setValue('roof measured')
 		await w.find('form').trigger('submit')
 		await flushPromises()
 		expect(storeMock.saveObject.mock.calls[0][0]).toBe('ticket')
-		expect(storeMock.saveObject.mock.calls[0][1]).toMatchObject({ lead: 'lead-2', client: 'client-9', channel: 'visit' })
+		expect(storeMock.saveObject.mock.calls[0][1]).toMatchObject({
+			lead: 'lead-2',
+			client: 'client-9',
+			channel: 'visit',
+		})
 		expect(w.emitted('close')).toBeTruthy()
 	})
 

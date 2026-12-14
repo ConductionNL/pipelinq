@@ -15,7 +15,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const style = (file) => readFileSync(resolve(__dirname, '../../src/components', file), 'utf8').split('<style')[1]
+function style(file) {
+	return readFileSync(
+		resolve(__dirname, '../../src/components', file),
+		'utf8',
+	).split('<style')[1]
+}
 
 function block(css, selector) {
 	const start = css.indexOf(selector + ' {')
@@ -24,8 +29,16 @@ function block(css, selector) {
 }
 
 describe.each([
-	['ContactChannelsSection.vue', '.contact-channels-section__compact-list', '.contact-channels-section__compact-row'],
-	['ContactRelationships.vue', '.contact-relationships__compact', '.contact-relationships__compact-row'],
+	[
+		'ContactChannelsSection.vue',
+		'.contact-channels-section__compact-list',
+		'.contact-channels-section__compact-row',
+	],
+	[
+		'ContactRelationships.vue',
+		'.contact-relationships__compact',
+		'.contact-relationships__compact-row',
+	],
 ])('%s', (file, list, row) => {
 	const css = style(file)
 
@@ -46,6 +59,8 @@ describe.each([
 	})
 
 	it('gives the label column the board width', () => {
-		expect(block(css, row)).toMatch(/grid-template-columns: 110px minmax\(0, 1fr\);/)
+		expect(block(css, row)).toMatch(
+			/grid-template-columns: 110px minmax\(0, 1fr\);/,
+		)
 	})
 })

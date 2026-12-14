@@ -18,7 +18,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 const ROOT = resolve(__dirname, '../..')
-const NL = JSON.parse(readFileSync(resolve(ROOT, 'l10n/source/nl.json'), 'utf8')).translations
+const NL = JSON.parse(
+	readFileSync(resolve(ROOT, 'l10n/source/nl.json'), 'utf8'),
+).translations
 const sections = JSON.parse(
 	readFileSync(resolve(ROOT, 'src/views/settings/adminSections.json'), 'utf8'),
 )
@@ -48,7 +50,11 @@ function stub(name, tag = 'div') {
 		render() {
 			return h(
 				tag,
-				{ 'data-stub': name, class: this.$attrs.class, onClick: () => this.$emit('click') },
+				{
+					'data-stub': name,
+					class: this.$attrs.class,
+					onClick: () => this.$emit('click'),
+				},
 				[this.$slots.default?.()],
 			)
 		},
@@ -73,12 +79,16 @@ describe('the marketing tab as the board', () => {
 		const keys = sections.marketingIntel.fields.map((field) => field.key)
 		expect(keys[0]).toBe('search.crawl_source')
 		expect(keys).not.toContain('keywordsHeading')
-		expect(sections.marketingIntel.saveLabel).toBe('Save market insight settings')
+		expect(sections.marketingIntel.saveLabel).toBe(
+			'Save market insight settings',
+		)
 	})
 
 	it('names the market insight card and its save in Dutch as the board', () => {
 		expect(NL['Marketing intelligence']).toBe('Marktinzicht')
-		expect(NL['Save market insight settings']).toBe('Instellingen voor marktinzicht opslaan')
+		expect(NL['Save market insight settings']).toBe(
+			'Instellingen voor marktinzicht opslaan',
+		)
 		expect(NL['Make default']).toBe('Standaard maken')
 		expect(NL.Deliverability).toBe('Afleverbaarheid')
 	})
@@ -90,7 +100,11 @@ describe('the marketing tab as the board', () => {
 			global: { mocks: { t: globalThis.t } },
 		})
 		await flushPromises()
-		wrapper.vm.selected = { id: 'l1', label: 'Nieuwsbrief bewoners', publicSignup: true }
+		wrapper.vm.selected = {
+			id: 'l1',
+			label: 'Nieuwsbrief bewoners',
+			publicSignup: true,
+		}
 		await flushPromises()
 
 		const copy = wrapper.get('button.cn-button--tonal')

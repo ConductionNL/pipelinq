@@ -48,15 +48,26 @@ vi.mock('@nextcloud/vue', () => ({
 		props: ['disabled'],
 		emits: ['click'],
 		render() {
-			return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	},
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => h('span', { 'data-testid': 'loading' }) },
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => h('span', { 'data-testid': 'loading' }),
+	},
 	NcNoteCard: {
 		name: 'NcNoteCard',
 		props: ['type'],
 		render() {
-			return h('div', { 'data-testid': 'note', 'data-type': this.type }, this.$slots.default?.())
+			return h(
+				'div',
+				{ 'data-testid': 'note', 'data-type': this.type },
+				this.$slots.default?.(),
+			)
 		},
 	},
 	NcSelect: field('NcSelect'),
@@ -68,7 +79,8 @@ globalThis.OC = { requestToken: 'tok' }
 
 const mountOptions = { global: { mocks: { t: globalThis.t } } }
 
-const { default: ProspectSettings } = await import('../../src/views/settings/ProspectSettings.vue')
+const { default: ProspectSettings } =
+	await import('../../src/views/settings/ProspectSettings.vue')
 
 let answers
 let requests
@@ -76,14 +88,17 @@ let requests
 beforeEach(() => {
 	answers = []
 	requests = []
-	vi.stubGlobal('fetch', vi.fn(async (url, init) => {
-		requests.push({ url, init })
-		const next = answers.shift()
-		if (next instanceof Error) {
-			throw next
-		}
-		return { ok: next.ok, json: async () => next.body }
-	}))
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async (url, init) => {
+			requests.push({ url, init })
+			const next = answers.shift()
+			if (next instanceof Error) {
+				throw next
+			}
+			return { ok: next.ok, json: async () => next.body }
+		}),
+	)
 })
 
 afterEach(() => {
@@ -98,7 +113,9 @@ afterEach(() => {
  * @return {object} The stub's wrapper.
  */
 function textField(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcTextField' }).find((stub) => stub.props('label') === label)
+	return wrapper
+		.findAllComponents({ name: 'NcTextField' })
+		.find((stub) => stub.props('label') === label)
 }
 
 /**
@@ -109,20 +126,33 @@ function textField(wrapper, label) {
  * @return {object} The stub's wrapper.
  */
 function select(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcSelect' }).find((stub) => stub.props('ariaLabelCombobox') === label)
+	return wrapper
+		.findAllComponents({ name: 'NcSelect' })
+		.find((stub) => stub.props('ariaLabelCombobox') === label)
 }
 
 describe('ProspectSettings mounted', () => {
 	it('shows a loading icon until the stored profile arrives, then the form', async () => {
 		let release
-		vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { release = resolve })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				() =>
+					new Promise((resolve) => {
+						release = resolve
+					}),
+			),
+		)
 		const wrapper = mount(ProspectSettings, mountOptions)
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.find('[data-testid="loading"]').exists()).toBe(true)
 		expect(wrapper.find('button').exists()).toBe(false)
 
-		release({ ok: true, json: async () => ({ sbiCodes: ['62'], employeeCountMin: 5 }) })
+		release({
+			ok: true,
+			json: async () => ({ sbiCodes: ['62'], employeeCountMin: 5 }),
+		})
 		await flushPromises()
 
 		expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false)
@@ -171,7 +201,15 @@ describe('ProspectSettings mounted', () => {
 		await flushPromises()
 
 		let release
-		vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { release = resolve })))
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(
+				() =>
+					new Promise((resolve) => {
+						release = resolve
+					}),
+			),
+		)
 		await wrapper.get('button').trigger('click')
 		expect(wrapper.get('button').text()).toBe('Saving…')
 		expect(wrapper.get('button').attributes('disabled')).toBeDefined()

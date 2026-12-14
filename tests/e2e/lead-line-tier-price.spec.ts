@@ -20,7 +20,11 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseUrl } from './base-url.ts'
-import { dismissSupportDialog, dismissWalkthrough, gotoAppRoute } from './helpers/pipelinq.ts'
+import {
+	dismissSupportDialog,
+	dismissWalkthrough,
+	gotoAppRoute,
+} from './helpers/pipelinq.ts'
 
 const BASE_URL = resolveBaseUrl()
 const RUN = Date.now().toString(36)
@@ -41,7 +45,9 @@ const made: Array<{ schema: string; id: string }> = []
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String(row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid)
+	return String(
+		row.id ?? (row['@self'] as Record<string, unknown>)?.id ?? row.uuid,
+	)
 }
 
 /**
@@ -51,9 +57,15 @@ function idOf(row: Record<string, unknown>): string {
  * @param data The object.
  * @return The new object's id.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OR}/${schema}`, { data })
-	expect(response.ok(), `creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`creating a ${schema}: ${response.status()} ${(await response.text()).slice(0, 300)}`,
+	).toBeTruthy()
 	const id = idOf(await response.json())
 	made.push({ schema, id })
 	return id
@@ -79,9 +91,13 @@ async function createLead(title: string): Promise<string> {
  * @return The lines.
  */
 async function linesOf(leadId: string): Promise<Array<Record<string, unknown>>> {
-	const response = await api.get(`${OR}/leadProduct`, { params: { lead: leadId, _limit: '20' } })
+	const response = await api.get(`${OR}/leadProduct`, {
+		params: { lead: leadId, _limit: '20' },
+	})
 	expect(response.ok()).toBeTruthy()
-	const rows = ((await response.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await response.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	for (const row of rows) {
 		if (!made.some((m) => m.id === idOf(row))) {
 			made.push({ schema: 'leadProduct', id: idOf(row) })
@@ -101,7 +117,9 @@ async function openLeadLines(page: Page, leadId: string): Promise<Locator> {
 	await gotoAppRoute(page, `/leads/${leadId}`)
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	const lines = page.locator('main').getByRole('region', { name: 'Products on this lead' })
+	const lines = page
+		.locator('main')
+		.getByRole('region', { name: 'Products on this lead' })
 	await expect(lines).toBeVisible({ timeout: 60_000 })
 	return lines
 }
@@ -111,7 +129,11 @@ test.describe('a lead line is priced from the catalogue', () => {
 	let leadId = ''
 
 	test.beforeAll(async () => {
-		api = await request.newContext({ baseURL: BASE_URL, httpCredentials: ADMIN, extraHTTPHeaders: HEADERS })
+		api = await request.newContext({
+			baseURL: BASE_URL,
+			httpCredentials: ADMIN,
+			extraHTTPHeaders: HEADERS,
+		})
 		await create('product', {
 			name: product,
 			unitPrice: 12,
@@ -130,17 +152,29 @@ test.describe('a lead line is priced from the catalogue', () => {
 		await api.dispose()
 	})
 
-	test('25 hours of the product are priced at the tier of 10 and say Quantity price', async ({ page }) => {
+	test('25 hours of the product are priced at the tier of 10 and say Quantity price', async ({
+		page,
+	}) => {
 		test.setTimeout(150_000)
 		const lines = await openLeadLines(page, leadId)
-		await page.locator('main').getByRole('button', { name: 'Add product' }).click()
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Create Lead Product' })
+		await page
+			.locator('main')
+			.getByRole('button', { name: 'Add product' })
+			.click()
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Create Lead Product' })
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		const pick = dialog.getByRole('combobox', { name: 'Product', exact: true })
 		await pick.click()
 		await pick.pressSequentially(product)
 		// The existing product, not the picker's offer to create one by that name.
-		await page.getByRole('option').filter({ hasText: product }).filter({ hasNotText: /create|new|nieuw/i }).first().click()
+		await page
+			.getByRole('option')
+			.filter({ hasText: product })
+			.filter({ hasNotText: /create|new|nieuw/i })
+			.first()
+			.click()
 		await dialog.getByRole('spinbutton', { name: 'Quantity' }).fill('25')
 		await dialog.getByRole('button', { name: 'Create' }).click()
 		await expect(dialog).toHaveCount(0, { timeout: 30_000 })

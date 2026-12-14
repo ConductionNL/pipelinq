@@ -38,13 +38,21 @@ vi.mock('@nextcloud/vue', () => ({
 }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnBuildiqEditButton: { template: '<span class="buildiq" />' },
-	CnPageHeader: { props: ['title', 'description'], template: '<header class="cn-page-header"><h1>{{ title }}</h1><p>{{ description }}</p><slot name="extra" /></header>' },
+	CnPageHeader: {
+		props: ['title', 'description'],
+		template:
+			'<header class="cn-page-header"><h1>{{ title }}</h1><p>{{ description }}</p><slot name="extra" /></header>',
+	},
 	CnStatusBadge: { props: ['label'], template: '<span>{{ label }}</span>' },
 }))
 
-globalThis.t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text)
-const { default: WeeklyReview } = await import('../../src/views/marketing/WeeklyReview.vue')
-const nl = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8')).translations
+globalThis.t = (_app, text, vars) =>
+	vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text
+const { default: WeeklyReview } =
+	await import('../../src/views/marketing/WeeklyReview.vue')
+const nl = JSON.parse(
+	fs.readFileSync(path.resolve(__dirname, '../../l10n/source/nl.json'), 'utf8'),
+).translations
 
 /**
  * @return {Promise<object>} The mounted page.
@@ -60,19 +68,32 @@ describe('the weekly review as board PqWeekOverview', () => {
 		const wrapper = await mountPage()
 		const header = wrapper.find('.cn-page-header')
 		expect(header.find('h1').text()).toBe('Weekly review')
-		expect(header.find('[data-testid="weekly-review-refresh"]').exists()).toBe(true)
+		expect(header.find('[data-testid="weekly-review-refresh"]').exists()).toBe(
+			true,
+		)
 		expect(header.find('.buildiq').exists()).toBe(true)
 	})
 
 	it('says when the agent wrote the summary', async () => {
-		const text = (await mountPage()).find('[data-testid="weekly-review-agent-mark"]').text()
-		expect(text).toMatch(/^An agent wrote this summary: Navi, on Monday 5 October/)
+		const text = (await mountPage())
+			.find('[data-testid="weekly-review-agent-mark"]')
+			.text()
+		expect(text).toMatch(
+			/^An agent wrote this summary: Navi, on Monday 5 October/,
+		)
 		expect(text).toMatch(/07:00/)
 	})
 
 	it('has the agent line and the missing-sources note in Dutch', () => {
-		expect(nl['An agent wrote this summary: {agent}, on {when}']).toBe('Een agent schreef deze samenvatting: {agent}, op {when}')
-		expect(nl['These sources hold nothing yet, so their absence here is missing data and not a zero: {sources}'])
-			.toBe('Deze bronnen bevatten nog niets, dus wat hier ontbreekt is ontbrekende data en geen nul: {sources}')
+		expect(nl['An agent wrote this summary: {agent}, on {when}']).toBe(
+			'Een agent schreef deze samenvatting: {agent}, op {when}',
+		)
+		expect(
+			nl[
+				'These sources hold nothing yet, so their absence here is missing data and not a zero: {sources}'
+			],
+		).toBe(
+			'Deze bronnen bevatten nog niets, dus wat hier ontbreekt is ontbrekende data en geen nul: {sources}',
+		)
 	})
 })

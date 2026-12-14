@@ -19,11 +19,11 @@ const manifest = JSON.parse(read('src/manifest.json'))
 const loyalty = JSON.parse(read('src/manifest.d/70-loyalty-program.json'))
 const board = read('src/views/pipeline/PipelineBoard.vue')
 
-function widgets (fragment) {
+function widgets(fragment) {
 	return fragment.pages.flatMap((page) => page.config?.widgets ?? [])
 }
 
-function rule (selector) {
+function rule(selector) {
 	const start = board.indexOf(`${selector} {`)
 	return start < 0 ? '' : board.slice(start, board.indexOf('}', start))
 }
@@ -40,10 +40,17 @@ describe('the loyalty tiers card', () => {
 
 describe('the Z-report side stats', () => {
 	const page = manifest.pages.find((p) => p.id === 'ZReportDetail')
-	const stats = page.config.widgets.filter((widget) => page.config.sideColumn.includes(widget.id) && widget.type === 'stat')
+	const stats = page.config.widgets.filter(
+		(widget) =>
+			page.config.sideColumn.includes(widget.id) && widget.type === 'stat',
+	)
 
 	it('are three cards whose title is the only label', () => {
-		expect(stats.map((widget) => widget.id)).toEqual(['z-day-total', 'z-day-tax', 'z-day-count'])
+		expect(stats.map((widget) => widget.id)).toEqual([
+			'z-day-total',
+			'z-day-tax',
+			'z-day-count',
+		])
 		for (const widget of stats) {
 			expect(widget.title).toBeTruthy()
 			expect(widget.content).not.toHaveProperty('label')

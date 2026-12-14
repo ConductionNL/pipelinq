@@ -15,7 +15,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
-const categoryStore = vi.hoisted(() => ({ categories: [], fetchCategories: vi.fn() }))
+const categoryStore = vi.hoisted(() => ({
+	categories: [],
+	fetchCategories: vi.fn(),
+}))
 const stores = vi.hoisted(() => ({ initializeStores: vi.fn() }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -27,16 +30,27 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name', 'description'], render() { return h('div', { class: 'empty-stub' }, this.name) } },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name', 'description'],
+		render() {
+			return h('div', { class: 'empty-stub' }, this.name)
+		},
+	},
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
-vi.mock('../../src/services/requestHeaders.js', () => ({ jsonRequestHeaders: () => ({ Accept: 'application/json' }) }))
-vi.mock('../../src/store/modules/billingCategory.js', () => ({ useBillingCategoryStore: () => categoryStore }))
+vi.mock('../../src/services/requestHeaders.js', () => ({
+	jsonRequestHeaders: () => ({ Accept: 'application/json' }),
+}))
+vi.mock('../../src/store/modules/billingCategory.js', () => ({
+	useBillingCategoryStore: () => categoryStore,
+}))
 vi.mock('../../src/store/store.js', () => stores)
 
 globalThis.t = (app, text) => text
 
-const { default: BillingCategoryWidget } = await import('../../src/components/dashboard/BillingCategoryWidget.vue')
+const { default: BillingCategoryWidget } =
+	await import('../../src/components/dashboard/BillingCategoryWidget.vue')
 
 const BILLING_LINE = { register: 'pipelinq', schema: 'billingTimeEntry' }
 
@@ -49,12 +63,23 @@ const BILLING_LINE = { register: 'pipelinq', schema: 'billingTimeEntry' }
  * @param {object} [opts.response] What fetch resolves with.
  * @return {Promise<object>} The settled wrapper and its router.
  */
-async function mountWidget({ categories = [], registry = { billingTimeEntry: BILLING_LINE }, response = { ok: true, json: async () => ({ results: [] }) } } = {}) {
+async function mountWidget({
+	categories = [],
+	registry = { billingTimeEntry: BILLING_LINE },
+	response = { ok: true, json: async () => ({ results: [] }) },
+} = {}) {
 	categoryStore.categories = categories
-	stores.initializeStores.mockResolvedValue({ objectStore: { objectTypeRegistry: registry } })
-	vi.stubGlobal('fetch', vi.fn(async () => response))
+	stores.initializeStores.mockResolvedValue({
+		objectStore: { objectTypeRegistry: registry },
+	})
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => response),
+	)
 	const router = { push: vi.fn(() => Promise.resolve()) }
-	const wrapper = mount(BillingCategoryWidget, { global: { mocks: { t: globalThis.t, $router: router } } })
+	const wrapper = mount(BillingCategoryWidget, {
+		global: { mocks: { t: globalThis.t, $router: router } },
+	})
 	await flushPromises()
 	return { wrapper, router }
 }
@@ -83,7 +108,9 @@ describe('BillingCategoryWidget', () => {
 	})
 
 	it('reads the billing lines while the categories are still loading (one request wave)', async () => {
-		categoryStore.fetchCategories.mockImplementationOnce(() => new Promise(() => {}))
+		categoryStore.fetchCategories.mockImplementationOnce(
+			() => new Promise(() => {}),
+		)
 
 		await mountWidget()
 
@@ -108,27 +135,45 @@ describe('BillingCategoryWidget', () => {
 		const chart = wrapper.findComponent({ name: 'CnChartWidget' })
 		expect(chart.props('type')).toBe('donut')
 		expect(chart.props('title')).toBe('Hours by billing category')
-		expect(chart.props('labels')).toEqual(['Development', 'Support', 'Travel', 'Uncategorized'])
+		expect(chart.props('labels')).toEqual([
+			'Development',
+			'Support',
+			'Travel',
+			'Uncategorized',
+		])
 		expect(chart.props('series')).toEqual([2.5, 1.25, 1, 0.5])
-		expect(chart.props('colors')).toEqual(['#112233', '#6c757d', '#445566', '#6c757d'])
+		expect(chart.props('colors')).toEqual([
+			'#112233',
+			'#6c757d',
+			'#445566',
+			'#6c757d',
+		])
 		expect(wrapper.find('.empty-stub').exists()).toBe(false)
 	})
 
 	it('accepts a bare array answer', async () => {
-		const { wrapper } = await mountWidget({ response: { ok: true, json: async () => [{ hours: 3 }] } })
+		const { wrapper } = await mountWidget({
+			response: { ok: true, json: async () => [{ hours: 3 }] },
+		})
 
-		expect(wrapper.findComponent({ name: 'CnChartWidget' }).props('series')).toEqual([3])
+		expect(
+			wrapper.findComponent({ name: 'CnChartWidget' }).props('series'),
+		).toEqual([3])
 	})
 
 	it('shows the empty state when every entry has zero hours', async () => {
-		const { wrapper } = await mountWidget({ response: entries([{ billingCategory: 'x', hours: 0 }]) })
+		const { wrapper } = await mountWidget({
+			response: entries([{ billingCategory: 'x', hours: 0 }]),
+		})
 
 		expect(wrapper.find('.empty-stub').text()).toBe('No hours recorded')
 		expect(wrapper.find('.chart-stub').exists()).toBe(false)
 	})
 
 	it('keeps no entries when the time-entry fetch is refused', async () => {
-		const { wrapper } = await mountWidget({ response: { ok: false, json: async () => ({ results: [{ hours: 9 }] }) } })
+		const { wrapper } = await mountWidget({
+			response: { ok: false, json: async () => ({ results: [{ hours: 9 }] }) },
+		})
 
 		expect(wrapper.vm.timeEntries).toEqual([])
 		expect(wrapper.find('.empty-stub').exists()).toBe(true)
@@ -145,7 +190,9 @@ describe('BillingCategoryWidget', () => {
 			{ headers: { Accept: 'application/json' } },
 		)
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.findComponent({ name: 'CnChartWidget' }).props('series')).toEqual([4])
+		expect(
+			wrapper.findComponent({ name: 'CnChartWidget' }).props('series'),
+		).toEqual([4])
 	})
 
 	it('logs a failed load and stops loading', async () => {
@@ -154,14 +201,20 @@ describe('BillingCategoryWidget', () => {
 
 		const { wrapper } = await mountWidget()
 
-		expect(error).toHaveBeenCalledWith('BillingCategoryWidget load error:', expect.objectContaining({ message: 'offline' }))
+		expect(error).toHaveBeenCalledWith(
+			'BillingCategoryWidget load error:',
+			expect.objectContaining({ message: 'offline' }),
+		)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
 	it('opens the time entries of a clicked category, or of no category for the uncategorised segment', async () => {
 		const { wrapper, router } = await mountWidget({
 			categories: [{ id: 'cat-dev', name: 'Development' }],
-			response: entries([{ billingCategory: 'cat-dev', hours: 1 }, { hours: 2 }]),
+			response: entries([
+				{ billingCategory: 'cat-dev', hours: 1 },
+				{ hours: 2 },
+			]),
 		})
 		const chart = wrapper.findComponent({ name: 'CnChartWidget' })
 
@@ -176,8 +229,12 @@ describe('BillingCategoryWidget', () => {
 	})
 
 	it('swallows a rejected navigation', async () => {
-		const { wrapper, router } = await mountWidget({ response: entries([{ billingCategory: 'x', hours: 1 }, { hours: 1 }]) })
-		router.push.mockReturnValue(Promise.reject(new Error('NavigationDuplicated')))
+		const { wrapper, router } = await mountWidget({
+			response: entries([{ billingCategory: 'x', hours: 1 }, { hours: 1 }]),
+		})
+		router.push.mockReturnValue(
+			Promise.reject(new Error('NavigationDuplicated')),
+		)
 
 		wrapper.vm.onSegmentClick(0)
 		wrapper.vm.onSegmentClick(1)

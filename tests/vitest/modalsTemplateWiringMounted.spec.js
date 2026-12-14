@@ -19,22 +19,39 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.hoisted(() => {
 	globalThis.OC = { requestToken: 'tok' }
 	globalThis.t = (app, text, vars = {}) =>
-		String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+		String(text).replace(/\{(\w+)\}/g, (m, k) =>
+			k in vars ? String(vars[k]) : m,
+		)
 })
 
-const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn() }))
+const http = vi.hoisted(() => ({
+	get: vi.fn(),
+	post: vi.fn(),
+	put: vi.fn(),
+	patch: vi.fn(),
+}))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
 		'/index.php' + path.replace(/\{(\w+)\}/g, (m, k) => params[k] ?? m),
 }))
-const toasts = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn(), showWarning: vi.fn() }))
+const toasts = vi.hoisted(() => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
+	showWarning: vi.fn(),
+}))
 vi.mock('@nextcloud/dialogs', () => toasts)
-vi.mock('../../src/services/contactSyncApi.js', () => ({ createWithContact: vi.fn() }))
-vi.mock('../../src/services/receiptTemplates.js', () => ({ loadActiveReceiptTemplates: vi.fn(async () => []) }))
+vi.mock('../../src/services/contactSyncApi.js', () => ({
+	createWithContact: vi.fn(),
+}))
+vi.mock('../../src/services/receiptTemplates.js', () => ({
+	loadActiveReceiptTemplates: vi.fn(async () => []),
+}))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('../../src/services/forecastApi.js', () => ({ createOverride: vi.fn() }))
-vi.mock('../../src/services/posTotals.js', () => ({ formatEur: (value) => `EUR ${Number(value).toFixed(2)}` }))
+vi.mock('../../src/services/posTotals.js', () => ({
+	formatEur: (value) => `EUR ${Number(value).toFixed(2)}`,
+}))
 
 /**
  * A stand-in component: a div carrying its name as class, its string and
@@ -64,34 +81,80 @@ async function standIn(name, props) {
 					this.$emit('click')
 				}
 			}
-			return h('div', attrs, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h('div', attrs, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 }
 
 vi.mock('@nextcloud/vue', async () => ({
 	NcButton: await standIn('NcButton', ['variant', 'disabled']),
-	NcCheckboxRadioSwitch: await standIn('NcCheckboxRadioSwitch', ['modelValue', 'type', 'value', 'name']),
+	NcCheckboxRadioSwitch: await standIn('NcCheckboxRadioSwitch', [
+		'modelValue',
+		'type',
+		'value',
+		'name',
+	]),
 	NcLoadingIcon: await standIn('NcLoadingIcon', []),
 	NcNoteCard: await standIn('NcNoteCard', ['type']),
-	NcSelect: await standIn('NcSelect', ['modelValue', 'options', 'inputLabel', 'placeholder', 'label', 'reduce', 'inputId', 'clearable', 'trackBy']),
-	NcTextField: await standIn('NcTextField', ['modelValue', 'label', 'placeholder', 'disabled', 'helperText', 'error', 'type', 'required']),
-	NcTextArea: await standIn('NcTextArea', ['modelValue', 'label', 'placeholder', 'error', 'helperText', 'required', 'rows']),
+	NcSelect: await standIn('NcSelect', [
+		'modelValue',
+		'options',
+		'inputLabel',
+		'placeholder',
+		'label',
+		'reduce',
+		'inputId',
+		'clearable',
+		'trackBy',
+	]),
+	NcTextField: await standIn('NcTextField', [
+		'modelValue',
+		'label',
+		'placeholder',
+		'disabled',
+		'helperText',
+		'error',
+		'type',
+		'required',
+	]),
+	NcTextArea: await standIn('NcTextArea', [
+		'modelValue',
+		'label',
+		'placeholder',
+		'error',
+		'helperText',
+		'required',
+		'rows',
+	]),
 }))
 vi.mock('@conduction/nextcloud-vue', async () => ({
 	CnDialog: await standIn('CnDialog', ['name', 'width', 'size']),
-	CnPartyPicker: await standIn('CnPartyPicker', ['modelValue', 'inputLabel', 'selectedLabel', 'sources']),
+	CnPartyPicker: await standIn('CnPartyPicker', [
+		'modelValue',
+		'inputLabel',
+		'selectedLabel',
+		'sources',
+	]),
 	CnTextWidget: await standIn('CnTextWidget', ['modelValue', 'label']),
 }))
 
-
-const { default: PosTenderTypeFormDialog } = await import('../../src/modals/PosTenderTypeFormDialog.vue')
-const { default: AddTenderDialog } = await import('../../src/modals/AddTenderDialog.vue')
-const { default: LinkSubmissionToClientModal } = await import('../../src/modals/LinkSubmissionToClientModal.vue')
-const { default: CommitJustificationModal } = await import('../../src/modals/CommitJustificationModal.vue')
-const { default: ForecastOverrideModal } = await import('../../src/modals/ForecastOverrideModal.vue')
-const { default: PrintReceiptModal } = await import('../../src/modals/PrintReceiptModal.vue')
-const { default: EmailReceiptModal } = await import('../../src/modals/EmailReceiptModal.vue')
+const { default: PosTenderTypeFormDialog } =
+	await import('../../src/modals/PosTenderTypeFormDialog.vue')
+const { default: AddTenderDialog } =
+	await import('../../src/modals/AddTenderDialog.vue')
+const { default: LinkSubmissionToClientModal } =
+	await import('../../src/modals/LinkSubmissionToClientModal.vue')
+const { default: CommitJustificationModal } =
+	await import('../../src/modals/CommitJustificationModal.vue')
+const { default: ForecastOverrideModal } =
+	await import('../../src/modals/ForecastOverrideModal.vue')
+const { default: PrintReceiptModal } =
+	await import('../../src/modals/PrintReceiptModal.vue')
+const { default: EmailReceiptModal } =
+	await import('../../src/modals/EmailReceiptModal.vue')
 
 /**
  * Mount a modal with the global t() its template calls.
@@ -125,7 +188,9 @@ function standInWith(wrapper, name, prop, value) {
  * @return {object} The button.
  */
 function button(wrapper, label) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((b) => b.text() === label)
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((b) => b.text() === label)
 }
 
 /**
@@ -147,19 +212,35 @@ beforeEach(() => {
 describe('the add-tender dialog, typed into', () => {
 	const TYPES = [
 		{ id: 'cash', name: 'Contant', code: 'CASH', allowsChange: true },
-		{ id: 'voucher', name: 'Cadeaubon', code: 'VOUCHER', requiresReference: true },
+		{
+			id: 'voucher',
+			name: 'Cadeaubon',
+			code: 'VOUCHER',
+			requiresReference: true,
+		},
 	]
 
 	it('takes the chosen type by id, a typed amount as a number and the reference it then asks for', async () => {
-		const wrapper = mountModal(AddTenderDialog, { transactionId: 'tx-1', transactionTotal: 50, remaining: 20, tenderTypes: TYPES })
+		const wrapper = mountModal(AddTenderDialog, {
+			transactionId: 'tx-1',
+			transactionTotal: 50,
+			remaining: 20,
+			tenderTypes: TYPES,
+		})
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 
 		expect(select.props('reduce')(TYPES[1])).toBe('voucher')
 		select.vm.$emit('update:modelValue', 'voucher')
 		await wrapper.vm.$nextTick()
-		standInWith(wrapper, 'NcTextField', 'label', 'Amount (EUR)').vm.$emit('update:modelValue', '12.5')
+		standInWith(wrapper, 'NcTextField', 'label', 'Amount (EUR)').vm.$emit(
+			'update:modelValue',
+			'12.5',
+		)
 		await wrapper.vm.$nextTick()
-		standInWith(wrapper, 'NcTextField', 'label', 'Reference').vm.$emit('update:modelValue', 'VB-77')
+		standInWith(wrapper, 'NcTextField', 'label', 'Reference').vm.$emit(
+			'update:modelValue',
+			'VB-77',
+		)
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.vm.selected).toBe('voucher')
@@ -170,7 +251,9 @@ describe('the add-tender dialog, typed into', () => {
 	it('offers no types when none are given, and closes both ways', async () => {
 		const wrapper = mountModal(AddTenderDialog, { transactionId: 'tx-1' })
 
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual([])
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(
+			[],
+		)
 		expect(await closeBothWays(wrapper)).toBe(2)
 	})
 })
@@ -179,21 +262,41 @@ describe('the tender type form, typed into', () => {
 	it('keeps the description, the three switches and the sort order as typed, the order as a number', async () => {
 		const wrapper = mountModal(PosTenderTypeFormDialog, { tenderType: null })
 
-		standInWith(wrapper, 'NcTextField', 'label', 'Description').vm.$emit('update:modelValue', 'Betaling met pin')
-		const toggle = (label) => wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).find((s) => s.text() === label)
-		toggle('Requires external reference (card auth, voucher serial)').vm.$emit('update:modelValue', true)
+		standInWith(wrapper, 'NcTextField', 'label', 'Description').vm.$emit(
+			'update:modelValue',
+			'Betaling met pin',
+		)
+		const toggle = (label) =>
+			wrapper
+				.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+				.find((s) => s.text() === label)
+		toggle('Requires external reference (card auth, voucher serial)').vm.$emit(
+			'update:modelValue',
+			true,
+		)
 		toggle('Requires PIN entry on terminal').vm.$emit('update:modelValue', true)
 		toggle('Active').vm.$emit('update:modelValue', false)
-		standInWith(wrapper, 'NcTextField', 'label', 'Sort order').vm.$emit('update:modelValue', '7')
+		standInWith(wrapper, 'NcTextField', 'label', 'Sort order').vm.$emit(
+			'update:modelValue',
+			'7',
+		)
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.vm.form.description).toBe('Betaling met pin')
-		expect([wrapper.vm.form.requiresReference, wrapper.vm.form.requiresPin, wrapper.vm.form.isActive]).toEqual([true, true, false])
+		expect([
+			wrapper.vm.form.requiresReference,
+			wrapper.vm.form.requiresPin,
+			wrapper.vm.form.isActive,
+		]).toEqual([true, true, false])
 		expect(wrapper.vm.form.sortOrder).toBe(7)
 	})
 
 	it('closes both ways', async () => {
-		expect(await closeBothWays(mountModal(PosTenderTypeFormDialog, { tenderType: null }))).toBe(2)
+		expect(
+			await closeBothWays(
+				mountModal(PosTenderTypeFormDialog, { tenderType: null }),
+			),
+		).toBe(2)
 	})
 })
 
@@ -220,20 +323,33 @@ describe('the link-to-a-client dialog, chosen in', () => {
 		const wrapper = mountModal(LinkSubmissionToClientModal, { ticketId: 't-1' })
 		await flushPromises()
 
-		const radio = (name, value) => wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).find((r) => r.props('name') === name && r.props('value') === value)
+		const radio = (name, value) =>
+			wrapper
+				.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+				.find((r) => r.props('name') === name && r.props('value') === value)
 		radio('link-client', 'existing').vm.$emit('update:modelValue', 'existing')
 		radio('link-contact', 'existing').vm.$emit('update:modelValue', 'existing')
 		await wrapper.vm.$nextTick()
 
 		expect(button(wrapper, 'Link').props('disabled')).toBe(true)
 		const pickers = wrapper.findAllComponents({ name: 'CnPartyPicker' })
-		expect(pickers.map((picker) => picker.props('inputLabel'))).toEqual(['Search an existing client', 'Search an existing contact person'])
+		expect(pickers.map((picker) => picker.props('inputLabel'))).toEqual([
+			'Search an existing client',
+			'Search an existing contact person',
+		])
 		pickers[0].vm.$emit('update:modelValue', 'client-9')
 		pickers[1].vm.$emit('update:modelValue', 'contact-4')
-		wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }).find((r) => r.text() === 'Create a lead in the pipeline').vm.$emit('update:modelValue', true)
+		wrapper
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+			.find((r) => r.text() === 'Create a lead in the pipeline')
+			.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
 
-		expect([wrapper.vm.clientId, wrapper.vm.contactId, wrapper.vm.createLead]).toEqual(['client-9', 'contact-4', true])
+		expect([
+			wrapper.vm.clientId,
+			wrapper.vm.contactId,
+			wrapper.vm.createLead,
+		]).toEqual(['client-9', 'contact-4', true])
 		expect(button(wrapper, 'Link').props('disabled')).toBe(false)
 
 		radio('link-client', 'new').vm.$emit('update:modelValue', 'new')
@@ -254,7 +370,10 @@ describe('the justification and forecast override dialogs', () => {
 	it('closes when the dialog itself closes', () => {
 		for (const [component, props] of [
 			[CommitJustificationModal, {}],
-			[ForecastOverrideModal, { periodId: 'p-1', ownerId: 'u-1', level: 'user' }],
+			[
+				ForecastOverrideModal,
+				{ periodId: 'p-1', ownerId: 'u-1', level: 'user' },
+			],
 		]) {
 			const wrapper = mountModal(component, props)
 			wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
@@ -267,12 +386,23 @@ describe('the receipt dialogs', () => {
 	it('print and e-mail close both ways without sending anything', async () => {
 		http.get.mockResolvedValue({ data: {} })
 		http.post.mockResolvedValue({ data: {} })
-		const fetched = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => '' }))
+		const fetched = vi.fn(async () => ({
+			ok: true,
+			status: 200,
+			json: async () => ({}),
+			text: async () => '',
+		}))
 		vi.stubGlobal('fetch', fetched)
 		for (const component of [PrintReceiptModal, EmailReceiptModal]) {
 			const wrapper = mount(component, {
-				props: { transactionId: 'tx-1', templates: [{ id: 'r-1', name: 'Bon' }] },
-				global: { mocks: { t: globalThis.t }, stubs: { ReceiptModalBody: true } },
+				props: {
+					transactionId: 'tx-1',
+					templates: [{ id: 'r-1', name: 'Bon' }],
+				},
+				global: {
+					mocks: { t: globalThis.t },
+					stubs: { ReceiptModalBody: true },
+				},
 			})
 			await flushPromises()
 			http.post.mockClear()

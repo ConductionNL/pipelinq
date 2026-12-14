@@ -26,7 +26,8 @@ vi.mock('@nextcloud/router', async (importOriginal) => ({
 	generateUrl: (path) => '/index.php' + path,
 }))
 
-const { default: ContactImportDialog } = await import('../../src/dialogs/ContactImportDialog.vue')
+const { default: ContactImportDialog } =
+	await import('../../src/dialogs/ContactImportDialog.vue')
 
 /**
  * A fetch answering per URL fragment.
@@ -60,7 +61,8 @@ describe('the contact import dialog flow', () => {
 	it('searches 300 ms after the last keystroke, and not below two characters', async () => {
 		vi.useFakeTimers()
 		const fetchMock = fetchRoutes({
-			'/contacts-sync/search': () => ok({ results: [{ uid: 'a', name: 'Anouk' }] }),
+			'/contacts-sync/search': () =>
+				ok({ results: [{ uid: 'a', name: 'Anouk' }] }),
 		})
 		vi.stubGlobal('fetch', fetchMock)
 		const w = mount(ContactImportDialog)
@@ -79,7 +81,9 @@ describe('the contact import dialog flow', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		const [url, init] = fetchMock.mock.calls[0]
-		expect(url).toBe('/index.php/apps/pipelinq/api/contacts-sync/search?q=ano%20k')
+		expect(url).toBe(
+			'/index.php/apps/pipelinq/api/contacts-sync/search?q=ano%20k',
+		)
 		expect(init.headers).toEqual({
 			'Content-Type': 'application/json',
 			requesttoken: 'token-1',
@@ -94,37 +98,55 @@ describe('the contact import dialog flow', () => {
 	})
 
 	it('keeps the results on a refused search and empties them on a failed one', async () => {
-		vi.stubGlobal('fetch', fetchRoutes({ '/contacts-sync/search': () => ({ ok: false }) }))
+		vi.stubGlobal(
+			'fetch',
+			fetchRoutes({ '/contacts-sync/search': () => ({ ok: false }) }),
+		)
 		const w = mount(ContactImportDialog)
 		await w.setData({ query: 'an', results: [{ uid: 'old' }] })
 
 		await w.vm.doSearch()
 		expect(w.vm.results).toEqual([{ uid: 'old' }])
 
-		vi.stubGlobal('fetch', fetchRoutes({ '/contacts-sync/search': () => { throw new Error('offline') } }))
+		vi.stubGlobal(
+			'fetch',
+			fetchRoutes({
+				'/contacts-sync/search': () => {
+					throw new Error('offline')
+				},
+			}),
+		)
 		await w.vm.doSearch()
 		expect(w.vm.results).toEqual([])
 		expect(w.vm.searching).toBe(false)
 
-		vi.stubGlobal('fetch', fetchRoutes({ '/contacts-sync/search': () => ok({}) }))
+		vi.stubGlobal(
+			'fetch',
+			fetchRoutes({ '/contacts-sync/search': () => ok({}) }),
+		)
 		await w.vm.doSearch()
 		expect(w.vm.results).toEqual([])
 	})
 
 	it('imports only the picked contacts, with the type and client, then closes', async () => {
 		const bodies = []
-		vi.stubGlobal('fetch', fetchRoutes({
-			'/contacts-sync/import': (url, init) => {
-				const body = JSON.parse(init.body)
-				bodies.push(body)
-				expect(init.method).toBe('POST')
-				if (body.uid === 'c') {
-					return { ok: false }
-				}
-				return ok({ object: { id: 'obj-' + body.uid } })
-			},
-		}))
-		const w = mount(ContactImportDialog, { props: { importType: 'contact', clientId: 'client-7' } })
+		vi.stubGlobal(
+			'fetch',
+			fetchRoutes({
+				'/contacts-sync/import': (url, init) => {
+					const body = JSON.parse(init.body)
+					bodies.push(body)
+					expect(init.method).toBe('POST')
+					if (body.uid === 'c') {
+						return { ok: false }
+					}
+					return ok({ object: { id: 'obj-' + body.uid } })
+				},
+			}),
+		)
+		const w = mount(ContactImportDialog, {
+			props: { importType: 'contact', clientId: 'client-7' },
+		})
 		await w.setData({
 			results: [
 				{ uid: 'a', addressBookKey: 'ab-1' },
@@ -138,8 +160,18 @@ describe('the contact import dialog flow', () => {
 		await w.vm.importSelected()
 
 		expect(bodies).toEqual([
-			{ uid: 'a', addressBookKey: 'ab-1', type: 'contact', clientId: 'client-7' },
-			{ uid: 'c', addressBookKey: 'ab-2', type: 'contact', clientId: 'client-7' },
+			{
+				uid: 'a',
+				addressBookKey: 'ab-1',
+				type: 'contact',
+				clientId: 'client-7',
+			},
+			{
+				uid: 'c',
+				addressBookKey: 'ab-2',
+				type: 'contact',
+				clientId: 'client-7',
+			},
 		])
 		expect(w.emitted('imported')).toEqual([[{ id: 'obj-a' }]])
 		expect(w.vm.results[0].alreadyLinked).toBe(true)
@@ -151,19 +183,24 @@ describe('the contact import dialog flow', () => {
 
 	it('imports a client without a client id, and survives a failed request', async () => {
 		const bodies = []
-		vi.stubGlobal('fetch', fetchRoutes({
-			'/contacts-sync/import': (url, init) => {
-				bodies.push(JSON.parse(init.body))
-				throw new Error('offline')
-			},
-		}))
+		vi.stubGlobal(
+			'fetch',
+			fetchRoutes({
+				'/contacts-sync/import': (url, init) => {
+					bodies.push(JSON.parse(init.body))
+					throw new Error('offline')
+				},
+			}),
+		)
 		const w = mount(ContactImportDialog)
 		await w.setData({ results: [{ uid: 'a', addressBookKey: 'ab-1' }] })
 		w.vm.toggle(w.vm.results[0])
 
 		await w.vm.importSelected()
 
-		expect(bodies).toEqual([{ uid: 'a', addressBookKey: 'ab-1', type: 'client' }])
+		expect(bodies).toEqual([
+			{ uid: 'a', addressBookKey: 'ab-1', type: 'client' },
+		])
 		expect(w.emitted('imported')).toBeUndefined()
 		expect(w.emitted('close')).toHaveLength(1)
 	})
@@ -171,7 +208,9 @@ describe('the contact import dialog flow', () => {
 	it('describes a contact by email and phone, or as unknown', () => {
 		const w = mount(ContactImportDialog)
 
-		expect(w.vm.metaLine({ email: 'a@example.nl', phone: '06 1' })).toBe('a@example.nl · 06 1')
+		expect(w.vm.metaLine({ email: 'a@example.nl', phone: '06 1' })).toBe(
+			'a@example.nl · 06 1',
+		)
 		expect(w.vm.metaLine({ phone: '06 1' })).toBe('06 1')
 		expect(w.vm.metaLine({})).toBe('Unknown')
 	})

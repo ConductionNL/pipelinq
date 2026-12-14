@@ -19,27 +19,58 @@ const formSave = vi.hoisted(() => vi.fn())
 vi.mock('@nextcloud/dialogs', () => dialogs)
 vi.mock('../../src/store/modules/object.js', () => ({ useObjectStore: () => store }))
 vi.mock('@conduction/nextcloud-vue', () => ({
-	CnDialog: { name: 'CnDialog', emits: ['closing'], render() { return h('div', [this.$slots.default?.(), this.$slots.actions?.()]) } },
+	CnDialog: {
+		name: 'CnDialog',
+		emits: ['closing'],
+		render() {
+			return h('div', [this.$slots.default?.(), this.$slots.actions?.()])
+		},
+	},
 }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { props: ['disabled'], emits: ['click'], render() { return h('button', { disabled: this.disabled, onClick: () => this.$emit('click') }, this.$slots.default?.()) } },
+	NcButton: {
+		props: ['disabled'],
+		emits: ['click'],
+		render() {
+			return h(
+				'button',
+				{ disabled: this.disabled, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
+		},
+	},
 	NcCheckboxRadioSwitch: {
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		render() { return h('input', { type: 'checkbox', checked: this.modelValue, onChange: () => this.$emit('update:modelValue', !this.modelValue) }) },
+		render() {
+			return h('input', {
+				type: 'checkbox',
+				checked: this.modelValue,
+				onChange: () => this.$emit('update:modelValue', !this.modelValue),
+			})
+		},
 	},
 }))
 vi.mock('../../src/views/requests/RequestForm.vue', () => ({
-	default: { name: 'RequestForm', props: ['preLinkedClient', 'showActions', 'boardLayout'], emits: ['save', 'update:valid'], methods: { onSave: formSave }, render: () => h('div') },
+	default: {
+		name: 'RequestForm',
+		props: ['preLinkedClient', 'showActions', 'boardLayout'],
+		emits: ['save', 'update:valid'],
+		methods: { onSave: formSave },
+		render: () => h('div'),
+	},
 }))
 
 globalThis.t = (_app, text) => text
 
-const { default: RequestCreateDialog } = await import('../../src/dialogs/RequestCreateDialog.vue')
+const { default: RequestCreateDialog } =
+	await import('../../src/dialogs/RequestCreateDialog.vue')
 
 function mountDialog() {
 	const push = vi.fn(() => Promise.resolve())
-	const wrapper = mount(RequestCreateDialog, { global: { mocks: { t: (_app, text) => text, $router: { push } } } })
+	const wrapper = mount(RequestCreateDialog, {
+		global: { mocks: { t: (_app, text) => text, $router: { push } } },
+	})
 	return { wrapper, push }
 }
 const testid = (wrapper, id) => wrapper.find(`[data-testid="${id}"]`)
@@ -60,9 +91,11 @@ describe('the New request footer', () => {
 		expect(wrapper.emitted('close')).toHaveLength(2)
 	})
 
-	it('enables Create once the form is valid, and runs the form\'s own save', async () => {
+	it("enables Create once the form is valid, and runs the form's own save", async () => {
 		const { wrapper } = mountDialog()
-		expect(testid(wrapper, 'request-create-save').attributes('disabled')).toBeDefined()
+		expect(
+			testid(wrapper, 'request-create-save').attributes('disabled'),
+		).toBeDefined()
 		wrapper.findComponent({ name: 'RequestForm' }).vm.$emit('update:valid', true)
 		await flushPromises()
 		await testid(wrapper, 'request-create-save').trigger('click')
@@ -78,9 +111,15 @@ describe('creating a request', () => {
 		await wrapper.vm.onSave({ title: 'Lantaarnpaal kapot' })
 		await flushPromises()
 
-		expect(store.saveObject).toHaveBeenCalledWith('ticket', { title: 'Lantaarnpaal kapot', ticketType: 'request' })
+		expect(store.saveObject).toHaveBeenCalledWith('ticket', {
+			title: 'Lantaarnpaal kapot',
+			ticketType: 'request',
+		})
 		expect(wrapper.emitted('created')).toEqual([['t-1']])
-		expect(push).toHaveBeenCalledWith({ name: 'TicketDetail', params: { id: 't-1' } })
+		expect(push).toHaveBeenCalledWith({
+			name: 'TicketDetail',
+			params: { id: 't-1' },
+		})
 		expect(dialogs.showSuccess).not.toHaveBeenCalled()
 	})
 
@@ -90,13 +129,16 @@ describe('creating a request', () => {
 		await testid(wrapper, 'request-create-open-after').trigger('change')
 		await wrapper.vm.onSave({ title: 'Klacht', ticketType: 'complaint' })
 
-		expect(store.saveObject).toHaveBeenCalledWith('ticket', { title: 'Klacht', ticketType: 'complaint' })
+		expect(store.saveObject).toHaveBeenCalledWith('ticket', {
+			title: 'Klacht',
+			ticketType: 'complaint',
+		})
 		expect(dialogs.showSuccess).toHaveBeenCalledWith('The ticket is created.')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 		expect(push).not.toHaveBeenCalled()
 	})
 
-	it('shows the store\'s error when nothing is saved, and stays open', async () => {
+	it("shows the store's error when nothing is saved, and stays open", async () => {
 		store.saveObject.mockResolvedValueOnce(null)
 		store.getError.mockReturnValueOnce({ message: 'Title is required' })
 		const { wrapper } = mountDialog()

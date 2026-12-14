@@ -22,15 +22,15 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('vue-material-design-icons/Check.vue', () => ({
 	default: { render: () => h('i') },
 }))
-function field (name) {
-  return {
-	name,
-	props: ['modelValue', 'error', 'options', 'value'],
-	emits: ['update:modelValue', 'blur'],
-	render() {
-		return h('div', { class: name }, this.$slots.default?.())
-	},
-}
+function field(name) {
+	return {
+		name,
+		props: ['modelValue', 'error', 'options', 'value'],
+		emits: ['update:modelValue', 'blur'],
+		render() {
+			return h('div', { class: name }, this.$slots.default?.())
+		},
+	}
 }
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {
@@ -67,11 +67,11 @@ globalThis.t = t
 const { default: CtiDispositionModal } =
 	await import('../../src/modals/CtiDispositionModal.vue')
 
-function byId (wrapper, id) {
-  return wrapper.findAllComponents(`[data-testid="cti-disposition-${id}"]`)[0]
+function byId(wrapper, id) {
+	return wrapper.findAllComponents(`[data-testid="cti-disposition-${id}"]`)[0]
 }
-function radio (wrapper, value) {
-  return wrapper
+function radio(wrapper, value) {
+	return wrapper
 		.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		.find((r) => r.props('value') === value)
 }

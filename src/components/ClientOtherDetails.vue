@@ -23,7 +23,10 @@ SPDX-FileCopyrightText: 2026 Conduction B.V.
 <script>
 import { CnDetailCard } from '@conduction/nextcloud-vue'
 import { translate } from '@nextcloud/l10n'
-import { customClientFields, customFieldRows } from '../services/clientCustomFields.js'
+import {
+	customClientFields,
+	customFieldRows,
+} from '../services/clientCustomFields.js'
 
 /**
  * The values of the fields an administrator added to the client schema, on
@@ -54,7 +57,9 @@ export default {
 		 * @spec openspec/specs/client-management/spec.md#requirement-a-field-an-administrator-adds-to-the-client-schema-shows-on-the-client-pages
 		 */
 		rows() {
-			return customFieldRows(this.fields, this.client, (text) => translate('pipelinq', text))
+			return customFieldRows(this.fields, this.client, (text) =>
+				translate('pipelinq', text),
+			)
 		},
 	},
 
@@ -77,7 +82,9 @@ export default {
 		async loadFields() {
 			try {
 				const { useObjectStore } = await import('../store/modules/object.js')
-				this.fields = customClientFields(await useObjectStore().fetchSchema('client'))
+				this.fields = customClientFields(
+					await useObjectStore().fetchSchema('client'),
+				)
 			} catch {
 				this.fields = []
 			}

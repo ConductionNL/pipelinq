@@ -14,7 +14,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (path) => JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+function read(path) {
+	return JSON.parse(readFileSync(resolve(__dirname, '../..', path), 'utf8'))
+}
 
 describe('journey flow dates', () => {
 	const manifest = read('src/manifest.d/79-marketing-journeys.json')
@@ -25,18 +27,38 @@ describe('journey flow dates', () => {
 
 	it('writes the conversion date once the journey is a flow', () => {
 		expect(dated.template).toContain('{compiledAt:date}')
-		expect(evaluateVisibleWhenLocal(dated.when, { flowStatus: 'compiled', compiledAt: '2026-10-02T09:00:00Z' })).toBe(true)
-		expect(evaluateVisibleWhenLocal(plain.when, { flowStatus: 'compiled', compiledAt: '2026-10-02T09:00:00Z' })).toBe(false)
+		expect(
+			evaluateVisibleWhenLocal(dated.when, {
+				flowStatus: 'compiled',
+				compiledAt: '2026-10-02T09:00:00Z',
+			}),
+		).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(plain.when, {
+				flowStatus: 'compiled',
+				compiledAt: '2026-10-02T09:00:00Z',
+			}),
+		).toBe(false)
 	})
 
 	it('keeps the plain status line without a date or a flow', () => {
-		expect(evaluateVisibleWhenLocal(dated.when, { flowStatus: 'compiled' })).toBe(false)
-		expect(evaluateVisibleWhenLocal(plain.when, { flowStatus: 'compiled' })).toBe(true)
-		expect(evaluateVisibleWhenLocal(plain.when, { flowStatus: 'refused', compiledAt: '2026-10-02' })).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(dated.when, { flowStatus: 'compiled' }),
+		).toBe(false)
+		expect(
+			evaluateVisibleWhenLocal(plain.when, { flowStatus: 'compiled' }),
+		).toBe(true)
+		expect(
+			evaluateVisibleWhenLocal(plain.when, {
+				flowStatus: 'refused',
+				compiledAt: '2026-10-02',
+			}),
+		).toBe(true)
 	})
 
 	it('declares both dates on the journey', () => {
-		const schema = read('lib/Settings/register.d/99-zz-journey-flow-dates.json').components.schemas.journey
+		const schema = read('lib/Settings/register.d/99-zz-journey-flow-dates.json')
+			.components.schemas.journey
 		expect(schema.version).toBe('1.1.0')
 		expect(schema.properties.compiledAt.format).toBe('date-time')
 		expect(schema.properties.activatedAt.format).toBe('date-time')

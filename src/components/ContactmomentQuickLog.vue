@@ -223,7 +223,13 @@
 <script>
 import { CnDurationField, CnResourceSelect } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { NcButton, NcNoteCard, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcNoteCard,
+	NcSelect,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
 import ClientCreateDialog from '../dialogs/ClientCreateDialog.vue'
 import ContactCreateDialog from '../dialogs/ContactCreateDialog.vue'
 import contactMomentDraftMixin from '../mixins/contactMomentDraftMixin.js'
@@ -324,7 +330,11 @@ export default {
 		 * @spec openspec/specs/contactmomenten/spec.md#requirement-a-contact-moment-is-filed-on-an-open-request
 		 */
 		requestSelectOptions() {
-			return openRequestOptions(this.requests, this.form.client, this.form.parentTicket)
+			return openRequestOptions(
+				this.requests,
+				this.form.client,
+				this.form.parentTicket,
+			)
 		},
 
 		/**
@@ -349,7 +359,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-05-31-reverse-2026-05-26-fe-contacts-ui/tasks.md#task-22
 		 */
 		shownErrors() {
-			return Object.fromEntries(Object.entries(this.errors).filter(([field]) => this.touched[field]))
+			return Object.fromEntries(
+				Object.entries(this.errors).filter(([field]) => this.touched[field]),
+			)
 		},
 
 		isValid() {

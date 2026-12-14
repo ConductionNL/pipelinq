@@ -19,13 +19,25 @@ import { buildManifest } from '@conduction/nextcloud-vue/src/utils/buildManifest
 import { describe, expect, it } from 'vitest'
 import bundledManifest from '../../src/manifest.json'
 
-const modules = import.meta.glob('../../src/manifest.d/*.json', { eager: true, import: 'default' })
+const modules = import.meta.glob('../../src/manifest.d/*.json', {
+	eager: true,
+	import: 'default',
+})
 const names = Object.keys(modules).sort()
 const fragments = names.map((name) => modules[name])
 const short = (name) => name.split('/').pop()
 
 const ALLOWED_KEYS = ['pages', 'pageInstances', 'menu', '_meta', '_comment', '_note']
-const PAGE_TYPES = ['index', 'detail', 'dashboard', 'custom', 'links', 'reports', 'store', 'flow']
+const PAGE_TYPES = [
+	'index',
+	'detail',
+	'dashboard',
+	'custom',
+	'links',
+	'reports',
+	'store',
+	'flow',
+]
 
 /**
  * Every menu entry, children included.
@@ -50,7 +62,11 @@ describe('manifest fragments', () => {
 				if (!ALLOWED_KEYS.includes(key)) bad.push(`${short(name)}: ${key}`)
 			}
 			for (const key of ['pages', 'menu']) {
-				if (fragments[i][key] !== undefined && !Array.isArray(fragments[i][key])) bad.push(`${short(name)}: ${key} is not a list`)
+				if (
+					fragments[i][key] !== undefined
+					&& !Array.isArray(fragments[i][key])
+				)
+					bad.push(`${short(name)}: ${key} is not a list`)
 			}
 		})
 		expect(bad).toEqual([])
@@ -61,19 +77,28 @@ describe('manifest fragments', () => {
 		names.forEach((name, i) => {
 			for (const page of fragments[i].pages || []) {
 				const where = `${short(name)}: ${page.id}`
-				if (typeof page.id !== 'string' || page.id === '') bad.push(`${where}: id`)
-				if (typeof page.route !== 'string' || !page.route.startsWith('/')) bad.push(`${where}: route ${page.route}`)
-				if (!PAGE_TYPES.includes(page.type)) bad.push(`${where}: type ${page.type}`)
-				if (typeof page.title !== 'string' || page.title === '') bad.push(`${where}: title`)
-				if (!page.config || typeof page.config !== 'object') bad.push(`${where}: config`)
+				if (typeof page.id !== 'string' || page.id === '')
+					bad.push(`${where}: id`)
+				if (typeof page.route !== 'string' || !page.route.startsWith('/'))
+					bad.push(`${where}: route ${page.route}`)
+				if (!PAGE_TYPES.includes(page.type))
+					bad.push(`${where}: type ${page.type}`)
+				if (typeof page.title !== 'string' || page.title === '')
+					bad.push(`${where}: title`)
+				if (!page.config || typeof page.config !== 'object')
+					bad.push(`${where}: config`)
 			}
 		})
 		expect(bad).toEqual([])
 	})
 
 	it('claims no page id or route twice across the manifest and its fragments', () => {
-		const pages = [...bundledManifest.pages, ...fragments.flatMap((fragment) => fragment.pages || [])]
-		const twice = (values) => values.filter((value, i) => values.indexOf(value) !== i)
+		const pages = [
+			...bundledManifest.pages,
+			...fragments.flatMap((fragment) => fragment.pages || []),
+		]
+		const twice = (values) =>
+			values.filter((value, i) => values.indexOf(value) !== i)
 
 		expect(twice(pages.map((page) => page.id))).toEqual([])
 		expect(twice(pages.map((page) => page.route))).toEqual([])
@@ -83,38 +108,60 @@ describe('manifest fragments', () => {
 		const merged = buildManifest(bundledManifest, fragments)
 		// Page instances expand after every plain page.
 		const fragmentIds = [
-			...fragments.flatMap((fragment) => (fragment.pages || []).map((page) => page.id)),
-			...fragments.flatMap((fragment) => (fragment.pageInstances || []).map((instance) => instance.params.id)),
+			...fragments.flatMap((fragment) =>
+				(fragment.pages || []).map((page) => page.id),
+			),
+			...fragments.flatMap((fragment) =>
+				(fragment.pageInstances || []).map((instance) => instance.params.id),
+			),
 		]
 		const mergedIds = merged.pages.map((page) => page.id)
 
 		expect(fragmentIds.length).toBeGreaterThan(40)
-		expect(mergedIds.slice(0, bundledManifest.pages.length)).toEqual(bundledManifest.pages.map((page) => page.id))
+		expect(mergedIds.slice(0, bundledManifest.pages.length)).toEqual(
+			bundledManifest.pages.map((page) => page.id),
+		)
 		expect(mergedIds.slice(bundledManifest.pages.length)).toEqual(fragmentIds)
 	})
 
 	it('merges fragment menu entries that share an id into one, keeping every child', () => {
 		const merged = buildManifest(bundledManifest, fragments)
-		const declaring = fragments.filter((fragment) => (fragment.menu || []).some((entry) => entry.id === 'MarketingGroup'))
-		const expectedChildren = declaring.flatMap((fragment) => fragment.menu.find((entry) => entry.id === 'MarketingGroup').children.map((child) => child.id))
+		const declaring = fragments.filter((fragment) =>
+			(fragment.menu || []).some((entry) => entry.id === 'MarketingGroup'),
+		)
+		const expectedChildren = declaring.flatMap((fragment) =>
+			fragment.menu
+				.find((entry) => entry.id === 'MarketingGroup')
+				.children.map((child) => child.id),
+		)
 
 		expect(declaring.length).toBeGreaterThan(1)
-		expect(merged.menu.filter((entry) => entry.id === 'MarketingGroup')).toHaveLength(1)
+		expect(
+			merged.menu.filter((entry) => entry.id === 'MarketingGroup'),
+		).toHaveLength(1)
 		const group = merged.menu.find((entry) => entry.id === 'MarketingGroup')
-		expect(group.children.map((child) => child.id).sort()).toEqual([...expectedChildren].sort())
+		expect(group.children.map((child) => child.id).sort()).toEqual(
+			[...expectedChildren].sort(),
+		)
 	})
 
 	it('points every merged menu route at a page', () => {
 		const merged = buildManifest(bundledManifest, fragments)
 		const pageIds = new Set(merged.pages.map((page) => page.id))
 		const dangling = flatten(merged.menu)
-			.filter((entry) => typeof entry.route === 'string' && !pageIds.has(entry.route))
+			.filter(
+				(entry) =>
+					typeof entry.route === 'string' && !pageIds.has(entry.route),
+			)
 			.map((entry) => `${entry.id} -> ${entry.route}`)
 
 		expect(dangling).toEqual([])
 	})
 
 	it('keeps the placeholder fragment empty', () => {
-		expect(modules['../../src/manifest.d/_placeholder.json']).toEqual({ pages: [], menu: [] })
+		expect(modules['../../src/manifest.d/_placeholder.json']).toEqual({
+			pages: [],
+			menu: [],
+		})
 	})
 })

@@ -7,7 +7,10 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { fetchOriginalLines, fetchRefundLines } from '../../src/services/posRefundLines.js'
+import {
+	fetchOriginalLines,
+	fetchRefundLines,
+} from '../../src/services/posRefundLines.js'
 
 function store(rows) {
 	return {
@@ -24,9 +27,19 @@ describe('fetchRefundLines', () => {
 	})
 
 	it('asks for the refund lines and keeps only that refund', async () => {
-		const s = store([{ id: 1, refund: 'r1' }, { id: 2, refund: 'r2' }, { id: 3, refund: 'r1' }])
-		expect(await fetchRefundLines(s, 'r1')).toEqual([{ id: 1, refund: 'r1' }, { id: 3, refund: 'r1' }])
-		expect(s.fetchCollection).toHaveBeenCalledWith('posRefundLine', { refund: 'r1', _limit: 500 })
+		const s = store([
+			{ id: 1, refund: 'r1' },
+			{ id: 2, refund: 'r2' },
+			{ id: 3, refund: 'r1' },
+		])
+		expect(await fetchRefundLines(s, 'r1')).toEqual([
+			{ id: 1, refund: 'r1' },
+			{ id: 3, refund: 'r1' },
+		])
+		expect(s.fetchCollection).toHaveBeenCalledWith('posRefundLine', {
+			refund: 'r1',
+			_limit: 500,
+		})
 		expect(s.getCollection).toHaveBeenCalledWith('posRefundLine')
 	})
 })
@@ -39,9 +52,17 @@ describe('fetchOriginalLines', () => {
 	})
 
 	it('asks for the transaction lines and keeps only that transaction', async () => {
-		const s = store([{ id: 1, transaction: 't1' }, { id: 2, transaction: 't2' }])
-		expect(await fetchOriginalLines(s, 't2')).toEqual([{ id: 2, transaction: 't2' }])
-		expect(s.fetchCollection).toHaveBeenCalledWith('posTransactionLine', { transaction: 't2', _limit: 500 })
+		const s = store([
+			{ id: 1, transaction: 't1' },
+			{ id: 2, transaction: 't2' },
+		])
+		expect(await fetchOriginalLines(s, 't2')).toEqual([
+			{ id: 2, transaction: 't2' },
+		])
+		expect(s.fetchCollection).toHaveBeenCalledWith('posTransactionLine', {
+			transaction: 't2',
+			_limit: 500,
+		})
 		expect(s.getCollection).toHaveBeenCalledWith('posTransactionLine')
 	})
 })

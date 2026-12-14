@@ -98,9 +98,14 @@ export class BackofficeSample {
 			priority: 'normal',
 		})
 		// A lead sits on a pipeline; take the instance's first one.
-		const pipelines = await (await this.api.get(`${OBJECTS}/pipeline`, { params: { _limit: '1' } })).json()
+		const pipelines = await (
+			await this.api.get(`${OBJECTS}/pipeline`, { params: { _limit: '1' } })
+		).json()
 		const pipeline = (pipelines.results ?? [])[0]
-		expect(pipeline, 'the instance has a pipeline to put the sample lead on').toBeTruthy()
+		expect(
+			pipeline,
+			'the instance has a pipeline to put the sample lead on',
+		).toBeTruthy()
 		const lead = await this.create('lead', {
 			title: `E2E-A11Y-${run} lead`,
 			client,

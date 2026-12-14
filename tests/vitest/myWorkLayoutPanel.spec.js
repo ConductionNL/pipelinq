@@ -13,12 +13,21 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	readFileSync(resolve(__dirname, '../../src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((p) => p.id === 'MyWork')
 const config = page.config
 const layoutIds = config.layout.map((item) => item.widgetId)
 
-const WORK_LIST = ['my-answer-today', 'my-waiting-on-me', 'my-waiting-on-customer', 'my-leads', 'my-follow-ups', 'my-items-phone']
+const WORK_LIST = [
+	'my-answer-today',
+	'my-waiting-on-me',
+	'my-waiting-on-customer',
+	'my-leads',
+	'my-follow-ups',
+	'my-items-phone',
+]
 const OPTIONAL = ['my-week', 'my-saved-views', 'my-meetings', 'my-activity']
 
 describe('My work: arrange the page', () => {

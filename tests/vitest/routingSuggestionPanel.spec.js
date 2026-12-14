@@ -14,20 +14,34 @@ const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (p) => '/index.php' + p }))
 vi.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
+	NcButton: {
+		name: 'NcButton',
+		emits: ['click'],
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
 }))
-vi.mock('vue-material-design-icons/Check.vue', () => ({ default: { template: '<i />' } }))
-vi.mock('vue-material-design-icons/Refresh.vue', () => ({ default: { template: '<i />' } }))
+vi.mock('vue-material-design-icons/Check.vue', () => ({
+	default: { template: '<i />' },
+}))
+vi.mock('vue-material-design-icons/Refresh.vue', () => ({
+	default: { template: '<i />' },
+}))
 
 globalThis.t = (_app, text) => text
 
-const { default: RoutingSuggestionPanel } = await import('../../src/components/RoutingSuggestionPanel.vue')
+const { default: RoutingSuggestionPanel } =
+	await import('../../src/components/RoutingSuggestionPanel.vue')
 
 function mountPanel(props = {}) {
 	return mount(RoutingSuggestionPanel, {
 		props: { requestId: 'r-1', ...props },
-		global: { mocks: { t: (_app, text) => text, n: (_app, one, many, count) => (count === 1 ? one : many) } },
+		global: {
+			mocks: {
+				t: (_app, text) => text,
+				n: (_app, one, many, count) => (count === 1 ? one : many),
+			},
+		},
 	})
 }
 
@@ -38,11 +52,26 @@ describe('RoutingSuggestionPanel', () => {
 	})
 
 	it('asks for suggestions for this request and lists them', async () => {
-		get.mockResolvedValue({ data: { suggestions: [{ userId: 'anna', displayName: 'Anna', workload: 1, maxConcurrent: 10 }], atCapacity: 2 } })
+		get.mockResolvedValue({
+			data: {
+				suggestions: [
+					{
+						userId: 'anna',
+						displayName: 'Anna',
+						workload: 1,
+						maxConcurrent: 10,
+					},
+				],
+				atCapacity: 2,
+			},
+		})
 		const wrapper = mountPanel({ entityType: 'lead' })
 		await flushPromises()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/pipelinq/api/routing/suggestions', { params: { entityType: 'lead', entityId: 'r-1' } })
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/pipelinq/api/routing/suggestions',
+			{ params: { entityType: 'lead', entityId: 'r-1' } },
+		)
 		expect(wrapper.findAll('.agent-suggestion')).toHaveLength(1)
 		expect(wrapper.vm.atCapacityCount).toBe(2)
 	})
@@ -62,7 +91,9 @@ describe('RoutingSuggestionPanel', () => {
 		const wrapper = mountPanel()
 		await flushPromises()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('Failed to load suggestions')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'Failed to load suggestions',
+		)
 		expect(wrapper.vm.loading).toBe(false)
 	})
 

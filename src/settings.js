@@ -28,7 +28,14 @@ app.mixin({ methods: { t, n } })
 // it; this entry has no CnAppRoot, so it provides the app's catalogue itself.
 app.provide('cnTranslate', (text, vars) => t('pipelinq', text, vars))
 // The icons the Integrations tab's connection cards name (lib/Settings/connections.json).
-registerIcons({ ChartLine, EmailFastOutline, EmailOutline, Headset, PowerPlugOutline, ShareVariant })
+registerIcons({
+	ChartLine,
+	EmailFastOutline,
+	EmailOutline,
+	Headset,
+	PowerPlugOutline,
+	ShareVariant,
+})
 app.use(pinia)
 
 // Register object types in the store before mounting, so the object-backed

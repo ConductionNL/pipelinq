@@ -42,7 +42,9 @@ export function questionLine(question) {
 	if (question?.required !== true) {
 		return name
 	}
-	return name === '' ? t('pipelinq', 'required') : t('pipelinq', '{type}, required', { type: name })
+	return name === ''
+		? t('pipelinq', 'required')
+		: t('pipelinq', '{type}, required', { type: name })
 }
 
 /**
@@ -64,19 +66,35 @@ function typeName(type) {
  * @return {Array<{questionId: string, text: string, line: string, property: string, unknown: boolean}>} The rows.
  */
 export function bindingRows(questions, mapping) {
-	const fields = (Array.isArray(mapping?.fields) ? mapping.fields : []).filter((field) => field && field.field !== undefined)
-	const linked = new Map(fields.map((field) => [String(field.field), String(field.property ?? '')]))
+	const fields = (Array.isArray(mapping?.fields) ? mapping.fields : []).filter(
+		(field) => field && field.field !== undefined,
+	)
+	const linked = new Map(
+		fields.map((field) => [String(field.field), String(field.property ?? '')]),
+	)
 	const known = new Set()
 	const rows = (Array.isArray(questions) ? questions : []).map((question) => {
 		const id = String(question.id)
 		known.add(id)
-		return { questionId: id, text: String(question.text ?? ''), line: questionLine(question), property: linked.get(id) ?? '', unknown: false }
+		return {
+			questionId: id,
+			text: String(question.text ?? ''),
+			line: questionLine(question),
+			property: linked.get(id) ?? '',
+			unknown: false,
+		}
 	})
 	for (const field of fields) {
 		const id = String(field.field)
 		if (!known.has(id)) {
 			known.add(id)
-			rows.push({ questionId: id, text: String(field.label || id), line: '', property: String(field.property ?? ''), unknown: true })
+			rows.push({
+				questionId: id,
+				text: String(field.label || id),
+				line: '',
+				property: String(field.property ?? ''),
+				unknown: true,
+			})
 		}
 	}
 	return rows
@@ -91,12 +109,18 @@ export function bindingRows(questions, mapping) {
  * @return {object} The mapping to save.
  */
 export function bindingMapping(rows, mapping) {
-	const before = new Map((Array.isArray(mapping?.fields) ? mapping.fields : [])
-		.filter((field) => field && field.field !== undefined)
-		.map((field) => [String(field.field), field]))
+	const before = new Map(
+		(Array.isArray(mapping?.fields) ? mapping.fields : [])
+			.filter((field) => field && field.field !== undefined)
+			.map((field) => [String(field.field), field]),
+	)
 	const fields = rows
 		.filter((row) => row.property !== '')
-		.map((row) => ({ ...(before.get(row.questionId) || {}), field: row.questionId, property: row.property }))
+		.map((row) => ({
+			...(before.get(row.questionId) || {}),
+			field: row.questionId,
+			property: row.property,
+		}))
 	return { ...(mapping || {}), fields }
 }
 
@@ -112,7 +136,12 @@ export function propertyOptions(properties) {
 		{ id: '', label: t('pipelinq', 'Not linked') },
 		...(Array.isArray(properties) ? properties : []).map((property) => ({
 			id: String(property.name),
-			label: property.required === true ? t('pipelinq', '{field} (required)', { field: String(property.title || property.name) }) : String(property.title || property.name),
+			label:
+				property.required === true
+					? t('pipelinq', '{field} (required)', {
+							field: String(property.title || property.name),
+						})
+					: String(property.title || property.name),
 		})),
 	]
 }
@@ -127,9 +156,15 @@ export function propertyOptions(properties) {
  * @return {Promise<{formsAvailable: boolean, questions: Array<object>, properties: Array<object>|null}>} The options.
  */
 export async function loadBindingOptions(form, http = axios, url = generateUrl) {
-	const { data } = await http.get(url('/apps/pipelinq/api/web-forms/binding-options'), {
-		params: { formsFormId: Number(form?.formsFormId) || 0, schema: String(form?.destination?.schema ?? '') },
-	})
+	const { data } = await http.get(
+		url('/apps/pipelinq/api/web-forms/binding-options'),
+		{
+			params: {
+				formsFormId: Number(form?.formsFormId) || 0,
+				schema: String(form?.destination?.schema ?? ''),
+			},
+		},
+	)
 	return {
 		formsAvailable: data?.formsAvailable === true,
 		questions: Array.isArray(data?.questions) ? data.questions : [],
@@ -149,7 +184,9 @@ export async function loadBindingOptions(form, http = axios, url = generateUrl) 
  */
 export async function saveBinding(formId, mapping, http = axios, url = generateUrl) {
 	const { data } = await http.patch(
-		url(`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`),
+		url(
+			`/apps/openregister/api/objects/pipelinq/webForm/${encodeURIComponent(String(formId))}`,
+		),
 		{ mapping },
 	)
 	showSuccess(t('pipelinq', 'The binding is saved.'))

@@ -10,12 +10,29 @@
   @spec openspec/changes/clients-bulk-edit-and-undo/specs/client-bulk-changes/spec.md
 -->
 <template>
-	<CnDialog width="form" :name="t('pipelinq', 'Undo bulk change')" @closing="$emit('cancel')">
+	<CnDialog
+		width="form"
+		:name="t('pipelinq', 'Undo bulk change')"
+		@closing="$emit('cancel')">
 		<p>
-			{{ n('pipelinq', '%n record gets its old value back.', '%n records get their old value back.', writes) }}
+			{{
+				n(
+					'pipelinq',
+					'%n record gets its old value back.',
+					'%n records get their old value back.',
+					writes,
+				)
+			}}
 		</p>
 		<p v-if="skips > 0">
-			{{ n('pipelinq', '%n record is skipped.', '%n records are skipped.', skips) }}
+			{{
+				n(
+					'pipelinq',
+					'%n record is skipped.',
+					'%n records are skipped.',
+					skips,
+				)
+			}}
 		</p>
 		<p v-if="error" class="bulk-undo__error" role="alert">
 			{{ error }}
@@ -50,7 +67,10 @@ export default {
 	emits: ['cancel', 'confirm'],
 	computed: {
 		skips() {
-			return Number(this.reversal?.counts?.skipped ?? this.reversal?.skipped ?? 0) || 0
+			return (
+				Number(this.reversal?.counts?.skipped ?? this.reversal?.skipped ?? 0)
+				|| 0
+			)
 		},
 
 		writes() {
