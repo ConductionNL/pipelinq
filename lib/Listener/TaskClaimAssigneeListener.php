@@ -32,6 +32,7 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use Override;
 
 /**
  * Task Claim Mechanism (callback-management, "Claim group task"). The task
@@ -72,6 +73,7 @@ class TaskClaimAssigneeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/callback-management/spec.md#requirement-task-claim-mechanism
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false) {
 			return;

@@ -37,6 +37,7 @@ use OCA\Pipelinq\Service\Relationship\RelationshipTypes;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -74,6 +75,7 @@ class RelationshipEndsGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/contact-relationship-mapping/spec.md#requirement-relationship-ends-match-their-type-and-are-read-from-either-side-v1
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->refuseWhenWrong(event: $event, object: $event->getObject());

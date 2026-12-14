@@ -40,6 +40,7 @@ use OCA\Pipelinq\Service\Handover\SemanticHandover;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use Override;
 use RuntimeException;
 
 /**
@@ -75,6 +76,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -84,6 +86,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Send a contract to invoicing');
 	}//end getDisplayName()
@@ -93,6 +96,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Hand a running contract over to the invoicing app, and note the invoice on the contract.');
 	}//end getDescription()
@@ -102,6 +106,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/external.svg');
 	}//end getIcon()
@@ -113,6 +118,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return bool
 	 */
+	#[Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -124,6 +130,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @return void
 	 */
+	#[Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -138,6 +145,7 @@ class SendContractToInvoicingNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/specs/contract-renewal-tracking/spec.md#requirement-contract-to-invoicing-handoff-emit
 	 */
+	#[Override]
 	public function execute(FlowNodeCall $call): array {
 		$uid = $this->privilege->actingUserId();
 		if ($uid === '') {
