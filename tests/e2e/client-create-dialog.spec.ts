@@ -81,7 +81,7 @@ async function newClient(page: Page): Promise<Locator> {
 	await gotoAppRoute(page, '/clients')
 	await dismissWalkthrough(page)
 	await dismissSupportDialog(page)
-	await page.getByRole('button', { name: /^(New client|Nieuwe klant)$/ }).click()
+	await page.getByRole('button', { name: /^(Add Client|Klant toevoegen|New client|Nieuwe klant)$/ }).click()
 	const dialog = page.getByTestId('client-form').locator('xpath=ancestor-or-self::*[@role="dialog"]').first()
 	await expect(dialog).toBeVisible({ timeout: 20_000 })
 	return dialog
@@ -211,7 +211,7 @@ test.describe('the New client dialog and records made for a client', () => {
 		const tab = page.getByRole('tab', { name: /^Sales/ })
 		if (!(await tab.isVisible())) {
 			await page.getByTestId('cn-tabs-fit-more').click()
-			await page.getByText(/^Sales$/).click()
+			await page.getByRole('menuitem', { name: 'Sales' }).click()
 		} else {
 			await tab.click()
 		}
