@@ -523,6 +523,9 @@ class PortalContributionProvider {
 					],
 					['type' => 'action', 'action' => 'createRequest'],
 					['type' => 'collection', 'collection' => 'clientRequests'],
+					// One ticket opened from the table (board conduction/PtTicket):
+					// the card waits quietly until a row is chosen.
+					['type' => 'detail', 'collection' => 'clientRequests'],
 				],
 			],
 			[
