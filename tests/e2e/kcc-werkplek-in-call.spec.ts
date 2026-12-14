@@ -283,3 +283,79 @@ test.describe('the contact centre page in a call (simple structure)', () => {
 		await expect(page.locator('#content-vue').getByRole('button', { name: 'Log contact', exact: true })).toHaveCount(0)
 	})
 })
+
+test.describe('the contact centre dashboard (simple structure)', () => {
+	test.setTimeout(150_000)
+
+	const created: string[] = []
+	const mineTitle = `Waiting on me ${STAMP}`
+	const newTitle = `Just in ${STAMP}`
+
+	test.beforeEach(async ({ page }) => {
+		await withSimpleStructure(page)
+		await gotoAppRoute(page, '/werkplek')
+		if (created.length > 0) {
+			return
+		}
+		const mine = await create(page, 'ticket', { title: mineTitle, ticketType: 'request', status: 'new', channel: 'telefoon', assignee: 'admin' })
+		const moved = await api(page, 'PATCH', `${OBJECTS}/ticket/${mine}`, { status: 'in_progress' })
+		expect(moved.status, JSON.stringify(moved.body).slice(0, 300)).toBeLessThan(300)
+		const fresh = await create(page, 'ticket', { title: newTitle, ticketType: 'request', status: 'new', channel: 'telefoon', assignee: 'admin' })
+		created.push(`ticket/${mine}`, `ticket/${fresh}`)
+		await page.reload()
+	})
+
+	test.afterAll(async ({ browser }) => {
+		const page = await browser.newPage()
+		await gotoAppRoute(page, '/werkplek')
+		for (const path of created) {
+			await api(page, 'DELETE', `${OBJECTS}/${path}`)
+		}
+		await page.close()
+	})
+
+	// @e2e kcc-werkplek::waiting-for-me
+	test('the number "Waiting for me" opens the tickets list on the reader\'s tickets in progress', async ({ page }) => {
+		const content = page.locator('#content-vue')
+		const stat = content.locator('.grid-stack-item[gs-w="3"], .grid-stack-item').filter({ has: page.getByText('Waiting for me', { exact: true }) }).filter({ hasText: /longer than 2 days/ }).first()
+		await expect(stat).toBeVisible({ timeout: 30_000 })
+		await stat.getByText('Waiting for me', { exact: true }).first().click()
+		await expect(page).toHaveURL(/status=in_progress/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/assignee=/)
+		await expect(content.getByText(mineTitle, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+		// The same filter: a new ticket of the reader is not on it.
+		await expect(content.getByText(newTitle, { exact: true })).toHaveCount(0)
+	})
+
+	// @e2e kcc-werkplek::the-dashboard-at-desk-width
+	test('draws the reader\'s own work left over eight columns and what they look up right over four, with type pills on the waiting rows', async ({ page }) => {
+		const content = page.locator('#content-vue')
+		const item = (title: string, rows: boolean): Locator => {
+			const base = content.locator('.grid-stack-item').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+			// The list cards, not the number cards of the same name, which carry a caption.
+			return rows ? base.filter({ hasNotText: /due today|longer than 2 days/ }).first() : base.first()
+		}
+		const waiting = item('Waiting for me', true)
+		const perChannel = item('Contact today per channel', false)
+		const callbacks = item('Callback requests', true)
+		const latest = item('Latest contact', true)
+		await expect(waiting).toBeVisible({ timeout: 30_000 })
+		for (const card of [perChannel, callbacks, latest]) {
+			await expect(card).toBeVisible()
+		}
+		await expect(waiting).toHaveAttribute('gs-w', '8')
+		await expect(perChannel).toHaveAttribute('gs-w', '8')
+		await expect(callbacks).toHaveAttribute('gs-w', '4')
+		await expect(latest).toHaveAttribute('gs-w', '4')
+		const [w, c] = await Promise.all([waiting.boundingBox(), callbacks.boundingBox()])
+		expect(w!.x + w!.width).toBeLessThanOrEqual(c!.x + 1)
+
+		// Each waiting row carries the ticket's type as a pill (the five oldest are listed; the seeded one makes it non-empty).
+		const rows = waiting.getByRole('listitem')
+		await expect(rows.first()).toBeVisible({ timeout: 30_000 })
+		const count = await rows.count()
+		for (let i = 0; i < count; i++) {
+			await expect(rows.nth(i)).toContainText(/Request|Complaint|Public-space report|Contact moment/)
+		}
+	})
+})
