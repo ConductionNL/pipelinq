@@ -88,6 +88,7 @@ use OCA\Pipelinq\Kernel\Contracts\DialLineReaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\DocumentSigningServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\DossierQuestionServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EligibilityServiceInterface;
+use OCA\Pipelinq\Kernel\Contracts\ExampleSetLoaderInterface;
 use OCA\Pipelinq\Kernel\Contracts\EmailMatchServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EmailSyncServiceInterface;
 use OCA\Pipelinq\Kernel\Contracts\EntityActivityServiceInterface;
@@ -473,6 +474,7 @@ final class ContractBindings {
 		$context->registerServiceAlias(DocumentSigningServiceInterface::class, DocumentSigningService::class);
 		$context->registerServiceAlias(DossierQuestionServiceInterface::class, DossierQuestionService::class);
 		$context->registerServiceAlias(EligibilityServiceInterface::class, EligibilityService::class);
+		$context->registerServiceAlias(ExampleSetLoaderInterface::class, ExampleSetLoader::class);
 		$context->registerServiceAlias(EmailMatchServiceInterface::class, EmailMatchService::class);
 		$context->registerServiceAlias(EmailSyncServiceInterface::class, EmailSyncService::class);
 		$context->registerServiceAlias(EntityActivityServiceInterface::class, EntityActivityService::class);
