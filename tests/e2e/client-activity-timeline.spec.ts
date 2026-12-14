@@ -7,6 +7,7 @@
  *
  *   @e2e activity-timeline::view-contact-timeline
  *   @e2e activity-timeline::note-added
+ *   @e2e customer-360::add-interaction-note-from-timeline
  *   @e2e activity-timeline::filter-by-activity-type
  *   @e2e activity-timeline::activity-type-icons-distinguish-entry-types
  *
@@ -15,6 +16,7 @@
  * and the page is reloaded to see that it was kept.
  *
  * @spec openspec/specs/activity-timeline/spec.md#requirement-every-entity-must-have-a-timeline-view
+ * @spec openspec/specs/customer-360/spec.md#requirement-interaction-history
  * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-support-manual-entries
  * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-must-be-filterable-and-searchable
  * @spec openspec/specs/activity-timeline/spec.md#requirement-timeline-ui-must-display-entries-grouped-by-date
@@ -143,6 +145,8 @@ test.describe('the activity timeline on a client page', () => {
 		const timeline = await openTimeline(page, id)
 		await expect(entries(timeline)).toHaveCount(3, { timeout: 30_000 })
 
+		// The note box sits at the top of the timeline, ready to type in.
+		await expect(timeline.getByTestId('cn-note-composer')).toBeVisible()
 		await timeline.getByTestId('cn-note-composer').getByRole('textbox').fill(text)
 		await timeline.getByRole('button', { name: 'Add note' }).click()
 
