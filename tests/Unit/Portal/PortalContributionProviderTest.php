@@ -810,6 +810,7 @@ final class PortalContributionProviderTest extends TestCase {
 		$pages = $this->indexById($client['pages']);
 		$this->assertContains(['type' => 'action', 'action' => 'createRequest'], $pages['organisationRequests']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks']);
+		$this->assertContains(['type' => 'detail', 'collection' => 'clientRequests'], $pages['organisationRequests']['blocks'], 'a ticket opens from the table');
 		$this->assertContains(['type' => 'action', 'action' => 'createComplaint'], $pages['organisationComplaints']['blocks']);
 		$this->assertContains(['type' => 'collection', 'collection' => 'clientComplaints'], $pages['organisationComplaints']['blocks']);
 	}//end testAResidentWithoutAnOrganisationFilesAndReadsTheirOwn()

@@ -600,6 +600,10 @@
                     {
                         "type": "collection",
                         "collection": "clientRequests"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "clientRequests"
                     }
                 ]
             },
