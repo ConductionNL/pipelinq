@@ -1710,6 +1710,199 @@
 			]
 		},
 		{
+			"name": "40 anonymous refusals (notes, setup action)",
+			"item": [
+				{
+					"name": "GET api/notes/pipelinq_client/{id} anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/notes/pipelinq_client/00000000-0000-4000-8000-000000000000",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); pm.expect(b).to.not.have.property(\"notes\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST api/notes/pipelinq_client/{id} anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/notes/pipelinq_client/00000000-0000-4000-8000-000000000000",
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"text\": \"anon\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); pm.expect(b).to.not.have.property(\"notes\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE api/notes/pipelinq_client/{id} anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/notes/pipelinq_client/00000000-0000-4000-8000-000000000000",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); pm.expect(b).to.not.have.property(\"notes\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST api/setup/action/seed-demo-data anonymously is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/pipelinq/api/setup/action/seed-demo-data",
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"anonymous is refused (401/403)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test(\"the refusal returns no data\", function () {",
+									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",
+									"    pm.expect(Array.isArray(b)).to.equal(false);",
+									"    if (b && typeof b === \"object\") { pm.expect(b).to.not.have.property(\"results\"); pm.expect(b).to.not.have.property(\"notes\"); }",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
