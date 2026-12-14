@@ -64,6 +64,8 @@ class ClientFieldValues {
 	 * @param string $key     The field's key.
 	 *
 	 * @return array<string, array<string, mixed>> By id.
+	 *
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function carriers(object $objects, string $key): array {
 		$found = [];
@@ -71,7 +73,11 @@ class ClientFieldValues {
 		$offset = 0;
 		do {
 			$rows = $objects->findAll(
-				config: ['limit' => self::PAGE, 'offset' => $offset, 'filters' => ['register' => ClientCustomFieldService::REGISTER, 'schema' => ClientCustomFieldService::SCHEMA]]
+				config: [
+					'limit'   => self::PAGE,
+					'offset'  => $offset,
+					'filters' => ['register' => ClientCustomFieldService::REGISTER, 'schema' => ClientCustomFieldService::SCHEMA],
+				]
 			);
 			$fresh = 0;
 			foreach ($rows as $row) {
@@ -114,6 +120,8 @@ class ClientFieldValues {
 	 * @param string               $key     The field's key.
 	 *
 	 * @return bool Whether the client was written.
+	 *
+	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
 	public function clearOne(object $objects, array $row, string $key): bool {
 		$id = (string) ($row['id'] ?? ($row['@self']['id'] ?? ''));
@@ -121,12 +129,15 @@ class ClientFieldValues {
 		try {
 			$objects->saveObject(
 				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: ClientCustomFieldService::REGISTER, schema: ClientCustomFieldService::SCHEMA), uuid: $id)
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: ClientCustomFieldService::REGISTER, schema: ClientCustomFieldService::SCHEMA),
+					uuid: $id
+				)
 			);
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'ClientFieldValues: a client kept a deleted field',
+				'ClientCustomFieldService: a client kept a deleted field',
 				['id' => $id, 'exception' => $e->getMessage()]
 			);
 			return false;

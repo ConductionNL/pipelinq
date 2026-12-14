@@ -34,6 +34,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Override;
 use Throwable;
 
 /**
@@ -118,6 +119,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function fields(): array {
 		return $this->rules->fromStored(
 			stored: $this->appConfig->getValueString(AppIdentity::APP_ID, ClientCustomFields::KEY, '')
@@ -135,6 +137,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function add(array $data): array {
 		$field = $this->checked(data: $data);
 		$schema = $this->clientSchema();
@@ -162,6 +165,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-an-admin-manages-the-custom-client-fields-req-ccf-001
 	 */
+	#[Override]
 	public function update(string $key, array $data): array {
 		$fields = $this->fields();
 		$index = $this->indexOf(fields: $fields, key: $key);
@@ -186,6 +190,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function usage(string $key): int {
 		$this->indexOf(fields: $this->fields(), key: $key);
 		return count($this->values->carriers(objects: $this->objectService(), key: $key));
@@ -203,6 +208,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function remove(string $key, string $userId): array {
 		$fields = $this->fields();
 		$index = $this->indexOf(fields: $fields, key: $key);
@@ -230,6 +236,7 @@ class ClientCustomFieldService implements ClientCustomFieldServiceInterface {
 	 *
 	 * @spec openspec/specs/client-management/spec.md#requirement-deleting-a-custom-client-field-names-its-cost-req-ccf-002
 	 */
+	#[Override]
 	public function purge(string $key): int {
 		foreach ($this->fields() as $field) {
 			if ($field['key'] === $key) {
