@@ -70,7 +70,13 @@ class QuoteLineTotalListener implements IEventListener {
 			return;
 		}
 
-		$entity = ($event instanceof ObjectCreatingEvent) ? $event->getObject() : $event->getNewObject();
+		if ($event instanceof ObjectCreatingEvent) {
+			$entity = $event->getObject();
+		}
+
+		if ($event instanceof ObjectUpdatingEvent) {
+			$entity = $event->getNewObject();
+		}
 
 		$schema = $this->appConfig->getValueString(AppIdentity::APP_ID, 'salesQuoteLine_schema', '');
 		if ($schema === '' || (string)$entity->getSchema() !== $schema) {
